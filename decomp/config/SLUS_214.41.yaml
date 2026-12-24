@@ -67,6 +67,7 @@ options:
     - config/symbols/shot_kinds2.txt
     - config/symbols/eft_streak.txt
     - config/symbols/aura.txt
+    - config/symbols/eft_ray.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -193,6 +194,8 @@ segments:
       - [0x076858, c, battle/eft_streak]
       - [0x078940, c, battle/aura]
       - [0x07D558, asm, cod/07D558]
+      - [0x080398, c, battle/eft_ray]
+      - [0x081B10, asm, cod/081B10]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -265,6 +268,8 @@ segments:
       - [0x241DB0, .data, battle/eft_streak]
       - [0x241DC8, .data, battle/aura]
       - [0x241DF8, data, cod/241DF8]
+      - [0x241E28, .data, battle/eft_ray]
+      - [0x241E88, data, cod/241E88]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -360,7 +365,8 @@ segments:
       - [0x26E770, .rodata, battle/shot_drop]
       - [0x26E7C0, .rodata, battle/eft_streak]
       - [0x26E850, .rodata, battle/aura]
-      - [0x26E870, rodata, cod/26E870]
+      - [0x26E870, .rodata, battle/eft_ray]
+      - [0x26E8F0, rodata, cod/26E8F0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -441,6 +447,8 @@ segments:
       - [0x284918, .lit4, battle/eft_streak]
       - [0x284998, .lit4, battle/aura]
       - [0x284A60, lit4, cod/284A60]
+      - [0x284B5C, .lit4, battle/eft_ray]
+      - [0x284B60, lit4, cod/284B60]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -472,6 +480,8 @@ segments:
       - [0x287770, sdata, cod/287770]
       - [0x287778, .sdata, battle/aura]
       - [0x287790, sdata, cod/287790]
+      - [0x287798, .sdata, battle/eft_ray]
+      - [0x2877A0, sdata, cod/2877A0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

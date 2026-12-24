@@ -155,7 +155,7 @@ f32 Vec4_DistSq(f32 *a, f32 *b);
 void Vec3_DirToEuler(f32 *angles, f32 *dir);
 void Vec3_DiffToEuler(f32 *angles, f32 *a, f32 *b);
 s32 Mtx_ProjectPoint(s32 *out, VuMtx mtx, f32 *in);
-s32 Mtx_ProjectPoints(s32 *out, VuMtx mtx, VuVec *in, s32 num);
+s32 Mtx_ProjectPoints(s32 *out, VuMtx mtx, VuVec *in, s32 num, s32 unused);
 s32 Mtx_ProjectPointStq(s32 *out, f32 *outSt, VuMtx mtx, f32 *in, f32 *st);
 s32 Mtx_ProjectPointsStq(s32 *out, VuVec *outSt, VuMtx mtx, VuVec *in, VuVec *st, s32 num);
 s32 IVec4_InGsRange(s32 *a);

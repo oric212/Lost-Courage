@@ -2,6 +2,7 @@
 #define BATTLE_SHOT_FX_H
 
 #include "battle/shot.h"
+#include "battle/eft_task.h"
 #include "gfx/tex_set.h"
 
 /*
@@ -181,7 +182,7 @@ typedef struct {
         s32 kind;
         void *task;
     } fx8[8]; /* 0x200 */
-    void *fx0; /* 0x240 */
+    EftTask *fx0; /* 0x240 */
     void *fx1[8];
     void *fx2; /* 0x264 */
     void *fx3;

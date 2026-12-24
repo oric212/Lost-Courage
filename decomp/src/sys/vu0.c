@@ -1863,7 +1863,7 @@ s32 Mtx_ProjectPoint(s32 *out, VuMtx mtx, f32 *in) {
     return flags == 0;
 }
 
-s32 Mtx_ProjectPoints(s32 *out, VuMtx mtx, VuVec *in, s32 num) {
+s32 Mtx_ProjectPoints(s32 *out, VuMtx mtx, VuVec *in, s32 num, s32 unused) {
     u8 flags;
 
     __asm__ volatile(

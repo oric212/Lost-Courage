@@ -14,8 +14,8 @@ Written 2026-12-24. Rewrite this file when the state changes.
 
 ## Open
 
-- Next: the effects behind the aura, from 0x17D558 on (classes 0x341DF8 to 0x341EB8). All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
-- State: 27.41 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 1,971 functions match; about 5,026 of the main executable are not begun.
+- Next: the lightning around a fighter, 0x17D558 to 0x180398 (classes 0x341DF8 and 0x341E10), then the effects from 0x181B10 on (classes 0x341E88 to 0x341EB8). All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
+- State: 27.75 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 2,006 functions match; about 4,991 of the main executable are not begun.
 - 32 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user

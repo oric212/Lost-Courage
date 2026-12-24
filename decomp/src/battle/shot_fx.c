@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
 #include "battle/battle_scene.h"
+#include "battle/eft_ray.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -45,14 +46,6 @@ typedef struct {
     s32 side;
     s32 unk30;
 } FlareParam; /* 0x40 */
-
-typedef struct {
-    u8 unk0;
-    s32 side;
-    s32 unk8;
-    void *file;
-    void *tex; /* 0x10 */
-} BodyParam; /* 0x14 */
 
 typedef struct {
     s32 side;
@@ -153,12 +146,6 @@ typedef struct {
     u8 unk40;
 } Fx14Param; /* 0x50 */
 
-void func_00181758(void **body);
-void func_00181760(void **body, BodyParam *param);
-void func_001817A8(void **body, s32 time);
-void func_001817D0(void **body);
-void func_001817F8(void **body, f32 *pos);
-void func_00181828(void **body, f32 size);
 void * func_0018BA90(Fx12Param *param);
 void func_0018BAD0(void *task);
 void func_0018BB10(void *task);
@@ -533,7 +520,7 @@ void ShotFx_Init(ShotFxGroup *group, ShotFx *fx) {
             set->fx8[j].task = NULL;
         }
         if (group->sort[0].num) {
-            func_00181758(&set->fx0);
+            EftRayBundle_Clear(&set->fx0);
         }
         for (j = 0; j < 8; j++) {
             set->fx1[j] = NULL;
@@ -581,7 +568,7 @@ void ShotFx_Term(ShotFxGroup *group, ShotFx *fx) {
         ShotFxSet *set = &fx->set[i];
 
         if (group->sort[0].num) {
-            func_001817D0(&set->fx0);
+            EftRayBundle_End(&set->fx0);
         }
         for (j = 0; j < group->sort[5].num; j++) {
             func_001E7078(&set->fx5[j]);
@@ -790,24 +777,24 @@ void ShotFx_Update8(ShotSlot *slot, ShotFxPart *part, ShotFxSet *set, s32 idx, s
     }
 }
 
-void ShotFx_Update0(ShotFxGroup *group, ShotFxPart *part, void *file, void **body, s32 what, s32 side, f32 rate,
+void ShotFx_Update0(ShotFxGroup *group, ShotFxPart *part, void *file, EftTask **body, s32 what, s32 side, f32 rate,
                     f32 size, f32 *pos) {
     if (what & FX_BEGIN) {
-        BodyParam param;
+        RayBundleParam param;
 
-        param = (BodyParam){ 1, side, part->texIdx, file, &group->fx0.tex };
-        func_00181760(body, &param);
-        func_00181828(body, size);
-        func_001817F8(body, pos);
+        param = (RayBundleParam){ 1, side, part->texIdx, file, (TexEntry *)&group->fx0.tex };
+        EftRayBundle_Start(body, &param);
+        EftRayBundle_SetSize(body, size);
+        EftRayBundle_SetPos(body, pos);
     }
     if (what & (FX_MOVE | FX_END)) {
-        func_001817F8(body, pos);
+        EftRayBundle_SetPos(body, pos);
     }
     if (what & FX_SIZE) {
-        func_00181828(body, size);
+        EftRayBundle_SetSize(body, size);
     }
     if (what & FX_END) {
-        func_001817A8(body, part->fadeOut);
+        EftRayBundle_FadeOut(body, part->fadeOut);
     }
 }
 
