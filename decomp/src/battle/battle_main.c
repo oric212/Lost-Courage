@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_main.h"
+#include "battle/effect.h"
 #include "battle/battle_state.h"
 #include "battle/battle_task.h"
 #include "game/game_work.h"
@@ -33,7 +34,6 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_0011AD58(void);
 void func_0011E6C0(void);
 void func_0011E868(s32 a);
 void func_0011E928(void);
@@ -612,7 +612,7 @@ s32 Battle_Update(void) {
     func_001F7860();
     func_00126258();
     func_00260F80();
-    func_0011AD58();
+    EffectHit_Update();
     func_001262A0();
     func_001F7FE0();
     func_001268E8();

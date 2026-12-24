@@ -88,6 +88,13 @@ Learned on BT2:
 - `addu` of index and base in the other order: a pointer taken first, `out = &pkt[odd];`, before the value is calculated (`HudRadar_WriteSearch`).
 - `sb` to a field directly before a call, in `v0` where ours takes `v1`: `if` and `else` around the call before it set the same value (`HudCenter_Ready`).
 - `li v0,255; subu` without `andi`: the byte value is kept in a `u32` (`HudCenter_Fight`).
+- A body that jumps into the middle of its loop: the loop is a `for (;; part++)` whose exits are all `break` (`EffectHit_SphereVsChara`).
+- One instruction differs and the listing shows nothing: a branch goes to another label. If it skips `move v0,zero`, the source has `if (!test()) { return 0; }` (`EffectHit_SphereVsSphere`).
+- Calls at the end that are `jal` although nothing follows: an earlier branch ends with its own `return` (`EffectHit_HitCharaMulti`).
+- A value kept in a register where ours takes the stack: a second branch with the same statements, merged later, gives it more uses (`EffectHit_ClashPass`).
+- Two equal ends of branches that are not merged: the statements stand in another order in one of them (`EffectHit_ClashPass`).
+- A float in `.sdata` read with `lui` instead of `$gp`: a literal near the largest number (`3.4028233e38f`); the compiler stores one copy for each function (`HIT_FAR`).
+- Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

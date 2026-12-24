@@ -1,0 +1,23 @@
+// Hit tests. BT3 has the same functions in the same order (BtlBodyHit_*, EftDet_*); its names led to these.
+BodyHit_Test = 0x0011A620; // type:func // guess
+BodyHit_Prepare = 0x0011A738; // type:func // guess
+BodyHit_Update = 0x0011A9F0; // type:func // guess
+EffectHit_PrepareSphere = 0x0011AB50; // type:func // guess
+EffectHit_PrepareBeam = 0x0011ABE8; // type:func // guess
+EffectHit_PrepareNone = 0x0011AC68; // type:func // guess
+EffectHit_PrepareAll = 0x0011AC70; // type:func // guess
+EffectHit_Update = 0x0011AD58; // type:func // guess
+EffectHit_SphereVsChara = 0x0011ADA0; // type:func // guess
+EffectHit_BeamVsChara = 0x0011AF68; // type:func // guess
+EffectHit_NoneVsChara = 0x0011B138; // type:func // guess
+EffectHit_HitChara = 0x0011B140; // type:func // guess
+EffectHit_HitCharaMulti = 0x0011B200; // type:func // guess
+EffectHit_CharaPass = 0x0011B3C0; // type:func // guess
+EffectHit_SphereVsSphere = 0x0011B5F8; // type:func // guess
+EffectHit_BeamVsBeam = 0x0011B840; // type:func // guess
+EffectHit_BeamVsSphere = 0x0011BA90; // type:func // guess
+EffectHit_ClashPass = 0x0011BCD0; // type:func // guess
+EffectHit_StageCb = 0x0011C0C0; // type:func // guess
+EffectHit_TestStage = 0x0011C288; // type:func // guess
+EffectHit_PlayStageSound = 0x0011C4C8; // type:func // guess
+EffectHit_StagePass = 0x0011C588; // type:func // guess

@@ -40,6 +40,7 @@ options:
     - config/symbols/hud_combo.txt
     - config/symbols/hud_radar.txt
     - config/symbols/hud_center.txt
+    - config/symbols/effect_hit.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
