@@ -16,7 +16,6 @@ In the order of the classes. "Last" is the last function of the slot class, not 
 
 | Slot class | Shot init | Shot update | Slot init | Last |
 | --- | --- | --- | --- | --- |
-| 0x341B10 | 0x168848 | 0x168958 | 0x168DE0 | 0x168EE0 |
 | 0x341B40 | 0x169C18 | 0x169D48 | 0x16A328 | 0x16A400 |
 | 0x341B70 | 0x16AB98 | 0x16AC88 | 0x16B208 | 0x16B2D0 |
 | 0x341BA0 | 0x16C2F8 | 0x16C410 | 0x16C948 | 0x16CA18 |

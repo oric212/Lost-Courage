@@ -112,6 +112,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x165F60 | 0x166ED0 | `src/battle/shot_surround.c` (attack kind that sets orbs around the opponent, then sends them) |
 | 0x166ED0 | 0x1676A8 | `src/battle/shot_show.c` (attack kind that is only to be seen) |
 | 0x1676A8 | 0x168158 | `src/battle/shot_main.c` (the usual attack, used by most kinds) |
+| 0x168158 | 0x168EE8 | `src/battle/shot_hand.c` (attack kind 0x65: a thing in the hand that goes to the opponent) |
 
 ## Landmarks in the game's code
 
