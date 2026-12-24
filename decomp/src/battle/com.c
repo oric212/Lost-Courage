@@ -15,7 +15,6 @@ typedef struct {
     s32 unk34;
 } ComMember;
 
-void func_00120FF0(ComWork *com);
 void func_00121550(ComWork *com);
 void func_001215F8(ComWork *com);
 void func_00123BE0(void);
@@ -55,14 +54,14 @@ void Com_ResetAll(void) {
             com->chara = i;
             Com_InitSeq(com);
             Com_BindSide(com);
-            com->stick[0] = -0x80;
-            com->stick[1] = -0x80;
-            com->stick[2] = -0x80;
-            com->stick[3] = -0x80;
-            com->unk24[0] = -0x80;
-            com->unk24[1] = -0x80;
-            com->unk24[2] = -0x80;
-            com->unk24[3] = -0x80;
+            com->pad.stick[0] = 0x80;
+            com->pad.stick[1] = 0x80;
+            com->pad.stick[2] = 0x80;
+            com->pad.stick[3] = 0x80;
+            com->prevPad.stick[0] = 0x80;
+            com->prevPad.stick[1] = 0x80;
+            com->prevPad.stick[2] = 0x80;
+            com->prevPad.stick[3] = 0x80;
             chara = func_00126040(com);
             com->speed = func_00202DC0(chara)->unk30;
             com->level = func_00202DC0(chara)->unk34;
@@ -143,7 +142,7 @@ void Com_Update(void) {
                 com->unk11E4 = func_0023FD78(chara, com->level);
                 com->unk11E8 = func_0023FD98(chara, com->level);
             }
-            func_00120FF0(com);
+            Com_ClearPad(com);
             func_00124768(com);
             Com_Think(com);
             com->seq.isBusy = Com_RunSeq(com);

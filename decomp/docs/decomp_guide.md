@@ -103,6 +103,8 @@ Learned on BT2:
 - A block of statements behind the later branches, reached from two places, with addresses built from an earlier base: it stands twice in the source and was merged (`Com_Queue`).
 - `v0` and `v1` swapped around a library call: look for a missing prototype first; `ninja` warns about a pointer made from an integer (`Com_Term`).
 - `li v1,30; slt` instead of `slti`: the limit is a variable, compared from the left (`Com_RunSeq`).
+- A loop with a `break` that comes out twice, once in front of the loop: the exit is a `goto` behind the block (`Com_Choose`).
+- `slti` 8, then `slti` 6 for "6 or 7": a `switch` with two cases (`Is6Or7`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

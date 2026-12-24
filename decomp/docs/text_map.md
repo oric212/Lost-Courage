@@ -49,6 +49,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x11D978 | 0x11E688 | `src/battle/stg_trace.c` (sight lines, triangles for shadows; the calls of `StgCol_FirstBit` prove that it is another file) |
 | 0x11E688 | 0x11EC10 | `src/battle/com.c` (the opponent controlled by the console: set-up, one frame; the calls of `Com_GetMotion` prove the end) |
 | 0x11EC10 | 0x11FF78 | `src/battle/com_seq.c` (the player of its button sequences; the end is a guess) |
+| 0x11FF78 | 0x120FF0 | `src/battle/com_think.c` (the rules the opponent decides by; the padding of the next tables proves the end) |
+| 0x120FF0 | 0x121550 | `src/battle/com_pad.c` (its controller: stick towards a place, turning, mashing; the borders are a guess) |
 
 ## Landmarks in the game's code
 

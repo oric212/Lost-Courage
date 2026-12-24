@@ -24,11 +24,6 @@ typedef struct {
 } ComGauge;
 
 s32 func_00122EC0(ComWork *com, s32 arg1, s32 arg2);
-void func_00120E98(ComWork *com, s32 arg1);
-s32 func_00120CC8(ComWork *com);
-void func_00121218(ComWork *com, s32 bit);
-void func_00121270(ComWork *com);
-void func_00121388(ComWork *com);
 void func_00123CD8(ComWork *com, f32 *from, f32 *to);
 void func_00124098(ComWork *com);
 s32 func_001FA3A8(s32 motion); /* its flags */
@@ -245,7 +240,7 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
     case 7:
         return state->unk148 == 0;
     case 8:
-        if ((state->unk18 & 1)) {
+        if ((state->blast[6] & 1)) {
             return 0;
         }
         return 1;
@@ -267,7 +262,7 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         return 0;
     case 11:
         if (state->unk120 > -1.0f && state->unk120 <= value + 0.01f) {
-            if (state->unk90 != 26) {
+            if (state->motion != 26) {
                 return 1;
             }
         }
@@ -442,26 +437,26 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
         return 1;
     case 0xF9:
         if (com->state.unk130 == 0x48) {
-            func_00121270(com);
+            Com_SwingStick(com);
             return 1;
         }
         break;
     case 0xF7:
         if (com->state.unk130 == 0x47) {
-            func_00121388(com);
+            Com_TurnStick(com);
             return 1;
         }
         break;
     case 0xF8:
         if (com->state.unk130 == 0x47) {
-            func_00121388(com);
-            func_00121218(com, 0x100);
+            Com_TurnStick(com);
+            Com_Mash(com, 0x100);
             return 1;
         }
         break;
     case 0xF6:
         if (func_00126058(com, 15, 1)) {
-            func_00121218(com, 0x2000);
+            Com_Mash(com, 0x2000);
             return 1;
         }
         break;
@@ -537,7 +532,7 @@ u8 Com_RunSeq(ComWork *com) {
         }
     }
     if (seq->id != -1 && seq->step != -1) {
-        com->pad = Com_GetPad(&data->step[seq->id][seq->step], com->dirs, seq->frame, com->speed);
+        com->pad.pad = Com_GetPad(&data->step[seq->id][seq->step], com->prevPad.pad, seq->frame, com->speed);
     }
     return 1;
 }
@@ -692,11 +687,11 @@ s32 Com_GetMask(ComWork *com) {
 void Com_BindSide(ComWork *com) {
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
         if (gBattle->setup.mode == 4) {
-            com->unk11D0 = &gBattle->archive[gBattle->archive[7] / 4];
+            com->rules = (ComRules *)&gBattle->archive[gBattle->archive[7] / 4];
         } else {
-            com->unk11D0 = ((ComChara *)func_00126040(com))->file->unk990;
+            com->rules = ((ComChara *)func_00126040(com))->file->unk990;
         }
-        com->unk11D4 = (u8 *)com->unk11D0 + 0x10;
+        com->rule = com->rules->rule;
     }
 }
 
@@ -704,7 +699,7 @@ void Com_BindSide(ComWork *com) {
 void Com_Think(ComWork *com) {
     s32 next;
 
-    if (com->unk11D0 == NULL) {
+    if (com->rules == NULL) {
         return;
     }
     if (gBattle->setup.mode == 5) {
@@ -725,8 +720,8 @@ void Com_Think(ComWork *com) {
         }
         com->unk11EC = 0;
     }
-    next = func_00120CC8(com);
+    next = Com_Choose(com);
     if (next >= 0) {
-        func_00120E98(com, next);
+        Com_StartRule(com, next);
     }
 }

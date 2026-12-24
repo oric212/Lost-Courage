@@ -1,0 +1,853 @@
+#include "common.h"
+#include "battle/battle_work.h"
+#include "battle/com.h"
+#include "game/game_work.h"
+#include "sys/lib.h"
+
+/* How the opponent controlled by the console decides what to do: a list of rules, the first that holds is taken. */
+
+#define PI 3.1415926f
+
+typedef struct {
+    u8 unk0[0xB8C];
+    s32 unkB8C;
+    u8 unkB90[0x980];
+    s32 unk1510;
+} ComChara;
+
+typedef struct {
+    u8 unk0[0x14];
+    s32 unk14;
+} ComGauge;
+
+typedef struct {
+    u8 unk0[0x20];
+    s32 frame;
+} ComClock;
+
+ComGauge *func_00202E80(ComChara *chara);
+f32 func_00203AC8(ComChara *chara);
+f32 func_00203B10(ComChara *chara);
+s32 func_0020C730(s32 side);
+s32 func_0020C780(s32 side);
+s32 func_0020C7D0(s32 side);
+s32 func_0020C820(s32 side);
+s32 func_00211310(ComChara *chara, s32 word, s32 bit);
+s32 func_00212878(ComChara *chara);
+f32 func_00217330(ComChara *chara);
+s32 func_0023BD30(ComChara *chara);
+s32 func_0023D4E0(ComChara *chara, s32 arg1);
+s32 func_0023D740(ComChara *chara, s32 arg1);
+s32 func_0023D9D0(ComChara *chara, s32 arg1);
+s32 func_0023DAE8(ComChara *chara, s32 arg1);
+s32 func_00240FA0(ComChara *chara, s32 arg1);
+
+extern ComClock *D_00387930;
+
+s32 Is4(s32 kind) {
+    return kind == 4;
+}
+
+s32 Is3(s32 kind) {
+    return kind == 3;
+}
+
+s32 Is2(s32 kind) {
+    return kind == 2;
+}
+
+s32 Is6Or7(s32 kind) {
+    switch (kind) {
+    case 6:
+    case 7:
+        return 1;
+    }
+    return 0;
+}
+
+/* A test without a number: `arg` says whether it has to be true or false. */
+#define BOOL(test)            \
+    if (test) {               \
+        if (arg) {            \
+            return 1;         \
+        }                     \
+    } else {                  \
+        if (!arg) {           \
+            return 1;         \
+        }                     \
+    }                         \
+    return 0
+
+u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
+    ComState *state = &com->state;
+    ComChara *chara = func_00126040(com);
+    f32 ten = arg * 10.0f;
+    f32 rate = arg * 0.01f;
+    s32 num;
+
+    switch (kind) {
+    case 0:
+    case 2:
+        return 1;
+    case 1:
+        if (rand() % 100 < arg) {
+            return 1;
+        }
+        return 0;
+    case 3:
+        if (gBattle->setup.stageLoaded == arg) {
+            return 1;
+        }
+        return 0;
+    case 4:
+        if (D_00387930->frame >= arg * 30) {
+            return 1;
+        }
+        return 0;
+    case 5:
+        if (D_00387930->frame < arg * 30) {
+            return 1;
+        }
+        return 0;
+    case 6:
+        if (state->dist >= ten) {
+            return 1;
+        }
+        return 0;
+    case 7:
+        if (state->dist < ten) {
+            return 1;
+        }
+        return 0;
+    case 8:
+        if (state->angle >= arg / 180.0f * PI) {
+            return 1;
+        }
+        return 0;
+    case 9:
+        if (state->angle < arg / 180.0f * PI) {
+            return 1;
+        }
+        return 0;
+    case 10:
+        if (state->unk88 >= ten) {
+            return 1;
+        }
+        return 0;
+    case 11:
+        if (state->unk88 < ten) {
+            return 1;
+        }
+        return 0;
+    case 12:
+        if (func_00217330(chara) >= ten) {
+            return 1;
+        }
+        return 0;
+    case 13:
+        if (func_00217330(chara) < ten) {
+            return 1;
+        }
+        return 0;
+    case 14:
+        if (func_00203AC8(chara) >= rate) {
+            return 1;
+        }
+        return 0;
+    case 15:
+        if (func_00203AC8(chara) < rate) {
+            return 1;
+        }
+        return 0;
+    case 16:
+        if (func_00203B10(chara) >= rate) {
+            return 1;
+        }
+        return 0;
+    case 17:
+        if (func_00203B10(chara) < rate) {
+            return 1;
+        }
+        return 0;
+    case 18:
+        if (func_00202E80(chara)->unk14 >= arg * 100000) {
+            return 1;
+        }
+        return 0;
+    case 19:
+        if (func_00202E80(chara)->unk14 < arg * 100000) {
+            return 1;
+        }
+        return 0;
+    case 20:
+        if (state->unk9C >= rate) {
+            return 1;
+        }
+        return 0;
+    case 21:
+        if (state->unk9C < rate) {
+            return 1;
+        }
+        return 0;
+    case 22:
+        if (state->unkA0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 23:
+        if (state->unkA0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 24:
+        if (state->unkA4 >= arg * 100000) {
+            return 1;
+        }
+        return 0;
+    case 25:
+        if (state->unkA4 < arg * 100000) {
+            return 1;
+        }
+        return 0;
+    case 26:
+        if (func_00203AC8(chara) >= state->unk9C) {
+            return 1;
+        }
+        return 0;
+    case 27:
+        if (func_00203AC8(chara) < state->unk9C) {
+            return 1;
+        }
+        return 0;
+    case 28:
+        if (com->speed >= arg) {
+            return 1;
+        }
+        return 0;
+    case 29:
+        if (com->speed < arg) {
+            return 1;
+        }
+        return 0;
+    case 30:
+        if (state->unk130 == arg) {
+            return 1;
+        }
+        return 0;
+    case 31:
+        if (state->unk130 != arg) {
+            return 1;
+        }
+        return 0;
+    case 32:
+        if (Com_GetMotion(com) == arg) {
+            return 1;
+        }
+        return 0;
+    case 33:
+        if (Com_GetMotion(com) != arg) {
+            return 1;
+        }
+        return 0;
+    case 34:
+        if (Com_GetMotionRate(com) >= rate) {
+            return 1;
+        }
+        return 0;
+    case 35:
+        if (Com_GetMotionRate(com) < rate) {
+            return 1;
+        }
+        return 0;
+    case 36:
+        if (state->motion == arg) {
+            return 1;
+        }
+        return 0;
+    case 37:
+        if (state->motion != arg) {
+            return 1;
+        }
+        return 0;
+    case 39:
+        if (state->unk94 == arg) {
+            return 1;
+        }
+        return 0;
+    case 40:
+        if (state->unk94 != arg) {
+            return 1;
+        }
+        return 0;
+    case 41:
+        if (state->unk98 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 42:
+        if (state->unk98 < rate) {
+            return 1;
+        }
+        return 0;
+    case 38:
+        BOOL(state->unk124 || state->unk125);
+    case 43:
+        if (state->unkA8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 44:
+        if (state->unkA8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 45:
+        if (state->unkAC >= rate) {
+            return 1;
+        }
+        return 0;
+    case 46:
+        if (state->unkAC < rate) {
+            return 1;
+        }
+        return 0;
+    case 47:
+        if (state->unkB0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 48:
+        if (state->unkB0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 49:
+        if (com->unk11D8 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 50:
+        if (com->unk11D8 < arg) {
+            return 1;
+        }
+        return 0;
+    case 51:
+        if (com->unk11DC >= arg) {
+            return 1;
+        }
+        return 0;
+    case 52:
+        if (com->unk11DC < arg) {
+            return 1;
+        }
+        return 0;
+    case 53:
+        if (com->unk11E0 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 54:
+        if (com->unk11E0 < arg) {
+            return 1;
+        }
+        return 0;
+    case 55:
+        if (com->unk11E4 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 56:
+        if (com->unk11E4 < arg) {
+            return 1;
+        }
+        return 0;
+    case 57:
+        if (com->unk11E8 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 58:
+        if (com->unk11E8 < arg) {
+            return 1;
+        }
+        return 0;
+    case 59:
+        if (state->unkB4 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 60:
+        if (state->unkB4 < rate) {
+            return 1;
+        }
+        return 0;
+    case 61:
+        if (state->unkB8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 62:
+        if (state->unkB8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 63:
+        if (state->unkBC >= rate) {
+            return 1;
+        }
+        return 0;
+    case 64:
+        if (state->unkBC < rate) {
+            return 1;
+        }
+        return 0;
+    case 65:
+        if (state->unkC0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 66:
+        if (state->unkC0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 67:
+        if (state->unkC4 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 68:
+        if (state->unkC4 < rate) {
+            return 1;
+        }
+        return 0;
+    case 69:
+        if (state->unkC8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 70:
+        if (state->unkC8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 71:
+        if (state->unkCC >= rate) {
+            return 1;
+        }
+        return 0;
+    case 72:
+        if (state->unkCC < rate) {
+            return 1;
+        }
+        return 0;
+    case 73:
+        if (state->unkD0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 74:
+        if (state->unkD0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 75:
+        if (state->unkD4 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 76:
+        if (state->unkD4 < rate) {
+            return 1;
+        }
+        return 0;
+    case 77:
+        if (state->unkD8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 78:
+        if (state->unkD8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 79:
+        if (state->unkDC >= rate) {
+            return 1;
+        }
+        return 0;
+    case 80:
+        if (state->unkDC < rate) {
+            return 1;
+        }
+        return 0;
+    case 81:
+        if (state->unkE0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 82:
+        if (state->unkE0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 83:
+        if (state->unkE4 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 84:
+        if (state->unkE4 < rate) {
+            return 1;
+        }
+        return 0;
+    case 85:
+        if (state->unkE8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 86:
+        if (state->unkE8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 87:
+        if (state->unkEC >= rate) {
+            return 1;
+        }
+        return 0;
+    case 88:
+        if (state->unkEC < rate) {
+            return 1;
+        }
+        return 0;
+    case 89:
+        if (state->unkF0 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 90:
+        if (state->unkF0 < rate) {
+            return 1;
+        }
+        return 0;
+    case 91:
+        if (state->unkF4 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 92:
+        if (state->unkF4 < rate) {
+            return 1;
+        }
+        return 0;
+    case 93:
+        if (state->unkF8 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 94:
+        if (state->unkF8 < rate) {
+            return 1;
+        }
+        return 0;
+    case 95:
+        if (state->unk104 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 96:
+        if (state->unk104 < rate) {
+            return 1;
+        }
+        return 0;
+    case 97:
+        if (state->unk108 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 98:
+        if (state->unk108 < rate) {
+            return 1;
+        }
+        return 0;
+    case 99:
+        if (state->unk10C >= rate) {
+            return 1;
+        }
+        return 0;
+    case 100:
+        if (state->unk10C < rate) {
+            return 1;
+        }
+        return 0;
+    case 101:
+        if (state->unk110 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 102:
+        if (state->unk110 < rate) {
+            return 1;
+        }
+        return 0;
+    case 103:
+        if (state->unk114 >= rate) {
+            return 1;
+        }
+        return 0;
+    case 104:
+        if (state->unk114 < rate) {
+            return 1;
+        }
+        return 0;
+    case 105:
+        if (chara->unk1510 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 106:
+        if (chara->unk1510 < arg) {
+            return 1;
+        }
+        return 0;
+    case 107:
+        if (state->unk118 >= arg) {
+            return 1;
+        }
+        return 0;
+    case 108:
+        if (state->unk118 < arg) {
+            return 1;
+        }
+        return 0;
+    case 109:
+        BOOL(func_00212878(chara));
+    case 110:
+        BOOL(func_00126058(com, 0, 0x400000));
+    case 111:
+        if (gGameWork->unk478.unkC == arg) {
+            return 1;
+        }
+        return 0;
+    case 112:
+        if (gGameWork->unk478.unkC >= arg) {
+            return 1;
+        }
+        return 0;
+    case 113:
+        if (gGameWork->unk478.unkC <= arg) {
+            return 1;
+        }
+        return 0;
+    case 114:
+        BOOL(func_0023D740(chara, 0));
+    case 115:
+        BOOL(func_0023D740(chara, 1));
+    case 116:
+        BOOL(func_0023D4E0(chara, 2));
+    case 117:
+        BOOL(func_0023D4E0(chara, 3));
+    case 118:
+        BOOL(func_0023D4E0(chara, 4));
+    case 119:
+        BOOL(Is4(func_00240FA0(chara, 0)));
+    case 120:
+        BOOL(Is4(func_00240FA0(chara, 1)));
+    case 121:
+        BOOL(Is3(func_00240FA0(chara, 0)));
+    case 122:
+        BOOL(Is3(func_00240FA0(chara, 1)));
+    case 123:
+        BOOL(Is2(func_00240FA0(chara, 0)));
+    case 124:
+        BOOL(Is2(func_00240FA0(chara, 1)));
+    case 125:
+        BOOL(Is6Or7(func_00240FA0(chara, 0)));
+    case 126:
+        BOOL(Is6Or7(func_00240FA0(chara, 1)));
+    case 127:
+        BOOL(state->blast[0] & 0xA);
+    case 128:
+        BOOL(state->blast[1] & 0xA);
+    case 129:
+        BOOL(state->blast[2] & 0xA);
+    case 130:
+        BOOL(state->blast[3] & 0xA);
+    case 131:
+        BOOL(state->blast[4] & 0xA);
+    case 132:
+        BOOL(state->blast[5] & 0xA);
+    case 133:
+        BOOL(state->blast[6] & 0xA);
+    case 134:
+        BOOL(state->unk148);
+    case 135:
+        BOOL(state->unk138 + state->unk13C > 0);
+    case 136:
+        BOOL(state->unk144 + state->unk140 > 0);
+    case 137:
+        BOOL(func_0023BD30(chara));
+    case 138:
+        BOOL(func_0023D9D0(chara, 0));
+    case 139:
+        BOOL(func_0023D9D0(chara, 1));
+    case 140:
+        BOOL(func_0023D9D0(chara, 2));
+    case 141:
+        BOOL(func_0023D9D0(chara, 3));
+    case 142:
+        BOOL(func_0023DAE8(chara, 0));
+    case 143:
+        BOOL(func_0023DAE8(chara, 1));
+    case 144:
+        BOOL(func_0023DAE8(chara, 2));
+    case 145:
+        BOOL(func_00126058(com, 0, 0x800));
+    case 146:
+        BOOL(state->unk8C & 1);
+    case 147:
+        num = func_0020C730(com->side);
+        num += func_0020C780(com->side);
+        num += func_0020C7D0(com->side);
+        num += func_0020C820(com->side);
+        BOOL(num > 0);
+    case 148:
+        BOOL(state->unk8C & 2);
+    case 149:
+        BOOL(state->unk20);
+    case 150:
+        BOOL(func_00126058(com, 0, 1));
+    case 151:
+        BOOL(chara->unkB8C <= 0 && !func_00211310(chara, 0, 1));
+    case 152:
+        BOOL(func_00126058(com, 0, 2));
+    case 153:
+        BOOL(state->unk8C & 4);
+    case 154:
+        BOOL(func_00126058(com, 0, 4));
+    case 155:
+        BOOL(state->unk8C & 8);
+    case 156:
+        BOOL(func_00126058(com, 0, 0x4000));
+    case 157:
+        BOOL(state->unk8C & 0x10);
+    case 158:
+        BOOL(func_00126058(com, 0, 0x400));
+    case 159:
+        BOOL(func_00126058(com, 1, 1));
+    case 160:
+        if (state->unk11C >= arg * 30) {
+            return 1;
+        }
+        return 0;
+    case 161:
+        if (state->unk11C < arg * 30) {
+            return 1;
+        }
+        return 0;
+    case 162:
+        BOOL(func_00126058(com, 15, 1));
+    }
+    return 0;
+}
+
+/* The first rule that holds, -1: none. A test that the rule before has already passed is not made again. */
+s32 Com_Choose(ComWork *com) {
+    ComRule *rule;
+    ComRule *prev;
+    s32 mask;
+    s32 bit;
+    s32 num;
+    s32 passed;
+    s32 i;
+    s32 j;
+
+    if (com->rules == NULL) {
+        return -1;
+    }
+    if (com->rule == NULL) {
+        return -1;
+    }
+    mask = Com_GetMask(com);
+    if (mask == 0) {
+        return -1;
+    }
+    num = com->rules->num;
+    passed = 0;
+    rule = NULL;
+    for (i = 0; i < num; i++) {
+        prev = rule;
+        rule = &com->rule[i];
+        bit = 1 << rule->group;
+        if (mask & bit) {
+            if (prev != NULL) {
+                if (rule->group == prev->group) {
+                    if (rule->test[passed * 2] == prev->test[passed * 2] && rule->test[passed * 2 + 1] == prev->test[passed * 2 + 1]) {
+                        continue;
+                    }
+if (passed > 0) {
+for (j = passed - 1; j >= 0; j--) {
+if (rule->test[j * 2] == prev->test[j * 2] && rule->test[j * 2 + 1] == prev->test[j * 2 + 1]) {
+goto test;
+}
+passed--;
+}
+}
+                } else {
+                    passed = 0;
+                }
+            }
+test:
+for (j = passed; j < 8; j++) {
+if (Com_Test(com, rule->test[j * 2], rule->test[j * 2 + 1])) {
+passed++;
+} else {
+break;
+}
+}
+            if (passed == 8) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+void Com_StartRule(ComWork *com, s32 idx) {
+    ComRule *rule;
+    s32 i;
+
+    if (com->rules == NULL) {
+        return;
+    }
+    if (com->rule == NULL) {
+        return;
+    }
+    if (idx < com->rules->num) {
+        rule = &com->rule[idx];
+        if (gBattle->setup.mode != 4) {
+            switch (com->speed) {
+            case 0:
+                Com_Queue(com, 0x76, 0);
+                Com_Queue(com, 0x76, 0);
+                Com_Queue(com, 0x77, 0);
+            case 1:
+                Com_Queue(com, 0x77, 0);
+            case 2:
+                Com_Queue(com, 0x76, 0);
+                Com_Queue(com, 0x76, 0);
+                break;
+            case 3:
+                Com_Queue(com, 0x76, 0);
+            case 4:
+                break;
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            if (rule->seq[i] != 0xFF) {
+                Com_Queue(com, rule->seq[i], rule->mask);
+            }
+        }
+    }
+}

@@ -1,4 +1,4 @@
-// The opponent controlled by the console (src/battle/com.c, com_seq.c): set-up and the player of its button sequences. BT3 has
+// The opponent controlled by the console (src/battle/com*.c). BT3 has
 // another design (BtlAi...), so all names are from what BT2's code does.
 Com_BindFiles = 0x0011E688; // type:func
 Com_ResetAll = 0x0011E6C0; // type:func
@@ -31,4 +31,17 @@ Com_GetMask = 0x0011FD98; // type:func // guess
 Com_BindSide = 0x0011FE00; // type:func
 Com_Think = 0x0011FE80; // type:func
 gCom = 0x003876FC; // size:0x4
+Is4 = 0x0011FF78; // type:func
+Is3 = 0x0011FF88; // type:func
+Is2 = 0x0011FF98; // type:func
+Is6Or7 = 0x0011FFA8; // type:func
+Com_Test = 0x0011FFD0; // type:func
+Com_Choose = 0x00120CC8; // type:func
+Com_StartRule = 0x00120E98; // type:func
+Com_ClearPad = 0x00120FF0; // type:func
+Com_StickTo = 0x00121050; // type:func
+Com_Mash = 0x00121218; // type:func
+Com_SwingStick = 0x00121270; // type:func
+Com_TurnStick = 0x00121388; // type:func
+Com_GetPadState = 0x001214F8; // type:func
 sMotionGroup = 0x0036CC20; // size:0x168
