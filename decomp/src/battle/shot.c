@@ -67,17 +67,17 @@ void func_0020CCC0(s32 side);
 
 extern EftClass gShotNullSlotClass, gShotNullClass, gShotLinkSlotClass, gShotLinkClass, gShotVolleySlotClass;
 extern EftClass gShotVolleyClass, gShotBallSlotClass, gShotBallClass, gShotRingSlotClass, gShotRingClass;
-extern EftClass gShotRushSlotClass, gShotRushClass, D_00341600, D_00341618, D_00341630, D_00341648, D_00341660;
-extern EftClass D_00341678, D_00341690, D_003416A8, D_003416C0, D_003416D8, D_003416F0, D_00341708, D_00341720;
-extern EftClass D_00341738, D_00341750, D_00341768, D_00341780, D_00341798, D_003417B0, D_003417C8, D_003417E0;
-extern EftClass D_003417F8, D_00341810, D_00341828, D_00341840, D_00341858, D_00341870, D_00341888, D_003418A0;
-extern EftClass D_003418B8, D_003418D0, D_003418E8, D_00341900, D_00341918, D_00341930, D_00341948, D_00341960;
-extern EftClass D_00341978, D_00341990, D_003419A8, D_003419C0, D_003419D8, D_003419F0, D_00341A08, D_00341A20;
-extern EftClass D_00341A38, D_00341A50, D_00341A68, D_00341A80, D_00341A98, D_00341AB0, D_00341AC8, D_00341AE0;
-extern EftClass D_00341AF8, D_00341B10, D_00341B28, D_00341B40, D_00341B58, D_00341B70, D_00341B88, D_00341BA0;
-extern EftClass D_00341BB8, D_00341BD0, D_00341BE8, D_00341C00, D_00341C18, D_00341C30, D_00341C48, D_00341C60;
-extern EftClass D_00341C78, D_00341C90, D_00341CA8, D_00341CC0, D_00341CD8, D_00341CF0, D_00341D08, D_00341D20;
-extern EftClass D_00341D50, D_00341D68, D_00341D80, D_00341D98;
+extern EftClass gShotRushSlotClass, gShotRushClass, gShotEchoSlotClass, gShotEchoClass, D_00341630, D_00341648;
+extern EftClass D_00341660, D_00341678, D_00341690, D_003416A8, D_003416C0, D_003416D8, D_003416F0, D_00341708;
+extern EftClass D_00341720, D_00341738, D_00341750, D_00341768, D_00341780, D_00341798, D_003417B0, D_003417C8;
+extern EftClass D_003417E0, D_003417F8, D_00341810, D_00341828, D_00341840, D_00341858, D_00341870, D_00341888;
+extern EftClass D_003418A0, D_003418B8, D_003418D0, D_003418E8, D_00341900, D_00341918, D_00341930, D_00341948;
+extern EftClass D_00341960, D_00341978, D_00341990, D_003419A8, D_003419C0, D_003419D8, D_003419F0, D_00341A08;
+extern EftClass D_00341A20, D_00341A38, D_00341A50, D_00341A68, D_00341A80, D_00341A98, D_00341AB0, D_00341AC8;
+extern EftClass D_00341AE0, D_00341AF8, D_00341B10, D_00341B28, D_00341B40, D_00341B58, D_00341B70, D_00341B88;
+extern EftClass D_00341BA0, D_00341BB8, D_00341BD0, D_00341BE8, D_00341C00, D_00341C18, D_00341C30, D_00341C48;
+extern EftClass D_00341C60, D_00341C78, D_00341C90, D_00341CA8, D_00341CC0, D_00341CD8, D_00341CF0, D_00341D08;
+extern EftClass D_00341D20, D_00341D50, D_00341D68, D_00341D80, D_00341D98;
 
 void Shot_Init(EftTask *task, void *param);
 void Shot_Term(EftTask *task);
@@ -89,9 +89,9 @@ void ShotChar_Update(EftTask *task);
 EftClass gShotClass = { Shot_Update, Shot_Init, Shot_Term };
 EftClass gShotCharClass = { ShotChar_Update, ShotChar_Init, ShotChar_Term };
 ShotKind gShotKind[SHOT_KIND_NUM] = {
-    { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 }, { &D_00341600, &D_00341618 },
-    { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 }, { &D_00341CF0, &D_00341D08 },
-    { &D_00341CF0, &D_00341D08 }, { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 },
+    { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 }, { &gShotEchoSlotClass, &gShotEchoClass },
+    { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass }, { &D_00341CF0, &D_00341D08 },
+    { &D_00341CF0, &D_00341D08 }, { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass },
     { &D_003416C0, &D_003416D8 }, { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
@@ -152,28 +152,28 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341990, &D_003419A8 },
     { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 },
-    { &D_00341CF0, &D_00341D08 }, { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 },
-    { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass },
+    { &gShotEchoSlotClass, &gShotEchoClass }, { &D_00341CF0, &D_00341D08 }, { &gShotNullSlotClass, &gShotNullClass },
     { &D_00341AE0, &D_00341AF8 }, { &gShotNullSlotClass, &gShotNullClass }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &gShotNullSlotClass, &gShotNullClass },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_003417E0, &D_003417F8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_003417E0, &D_003417F8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_00341AE0, &D_00341AF8 }, { &D_00341960, &D_00341978 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341960, &D_00341978 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
-    { &gShotRushSlotClass, &gShotRushClass }, { &D_00341870, &D_00341888 }, { &gShotRushSlotClass, &gShotRushClass },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &gShotRushSlotClass, &gShotRushClass }, { &D_00341870, &D_00341888 },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
-    { &gShotRushSlotClass, &gShotRushClass }, { &D_00341A20, &D_00341A38 }, { &gShotRushSlotClass, &gShotRushClass },
-    { &gShotNullSlotClass, &gShotNullClass }, { &D_00341D50, &D_00341D68 }, { &D_00341D50, &D_00341D68 },
-    { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
+    { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass }, { &D_00341A20, &D_00341A38 },
+    { &gShotRushSlotClass, &gShotRushClass }, { &gShotNullSlotClass, &gShotNullClass }, { &D_00341D50, &D_00341D68 },
+    { &D_00341D50, &D_00341D68 }, { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotVolleySlotClass, &gShotVolleyClass },
     { &gShotRingSlotClass, &gShotRingClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },

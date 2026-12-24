@@ -46,7 +46,9 @@ typedef struct {
 /* What all shots of a slot share. */
 typedef struct {
     ShotFxSort *sort; /* 16 of them, in the file */
-    u8 unk4[0x1E74];
+    u8 unk4[0x654];
+    s32 echoFile[8]; /* 0x658: one for each part of sort 5 */
+    u8 unk678[0x1800];
     ShotSlot *slot; /* 0x1E78 */
     s32 unk1E7C;
 } ShotFxGroup; /* 0x1E80 */
