@@ -65,6 +65,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x12D390 | 0x12D868 | `src/battle/effect_aim.c` (where an effect flies; both ends are guesses) |
 | 0x12D868 | 0x12E888 | `src/gfx/poly_prim.c` (projection of those polygons, single triangles as packets) |
 | 0x12E888 | 0x12F208 | `src/gfx/screen_tex.c` (small copy of the picture as a texture) |
+| 0x12F208 | 0x130CC8 | `src/gfx/bubble.c` (air bubbles under water) |
 
 ## Landmarks in the game's code
 

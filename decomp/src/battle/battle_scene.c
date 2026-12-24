@@ -4,6 +4,7 @@
 #include "battle/battle_work.h"
 #include "battle/effect.h"
 #include "game/save_data.h"
+#include "gfx/bubble.h"
 #include "gfx/screen_tex.h"
 #include "sys/vu0.h"
 #include "sys/lib.h"
@@ -48,7 +49,6 @@ extern s32 D_00342A28[];
 extern s32 D_00343600[];
 
 void ViewClip_Init(void);
-void func_0012F2C0(Effect *effect);
 void func_00138640(void);
 void func_0013BE90(Effect *effect);
 void func_001E4C08(void);
@@ -537,6 +537,6 @@ void BtlScene_UpdateRecords(void) {
     }
     for (i = 0; i < work->num; i++) {
         func_0013BE90(&work->effect[i]);
-        func_0012F2C0(&work->effect[i]);
+        Bubble_Stub(&work->effect[i]);
     }
 }

@@ -1,0 +1,27 @@
+// Air bubbles under water (src/gfx/bubble.c): they rise, sway and vanish above the height that func_0013B350 gives. The
+// names are inferences from that.
+Bubble_StartBurst = 0x0012F208; // type:func // guess
+Bubble_Stub = 0x0012F2C0; // type:func // guess
+Bubble_Init = 0x0012F2C8; // type:func // guess
+Bubble_Term = 0x0012F3B0; // type:func // guess
+Bubble_Update = 0x0012F448; // type:func // guess
+Bubble_LoadTexture = 0x0012F478; // type:func // guess
+Bubble_Draw = 0x0012F498; // type:func // guess
+Bubble_EmitBody = 0x0012F4F8; // type:func // guess
+Bubble_EmitBurst = 0x0012F9B8; // type:func // guess
+Bubble_EmitView = 0x0012FC88; // type:func // guess
+Bubble_UpdateSides = 0x0012FEC0; // type:func // guess
+BubbleSide_UpdateTrail = 0x0012FF48; // type:func // guess
+BubbleSide_UpdateBurst = 0x0012FF68; // type:func // guess
+Bubble_UpdateViews = 0x0012FFD8; // type:func // guess
+Bubble_Alloc = 0x00130170; // type:func // guess
+Bubble_Add = 0x001301D0; // type:func // guess
+BubbleList_Update = 0x00130408; // type:func // guess
+Bubble_Move = 0x001304E0; // type:func // guess
+BubbleList_Draw = 0x00130678; // type:func // guess
+Bubble_Project = 0x00130770; // type:func // guess
+Bubble_IsOnScreen = 0x001307B0; // type:func // guess
+Bubble_GetRandomDir = 0x001307F8; // type:func // guess
+Bubble_DrawQuad = 0x001308C8; // type:func // guess
+Bubble_BindTexture = 0x00130C88; // type:func // guess
+gBubble = 0x00387E8C; // size:0x4 // guess

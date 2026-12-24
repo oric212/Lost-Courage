@@ -49,6 +49,7 @@ options:
     - config/symbols/poly.txt
     - config/symbols/effect_aim.txt
     - config/symbols/screen_tex.txt
+    - config/symbols/bubble.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

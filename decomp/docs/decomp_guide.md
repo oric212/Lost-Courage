@@ -128,6 +128,10 @@ Learned on BT2:
 - The same register for all values of a packet (`li $t8; sd $t8` again and again) while the register numbers have their own: `value = ...; packet[4] = value;` with one variable for the function.
 - A division of two constants that is still done at run time: the divisor was set in front of the loop or a branch and the quotient is taken where the compiler no longer knows it.
 - `beqz` over a single `li` where ours has `movz`: write both assignments in both branches (`if (!a) { width = 256; } else { width = 256; x = 256; }`); the common one is merged later.
+- `sll` and `addu` for an array in each round where ours steps a pointer: try an array of structs instead of `[n][2]`.
+- `mul.s $f20; mov.s $f12,$f20` in front of a call, after a second `rand()`: both random numbers are taken into variables first, the calls that use them follow.
+- `andi 1; andi 0xFF`: a flag that went through a `u8` (cast or inline function).
+- `move $v0,$a0; move $s1,$v0`: a `for` over a list that starts with the parameter.
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

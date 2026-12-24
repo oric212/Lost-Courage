@@ -28,3 +28,5 @@ sceVu0ScaleVector = 0x00312680; // type:func
 sceVu0RotMatrixZ = 0x003127E0; // type:func
 atanf = 0x0030CF58; // type:func // guess
 acosf = 0x0030D5F8; // type:func // guess
+sceVu0ScaleVectorXYZ = 0x00312FB0; // type:func
+sceVu0RotMatrixY = 0x00312930; // type:func

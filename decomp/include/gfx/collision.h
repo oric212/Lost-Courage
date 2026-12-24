@@ -95,7 +95,6 @@ void func_00295A20(ColSweep *sweep, ColCapsule *path);
 void func_00295D70(ColSphere *sphere, f32 *pos, f32 radius);
 f32 func_0029E000(f32 *a, f32 *b); /* distance */
 
-void func_00312FB0(f32 *out, f32 *in, f32 scale);
 
 /* Returns not 0 when a triangle of the mesh is hit. */
 typedef s32 (*ColFunc)(ColNode *node, void *work);

@@ -126,7 +126,7 @@ void StgCol_ClipSegToZone(ColBox *box, s32 zone, s32 first, s32 last, TraceWork 
         func_0028CF78(box, work->seg.from);
         ray = work->ray;
         sceVu0CopyVector(ray.from, work->seg.to);
-        func_00312FB0(ray.dir, ray.dir, -1.0f);
+        sceVu0ScaleVectorXYZ(ray.dir, ray.dir, -1.0f);
         if (func_0028D5A0(zoneBox, &ray, point)) {
             func_0028CF78(box, point);
         }
@@ -136,7 +136,7 @@ void StgCol_ClipSegToZone(ColBox *box, s32 zone, s32 first, s32 last, TraceWork 
     } else {
         ray = work->ray;
         sceVu0CopyVector(ray.from, work->seg.to);
-        func_00312FB0(ray.dir, ray.dir, -1.0f);
+        sceVu0ScaleVectorXYZ(ray.dir, ray.dir, -1.0f);
         func_0028CF78(box, point);
         if (func_0028D5A0(zoneBox, &ray, point)) {
             func_0028CF78(box, point);
