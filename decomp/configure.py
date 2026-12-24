@@ -69,11 +69,12 @@ def write_outside_symbols(target):
 
 def main():
     (ROOT / "build").mkdir(exist_ok=True)
-    headers = " ".join(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "include").rglob("*.*")))
+    tools = "scripts/cc.sh scripts/sony_as.py"
+    headers = tools + " " + " ".join(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "include").rglob("*.*")))
     out = [
         f"rule as\n  command = {AS} {AS_FLAGS} $in -o $out\n  description = AS $in",
         # The compiler only writes assembly; the modern assembler turns it into an object.
-        f"rule cc\n  command = sh {CC} $in $out.s {CC_FLAGS} $g && {AS} {CC_AS_FLAGS} $g include/gcc_prelude.inc "
+        f"rule cc\n  command = sh {CC} $in $out.s {CC_FLAGS} $g && {AS} {CC_AS_FLAGS} $g "
         f"$out.s -o $out && python3 scripts/set_abi.py $out\n  description = CC $in",
         f"rule ld\n  command = {LD} -EL $scripts -Map $out.map -o $out\n  description = LD $out",
         f"rule rom\n  command = {OBJCOPY} -O binary --gap-fill=0x00 $in $out\n  description = ROM $out",

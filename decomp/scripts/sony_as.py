@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Rewrites the compiler's assembly so that the modern assembler encodes it as Sony's did.
+
+Usage: python3 scripts/sony_as.py <file.s>        (changes the file; run on ee-gcc's output)
+
+Each rule names the function that proves it. Add one only for a proven case. Instructions written as data are left
+alone by the assembler: it puts no nop around them and never moves them into a delay slot, as Sony's did.
+"""
+
+import re
+import struct
+import sys
+
+R, F = r"\$(\d+|sp|fp)", r"\$f(\d+)"
+NUMBERS = {"sp": 29, "fp": 30}
+
+
+def gpr(name):
+    return NUMBERS.get(name) or int(name)
+
+
+def move_c1(opcode, rt, fs):
+    return f".word {opcode | rt << 16 | fs << 11:#x}"
+
+
+def load_constant(m):
+    """li.s: a constant whose low half is zero is built in $1; others come from .lit4, as with both assemblers."""
+    bits, = struct.unpack("<I", struct.pack("<f", float(m.group(2))))
+    if bits & 0xFFFF or not bits:
+        return m.group(0).strip()
+    return f".set noat\n\tlui\t$1,{bits >> 16:#x}\n\t{move_c1(0x44800000, 1, int(m.group(1)))}\n\t.set at"
+
+
+RULES = [
+    # `move` was daddu, everywhere.
+    (rf"move\s+{R},{R}", lambda m: f"daddu\t${m.group(1)},${m.group(2)},$0"),
+    # The modern assembler refuses cvt.w.s for this processor (Adx_BgmVolume).
+    (rf"cvt\.w\.s\s+{F},{F}", lambda m: f".word {0x46000024 | int(m.group(2)) << 11 | int(m.group(1)) << 6:#x}"),
+    # No nop between these and a neighbour that uses the register (Adx_VoiceVolume, Adx_BgmVolume).
+    (rf"mtc1\s+{R},{F}", lambda m: move_c1(0x44800000, gpr(m.group(1)), int(m.group(2)))),
+    (rf"mfc1\s+{R},{F}", lambda m: move_c1(0x44000000, gpr(m.group(1)), int(m.group(2)))),
+    (rf"li\.s\s+{F},(\S+)", load_constant),
+]
+RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result in RULES]
+
+
+def rewrite(line):
+    for pattern, result in RULES:
+        m = pattern.match(line)
+        if m:
+            return "\t" + result(m)
+    return line
+
+
+def main():
+    with open(sys.argv[1], encoding="latin-1", newline="\n") as f:
+        lines = f.read().split("\n")
+    with open(sys.argv[1], "w", encoding="latin-1", newline="\n") as f:
+        f.write("\n".join(map(rewrite, lines)))
+
+
+if __name__ == "__main__":
+    main()

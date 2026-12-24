@@ -25,6 +25,7 @@ options:
     - config/symbols/lib_strings.txt
     - config/symbols/lib_public.txt
     - config/symbols/sys_file.txt
+    - config/symbols/sys_adx.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
 
@@ -48,7 +49,8 @@ segments:
       - [0x000000, asm, cod/000000] # .text: Sony's crt0
       - [0x000258, c, main] # the game's own code
       - [0x0006D8, c, sys/file]
-      - [0x0012D0, asm, cod/0012D0]
+      - [0x0012D0, c, sys/adx]
+      - [0x001A10, asm, cod/001A10]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.

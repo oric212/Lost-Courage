@@ -1,5 +1,5 @@
 #!/bin/sh
-# cc.sh <source> <output.s> <flags...>: compiles C to assembly.
+# cc.sh <source> <output.s> <flags...>: compiles C to assembly and adjusts it for the modern assembler (sony_as.py).
 # ee-gcc is a 32-bit program that cannot open files on a Windows folder mounted into the container ("Value too large
 # for defined data type"), so it works on a copy in the container's own file system.
 set -e
@@ -10,4 +10,5 @@ trap 'rm -rf "$work"' EXIT
 cp -r include "$work/"
 cp --parents "$src" "$work/"
 (cd "$work" && /opt/ee-gcc/bin/ee-gcc "$@" -S "$src" -o out.s)
+python3 scripts/sony_as.py "$work/out.s"
 cp "$work/out.s" "$out"

@@ -43,7 +43,7 @@ def compile_c(src):
     out.mkdir(parents=True, exist_ok=True)
     asm, obj, g = str(out / "code.s"), out / "code.o", small_data(src)
     run(["sh", CC, src, asm, *CC_FLAGS.split(), g, "-DNON_MATCHING"])
-    run([AS, *CC_AS_FLAGS.split(), g, "include/gcc_prelude.inc", asm, "-o", str(obj)])
+    run([AS, *CC_AS_FLAGS.split(), g, asm, "-o", str(obj)])
     return obj
 
 

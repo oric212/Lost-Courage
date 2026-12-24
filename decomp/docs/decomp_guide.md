@@ -25,12 +25,14 @@ Functions are `Module_VerbNoun`, globals `gName`; names are unique over all file
 
 Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`, proven by the first modules. `-G0` for the overlay is expected, since its code never uses `$gp`.
 
-The compiler only writes assembly; the modern assembler encodes some of it differently from Sony's. `include/gcc_prelude.inc` corrects that. Extend it only for a proven case, and name the function.
+The compiler only writes assembly; the modern assembler encodes some of it differently from Sony's. `scripts/sony_as.py` rewrites those lines. Add a rule only for a proven case, and name the function.
 
 Learned on BT2:
 
 - Several differences that all move or add one instruction are usually one cause: read the first `!` line.
 - Inside a loop, write an index such as `id < N ? 0 : 1` where it is used. The compiler moves it out of the loop itself, as `li` / `movn`; assigned to a variable before the loop it becomes `xori` / `sll` (`File_GetSize`).
+- Saved registers swapped between two values that are otherwise equal: their number of uses differs. Compute a part shared by both arms of an `if` once, in front of it (`AdxSe_Play`).
+- `f(g(x) - 1)` and `v = g(x); f(v - 1)` load the other arguments of `f` in a different order (`Voice_FadeOut`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

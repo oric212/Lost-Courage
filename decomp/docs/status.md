@@ -10,7 +10,7 @@ Written 2026-12-24. Rewrite this file when the state changes.
 - Both images split and rebuild byte-identical from assembly (`configure.py`, `ninja`).
 
 - The compiler and its flags are settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8` reproduces the first modules.
-- Linked as C: `src/main.c` (start-up) and `src/sys/file.c` (file layer). `python scripts/progress.py` gives the figures.
+- Linked as C: `src/main.c` (start-up), `src/sys/file.c` (file layer) and `src/sys/adx.c` (streamed sound). `python scripts/progress.py` gives the figures.
 
 ## Open
 
