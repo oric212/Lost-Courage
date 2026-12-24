@@ -70,7 +70,7 @@ typedef struct {
 } BurstParam; /* 0x30 */
 
 void func_00191688(EftTask *task);
-void func_001918F8(EftTask *task, s32 arg1);
+s32 func_001918F8(EftTask *task, s32 arg1);
 s32 func_0019F8D0(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 s32 func_00207F88(s32 side);

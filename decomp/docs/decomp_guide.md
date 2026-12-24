@@ -201,6 +201,8 @@ Learned on BT2:
 - A constant loaded inside a loop right before its use, with the operands in source order (`mul.s $f12,$f3,$f12`), while other constants sit in saved registers: a variable set before the loop that found no register (`f32 step = ...;`, `ShotPress_AddRing`).
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 - A run of stores of one constant in another order: the last statement is often moved to the front. Try the orders of the statements with a script (`ShotHandSlot_Init`, `ShotPiece_StartPiece`).
+- After a call the original takes `$v1` where ours takes `$v0`: the callee returns a value that is not used. Declare it `s32` instead of `void` (`func_001918F8` in `ShotScene_UpdateRay`).
+- Two `andi` of one word in front of both branches, the second test first: `x & a ? !(x & b) : 0` (`ShotBeams_UpdateRain`). With `&&` they become one mask.
 - The same instruction in the delay slot of a branch and again in the arm behind it: every arm of an `if` / `else if` / `else` sets the variable itself, with the common case first (`ShotRelay_UpdateFx`, `ShotStick_UpdateFx`).
 - `if ((x & 1) && !(x & 2))` on a field becomes one 64-bit test (`ld; dsll; bne`). Separate `andi` tests come from nested `if`s; equal arms written out twice are merged again (`ShotRelay_PostUpdate`).
 - A bit test that jumps past the same test further down (`bnez` to behind it, `sll` of the next index in the delay slot): both use one inline helper with the index and the part as separate arguments, `1 << (line * 2 + end)` (`ShotNodes_Follow`).

@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/shot_fx.h"
@@ -100,7 +99,7 @@ typedef struct {
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
 void func_00174100(s32 side);
-void func_001918F8(EftTask *task, s32 arg1);
+s32 func_001918F8(EftTask *task, s32 arg1);
 void func_0019A7F0(s32 side, s32 arg1);
 void func_0019F8D0(FlashParam *param);
 void func_001CE4D0(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
@@ -158,7 +157,6 @@ ShotRay *ShotScene_GetFreeRay(ShotSceneWork *work) {
 }
 
 /* Kind 0x15A only: a ray with the second event. */
-#ifdef NON_MATCHING
 s32 ShotScene_UpdateRay(EftTask *task) {
     EftTask *owner = func_001F3758(task);
     ShotSceneWork *work = task->work;
@@ -206,9 +204,6 @@ s32 ShotScene_UpdateRay(EftTask *task) {
     }
     return isAlive;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_scene", ShotScene_UpdateRay);
-#endif
 
 void ShotScene_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
     ShotSceneWork *work = task->work;

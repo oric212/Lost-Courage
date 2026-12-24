@@ -178,7 +178,9 @@ segments:
       - [0x068EE8, c, battle/shot_debris]
       - [0x06A408, c, battle/shot_piece]
       - [0x06B2D8, c, battle/shot_scene]
-      - [0x06D7D8, asm, cod/06D7D8]
+      - [0x06D7D8, c, battle/shot_beams]
+      - [0x06EF50, c, battle/shot_split]
+      - [0x06FEC0, asm, cod/06FEC0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -238,7 +240,9 @@ segments:
       - [0x241B40, .data, battle/shot_debris]
       - [0x241B70, .data, battle/shot_piece]
       - [0x241BA0, .data, battle/shot_scene]
-      - [0x241BD0, data, cod/241BD0]
+      - [0x241BD0, .data, battle/shot_beams]
+      - [0x241C00, .data, battle/shot_split]
+      - [0x241C30, data, cod/241C30]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -323,7 +327,9 @@ segments:
       - [0x26E5B0, .rodata, battle/shot_debris]
       - [0x26E5D0, .rodata, battle/shot_piece]
       - [0x26E5F0, .rodata, battle/shot_scene]
-      - [0x26E650, rodata, cod/26E650]
+      - [0x26E650, .rodata, battle/shot_beams]
+      - [0x26E690, .rodata, battle/shot_split]
+      - [0x26E6A8, rodata, cod/26E6A8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -392,7 +398,9 @@ segments:
       - [0x2847E0, .lit4, battle/shot_debris]
       - [0x284844, .lit4, battle/shot_piece]
       - [0x284870, .lit4, battle/shot_scene]
-      - [0x284890, lit4, cod/284890]
+      - [0x284890, .lit4, battle/shot_beams]
+      - [0x2848A4, .lit4, battle/shot_split]
+      - [0x2848B0, lit4, cod/2848B0]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
