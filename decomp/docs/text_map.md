@@ -98,6 +98,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x15A370 | 0x15AD08 | `src/battle/shot_gather.c` (attack kinds with a ball that is gathered, then thrown) |
 | 0x15AD08 | 0x15C038 | `src/battle/shot_press.c` (long finishing attack that presses against the opponent; guess) |
 | 0x15C038 | 0x15CCB0 | `src/battle/shot_orbs.c` (attack kind that brings out several objects and lets them go together) |
+| 0x15CCB0 | 0x15D7C0 | `src/battle/shot_flash.c` (attack kind with a camera cut and a flash when it hits) |
+| 0x15D7C0 | 0x15E4E0 | `src/battle/shot_throw.c` (attack kind that throws a model) |
+| 0x15E4E0 | 0x15F260 | `src/battle/shot_throw2.c` (the same with two models) |
 
 ## Landmarks in the game's code
 

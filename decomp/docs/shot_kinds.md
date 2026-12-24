@@ -16,9 +16,6 @@ In the order of the classes. "Last" is the last function of the slot class, not 
 
 | Slot class | Shot init | Shot update | Slot init | Last |
 | --- | --- | --- | --- | --- |
-| 0x341870 | 0x15CFD0 | 0x15D0C8 | 0x15D710 | 0x15D7B8 |
-| 0x3418A0 | 0x15DD10 | 0x15DDE8 | 0x15E358 | 0x15E4D8 |
-| 0x3418D0 | 0x15EA50 | 0x15EB28 | 0x15F0D8 | 0x15F258 |
 | 0x341900 | 0x15F8C8 | 0x15F9E8 | 0x1600D0 | 0x160198 |
 | 0x341930 | 0x1606C8 | 0x1607B8 | 0x160D50 | 0x160E18 |
 | 0x341960 | 0x161140 | 0x161218 | 0x1616E0 | 0x161778 |
@@ -49,4 +46,4 @@ From 0x341DB0 on, the classes no longer come in such pairs. That part has not be
 
 ## The next kind, as read from the assembly
 
-The code of class 0x341870 begins at 0x15CCB0, again with a hit entry of three shapes; its vectors stand 0x10 bytes further back, as in the kinds with a camera.
+**Class 0x341900, code 0x15F260 to 0x1601A0** (work 0xBA0 bytes): two shots in one task. The second has its own path, position and movement at 0xB0 and takes over the hit test after the first has hit (flag 0x400). A model is attached at 0xAF0; 0x15F3E8 turns and draws it.

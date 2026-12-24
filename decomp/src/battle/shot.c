@@ -72,7 +72,7 @@ extern EftClass gShotStickClass, gShotFanSlotClass, gShotFanClass, gShotBurstSlo
 extern EftClass gShotLobSlotClass, gShotLobClass, gShotRopeSlotClass, gShotRopeClass, gShotCineSlotClass;
 extern EftClass gShotCineClass, gShotTwinSlotClass, gShotTwinClass, gShotRowSlotClass, gShotRowClass;
 extern EftClass gShotSweepSlotClass, gShotSweepClass, gShotGatherSlotClass, gShotGatherClass, gShotPressSlotClass, gShotPressClass;
-extern EftClass gShotOrbsSlotClass, gShotOrbsClass, D_00341870, D_00341888, D_003418A0, D_003418B8, D_003418D0, D_003418E8;
+extern EftClass gShotOrbsSlotClass, gShotOrbsClass, gShotFlashSlotClass, gShotFlashClass, gShotThrowSlotClass, gShotThrowClass, gShotThrow2SlotClass, gShotThrow2Class;
 extern EftClass D_00341900, D_00341918, D_00341930, D_00341948, D_00341960, D_00341978, D_00341990, D_003419A8;
 extern EftClass D_003419C0, D_003419D8, D_003419F0, D_00341A08, D_00341A20, D_00341A38, D_00341A50, D_00341A68;
 extern EftClass D_00341A80, D_00341A98, D_00341AB0, D_00341AC8, D_00341AE0, D_00341AF8, D_00341B10, D_00341B28;
@@ -120,7 +120,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &D_00341AE0, &D_00341AF8 }, { &D_00341D50, &D_00341D68 }, { &D_00341AE0, &D_00341AF8 },
     { &gShotBallSlotClass, &gShotBallClass }, { &D_00341AE0, &D_00341AF8 }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotBurstSlotClass, &gShotBurstClass }, { &D_003419F0, &D_00341A08 },
-    { &gShotNullSlotClass, &gShotNullClass }, { &D_003418D0, &D_003418E8 }, { &D_00341C00, &D_00341C18 },
+    { &gShotNullSlotClass, &gShotNullClass }, { &gShotThrow2SlotClass, &gShotThrow2Class }, { &D_00341C00, &D_00341C18 },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
@@ -170,7 +170,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
-    { &D_00341AE0, &D_00341AF8 }, { &gShotRushSlotClass, &gShotRushClass }, { &D_00341870, &D_00341888 },
+    { &D_00341AE0, &D_00341AF8 }, { &gShotRushSlotClass, &gShotRushClass }, { &gShotFlashSlotClass, &gShotFlashClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass }, { &D_00341A20, &D_00341A38 },
@@ -186,7 +186,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341B40, &D_00341B58 },
     { &gShotSweepSlotClass, &gShotSweepClass }, { &gShotSweepSlotClass, &gShotSweepClass },
     { &gShotSweepSlotClass, &gShotSweepClass }, { &gShotSweepSlotClass, &gShotSweepClass },
-    { &D_00341AE0, &D_00341AF8 }, { &D_003418A0, &D_003418B8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &gShotThrowSlotClass, &gShotThrowClass }, { &D_00341AE0, &D_00341AF8 },
     { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
     { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
     { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
