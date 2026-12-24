@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_main.h"
+#include "battle/battle_state.h"
 #include "battle/battle_task.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
@@ -32,11 +33,6 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_00105570(void);
-void func_00105698(void);
-void func_001056D8(void);
-void func_001057F8(void);
-s32 func_00105860(void);
 void func_0011AD58(void);
 void func_0011E6C0(void);
 void func_0011E868(s32 a);
@@ -484,7 +480,7 @@ void Battle_InitScene(void) {
     func_0025A400();
     func_00280CD8();
     func_00278C80();
-    func_00105698();
+    BattleState_Init();
     func_00242F60();
     func_00242300();
     func_00126098(0);
@@ -541,7 +537,7 @@ void Battle_Restart(void) {
     func_0025A310();
     func_001262D0(loaded != 0);
     func_00280BC0();
-    func_00105570();
+    BattleState_Reset();
     func_002422C8();
     func_00242F28();
     func_002A85B0();
@@ -561,7 +557,7 @@ void Battle_ExitScene(void) {
     func_001F6CF8();
     func_0025E5D8();
     func_00278D40();
-    func_001056D8();
+    BattleState_Exit();
     func_00284AC8();
 }
 
@@ -683,7 +679,7 @@ s32 Battle_Draw(void) {
     func_001263D0(1);
     func_00278F00();
     func_002810E8();
-    if (func_00105860()) {
+    if (BattleState_Next()) {
         return 1;
     }
     func_002A0800();
@@ -722,7 +718,7 @@ s32 Battle_DrawSplit(void) {
     func_00278F00();
     func_002810E8();
     func_00271560(0, 0x1FF, 0, 0x1BF);
-    if (func_00105860()) {
+    if (BattleState_Next()) {
         return 1;
     }
     func_002A0800();
@@ -745,7 +741,7 @@ void Battle_Loop(void) {
         func_0028B090();
         func_0028BDA0();
         func_00297978();
-        func_001057F8();
+        BattleState_Update();
         Battle_Update();
         if (Battle_Draw()) {
             done = 1;
@@ -768,7 +764,7 @@ void Battle_LoopSplit(void) {
         func_0028B090();
         func_0028BDA0();
         func_00297978();
-        func_001057F8();
+        BattleState_Update();
         if (Battle_Update()) {
             if (Battle_Draw()) {
                 done = 1;

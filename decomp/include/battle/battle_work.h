@@ -41,7 +41,7 @@ typedef struct {
 } BattleSide; /* 0x1D0 */
 
 typedef struct {
-    s32 mode;
+    u32 mode;
     s32 bgm;
     s32 unk8;
     s32 unkC;
@@ -54,9 +54,22 @@ typedef struct {
 } BattleSetup; /* 0x28 */
 
 typedef struct {
-    s32 flags;
-    s32 flags2;
-    u8 unk8[0x48];
+    u32 frame;
+    s16 hour;
+    s16 minute;
+    s16 second;
+    s16 msec;
+    s16 left; /* seconds until the time is up */
+} BattleTime; /* 0x10 */
+
+typedef struct {
+    s32 flags;  /* bit 0, 1: that side has won */
+    s32 flags2; /* why the battle ended: 1, 4, 8 */
+    s64 unk8[2]; /* one for each side */
+    u8 unk18[0x18];
+    f32 unk30[2]; /* decides the winner when the time is up */
+    BattleTime time;
+    u8 unk48[8];
 } BattleResult; /* 0x50 */
 
 /* Files that stay loaded over all battles. */

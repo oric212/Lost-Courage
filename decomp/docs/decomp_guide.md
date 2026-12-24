@@ -40,6 +40,10 @@ Learned on BT2:
 - Constants loaded but never used, or a division check (`beql`/`break 7`) without its division: the source divides the same value again, or divides and ignores the result (`Battle_RestoreFighter`: `idx = chara / 9;` before each use).
 - `addu rX, base, index` with the base first: a pointer to the array element was stored in a variable (`side = &gBattle->side[i];`), not indexed in place.
 - Saved registers swapped between two variables: a variable set in two `case` blocks may be two variables (`BattleTask_RestoreFighter`).
+- Testing one bit: `return (x & 8) != 0;` gives `sra`/`andi 1`; `if (x & 8) return 1; return 0;` gives `andi 8`/`sltu` (`BattleResult_IsQuit`).
+- `sltiu` in a `switch`: its value is unsigned; the order of the comparisons changes with it (`BattleState_CheckPause`).
+- A full `lw` where only a halfword is needed: the value went through an `s32` variable first (`BattleTime_Update`).
+- A floating-point constant in `.lit4` and the tables a file uses belong to it: split those sections in the yaml too (`battle_state.c`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

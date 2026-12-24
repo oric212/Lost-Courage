@@ -1,0 +1,49 @@
+// The phases of a battle, its clock and its result (src/battle/battle_state.c).
+// 0x104E90..0x105500: shows one fighter of the disc after the other. Nothing calls it: left over from development.
+ModelTest_SetView = 0x00104E90; // type:func // guess
+ModelTestTask_Load = 0x00104ED0; // type:func // guess
+ModelTest_Load = 0x00104FC0; // type:func // guess
+ModelTest_Step = 0x00105000; // type:func // guess
+ModelTest_Init = 0x001050A8; // type:func // guess
+ModelTest_Exit = 0x00105200; // type:func // guess
+ModelTest_Update = 0x00105260; // type:func // guess
+ModelTest_Show = 0x00105278; // type:func // guess
+// Phase tables at 0x33F418, 0x33F4A8, 0x33F538: seven phases, each with functions to begin, update, choose the next, end.
+BattleState_Call = 0x00105500; // type:func // guess
+BattleState_Reset = 0x00105570; // type:func // guess
+BattleState_Init = 0x00105698; // type:func // guess
+BattleState_Exit = 0x001056D8; // type:func // guess
+BattleState_CheckPause = 0x00105718; // type:func // guess
+BattleState_Update = 0x001057F8; // type:func // guess
+BattleState_Next = 0x00105860; // type:func // guess
+BattleState_GetPhase = 0x00105A48; // type:func // guess
+Battle_GetTime = 0x00105A78; // type:func
+Battle_GetResult = 0x00105A88; // type:func
+BattleState_IsPhase3 = 0x00105A98; // type:func
+Battle_IsMode0 = 0x00105AB8; // type:func
+Battle_DecideWinner = 0x00105AC8; // type:func // guess
+Battle_SetWinner = 0x00105B70; // type:func // guess
+Battle_CheckEnd = 0x00105BA8; // type:func // guess
+// 0x105DA0..0x105F30: single bits of the result.
+BattleResult_IsQuit = 0x00105DA0; // type:func // guess
+BattleResult_IsRetry = 0x00105DC8; // type:func // guess
+BattleResult_HasWinner = 0x00105DF0; // type:func // guess
+BattleResult_Side0Won = 0x00105E18; // type:func // guess
+BattleResult_Side1Won = 0x00105E58; // type:func // guess
+BattleResult_IsKo = 0x00105E90; // type:func // guess
+BattleResult_IsTimeUp = 0x00105EB8; // type:func // guess
+BattleResult_IsRingOut = 0x00105EE0; // type:func // guess
+BattleResult_IsGivenUp = 0x00105F08; // type:func // guess
+BattleTime_Reset = 0x00105F30; // type:func
+BattleTime_Update = 0x00105F78; // type:func
+Battle_GetTimeLeft = 0x00106198; // type:func
+
+gModelTest = 0x003876B0; // size:0x4 // guess
+gBattleState = 0x003876B4; // size:0x4 // guess
+// Seconds, by the rule chosen in the set-up; the first one means no limit.
+sTimeLimit = 0x0033F408; // size:0x10
+sPhases = 0x0033F418; // size:0x90
+sPhasesShort = 0x0033F4A8; // size:0x90
+sPhasesFight = 0x0033F538; // size:0x90
+// One entry of 0x180 bytes per controller.
+gPad = 0x003B0B00; // guess

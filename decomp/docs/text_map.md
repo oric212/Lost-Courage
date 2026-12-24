@@ -32,6 +32,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1012D0 | 0x101A10 | `src/sys/adx.c` (the end is a guess: no data proves it) |
 | 0x101A10 | 0x103168 | `src/battle/battle_main.c` (the end is a guess) |
 | 0x103168 | 0x104E90 | `src/battle/battle_task.c` (both ends are guesses) |
+| 0x104E90 | 0x1061B8 | `src/battle/battle_state.c` (both ends are guesses) |
 
 ## Landmarks in the game's code
 
