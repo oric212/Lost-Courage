@@ -7,6 +7,7 @@
 #include "gfx/geyser.h"
 #include "gfx/spray.h"
 #include "gfx/surface.h"
+#include "gfx/water.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
 
@@ -44,13 +45,12 @@ extern EftClass D_00340188;
 extern EftClass D_003401B8;
 extern EftClass D_00340170;
 extern EftClass D_00340218;
-extern EftClass D_00340158;
 
 EftClass gStageEftClass = { StageEft_Update, StageEft_Init, StageEft_Term };
 StageEftEntry gStageEftTable[STAGE_EFT_MAX] = {
     { &gCloudClass, 4 },   { &D_003401E8, 6 },       { &gSurfaceClass, -3 }, { &D_00340188, 11 },
     { &gSpraySetClass, 12 },   { &gGeyserSetClass, 10 }, { &D_003401B8, -2 }, { &D_00340170, -4 },
-    { &D_00340218, -5 },   { &D_00340158, 7 },       { &gBubbleClass, 7 },
+    { &D_00340218, -5 },   { &gWaterClass, 7 },       { &gBubbleClass, 7 },
 };
 StageEft *gStageEft = NULL;
 

@@ -153,6 +153,11 @@ Learned on BT2:
 - Functions at the end of a file that others call or contain: written as `__inline__` without `static`; the compiler puts them behind all others. Too large ones are called, the rest is copied in (`Surface_AddLitTri`).
 - Registers of a whole function swapped because a parameter is recalculated (`width *= size * 0.0625f`): give the result a variable of its own (`Spray_DrawSprite`).
 - Three `lw` in front of the tests of an inline check: it takes the values (`s32 x, s32 y, s32 z`), not the pointer (`Spray_DrawSprite`).
+- The parts of a float expression are calculated in `$f0` and only the result goes to a saved register, where ours stays in the saved one: the variable is declared at the top of the function and used by several blocks or loops, not declared in each (`WaterSplash_Add`, all four large functions of `water.c`).
+- A constant loaded into a saved register inside a loop, or shared by two calculations while others are loaded again: it is a variable (`dist = 0.0f` at the start of the loop, `spread = 3.0f`), not a literal (`WaterTrail_Add`, `WaterWake_Update`).
+- `mov.s` of a product that was calculated in front of the loop: the variable is set twice, `size = 2.0f; ... size = scale * size;` (`WaterSplash_Add`).
+- `addiu $t0,$a3,0x10; ... sd 0($t0)` in a packet: the tag is written through a pointer declared together with the packet (`Water_DrawSprite`).
+- `andi 0x80; sltu` for a flag that ours takes with `sra; andi 1`: the test went through an inline function (`WaterDrop_Update`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

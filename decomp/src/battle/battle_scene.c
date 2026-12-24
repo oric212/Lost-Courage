@@ -9,6 +9,7 @@
 #include "gfx/bubble.h"
 #include "gfx/screen_tex.h"
 #include "gfx/surface.h"
+#include "gfx/water.h"
 #include "sys/vu0.h"
 #include "sys/lib.h"
 
@@ -48,7 +49,6 @@ extern EftClass D_00342A28;
 extern EftClass D_00343600;
 
 void ViewClip_Init(void);
-void func_0013BE90(Effect *effect);
 void func_001E4C08(void);
 void func_001E4C40(void);
 void func_001E4C70(void);
@@ -532,7 +532,7 @@ void BtlScene_UpdateRecords(void) {
         return;
     }
     for (i = 0; i < work->num; i++) {
-        func_0013BE90(&work->effect[i]);
+        Water_CheckEffect(&work->effect[i]);
         Bubble_Stub(&work->effect[i]);
     }
 }

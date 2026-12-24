@@ -4,6 +4,7 @@
 #include "battle/eft_root.h"
 #include "gfx/bubble.h"
 #include "gfx/poly.h"
+#include "gfx/water.h"
 #include "sys/lib.h"
 #include "sys/math3d.h"
 #include "sys/vu0.h"
@@ -108,7 +109,6 @@ typedef struct {
     u64 unused;
 } PacketStrip; /* 0x80 */
 
-s32 func_0013B350(f32 *height); /* the water's surface */
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
@@ -411,7 +411,7 @@ void Bubble_UpdateViews(void) {
     if (gBattle->flags & BATTLE_FLAG_SPLIT) {
         return;
     }
-    func_0013B350(&height);
+    Water_GetHeight(&height);
     num = (gBattle->flags & BATTLE_FLAG_SPLIT) ? 2 : 1;
     side = gBubble->side;
     for (i = 0; i < num; i++) {
@@ -547,7 +547,7 @@ s32 Bubble_Move(Bubble *bubble) {
         bubble->alpha = 0.0f;
         return 1;
     }
-    if (!func_0013B350(&height)) {
+    if (!Water_GetHeight(&height)) {
         height = 5.0f;
     }
     if (bubble->pos[1] - bubble->size * 0.5f < height) {
