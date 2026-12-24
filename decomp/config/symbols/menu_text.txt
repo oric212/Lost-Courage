@@ -16,3 +16,5 @@ Menu_DrawName = 0x00109A20; // type:func // guess
 // Offset and width of the picture of each button.
 sMenuButtons = 0x0033FFB8; // guess
 sMenuLight = 0x003876C0; // size:0x4 // guess
+Menu_DrawPart = 0x00106DC0; // type:func // guess
+Menu_DrawBoard = 0x00106F48; // type:func // guess

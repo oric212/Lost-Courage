@@ -3,6 +3,9 @@
 #include "battle/battle_menu.h"
 #include "battle/battle_state.h"
 #include "battle/battle_work.h"
+#include "battle/menu_text.h"
+#include "gfx/sprite.h"
+#include "sys/gs.h"
 #include "sys/adx.h"
 #include "sys/file.h"
 #include "sys/pad.h"
@@ -22,6 +25,25 @@ void func_00286568(void *a, void *b, void *c);
 s32 func_0028C648(void);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 func_002A0C40(void);
+void func_00286D08(void *archive, s32 addr, s32 clutAddr);
+u64 *func_0028B1A8(void);
+void func_0028B1C0(u64 *end);
+void func_002A0818(s32 value);
+s32 func_002A0C10(void);
+void func_002A0F48(void *text);
+void func_002A1128(void);
+void func_002A1170(void);
+void func_002A11B8(s32 x, s32 y);
+void func_002A1258(void);
+void func_002A1340(void);
+void func_002A13E8(void);
+void func_002A14B0(f32 scale);
+void func_002A1508(s32 a, s32 b);
+void func_002A1590(s32 align);
+void func_002A15D0(s32 a);
+void func_002A1610(s32 a, s32 b);
+void func_002A1648(u8 r, u8 g, u8 b, u8 a);
+void func_002A1678(u8 r, u8 g, u8 b, u8 a);
 s32 func_002A0D58(void *text);
 
 MenuItem *Menu_FindItem(Menu *menu, s32 id);
@@ -553,11 +575,201 @@ s32 Menu_IsSubOpen(Menu *menu) {
     return 0;
 }
 
-#ifndef NON_MATCHING /* drawing: not written in C yet */
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", func_00106DC0);
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", func_00106F48);
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawTree);
+#ifdef NON_MATCHING
+/* A picture of the menu archive; `row`: which of several below each other. */
+u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 row, s32 isCentered) {
+    SpriteTexEntry *pic = &((SpriteTex *)gMenuWork->archive)->entry[idx];
+    s32 addr = pic->addr + 0x2A40;
+    s32 clut = pic->clutAddr + 0x2A00;
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    u64 uv0;
+    u64 uv1;
+
+    if (!isCentered) {
+        x0 = GS_X(x);
+        y0 = GS_Y(y);
+        x1 = GS_X(x + width);
+        y1 = GS_Y(y + height);
+    } else {
+        x0 = GS_X(x - (width >> 1));
+        y0 = GS_Y(y - (height >> 1));
+        x1 = GS_X(x + (width >> 1));
+        y1 = GS_Y(y + (height >> 1));
+    }
+    uv1 = GS_UV(width << 4, ((row + 1) * height) << 4);
+    uv0 = GS_UV(0, (row * height) << 4);
+    pkt[0] = 0x8400000000008001;
+    pkt[1] = 0x535316F0;
+    pkt += 2;
+    pkt[0] = 0x156;
+    pkt[1] = 0;
+    pkt += 2;
+    pkt[0] = pic->tex0 | ((u64)clut << 37) | addr | ((u64)1 << 34);
+    pkt[1] = GS_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000);
+    pkt += 2;
+    pkt[0] = uv0;
+    pkt[1] = GS_XYZ(x0, y0, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = uv1;
+    pkt[1] = GS_XYZ(x1, y1, 0x0FFFFFFF);
+    pkt += 2;
+    return pkt;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawPart);
 #endif
+
+#ifdef NON_MATCHING
+/* The board behind a menu: a quarter of it is drawn four times, mirrored about the middle. */
+u64 *Menu_DrawBoard(u64 *pkt, s32 left, s32 right, s32 top, s32 bottom, s32 idx) {
+    SpriteTexEntry *pic = &((SpriteTex *)gMenuWork->archive)->entry[35 + idx];
+    s32 width = (right - left) / 2;
+    s32 height = (bottom - top) / 2;
+    s32 addr = pic->addr;
+    s32 clut = pic->clutAddr;
+    s32 x = left + width;
+    s32 y = top + height;
+    u64 tex0;
+
+    x = GS_X(x);
+    y = GS_Y(y);
+    width <<= 4;
+    height <<= 4;
+    addr += 0x2A40;
+    clut += 0x2A00;
+    pkt[0] = 0x4400000000008001;
+    pkt[1] = 0x16F0;
+    pkt += 2;
+    pkt[0] = 0x156;
+    pkt[1] = 0;
+    pkt += 2;
+    tex0 = pic->tex0;
+    tex0 |= (u64)clut << 37;
+    tex0 |= addr;
+    tex0 |= (u64)1 << 34;
+    pkt[0] = tex0;
+    pkt[1] = 0x3F80000080808080;
+    pkt += 2;
+    pkt[0] = 0x4400000000008004;
+    pkt[1] = 0x5353;
+    pkt += 2;
+    pkt[0] = 0;
+    pkt[1] = GS_XYZ(x - width, y - height, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = GS_UV(width, height);
+    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = 0;
+    pkt[1] = GS_XYZ(x + width, y - height, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = GS_UV(width, height);
+    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = 0;
+    pkt[1] = GS_XYZ(x - width, y + height, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = GS_UV(width, height);
+    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = 0;
+    pkt[1] = GS_XYZ(x + width, y + height, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = GS_UV(width, height);
+    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt += 2;
+    return pkt;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawBoard);
+#endif
+
+u64 *Menu_DrawTree(u64 *pkt, Menu *menu) {
+    s32 player = gMenuWork->player;
+    s32 marginX = menu->marginX;
+    s32 marginY = menu->marginY;
+    s32 isSkills = Menu_IsSkills(menu);
+    s32 width;
+    s32 height;
+    s32 x;
+    s32 y;
+    s32 line;
+    s32 text;
+    s32 i;
+
+    switch ((s32)menu->state) {
+    case MENU_STATE_OPEN:
+    case MENU_STATE_OPENING:
+    case MENU_STATE_CLOSE:
+    case MENU_STATE_CLOSING:
+        width = menu->width;
+        height = menu->height;
+        if (width < 4 && height >= 4) {
+            width = 4;
+        }
+        if (height < 4 && width >= 4) {
+            height = 4;
+        }
+        x = (512 - width) >> 1;
+        y = (448 - height) >> 1;
+        pkt = Menu_DrawBoard(pkt, x, x + width, y, y + height, isSkills != 0);
+        break;
+    case MENU_STATE_READY:
+        if (!Menu_IsSubOpen(menu)) {
+            width = Menu_GetWidth(menu);
+            height = Menu_GetHeight(menu);
+            x = (512 - Menu_GetWidth(menu)) >> 1;
+            y = (448 - Menu_GetHeight(menu)) >> 1;
+            pkt = Menu_DrawBoard(pkt, x, x + width, y, y + height, isSkills != 0);
+            if (isSkills) {
+                pkt = Menu_DrawSkills(pkt, x + marginX, x - marginX + width, y + marginY, y - marginY + height,
+                                      gMenuWork->scroll[player], player);
+                pkt = Menu_DrawScrollBar(pkt, x + marginX, x - marginX + width, y + marginY, y - marginY + height,
+                                         gMenuWork->scroll[player]);
+            } else if (Menu_IsKind4(menu)) {
+                pkt = Menu_DrawPicture4(pkt, x + marginX, x - marginX + width, y + marginY, y - marginY + height);
+            } else if (Menu_IsKind5(menu)) {
+                pkt = Menu_DrawPicture5(pkt, x + marginX, x - marginX + width, y + marginY, y - marginY + height);
+            } else {
+                line = y + marginY;
+                func_002A1340();
+                func_002A1128();
+                func_002A11B8(256, line + 42);
+                func_002A14B0(menu->scale);
+                func_002A1508(0, 28 - func_002A0C40());
+                func_002A1590(1);
+                func_002A15D0(2);
+                func_002A1678(0, 0, 0, 64);
+                func_002A1610(1, 2);
+                for (i = 0; i < menu->itemNum; i++) {
+                    if (menu->cursor == i) {
+                        func_002A1648(255, 255, 255, 128);
+                    } else {
+                        func_002A1648(64, 64, 64, 128);
+                    }
+                    text = menu->items[i].text[player];
+                    if (text >= 0) {
+                        func_002A0F48(Menu_GetLineText(text));
+                        func_002A1258();
+                    } else {
+                        pkt = Menu_DrawPart(pkt, x + width / 2, line + 14, 256, 32, 19, ~text, 1);
+                    }
+                }
+                func_002A1170();
+                func_002A13E8();
+            }
+        }
+        for (i = 0; i < menu->itemNum; i++) {
+            if (menu->items[i].sub != NULL && menu->open == i) {
+                pkt = Menu_DrawTree(pkt, menu->items[i].sub);
+            }
+        }
+        break;
+    }
+    return pkt;
+}
 
 void Menu_Call(Menu *menu, s32 idx, u8 isActive) {
     MenuCall call;
@@ -628,9 +840,36 @@ void Menu_Exit(void) {
     gMenuWork = NULL;
 }
 
-#ifndef NON_MATCHING /* drawing: not written in C yet */
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_Draw);
-#endif
+void Menu_Draw(void) {
+    s32 old;
+    u64 *pkt;
+
+    if (gMenuWork->isDirty && gMenuWork->menu != NULL) {
+        func_00286D08(gMenuWork->archive, 0x2A40, 0x2A00);
+        old = func_002A0C10();
+        pkt = func_0028B1A8();
+        pkt[0] = 0x1000000000008005;
+        pkt[1] = 0xE;
+        pkt += 2;
+        pkt[0] = 0x44;
+        pkt[1] = GS_ALPHA_1;
+        pkt += 2;
+        pkt[0] = 0x30000;
+        pkt[1] = GS_TEST_1;
+        pkt += 2;
+        pkt[0] = 0;
+        pkt[1] = GS_FBA_1;
+        pkt += 2;
+        pkt[0] = 0x1310000E0;
+        pkt[1] = GS_ZBUF_1;
+        pkt += 2;
+        pkt[0] = 5;
+        pkt[1] = GS_CLAMP_1;
+        pkt += 2;
+        func_0028B1C0(Menu_DrawTree(pkt, gMenuWork->menu));
+        func_002A0818(old);
+    }
+}
 
 MenuWork *Menu_GetWork(void) {
     return gMenuWork;

@@ -27,7 +27,6 @@ s8 sMenuButtons[19][2] = {
 
 f32 sMenuLight = 1.0f;
 
-u64 *func_00106DC0(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 a, s32 b);
 s32 func_0020C360(s32 fighter);
 s32 func_0020C3B8(s32 fighter);
 s32 func_0020C410(s32 fighter);
@@ -56,14 +55,14 @@ void func_002A2E08(void *archive);
 void func_002A2E10(void);
 void func_002A2E40(void);
 
-void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y) {
+void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y, s32 unused) {
     s32 mode = gBattle->setup.unk10;
     s32 lines = func_002A0C40();
 
     func_002A1340();
     func_002A15D0(2);
     func_002A1508(1, 2);
-    pkt = func_00106DC0(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
+    pkt = Menu_DrawPart(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
     func_002A14B0(1.2f);
     func_002A1648(252, 245, 222, 128);
     func_002A1678(135, 79, 20, 128);
@@ -72,7 +71,7 @@ void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y) {
     func_002A1648(255, 255, 255, 128);
     func_002A1678(0, 16, 16, 64);
     func_002A0F68(x0 + 32, y + 37, Menu_GetPictureText(0, mode + 1));
-    pkt = func_00106DC0(pkt, x0, y + lines * 4 + 42, x1 - x0, 32, 21, 0, 0);
+    pkt = Menu_DrawPart(pkt, x0, y + lines * 4 + 42, x1 - x0, 32, 21, 0, 0);
     func_002A14B0(1.2f);
     func_002A1648(252, 245, 222, 128);
     func_002A1678(135, 79, 20, 128);
@@ -85,14 +84,14 @@ void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y) {
     return pkt;
 }
 
-void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y) {
+void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y, s32 unused) {
     s32 mode = gGameWork->unk478.unkC;
     s32 lines = func_002A0C40();
 
     func_002A1340();
     func_002A15D0(2);
     func_002A1508(1, 2);
-    pkt = func_00106DC0(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
+    pkt = Menu_DrawPart(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
     func_002A14B0(1.2f);
     func_002A1648(252, 245, 222, 128);
     func_002A1678(135, 79, 20, 128);
@@ -101,7 +100,7 @@ void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y) {
     func_002A1648(255, 255, 255, 128);
     func_002A1678(0, 16, 16, 64);
     func_002A0F68(x0 + 12, y + 37, Menu_GetPictureText2(0, mode + 1));
-    pkt = func_00106DC0(pkt, x0, y + lines * 5 + 42, x1 - x0, 32, 21, 0, 0);
+    pkt = Menu_DrawPart(pkt, x0, y + lines * 5 + 42, x1 - x0, 32, 21, 0, 0);
     func_002A14B0(1.2f);
     func_002A1648(252, 245, 222, 128);
     func_002A1678(135, 79, 20, 128);

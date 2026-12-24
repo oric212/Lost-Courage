@@ -5,7 +5,7 @@
 - **Data of `DBZP.BIN`.** Its first non-zero byte is at 0x4213C8; where its data section starts and whether read-only data lies apart is open.
 - **Overlay functions.** 494 are known, from call targets and analysis; functions reached only through pointers may be missing.
 - **Names marked `// guess`** in `config/symbols/boot.txt`.
-- **Drawing of the menus** (`src/battle/battle_menu.c`): `func_00106DC0`, `func_00106F48`, `Menu_DrawTree`, `Menu_Draw` build packets for the graphics chip and are not written in C yet.
+- **`Menu_DrawPart`, `Menu_DrawBoard`** (`src/battle/battle_menu.c`): they do the same, but 46 of 98 and 66 of 108 instructions stand in another order or use other registers. About 200 shapes were tried. The image uses the original assembly.
 - **`ModelTest_Load`, `Battle_CheckEnd`** (`src/battle/battle_state.c`). Same instructions, other order; the images use the original assembly. For the first, every order of the assignments was tried; for the second, about 60 shapes of the exits.
 - **`Sprite_Write`, `Sprite_Transform`, `Sprite_ClearScreenAlpha`** (`src/gfx/sprite.c`): 22 of 348, 16 of 80 and 6 of 79 instructions differ, all of them registers or neighbouring stores. For the second, every order of the assignments was tried. The images use the original assembly.
 - **`HudHealth_Update`** (`src/battle/hud_gauge.c`): 5 of 330 instructions differ, the order in which two pointers of its last loop are set and stepped. The image uses the original assembly.

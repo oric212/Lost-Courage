@@ -3,8 +3,9 @@
 
 #include "types.h"
 
-void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y);
-void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y);
+u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 row, s32 isCentered); /* battle_menu.c */
+void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y, s32 unused);
+void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y, s32 unused);
 s32 MenuText_IsLineEnd(u16 c);
 u16 *MenuText_SkipLine(u16 *text);
 u64 Menu_GetPictureTex(s32 idx);

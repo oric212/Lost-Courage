@@ -81,6 +81,7 @@ Learned on BT2:
 - Start values of a long loop may be moved across several calls. Their order decides where each one lands: try every order in front of the first call (`Menu_DrawSkills`).
 - A load in a delay slot whose register nobody reads: a further argument of the called function (`Menu_DrawButtons`).
 - `y += n;` and `n` added in every use differ in when arguments are loaded (`Menu_DrawPicture4`).
+- `if (w < 4 && h >= 4) w = 4; if (h < 4 && w >= 4) h = 4;` shows as `movz` behind crossed `slti` (`Menu_DrawTree`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

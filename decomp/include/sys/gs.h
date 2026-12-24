@@ -21,6 +21,14 @@
 #define GS_SET(reg, lo, hi) lo, hi, reg, 0
 #define GS_SET64(reg, value) (u32)(value), (u32)((value) >> 32), reg, 0
 
+/* Values of single registers, built in place. The screen starts at 0x700, 0x720; positions have 4 fraction bits. */
+#define GS_X(x) (((x) + 0x700) << 4)
+#define GS_Y(y) (((y) + 0x720) << 4)
+#define GS_XYZ(x, y, z) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+#define GS_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
+#define GS_RGBAQ(r, g, b, a, q) \
+    ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
+
 #define GS_TEX0_1 0x06
 #define GS_CLAMP_1 0x08
 #define GS_CLAMP_2 0x09
