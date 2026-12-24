@@ -112,7 +112,7 @@ EftClass gShotVolleyClass = { ShotVolley_Update, ShotVolley_Init, ShotVolley_Ter
 void ShotVolley_AddHit(EftTask *task) {
     ShotVolleyWork *work = task->work;
     Effect *effect = EftHit_GetNew();
-    f32 radius = work->size * func_00152958(&work->fx);
+    f32 radius = work->size * ShotFx_GetHitScale(&work->fx);
 
     *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
     effect->task = task;
@@ -161,16 +161,16 @@ void ShotVolley_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast
         sort = &group->sort[i];
         for (j = 0; j < sort->num; j++) {
             if (!isBlast) {
-                what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
+                what = ShotFx_GetAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
                                      work->flags & SHOT_FLAG_ENDED);
             } else {
-                what = func_0014F2B8(group, &work->fx, i, j);
+                what = ShotFx_GetHitAction(group, &work->fx, i, j);
             }
             if (work->flags & FLAG_RESET) {
                 what = 2;
             }
             if (what) {
-                func_001513D0(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
+                ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
             }
         }
     }
@@ -230,7 +230,7 @@ void ShotVolley_Init(EftTask *task, void *param) {
     work->baseSize = state->size;
     work->size = state->size;
     work->max = CLOUD_NUM;
-    func_0014EAE8(&group->fx, &work->fx);
+    ShotFx_Init(&group->fx, &work->fx);
 }
 
 void ShotVolley_Term(EftTask *task) {
@@ -239,7 +239,7 @@ void ShotVolley_Term(EftTask *task) {
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    func_0014EEF8(&group->fx, &work->fx);
+    ShotFx_Term(&group->fx, &work->fx);
     if (slot->def->unk4) {
         Shot_SetHeldFlagA(slot->req.side);
     }
@@ -260,7 +260,7 @@ void ShotVolley_Update(EftTask *task) {
     for (i = 0; i < work->max; i++) {
         func_0019D6B8(work->cloud[i], 0);
     }
-    func_00152530(slot, &work->nodes);
+    ShotNodes_Update(slot, &work->nodes);
     if (!(work->flags & FLAG_STARTED)) {
         if (Shot_TestBits(slot->req.side, 2)) {
             task->state = 0;
@@ -276,7 +276,7 @@ void ShotVolley_Update(EftTask *task) {
         switch (task->state) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
-                work->holdNode = work->nodes.line[0].node;
+                work->holdNode = work->nodes.line[0].at[0].node;
                 func_00208DE8(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
@@ -295,7 +295,7 @@ void ShotVolley_Update(EftTask *task) {
                 func_00208DE8(slot->req.side, work->hand, NODE_HAND);
             }
             if (Shot_TestBits(slot->req.side, 4)) {
-                work->fireNode = work->nodes.line[1].node;
+                work->fireNode = work->nodes.line[1].at[0].node;
                 func_00208DE8(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
@@ -341,9 +341,9 @@ void ShotVolley_Update(EftTask *task) {
         }
         work->flags |= SHOT_FLAG_OVER;
     }
-    func_00151FB0(&work->fx);
+    ShotFx_CheckEnd(&work->fx);
     ShotVolley_UpdateFx(slot->req.side, task, &group->fx, 0);
-    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     if (isNext) {
         task->state++;
     }
@@ -352,7 +352,7 @@ void ShotVolley_Update(EftTask *task) {
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
-        func_00152930(&group->fx, &work->fx);
+        ShotFx_GrowHit(&group->fx, &work->fx);
         ShotVolley_AddHit(task);
     }
 }
@@ -405,7 +405,7 @@ void ShotVolleySlot_Init(EftTask *task, void *param) {
     group->model = func_001EBEB8(func_001EBFD8(), sizeof(EftModel));
     memset(group->tex, 0, sizeof(TexSet));
     memset(group->model, 0, sizeof(EftModel));
-    func_0014E258(slot, &group->fx);
+    ShotFx_Load(slot, &group->fx);
     group->modelFile = BtlScene_GetPackEntry(slot->file, 0x17);
     group->texFile = BtlScene_GetPackEntry(slot->file, 0x18);
     func_001F3DC8(group->tex, group->texFile);
@@ -420,13 +420,13 @@ void ShotVolleySlot_Term(EftTask *task) {
 
     func_001EBF50(func_001EBFD8(), group->tex);
     func_001EBF50(func_001EBFD8(), group->model);
-    func_0014E968(&group->fx);
+    ShotFx_Unload(&group->fx);
 }
 
 void ShotVolleySlot_Update(EftTask *task) {
     ShotVolleySlotWork *group = task->work;
 
-    func_0014E970(&group->fx);
+    ShotFx_ResetTex(&group->fx);
     group->tex->isSent = 0;
 }
 

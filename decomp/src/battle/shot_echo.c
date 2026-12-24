@@ -23,16 +23,6 @@ typedef struct {
     ShotFxGroup fx;
 } ShotEchoSlotWork; /* 0x1E80 */
 
-/* What the parts of sort 5 hold. */
-typedef struct {
-    u8 kind; /* 2: one that makes echoes */
-    u8 unk1[7];
-    f32 unk8;
-    f32 scale; /* 0xC */
-    f32 grow;
-    u8 unk14[0xC];
-} EchoPart; /* 0x20 */
-
 typedef struct {
     s32 flags[ECHO_PART_NUM];
     f32 scale[ECHO_PART_NUM]; /* 0x1C */
@@ -69,9 +59,6 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_001501C0(ShotFxGroup *group, EchoPart *part, s32 file, s32 *model, f32 rate, f32 size, f32 posScale,
-                   f32 scale, s32 what, s32 side, f32 *pos, f32 *dir, f32 *curScale);
-void func_00152960(s32 side, ShotSlot *slot);
 s32 func_001E7178(s32 *model);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -93,7 +80,7 @@ EftClass gShotEchoClass = { ShotEcho_Update, ShotEcho_Init, ShotEcho_Term, ShotE
 void ShotEcho_AddHit(EftTask *task) {
     ShotEchoWork *work = task->work;
     Effect *effect = EftHit_GetNew();
-    f32 radius = work->size * func_00152958(&work->fx);
+    f32 radius = work->size * ShotFx_GetHitScale(&work->fx);
 
     *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
     effect->task = task;
@@ -189,7 +176,7 @@ void ShotEcho_UpdateEchoes(s32 side, EftTask *task, ShotFxGroup *group) {
             what = 2;
         }
         for (j = 0; j < sort->num; j++) {
-            EchoPart *part = (EchoPart *)&sort->part[j];
+            ShotFxPart *part = &sort->part[j];
 
             if (part->kind == 2) {
                 if (isNew) {
@@ -203,8 +190,9 @@ void ShotEcho_UpdateEchoes(s32 side, EftTask *task, ShotFxGroup *group) {
                     what |= 8;
                 }
                 if (what) {
-                    func_001501C0(group, part, group->echoFile[j], &echo->model[j], part->unk8, work->size, work->size,
-                                  echo->scale[j] * work->size, what, side, echo->pos[j], echo->dir[j], &echo->scale[j]);
+                    ShotFx_Update5(group, part, group->fx5.file[j], &echo->model[j], what, side, part->rate,
+                                   work->size, echo->pos[j], work->size, echo->scale[j] * work->size, echo->dir[j],
+                                   &echo->scale[j]);
                     if (echo->flags[j] & ECHO_SHOWN) {
                         Vec3_ScaleAdd(echo->pos[j], echo->dir[j], work->speed, echo->pos[j]);
                     }
@@ -231,12 +219,12 @@ void ShotEcho_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
         ShotFxSort *sort = &group->sort[i];
 
         for (j = 0; j < sort->num; j++) {
-            what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER, work->flags & SHOT_FLAG_ENDED);
+            what = ShotFx_GetAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER, work->flags & SHOT_FLAG_ENDED);
             if (what) {
-                if (i == ECHO_SORT && sort->part[j].unk0 == 2) {
+                if (i == ECHO_SORT && sort->part[j].kind == 2) {
                     work->isEchoing = 1;
                 } else {
-                    func_001513D0(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
+                    ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
                 }
             }
         }
@@ -259,7 +247,7 @@ void ShotEcho_Init(EftTask *task, void *param) {
     state = slot->state;
     work->speed = state->speed;
     work->size = state->size;
-    func_0014EAE8(&group->fx, &work->fx);
+    ShotFx_Init(&group->fx, &work->fx);
 }
 
 void ShotEcho_Term(EftTask *task) {
@@ -268,7 +256,7 @@ void ShotEcho_Term(EftTask *task) {
     ShotEchoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    func_0014EEF8(&group->fx, &work->fx);
+    ShotFx_Term(&group->fx, &work->fx);
     if (slot->def->unk4) {
         Shot_SetHeldFlagA(slot->req.side);
     }
@@ -286,7 +274,7 @@ void ShotEcho_Update(EftTask *task) {
     if (func_001264F0(slot->req.side)) {
         return;
     }
-    func_00152960(slot->req.side, slot);
+    ShotFx_TellFighter(slot->req.side, slot);
     if (!(work->flags & FLAG_STARTED)) {
         if (Shot_TestBits(slot->req.side, 2)) {
             task->state = 0;
@@ -296,7 +284,7 @@ void ShotEcho_Update(EftTask *task) {
             work->flags |= FLAG_STARTED;
         }
     }
-    func_00152530(slot, &work->nodes);
+    ShotNodes_Update(slot, &work->nodes);
     if (work->flags & FLAG_STARTED) {
         switch (task->state) {
         case 0:
@@ -316,7 +304,7 @@ void ShotEcho_Update(EftTask *task) {
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 if (slot->def->unk4 == 0) {
-                    work->handNode = work->nodes.line[5].node;
+                    work->handNode = work->nodes.line[5].at[0].node;
                 } else {
                     work->handNode = Shot_GetAttrKind(slot->req.side, 0x40);
                 }
@@ -326,7 +314,7 @@ void ShotEcho_Update(EftTask *task) {
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 if (slot->def->unk4 == 0) {
-                    work->fireNode = work->nodes.line[1].node;
+                    work->fireNode = work->nodes.line[1].at[0].node;
                 } else {
                     work->fireNode = Shot_GetAttrKind(slot->req.side, 4);
                 }
@@ -371,14 +359,14 @@ void ShotEcho_Update(EftTask *task) {
     if (Shot_TestBits(slot->req.side, 0x80)) {
         work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
     }
-    func_00151FB0(&work->fx);
+    ShotFx_CheckEnd(&work->fx);
     ShotEcho_UpdateFx(slot->req.side, task, &group->fx);
-    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     if (isNext) {
         task->state++;
     }
     if ((slot->def->flags & 1) && (work->flags & SHOT_FLAG_HIT)) {
-        func_00152930(&group->fx, &work->fx);
+        ShotFx_GrowHit(&group->fx, &work->fx);
         ShotEcho_AddHit(task);
     }
     if (!isShown && !work->isEchoing && (work->flags & SHOT_FLAG_FREE)) {
@@ -419,20 +407,20 @@ void ShotEchoSlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotEchoSlotWork));
     memset(group, 0, sizeof(ShotEchoSlotWork));
-    func_0014E258(slot, &group->fx);
+    ShotFx_Load(slot, &group->fx);
     func_001F3048(task, 2, sizeof(ShotEchoWork));
 }
 
 void ShotEchoSlot_Term(EftTask *task) {
     ShotEchoSlotWork *group = task->work;
 
-    func_0014E968(&group->fx);
+    ShotFx_Unload(&group->fx);
 }
 
 void ShotEchoSlot_Update(EftTask *task) {
     ShotEchoSlotWork *group = task->work;
 
-    func_0014E970(&group->fx);
+    ShotFx_ResetTex(&group->fx);
 }
 
 void ShotEchoSlot_Reset(EftTask *task) {

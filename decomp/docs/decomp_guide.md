@@ -184,6 +184,13 @@ Learned on BT2:
 - Four equal floats stored in the order 0, 3, 1, 2: they are the members of an aligned vector struct, not of a plain array (`ShotVolley_SendCloud`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
+- Arguments are put into their registers in the order of the parameters, floats and integers mixed. Where a float is set between two integer registers shows its place in the parameter list; the called function's own saves (`mov.s`, `move`) confirm it.
+- `v1` instead of `v0` after a call whose result is not used: the called function returns a value.
+- `flags & (1 << n)` in a `static inline` keeps `sllv` / `and`; written out it may become `srav` / `andi 1`. A mask that is used again in the same block is a local variable.
+- Two `|=` in a row give other code than one with both bits.
+- One variable at function scope and one in each block give different stack offsets: compare the frame size first.
+- `param = (T){ ... }` builds the value aside and copies it; an initialiser does not.
+- `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 

@@ -85,6 +85,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x14B078 | 0x14BF78 | `src/battle/shot_ring.c` (attack kind 0xFB: eight balls in a ring) |
 | 0x14BF78 | 0x14D458 | `src/battle/shot_rush.c` (30 attack kinds: many balls one after the other, spread in nine ways) |
 | 0x14D458 | 0x14E1E0 | `src/battle/shot_echo.c` (attack kinds that leave a train of pictures behind) |
+| 0x14E1E0 | 0x152A00 | `src/battle/shot_fx.c` (pictures shared by all attack kinds; points of the fighter they follow) |
 
 ## Landmarks in the game's code
 

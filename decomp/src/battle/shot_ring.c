@@ -124,20 +124,20 @@ void ShotRing_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
         for (j = 0; j < sort->num; j++) {
             ShotFxPart *part = &sort->part[j];
 
-            if (part->start == 2 && (part->unk0 == 1 || part->unk0 == 2)) {
+            if (part->start == 2 && (part->kind == 1 || part->kind == 2)) {
                 continue;
             }
             if (!isBlast) {
-                what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
+                what = ShotFx_GetAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
                                      work->flags & SHOT_FLAG_ENDED);
             } else {
-                what = func_0014F2B8(group, &work->fx, i, j);
+                what = ShotFx_GetHitAction(group, &work->fx, i, j);
             }
             if (work->flags & FLAG_RESET) {
                 what = 2;
             }
             if (what) {
-                func_001513D0(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
+                ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
             }
         }
     }
@@ -319,7 +319,7 @@ void ShotRing_Init(EftTask *task, void *param) {
     work->speed = state->speed;
     work->baseSize = state->size;
     work->size = state->size;
-    func_0014EAE8(&group->fx, &work->fx);
+    ShotFx_Init(&group->fx, &work->fx);
 }
 
 void ShotRing_Term(EftTask *task) {
@@ -329,7 +329,7 @@ void ShotRing_Term(EftTask *task) {
     ShotSlot *slot;
 
     slot = work->slot;
-    func_0014EEF8(&group->fx, &work->fx);
+    ShotFx_Term(&group->fx, &work->fx);
     if (!(work->flags & FLAG_RELEASED)) {
         Shot_SetHeldFlagA(slot->req.side);
     }
@@ -350,7 +350,7 @@ void ShotRing_Update(EftTask *task) {
     if (func_001264F0(slot->req.side)) {
         return;
     }
-    func_00152530(slot, &work->nodes);
+    ShotNodes_Update(slot, &work->nodes);
     if (!(work->flags & FLAG_STARTED)) {
         if (Shot_TestBits(slot->req.side, 2)) {
             task->state = 0;
@@ -366,7 +366,7 @@ void ShotRing_Update(EftTask *task) {
         switch (task->state) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
-                work->holdNode = work->nodes.line[0].node;
+                work->holdNode = work->nodes.line[0].at[0].node;
                 func_00208DE8(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
@@ -382,13 +382,13 @@ void ShotRing_Update(EftTask *task) {
             func_00208DE8(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
-                work->handNode = work->nodes.line[5].node;
+                work->handNode = work->nodes.line[5].at[0].node;
                 func_00208DE8(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
-                work->fireNode = work->nodes.line[1].node;
+                work->fireNode = work->nodes.line[1].at[0].node;
                 func_00208DE8(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
@@ -422,9 +422,9 @@ void ShotRing_Update(EftTask *task) {
     if ((work->flags & FLAG_PLACED) && !isAlive) {
         work->flags |= SHOT_FLAG_OVER;
     }
-    func_00151FB0(&work->fx);
+    ShotFx_CheckEnd(&work->fx);
     ShotRing_UpdateFx(slot->req.side, task, &group->fx, 0);
-    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     if (isNext) {
         task->state++;
     }
@@ -479,20 +479,20 @@ void ShotRingSlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotRingSlotWork));
     memset(group, 0, sizeof(ShotRingSlotWork));
-    func_0014E258(slot, &group->fx);
+    ShotFx_Load(slot, &group->fx);
     func_001F3048(task, 2, sizeof(ShotRingWork));
 }
 
 void ShotRingSlot_Term(EftTask *task) {
     ShotRingSlotWork *group = task->work;
 
-    func_0014E968(&group->fx);
+    ShotFx_Unload(&group->fx);
 }
 
 void ShotRingSlot_Update(EftTask *task) {
     ShotRingSlotWork *group = task->work;
 
-    func_0014E970(&group->fx);
+    ShotFx_ResetTex(&group->fx);
 }
 
 void ShotRingSlot_Reset(EftTask *task) {

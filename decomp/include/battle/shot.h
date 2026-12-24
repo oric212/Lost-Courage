@@ -21,12 +21,15 @@ typedef struct {
     s32 kind; /* index into gShotKind */
     s32 unk4;
     s32 unk8;
-    u8 unkC[0xC];
+    s32 unkC;
+    u8 unk10[8];
     f32 unk18;
     s32 shape; /* 0: a sphere, else a beam */
     u8 unk20[0x10];
     s32 flags; /* 0x30 */
     s16 num; /* of balls, where there are several */
+    u8 unk36[2];
+    u8 node[6]; /* 0x38: points of the fighter, for each event */
 } ShotDef;
 
 typedef struct {

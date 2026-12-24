@@ -125,7 +125,6 @@ typedef struct RushBallParam {
 
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-u8 func_0014EAD8(ShotFxGroup *group);
 void func_00181F58(RushBall *ball, s32 side, f32 *offset, u8 homing);
 EftTask *func_00182A80(RushBallParam *param);
 void func_00182AB8(EftTask *ball);
@@ -274,16 +273,16 @@ void ShotRush_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
                 continue;
             }
             if (!isBlast) {
-                what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
+                what = ShotFx_GetAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
                                      work->flags & SHOT_FLAG_ENDED);
             } else {
-                what = func_0014F2B8(group, &work->fx, i, j);
+                what = ShotFx_GetHitAction(group, &work->fx, i, j);
             }
             if (work->flags & FLAG_RESET) {
                 what = 2;
             }
             if (what) {
-                func_001513D0(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
+                ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
             }
         }
     }
@@ -396,7 +395,7 @@ void ShotRush_Fire(EftTask *task) {
     func_00208DE8(slot->req.side, param.front, NODE_FRONT);
     EftAim_GetDirOnce(slot, param.dir, work->path, slot->req.side);
     num = slot->def->num;
-    spread = func_0014EAD8(&group->fx);
+    spread = ShotFx_GetSpread(&group->fx);
     dist = func_001EEE50();
     yawRange = DEG(10.0f);
     pitchRange = DEG(10.0f);
@@ -560,7 +559,7 @@ void ShotRush_Init(EftTask *task, void *param) {
     work->baseSize = state->size;
     work->size = state->size;
     work->unk1C = work->baseSize;
-    func_0014EAE8(&group->fx, &work->fx);
+    ShotFx_Init(&group->fx, &work->fx);
     if (func_0020A440(work->slot->req.side)) {
         work->isWide = 1;
     }
@@ -573,7 +572,7 @@ void ShotRush_Term(EftTask *task) {
     ShotSlot *slot = work->slot;
 
     ShotRush_FreeBalls(task);
-    func_0014EEF8(&group->fx, &work->fx);
+    ShotFx_Term(&group->fx, &work->fx);
     if (slot->def->unk4) {
         Shot_SetHeldFlagA(slot->req.side);
     }
@@ -591,7 +590,7 @@ void ShotRush_Update(EftTask *task) {
     if (func_001264F0(slot->req.side)) {
         return;
     }
-    func_00152530(slot, &work->nodes);
+    ShotNodes_Update(slot, &work->nodes);
     if (!(work->flags & FLAG_STARTED)) {
         if (Shot_TestBits(slot->req.side, 2)) {
             task->state = 0;
@@ -605,7 +604,7 @@ void ShotRush_Update(EftTask *task) {
         switch (task->state) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
-                work->holdNode = work->nodes.line[0].node;
+                work->holdNode = work->nodes.line[0].at[0].node;
                 func_00208DE8(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -617,12 +616,12 @@ void ShotRush_Update(EftTask *task) {
         case 2:
             func_00208DE8(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
-                work->handNode = work->nodes.line[5].node;
+                work->handNode = work->nodes.line[5].at[0].node;
                 func_00208DE8(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
-                work->fireNode = work->nodes.line[1].node;
+                work->fireNode = work->nodes.line[1].at[0].node;
                 func_00208DE8(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -678,9 +677,9 @@ void ShotRush_Update(EftTask *task) {
         }
         work->flags |= SHOT_FLAG_OVER;
     }
-    func_00151FB0(&work->fx);
+    ShotFx_CheckEnd(&work->fx);
     ShotRush_UpdateFx(slot->req.side, task, &group->fx, 0);
-    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     if (isNext) {
         task->state++;
     }
@@ -727,18 +726,18 @@ void ShotRushSlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotRushSlotWork));
     memset(group, 0, sizeof(ShotRushSlotWork));
-    func_0014E258(slot, &group->fx);
+    ShotFx_Load(slot, &group->fx);
     func_001F3048(task, 2, sizeof(ShotRushWork));
 }
 
 void ShotRushSlot_Term(EftTask *task) {
     ShotRushSlotWork *group = task->work;
 
-    func_0014E968(&group->fx);
+    ShotFx_Unload(&group->fx);
 }
 
 void ShotRushSlot_Update(EftTask *task) {
     ShotRushSlotWork *group = task->work;
 
-    func_0014E970(&group->fx);
+    ShotFx_ResetTex(&group->fx);
 }

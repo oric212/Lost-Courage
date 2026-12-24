@@ -214,10 +214,10 @@ void ShotLink_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
             } else {
                 Vec4_Copy(pos, work->to);
             }
-            what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER, work->flags & SHOT_FLAG_ENDED);
+            what = ShotFx_GetAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER, work->flags & SHOT_FLAG_ENDED);
             if (what) {
                 what |= 0x40;
-                func_001513D0(slot, group, &work->fx, &work->nodes, pos, work->dir, i, j, work->size, j, what);
+                ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, pos, work->dir, i, j, work->size, j, what);
             }
         }
     }
@@ -235,7 +235,7 @@ void ShotLink_Init(EftTask *task, void *param) {
     state = slot->state;
     work->speed = state->speed;
     work->size = state->size;
-    func_0014EAE8(&group->fx, &work->fx);
+    ShotFx_Init(&group->fx, &work->fx);
     if (work->slot->def->kind == 0x15D) {
         work->flags |= FLAG_MISSED;
     }
@@ -247,7 +247,7 @@ void ShotLink_Term(EftTask *task) {
     ShotLinkSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    func_0014EEF8(&group->fx, &work->fx);
+    ShotFx_Term(&group->fx, &work->fx);
     Shot_SetHeldFlagA(slot->req.side);
     if (work->flags & FLAG_CAMERA) {
         EftCam_Stop();
@@ -275,7 +275,7 @@ void ShotLink_Update(EftTask *task) {
     if (work->flags & FLAG_CAMERA) {
         work->time++;
     }
-    func_00152530(slot, &work->nodes);
+    ShotNodes_Update(slot, &work->nodes);
     switch (task->state) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
@@ -367,9 +367,9 @@ void ShotLink_Update(EftTask *task) {
         }
         work->flags |= SHOT_FLAG_OVER;
     }
-    func_00151FB0(&work->fx);
+    ShotFx_CheckEnd(&work->fx);
     ShotLink_UpdateFx(slot->req.side, task, &group->fx);
-    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     if (isNext) {
         task->state++;
     }
@@ -414,7 +414,7 @@ void ShotLinkSlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotLinkSlotWork));
     memset(group, 0, sizeof(ShotLinkSlotWork));
-    func_0014E258(slot, &group->fx);
+    ShotFx_Load(slot, &group->fx);
     group->camFile = BtlScene_GetPackEntry(slot->file, 2);
     func_001F3048(task, 2, sizeof(ShotLinkWork));
 }
@@ -422,13 +422,13 @@ void ShotLinkSlot_Init(EftTask *task, void *param) {
 void ShotLinkSlot_Term(EftTask *task) {
     ShotLinkSlotWork *group = task->work;
 
-    func_0014E968(&group->fx);
+    ShotFx_Unload(&group->fx);
 }
 
 void ShotLinkSlot_Update(EftTask *task) {
     ShotLinkSlotWork *group = task->work;
 
-    func_0014E970(&group->fx);
+    ShotFx_ResetTex(&group->fx);
 }
 
 void ShotLinkSlot_Reset(EftTask *task) {
