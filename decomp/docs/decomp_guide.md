@@ -132,6 +132,12 @@ Learned on BT2:
 - `mul.s $f20; mov.s $f12,$f20` in front of a call, after a second `rand()`: both random numbers are taken into variables first, the calls that use them follow.
 - `andi 1; andi 0xFF`: a flag that went through a `u8` (cast or inline function).
 - `move $v0,$a0; move $s1,$v0`: a `for` over a list that starts with the parameter.
+- Constants of a settings struct stored in another order, or in other registers: its vectors are a `union { f32 f[4]; ... }` aligned to 16, not `f32[4]` (`Geyser_CreateSmoke`).
+- `addiu $v0,$v0,0`: a constant argument of an inline function came through a variable that was set before a branch (`Geyser_Draw`).
+- `move $v0,$zero` in the delay slot of the first test, results in `v0`: every test returns on its own (`if (x == NULL) { return NULL; }`), no `&&`.
+- `sw $zero` for 0.0 where ours keeps it in a saved register: choose the value before it with `? :` instead of `if` (`Cloud_Load`).
+- `sll; addu` for each field where ours steps a pointer, also with structs: `((f32 *)((u32)array + (i << 4)))[n]`.
+- `mov.s $f12` before `move $a2`: the float comes before that argument in the prototype.
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

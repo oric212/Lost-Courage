@@ -963,7 +963,7 @@ s32 Vu0Cur_ProjectPoint(s32 *out, f32 *in) {
     return flags == 0;
 }
 
-s32 Vu0Cur_ProjectPoints(s32 *out, VuVec *in, s32 num) {
+s32 Vu0Cur_ProjectPoints(s32 *out, VuVec *in, s32 num, s32 unused) {
     u8 flags;
 
     __asm__ volatile(
@@ -2158,7 +2158,7 @@ void Vec3_SubAdd(f32 *out, f32 *a, f32 *b, f32 *c) {
         : "memory");
 }
 
-void Vec3_ScaleAdd(f32 *out, f32 *a, f32 *b, f32 scale) {
+void Vec3_ScaleAdd(f32 *out, f32 *a, f32 scale, f32 *b) {
     __asm__ volatile(
         "lqc2 $vf4,0(%1)\n"
         "mfc1 $8,%3\n"
@@ -2172,7 +2172,7 @@ void Vec3_ScaleAdd(f32 *out, f32 *a, f32 *b, f32 scale) {
         : "$8", "memory");
 }
 
-void Vec3_ScaleSub(f32 *out, f32 *a, f32 *b, f32 scale) {
+void Vec3_ScaleSub(f32 *out, f32 *a, f32 scale, f32 *b) {
     __asm__ volatile(
         "lqc2 $vf4,0(%1)\n"
         "mfc1 $8,%3\n"

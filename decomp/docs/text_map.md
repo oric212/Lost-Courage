@@ -66,6 +66,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x12D868 | 0x12E888 | `src/gfx/poly_prim.c` (projection of those polygons, single triangles as packets) |
 | 0x12E888 | 0x12F208 | `src/gfx/screen_tex.c` (small copy of the picture as a texture) |
 | 0x12F208 | 0x130CC8 | `src/gfx/bubble.c` (air bubbles under water) |
+| 0x130CC8 | 0x1312A0 | `src/gfx/cloud.c` (a drifting layer around the camera) |
+| 0x1312A0 | 0x132938 | `src/gfx/geyser.c` (columns that shoot up from the ground) |
 
 ## Landmarks in the game's code
 
