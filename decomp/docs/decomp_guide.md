@@ -165,6 +165,9 @@ Learned on BT2:
 - `andi 0xF; dsll32; dsra32` for each of two fields of a register where ours shares the mask: an inline function takes the field out (`Tex_GetSize`).
 - A callee that copies 16 or 64 bytes behind each of its pointer arguments onto its stack before it does anything: the parameters are structures passed by value (`EdgeWall_DrawTri`, `EdgeWall_DrawClipped`).
 - A value converted from the same field twice where ours does it once: something was stored through a separate pointer in between (`s16 *num = &wall->quadNum`).
+- `movn` where the original branches around one addition: both ways end in the same code, written twice (`if (x) { p += n; f(p); } else { f(p); }`, `WeatherPtcl_Draw`), or both ways load the value themselves (`Weather_Init`).
+- Two spilled locals whose stack places are swapped: swap their declarations (`WeatherPtcl_Move`).
+- `sll` and `dsll` for the same field of a packed register value: the macro does not cast its argument, `((a) << 24)`, and the callers give different types (`WeatherPtcl_Move`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
