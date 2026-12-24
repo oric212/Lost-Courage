@@ -16,7 +16,6 @@ In the order of the classes. "Last" is the last function of the slot class, not 
 
 | Slot class | Shot init | Shot update | Slot init | Last |
 | --- | --- | --- | --- | --- |
-| 0x341D50 | 0x175468 | 0x175538 | 0x1759B0 | 0x175A48 |
 | 0x341D80 | 0x176068 | 0x176140 | 0x1766C8 | 0x176850 |
 
 From 0x341DB0 on, the classes no longer come in such pairs. That part has not been read.

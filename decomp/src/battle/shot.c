@@ -78,7 +78,7 @@ extern EftClass gShotTimedSlotClass, gShotTimedClass, gShotTossSlotClass, gShotT
 extern EftClass gShotSurroundSlotClass, gShotSurroundClass, gShotShowSlotClass, gShotShowClass, gShotMainSlotClass, gShotMainClass, gShotHandSlotClass, gShotHandClass;
 extern EftClass gShotDebrisSlotClass, gShotDebrisClass, gShotPieceSlotClass, gShotPieceClass, gShotSceneSlotClass, gShotSceneClass, gShotBeamsSlotClass, gShotBeamsClass;
 extern EftClass gShotSplitSlotClass, gShotSplitClass, gShotGrabSlotClass, gShotGrabClass, gShotFallSlotClass, gShotFallClass, gShotStabSlotClass, gShotStabClass;
-extern EftClass gShotOrbitSlotClass, gShotOrbitClass, gShotShakeSlotClass, gShotShakeClass, gShotEventMainClass, D_00341D50, D_00341D68, D_00341D80;
+extern EftClass gShotOrbitSlotClass, gShotOrbitClass, gShotShakeSlotClass, gShotShakeClass, gShotEventMainClass, gShotStreamSlotClass, gShotStreamClass, D_00341D80;
 extern EftClass D_00341D98;
 
 void Shot_Init(EftTask *task, void *param);
@@ -117,7 +117,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
-    { &gShotMainSlotClass, &gShotMainClass }, { &D_00341D50, &D_00341D68 }, { &gShotMainSlotClass, &gShotMainClass },
+    { &gShotMainSlotClass, &gShotMainClass }, { &gShotStreamSlotClass, &gShotStreamClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotBallSlotClass, &gShotBallClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotBurstSlotClass, &gShotBurstClass }, { &gShotTossSlotClass, &gShotTossClass },
     { &gShotNullSlotClass, &gShotNullClass }, { &gShotThrow2SlotClass, &gShotThrow2Class }, { &gShotSplitSlotClass, &gShotSplitClass },
@@ -131,7 +131,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotRopeSlotClass, &gShotRopeClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotSceneSlotClass, &gShotSceneClass },
-    { &gShotSceneSlotClass, &gShotSceneClass }, { &D_00341D50, &D_00341D68 }, { &gShotMainSlotClass, &gShotMainClass },
+    { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotStreamSlotClass, &gShotStreamClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotSalvoSlotClass, &gShotSalvoClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
@@ -174,8 +174,8 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass }, { &gShotToss2SlotClass, &gShotToss2Class },
-    { &gShotRushSlotClass, &gShotRushClass }, { &gShotNullSlotClass, &gShotNullClass }, { &D_00341D50, &D_00341D68 },
-    { &D_00341D50, &D_00341D68 }, { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
+    { &gShotRushSlotClass, &gShotRushClass }, { &gShotNullSlotClass, &gShotNullClass }, { &gShotStreamSlotClass, &gShotStreamClass },
+    { &gShotStreamSlotClass, &gShotStreamClass }, { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotVolleySlotClass, &gShotVolleyClass },
     { &gShotRingSlotClass, &gShotRingClass }, { &gShotRushSlotClass, &gShotRushClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotRushSlotClass, &gShotRushClass },
@@ -204,7 +204,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
-    { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &D_00341D50, &D_00341D68 },
+    { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotStreamSlotClass, &gShotStreamClass },
     { &gShotRushSlotClass, &gShotRushClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotRowSlotClass, &gShotRowClass },
     { &gShotRowSlotClass, &gShotRowClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotGrabSlotClass, &gShotGrabClass },
     { &gShotStickSlotClass, &gShotStickClass }, { &gShotMainSlotClass, &gShotMainClass },
