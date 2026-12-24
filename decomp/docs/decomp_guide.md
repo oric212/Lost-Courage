@@ -37,6 +37,9 @@ Learned on BT2:
 - One variable for two unrelated uses can cost a register copy: give each use its own (`Battle_Update`).
 - In a `switch`, `return 0` inside a case and `break` to a `return 0` behind it give different code. When the logic is clear but the exits differ, try each case both ways (`BattleTask_ReloadStage`).
 - Two arms that choose only one argument: repeating the whole call in both gives a branch, a variable gives `movn` (`BattleTask_ChangeStage`).
+- Constants loaded but never used, or a division check (`beql`/`break 7`) without its division: the source divides the same value again, or divides and ignores the result (`Battle_RestoreFighter`: `idx = chara / 9;` before each use).
+- `addu rX, base, index` with the base first: a pointer to the array element was stored in a variable (`side = &gBattle->side[i];`), not indexed in place.
+- Saved registers swapped between two variables: a variable set in two `case` blocks may be two variables (`BattleTask_RestoreFighter`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

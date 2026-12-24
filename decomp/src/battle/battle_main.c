@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_main.h"
+#include "battle/battle_task.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
 #include "sys/adx.h"
@@ -31,14 +32,6 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_001041A0(s32 side);
-void func_001043A8(s32 side);
-void func_00104570(s32 side);
-void func_00104628(s32 side);
-void func_00104150(s32 stage);
-void func_001048F0(s32 side, s32 chara);
-void func_00104C10(s32 stage, s32 chara0, s32 chara1);
-void func_00104E60(void);
 void func_00105570(void);
 void func_00105698(void);
 void func_001056D8(void);
@@ -525,13 +518,13 @@ void Battle_Restart(void) {
         if ((gBattle->side + i)->chara != (gBattle->side + i)->charaLoaded || (*D_00387A40)[i].unkE5C != 0 ||
             (gBattle->flags2 << (1 << i)) != 0) {
             loaded |= 1 << (i + 1);
-            func_001048F0(i, (gBattle->side + i)->chara);
+            Battle_RestoreFighter(i, (gBattle->side + i)->chara);
             (gBattle->side + i)->charaLoaded = (gBattle->side + i)->chara;
         }
     }
     if (gBattle->setup.stage != gBattle->setup.stageLoaded) {
         loaded |= 1;
-        func_00104150(gBattle->setup.stage);
+        Battle_ReloadStage(gBattle->setup.stage);
         gBattle->setup.stageLoaded = gBattle->setup.stage;
     }
     if (loaded) {
@@ -577,8 +570,8 @@ void Battle_Begin(void) {
     Battle_FinishSetup();
     func_00297A30();
     func_002A85B0();
-    func_00104C10(gBattle->setup.stageLoaded, gBattle->side[0].charaLoaded, gBattle->side[1].charaLoaded);
-    func_00104E60();
+    Battle_LoadSounds(gBattle->setup.stageLoaded, gBattle->side[0].charaLoaded, gBattle->side[1].charaLoaded);
+    Battle_LoadAll();
     func_002998D8();
     Battle_InitScene();
 }
@@ -658,14 +651,14 @@ s32 Battle_Update(void) {
     func_001F8420();
     func_001F86F8();
     func_0011E988();
-    func_001041A0(0);
-    func_001041A0(1);
-    func_001043A8(0);
-    func_001043A8(1);
-    func_00104570(0);
-    func_00104570(1);
-    func_00104628(0);
-    func_00104628(1);
+    Battle_CheckChangeFighter(0);
+    Battle_CheckChangeFighter(1);
+    Battle_CheckSwitchMember(0);
+    Battle_CheckSwitchMember(1);
+    Battle_CheckLoadItem(0);
+    Battle_CheckLoadItem(1);
+    Battle_CheckReloadFighter(0);
+    Battle_CheckReloadFighter(1);
     func_00276F38();
     func_00243680();
     func_002423F8();

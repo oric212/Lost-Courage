@@ -1,5 +1,7 @@
 #include "common.h"
+#include "battle/battle_main.h"
 #include "battle/battle_task.h"
+#include "game/save_data.h"
 #include "sys/file.h"
 
 /*
@@ -22,15 +24,22 @@ void func_00132960(void);
 void func_00134688(void);
 s32 func_00134720(void);
 void func_00134748(void);
+void func_00148810(s32 side);
 void func_00148888(s32 side);
 void func_001F5FD8(s32 side);
 void func_001F63D8(s32 side);
 void func_001F65E8(s32 side);
 void func_001F6B00(void);
 void func_00206E60(void *chara, s32 slot, s32 b);
+s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c);
+s32 func_00208508(s32 side);
+s32 func_002085C8(s32 side);
 s32 func_0020C5E8(s32 side);
+s32 func_0020C6D0(s32 side);
 s32 func_0025E068(void);
-void func_00261F38(s32 a, s32 b, u16 c, s32 d, s32 e, s32 f);
+void func_00261B18(void);
+void func_00261D30(s32 a);
+void func_00261F38(s32 a, s32 b, u16 side, s32 model, s32 d, s32 e);
 void func_002621B8(s32 a, u16 side, s32 c, s32 d, s32 e);
 void func_00262280(void);
 s32 func_002622F0(void);
@@ -44,6 +53,9 @@ void func_00280BC0(void);
 s32 func_00284E08(s32 a);
 void func_00284E68(s32 a, s32 b, f32 c);
 void func_00286568(FaceImage *image, void *a, void *b);
+void func_0028BCB0(void);
+void func_00297A78(s32 a, void *data, s32 b);
+s32 func_00297D50(void);
 void func_002980A8(s32 a, void *data);
 s32 func_002980C0(void);
 void func_00298240(void *data, s64 *a);
@@ -525,4 +537,407 @@ s32 Battle_ChangeStage(s32 stage) {
     gBattle->setup.stageLoaded = stage;
     func_002A86E8(&task, BattleTask_ChangeStage, 0);
     return 1;
+}
+
+/* Files per character: 9 for each of the 140 character files. The voices exist once per language. */
+#define FILE_MODEL 0xACBB
+#define FILE_MODEL_B 0xACC1
+#define FILE_MODEL_C 0xACC2
+#define FILE_FACE 0x3CC2
+#define VOICE_FILE(idx) ((gSaveData->flags & 1) ? (idx) + 0xAC2F : (idx) + 0xABA3)
+
+s32 Battle_ReloadStage(s32 stage) {
+    BattleTask task;
+
+    task.state = 0;
+    task.unk4 = stage;
+    if (gBattle->setup.stageLoaded == stage) {
+        return 0;
+    }
+    gBattle->setup.stageLoaded = stage;
+    func_002A86E8(&task, BattleTask_ReloadStage, 0);
+    return 0;
+}
+
+void Battle_CheckChangeFighter(s32 side) {
+    BattleTask task;
+    BattleSide *work;
+    s32 a;
+    s32 b;
+    s32 idx;
+    s32 chara;
+    s32 unused;
+    s32 face;
+
+    if (func_00211310(func_00211288(side), 0xC, 1)) {
+        chara = func_00208228(side, &a, &b, &idx);
+        unused = chara / 9;
+        if (b >= 0) {
+            func_00148810(side);
+        }
+        task.unk4 = chara + FILE_MODEL;
+        task.state = 0;
+        task.side = side;
+        if (a < 0) {
+            task.unk8 = -1;
+        } else {
+            task.unk8 = a * 9 + FILE_MODEL_B;
+        }
+        if (b < 0) {
+            task.unkC = -1;
+        } else {
+            task.unkC = b * 9 + FILE_MODEL_C;
+        }
+        if (idx < 0) {
+            task.voiceFile = -1;
+        } else {
+            task.voiceFile = VOICE_FILE(idx);
+        }
+        work = &gBattle->side[side];
+        if (work->memberNum >= 2 && !func_0020C6D0(side)) {
+            face = idx * 2;
+            if (side == 1) {
+                face++;
+            }
+            task.faceFile = face + FILE_FACE;
+        } else {
+            task.faceFile = -1;
+        }
+        gBattle->side[side].charaLoaded = chara;
+        if (side == 0) {
+            gBattle->flags2 |= 1;
+        } else if (side == 1) {
+            gBattle->flags2 |= 2;
+        }
+        func_002A86E8(&task, BattleTask_ChangeFighter, 0);
+        func_002113C0(func_00211288(side), 0xC, 1, 0);
+    }
+}
+
+#ifdef NON_MATCHING
+/* The stores of task.state and task.unkC come out swapped; the rest is identical. */
+void Battle_CheckSwitchMember(s32 side) {
+    BattleTask task;
+    BattleSide *work;
+    s32 chara;
+    s32 idx;
+    s32 item;
+    s32 face;
+    s32 unused;
+
+    if (func_00211310(func_00211288(side), 0xC, 0x20)) {
+        func_00148810(side);
+        chara = func_00208228(side, NULL, NULL, NULL);
+        idx = chara / 9;
+        item = func_00208508(side);
+        unused = item / 9;
+        task.faceFile = -1;
+        task.state = 0;
+        task.voiceFile = -1;
+        task.unkC = item + FILE_MODEL;
+        task.side = side;
+        func_002A86E8(&task, BattleTask_LoadItem, 0);
+        task.state = 0;
+        task.unk4 = chara + FILE_MODEL;
+        task.unk8 = idx * 9 + FILE_MODEL_B;
+        task.unkC = idx * 9 + FILE_MODEL_C;
+        task.side = side;
+        task.voiceFile = VOICE_FILE(idx);
+        gBattle->side[side].charaLoaded = chara;
+        work = &gBattle->side[side];
+        if (work->memberNum >= 2 && !func_0020C6D0(side)) {
+            face = idx * 2;
+            if (side == 1) {
+                face++;
+            }
+            task.faceFile = face + FILE_FACE;
+        } else {
+            task.faceFile = -1;
+        }
+        func_002A86E8(&task, BattleTask_SwitchMember, 0);
+        func_002113C0(func_00211288(side), 0xC, 0x20, 0);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/battle/battle_task", Battle_CheckSwitchMember);
+#endif
+
+void Battle_CheckLoadItem(s32 side) {
+    BattleTask task;
+    s32 item;
+
+    if (func_00211310(func_00211288(side), 0xC, 0x1000)) {
+        item = func_002085C8(side);
+        task.state = 0;
+        task.side = side;
+        if (item < 140) {
+            task.unkC = item * 9 + FILE_MODEL;
+        } else {
+            task.unkC = item * 2 + 0x3B16;
+        }
+        task.voiceFile = -1;
+        task.faceFile = -1;
+        func_002A86E8(&task, BattleTask_LoadItemBoth, 0);
+        func_002113C0(func_00211288(side), 0xC, 0x1000, 0);
+    }
+}
+
+void Battle_CheckReloadFighter(s32 side) {
+    BattleTask task;
+    s32 a;
+    s32 b;
+    s32 idx;
+    s32 chara;
+    s32 unused;
+
+    if (func_00211310(func_00211288(side), 0xC, 0x8000)) {
+        chara = func_00208228(side, &a, &b, &idx);
+        unused = chara / 9;
+        if (b >= 0) {
+            func_00148810(side);
+        }
+        task.unk4 = chara + FILE_MODEL;
+        task.state = 0;
+        task.side = side;
+        if (a < 0) {
+            task.unk8 = -1;
+        } else {
+            task.unk8 = a * 9 + FILE_MODEL_B;
+        }
+        if (b < 0) {
+            task.unkC = -1;
+        } else {
+            task.unkC = b * 9 + FILE_MODEL_C;
+        }
+        if (idx < 0) {
+            task.voiceFile = -1;
+        } else {
+            task.voiceFile = VOICE_FILE(idx);
+        }
+        gBattle->side[side].charaLoaded = chara;
+        func_002A86E8(&task, BattleTask_ReloadFighter, 0);
+        func_002113C0(func_00211288(side), 0xC, 0x8000, 0);
+    }
+}
+
+s32 BattleTask_RestoreFighter(BattleTask *task) {
+    BattleWork *work;
+    BattleWork *work2;
+
+    switch (task->state) {
+    case 0:
+        work = gBattle;
+        func_00261F38(1, 1, task->side, task->unk4, task->unk8, task->unkC);
+        work->unkC = File_QueueAdd(task->voiceFile, work->unkC, 0);
+        File_QueueStep(1);
+        task->state++;
+        return 0;
+    case 1:
+        if (!File_QueueStep(0)) {
+            return 0;
+        }
+        task->state++;
+        /* fallthrough */
+    case 2:
+        work2 = gBattle;
+        func_00262330(0, task->side, task->side);
+        if (task->side == 0) {
+            gBattle->unkA0 = 0;
+            func_00298240(work2->unkC, &gBattle->unkA0);
+        } else {
+            gBattle->unkA8 = 0;
+            func_00298240(work2->unkC, &gBattle->unkA8);
+        }
+        func_002980A8(task->side + 3, work2->unkC);
+        task->state++;
+        break;
+    case 3:
+        if (func_002980C0()) {
+            return 1;
+        }
+        break;
+    default:
+        return 1;
+    }
+    return 0;
+}
+
+/* Loads the fighter the battle began with, for a new round. */
+void Battle_RestoreFighter(s32 side, s32 chara) {
+    BattleTask task;
+    s32 idx;
+
+    task.state = 0;
+    task.side = side;
+    task.unk4 = chara + FILE_MODEL;
+    idx = chara / 9;
+    task.unk8 = idx * 9 + FILE_MODEL_B;
+    idx = chara / 9;
+    task.unkC = idx * 9 + FILE_MODEL_C;
+    idx = chara / 9;
+    task.voiceFile = VOICE_FILE(idx);
+    func_002A86E8(&task, BattleTask_RestoreFighter, 0);
+}
+
+/* Reads up to four sound files and sends them to the sound processor one after the other. */
+s32 BattleTask_LoadSounds(BattleTask *task) {
+    BattleWork *work;
+
+    work = gBattle;
+    switch (task->state) {
+    case 0:
+        work->unk10 = File_QueueAdd(0x33D3, NULL, 1);
+        if (task->unk8 > 0) {
+            work->unk14 = File_QueueAdd(task->unk8, NULL, 0);
+        }
+        if (task->unkC > 0) {
+            work->unk18 = File_QueueAdd(task->unkC, NULL, 0);
+        }
+        if (task->voiceFile > 0) {
+            work->unk1C = File_QueueAdd(task->voiceFile, NULL, 0);
+        }
+        File_QueueStep(1);
+        task->state++;
+        return 0;
+    case 1:
+        if (!File_QueueStep(0)) {
+            return 0;
+        }
+        task->state++;
+        /* fallthrough */
+    case 2:
+        memset(gBattle->unk90, 0, sizeof(gBattle->unk90));
+        gBattle->unkA0 = 0;
+        gBattle->unkA8 = 0;
+        func_00298240(work->unk10, gBattle->unk90);
+        if (task->unkC > 0) {
+            func_00298240(work->unk18, &gBattle->unkA0);
+        }
+        if (task->voiceFile > 0) {
+            func_00298240(work->unk1C, &gBattle->unkA8);
+        }
+        func_0028BCB0();
+        func_00297A78(0, work->unk10, 0);
+        task->state++;
+        break;
+    case 3:
+        if (!func_00297D50()) {
+            break;
+        }
+        Mem_Free(work->unk10);
+        if (task->unk8 > 0) {
+            func_00297A78(0, work->unk14, 0);
+            task->state = 4;
+            break;
+        }
+        if (task->unkC > 0) {
+            func_00297A78(0, work->unk18, 0);
+            task->state = 5;
+            break;
+        }
+        if (task->voiceFile > 0) {
+            func_00297A78(0, work->unk1C, 0);
+            task->state = 6;
+            break;
+        }
+        return 1;
+    case 4:
+        if (!func_00297D50()) {
+            break;
+        }
+        Mem_Free(work->unk14);
+        if (task->unkC > 0) {
+            func_00297A78(0, work->unk18, 0);
+            task->state = 5;
+            break;
+        }
+        if (task->voiceFile > 0) {
+            func_00297A78(0, work->unk1C, 0);
+            task->state = 6;
+            break;
+        }
+        return 1;
+    case 5:
+        if (!func_00297D50()) {
+            break;
+        }
+        Mem_Free(work->unk18);
+        if (task->voiceFile > 0) {
+            func_00297A78(0, work->unk1C, 0);
+            task->state = 6;
+            break;
+        }
+        return 1;
+    case 6:
+        if (!func_00297D50()) {
+            break;
+        }
+        Mem_Free(work->unk1C);
+        task->state = 6;
+        return 1;
+    default:
+        return 1;
+    }
+    return 0;
+}
+
+void Battle_LoadSounds(s32 stage, s32 chara0, s32 chara1) {
+    BattleTask task;
+    s32 idx;
+
+    task.state = 0;
+    task.unk4 = 0x33D3;
+    task.unk8 = stage + 0x33D4;
+    idx = chara0 / 9;
+    task.unkC = VOICE_FILE(idx);
+    idx = chara1 / 9;
+    task.voiceFile = VOICE_FILE(idx);
+    func_002A86E8(&task, BattleTask_LoadSounds, 0);
+}
+
+/* Everything a battle needs: scene, both fighters, stage and pictures. */
+s32 BattleTask_LoadAll(BattleTask *task) {
+    BattleWork *work;
+    s32 i;
+    s32 chara;
+
+    work = gBattle;
+    switch (task->state) {
+    case 0:
+        func_00261B18();
+        func_00261D30(0);
+        work->unkC = Mem_Alloc(0x74800);
+        work->archive = File_QueueAdd(0x3C2B, NULL, 1);
+        for (i = 0; i < BATTLE_SIDES; i++) {
+            chara = (gBattle->side + i)->charaLoaded;
+            func_00261F38(0, 1, i, chara + FILE_MODEL, chara / 9 * 9 + FILE_MODEL_B, chara / 9 * 9 + FILE_MODEL_C);
+        }
+        work->unk4 = Mem_Alloc(0x6DC800);
+        if (gBattle->flags & BATTLE_FLAG_SPLIT) {
+            work->unk4 = File_QueueAdd(gBattle->setup.stageLoaded + 0x3DF7, work->unk4, 0);
+        } else {
+            work->unk4 = File_QueueAdd(gBattle->setup.stageLoaded + 0x3DE7, work->unk4, 0);
+        }
+        if (gBattle->setup.mode == 6) {
+            work->unk24 = File_QueueAdd(0x33CB, NULL, 0);
+        } else {
+            work->unk24 = File_QueueAdd(0x33CA, NULL, 0);
+        }
+        Battle_LoadFaces();
+        File_QueueStep(1);
+        task->state++;
+        break;
+    case 1:
+        return File_QueueStep(0) != 0;
+    default:
+        return 1;
+    }
+    return 0;
+}
+
+void Battle_LoadAll(void) {
+    BattleTask task;
+
+    task.state = 0;
+    func_002A86E8(&task, BattleTask_LoadAll, 0);
 }

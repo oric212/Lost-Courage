@@ -73,14 +73,18 @@ typedef struct {
     void *unk4;
     u8 unk8[4];
     void *unkC;
-    u8 unk10[0x14];
+    void *unk10; /* sound files while they are sent to the sound processor */
+    void *unk14;
+    void *unk18;
+    void *unk1C;
+    u8 unk20[4];
     void *unk24;
     u8 unk28[4];
     void *unk2C;
     void *unk30;
     u8 unk34[0x3C];
     BattleFiles files;
-    u8 unk90[0x10];
+    s64 unk90[2];
     s64 unkA0; /* one for each side */
     s64 unkA8;
     u32 *unkB0; /* parts 2 and 4 of `archive` */

@@ -5,5 +5,6 @@
 
 void Battle_InitWork(void);
 s32 Battle_Main(void);
+void Battle_LoadFaces(void);
 
 #endif
