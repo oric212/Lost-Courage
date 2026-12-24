@@ -63,12 +63,12 @@ void Com_StickTo(ComWork *com, f32 *pos, f32 near, f32 rate) {
     f32 oldX;
     f32 oldY;
 
-    sceVu0SubVector(d, pos, func_002112C8(func_00126040(com)));
+    sceVu0SubVector(d, pos, func_002112C8(Com_GetChara(com)));
     d[1] = 0.0f;
     len = func_0029DFD0(d);
     if (!(len < near)) {
         func_00312680(d, d, 1.0f / len);
-        dir = ((ComChara *)func_00126040(com))->dir;
+        dir = ((ComChara *)Com_GetChara(com))->dir;
         x = cosf(dir) * d[0] - sinf(dir) * d[2];
         y = -(sinf(dir) * d[0] + cosf(dir) * d[2]);
         oldX = prev->stick[0] * 0.0039215684f * 2.0f - 1.0f;
@@ -135,7 +135,7 @@ void Com_TurnStick(ComWork *com) {
 
 /* What the controller of a side reports instead of the real one. */
 u32 Com_GetPadState(s32 side, u8 *stick) {
-    ComWork *com = func_00125FF0(side);
+    ComWork *com = Com_Get(side);
 
     if (com == NULL) {
         return 0;

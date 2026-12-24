@@ -80,7 +80,7 @@ s32 Is6Or7(s32 kind) {
 
 u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     ComState *state = &com->state;
-    ComChara *chara = func_00126040(com);
+    ComChara *chara = Com_GetChara(com);
     f32 ten = arg * 10.0f;
     f32 rate = arg * 0.01f;
     s32 num;
@@ -110,32 +110,32 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 6:
-        if (state->dist >= ten) {
+        if (state->target.dist >= ten) {
             return 1;
         }
         return 0;
     case 7:
-        if (state->dist < ten) {
+        if (state->target.dist < ten) {
             return 1;
         }
         return 0;
     case 8:
-        if (state->angle >= arg / 180.0f * PI) {
+        if (state->target.upAngle >= arg / 180.0f * PI) {
             return 1;
         }
         return 0;
     case 9:
-        if (state->angle < arg / 180.0f * PI) {
+        if (state->target.upAngle < arg / 180.0f * PI) {
             return 1;
         }
         return 0;
     case 10:
-        if (state->unk88 >= ten) {
+        if (state->target.height >= ten) {
             return 1;
         }
         return 0;
     case 11:
-        if (state->unk88 < ten) {
+        if (state->target.height < ten) {
             return 1;
         }
         return 0;
@@ -180,42 +180,42 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 20:
-        if (state->unk9C >= rate) {
+        if (state->target.health >= rate) {
             return 1;
         }
         return 0;
     case 21:
-        if (state->unk9C < rate) {
+        if (state->target.health < rate) {
             return 1;
         }
         return 0;
     case 22:
-        if (state->unkA0 >= rate) {
+        if (state->target.ki >= rate) {
             return 1;
         }
         return 0;
     case 23:
-        if (state->unkA0 < rate) {
+        if (state->target.ki < rate) {
             return 1;
         }
         return 0;
     case 24:
-        if (state->unkA4 >= arg * 100000) {
+        if (state->target.blast >= arg * 100000) {
             return 1;
         }
         return 0;
     case 25:
-        if (state->unkA4 < arg * 100000) {
+        if (state->target.blast < arg * 100000) {
             return 1;
         }
         return 0;
     case 26:
-        if (func_00203AC8(chara) >= state->unk9C) {
+        if (func_00203AC8(chara) >= state->target.health) {
             return 1;
         }
         return 0;
     case 27:
-        if (func_00203AC8(chara) < state->unk9C) {
+        if (func_00203AC8(chara) < state->target.health) {
             return 1;
         }
         return 0;
@@ -230,12 +230,12 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 30:
-        if (state->unk130 == arg) {
+        if (state->action == arg) {
             return 1;
         }
         return 0;
     case 31:
-        if (state->unk130 != arg) {
+        if (state->action != arg) {
             return 1;
         }
         return 0;
@@ -260,64 +260,64 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 36:
-        if (state->motion == arg) {
+        if (state->target.action == arg) {
             return 1;
         }
         return 0;
     case 37:
-        if (state->motion != arg) {
+        if (state->target.action != arg) {
             return 1;
         }
         return 0;
     case 39:
-        if (state->unk94 == arg) {
+        if (state->target.motion == arg) {
             return 1;
         }
         return 0;
     case 40:
-        if (state->unk94 != arg) {
+        if (state->target.motion != arg) {
             return 1;
         }
         return 0;
     case 41:
-        if (state->unk98 >= rate) {
+        if (state->target.motionRate >= rate) {
             return 1;
         }
         return 0;
     case 42:
-        if (state->unk98 < rate) {
+        if (state->target.motionRate < rate) {
             return 1;
         }
         return 0;
     case 38:
-        BOOL(state->unk124 || state->unk125);
+        BOOL(state->target.isAttack || state->target.isBlast);
     case 43:
-        if (state->unkA8 >= rate) {
+        if (state->target.unk88[0] >= rate) {
             return 1;
         }
         return 0;
     case 44:
-        if (state->unkA8 < rate) {
+        if (state->target.unk88[0] < rate) {
             return 1;
         }
         return 0;
     case 45:
-        if (state->unkAC >= rate) {
+        if (state->target.unk88[1] >= rate) {
             return 1;
         }
         return 0;
     case 46:
-        if (state->unkAC < rate) {
+        if (state->target.unk88[1] < rate) {
             return 1;
         }
         return 0;
     case 47:
-        if (state->unkB0 >= rate) {
+        if (state->target.unk88[2] >= rate) {
             return 1;
         }
         return 0;
     case 48:
-        if (state->unkB0 < rate) {
+        if (state->target.unk88[2] < rate) {
             return 1;
         }
         return 0;
@@ -372,232 +372,232 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 59:
-        if (state->unkB4 >= rate) {
+        if (state->target.unk94[0] >= rate) {
             return 1;
         }
         return 0;
     case 60:
-        if (state->unkB4 < rate) {
+        if (state->target.unk94[0] < rate) {
             return 1;
         }
         return 0;
     case 61:
-        if (state->unkB8 >= rate) {
+        if (state->target.unk94[1] >= rate) {
             return 1;
         }
         return 0;
     case 62:
-        if (state->unkB8 < rate) {
+        if (state->target.unk94[1] < rate) {
             return 1;
         }
         return 0;
     case 63:
-        if (state->unkBC >= rate) {
+        if (state->target.unk94[2] >= rate) {
             return 1;
         }
         return 0;
     case 64:
-        if (state->unkBC < rate) {
+        if (state->target.unk94[2] < rate) {
             return 1;
         }
         return 0;
     case 65:
-        if (state->unkC0 >= rate) {
+        if (state->target.unk94[3] >= rate) {
             return 1;
         }
         return 0;
     case 66:
-        if (state->unkC0 < rate) {
+        if (state->target.unk94[3] < rate) {
             return 1;
         }
         return 0;
     case 67:
-        if (state->unkC4 >= rate) {
+        if (state->target.unk94[4] >= rate) {
             return 1;
         }
         return 0;
     case 68:
-        if (state->unkC4 < rate) {
+        if (state->target.unk94[4] < rate) {
             return 1;
         }
         return 0;
     case 69:
-        if (state->unkC8 >= rate) {
+        if (state->target.unk94[5] >= rate) {
             return 1;
         }
         return 0;
     case 70:
-        if (state->unkC8 < rate) {
+        if (state->target.unk94[5] < rate) {
             return 1;
         }
         return 0;
     case 71:
-        if (state->unkCC >= rate) {
+        if (state->target.unk94[6] >= rate) {
             return 1;
         }
         return 0;
     case 72:
-        if (state->unkCC < rate) {
+        if (state->target.unk94[6] < rate) {
             return 1;
         }
         return 0;
     case 73:
-        if (state->unkD0 >= rate) {
+        if (state->target.unk94[7] >= rate) {
             return 1;
         }
         return 0;
     case 74:
-        if (state->unkD0 < rate) {
+        if (state->target.unk94[7] < rate) {
             return 1;
         }
         return 0;
     case 75:
-        if (state->unkD4 >= rate) {
+        if (state->target.unkB4 >= rate) {
             return 1;
         }
         return 0;
     case 76:
-        if (state->unkD4 < rate) {
+        if (state->target.unkB4 < rate) {
             return 1;
         }
         return 0;
     case 77:
-        if (state->unkD8 >= rate) {
+        if (state->target.unkB8 >= rate) {
             return 1;
         }
         return 0;
     case 78:
-        if (state->unkD8 < rate) {
+        if (state->target.unkB8 < rate) {
             return 1;
         }
         return 0;
     case 79:
-        if (state->unkDC >= rate) {
+        if (state->target.unkBC[0] >= rate) {
             return 1;
         }
         return 0;
     case 80:
-        if (state->unkDC < rate) {
+        if (state->target.unkBC[0] < rate) {
             return 1;
         }
         return 0;
     case 81:
-        if (state->unkE0 >= rate) {
+        if (state->target.unkBC[1] >= rate) {
             return 1;
         }
         return 0;
     case 82:
-        if (state->unkE0 < rate) {
+        if (state->target.unkBC[1] < rate) {
             return 1;
         }
         return 0;
     case 83:
-        if (state->unkE4 >= rate) {
+        if (state->target.unkBC[2] >= rate) {
             return 1;
         }
         return 0;
     case 84:
-        if (state->unkE4 < rate) {
+        if (state->target.unkBC[2] < rate) {
             return 1;
         }
         return 0;
     case 85:
-        if (state->unkE8 >= rate) {
+        if (state->target.unkBC[3] >= rate) {
             return 1;
         }
         return 0;
     case 86:
-        if (state->unkE8 < rate) {
+        if (state->target.unkBC[3] < rate) {
             return 1;
         }
         return 0;
     case 87:
-        if (state->unkEC >= rate) {
+        if (state->target.unkBC[4] >= rate) {
             return 1;
         }
         return 0;
     case 88:
-        if (state->unkEC < rate) {
+        if (state->target.unkBC[4] < rate) {
             return 1;
         }
         return 0;
     case 89:
-        if (state->unkF0 >= rate) {
+        if (state->target.unkBC[5] >= rate) {
             return 1;
         }
         return 0;
     case 90:
-        if (state->unkF0 < rate) {
+        if (state->target.unkBC[5] < rate) {
             return 1;
         }
         return 0;
     case 91:
-        if (state->unkF4 >= rate) {
+        if (state->target.unkBC[6] >= rate) {
             return 1;
         }
         return 0;
     case 92:
-        if (state->unkF4 < rate) {
+        if (state->target.unkBC[6] < rate) {
             return 1;
         }
         return 0;
     case 93:
-        if (state->unkF8 >= rate) {
+        if (state->target.unkBC[7] >= rate) {
             return 1;
         }
         return 0;
     case 94:
-        if (state->unkF8 < rate) {
+        if (state->target.unkBC[7] < rate) {
             return 1;
         }
         return 0;
     case 95:
-        if (state->unk104 >= rate) {
+        if (state->target.unkE4[0] >= rate) {
             return 1;
         }
         return 0;
     case 96:
-        if (state->unk104 < rate) {
+        if (state->target.unkE4[0] < rate) {
             return 1;
         }
         return 0;
     case 97:
-        if (state->unk108 >= rate) {
+        if (state->target.unkE4[1] >= rate) {
             return 1;
         }
         return 0;
     case 98:
-        if (state->unk108 < rate) {
+        if (state->target.unkE4[1] < rate) {
             return 1;
         }
         return 0;
     case 99:
-        if (state->unk10C >= rate) {
+        if (state->target.unkE4[2] >= rate) {
             return 1;
         }
         return 0;
     case 100:
-        if (state->unk10C < rate) {
+        if (state->target.unkE4[2] < rate) {
             return 1;
         }
         return 0;
     case 101:
-        if (state->unk110 >= rate) {
+        if (state->target.unkE4[3] >= rate) {
             return 1;
         }
         return 0;
     case 102:
-        if (state->unk110 < rate) {
+        if (state->target.unkE4[3] < rate) {
             return 1;
         }
         return 0;
     case 103:
-        if (state->unk114 >= rate) {
+        if (state->target.unkE4[4] >= rate) {
             return 1;
         }
         return 0;
     case 104:
-        if (state->unk114 < rate) {
+        if (state->target.unkE4[4] < rate) {
             return 1;
         }
         return 0;
@@ -612,19 +612,19 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 107:
-        if (state->unk118 >= arg) {
+        if (state->target.unkF8 >= arg) {
             return 1;
         }
         return 0;
     case 108:
-        if (state->unk118 < arg) {
+        if (state->target.unkF8 < arg) {
             return 1;
         }
         return 0;
     case 109:
         BOOL(func_00212878(chara));
     case 110:
-        BOOL(func_00126058(com, 0, 0x400000));
+        BOOL(Com_CheckFlag(com, 0, 0x400000));
     case 111:
         if (gGameWork->unk478.unkC == arg) {
             return 1;
@@ -667,25 +667,25 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 126:
         BOOL(Is6Or7(func_00240FA0(chara, 1)));
     case 127:
-        BOOL(state->blast[0] & 0xA);
+        BOOL(state->around[0] & 0xA);
     case 128:
-        BOOL(state->blast[1] & 0xA);
+        BOOL(state->around[1] & 0xA);
     case 129:
-        BOOL(state->blast[2] & 0xA);
+        BOOL(state->around[2] & 0xA);
     case 130:
-        BOOL(state->blast[3] & 0xA);
+        BOOL(state->around[3] & 0xA);
     case 131:
-        BOOL(state->blast[4] & 0xA);
+        BOOL(state->around[4] & 0xA);
     case 132:
-        BOOL(state->blast[5] & 0xA);
+        BOOL(state->around[5] & 0xA);
     case 133:
-        BOOL(state->blast[6] & 0xA);
+        BOOL(state->around[6] & 0xA);
     case 134:
-        BOOL(state->unk148);
+        BOOL(state->threat.isAny);
     case 135:
-        BOOL(state->unk138 + state->unk13C > 0);
+        BOOL(state->threat.blast + state->threat.smallBlast > 0);
     case 136:
-        BOOL(state->unk144 + state->unk140 > 0);
+        BOOL(state->threat.unk10 + state->threat.beam > 0);
     case 137:
         BOOL(func_0023BD30(chara));
     case 138:
@@ -703,9 +703,9 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 144:
         BOOL(func_0023DAE8(chara, 2));
     case 145:
-        BOOL(func_00126058(com, 0, 0x800));
+        BOOL(Com_CheckFlag(com, 0, 0x800));
     case 146:
-        BOOL(state->unk8C & 1);
+        BOOL(state->target.flags & 1);
     case 147:
         num = func_0020C730(com->side);
         num += func_0020C780(com->side);
@@ -713,41 +713,41 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         num += func_0020C820(com->side);
         BOOL(num > 0);
     case 148:
-        BOOL(state->unk8C & 2);
+        BOOL(state->target.flags & 2);
     case 149:
-        BOOL(state->unk20);
+        BOOL(state->target.isSeen);
     case 150:
-        BOOL(func_00126058(com, 0, 1));
+        BOOL(Com_CheckFlag(com, 0, 1));
     case 151:
         BOOL(chara->unkB8C <= 0 && !func_00211310(chara, 0, 1));
     case 152:
-        BOOL(func_00126058(com, 0, 2));
+        BOOL(Com_CheckFlag(com, 0, 2));
     case 153:
-        BOOL(state->unk8C & 4);
+        BOOL(state->target.flags & 4);
     case 154:
-        BOOL(func_00126058(com, 0, 4));
+        BOOL(Com_CheckFlag(com, 0, 4));
     case 155:
-        BOOL(state->unk8C & 8);
+        BOOL(state->target.flags & 8);
     case 156:
-        BOOL(func_00126058(com, 0, 0x4000));
+        BOOL(Com_CheckFlag(com, 0, 0x4000));
     case 157:
-        BOOL(state->unk8C & 0x10);
+        BOOL(state->target.flags & 0x10);
     case 158:
-        BOOL(func_00126058(com, 0, 0x400));
+        BOOL(Com_CheckFlag(com, 0, 0x400));
     case 159:
-        BOOL(func_00126058(com, 1, 1));
+        BOOL(Com_CheckFlag(com, 1, 1));
     case 160:
-        if (state->unk11C >= arg * 30) {
+        if (state->target.unkFC >= arg * 30) {
             return 1;
         }
         return 0;
     case 161:
-        if (state->unk11C < arg * 30) {
+        if (state->target.unkFC < arg * 30) {
             return 1;
         }
         return 0;
     case 162:
-        BOOL(func_00126058(com, 15, 1));
+        BOOL(Com_CheckFlag(com, 15, 1));
     }
     return 0;
 }

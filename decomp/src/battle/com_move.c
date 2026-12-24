@@ -62,8 +62,8 @@ void Com_UpdatePath(ComWork *com) {
         sceVu0CopyVector(move->goal, com->find.to);
         break;
     case 1:
-        if (state->unk20) {
-            sceVu0CopyVector(move->goal, state->unk30);
+        if (state->target.isSeen) {
+            sceVu0CopyVector(move->goal, state->target.pos);
             move->goal[1] -= 10.0f;
         }
         break;
@@ -151,7 +151,7 @@ s32 func_001216B8(ComWork *com) {
 
 /* How far the fighter still rises or falls when it brakes. */
 f32 Com_GetBrakeDist(ComWork *com) {
-    f32 num = fabsf(func_002112C8(func_00126040(com))->fall) / 0.92592591f;
+    f32 num = fabsf(func_002112C8(Com_GetChara(com))->fall) / 0.92592591f;
     f32 whole = func_0030D3C0(num);
     f32 steps = func_0030D1E8(num);
 
@@ -226,7 +226,7 @@ void Com_UpdateAim(ComWork *com) {
     s32 cur;
     s32 idx;
 
-    sceVu0CopyVector(pos, func_002112C8(func_00126040(com))->pos);
+    sceVu0CopyVector(pos, func_002112C8(Com_GetChara(com))->pos);
     cur = idx = Com_FindOnPath(com, pos, onPath, &rate, &move->isBeforeStart, &move->isPastEnd);
     GetDistXZ(onPath, pos);
     if (idx > 0) {
@@ -246,7 +246,7 @@ void Com_UpdateAim(ComWork *com) {
         idx = 1;
     }
 
-    sceVu0CopyVector(seg.from, func_002112C8(func_00126040(com))->pos);
+    sceVu0CopyVector(seg.from, func_002112C8(Com_GetChara(com))->pos);
     sceVu0CopyVector(seg.to, move->target);
     seg.from[1] -= 5.0f;
     seg.from[3] = 1.0f;
@@ -301,12 +301,12 @@ void Com_CheckHeight(ComWork *com) {
 
     move->flags &= ~MOVE_DOWN;
     move->flags &= ~MOVE_UP;
-    if (func_00126058(com, 0, 2)) {
+    if (Com_CheckFlag(com, 0, 2)) {
         func_00208DE8(com->side, pos, 3);
     } else if (func_00121698(com)) {
         func_00208DE8(com->side, pos, 3);
     } else {
-        sceVu0CopyVector(pos, ((ComChara *)func_00126040(com))->model->pos);
+        sceVu0CopyVector(pos, ((ComChara *)Com_GetChara(com))->model->pos);
     }
     down = 0.0f;
     up = 0.0f;
@@ -473,10 +473,10 @@ void Com_CheckHeight(ComWork *com) {
     if (maxUp < up) {
         move->floor = floor;
         move->flags |= MOVE_UP;
-        if (func_00126058(com, 0, 1) && func_001216A0(com)) {
+        if (Com_CheckFlag(com, 0, 1) && func_001216A0(com)) {
             sceVu0CopyVector(a, pos);
             a[1] = floor;
-            func_00210920(func_00126040(com), d);
+            func_00210920(Com_GetChara(com), d);
             d[3] = 0.0f;
             sceVu0CopyVector(plane, d);
             plane[1] = 0.0f;
@@ -499,7 +499,7 @@ void Com_CheckHeight(ComWork *com) {
             move->floor = ceil;
         }
     } else if (down < maxDown) {
-        if (!func_00126058(com, 0, 4)) {
+        if (!Com_CheckFlag(com, 0, 4)) {
             move->ceil = ceil;
             move->flags |= MOVE_DOWN;
         }
@@ -532,12 +532,12 @@ void Com_CheckDash(ComWork *com) {
     move->flags &= ~MOVE_FAR;
     func_00208DE8(com->side, pos, 3);
     if (Com_CanDash(com)) {
-        if (func_00126058(com, 0, 0x100)) {
-            speed = func_00240D50(func_00126040(com), 5);
-            need = speed * func_00240E50(func_00126040(com), 3);
+        if (Com_CheckFlag(com, 0, 0x100)) {
+            speed = func_00240D50(Com_GetChara(com), 5);
+            need = speed * func_00240E50(Com_GetChara(com), 3);
         } else {
-            speed = func_00240D50(func_00126040(com), 4);
-            need = speed * func_00240E50(func_00126040(com), 1);
+            speed = func_00240D50(Com_GetChara(com), 4);
+            need = speed * func_00240E50(Com_GetChara(com), 1);
         }
         if (need < 100.0f) {
             need = 100.0f;
@@ -559,11 +559,11 @@ void Com_CheckDash(ComWork *com) {
 /* Whether the fighter has hardly moved for half a second. */
 s32 Com_CheckStuck(ComWork *com) {
     ComMove *move = &com->move;
-    ComBody *a = func_002112C8(func_00126040(com));
-    ComBody *b = func_002112C8(func_00126040(com));
+    ComBody *a = func_002112C8(Com_GetChara(com));
+    ComBody *b = func_002112C8(Com_GetChara(com));
     f32 speed = (a->speed + fabsf(b->fall)) * 0.25f;
 
-    if (func_0029DFD0(func_002112C8(func_00126040(com))->move) < speed) {
+    if (func_0029DFD0(func_002112C8(Com_GetChara(com))->move) < speed) {
         move->slowFrame++;
     } else {
         move->slowFrame = 0;
@@ -614,10 +614,10 @@ void Com_MoveUp(ComWork *com) {
     func_00208DE8(com->side, pos, 3);
     height = func_00207F38(com->side);
     Com_StickTo(com, move->target, 10.0f, 0.2f);
-    if (!func_00126058(com, 0, 2)) {
-        if (!func_00126058(com, 0, 4)) {
+    if (!Com_CheckFlag(com, 0, 2)) {
+        if (!Com_CheckFlag(com, 0, 4)) {
             if (pos[1] < move->floor) {
-                if (func_002112C8(func_00126040(com))->fall > 0.0f) {
+                if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
                     if (pos[1] + Com_GetBrakeDist(com) > move->floor) {
                         Com_Press(com, PAD_UP);
                     }
@@ -625,13 +625,13 @@ void Com_MoveUp(ComWork *com) {
                 if (GetDistXZ(move->onPath, pos) > 150.0f) {
                     Com_Press(com, PAD_UP);
                 }
-            } else if (func_002112C8(func_00126040(com))->fall > 0.0f) {
+            } else if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
                 Com_Press(com, PAD_UP);
             }
         } else {
             Com_Press(com, PAD_UP);
         }
-    } else if (func_00217488(func_00126040(com)) != 0x11) {
+    } else if (func_00217488(Com_GetChara(com)) != 0x11) {
         move->frame++;
         if (move->frame & 1) {
             Com_Hold(com, PAD_UP);
@@ -640,13 +640,13 @@ void Com_MoveUp(ComWork *com) {
         Com_Hold(com, PAD_UP);
     }
     if (pos[1] < move->floor + Com_GetBrakeDist(com) - height) {
-        if (func_00126058(com, 0, 2)) {
+        if (Com_CheckFlag(com, 0, 2)) {
             Com_SetMoveState(com, 0);
         }
     }
     if (move->flags & MOVE_FAR) {
         if (pos[1] < move->floor) {
-            func_00217488(func_00126040(com));
+            func_00217488(Com_GetChara(com));
         }
     }
 }
@@ -659,8 +659,8 @@ void Com_MoveDown(ComWork *com) {
     func_00208DE8(com->side, pos, 3);
     height = func_00207F38(com->side);
     Com_StickTo(com, move->target, 10.0f, 0.2f);
-    if (func_00126058(com, 0, 2)) {
-        if (func_00217488(func_00126040(com)) != 0x12) {
+    if (Com_CheckFlag(com, 0, 2)) {
+        if (func_00217488(Com_GetChara(com)) != 0x12) {
             move->frame++;
             if (move->frame & 1) {
                 Com_Hold(com, PAD_DOWN);
@@ -668,8 +668,8 @@ void Com_MoveDown(ComWork *com) {
         } else {
             Com_Hold(com, PAD_DOWN);
         }
-    } else if (!func_00126058(com, 0, 4)) {
-        if (func_002112C8(func_00126040(com))->fall > 0.0f) {
+    } else if (!Com_CheckFlag(com, 0, 4)) {
+        if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
             if (pos[1] + Com_GetBrakeDist(com) > move->ceil) {
                 Com_Press(com, PAD_UP);
             }
@@ -678,12 +678,12 @@ void Com_MoveDown(ComWork *com) {
     if (pos[1] > move->ceil - Com_GetBrakeDist(com) - height) {
         Com_SetMoveState(com, 0);
     }
-    if (func_00126058(com, 0, 4)) {
+    if (Com_CheckFlag(com, 0, 4)) {
         Com_SetMoveState(com, 0);
     }
     if (move->flags & MOVE_FAR) {
         if (pos[1] > move->ceil) {
-            func_00217488(func_00126040(com));
+            func_00217488(Com_GetChara(com));
         }
     }
 }
@@ -712,7 +712,7 @@ void Com_MoveDash(ComWork *com) {
         if (move->stepFrame > 30) {
             Com_SetMoveState(com, 0);
         }
-        if (func_00217488(func_00126040(com)) == 0xD || func_00217488(func_00126040(com)) == 0xE) {
+        if (func_00217488(Com_GetChara(com)) == 0xD || func_00217488(Com_GetChara(com)) == 0xE) {
             move->stepFrame = 0;
             move->step = 2;
         }
@@ -732,7 +732,7 @@ void Com_MoveDash(ComWork *com) {
             Com_SetMoveState(com, 1);
         } else if (move->flags & MOVE_DOWN) {
             Com_SetMoveState(com, 2);
-        } else if (func_00217488(func_00126040(com)) != 0xD && func_00217488(func_00126040(com)) != 0xE) {
+        } else if (func_00217488(Com_GetChara(com)) != 0xD && func_00217488(Com_GetChara(com)) != 0xE) {
             if (move->flags & MOVE_FAR) {
                 move->step = 0;
             } else {
@@ -751,7 +751,7 @@ void Com_MoveDash(ComWork *com) {
             } else {
                 Com_SetMoveState(com, 0);
             }
-        } else if (func_00217488(func_00126040(com)) != 0xD && func_00217488(func_00126040(com)) != 0xE) {
+        } else if (func_00217488(Com_GetChara(com)) != 0xD && func_00217488(Com_GetChara(com)) != 0xE) {
             if (move->flags & MOVE_FAR) {
                 move->step = 0;
             } else {

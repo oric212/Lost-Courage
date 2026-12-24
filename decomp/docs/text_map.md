@@ -52,7 +52,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x11FF78 | 0x120FF0 | `src/battle/com_think.c` (the rules the opponent decides by; the padding of the next tables proves the end) |
 | 0x120FF0 | 0x121550 | `src/battle/com_pad.c` (its controller: stick towards a place, turning, mashing; the borders are a guess) |
 | 0x121550 | 0x123140 | `src/battle/com_move.c` (how the opponent follows its path; starts with its own copies of the distance functions) |
-| 0x123140 | 0x124768 | `src/battle/com_path.c` (its search for a way through the stage; a second copy of the distance function marks the start, the end is a guess) |
+| 0x123140 | 0x124768 | `src/battle/com_path.c` (its search for a way through the stage; a second copy of the distance function marks the start) |
+| 0x124768 | 0x126098 | `src/battle/com_state.c` (what the opponent knows of the fight; accessors of the opponent) |
 
 ## Landmarks in the game's code
 

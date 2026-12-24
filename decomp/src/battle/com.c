@@ -15,7 +15,6 @@ typedef struct {
     s32 unk34;
 } ComMember;
 
-void func_00124768(ComWork *com);
 f32 func_001FA318(ComChara *chara);
 f32 func_001FA340(ComChara *chara);
 f32 func_001FA350(ComChara *chara);
@@ -44,7 +43,7 @@ void Com_ResetAll(void) {
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
         gCom->frame = 0;
         for (i = 0; i < gCom->num; i++) {
-            ComWork *com = func_00125FF0(i);
+            ComWork *com = Com_Get(i);
             ComChara *chara;
 
             com->side = i;
@@ -59,7 +58,7 @@ void Com_ResetAll(void) {
             com->prevPad.stick[1] = 0x80;
             com->prevPad.stick[2] = 0x80;
             com->prevPad.stick[3] = 0x80;
-            chara = func_00126040(com);
+            chara = Com_GetChara(com);
             com->speed = func_00202DC0(chara)->unk30;
             com->level = func_00202DC0(chara)->unk34;
             com->unk11D8 = func_0023FCE8(chara, com->level);
@@ -79,7 +78,7 @@ void Com_Rebind(void) {
 
 void Com_RebindSide(s32 side) {
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
-        Com_BindSide(func_00125FF0(side));
+        Com_BindSide(Com_Get(side));
     }
 }
 
@@ -128,7 +127,7 @@ void Com_Update(void) {
     for (i = 0; i < gCom->num; i++) {
         if ((gBattle->side + i)->unk1C4 && !func_0020A658(i)) {
             ComWork *com = &gCom->work[i];
-            ComChara *chara = func_00126040(com);
+            ComChara *chara = Com_GetChara(com);
 
             com->speed = func_00202DC0(chara)->unk30;
             com->level = func_00202DC0(chara)->unk34;
@@ -140,7 +139,7 @@ void Com_Update(void) {
                 com->unk11E8 = func_0023FD98(chara, com->level);
             }
             Com_ClearPad(com);
-            func_00124768(com);
+            Com_UpdateState(com);
             Com_Think(com);
             com->seq.isBusy = Com_RunSeq(com);
             Com_UpdatePath(com);
@@ -150,20 +149,20 @@ void Com_Update(void) {
 }
 
 s32 Com_GetMotion(ComWork *com) {
-    return func_001FA390(func_00126040(com));
+    return func_001FA390(Com_GetChara(com));
 }
 
 /* How far its motion is, 0 .. 1. */
 f32 Com_GetMotionRate(ComWork *com) {
-    return func_001FA318(func_00126040(com));
+    return func_001FA318(Com_GetChara(com));
 }
 
 f32 Com_GetMotionLength(ComWork *com) {
-    return func_001FA340(func_00126040(com));
+    return func_001FA340(Com_GetChara(com));
 }
 
 f32 Com_GetMotionSpeed(ComWork *com) {
-    return func_001FA350(func_00126040(com));
+    return func_001FA350(Com_GetChara(com));
 }
 
 f32 Com_GetMotionStep(ComWork *com) {

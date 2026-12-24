@@ -37,7 +37,9 @@ typedef struct {
 } EffectParam;
 
 typedef struct {
-    u8 unk0[0x20];
+    s32 unk0;
+    s32 unk4;
+    u8 unk8[0x18];
     EffectParam *param;
 } EffectData;
 
@@ -49,10 +51,11 @@ typedef struct {
     s32 type;
     u8 unk10[0x10];
     VuVec pos;
-    VuVec dir;
+    VuVec prevPos;
     u8 unk40[0x10];
     s32 flags;
-    u8 unk54[0xC];
+    s32 unk54;
+    u8 unk58[8];
     void *unk60;
     EffectData *data;
     void *unk68;

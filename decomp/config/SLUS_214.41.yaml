@@ -92,7 +92,8 @@ segments:
       - [0x020FF0, c, battle/com_pad]
       - [0x021550, c, battle/com_move]
       - [0x023140, c, battle/com_path]
-      - [0x024768, asm, cod/024768]
+      - [0x024768, c, battle/com_state]
+      - [0x026098, asm, cod/026098]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -127,7 +128,8 @@ segments:
       - [0x26CE00, .rodata, battle/com_think]
       - [0x26D0A8, rodata, cod/26D0A8]
       - [0x26D0B0, .rodata, battle/com_path]
-      - [0x26D0C8, rodata, cod/26D0C8]
+      - [0x26D0C8, .rodata, battle/com_state]
+      - [0x26D450, rodata, cod/26D450]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -147,7 +149,8 @@ segments:
       - [0x2840A0, .lit4, battle/com_pad]
       - [0x2840DC, .lit4, battle/com_move]
       - [0x284118, .lit4, battle/com_path]
-      - [0x28411C, lit4, cod/28411C]
+      - [0x28411C, .lit4, battle/com_state]
+      - [0x284150, lit4, cod/284150]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

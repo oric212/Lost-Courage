@@ -112,6 +112,8 @@ Learned on BT2:
 - `slti` 8, then `slti` 6 for "6 or 7": a `switch` with two cases (`Is6Or7`).
 - The last assignment lands in the delay slot of `jr`: the field stored last in the listing need not be the last one stored; also try the first listed one as the last statement (`Com_InitMove`).
 - `lw s3; move s2,s3`: a value read once and copied to a second variable, with other statements between the two (`Com_CheckHeight`).
+- A long sum is added in another order: the compiler regroups one expression, but not separate `sum += x;` statements (`Com_UpdateTargetParts`).
+- Tables of cases can be read from the image: write the `switch` in the order of the bodies' addresses (`Com_GetAction`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

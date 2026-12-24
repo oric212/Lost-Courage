@@ -38,66 +38,56 @@ typedef struct {
     u8 isBusy;
 } ComSeq; /* 0x124 */
 
-/* What the opponent knows about the fight. */
+/* What a fighter controlled by the console knows about the other one. */
 typedef struct {
-    u32 blast[7]; /* guess: of the other fighter, on its way */
-    u8 unk1C[4];
-    u8 unk20;
-    VuVec unk30;
-    u8 unk40[0x30];
-    f32 dist; /* to the other fighter */
-    u8 unk74[8];
-    f32 angle; /* guess */
-    u8 unk80[4];
-    f32 unk84;
-    f32 unk88;
-    u32 unk8C;
-    s32 motion; /* of the other fighter */
-    s32 unk94;
-    f32 unk98;
-    f32 unk9C;
-    f32 unkA0;
-    s32 unkA4;
-    f32 unkA8;
-    f32 unkAC;
-    f32 unkB0;
+    u8 isSeen; /* the rest is only kept up to date while it is */
+    VuVec pos;
+    VuVec unk20;
+    VuVec dir; /* to it */
+    VuVec move;
+    f32 dist; /* between the two bodies */
+    f32 faceAngle; /* guess: how far the fighter's body has to turn */
+    f32 viewAngle; /* guess: how far its view has to turn */
+    f32 upAngle;
+    f32 speed;
+    f32 time; /* until they meet */
+    f32 height; /* over it */
+    s32 flags;
+    s32 action; /* group of motions, see Com_GetAction */
+    s32 motion;
+    f32 motionRate;
+    f32 health; /* 0 .. 1 */
+    f32 ki;
+    s32 blast; /* 100000 for each number */
+    f32 unk88[3]; /* parts of a count of the fighter */
+    f32 unk94[8]; /* parts of their sum */
     f32 unkB4;
     f32 unkB8;
-    f32 unkBC;
-    f32 unkC0;
-    f32 unkC4;
-    f32 unkC8;
-    f32 unkCC;
-    f32 unkD0;
-    f32 unkD4;
-    f32 unkD8;
-    f32 unkDC;
-    f32 unkE0;
-    f32 unkE4;
-    f32 unkE8;
-    f32 unkEC;
-    f32 unkF0;
-    f32 unkF4;
-    f32 unkF8;
-    u8 unkFC[8];
-    f32 unk104;
-    f32 unk108;
-    f32 unk10C;
-    f32 unk110;
-    f32 unk114;
-    s32 unk118;
-    s32 unk11C;
-    f32 unk120;
-    u8 unk124;
-    u8 unk125;
-    u8 unk126[0xA];
-    s32 unk130;
-    f32 unk134;
-    s32 unk138;
-    s32 unk13C;
-    s32 unk140;
-    s32 unk144;
-    u8 unk148;
+    f32 unkBC[10];
+    f32 unkE4[5]; /* parts of their sum */
+    s32 unkF8;
+    s32 unkFC; /* frames with flag 0x20 */
+    f32 hitTime; /* until its attack hits; -1: none */
+    u8 isAttack;
+    u8 isBlast; /* guess */
+} ComTarget; /* 0x110 */
+
+/* The blasts that come towards it. */
+typedef struct {
+    f32 time; /* until the first arrives */
+    s32 blast; /* guess: what the four count */
+    s32 smallBlast;
+    s32 beam;
+    s32 unk10;
+    u8 isAny;
+} ComThreat; /* 0x18 */
+
+/* What a fighter controlled by the console knows about the fight. */
+typedef struct {
+    u32 around[7]; /* front, back, left, right, up, down, view: 1: an obstacle, 2: outside, 4: can break, 8: guess: water */
+    ComTarget target;
+    s32 action; /* its own */
+    ComThreat threat;
 } ComState; /* 0x150 */
 
 /* What the opponent does with its controller. */
@@ -302,9 +292,10 @@ void Com_UpdatePath(ComWork *com);
 void Com_FollowPath(ComWork *com);
 void Com_InitMove(ComWork *com, s32 flags, s32 goalKind);
 
-ComWork *func_00125FF0(s32 idx);
-void *func_00126040(ComWork *com);                 /* its fighter */
-s32 func_00126058(ComWork *com, s32 word, s32 bit); /* a bit of the fighter's state */
+void Com_UpdateState(ComWork *com);
+ComWork *Com_Get(s32 idx);
+void *Com_GetChara(ComWork *com);                 /* its fighter */
+s32 Com_CheckFlag(ComWork *com, s32 word, s32 bit); /* a bit of the fighter's state */
 
 extern ComSys *gCom;
 

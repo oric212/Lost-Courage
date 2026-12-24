@@ -382,10 +382,10 @@ void EffectHit_CharaPass(void) {
                     }
                     if (func_002023D0(side, effect)) {
                         func_00127320(i, 0x40, work->effect[i].hit.contact);
-                        func_001A6028(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->dir);
+                        func_001A6028(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202630(side, effect)) {
                         func_00127320(i, 0x80, contact);
-                        func_001A6028(contact, side, effect->unk4, 1.0f, effect->pos, effect->dir);
+                        func_001A6028(contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202798(side, effect)) {
                         func_00127320(i, 0x20, contact);
                     } else if (func_00127888(effect)) {

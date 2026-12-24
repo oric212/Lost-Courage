@@ -64,7 +64,7 @@ u8 Com_IsInGroup(ComWork *com, s32 motion, s32 group, u16 flags) {
     isLoose = flags & 0x10;
     for (i = 0; i < 4; i++) {
         if (sMotionGroup[group][i] == motion) {
-            if (func_00126058(com, 2, 2)) {
+            if (Com_CheckFlag(com, 2, 2)) {
                 return 1;
             }
             if (!isLoose) {
@@ -81,7 +81,7 @@ u8 Com_IsMotion(ComWork *com, s32 motion, s32 wanted, u16 flags) {
         return Com_IsInGroup(com, motion, wanted - 10000, flags);
     }
     if (motion == wanted) {
-        if (func_00126058(com, 2, 2)) {
+        if (Com_CheckFlag(com, 2, 2)) {
             return 1;
         }
         if (flags & 0x10) {
@@ -203,7 +203,7 @@ u32 Com_GetPad(ComStep *step, u32 dirs, s32 frame, s32 speed) {
 u8 Com_TestStep(ComWork *com, ComStep *step) {
     ComSeq *seq = &com->seq;
     ComState *state = &com->state;
-    ComChara *chara = func_00126040(com);
+    ComChara *chara = Com_GetChara(com);
     s32 arg = step->arg;
     f32 value = arg;
 
@@ -216,56 +216,56 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 0;
     case 2:
-        if (state->dist < func_00207EE8(com->side) * (value * 0.1f)) {
+        if (state->target.dist < func_00207EE8(com->side) * (value * 0.1f)) {
             return 1;
         }
         return 0;
     case 3:
         return seq->frame > arg * 3;
     case 4:
-        if (func_00126058(com, 1, 1)) {
+        if (Com_CheckFlag(com, 1, 1)) {
             return 1;
         }
-        if (state->unk8C & 0x40) {
+        if (state->target.flags & 0x40) {
             return 1;
         }
         return 0;
     case 5:
-        return func_00126058(com, 2, 1) != 0;
+        return Com_CheckFlag(com, 2, 1) != 0;
     case 6:
-        return func_00126058(com, 2, 0x200) == 0;
+        return Com_CheckFlag(com, 2, 0x200) == 0;
     case 7:
-        return state->unk148 == 0;
+        return state->threat.isAny == 0;
     case 8:
-        if ((state->blast[6] & 1)) {
+        if ((state->around[6] & 1)) {
             return 0;
         }
         return 1;
     case 9:
-        if (state->unk148 != 0) {
+        if (state->threat.isAny != 0) {
             break;
         }
     case 18:
-        if (!state->unk124) {
-            if (!state->unk125) {
+        if (!state->target.isAttack) {
+            if (!state->target.isBlast) {
                 return 1;
             }
         }
         return 0;
     case 10:
-        if (state->unk134 < value) {
+        if (state->threat.time < value) {
             return 1;
         }
         return 0;
     case 11:
-        if (state->unk120 > -1.0f && state->unk120 <= value + 0.01f) {
-            if (state->motion != 26) {
+        if (state->target.hitTime > -1.0f && state->target.hitTime <= value + 0.01f) {
+            if (state->target.action != 26) {
                 return 1;
             }
         }
         return 0;
     case 12:
-        if (state->dist < value * 10.0f) {
+        if (state->target.dist < value * 10.0f) {
             return 1;
         }
         return 0;
@@ -275,7 +275,7 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 1;
     case 14:
-        if (state->unk84 < value) {
+        if (state->target.time < value) {
             return 1;
         }
         return 0;
@@ -312,12 +312,12 @@ void Com_EndSeq(ComWork *com) {
 
 u8 Com_IsInterrupted(ComWork *com, u16 flags) {
     if (flags & 4) {
-        if (func_00126058(com, 0, 2)) {
+        if (Com_CheckFlag(com, 0, 2)) {
             return 1;
         }
     }
     if (flags & 8) {
-        if (func_00126058(com, 0, 4)) {
+        if (Com_CheckFlag(com, 0, 4)) {
             return 1;
         }
     }
@@ -327,20 +327,20 @@ u8 Com_IsInterrupted(ComWork *com, u16 flags) {
         }
     }
     if (flags & 0x40) {
-        if (func_00126058(com, 0, 0x800)) {
+        if (Com_CheckFlag(com, 0, 0x800)) {
             return 1;
         }
-        if (func_00126058(com, 8, 1)) {
+        if (Com_CheckFlag(com, 8, 1)) {
             return 1;
         }
-        if (func_0023F430(func_00126040(com)) & 0x80) {
-            if (!func_00203B88(func_00126040(com))) {
+        if (func_0023F430(Com_GetChara(com)) & 0x80) {
+            if (!func_00203B88(Com_GetChara(com))) {
                 return 1;
             }
         }
     }
     if (flags & 0x80) {
-        if (func_00126058(com, 0, 1)) {
+        if (Com_CheckFlag(com, 0, 1)) {
             return 1;
         }
     }
@@ -349,7 +349,7 @@ u8 Com_IsInterrupted(ComWork *com, u16 flags) {
 
 u8 Com_IsHit(ComWork *com, u16 flags) {
     if ((u16)(flags & 1)) {
-        if (func_00126058(com, 4, 8) || func_00126058(com, 4, 4)) {
+        if (Com_CheckFlag(com, 4, 8) || Com_CheckFlag(com, 4, 4)) {
             return 1;
         }
     }
@@ -365,13 +365,13 @@ u8 Com_IsHit(ComWork *com, u16 flags) {
 u8 Com_RunSpecial(ComWork *com, s32 id) {
     switch (id) {
     case 0xFC:
-        if (com->state.unk20) {
+        if (com->state.target.isSeen) {
             Com_Stop(com);
             Com_ResetFind(com);
-            if (com->state.unk8C & 0x20) {
+            if (com->state.target.flags & 0x20) {
                 Com_Queue(com, 0xFA, 0);
             } else {
-                if (!func_00126058(com, 0, 4)) {
+                if (!Com_CheckFlag(com, 0, 4)) {
                     Com_Queue(com, 0x7D, 0);
                 }
                 Com_Queue(com, 0xDD, 0);
@@ -382,13 +382,13 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
         }
         return 1;
     case 0xFD:
-        if (com->state.unk20) {
+        if (com->state.target.isSeen) {
             Com_Stop(com);
             Com_ResetFind(com);
-            if (com->state.unk8C & 0x20) {
+            if (com->state.target.flags & 0x20) {
                 Com_Queue(com, 0xFB, 0);
             } else {
-                if (!func_00126058(com, 0, 4)) {
+                if (!Com_CheckFlag(com, 0, 4)) {
                     Com_Queue(com, 0x7D, 0);
                 }
                 Com_Queue(com, 0xDD, 0);
@@ -399,16 +399,16 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
         }
         return 1;
     case 0xFA:
-        if (com->state.unk20 && !(com->state.unk8C & 0x20)) {
+        if (com->state.target.isSeen && !(com->state.target.flags & 0x20)) {
             Com_Stop(com);
             Com_ResetFind(com);
-            if (!func_00126058(com, 0, 4)) {
+            if (!Com_CheckFlag(com, 0, 4)) {
                 Com_Queue(com, 0x7D, 0);
             }
             Com_Queue(com, 0xDD, 0);
         } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
-            if (com->state.unk20) {
+            if (com->state.target.isSeen) {
                 Com_Queue(com, 0xFA, 0);
             } else {
                 Com_Queue(com, 0xFC, 0);
@@ -416,16 +416,16 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
         }
         return 1;
     case 0xFB:
-        if (com->state.unk20 && !(com->state.unk8C & 0x20)) {
+        if (com->state.target.isSeen && !(com->state.target.flags & 0x20)) {
             Com_Stop(com);
             Com_ResetFind(com);
-            if (!func_00126058(com, 0, 4)) {
+            if (!Com_CheckFlag(com, 0, 4)) {
                 Com_Queue(com, 0x7D, 0);
             }
             Com_Queue(com, 0xDD, 0);
         } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
-            if (com->state.unk20) {
+            if (com->state.target.isSeen) {
                 Com_Queue(com, 0xFB, 0);
             } else {
                 Com_Queue(com, 0xFD, 0);
@@ -433,26 +433,26 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
         }
         return 1;
     case 0xF9:
-        if (com->state.unk130 == 0x48) {
+        if (com->state.action == 0x48) {
             Com_SwingStick(com);
             return 1;
         }
         break;
     case 0xF7:
-        if (com->state.unk130 == 0x47) {
+        if (com->state.action == 0x47) {
             Com_TurnStick(com);
             return 1;
         }
         break;
     case 0xF8:
-        if (com->state.unk130 == 0x47) {
+        if (com->state.action == 0x47) {
             Com_TurnStick(com);
             Com_Mash(com, 0x100);
             return 1;
         }
         break;
     case 0xF6:
-        if (func_00126058(com, 15, 1)) {
+        if (Com_CheckFlag(com, 15, 1)) {
             Com_Mash(com, 0x2000);
             return 1;
         }
@@ -613,7 +613,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
         VuVec pos;
 
         func_00208DE8(com->side, pos, 3);
-        Com_StartFind(com, pos, com->state.unk30);
+        Com_StartFind(com, pos, com->state.target.pos);
         Com_InitMove(com, id != 0xFA, 1);
         break;
     }
@@ -686,7 +686,7 @@ void Com_BindSide(ComWork *com) {
         if (gBattle->setup.mode == 4) {
             com->rules = (ComRules *)&gBattle->archive[gBattle->archive[7] / 4];
         } else {
-            com->rules = ((ComChara *)func_00126040(com))->file->unk990;
+            com->rules = ((ComChara *)Com_GetChara(com))->file->unk990;
         }
         com->rule = com->rules->rule;
     }
@@ -707,7 +707,7 @@ void Com_Think(ComWork *com) {
             }
             com->unk11EC = 1;
             if (!com->seq.isBusy) {
-                if (com->state.unk130 == 0x52) {
+                if (com->state.action == 0x52) {
                     Com_Queue(com, 0x77, 0);
                     Com_Queue(com, 0x77, 0);
                     Com_Queue(com, 0xB0, 0);
