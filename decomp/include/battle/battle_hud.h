@@ -16,11 +16,16 @@ typedef struct {
 
 /* The sprites of one side. In a bar, every third sprite ends a list: shape, picture, end. */
 typedef struct {
-    u8 unk0[0xA20];
+    Sprite team[3];
+    Sprite face[2]; /* the fighter to change to */
+    Sprite frame[20]; /* frame, five signs; 7: red light; 9: ten for the flames */
+    Sprite portrait[2];
     Sprite health[29]; /* frame, two bars, seven lamps for the bars left, the same lit */
-    u8 unk1500[0x5A0];
+    Sprite blast[15]; /* number, four signs, number lit twice, bar */
     Sprite ki[61]; /* five bars of 11, five lights and the end */
-    u8 unk3180[0xCC0];
+    Sprite sign[12]; /* two bars and a light */
+    Sprite arrow[3];
+    u8 unk3720[0x720];
 } BattleHudSide; /* 0x3E40 */
 
 typedef struct {
@@ -29,14 +34,36 @@ typedef struct {
 } BattleHudSprites; /* 0x7E60 */
 
 typedef struct {
+    s32 x;
+    s32 y;
+} HudPos;
+
+typedef struct {
     f32 power;
     f32 x;
     f32 y;
 } HudShake;
 
+/* Goes from one value to another in a given time. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    f32 frames;
+    f32 step;
+    f32 value;
+    f32 end;
+} HudTimer;
+
 /* What the display of one side remembers from frame to frame. */
 typedef struct {
-    u8 unk0[0x690];
+    HudShake shake;
+    u8 unkC[8];
+    HudTimer healthTimer;
+    HudTimer kiTimer;
+    HudTimer blastTimer;
+    u8 unk5C[0x18];
+    HudTimer signTimer;
+    u8 unk8C[0x604];
     s32 unk690[3];
     s32 healthState; /* 0: nothing lost lately, 1: being hit, 2: the lost part runs out */
     s32 healthShown;
@@ -48,10 +75,20 @@ typedef struct {
     s32 kiWait;
     s32 lightAlpha[5];
     s32 lightState[5];
-    s32 unk6FC;
-    s32 unk700;
-    s32 unk704;
-    u8 unk708[0x48];
+    s32 flameAlpha;
+    s32 blastAlpha;
+    s32 blastNum;
+    HudPos signPos[4];
+    s32 teamLeft; /* fighters who can still fight */
+    s32 isTeamShown;
+    s32 teamX;
+    s32 signStep;
+    f32 faceAngle;
+    s32 unk73C;
+    f32 unk740;
+    s32 isShown;
+    s32 slideX;
+    s32 unk74C;
 } BattleHudState; /* 0x750 */
 
 typedef struct {
@@ -59,12 +96,45 @@ typedef struct {
 } BattleHudAnim; /* 0x3C */
 
 typedef struct {
+    s32 step;
+    HudTimer timer;
+} HudPulse;
+
+/* A picture that slides in, stays and slides out. */
+typedef struct {
+    s32 kind;
+    s32 step;
+    s32 fighter;
+    s32 side;
+    HudTimer timer;
+    Vec2 pos;
+} HudMessage; /* 0x30 */
+
+/* The counters beside a fighter, and the message above them. */
+typedef struct {
+    u8 isHitsShown;
+    u8 isDamageShown;
+    u8 isUnk2Shown;
+    s32 hits;
+    s32 unk8;
+    Vec2 pos;
+    Vec2 hitsPos;
+    Vec2 damagePos;
+    Vec2 unk24;
+    HudTimer hitsTimer;
+    HudTimer unk44;
+    HudTimer damageTimer;
+    HudMessage message;
+    s32 (*messageFunc)(Sprite *dst, HudMessage *msg); /* returns 1 when it is over */
+} HudCombo; /* 0xA8 */
+
+typedef struct {
     BattleHudAnim center;
     BattleHudAnim fight; /* guess */
     BattleHudAnim unk78;
-    u8 unkB4[0x1C];
+    HudPulse pause;
     BattleHudState state[2];
-    u8 unkF70[0x150];
+    HudCombo combo[2];
     u8 unk10C0[0x290];
     s32 (*centerFunc)(void); /* these four return 1 when they are over */
     s32 (*fightFunc)(void);

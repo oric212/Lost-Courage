@@ -16,14 +16,9 @@
 #define HEALTH_WIDTH 143
 #define KI_WIDTH 23
 
-typedef struct {
-    s32 health;
-} FighterStats;
-
-FighterStats *func_00203CC0(s32 fighter);
 s32 func_0020B760(s32 fighter); /* 1: is being hit, guess */
 
-void HudState_Reset(BattleHudState *state) {
+void HudState_Reset(BattleHudState *state, s32 unused) {
     state->unk690[0] = 0;
     state->unk690[1] = 0;
     state->unk690[2] = 0;
@@ -51,9 +46,9 @@ void HudState_Reset(BattleHudState *state) {
     state->lightState[2] = 0;
     state->lightState[3] = 0;
     state->lightState[4] = 0;
-    state->unk6FC = 0;
-    state->unk700 = 0;
-    state->unk704 = 0;
+    state->flameAlpha = 0;
+    state->blastAlpha = 0;
+    state->blastNum = 0;
 }
 
 void *Battle_GetFaceFile(s32 side, s32 member) {

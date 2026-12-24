@@ -34,6 +34,8 @@ options:
     - config/symbols/battle_hud.txt
     - config/symbols/hud_env.txt
     - config/symbols/hud_gauge.txt
+    - config/symbols/hud_parts.txt
+    - config/symbols/hud_combo.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
@@ -68,7 +70,9 @@ segments:
       - [0x00ACE0, c, battle/battle_hud]
       - [0x00B938, c, battle/hud_env]
       - [0x00CD18, c, battle/hud_gauge]
-      - [0x00E268, asm, cod/00E268]
+      - [0x00E268, c, battle/hud_parts]
+      - [0x011328, c, battle/hud_combo]
+      - [0x012818, asm, cod/012818] # a loop written by hand for the vector unit
       - [0x012850, c, gfx/sprite]
       - [0x014570, asm, cod/014570]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
@@ -92,20 +96,27 @@ segments:
       - [0x26C588, .rodata, battle/hud_env]
       - [0x26C688, .rodata, battle/hud_gauge]
       - [0x26C720, rodata, cod/26C720] # HudHealth_Update's table, with it in assembly until it matches
+      - [0x26C748, .rodata, battle/hud_parts]
+      - [0x26C820, .rodata, battle/hud_combo] # a new source file: the tables before it are padded to 16
       - [0x26C958, .rodata, gfx/sprite]
       - [0x26C988, rodata, cod/26C988]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, lit4, cod/283E0C]
       - [0x283E1C, .lit4, battle/battle_phase]
       - [0x283E28, .lit4, battle/hud_gauge]
-      - [0x283E34, lit4, cod/283E34]
+      - [0x283E34, lit4, cod/283E34] # of HudKi_Update and HudBlast_Update, in assembly until they match
+      - [0x283E48, .lit4, battle/hud_parts]
+      - [0x283EB4, .lit4, battle/hud_combo]
+      - [0x283EFC, lit4, cod/283EFC]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
       - [0x2876B8, .sdata, battle/battle_menu]
       - [0x2876C0, sdata, cod/2876C0]
       - [0x2876C8, .sdata, battle/battle_hud]
-      - [0x2876D8, sdata, cod/2876D8]
+      - [0x2876D8, .sdata, battle/hud_parts]
+      - [0x2876E0, .sdata, battle/hud_combo]
+      - [0x2876E8, sdata, cod/2876E8]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

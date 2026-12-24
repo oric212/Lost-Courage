@@ -64,6 +64,17 @@ Learned on BT2:
 - A load whose value is never used: both arms of an `if (a == b)` became the same, because equal values may stand for each other (`HudHealth_Update`: `if (last == now) shown = now; else shown = last;`).
 - Structs copied with `ld`/`sd` instead of `ldl`/`ldr` hold something aligned to 8 or 16 bytes (`Sprite`).
 - A constant table that stands behind the initial values of a local array in the read-only data was declared `static` inside the function, after that array (`HudClock_Update`).
+- `if (a) {call; Fit; Move;} else {call; Fit; Move;}` written out in full in both arms: the compiler merges the equal ends itself, and keeps one address register (`HudKi_Update`, `HudCombo_Run`).
+- A constant that is a local variable (`s32 powerMax = 6000;`) is loaded by its own `li` before every use, and a division by it keeps the `break` check.
+- `power = a / b; power = power * c + d;` as two statements gives other float registers than one (`HudShake_Hit`).
+- An unused `move v0,zero` on an early exit: the function returns `s32`, with `return 0;` there and no value at its end (`HudPortrait_Update`).
+- Float to `u8`: through `(u32)` it compares with 0x4F000000 first, through `(s32)` it converts directly.
+- Two counters of one loop in swapped registers: swap them in the `for` (`num++, digits--`, `HudNumber_Set`).
+- An empty delay slot after a call whose arguments were set long before: the callee has one more parameter than its body uses (`HudState_Reset`).
+- Arguments loaded in an odd order: a float parameter may stand between the integer ones (`func_00109A20`).
+- `sltiu v0,v0,1` where a plain comparison gives `xori`: the source is `if (a < b) x = 0; else x = 1;` (`HudTeam_Slide`).
+- Tables padded to 16 bytes in the read-only data: a new original file starts there (`hud_combo.c`).
+- Data of a function that stays in assembly, between data of functions in C: give it as a named constant or an `__asm__` line in the `#else` arm (`HudFrame_SetFlames`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

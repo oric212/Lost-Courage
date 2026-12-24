@@ -32,9 +32,9 @@ typedef struct {
     GS_REG(prmodecont);
 } HudDrawEnv; /* 0x160 */
 
-s32 func_00111138(void);
-void func_00111170(void);
-s32 func_001125B0(void);
+s32 HudParts_Run(void);
+void HudPause_Draw(void);
+s32 HudCombo_Run(void);
 s32 func_001174B8(void);
 s32 func_00117820(void);
 s32 func_00117D10(void);
@@ -138,7 +138,7 @@ void BattleHud_DrawBars(void) {
     SpriteMtx_Translate(&offset);
     BattleHud_SetDrawEnv();
     Sprite_ClearScreenAlpha();
-    func_00111170();
+    HudPause_Draw();
 }
 
 s32 BattleHud_GetUnk91F0(s32 idx) {
@@ -263,8 +263,8 @@ void BattleHud_StartUnkF70(void) {
 
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6 && hud->unkF70Func == NULL) {
-        memset(&hud->unkF70, 0, sizeof(hud->unkF70));
-        hud->unkF70Func = func_001125B0;
+        memset(&hud->combo, 0, sizeof(hud->combo));
+        hud->unkF70Func = HudCombo_Run;
     }
 }
 
@@ -274,7 +274,7 @@ void BattleHud_StartUnkD0(void) {
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6 && hud->unkD0Func == NULL) {
         memset(&hud->state, 0, sizeof(hud->state));
-        hud->unkD0Func = func_00111138;
+        hud->unkD0Func = HudParts_Run;
     }
 }
 

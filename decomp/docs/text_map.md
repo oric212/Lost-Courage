@@ -38,6 +38,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x10ACE0 | 0x10B938 | `src/battle/battle_hud.c`; what is drawn over a battle. The drawing of the single parts follows behind it |
 | 0x10B938 | 0x10CD18 | `src/battle/hud_env.c` (settings of the graphics chip for it; perhaps the same original file) |
 | 0x10CD18 | 0x10E268 | `src/battle/hud_gauge.c` (clock, health and energy bars; the original file goes on behind it) |
+| 0x10E268 | 0x111328 | `src/battle/hud_parts.c` (energy, blast gauge, frame, portraits, team, signs; the same original file) |
+| 0x111328 | 0x112818 | `src/battle/hud_combo.c` (counters and messages; a new original file, seen from the padding of its tables) |
 | 0x112850 | 0x114570 | `src/gfx/sprite.c` (flat pictures: textures, drawing, moving; the vector-unit loop at 0x112818 in front of it is hand-written) |
 
 ## Landmarks in the game's code

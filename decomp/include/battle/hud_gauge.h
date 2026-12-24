@@ -3,7 +3,21 @@
 
 #include "battle/battle_hud.h"
 
-void HudState_Reset(BattleHudState *state);
+/* guess: the names of the last four */
+typedef struct {
+    s32 health;
+    s32 unk4;
+    s32 unk8;
+    s32 ki;
+    s32 kiMax;
+    s32 blast; /* 100000 for each number */
+    s32 blastMax;
+    s32 power; /* fills the energy bars a second time */
+} FighterStats;
+
+FighterStats *func_00203CC0(s32 fighter);
+
+void HudState_Reset(BattleHudState *state, s32 unused);
 void *Battle_GetFaceFile(s32 side, s32 member);
 void *Battle_GetFace(s32 side, s32 member);
 void HudShake_Update(HudShake *shake);
