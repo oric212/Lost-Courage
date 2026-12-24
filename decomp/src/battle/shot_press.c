@@ -224,9 +224,9 @@ void ShotPress_Update(EftTask *task) {
     ShotNodes_Update(slot, &work->nodes);
     if (work->nodes.flags & 1) {
         func_00208DE8(slot->req.side, pos, NODE_CENTER);
-        work->nodes.line[0].at[0].pos[0] = pos[0];
-        work->nodes.line[0].at[0].pos[1] = pos[1] - 50.0f;
-        work->nodes.line[0].at[0].pos[2] = pos[2];
+        work->nodes.line[0].at[0].pos.f[0] = pos[0];
+        work->nodes.line[0].at[0].pos.f[1] = pos[1] - 50.0f;
+        work->nodes.line[0].at[0].pos.f[2] = pos[2];
     }
     switch (task->state) {
     case 0:

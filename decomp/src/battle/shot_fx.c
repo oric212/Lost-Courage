@@ -304,8 +304,9 @@ s32 func_001F4588(void);
 void func_0020D408(s32 side, s32 value);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
 
-static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 bit) {
-    return nodes->flags & (1 << bit);
+/* `end`: 0 where the line begins, 1 where it ends. */
+static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 line, s32 end) {
+    return nodes->flags & (1 << (line * 2 + end));
 }
 
 static inline s32 ShotNodes_HasPoint(ShotNodes *nodes, s32 bit) {
@@ -1345,7 +1346,7 @@ void ShotFx_UpdatePart(ShotSlot *slot, ShotFxGroup *group, ShotFx *fx, ShotNodes
             action = what & ~FX_END;
         }
     }
-    if (ShotNodes_Has(nodes, line * 2 + 1)) {
+    if (ShotNodes_Has(nodes, line, 1)) {
         num = 2;
     }
     for (i = 0; i < num; i++) {
@@ -1354,9 +1355,9 @@ void ShotFx_UpdatePart(ShotSlot *slot, ShotFxGroup *group, ShotFx *fx, ShotNodes
 
         if (line >= 0) {
             if (part->flags & 8) {
-                Vec4_Copy(at, nodes->point[line].pos);
+                Vec4_Copy(at, nodes->point[line].pos.f);
             } else {
-                Vec4_Copy(at, nodes->line[line].at[i].pos);
+                Vec4_Copy(at, nodes->line[line].at[i].pos.f);
             }
         } else {
             Vec4_Copy(at, pos);
@@ -1592,7 +1593,6 @@ void ShotNodes_UpdateSide(s32 side, ShotNodes *nodes) {
 }
 
 /* Notes at each event of the motion which points it names, and keeps their positions up to date. */
-#ifdef NON_MATCHING
 void ShotNodes_Follow(s32 side, ShotNodes *nodes, s32 events) {
     s32 bits[6] = { 2, 4, 8, 0x10, 0x20, 0x40 };
     s32 i;
@@ -1604,7 +1604,7 @@ void ShotNodes_Follow(s32 side, ShotNodes *nodes, s32 events) {
         return;
     }
     for (i = 0; i < 6; i++) {
-        if (!ShotNodes_Has(nodes, i * 2)) {
+        if (!ShotNodes_Has(nodes, i, 0)) {
             if (events & bits[i]) {
                 nodes->flags |= 1 << (i * 2);
                 if (Shot_HasTwoAttrs(side, bits[i])) {
@@ -1615,22 +1615,18 @@ void ShotNodes_Follow(s32 side, ShotNodes *nodes, s32 events) {
                 }
             }
         }
-        if (ShotNodes_Has(nodes, i * 2)) {
-            func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[i].at[0].node);
+        if (ShotNodes_Has(nodes, i, 0)) {
+            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[0].at[0].node);
+            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
-        if (ShotNodes_Has(nodes, i * 2 + 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[i].at[1].node);
+        if (ShotNodes_Has(nodes, i, 1)) {
+            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[0].at[0].node);
+            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }
-#else
-const s32 D_0036E0C0[6] = { 2, 4, 8, 0x10, 0x20, 0x40 }; /* the bits of the function below */
-INCLUDE_ASM("asm/nonmatchings/battle/shot_fx", ShotNodes_Follow);
-#endif
 
 void ShotNodes_Update(ShotSlot *slot, ShotNodes *nodes) {
     s32 side = slot->req.side;
@@ -1683,14 +1679,14 @@ void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                 }
             }
             if ((nodes->flags & mask)) {
-                func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[i].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[0].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
             }
-            if (ShotNodes_Has(nodes, i * 2 + 1)) {
-                func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[i].at[1].node);
+            if (ShotNodes_Has(nodes, i, 1)) {
+                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[0].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
             }
         }
     } else {
@@ -1705,14 +1701,14 @@ void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                     }
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos, nodes->point[i].node);
+                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos, nodes->point[0].node);
+                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos, nodes->point[i].node);
+                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos, nodes->point[0].node);
+                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
                 }
             }
         }

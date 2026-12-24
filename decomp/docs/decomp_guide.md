@@ -202,6 +202,10 @@ Learned on BT2:
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 - The same instruction in the delay slot of a branch and again in the arm behind it: every arm of an `if` / `else if` / `else` sets the variable itself, with the common case first (`ShotRelay_UpdateFx`).
 - `if ((x & 1) && !(x & 2))` on a field becomes one 64-bit test (`ld; dsll; bne`). Separate `andi` tests come from nested `if`s; equal arms written out twice are merged again (`ShotRelay_PostUpdate`).
+- A bit test that jumps past the same test further down (`bnez` to behind it, `sll` of the next index in the delay slot): both use one inline helper with the index and the part as separate arguments, `1 << (line * 2 + end)` (`ShotNodes_Follow`).
+- `addiu $v0,$s0,0x20; addu; lwc1 4($v0)` where ours folds the 4 into the constant: the vector is a struct or union aligned to 16, and the code names its member (`pos.v.y`), not `pos[1]` (`ShotTimed_FollowEvents`).
+- `move $v1,$v0; addiu $v0,$v0,0x40` for a new packet: a cursor variable is read, copied to the packet pointer, moved on and stored back (`ShotTimed_Draw`).
+- `jal` at the end where ours jumps (`j`) to the last function: an early `return` in front of the last block (`ShotProp_UpdateModel`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 

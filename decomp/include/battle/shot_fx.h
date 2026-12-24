@@ -207,6 +207,16 @@ typedef struct {
     ShotFxSet set[2]; /* one for each end of a line */
 } ShotFx; /* 0x7AC */
 
+typedef union {
+    f32 f[4];
+    struct {
+        f32 x;
+        f32 y;
+        f32 z;
+        f32 w;
+    } v;
+} __attribute__((aligned(16))) ShotPoint;
+
 /* Where on the fighter a shot begins and ends: one entry for each event of the motion. */
 typedef struct {
     s32 flags;
@@ -215,12 +225,12 @@ typedef struct {
     struct {
         struct {
             s32 node;
-            VuVec pos;
+            ShotPoint pos;
         } at[2]; /* begin and end */
     } line[6];
     struct {
         s32 node;
-        VuVec pos;
+        ShotPoint pos;
     } point[6]; /* 0x190 */
 } ShotNodes; /* 0x250 */
 

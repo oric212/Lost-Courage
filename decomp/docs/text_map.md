@@ -104,6 +104,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x15F260 | 0x1601A0 | `src/battle/shot_relay.c` (attack kind of two shots: the second takes over when the first has hit) |
 | 0x1601A0 | 0x160E20 | `src/battle/shot_model.c` (attack kind that is a model, held and then let go) |
 | 0x160E20 | 0x161780 | `src/battle/shot_stay.c` (attack kind that stays at the fighter and points ahead) |
+| 0x161780 | 0x162350 | `src/battle/shot_prop.c` (attack kind that shows a model at the fighter, with a camera cut) |
+| 0x162350 | 0x164130 | `src/battle/shot_timed.c` (attack kinds 0x172 and 0x173: a long beam that follows a timetable) |
 
 ## Landmarks in the game's code
 

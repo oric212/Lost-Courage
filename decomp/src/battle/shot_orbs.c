@@ -388,14 +388,14 @@ void ShotOrbs_FollowNodes(s32 side, ShotNodes *nodes) {
             }
         }
         if (nodes->flags & mask) {
-            func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[i].at[0].node);
+            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[0].at[0].node);
+            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (ShotNodes_Has(nodes, i * 2 + 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[i].at[1].node);
+            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[0].at[0].node);
+            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }

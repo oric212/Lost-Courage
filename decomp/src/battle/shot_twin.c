@@ -521,18 +521,18 @@ void ShotTwin_FollowNodes(s32 side, ShotNodes *nodes, s32 events, f32 *pos) {
                 nodes->line[i].at[0].node = NODE_RAY;
             }
             if (nodes->flags & 4) {
-                Vec4_Copy(nodes->line[i].at[0].pos, pos);
+                Vec4_Copy(nodes->line[i].at[0].pos.f, pos);
             }
         } else {
             if (ShotNodes_Has(nodes, i * 2)) {
-                func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[i].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[0].pos, nodes->line[0].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
             }
             if (ShotNodes_Has(nodes, i * 2 + 1)) {
-                func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[i].at[1].node);
+                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[1].pos, nodes->line[0].at[0].node);
+                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
             }
         }
     }

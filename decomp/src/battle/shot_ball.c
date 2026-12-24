@@ -117,8 +117,8 @@ void ShotBall_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
     s32 j;
 
     work->nodes.flags |= 0x80;
-    func_00208DE8(slot->req.side, work->nodes.line[3].at[0].pos, NODE_AIM);
-    func_00208DE8(slot->req.side, work->nodes.line[3].at[1].pos, 0x2D);
+    func_00208DE8(slot->req.side, work->nodes.line[3].at[0].pos.f, NODE_AIM);
+    func_00208DE8(slot->req.side, work->nodes.line[3].at[1].pos.f, 0x2D);
     for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
         sort = &group->sort[i];
         for (j = 0; j < sort->num; j++) {
