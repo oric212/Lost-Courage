@@ -222,6 +222,11 @@ Learned on BT2:
 - `jal` at the end where ours jumps (`j`) to the last function: an early `return` in front of the last block (`ShotProp_UpdateModel`).
 - `move v1,zero; move s3,v1; slt; beqz` in front of a loop where ours has `blez`: the counter was copied from another variable set to 0 (here the one that later lives in `v1`), and a test on a constant, dropped by the compiler, stood between that and the loop (`ShotToss_Update`).
 - `move s3,s6` for a second zero: `events = i = 0` (`ShotToss_UpdateFx`).
+- Two pointers copied into other registers right before two stores, and a `nop` behind the final `jr`: locals set to `NULL` at the top get the values, and the stores stand in `do { } while (0)` (`EmitPart_Remove`).
+- `lw; sll 24; sra 24` of an argument on the stack where ours has `lb`: a small inline function takes it as `s8` (`Emit_SetHead`).
+- `x >> 8` calculated anew in every branch where ours shares it: the code shifts a value up and down again each time, `(order << 8) >> 8` (`Emit_AddSprite`).
+- Two `or` with constants that ours joins into one: the first is part of a variable's initial value, the second of the statement that stores it (`Emit_SetHead`).
+- The address of each field of an array element kept in a register of its own: an array of a plain structure; with `aligned(16)` or `f32 [4][4]` it becomes one base with offsets (`Emit_DrawSprite`).
 - Float arguments loaded before or after an integer one that needs a calculation: the order of the parameters in the prototype decides, floats and integers mixed (`func_001AE300`, `func_001C1048`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
