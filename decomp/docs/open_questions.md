@@ -7,6 +7,8 @@
 - **Names marked `// guess`** in `config/symbols/boot.txt`.
 - **`Menu_DrawPart`, `Menu_DrawBoard`** (`src/battle/battle_menu.c`): they do the same, but 46 of 98 and 66 of 108 instructions stand in another order or use other registers. About 200 shapes were tried. The image uses the original assembly.
 - **`HudRadar_WriteField`** (`src/battle/hud_radar.c`): 10 of 689 instructions use other registers for the two coordinates of the middle. Its constants stay in the piece `cod/283EFC`.
+- **`StgCol_TraceZone`, `StgCol_CollectZone`** (`src/battle/stg_col.c`): one instruction each, `beqzl` where ours has `beqz`, behind the call of `StgCol_QueryZone`. About 45 shapes of what follows were tried. The image uses the original assembly.
+- **`StgCol_MoveFighter`** (`src/battle/stg_col.c`): 25 of 180 instructions differ; `contact` and the object's kind have each other's register. About 900 shapes were tried.
 - **`HudWarning_Update`** (`src/battle/hud_center.c`): two neighbouring instructions (`wait = 1`, storing the kind) are swapped. About 150 orders and shapes were tried. Its constants stay in the piece `cod/284030`.
 - **`ModelTest_Load`, `Battle_CheckEnd`** (`src/battle/battle_state.c`). Same instructions, other order; the images use the original assembly. For the first, every order of the assignments was tried; for the second, about 60 shapes of the exits.
 - **`Sprite_Write`, `Sprite_Transform`, `Sprite_ClearScreenAlpha`** (`src/gfx/sprite.c`): 22 of 348, 16 of 80 and 6 of 79 instructions differ, all of them registers or neighbouring stores. For the second, every order of the assignments was tried. The images use the original assembly.

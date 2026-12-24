@@ -93,6 +93,10 @@ Learned on BT2:
 - Calls at the end that are `jal` although nothing follows: an earlier branch ends with its own `return` (`EffectHit_HitCharaMulti`).
 - A value kept in a register where ours takes the stack: a second branch with the same statements, merged later, gives it more uses (`EffectHit_ClashPass`).
 - Two equal ends of branches that are not merged: the statements stand in another order in one of them (`EffectHit_ClashPass`).
+- A constant built long before its only use, in a block of its own: it was hoisted out of a loop, also one that runs once (`do { } while (0)`, `StgCol_SplitStep`).
+- `bc1fl` or `beqzl`: its delay slot runs only when the branch is taken. Read the other way with the registers from before (`StgCol_UpdateFighter`: the stored value is the limit, not what the slot loads).
+- Values loaded in front of the first branch although a later one needs them: locals set at the top (`StgGround_TestTri`).
+- `list + (num << 6)` and then the offset of the array: `*(list->tri + list->num)`, not `list->tri[list->num]` (`StgCol_CollectCb`).
 - A float in `.sdata` read with `lui` instead of `$gp`: a literal near the largest number (`3.4028233e38f`); the compiler stores one copy for each function (`HIT_FAR`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

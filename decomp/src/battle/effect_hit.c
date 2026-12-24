@@ -4,22 +4,13 @@
 #include "battle/battle_work.h"
 #include "battle/chara.h"
 #include "battle/effect.h"
+#include "battle/stg_col.h"
 #include "gfx/collision.h"
 #include "sys/lib.h"
 
 #define PART_LAST 1
 #define HIT_FAR 3.4028233e38f /* the distance to what was not hit */
 #define POLY_UNK8000000 0x8000000
-
-/* What a search in the stage found. */
-typedef struct {
-    u8 isFound;
-    u8 unk1;
-    u8 unk2;
-    u8 hasObject;
-    u64 parts;
-    u64 objects;
-} StageHit; /* 0x18 */
 
 /* For EffectHit_StageCb. */
 typedef struct {
@@ -29,12 +20,6 @@ typedef struct {
     u8 isFound;
 } EffectStageCtx; /* 0x90 */
 
-typedef s32 (*StageCb)(ColNode *node, void *ctx);
-
-void func_0011CB00(void);
-void func_0011CB08(void);
-s32 func_0011CB18(StageHit *out, void *zone, ColBox *box, void *ctx, StageCb cb);
-s32 func_0011CD00(u64 mask);
 void func_001A6028(f32 *pos, s32 side, s32 arg2, f32 scale, f32 *arg4, f32 *arg5);
 void func_001A7840(f32 *pos, Effect *a, Effect *b);
 s32 func_001A7AA8(void);
@@ -53,10 +38,6 @@ s32 func_00211288(s32 side);
 void func_002113C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_002605A0(Chara *chara, s32 arg1);
 f32 (*func_00269B80(Chara *chara, s32 part))[4];
-s32 func_00273090(s32 zone, f32 *pos);
-void *func_00273248(s32 zone);
-void func_00274338(s32 object, f32 *move);
-s32 func_00274630(s32 object, s32 damage);
 s32 rand(void);
 
 extern CharaWork *D_00387A40;
@@ -660,10 +641,10 @@ s32 EffectHit_StageCb(ColNode *node, EffectStageCtx *ctx) {
 
 s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
     EffectStageCtx ctx;
-    StageHit found;
+    StgColResult found;
     ColBox box;
     ColCapsule path;
-    void *zone;
+    StgZone *zone;
 
     if (hit->zone < 0) {
         return 0;
@@ -695,13 +676,13 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
         break;
     }
     zone = func_00273248(hit->zone);
-    func_0011CB00();
+    StgCol_SetModeAll();
     if (isBig) {
-        func_0011CB08();
+        StgCol_SetModeObjects();
     }
-    if (func_0011CB18(&found, zone, &box, &ctx, (StageCb)EffectHit_StageCb)) {
-        if (found.hasObject) {
-            s32 object = func_0011CD00(found.objects);
+    if (StgCol_QueryZone(&found, zone, &box, &ctx, (ColFunc)EffectHit_StageCb)) {
+        if (found.isWholeObjHit) {
+            s32 object = StgCol_FirstBit(found.objMask);
 
             if (object >= 0) {
                 if (func_00274630(object, isWeak == 1 ? 1 : 999999)) {

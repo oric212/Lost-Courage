@@ -43,6 +43,8 @@ RULES = [
     # No nop between a comparison and its branch (Battle_DecideWinner).
     (rf"c\.(eq|lt|le)\.s\s+{F},{F}",
      lambda m: f".word {0x46000000 | COMPARE[m.group(1)] | int(m.group(3)) << 16 | int(m.group(2)) << 11:#x}"),
+    # This processor takes the source of sqrt.s from the second field (StgCol_UpdateFighter).
+    (rf"sqrt\.s\s+{F},{F}", lambda m: f".word {0x46000004 | int(m.group(2)) << 16 | int(m.group(1)) << 6:#x}"),
     # The code of `break` went into the second of its two fields (Battle_LoadFaces: the check for a division by zero).
     (r"break\s+(\d+)", lambda m: f"break\t0,{m.group(1)}"),
     (rf"li\.s\s+{F},(\S+)", load_constant),
