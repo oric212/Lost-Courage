@@ -74,6 +74,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x13A438 | 0x13B350 | `src/gfx/spray.c` (drops that fly up and fall) |
 | 0x13B350 | 0x142608 | `src/gfx/water.c` (splashes, wakes and trails on the water of a stage) |
 | 0x142608 | 0x1437A8 | `src/gfx/storm.c` (lightning and rain) |
+| 0x1437A8 | 0x144200 | `src/gfx/smoke.c` (smoke that rises from places of a stage) |
 
 ## Landmarks in the game's code
 

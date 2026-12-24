@@ -161,6 +161,8 @@ Learned on BT2:
 - `movz` on the result of a comparison without `xori`: the inline check returns in an `if`/`else if` chain (`if (y > MAX) { return 0; } else if (y <= 0) { return 0; }`), not joined with `&&` (`Storm_IsOnScreen`).
 - `li $v0,1` again although another register holds 1 already: the first 1 came from an expression that only later turns out constant, `(rand() & 1) / 2 + 1` (`Bolt_Start`). An unused call of `rand` in front points to it.
 - Which constant of a loop gets the saved register depends on whether a packet's register number or its value is stored first (`Bolt_Draw`).
+- An integer in `.sdata` that is read with `lui; addiu; lwc1; cvt.s.w`: no variable of the game. The compiler put the constant there itself, because an `s32` set in front of the loop (`fade = 50`) found no register and is needed in the FPU (`Smoke_TaskDraw`).
+- `andi 0xF; dsll32; dsra32` for each of two fields of a register where ours shares the mask: an inline function takes the field out (`Tex_GetSize`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

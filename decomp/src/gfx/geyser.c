@@ -5,6 +5,7 @@
 #include "battle/eft_task.h"
 #include "gfx/geyser.h"
 #include "gfx/poly.h"
+#include "gfx/smoke.h"
 #include "gfx/spray.h"
 #include "gfx/tex_set.h"
 #include "sys/lib.h"
@@ -75,19 +76,6 @@ typedef struct {
 } StageSpray;
 
 typedef struct {
-    EftVec pos;
-    EftVec colorA;
-    EftVec colorB;
-    f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    f32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    s32 unk48;
-} SmokeParam; /* 0x50 */
-
-typedef struct {
     u64 tag;
     u64 vif;
     u64 gifTag;
@@ -104,10 +92,6 @@ typedef struct {
     VuVec pos;
 } GeyserCamera;
 
-EftTask *func_001437A8(SmokeParam *param);
-void func_001437D0(EftTask *task);
-void *func_00143820(EftTask *task);
-void func_00143868(EftTask *task, f32 *pos);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
@@ -231,7 +215,7 @@ void Geyser_TaskTerm(EftTask *task) {
         geyser->spray = NULL;
     }
     if (geyser->smoke != NULL) {
-        func_001437D0(geyser->smoke);
+        Smoke_Stop(geyser->smoke);
         geyser->smoke = NULL;
     }
 }
@@ -313,7 +297,7 @@ void Geyser_Start(EftTask *task, Geyser *geyser) {
     geyser->fadeSpeed = geyser->param.color[3] / geyser->cur.fadeTime;
     Spray_SetPaused(geyser->spray, 0);
     Spray_SetPos(geyser->spray, geyser->param.pos);
-    func_00143868(geyser->smoke, geyser->param.pos);
+    Smoke_SetPos(geyser->smoke, geyser->param.pos);
 }
 
 static __inline__ void Geyser_AddClampReg(s32 z, s32 layer) {
@@ -477,7 +461,7 @@ void *Geyser_GetSmokeWork(EftTask *task) {
     if (geyser->smoke == NULL) {
         return NULL;
     }
-    return func_00143820(geyser->smoke);
+    return Smoke_GetPos(geyser->smoke);
 }
 
 void *Geyser_GetSprayWork(EftTask *task) {
@@ -524,12 +508,12 @@ void Geyser_CreateSmoke(EftTask *task) {
     param.colorB.f[2] = src->colorB[2];
     param.colorB.f[3] = src->colorB[3];
     rnd = RAND_FLOAT() * 5.0f - 2.5f;
-    param.unk48 = rand() % 2 + 2;
-    param.unk38 = geyser->cur.height / 150.0f + rnd;
-    param.unk30 = geyser->cur.width / 10.0f * 2.0f;
-    param.unk40 = geyser->cur.height / 150.0f + 90.0f;
+    param.interval = rand() % 2 + 2;
+    param.speed = geyser->cur.height / 150.0f + rnd;
+    param.size = geyser->cur.width / 10.0f * 2.0f;
+    param.life = geyser->cur.height / 150.0f + 90.0f;
     if (geyser->smoke == NULL) {
-        geyser->smoke = func_001437A8(&param);
+        geyser->smoke = Smoke_Create(&param);
     }
 }
 

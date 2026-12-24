@@ -58,6 +58,7 @@ options:
     - config/symbols/spray.txt
     - config/symbols/water.txt
     - config/symbols/storm.txt
+    - config/symbols/smoke.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
