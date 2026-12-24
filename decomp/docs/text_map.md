@@ -92,6 +92,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x154D10 | 0x155868 | `src/battle/shot_lob.c` (attack kind that is thrown and falls) |
 | 0x155868 | 0x1569D0 | `src/battle/shot_rope.c` (attack kinds that throw ropes and hold the opponent; guess) |
 | 0x1569D0 | 0x157688 | `src/battle/shot_cine.c` (attack kind shown as a scene with its own camera) |
+| 0x157688 | 0x1588E0 | `src/battle/shot_twin.c` (attack kind with a beam from each side) |
+| 0x1588E0 | 0x159678 | `src/battle/shot_row.c` (attack kind that sets off blasts beside each other) |
 
 ## Landmarks in the game's code
 
