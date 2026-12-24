@@ -15,8 +15,6 @@ typedef struct {
     s32 unk34;
 } ComMember;
 
-void func_00121550(ComWork *com);
-void func_001215F8(ComWork *com);
 void func_00124768(ComWork *com);
 f32 func_001FA318(ComChara *chara);
 f32 func_001FA340(ComChara *chara);
@@ -145,8 +143,8 @@ void Com_Update(void) {
             func_00124768(com);
             Com_Think(com);
             com->seq.isBusy = Com_RunSeq(com);
-            func_00121550(com);
-            func_001215F8(com);
+            Com_UpdatePath(com);
+            Com_FollowPath(com);
         }
     }
 }

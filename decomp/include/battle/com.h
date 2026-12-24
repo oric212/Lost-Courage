@@ -174,19 +174,19 @@ typedef struct {
 /* How the fighter follows it. */
 typedef struct {
     s32 pathId;
-    u8 isPastEnd;
     u8 isBeforeStart;
+    u8 isPastEnd;
     u8 unk6;
     s32 pos; /* the point it goes to */
     f32 rate; /* of the way from the point behind */
     s32 prevPos;
     s32 aim;
-    s32 unk18;
+    s32 flags18; /* 1: can go faster */
     s32 goalKind; /* 0: own place, 1: the other fighter */
     s32 frame;
     s32 unk24;
     s32 flags; /* 1: has to go up, 2: down, 4: far away */
-    s32 state;
+    s32 state; /* 0: on the ground, 1: up, 2: down, 3: dash */
     s32 step;
     s32 stepFrame;
     s32 slowFrame;
@@ -297,6 +297,10 @@ void Com_ResetFind(ComWork *com);
 void Com_MeasurePath(ComWork *com);
 void Com_MeasurePathDist(ComWork *com);
 void Com_CutPath(ComWork *com);
+
+void Com_UpdatePath(ComWork *com);
+void Com_FollowPath(ComWork *com);
+void Com_InitMove(ComWork *com, s32 flags, s32 goalKind);
 
 ComWork *func_00125FF0(s32 idx);
 void *func_00126040(ComWork *com);                 /* its fighter */

@@ -51,7 +51,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x11EC10 | 0x11FF78 | `src/battle/com_seq.c` (the player of its button sequences; the end is a guess) |
 | 0x11FF78 | 0x120FF0 | `src/battle/com_think.c` (the rules the opponent decides by; the padding of the next tables proves the end) |
 | 0x120FF0 | 0x121550 | `src/battle/com_pad.c` (its controller: stick towards a place, turning, mashing; the borders are a guess) |
-| 0x121550 | 0x123140 | how the opponent follows its path (asm; starts with its own copies of the distance functions) |
+| 0x121550 | 0x123140 | `src/battle/com_move.c` (how the opponent follows its path; starts with its own copies of the distance functions) |
 | 0x123140 | 0x124768 | `src/battle/com_path.c` (its search for a way through the stage; a second copy of the distance function marks the start, the end is a guess) |
 
 ## Landmarks in the game's code

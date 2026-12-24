@@ -110,6 +110,8 @@ Learned on BT2:
 - A loop whose first tests stand at its end, behind a jump: `for (;;)` with the tests as `return` and `break` at the top.
 - A loop with a `break` that comes out twice, once in front of the loop: the exit is a `goto` behind the block (`Com_Choose`).
 - `slti` 8, then `slti` 6 for "6 or 7": a `switch` with two cases (`Is6Or7`).
+- The last assignment lands in the delay slot of `jr`: the field stored last in the listing need not be the last one stored; also try the first listed one as the last statement (`Com_InitMove`).
+- `lw s3; move s2,s3`: a value read once and copied to a second variable, with other statements between the two (`Com_CheckHeight`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

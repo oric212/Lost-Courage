@@ -90,7 +90,7 @@ segments:
       - [0x01EC10, c, battle/com_seq]
       - [0x01FF78, c, battle/com_think]
       - [0x020FF0, c, battle/com_pad]
-      - [0x021550, asm, cod/021550]
+      - [0x021550, c, battle/com_move]
       - [0x023140, c, battle/com_path]
       - [0x024768, asm, cod/024768]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
@@ -145,7 +145,7 @@ segments:
       - [0x284084, .lit4, battle/com_seq]
       - [0x284094, .lit4, battle/com_think]
       - [0x2840A0, .lit4, battle/com_pad]
-      - [0x2840DC, lit4, cod/2840DC]
+      - [0x2840DC, .lit4, battle/com_move]
       - [0x284118, .lit4, battle/com_path]
       - [0x28411C, lit4, cod/28411C]
       - [0x287680, .sdata, sys/file] # .sdata

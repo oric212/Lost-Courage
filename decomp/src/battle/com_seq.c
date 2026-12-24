@@ -23,7 +23,6 @@ typedef struct {
     s32 unkC;
 } ComGauge;
 
-s32 func_00122EC0(ComWork *com, s32 arg1, s32 arg2);
 s32 func_001FA3A8(s32 motion); /* its flags */
 ComGauge *func_00202E80(ComChara *chara);
 s32 func_00203B88(ComChara *chara);
@@ -615,7 +614,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
 
         func_00208DE8(com->side, pos, 3);
         Com_StartFind(com, pos, com->state.unk30);
-        func_00122EC0(com, id != 0xFA, 1);
+        Com_InitMove(com, id != 0xFA, 1);
         break;
     }
     case 0xFC:
@@ -627,7 +626,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
         func_00208DE8(com->side, pos, 3);
         sceVu0CopyVector(to, nodes->point[rand() % nodes->num]);
         Com_StartFind(com, pos, to);
-        func_00122EC0(com, id != 0xFC, 0);
+        Com_InitMove(com, id != 0xFC, 0);
         break;
     }
     }
