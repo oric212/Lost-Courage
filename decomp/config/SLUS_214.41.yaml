@@ -26,6 +26,7 @@ options:
     - config/symbols/lib_public.txt
     - config/symbols/sys_file.txt
     - config/symbols/sys_adx.txt
+    - config/symbols/battle_main.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
 
@@ -50,7 +51,8 @@ segments:
       - [0x000258, c, main] # the game's own code
       - [0x0006D8, c, sys/file]
       - [0x0012D0, c, sys/adx]
-      - [0x001A10, asm, cod/001A10]
+      - [0x001A10, c, battle/battle_main]
+      - [0x003168, asm, cod/003168]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -64,7 +66,8 @@ segments:
       - [0x26C380, rodata, cod/26C380]
       - [0x283E00, lit4, cod/283E00] # .lit4
       - [0x287680, .sdata, sys/file] # .sdata
-      - [0x2876A0, sdata, cod/2876A0]
+      - [0x2876A0, .sdata, battle/battle_main]
+      - [0x2876B0, sdata, cod/2876B0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

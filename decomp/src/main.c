@@ -1,4 +1,6 @@
 #include "common.h"
+#include "battle/battle_main.h"
+#include "game/game_work.h"
 #include "sys/lib.h"
 
 /* Start-up: resets the I/O processor, loads its modules, initialises every subsystem and runs the menu overlay. */
@@ -8,16 +10,7 @@ typedef struct {
     char *path;
 } OverlayPath;
 
-/* Set by the overlay: what to do once it returns. */
-typedef struct {
-    u8 unk0[0x18];
-    s32 flags;
-} GameWork;
-
-#define GAME_FLAG_200 0x200
-
 extern u8 gOverlayBase[];
-extern GameWork *gGameWork;
 
 void func_0028B290(void);
 void func_00270FF0(void);
@@ -31,11 +24,11 @@ void File_Init(void);
 void func_00271178(void);
 void func_00271078(void);
 s64 func_00339410(void);
-void func_001021E8(void);
+
 void func_00297A60(s32 a, s32 b);
 void Overlay_Main(s32 a);
 void func_002A8A38(s32 a);
-void func_00103000(void);
+
 
 OverlayPath gOverlayPaths[] = {
     { "PROGRESS\n", "cdrom0:\\BIN\\DBZP.BIN;1" },
@@ -132,7 +125,7 @@ int main(void) {
     if (*(volatile s32 *)&clock.stat == 0) {
         func_00271078();
         srand((s32)func_00339410());
-        func_001021E8();
+        Battle_InitWork();
         func_00297A60(0x543, 0);
         for (;;) {
             Overlay_Load(0);
@@ -141,7 +134,7 @@ int main(void) {
                 gGameWork->flags ^= GAME_FLAG_200;
                 func_002A8A38(0);
             } else {
-                func_00103000();
+                Battle_Main();
             }
         }
     }

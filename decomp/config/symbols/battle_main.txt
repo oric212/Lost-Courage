@@ -1,0 +1,48 @@
+// Battle set-up, main loop and shutdown (src/battle/battle_main.c). Meanings from the code; the names are ours.
+Battle_ClearSetup = 0x00101A10; // type:func
+Battle_ClearResult = 0x00101A38; // type:func
+Battle_SetSetup = 0x00101A60; // type:func
+Battle_GetSide = 0x00101A88; // type:func
+Battle_SetSide = 0x00101AB0; // type:func
+Battle_SetMember = 0x00101AF8; // type:func
+// 0x101BF0: last step of the set-up: result cleared, flags from the rules, current fighters chosen.
+Battle_FinishSetup = 0x00101BF0; // type:func
+Battle_UpdateResult = 0x00101D78; // type:func // guess
+Battle_SetResult = 0x00101E40; // type:func
+Battle_GetResultFlag3 = 0x00101E58; // type:func
+Battle_GetResultFlag14 = 0x00101E70; // type:func
+Battle_SetSetup18 = 0x00101E88; // type:func
+Battle_GetSetup18 = 0x00101E98; // type:func
+Battle_SetSideCpu = 0x00101EA8; // type:func // guess
+Battle_GetSideCpu = 0x00101F18; // type:func // guess
+Battle_ResetFaces = 0x00101F60; // type:func // guess
+// 0x101FD0: two 0x1000-byte buffers for each of the ten team members, then one file per member, two per character
+// (one for each side), from 0x3CC2 on.
+Battle_LoadFaces = 0x00101FD0; // type:func // guess
+Battle_FreeFaces = 0x001020F0; // type:func // guess
+Battle_InitFiles = 0x00102180; // type:func
+Battle_InitWork = 0x001021E8; // type:func
+Battle_SetFlagA8 = 0x00102338; // type:func
+Battle_ClearFlagA8 = 0x00102348; // type:func
+Battle_IsFlagA8Clear = 0x00102350; // type:func
+GameWork_Reset = 0x00102360; // type:func
+Battle_LoadFiles = 0x00102450; // type:func
+Battle_FreeWork = 0x001024F0; // type:func
+Battle_InitScene = 0x00102568; // type:func // guess
+Battle_Restart = 0x00102640; // type:func // guess
+Battle_ExitScene = 0x00102888; // type:func // guess
+Battle_Begin = 0x00102900; // type:func // guess
+Battle_End = 0x00102960; // type:func // guess
+Battle_Retry = 0x001029C8; // type:func // guess
+Battle_Update = 0x00102AA0; // type:func // guess
+Battle_Draw = 0x00102C40; // type:func // guess
+Battle_DrawSplit = 0x00102D20; // type:func // guess
+Battle_Loop = 0x00102E80; // type:func // guess
+Battle_LoopSplit = 0x00102F30; // type:func // guess
+Battle_Main = 0x00103000; // type:func // guess
+
+// 0x3876A0: 0x4E8 bytes allocated by Battle_InitWork. 0x3876A4: 0x4D8 bytes, state outside the battle.
+gBattle = 0x003876A0; // size:0x4
+gGameWork = 0x003876A4; // size:0x4 // guess
+gBattleFlagA8 = 0x003876A8; // size:0x1
+gBattleFilesLoaded = 0x003876A9; // size:0x1

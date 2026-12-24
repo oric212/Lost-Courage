@@ -29,5 +29,3 @@ sceSifRebootIop = 0x00338158; // type:func // guess
 sceSifSyncIop = 0x00338108; // type:func // guess
 // 0x337C28(path, 0, 0): repeated while negative, once for every .IRX path.
 sceSifLoadModule = 0x00337C28; // type:func // guess
-// 0x3876A4: pointer to the 0x4D8-byte work area that func_001021E8 allocates; main tests bit 0x200 of the word at +0x18.
-gGameWork = 0x003876A4; // size:0x4 // guess

@@ -19,6 +19,8 @@ def main():
                    for m in re.finditer(r"^(\w+) = 0x([0-9A-Fa-f]+);", path.read_text(encoding="utf-8"), re.M))
     clean = True
     for built, original, base in IMAGES:
+        if not (ROOT / built).exists():
+            sys.exit(f"{built} was not built")
         ours, theirs = (ROOT / built).read_bytes(), (ROOT / original).read_bytes()
         bad = [i for i in range(0, max(len(ours), len(theirs)), 4) if ours[i:i + 4] != theirs[i:i + 4]]
         clean &= not bad

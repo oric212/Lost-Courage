@@ -9,7 +9,7 @@ The goal is C that compiles to the original bytes. All commands with a compiler 
 3. Record every name in a file under `config/symbols/`, with its evidence.
 4. `python scripts/dev.py python3 scripts/fdiff.py src/<area>/<module>.c [function ...]` compares with the original. Change the C until every function prints `OK`.
 5. Link it: replace the range's `asm` line in `config/SLUS_214.41.yaml` by `[offset, c, <area>/<module>]`, continue the assembly behind it, add `.rodata`, `.lit4` and `.sdata` lines for the data the file emits, and list a new symbol file in both yamls.
-6. `configure.py`, then `ninja`. It succeeds only when both images are byte-identical; `python scripts/romdiff.py` lists the words that differ, by function. Then `python scripts/progress.py`.
+6. `configure.py`, then `ninja`. It succeeds only when both images are byte-identical; `python scripts/romdiff.py` lists the words that differ, by function. Then `python scripts/progress.py`, and `python scripts/dev.py python3 scripts/check.py` for all files at once.
 
 A function that does not match after real effort: `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);`, in the `#else` of an `#ifdef NON_MATCHING` that holds the best attempt, with a note on what differs. `fdiff.py` compares the attempt, the build takes the assembly. If the function has strings of its own, give them a `rodata` line. Do the small functions first; one hard function must not block a file.
 
@@ -33,6 +33,9 @@ Learned on BT2:
 - Inside a loop, write an index such as `id < N ? 0 : 1` where it is used. The compiler moves it out of the loop itself, as `li` / `movn`; assigned to a variable before the loop it becomes `xori` / `sll` (`File_GetSize`).
 - Saved registers swapped between two values that are otherwise equal: their number of uses differs. Compute a part shared by both arms of an `if` once, in front of it (`AdxSe_Play`).
 - `f(g(x) - 1)` and `v = g(x); f(v - 1)` load the other arguments of `f` in a different order (`Voice_FadeOut`).
+- `(array + i)->m` adds the index first (`addu v0,idx,base`), `array[i].m` the base first or the member offset (`Battle_Restart`).
+- One variable for two unrelated uses can cost a register copy: give each use its own (`Battle_Update`).
+- Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

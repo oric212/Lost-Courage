@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/save_data.h"
 #include "sys/file.h"
 
 /*
@@ -9,18 +10,6 @@
 #define ADX_SILENT (-960)
 #define ADX_FADE_STEP 125
 #define VOLUME_MAX 9
-
-typedef struct {
-    u8 unk0[0x1008];
-    u32 flags; /* bit 0: the second voice language */
-    u8 unk100C[0x98];
-    s32 mono;
-    s32 bgmVolume;
-    s32 voiceVolume;
-    s32 seVolume;
-} SaveData;
-
-extern SaveData *gSaveData;
 
 /* A file id as the two arguments CRI wants: archive number and index in it. */
 #define FILE_ARG(id) gFilePartId[(id) < FILE_PART1_FIRST ? 0 : 1], (id) < FILE_PART1_FIRST ? (id) : (id) - FILE_PART1_FIRST

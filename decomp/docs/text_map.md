@@ -30,6 +30,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x100258 | 0x1006D8 | `src/main.c` |
 | 0x1006D8 | 0x1012D0 | `src/sys/file.c` |
 | 0x1012D0 | 0x101A10 | `src/sys/adx.c` (the end is a guess: no data proves it) |
+| 0x101A10 | 0x103168 | `src/battle/battle_main.c` (the end is a guess) |
 
 ## Landmarks in the game's code
 

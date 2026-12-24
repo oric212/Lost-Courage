@@ -33,7 +33,8 @@ def split_all():
     """Splits both images at once, into an empty asm/: files of an earlier division would be linked as well."""
     shutil.rmtree(ROOT / "asm", ignore_errors=True)
     for target in TARGETS:  # a result of the earlier division says nothing about this one
-        (ROOT / "build" / f"{target['name']}.ok").unlink(missing_ok=True)
+        for suffix in ("ok", "rom"):
+            (ROOT / "build" / f"{target['name']}.{suffix}").unlink(missing_ok=True)
     runs = [subprocess.Popen([sys.executable, "-m", "splat", "split", t["yaml"]], cwd=ROOT, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, text=True) for t in TARGETS]
     outputs = [run.communicate()[0] for run in runs]

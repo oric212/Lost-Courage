@@ -39,6 +39,8 @@ RULES = [
     # No nop between these and a neighbour that uses the register (Adx_VoiceVolume, Adx_BgmVolume).
     (rf"mtc1\s+{R},{F}", lambda m: move_c1(0x44800000, gpr(m.group(1)), int(m.group(2)))),
     (rf"mfc1\s+{R},{F}", lambda m: move_c1(0x44000000, gpr(m.group(1)), int(m.group(2)))),
+    # The code of `break` went into the second of its two fields (Battle_LoadFaces: the check for a division by zero).
+    (r"break\s+(\d+)", lambda m: f"break\t0,{m.group(1)}"),
     (rf"li\.s\s+{F},(\S+)", load_constant),
 ]
 RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result in RULES]

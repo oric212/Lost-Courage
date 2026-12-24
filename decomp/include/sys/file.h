@@ -19,6 +19,7 @@ extern ADXT gAdxMap;
 void *Mem_Alloc(s32 size);
 void Mem_Free(void *ptr);
 
+void File_Init(void);
 void *File_Load(s32 id);
 s32 File_LoadStep(s32 id, void *buf, s32 restart);
 void File_ResetQueue(void);
