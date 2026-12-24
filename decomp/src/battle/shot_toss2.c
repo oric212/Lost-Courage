@@ -1,0 +1,280 @@
+#include "common.h"
+#include "battle/battle_scene.h"
+#include "battle/effect.h"
+#include "battle/shot_fx.h"
+#include "gfx/collision.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/* A kind of attack that takes a thing in each hand and throws both. */
+
+#define PI 3.1415927f
+#define THING_NUM 2
+
+#define FLAG_STARTED 0x40
+
+typedef struct {
+    ShotFxGroup fx;
+} ShotToss2SlotWork; /* 0x1E80 */
+
+typedef struct {
+    s32 flags;
+    s32 num;
+    s32 cur;
+    f32 speed;
+    f32 size; /* 0x10 */
+    VuVec dir; /* 0x20 */
+    VuVec unk30;
+    VuVec hold; /* 0x40 */
+    VuVec pos;
+    VuVec unk60;
+    VuVec unk70;
+    ShotSlot *slot; /* 0x80 */
+    ShotFx fx;
+    ShotNodes nodes; /* 0x830 */
+    void *thing[THING_NUM]; /* 0xA80 */
+    void *hit[THING_NUM];
+} ShotToss2Work; /* 0xA90 */
+
+void *func_001AE300(s32 node, s32 side, s32 kind, f32 size, f32 arg4, u8 isSecond); /* puts a thing at a point */
+void func_001AE3E8(void *thing, ShotSlot *slot, f32 *dir, s32 arg3, f32 speed, f32 arg5, f32 time); /* throws it */
+s32 func_001AE4D0(void *thing); /* 0: it has ended */
+void func_001AE578(void *thing, u8 *mtx); /* follows it (guess) */
+void func_001AE5C8(void *thing);
+void func_001AE5E8(void *thing);
+void *func_001C1048(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
+s32 func_001C1210(void *hit); /* 0: it has ended */
+void func_001C1258(void *hit, s32 event);
+u8 *func_001C1420(void *hit);
+void func_001C1460(void *hit, s32 arg1);
+void func_001C1480(void *hit, s32 isOver);
+s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
+
+void ShotToss2_Init(EftTask *task, void *param);
+void ShotToss2_Term(EftTask *task);
+void ShotToss2_Update(EftTask *task);
+void ShotToss2_PostUpdate(EftTask *task);
+void ShotToss2_Reset(EftTask *task);
+void ShotToss2_Draw(EftTask *task);
+void ShotToss2Slot_Init(EftTask *task, void *param);
+void ShotToss2Slot_Term(EftTask *task);
+void ShotToss2Slot_Update(EftTask *task);
+void ShotToss2Slot_Reset(EftTask *task);
+
+EftClass gShotToss2SlotClass = { ShotToss2Slot_Update, ShotToss2Slot_Init, ShotToss2Slot_Term, NULL, ShotToss2Slot_Reset };
+EftClass gShotToss2Class = { ShotToss2_Update, ShotToss2_Init, ShotToss2_Term, ShotToss2_PostUpdate, ShotToss2_Reset, ShotToss2_Draw };
+
+void ShotToss2_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
+    ShotToss2Work *work = task->work;
+    ShotSlot *slot = work->slot;
+    ShotFxSort *sort;
+    s32 what;
+    s32 i;
+    s32 j;
+    s32 events = i = 0;
+
+    if (Shot_TestBits(slot->req.side, 0x10)) {
+        events |= 0x10;
+    }
+    if (Shot_TestBits(slot->req.side, 0x20)) {
+        events |= 0x20;
+    }
+    if (Shot_TestBits(slot->req.side, 0x40)) {
+        events |= 0x40;
+    }
+    for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
+        sort = &group->sort[i];
+        for (j = 0; j < sort->num; j++) {
+            what = ShotFx_FindAction(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER,
+                                     work->flags & SHOT_FLAG_ENDED, events);
+            if (what) {
+                ShotFx_UpdatePart(slot, group, &work->fx, &work->nodes, work->pos, work->dir, i, j, work->size, j, what);
+            }
+        }
+    }
+}
+
+void ShotToss2_Init(EftTask *task, void *param) {
+    ShotSlot *slot = param;
+    EftTask *owner = func_001F3758(task);
+    ShotToss2Work *work = task->work;
+    ShotToss2SlotWork *group = owner->work;
+    ShotState *state;
+    ShotSlot *owned;
+    s32 i;
+
+    memset(work, 0, sizeof(ShotToss2Work));
+    work->slot = slot;
+    state = slot->state;
+    work->speed = state->speed;
+    work->size = state->size;
+    work->num = THING_NUM;
+    ShotFx_Init(&group->fx, &work->fx);
+    owned = work->slot;
+    for (i = 0; i < work->num; i++) {
+        work->hit[i] = func_001C1048(work->slot, &group->fx, work->hold, work->dir, state->size, owned->req.side);
+    }
+}
+
+void ShotToss2_Term(EftTask *task) {
+    EftTask *owner = func_001F3758(task);
+    ShotToss2Work *work = task->work;
+    ShotToss2SlotWork *group = owner->work;
+    ShotSlot *slot = work->slot;
+
+    ShotFx_Term(&group->fx, &work->fx);
+    Shot_SetHeldFlagA(slot->req.side);
+}
+
+void ShotToss2_Update(EftTask *task) {
+    EftTask *owner = func_001F3758(task);
+    ShotToss2Work *work = task->work;
+    ShotToss2SlotWork *group = owner->work;
+    ShotSlot *slot = work->slot;
+    s32 isNext = 0;
+    s32 num;
+    s32 isShown;
+    s32 i;
+
+    i = isShown = 0;
+    if (i) { /* never holds, but the original's code shows a test that was dropped here */
+        i = 1;
+    }
+    for (; i < work->num; i++) {
+        func_001C1258(work->hit[i], 0);
+    }
+    if (func_001264F0(slot->req.side)) {
+        return;
+    }
+    if (!(work->flags & FLAG_STARTED)) {
+        if (Shot_TestBits(slot->req.side, 2)) {
+            task->state = 0;
+            work->flags |= FLAG_STARTED;
+        } else if (Shot_TestBits(slot->req.side, 4)) {
+            task->state = 2;
+            work->flags |= FLAG_STARTED;
+        }
+    }
+    if (work->flags & FLAG_STARTED) {
+        switch (task->state) {
+        case 0:
+            if (Shot_TestBits(slot->req.side, 2)) {
+                work->thing[work->cur] = func_001AE300(Shot_GetAttrKind(slot->req.side, 2), slot->req.side, 0, 9.5f,
+                                                       -1.0f, work->cur & 1);
+                if (work->cur == work->num - 1) {
+                    func_001AE5E8(work->thing[work->cur]);
+                }
+                func_001C1258(work->hit[work->cur], 2);
+                func_001AE578(work->thing[work->cur], func_001C1420(work->hit[work->cur]) + 0x10);
+                work->cur++;
+                if (work->cur == work->num) {
+                    task->state = 1;
+                }
+            }
+            break;
+        case 1:
+            work->cur = 0;
+            isNext = 1;
+            break;
+        case 2: {
+            VuVec pos = { 0.0f };
+
+            if (Shot_TestBits(slot->req.side, 4)) {
+                func_00208DE8(slot->req.side, pos, Shot_GetAttrKind(slot->req.side, 4));
+                EftAim_GetDirOnce(slot, work->dir, pos, slot->req.side);
+                func_001AE3E8(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
+                              (f32)work->slot->state->time / 30.0f);
+                func_001C1258(work->hit[work->cur], 4);
+                work->cur++;
+                if (work->cur == work->num) {
+                    task->state = 3;
+                }
+            }
+            break;
+        }
+        case 3:
+            isNext = 1;
+            break;
+        case 4:
+            num = 0;
+            for (i = 0; i < work->num; i++) {
+                if (!func_001AE4D0(work->thing[i])) {
+                    num++;
+                }
+            }
+            if (num == work->num) {
+                num = 0;
+                for (i = 0; i < work->num; i++) {
+                    func_001C1460(work->hit[i], 1);
+                    if (!func_001C1210(work->hit[i])) {
+                        num++;
+                    }
+                }
+                if (num == work->num) {
+                    work->flags |= SHOT_FLAG_OVER;
+                    task->state = 5;
+                }
+            }
+            break;
+        case 5:
+            isNext = 1;
+            break;
+        }
+    }
+    if (Shot_TestBits(slot->req.side, 0x80)) {
+        work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
+    }
+    for (i = 0; i < work->num; i++) {
+        func_001C1480(work->hit[i], work->flags & SHOT_FLAG_ENDED);
+        if (work->flags & SHOT_FLAG_ENDED) {
+            func_001AE5C8(work->thing[i]);
+        }
+    }
+    ShotNodes_Update(slot, &work->nodes);
+    ShotFx_CheckEnd(&work->fx);
+    ShotToss2_UpdateFx(slot->req.side, task, &group->fx);
+    isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
+    if (isNext) {
+        task->state++;
+    }
+    if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
+        func_001F3638(task);
+    } else if (work->flags & SHOT_FLAG_OVER) {
+        work->flags |= SHOT_FLAG_FREE;
+    }
+}
+
+void ShotToss2_PostUpdate(EftTask *task) {
+}
+
+void ShotToss2_Reset(EftTask *task) {
+    func_001F3638(task);
+}
+
+void ShotToss2_Draw(EftTask *task) {
+}
+
+void ShotToss2Slot_Init(EftTask *task, void *param) {
+    ShotSlot *slot = param;
+    ShotToss2SlotWork *group = task->work;
+
+    Shot_Stub(sizeof(ShotToss2SlotWork));
+    memset(group, 0, sizeof(ShotToss2SlotWork));
+    ShotFx_Load(slot, &group->fx);
+    func_001F3048(task, 2, sizeof(ShotToss2Work));
+}
+
+void ShotToss2Slot_Term(EftTask *task) {
+    ShotToss2SlotWork *group = task->work;
+
+    ShotFx_Unload(&group->fx);
+}
+
+void ShotToss2Slot_Update(EftTask *task) {
+    ShotToss2SlotWork *group = task->work;
+
+    ShotFx_ResetTex(&group->fx);
+}
+
+void ShotToss2Slot_Reset(EftTask *task) {
+}

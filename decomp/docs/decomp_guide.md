@@ -206,6 +206,9 @@ Learned on BT2:
 - `addiu $v0,$s0,0x20; addu; lwc1 4($v0)` where ours folds the 4 into the constant: the vector is a struct or union aligned to 16, and the code names its member (`pos.v.y`), not `pos[1]` (`ShotTimed_FollowEvents`).
 - `move $v1,$v0; addiu $v0,$v0,0x40` for a new packet: a cursor variable is read, copied to the packet pointer, moved on and stored back (`ShotTimed_Draw`).
 - `jal` at the end where ours jumps (`j`) to the last function: an early `return` in front of the last block (`ShotProp_UpdateModel`).
+- `move v1,zero; move s3,v1; slt; beqz` in front of a loop where ours has `blez`: the counter was copied from another variable set to 0 (here the one that later lives in `v1`), and a test on a constant, dropped by the compiler, stood between that and the loop (`ShotToss_Update`).
+- `move s3,s6` for a second zero: `events = i = 0` (`ShotToss_UpdateFx`).
+- Float arguments loaded before or after an integer one that needs a calculation: the order of the parameters in the prototype decides, floats and integers mixed (`func_001AE300`, `func_001C1048`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 

@@ -106,6 +106,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x160E20 | 0x161780 | `src/battle/shot_stay.c` (attack kind that stays at the fighter and points ahead) |
 | 0x161780 | 0x162350 | `src/battle/shot_prop.c` (attack kind that shows a model at the fighter, with a camera cut) |
 | 0x162350 | 0x164130 | `src/battle/shot_timed.c` (attack kinds 0x172 and 0x173: a long beam that follows a timetable) |
+| 0x164130 | 0x164AA0 | `src/battle/shot_toss.c` (attack kinds that throw several things, one after the other) |
+| 0x164AA0 | 0x1652C0 | `src/battle/shot_toss2.c` (attack kind that throws a thing from each hand) |
 
 ## Landmarks in the game's code
 
