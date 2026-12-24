@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_scene.h"
+#include "battle/rush_ball.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/math3d.h"
@@ -39,7 +40,7 @@ enum {
 };
 
 /* What a command changes from one picture to another. */
-enum { CMD_END, CMD_SIZE, CMD_SPEED, CMD_AIM, CMD_BEHIND, CMD_ABOVE, CMD_HOMING };
+enum { CMD_END, CMD_TURN, CMD_SPEED, CMD_AIM, CMD_BEHIND, CMD_ABOVE, CMD_HOMING };
 
 typedef struct {
     s32 op;
@@ -84,51 +85,8 @@ typedef struct {
     u8 homing[BALL_MAX]; /* 0xCA0 */
 } ShotRushWork; /* 0xCC0 */
 
-/* A ball in flight, as its own module sees it. */
-typedef struct {
-    u8 unk0[0x10];
-    VuVec dir;
-    u8 unk20[0x20];
-    f32 speed; /* 0x40 */
-    f32 curSpeed;
-    f32 size; /* 0x48 */
-    f32 curSize;
-} RushBall;
-
-typedef struct RushBallParam {
-    u8 flags; /* 1: wide, 4: the last one */
-    u8 idx;
-    u8 unk2;
-    s16 time;
-    f32 size; /* 0x8 */
-    f32 unkC;
-    u8 unk10;
-    u8 unk11;
-    u8 unk12;
-    u8 unk13;
-    u8 unk14;
-    u8 unk15;
-    void (*update)(struct RushBallParam *param, RushBall *ball, s32 time); /* 0x18 */
-    s32 unk1C;
-    EftTask *task; /* 0x20 */
-    ShotRushSlotWork *group;
-    ShotSlot *slot;
-    VuVec pos; /* 0x30 */
-    VuVec prevPos;
-    VuVec front; /* 0x50 */
-    VuVec dir;
-    f32 speed; /* 0x70 */
-    f32 maxSpeed;
-    f32 turn;
-    f32 maxTurn;
-} RushBallParam; /* 0x80 */
-
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-void func_00181F58(RushBall *ball, s32 side, f32 *offset, u8 homing);
-EftTask *func_00182A80(RushBallParam *param);
-void func_00182AB8(EftTask *ball);
-s32 func_00182B10(EftTask *ball); /* is it gone? */
 void func_001EEDB8(f32 *out, f32 *in, f32 length); /* gives a vector a length */
 void func_001EEDE8(s32 side, f32 *out); /* from the fighter to the opponent */
 f32 func_001EEE50(void); /* square of the distance between the fighters */
@@ -155,18 +113,18 @@ EftClass gShotRushSlotClass = { ShotRushSlot_Update, ShotRushSlot_Init, ShotRush
 EftClass gShotRushClass = { ShotRush_Update, ShotRush_Init, ShotRush_Term, ShotRush_PostUpdate, ShotRush_Reset };
 
 RushCmd gRushCmdUp[] = {
-    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 },  { CMD_SIZE, 0, 13, 3, 10 }, { CMD_SIZE, 14, 22, 10, 80 },
-    { CMD_SIZE, 23, 32, 80, 2 },  { CMD_SIZE, 44, 44, 40, 40 }, { CMD_AIM, 0, 0, 120, 6 },  { CMD_END },
+    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 },  { CMD_TURN, 0, 13, 3, 10 }, { CMD_TURN, 14, 22, 10, 80 },
+    { CMD_TURN, 23, 32, 80, 2 },  { CMD_TURN, 44, 44, 40, 40 }, { CMD_AIM, 0, 0, 120, 6 },  { CMD_END },
 };
 RushCmd gRushCmdNear[] = {
-    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 }, { CMD_SIZE, 0, 2, 20, 0 },
-    { CMD_SIZE, 8, 16, 0, 10 },   { CMD_SIZE, 16, 20, 10, 80 }, { CMD_SIZE, 29, 33, 80, 10 },
+    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 }, { CMD_TURN, 0, 2, 20, 0 },
+    { CMD_TURN, 8, 16, 0, 10 },   { CMD_TURN, 16, 20, 10, 80 }, { CMD_TURN, 29, 33, 80, 10 },
     { CMD_BEHIND, 4, 4, 0, 0 },   { CMD_AIM, 16, 16, 80, 3 },   { CMD_HOMING, 32, 32, 1, 0 },
     { CMD_END },
 };
 RushCmd gRushCmdFar[] = {
-    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 }, { CMD_SIZE, 0, 13, 40, 10 },
-    { CMD_SIZE, 14, 22, 10, 80 }, { CMD_SIZE, 25, 30, 80, 10 }, { CMD_ABOVE, 0, 0, 2, 0 },
+    { CMD_SPEED, 14, 24, 10, 4 }, { CMD_SPEED, 25, 35, 4, 10 }, { CMD_TURN, 0, 13, 40, 10 },
+    { CMD_TURN, 14, 22, 10, 80 }, { CMD_TURN, 25, 30, 80, 10 }, { CMD_ABOVE, 0, 0, 2, 0 },
     { CMD_AIM, 16, 16, 80, 3 },   { CMD_HOMING, 32, 32, 1, 0 }, { CMD_END },
 };
 RushCmd *gRushCmd[] = { gRushCmdUp, gRushCmdNear, gRushCmdFar, NULL };
@@ -187,15 +145,15 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                 continue;
             }
             switch (cmd->op) {
-            case CMD_SIZE: {
-                f32 from = ball->size * cmd->a * 0.1f;
-                f32 to = ball->size * cmd->b * 0.1f;
+            case CMD_TURN: {
+                f32 from = ball->turn * cmd->a * 0.1f;
+                f32 to = ball->turn * cmd->b * 0.1f;
                 f32 t = 1.0f;
 
                 if (time != cmd->start) {
                     t = (f32)(time - cmd->start) / (f32)(cmd->end - cmd->start);
                 }
-                ball->curSize = func_001EEF18(from, to, t);
+                ball->curTurn = func_001EEF18(from, to, t);
                 break;
             }
             case CMD_SPEED: {
@@ -242,7 +200,7 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                 func_001EEDE8(slot->req.side, offset);
                 offset[1] = 0.0f;
                 func_001EEDB8(offset, offset, -1000.0f);
-                Vec3_Normalize(back, ball->dir);
+                Vec3_Normalize(back, ball->pos);
                 back[1] = 0.0f;
                 Vec4_Scale(back, back, -400.0f);
                 Vec4_Add(offset, offset, back);
@@ -255,7 +213,7 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
             }
         }
     }
-    func_00181F58(ball, slot->req.side, work->offset[param->idx], work->homing[param->idx]);
+    RushBall_Move(ball, slot->req.side, work->offset[param->idx], work->homing[param->idx]);
 }
 
 void ShotRush_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) {
@@ -294,7 +252,7 @@ void ShotRush_FreeBalls(EftTask *task) {
 
     for (i = 0; i < work->firedNum; i++) {
         if (work->ball[i] != NULL) {
-            func_00182AB8(work->ball[i]);
+            RushBall_Free(work->ball[i]);
             work->ball[i] = NULL;
         }
     }
@@ -375,25 +333,25 @@ void ShotRush_Fire(EftTask *task) {
         param.flags |= 4;
     }
     param.idx = work->firedNum;
-    param.unk2 = 0;
+    param.delay = 0;
     param.time = slot->req.time * 30.0f;
     param.size = slot->state->size;
-    param.unkC = 1.0f;
-    param.unk10 = 0;
-    param.unk11 = 0;
-    param.unk12 = 1;
-    param.unk13 = 0;
-    param.unk14 = 0;
-    param.unk15 = 0;
+    param.radius = 1.0f;
+    param.shows[0] = 0;
+    param.shows[1] = 0;
+    param.shows[2] = 1;
+    param.shows[3] = 0;
+    param.shows[4] = 0;
+    param.shows[5] = 0;
     param.update = ShotRush_UpdateBall;
-    param.unk1C = 0;
+    param.updateRadius = 0;
     param.task = task;
-    param.group = group;
+    param.group = &group->fx;
     param.slot = slot;
-    func_00208DE8(slot->req.side, param.pos, work->fireNode);
-    Vec4_Copy(param.prevPos, param.pos);
-    func_00208DE8(slot->req.side, param.front, NODE_FRONT);
-    EftAim_GetDirOnce(slot, param.dir, work->path, slot->req.side);
+    func_00208DE8(slot->req.side, param.ball.from, work->fireNode);
+    Vec4_Copy(param.ball.pos, param.ball.from);
+    func_00208DE8(slot->req.side, param.ball.prevPos, NODE_FRONT);
+    EftAim_GetDirOnce(slot, param.ball.dir, work->path, slot->req.side);
     num = slot->def->num;
     spread = ShotFx_GetSpread(&group->fx);
     dist = func_001EEE50();
@@ -492,7 +450,7 @@ void ShotRush_Fire(EftTask *task) {
     case SPREAD_UP:
         yaw = Rand_FloatRange(-yawRange - yawJitter, yawRange + yawJitter);
         pitch = Rand_FloatRange(-pitchRange - pitchJitter, pitchRange + pitchJitter) + HALF_PI;
-        param.dir[1] = 0.0f;
+        param.ball.dir[1] = 0.0f;
         work->cmd = gRushCmd[0];
         break;
     case SPREAD_UP_HOMING: {
@@ -517,7 +475,7 @@ void ShotRush_Fire(EftTask *task) {
             pitch = Rand_FloatRange(-pitchRange - pitchJitter, pitchRange + pitchJitter) + 1.0995573f;
         }
         yaw = Rand_FloatRange(-yawRange - yawJitter, yawRange + yawJitter);
-        param.dir[1] = 0.0f;
+        param.ball.dir[1] = 0.0f;
         break;
     }
     default:
@@ -530,15 +488,15 @@ void ShotRush_Fire(EftTask *task) {
             pitch *= 0.4f;
         }
     }
-    func_0029E208(side, param.dir, HALF_PI);
-    func_0029E208(param.dir, param.dir, yaw);
-    func_0029E038(param.dir, param.dir, side, pitch);
-    param.speed = param.maxSpeed = slot->state->speed;
-    param.turn = param.maxTurn = slot->def->unk18;
+    func_0029E208(side, param.ball.dir, HALF_PI);
+    func_0029E208(param.ball.dir, param.ball.dir, yaw);
+    func_0029E038(param.ball.dir, param.ball.dir, side, pitch);
+    param.ball.speed = param.ball.curSpeed = slot->state->speed;
+    param.ball.turn = param.ball.curTurn = slot->def->unk18;
     if (slot->def->kind == KIND_SINGLE_FAN) {
-        Vec4_Copy(work->dir, param.dir);
+        Vec4_Copy(work->dir, param.ball.dir);
     }
-    work->ball[work->firedNum] = func_00182A80(&param);
+    work->ball[work->firedNum] = RushBall_Create(&param);
     if (work->ball[work->firedNum] != NULL) {
         work->ballNum++;
     }
@@ -661,8 +619,8 @@ void ShotRush_Update(EftTask *task) {
     }
     if (work->firedNum != 0 && slot->def->num == work->firedNum) {
         for (i = 0; i < work->firedNum; i++) {
-            if (work->ball[i] != NULL && func_00182B10(work->ball[i])) {
-                func_00182AB8(work->ball[i]);
+            if (work->ball[i] != NULL && RushBall_IsOver(work->ball[i])) {
+                RushBall_Free(work->ball[i]);
                 work->ball[i] = NULL;
                 work->ballNum--;
             }

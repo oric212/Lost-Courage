@@ -2,6 +2,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
+#include "battle/rush_ball.h"
 #include "battle/shot_fx.h"
 #include "gfx/collision.h"
 #include "sys/lib.h"
@@ -19,44 +20,6 @@
 typedef struct {
     ShotFxGroup fx;
 } ShotRowSlotWork; /* 0x1E80 */
-
-typedef struct {
-    u8 unk0[0x10];
-    VuVec dir;
-    u8 unk20[0x20];
-    f32 speed; /* 0x40 */
-    f32 curSpeed;
-    f32 size; /* 0x48 */
-    f32 curSize;
-} RushBall;
-
-typedef struct RushBallParam {
-    u8 flags; /* 1: wide, 4: the last one */
-    u8 idx;
-    u8 unk2;
-    s16 time;
-    f32 size; /* 0x8 */
-    f32 unkC;
-    u8 unk10;
-    u8 unk11;
-    u8 unk12;
-    u8 unk13;
-    u8 unk14;
-    u8 unk15;
-    void (*update)(struct RushBallParam *param, RushBall *ball, s32 time); /* 0x18 */
-    s32 unk1C;
-    EftTask *task; /* 0x20 */
-    ShotRowSlotWork *group;
-    ShotSlot *slot;
-    VuVec pos; /* 0x30 */
-    VuVec prevPos;
-    VuVec front; /* 0x50 */
-    VuVec dir;
-    f32 speed; /* 0x70 */
-    f32 maxSpeed;
-    f32 turn;
-    f32 maxTurn;
-} RushBallParam; /* 0x80 */
 
 typedef struct {
     s32 flags;
@@ -90,10 +53,6 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_00181F58(RushBall *ball, s32 side, f32 *offset, u8 homing);
-EftTask *func_00182A80(RushBallParam *param);
-void func_00182AB8(EftTask *ball);
-s32 func_00182B10(EftTask *ball); /* is it gone? */
 f32 func_00212970(void); /* 0 to 1, at random */
 void func_001EEDB8(f32 *out, f32 *in, f32 length); /* gives a vector a length */
 void func_001EEEF0(f32 *out, f32 *in);
@@ -114,7 +73,7 @@ EftClass gShotRowClass = { ShotRow_Update, ShotRow_Init, ShotRow_Term, ShotRow_P
 void ShotRow_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
     ShotRowWork *work = param->task->work;
 
-    func_00181F58(ball, work->slot->req.side, NULL, 0);
+    RushBall_Move(ball, work->slot->req.side, NULL, 0);
 }
 
 void ShotRow_AddHit(EftTask *task) {
@@ -169,22 +128,22 @@ void ShotRow_Fire(EftTask *task) {
     if (work->firedNum < work->num) {
         param.flags = 1;
         param.idx = work->firedNum;
-        param.unk2 = work->firedNum * (work->delay * 30.0f);
+        param.delay = work->firedNum * (work->delay * 30.0f);
         param.time = slot->req.time * 30.0f;
         param.size = slot->state->size * scale;
-        param.unkC = slot->state->size * scale * ShotFx_GetHitScale(&work->fx);
-        param.unk10 = 0;
-        param.unk11 = 1;
-        param.unk12 = 0;
-        param.unk13 = 0;
-        param.unk14 = 0;
-        param.unk15 = 0;
+        param.radius = slot->state->size * scale * ShotFx_GetHitScale(&work->fx);
+        param.shows[0] = 0;
+        param.shows[1] = 1;
+        param.shows[2] = 0;
+        param.shows[3] = 0;
+        param.shows[4] = 0;
+        param.shows[5] = 0;
         param.update = ShotRow_UpdateBall;
-        param.unk1C = 0;
+        param.updateRadius = 0;
         param.task = task;
-        param.group = group;
+        param.group = &group->fx;
         param.slot = slot;
-        Vec4_Copy(param.pos, work->pos);
+        Vec4_Copy(param.ball.from, work->pos);
         if (work->firedNum != 0) {
             f32 length = 0.0f;
             s32 place = (work->firedNum + work->firedNum % 2) >> 1;
@@ -206,21 +165,21 @@ void ShotRow_Fire(EftTask *task) {
             func_001EEEF0(ofs, work->move);
             ofs[1] = 0.0f;
             func_001EEDB8(ofs, ofs, length);
-            Vec3_Add(param.pos, param.pos, ofs);
+            Vec3_Add(param.ball.from, param.ball.from, ofs);
             if (work->scatter != 0.0f) {
                 f32 range = slot->state->size * ShotFx_GetHitScale(&work->fx) * work->scatter;
                 VuVec shift;
 
                 Vec3_Set(shift, (func_00212970() * (range + range) - range), (func_00212970() * (range + range) - range) + range, (func_00212970() * (range + range) - range));
-                Vec3_Add(param.pos, param.pos, shift);
+                Vec3_Add(param.ball.from, param.ball.from, shift);
             }
         }
-        Vec4_Copy(param.prevPos, param.pos);
-        Vec4_Set(param.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-        Vec4_Sub(param.front, param.prevPos, param.dir);
-        param.speed = param.maxSpeed = 0.1f;
-        param.turn = param.maxTurn = 0.0f;
-        work->ball[work->firedNum] = func_00182A80(&param);
+        Vec4_Copy(param.ball.pos, param.ball.from);
+        Vec4_Set(param.ball.dir, 0.0f, -1.0f, 0.0f, 1.0f);
+        Vec4_Sub(param.ball.prevPos, param.ball.pos, param.ball.dir);
+        param.ball.speed = param.ball.curSpeed = 0.1f;
+        param.ball.turn = param.ball.curTurn = 0.0f;
+        work->ball[work->firedNum] = RushBall_Create(&param);
         if (work->ball[work->firedNum] != NULL) {
             work->ballNum++;
         }
@@ -267,7 +226,7 @@ void ShotRow_FreeBalls(EftTask *task) {
 
     for (i = 0; i < work->firedNum; i++) {
         if (work->ball[i] != NULL) {
-            func_00182AB8(work->ball[i]);
+            RushBall_Free(work->ball[i]);
             work->ball[i] = NULL;
         }
     }
@@ -382,8 +341,8 @@ void ShotRow_Update(EftTask *task) {
             work->flags |= SHOT_FLAG_FREE;
         } else {
             for (i = 0; i < work->firedNum; i++) {
-                if (work->ball[i] != NULL && func_00182B10(work->ball[i])) {
-                    func_00182AB8(work->ball[i]);
+                if (work->ball[i] != NULL && RushBall_IsOver(work->ball[i])) {
+                    RushBall_Free(work->ball[i]);
                     work->ball[i] = NULL;
                     work->ballNum--;
                 }

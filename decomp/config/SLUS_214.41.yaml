@@ -69,6 +69,7 @@ options:
     - config/symbols/aura.txt
     - config/symbols/lightning.txt
     - config/symbols/eft_ray.txt
+    - config/symbols/rush_ball.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -196,7 +197,9 @@ segments:
       - [0x078940, c, battle/aura]
       - [0x07D558, c, battle/lightning]
       - [0x080398, c, battle/eft_ray]
-      - [0x081B10, asm, cod/081B10]
+      - [0x081B10, c, battle/eft_shock]
+      - [0x081F58, c, battle/rush_ball]
+      - [0x082B38, asm, cod/082B38]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -270,7 +273,9 @@ segments:
       - [0x241DC8, .data, battle/aura]
       - [0x241DF8, .data, battle/lightning]
       - [0x241E28, .data, battle/eft_ray]
-      - [0x241E88, data, cod/241E88]
+      - [0x241E88, .data, battle/eft_shock]
+      - [0x241EB8, .data, battle/rush_ball]
+      - [0x241EE8, data, cod/241EE8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -450,7 +455,8 @@ segments:
       - [0x284A60, lit4, cod/284A60]
       - [0x284AA4, .lit4, battle/lightning]
       - [0x284B5C, .lit4, battle/eft_ray]
-      - [0x284B60, lit4, cod/284B60]
+      - [0x284B60, .lit4, battle/eft_shock]
+      - [0x284B64, lit4, cod/284B64]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -483,7 +489,9 @@ segments:
       - [0x287778, .sdata, battle/aura]
       - [0x287790, .sdata, battle/lightning]
       - [0x287798, .sdata, battle/eft_ray]
-      - [0x2877A0, sdata, cod/2877A0]
+      - [0x2877A0, .sdata, battle/eft_shock]
+      - [0x2877A4, .sdata, battle/rush_ball]
+      - [0x2877AC, sdata, cod/2877AC]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

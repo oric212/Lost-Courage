@@ -2,6 +2,7 @@
 #include "battle/battle_scene.h"
 #include "battle/battle_work.h"
 #include "battle/effect.h"
+#include "battle/eft_shock.h"
 #include "gfx/collision.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -21,13 +22,7 @@ typedef struct {
     s32 size;
 } EftHitArena;
 
-typedef struct {
-    EffectBlast blast;
-    VuVec pos;
-} BlastImpactArg; /* 0x50 */
-
 void ShotEvent_TellHit(s32 side);
-s32 func_00181ED0(BlastImpactArg *arg);
 void func_0019F370(f32 *pos, s32 arg1);
 void func_0019F3B0(f32 *pos, s32 arg1);
 void func_0019F600(f32 *pos, s32 arg1);
@@ -833,7 +828,7 @@ void EftHit_InitMultiHit(Effect *effect) {
 
 void EftHit_SpawnBlastImpact(Effect *effect) {
     EffectBlast *blast;
-    BlastImpactArg arg;
+    ShockParam arg;
 
     effect->task->pos[3] = 1.0f;
     blast = effect->blast;
@@ -848,7 +843,7 @@ void EftHit_SpawnBlastImpact(Effect *effect) {
             memset(&arg, 0, sizeof(arg));
             arg.blast = *blast;
             Vec4_Copy(arg.pos, effect->task->pos);
-            if (!func_00181ED0(&arg)) {
+            if (!EftShock_Create(&arg)) {
                 func_0019F3B0(effect->task->pos, effect->unk4);
             }
         }
