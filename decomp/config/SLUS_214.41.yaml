@@ -53,6 +53,7 @@ options:
     - config/symbols/geyser.txt
     - config/symbols/eft_root.txt
     - config/symbols/stg_break.txt
+    - config/symbols/surface.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -120,7 +121,8 @@ segments:
       - [0x0312A0, c, gfx/geyser]
       - [0x032938, c, battle/eft_root]
       - [0x032D78, c, battle/stg_break]
-      - [0x035F50, asm, cod/035F50]
+      - [0x035F50, c, gfx/surface]
+      - [0x03A438, asm, cod/03A438]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -135,7 +137,8 @@ segments:
       - [0x240040, .data, gfx/geyser]
       - [0x240070, .data, battle/eft_root]
       - [0x2400E0, .data, battle/stg_break]
-      - [0x240110, data, cod/240110]
+      - [0x240110, .data, gfx/surface]
+      - [0x240128, data, cod/240128]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -171,7 +174,8 @@ segments:
       - [0x26DAD0, .rodata, gfx/bubble]
       - [0x26DB70, .rodata, gfx/geyser]
       - [0x26DBD0, .rodata, battle/stg_break]
-      - [0x26DCB0, rodata, cod/26DCB0]
+      - [0x26DCB0, .rodata, gfx/surface]
+      - [0x26DD10, rodata, cod/26DD10]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -203,7 +207,8 @@ segments:
       - [0x284214, .lit4, gfx/geyser]
       - [0x28422C, .lit4, battle/eft_root]
       - [0x284230, .lit4, battle/stg_break]
-      - [0x2842B4, lit4, cod/2842B4]
+      - [0x2842B4, .lit4, gfx/surface]
+      - [0x2842F8, lit4, cod/2842F8]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -224,7 +229,8 @@ segments:
       - [0x28771C, .sdata, gfx/geyser]
       - [0x287720, .sdata, battle/eft_root]
       - [0x287724, .sdata, battle/stg_break]
-      - [0x287738, sdata, cod/287738]
+      - [0x287738, .sdata, gfx/surface]
+      - [0x28773C, sdata, cod/28773C]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

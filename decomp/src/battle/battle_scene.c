@@ -8,6 +8,7 @@
 #include "game/save_data.h"
 #include "gfx/bubble.h"
 #include "gfx/screen_tex.h"
+#include "gfx/surface.h"
 #include "sys/vu0.h"
 #include "sys/lib.h"
 
@@ -47,7 +48,6 @@ extern EftClass D_00342A28;
 extern EftClass D_00343600;
 
 void ViewClip_Init(void);
-void func_00138640(void);
 void func_0013BE90(Effect *effect);
 void func_001E4C08(void);
 void func_001E4C40(void);
@@ -182,7 +182,7 @@ void BtlScene_Draw(u8 isFirst) {
     Vu0Cur_Init();
     if (isFirst) {
         func_001E4ED0();
-        func_00138640();
+        Surface_BuildPalettes();
         if (func_00271FB0()) {
             func_001F3D10();
         }

@@ -146,6 +146,11 @@ Learned on BT2:
 - `sll; addu` for each field where ours steps a pointer, also with structs: `((f32 *)((u32)array + (i << 4)))[n]`.
 - `mov.s $f12` before `move $a2`: the float comes before that argument in the prototype.
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
+- `addiu $a2,$sp,0x18; addu $a3,$a2,index`: the offset of a field is added to the array before the index. The array holds structs of `s32` (4-byte alignment), not vectors aligned to 16 (`Surface_DrawTriClipped`).
+- An inner loop over the corners of a triangle whose pointer is set after those of its fields: the outer loop steps an array of triangles, `tri->vtx[k]` (`Surface_DrawParts`).
+- `li $v0,0x8F00; slt` where ours compares with 0x8EFF: the bound was a variable (`bottom << 4`), folded later (`Surface_IsOffScreen`).
+- Both `andi` of `if ((x & 8) && !(x & 4))` in front of the first branch: `flags = x; has = flags & 4; flags &= 8; if (flags && !has)` (`Surface_BuildPalettes`).
+- Functions at the end of a file that others call or contain: written as `__inline__` without `static`; the compiler puts them behind all others. Too large ones are called, the rest is copied in (`Surface_AddLitTri`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

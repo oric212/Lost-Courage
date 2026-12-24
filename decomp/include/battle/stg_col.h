@@ -31,7 +31,9 @@ typedef struct {
 } StgObj; /* 0x50 */
 
 typedef struct {
-    u8 unk0[0x38];
+    u8 unk0[8];
+    s32 flags; /* 0x8: bit 0 hides the moving surfaces (guess) */
+    u8 unkC[0x2C];
     u32 zoneNum;
     s32 zone;
     u8 unk40[8];
