@@ -1,0 +1,43 @@
+// File layer (src/sys/file.c), verified by its matching C. Names follow BT3's file layer where the function is the same.
+File_VblankCallback = 0x001006D8; // type:func
+File_AdxErrorCallback = 0x00100700; // type:func
+File_Init = 0x00100708; // type:func
+File_LoadPartition1 = 0x00100950; // type:func
+File_WaitPartition = 0x00100990; // type:func
+File_WaitPartitionTimeout = 0x001009E0; // type:func
+File_InitNoPartition = 0x00100A50; // type:func
+File_LoadPartition0 = 0x00100C40; // type:func
+File_Load = 0x00100CB8; // type:func
+File_LoadStep = 0x00100D58; // type:func
+File_ResetQueue = 0x00100E78; // type:func
+File_QueueAdd = 0x00100ED0; // type:func
+File_QueueStep = 0x00100FC8; // type:func
+File_GetSize = 0x001011A0; // type:func
+File_LoadByName = 0x00101220; // type:func
+File_GetHandle = 0x001012A8; // type:func
+File_GetQueue = 0x001012B0; // type:func
+File_GetQueuePos = 0x001012C0; // type:func
+File_GetQueueState = 0x001012C8; // type:func
+
+gFileState = 0x00387688; // size:0x4
+gFileHandle = 0x0038768C; // size:0x4
+gFileSectors = 0x00387690; // size:0x4
+gFileBuf = 0x00387694; // size:0x4
+gFileQueuePos = 0x00387698; // size:0x4
+gFileQueueState = 0x0038769C; // size:0x4
+gFilePartInfo = 0x00387F10; // size:0x8
+gFilePartId = 0x00387F20; // size:0x8
+gFileQueue = 0x00387F80; // size:0x618
+gAdxDvdFsParam = 0x003B0530; // size:0x14
+gAdxFcacheParam = 0x003B0548; // size:0x10
+
+// ADXT players created by File_Init. Se: two of them, indexed by player side (func_00101608). Bgm and Map: the roles
+// BT3 gives its first two players; Bgm has the largest buffer.
+gAdxSe = 0x00387F00; // size:0x8 // guess
+gAdxVoice = 0x00387F08; // size:0x4 // guess
+gAdxBgm = 0x00387F18; // size:0x4 // guess
+gAdxMap = 0x00387F1C; // size:0x4 // guess
+
+// 0x28BAA8(size): returns a buffer; the most called allocator. 0x28BB60(ptr): frees it (func_001020F0 clears the pointer).
+Mem_Alloc = 0x0028BAA8; // type:func
+Mem_Free = 0x0028BB60; // type:func

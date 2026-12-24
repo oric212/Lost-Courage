@@ -9,7 +9,10 @@ Overlay_Load = 0x001002D8; // type:func
 // 0x100388: called by _start with argc and argv; reboots the IOP with IOPRP300.IMG and loads the IRX modules.
 main = 0x00100388; // type:func
 // 0x33F400: pairs of pointers {name, path}; the first is {"PROGRESS", "cdrom0:\BIN\DBZP.BIN;1"}.
-gOverlayPaths = 0x0033F400;
+gOverlayPaths = 0x0033F400; // size:0x8
+// The first byte behind the main executable: where the overlay is loaded, and its first function called by main.
+gOverlayBase = 0x003B3100; // size:0x1
+Overlay_Main = 0x003B7FA8; // type:func // guess
 
 // Called by _start in the order of Sony's crt0.
 _InitSys = 0x00338520; // type:func // guess
@@ -26,3 +29,5 @@ sceSifRebootIop = 0x00338158; // type:func // guess
 sceSifSyncIop = 0x00338108; // type:func // guess
 // 0x337C28(path, 0, 0): repeated while negative, once for every .IRX path.
 sceSifLoadModule = 0x00337C28; // type:func // guess
+// 0x3876A4: pointer to the 0x4D8-byte work area that func_001021E8 allocates; main tests bit 0x200 of the word at +0x18.
+gGameWork = 0x003876A4; // size:0x4 // guess

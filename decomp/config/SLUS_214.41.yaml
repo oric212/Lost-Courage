@@ -23,11 +23,15 @@ options:
   symbol_addrs_path:
     - config/symbols/boot.txt
     - config/symbols/lib_strings.txt
+    - config/symbols/lib_public.txt
+    - config/symbols/sys_file.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
 
   section_order: [".text", ".data", ".rodata", ".lit4", ".sdata", ".sbss", ".bss"]
   auto_link_sections: []
+  # A function kept in assembly refers to its strings, which stay in a rodata piece of their own.
+  migrate_rodata_to_functions: False
   string_encoding: ASCII
   data_string_encoding: ASCII
 
@@ -42,16 +46,23 @@ segments:
     subsegments:
       # Offset = address - 0x100000. The section bounds are those of the ELF's section table.
       - [0x000000, asm, cod/000000] # .text: Sony's crt0
-      - [0x000258, asm, cod/000258] # the game's own code
+      - [0x000258, c, main] # the game's own code
+      - [0x0006D8, c, sys/file]
+      - [0x0012D0, asm, cod/0012D0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
       - [0x23F350, textbin, cod/23F350]
-      - [0x23F400, data, cod/23F400] # .data
+      - [0x23F400, .data, main] # .data
+      - [0x23F408, data, cod/23F408]
       - [0x26C148, data, cod/26C148] # .eh_frame
-      - [0x26C180, rodata, cod/26C180] # .rodata
+      - [0x26C180, .rodata, main] # .rodata
+      - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
+      - [0x26C350, .rodata, sys/file]
+      - [0x26C380, rodata, cod/26C380]
       - [0x283E00, lit4, cod/283E00] # .lit4
-      - [0x287680, sdata, cod/287680] # .sdata
+      - [0x287680, .sdata, sys/file] # .sdata
+      - [0x2876A0, sdata, cod/2876A0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

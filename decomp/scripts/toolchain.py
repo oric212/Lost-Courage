@@ -1,10 +1,6 @@
-"""Paths and flags of the game's compiler, shared by configure.py and fdiff.py.
+"""Paths and flags of the game's compiler, shared by configure.py and fdiff.py."""
 
-Expected from Tenkaichi3Decomp's notes on BT3, which has the same engine and the same CRI library version; for BT2
-they are confirmed only when the first functions match (docs/open_questions.md).
-"""
-
-CC = "toolchain/ee-gcc2.96/bin/ee-gcc"
+CC = "scripts/cc.sh"  # source, output, flags
 CC_FLAGS = "-O2 -fno-strict-aliasing -Iinclude"
 BINUTILS = "toolchain/binutils/mips-ps2-decompals-"
 AS, LD, OBJCOPY, OBJDUMP = (BINUTILS + tool for tool in ("as", "ld", "objcopy", "objdump"))

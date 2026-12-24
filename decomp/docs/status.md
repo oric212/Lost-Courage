@@ -9,9 +9,12 @@ Written 2026-12-24. Rewrite this file when the state changes.
 - Code map ([text_map.md](text_map.md)) and names for 268 functions: 254 library functions from their own error messages, 14 from the startup code.
 - Both images split and rebuild byte-identical from assembly (`configure.py`, `ninja`).
 
+- The compiler and its flags are settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8` reproduces the first modules.
+- Linked as C: `src/main.c` (start-up) and `src/sys/file.c` (file layer). `python scripts/progress.py` gives the figures.
+
 ## Open
 
-- **Nothing is decompiled yet: 0%.**
+- `main` differs in one instruction (note above it in `src/main.c`); the build uses its original assembly.
 
 ## Decided by the user
 

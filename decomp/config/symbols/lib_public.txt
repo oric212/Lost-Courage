@@ -1,0 +1,51 @@
+// Library functions named by hand. CRI's public functions are short wrappers directly in front of the lower-case
+// worker that names itself in an error message (lib_strings.txt); the pairing was checked for each one here.
+
+ADXF_LoadPartitionNw = 0x002EA588; // type:func // guess
+ADXF_GetPtStat = 0x002EAFA8; // type:func
+ADXF_Open = 0x002EB648; // type:func // guess
+ADXF_OpenAfs = 0x002EB9B0; // type:func // guess
+ADXF_Close = 0x002EBB08; // type:func // guess
+ADXF_ReadNw = 0x002EC0C8; // type:func
+ADXF_Stop = 0x002EC160; // type:func
+ADXF_GetFsizeSct = 0x002EC6B0; // type:func
+ADXF_GetStat = 0x002EC990; // type:func
+ADXT_Init = 0x002ED220; // type:func // guess
+// 0x2EE8C8(func, obj): the slot CRI calls back on an error. 0x2EE8E0(NULL): thread set-up with default priorities.
+ADXM_SetCbErr = 0x002EE8C8; // type:func // guess
+ADXM_SetupThrd = 0x002EE8E0; // type:func // guess
+// 0x2EF200: called from the vertical blank callback. 0x2EF218: called in every loop that waits for a transfer.
+ADXM_ExecVint = 0x002EF200; // type:func // guess
+ADXM_ExecMain = 0x002EF218; // type:func // guess
+// 0x2F3408(param), 0x2F3508(param): named in BT3; param->0 are "data/" and "zs2us.dir".
+ADXPS2_SetupDvdFs = 0x002F3408; // type:func // guess
+ADXPS2_LoadFcacheDvd = 0x002F3508; // type:func // guess
+ADXT_Create = 0x002F39D8; // type:func
+ADXT_Stop = 0x002F44A0; // type:func
+ADXT_GetStat = 0x002F4590; // type:func
+ADXT_SetOutPan = 0x002F4F88; // type:func
+ADXT_SetOutVol = 0x002F52A8; // type:func
+ADXT_GetOutVol = 0x002F5358; // type:func
+ADXT_SetSvrFreq = 0x002F5620; // type:func
+ADXT_SetReloadSct = 0x002F5858; // type:func
+ADXT_Pause = 0x002F6230; // type:func
+ADXT_SetOutputMono = 0x002F6D90; // type:func // guess
+ADXT_StartAfs = 0x002F7040; // type:func
+
+// Sony's libraries and the C library, from arguments and order of the calls in main and Gfx_InitScreen.
+sceGsResetGraph = 0x0030FDC0; // type:func // guess
+sceGsResetPath = 0x0030FF60; // type:func // guess
+sceGsPutDrawEnv = 0x003100D0; // type:func // guess
+sceGsSetDefDBuff = 0x003101B8; // type:func // guess
+sceGsSyncV = 0x003104B0; // type:func // guess
+sceGsSyncPath = 0x00310548; // type:func // guess
+sceGsSyncVCallback = 0x00311398; // type:func // guess
+sceCdReadClock = 0x00320580; // type:func // guess
+malloc = 0x00324678; // type:func // guess
+memset = 0x003251DC; // type:func
+srand = 0x00325370; // type:func // guess
+rand = 0x00325388; // type:func // guess
+ChangeThreadPriority = 0x0032EAF0; // type:func // guess
+GetThreadId = 0x0032EB50; // type:func // guess
+sceFsReset = 0x00333B48; // type:func // guess
+sceSifInitIopHeap = 0x00336CD8; // type:func // guess

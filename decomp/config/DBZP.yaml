@@ -24,6 +24,8 @@ options:
   symbol_addrs_path:
     - config/symbols/boot.txt
     - config/symbols/lib_strings.txt
+    - config/symbols/lib_public.txt
+    - config/symbols/sys_file.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
 

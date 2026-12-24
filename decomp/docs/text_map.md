@@ -1,6 +1,6 @@
 # Code map
 
-Read from the executables on 2026-12-24 by static analysis; nothing is confirmed by matching yet. Ends are exclusive. Function counts come from BT2-Recomp's function map (Ghidra plus call targets).
+Read from the executables on 2026-12-24 by static analysis. Ends are exclusive. Function counts come from BT2-Recomp's function map (Ghidra plus call targets).
 
 ## Main executable (`SLUS_214.41`)
 
@@ -21,12 +21,20 @@ Inside the game's code, 0x26BB48 to 0x2712B0 is the only run of more than 0x3000
 
 Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (at least 494 functions, none using `$gp`), data to 0x43058F.
 
+## Source files
+
+Boundaries proven by matching code and by the data each file emits.
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x100258 | 0x1006D8 | `src/main.c` |
+| 0x1006D8 | 0x1012D0 | `src/sys/file.c` |
+
 ## Landmarks in the game's code
 
 | Address | What | Evidence |
 | --- | --- | --- |
 | 0x100388 | `main`: IOP restart, IRX modules | Called by the entry point |
-| 0x100708, 0x100950, 0x100C40 | Archive set-up: `zs2us.dir`, `zs2us_1.afs`, `zs2us_2.afs` | Strings |
 | 0x244708 to 0x259740 | Menu screens (shop, edit, password, items, map) | Flash label strings |
 | 0x24BE80, 0x24BEA8 | Movies `zs2usop.sfd`, `zs2used.sfd` | Strings |
 | 0x28A0B8, 0x28A578 | Memory card; also looks for the first game's save (`BASLUS-21227`) | Strings |

@@ -44,7 +44,7 @@ def main():
             tar.extractall(TOOLS / folder, filter="data")
     print("Docker image bt2-decomp: ubuntu:24.04, 32-bit libc, ninja, python3, splat64[mips] 0.50.0")
     if go:
-        subprocess.run(["docker", "build", "-t", "bt2-decomp", str(ROOT / "docker")], check=True)
+        subprocess.run(["docker", "build", "-t", "bt2-decomp", "-f", str(ROOT / "docker" / "Dockerfile"), str(TOOLS)], check=True)
 
 
 if __name__ == "__main__":

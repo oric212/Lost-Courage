@@ -9,9 +9,9 @@ The goal is C that compiles to the original bytes. All commands with a compiler 
 3. Record every name in a file under `config/symbols/`, with its evidence.
 4. `python scripts/dev.py python3 scripts/fdiff.py src/<area>/<module>.c [function ...]` compares with the original. Change the C until every function prints `OK`.
 5. Link it: replace the range's `asm` line in `config/SLUS_214.41.yaml` by `[offset, c, <area>/<module>]`, continue the assembly behind it, add `.rodata`, `.lit4` and `.sdata` lines for the data the file emits, and list a new symbol file in both yamls.
-6. `configure.py`, then `ninja`. It succeeds only when both images are byte-identical. Then `python scripts/progress.py`.
+6. `configure.py`, then `ninja`. It succeeds only when both images are byte-identical; `python scripts/romdiff.py` lists the words that differ, by function. Then `python scripts/progress.py`.
 
-A function that does not match after real effort: `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);`, with the best attempt above it in `#if 0` and a note on what differs. Do the small functions first; one hard function must not block a file.
+A function that does not match after real effort: `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);`, in the `#else` of an `#ifdef NON_MATCHING` that holds the best attempt, with a note on what differs. `fdiff.py` compares the attempt, the build takes the assembly. If the function has strings of its own, give them a `rodata` line. Do the small functions first; one hard function must not block a file.
 
 ## Symbol files
 
@@ -23,9 +23,15 @@ Functions are `Module_VerbNoun`, globals `gName`; names are unique over all file
 
 ## Compiler
 
-Expected, from Tenkaichi3Decomp's measurements on BT3: Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing`, `-G8` for game code and `-G0` for CRI and the overlay. The first matching functions decide whether that holds for BT2.
+Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`, proven by the first modules. `-G0` for the overlay is expected, since its code never uses `$gp`.
 
 The compiler only writes assembly; the modern assembler encodes some of it differently from Sony's. `include/gcc_prelude.inc` corrects that. Extend it only for a proven case, and name the function.
+
+Learned on BT2:
+
+- Several differences that all move or add one instruction are usually one cause: read the first `!` line.
+- Inside a loop, write an index such as `id < N ? 0 : 1` where it is used. The compiler moves it out of the loop itself, as `li` / `movn`; assigned to a variable before the loop it becomes `xori` / `sll` (`File_GetSize`).
+- Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 
