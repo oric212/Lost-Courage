@@ -108,6 +108,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x162350 | 0x164130 | `src/battle/shot_timed.c` (attack kinds 0x172 and 0x173: a long beam that follows a timetable) |
 | 0x164130 | 0x164AA0 | `src/battle/shot_toss.c` (attack kinds that throw several things, one after the other) |
 | 0x164AA0 | 0x1652C0 | `src/battle/shot_toss2.c` (attack kind that throws a thing from each hand) |
+| 0x1652C0 | 0x165F60 | `src/battle/shot_salvo.c` (attack kinds that fire one shot after the other) |
+| 0x165F60 | 0x166ED0 | `src/battle/shot_surround.c` (attack kind that sets orbs around the opponent, then sends them) |
+| 0x166ED0 | 0x1676A8 | `src/battle/shot_show.c` (attack kind that is only to be seen) |
+| 0x1676A8 | 0x168158 | `src/battle/shot_main.c` (the usual attack, used by most kinds) |
 
 ## Landmarks in the game's code
 

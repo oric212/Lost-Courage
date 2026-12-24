@@ -170,7 +170,11 @@ segments:
       - [0x062350, c, battle/shot_timed]
       - [0x064130, c, battle/shot_toss]
       - [0x064AA0, c, battle/shot_toss2]
-      - [0x0652C0, asm, cod/0652C0]
+      - [0x0652C0, c, battle/shot_salvo]
+      - [0x065F60, c, battle/shot_surround]
+      - [0x066ED0, c, battle/shot_show]
+      - [0x0676A8, c, battle/shot_main]
+      - [0x068158, asm, cod/068158]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -222,7 +226,11 @@ segments:
       - [0x2419C0, .data, battle/shot_timed]
       - [0x2419F0, .data, battle/shot_toss]
       - [0x241A20, .data, battle/shot_toss2]
-      - [0x241A50, data, cod/241A50]
+      - [0x241A50, .data, battle/shot_salvo]
+      - [0x241A80, .data, battle/shot_surround]
+      - [0x241AB0, .data, battle/shot_show]
+      - [0x241AE0, .data, battle/shot_main]
+      - [0x241B10, data, cod/241B10]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -299,7 +307,11 @@ segments:
       - [0x26E440, .rodata, battle/shot_timed]
       - [0x26E4D0, .rodata, battle/shot_toss]
       - [0x26E4F0, .rodata, battle/shot_toss2]
-      - [0x26E508, rodata, cod/26E508]
+      - [0x26E510, .rodata, battle/shot_salvo]
+      - [0x26E530, .rodata, battle/shot_surround]
+      - [0x26E550, .rodata, battle/shot_show]
+      - [0x26E570, .rodata, battle/shot_main]
+      - [0x26E588, rodata, cod/26E588]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -362,7 +374,9 @@ segments:
       - [0x284754, .lit4, battle/shot_timed]
       - [0x28479C, .lit4, battle/shot_toss]
       - [0x2847A4, .lit4, battle/shot_toss2]
-      - [0x2847A8, lit4, cod/2847A8]
+      - [0x2847A8, .lit4, battle/shot_salvo]
+      - [0x2847B8, .lit4, battle/shot_surround]
+      - [0x2847D8, lit4, cod/2847D8]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
