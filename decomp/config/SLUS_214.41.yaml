@@ -61,6 +61,7 @@ options:
     - config/symbols/edge_wall.txt
     - config/symbols/weather.txt
     - config/symbols/snow.txt
+    - config/symbols/shot.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -136,7 +137,8 @@ segments:
       - [0x044200, c, gfx/edge_wall]
       - [0x045A30, c, gfx/weather]
       - [0x046D78, c, gfx/snow]
-      - [0x047CB0, asm, cod/047CB0]
+      - [0x047CB0, c, battle/shot]
+      - [0x048AE0, asm, cod/048AE0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -159,7 +161,8 @@ segments:
       - [0x2401B8, .data, gfx/edge_wall]
       - [0x2401E8, .data, gfx/weather]
       - [0x240218, .data, gfx/snow]
-      - [0x240230, data, cod/240230]
+      - [0x240230, .data, battle/shot]
+      - [0x2413F8, data, cod/2413F8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -243,7 +246,8 @@ segments:
       - [0x284524, .lit4, gfx/edge_wall]
       - [0x28452C, .lit4, gfx/weather]
       - [0x284558, .lit4, gfx/snow]
-      - [0x28457C, lit4, cod/28457C]
+      - [0x28457C, .lit4, battle/shot]
+      - [0x284590, lit4, cod/284590]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -271,7 +275,8 @@ segments:
       - [0x28774C, .sdata, gfx/edge_wall]
       - [0x287754, .sdata, gfx/weather]
       - [0x287758, .sdata, gfx/snow]
-      - [0x287760, sdata, cod/287760]
+      - [0x287760, .sdata, battle/shot]
+      - [0x287770, sdata, cod/287770]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

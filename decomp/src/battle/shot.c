@@ -1,0 +1,616 @@
+#include "common.h"
+#include "battle/battle_scene.h"
+#include "battle/shot.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/*
+ * The attacks of the fighters. Each fighter has slots for them (the first two for energy balls, the others for
+ * techniques); a slot holds the settings from the attack's file and the task that belongs to it all the time.
+ * Firing creates a second task below that one.
+ */
+
+#define SHOT_FILE_NUM 5
+#define SHOT_FPS 30.0f
+#define SHOT_KIND_NUM 375
+
+#define SHOT_KIND_DEFAULT 0x11
+
+#define SHOT_ATTR_1 0x10000
+#define SHOT_ATTR_2 0x20000
+#define SHOT_ATTR_3 0x40000
+
+typedef struct {
+    s32 side;
+    s32 unk4;
+} ShotCharParam;
+
+typedef struct {
+    ShotSlot slot[SHOT_SLOT_NUM];
+    ShotState state[SHOT_SLOT_NUM]; /* 0x1E0 */
+    EftGroup *group; /* 0x258 */
+    EftTask *task;
+    s32 curSlot; /* 0x260 */
+    u8 unk264[0xC];
+} ShotChar; /* 0x270 */
+
+typedef struct {
+    EftGroup *group;
+    ShotChar *chara;
+    s32 num;
+} ShotWork; /* 0xC */
+
+typedef struct {
+    EftClass *slotClass;
+    EftClass *fireClass;
+    void *unk8;
+} ShotKind; /* 0xC */
+
+void *func_001EBEB8(s32 heap, s32 size);
+void func_001EBF50(s32 heap, void *ptr);
+void func_001EBF90(s32 heap);
+void func_001EBFC8(s32 heap);
+s32 func_001EBFD8(void);
+s32 func_00174010(s32 id);
+void func_00174038(ShotSlot *slot, s32 frame, s32 time);
+s32 func_001F42A0(void);
+void func_001F3258(EftTask *task);
+void func_001F3660(EftTask *task);
+u32 *func_00208738(s32 side, s32 idx);
+s32 func_0020A218(s32 side, u64 mask);
+s32 func_0020A258(s32 side, u64 mask);
+s32 func_0020A2A0(s32 side, u64 mask);
+s32 func_0020A700(s32 side);
+s32 func_0020A9C0(s32 side);
+void func_0020CC68(s32 side);
+void func_0020CCC0(s32 side);
+
+extern EftClass D_003413F8, D_00341410, D_00341428, D_00341440, D_00341458, D_00341470;
+extern EftClass D_00341488, D_003414A0, D_003414B8, D_003414D0, D_003414E8, D_00341500;
+extern EftClass D_00341600, D_00341618, D_00341630, D_00341648, D_00341660, D_00341678;
+extern EftClass D_00341690, D_003416A8, D_003416C0, D_003416D8, D_003416F0, D_00341708;
+extern EftClass D_00341720, D_00341738, D_00341750, D_00341768, D_00341780, D_00341798;
+extern EftClass D_003417B0, D_003417C8, D_003417E0, D_003417F8, D_00341810, D_00341828;
+extern EftClass D_00341840, D_00341858, D_00341870, D_00341888, D_003418A0, D_003418B8;
+extern EftClass D_003418D0, D_003418E8, D_00341900, D_00341918, D_00341930, D_00341948;
+extern EftClass D_00341960, D_00341978, D_00341990, D_003419A8, D_003419C0, D_003419D8;
+extern EftClass D_003419F0, D_00341A08, D_00341A20, D_00341A38, D_00341A50, D_00341A68;
+extern EftClass D_00341A80, D_00341A98, D_00341AB0, D_00341AC8, D_00341AE0, D_00341AF8;
+extern EftClass D_00341B10, D_00341B28, D_00341B40, D_00341B58, D_00341B70, D_00341B88;
+extern EftClass D_00341BA0, D_00341BB8, D_00341BD0, D_00341BE8, D_00341C00, D_00341C18;
+extern EftClass D_00341C30, D_00341C48, D_00341C60, D_00341C78, D_00341C90, D_00341CA8;
+extern EftClass D_00341CC0, D_00341CD8, D_00341CF0, D_00341D08, D_00341D20, D_00341D50;
+extern EftClass D_00341D68, D_00341D80, D_00341D98;
+
+void Shot_Init(EftTask *task, void *param);
+void Shot_Term(EftTask *task);
+void Shot_Update(EftTask *task);
+void ShotChar_Init(EftTask *task, void *param);
+void ShotChar_Term(EftTask *task);
+void ShotChar_Update(EftTask *task);
+
+EftClass gShotClass = { Shot_Update, Shot_Init, Shot_Term };
+EftClass gShotCharClass = { ShotChar_Update, ShotChar_Init, ShotChar_Term };
+ShotKind gShotKind[SHOT_KIND_NUM] = {
+    { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341600, &D_00341618 },
+    { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 }, { &D_00341CF0, &D_00341D08 },
+    { &D_00341CF0, &D_00341D08 }, { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 },
+    { &D_003416C0, &D_003416D8 }, { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 }, { &D_003413F8, &D_00341410 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341A50, &D_00341A68 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341D50, &D_00341D68 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341488, &D_003414A0 }, { &D_00341AE0, &D_00341AF8 }, { &D_003414E8, &D_00341500 },
+    { &D_00341690, &D_003416A8 }, { &D_003419F0, &D_00341A08 }, { &D_003413F8, &D_00341410 },
+    { &D_003418D0, &D_003418E8 }, { &D_00341C00, &D_00341C18 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_003413F8, &D_00341410 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341B10, &D_00341B28 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341B70, &D_00341B88 },
+    { &D_00341B70, &D_00341B88 }, { &D_003416F0, &D_00341708 }, { &D_003416F0, &D_00341708 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_003414E8, &D_00341500 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341D50, &D_00341D68 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341A50, &D_00341A68 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_003417E0, &D_003417F8 }, { &D_003413F8, &D_00341410 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341488, &D_003414A0 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341A80, &D_00341A98 }, { &D_00341840, &D_00341858 }, { &D_00341840, &D_00341858 },
+    { &D_003413F8, &D_00341410 }, { &D_003414E8, &D_00341500 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341750, &D_00341768 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341D80, &D_00341D98 }, { &D_003413F8, &D_00341410 }, { &D_00341BD0, &D_00341BE8 },
+    { &D_00341428, &D_00341440 }, { &D_00341900, &D_00341918 }, { &D_00341C90, &D_00341CA8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341990, &D_003419A8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 }, { &D_00341600, &D_00341618 },
+    { &D_00341CF0, &D_00341D08 }, { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003417E0, &D_003417F8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341960, &D_00341978 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003414E8, &D_00341500 }, { &D_00341870, &D_00341888 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 }, { &D_00341A20, &D_00341A38 },
+    { &D_003414E8, &D_00341500 }, { &D_003413F8, &D_00341410 }, { &D_00341D50, &D_00341D68 },
+    { &D_00341D50, &D_00341D68 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_00341458, &D_00341470 }, { &D_003414B8, &D_003414D0 },
+    { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_003414E8, &D_00341500 }, { &D_00341660, &D_00341678 }, { &D_003419F0, &D_00341A08 },
+    { &D_003419F0, &D_00341A08 }, { &D_003414E8, &D_00341500 }, { &D_003414E8, &D_00341500 },
+    { &D_00341780, &D_00341798 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341780, &D_00341798 }, { &D_00341CC0, &D_00341CD8 }, { &D_00341930, &D_00341948 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341B40, &D_00341B58 },
+    { &D_003417B0, &D_003417C8 }, { &D_003417B0, &D_003417C8 }, { &D_003417B0, &D_003417C8 },
+    { &D_003417B0, &D_003417C8 }, { &D_00341AE0, &D_00341AF8 }, { &D_003418A0, &D_003418B8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341D50, &D_00341D68 }, { &D_003414E8, &D_00341500 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341780, &D_00341798 }, { &D_00341780, &D_00341798 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341C30, &D_00341C48 }, { &D_00341630, &D_00341648 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_003414E8, &D_00341500 }, { &D_003417B0, &D_003417C8 }, { &D_003417B0, &D_003417C8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BD0, &D_00341BE8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341428, &D_00341440 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_003413F8, &D_00341410 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 }, { &D_00341BA0, &D_00341BB8 },
+    { &D_00341BA0, &D_00341BB8 }, { &D_00341720, &D_00341738 }, { &D_00341BD0, &D_00341BE8 },
+    { &D_00341BD0, &D_00341BE8 }, { &D_00341AE0, &D_00341AF8 }, { &D_003413F8, &D_00341410 },
+    { &D_003413F8, &D_00341410 }, { &D_003413F8, &D_00341410 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 }, { &D_00341AE0, &D_00341AF8 },
+    { &D_00341810, &D_00341828 }, { &D_003419C0, &D_003419D8 }, { &D_003419C0, &D_003419D8 },
+    { &D_00341C60, &D_00341C78 }, { &D_00341C60, &D_00341C78 }, { &D_00341AB0, &D_00341AC8 },
+};
+ShotWork *gShot = NULL;
+extern u32 *gShotFile[7][SHOT_SLOT_NUM];
+
+u64 Shot_GetAttrMask(s32 bits) {
+    u64 mask = 0;
+
+    if (bits & 2) {
+        mask |= 0x200;
+    }
+    if (bits & 4) {
+        mask |= 0x400;
+    }
+    if (bits & 8) {
+        mask |= 0x800;
+    }
+    if (bits & 0x10) {
+        mask |= 0x1000;
+    }
+    if (bits & 0x20) {
+        mask |= 0x2000;
+    }
+    if (bits & 0x40) {
+        mask |= 0x4000;
+    }
+    return mask;
+}
+
+s32 Shot_TestBits(s32 id, s32 bits) {
+    return (func_00174010(id) & bits) != 0;
+}
+
+s32 Shot_GetAttrValue(s32 side, s32 bits) {
+    u64 mask = Shot_GetAttrMask(bits);
+
+    if (func_0020A218(side, mask)) {
+        return func_0020A258(side, mask);
+    }
+    return 0;
+}
+
+s32 Shot_GetAttrKind(s32 side, s32 bits) {
+    s32 idx = Shot_GetCurSlot(side);
+    u64 mask;
+
+    if (idx < 0) {
+        return SHOT_KIND_DEFAULT;
+    }
+    if (Shot_HasTwoAttrs(side, bits)) {
+        return SHOT_KIND_DEFAULT;
+    }
+    if (Shot_IsSlotFlag2000(side, idx)) {
+        return 0x36;
+    }
+    mask = Shot_GetAttrMask(bits);
+    if (func_0020A218(side, mask)) {
+        return func_0020A2A0(side, mask);
+    }
+    return 0;
+}
+
+s32 Shot_IsSlotFlag2000(s32 side, s32 idx) {
+    ShotChar *chara = &gShot->chara[side];
+    ShotSlot *slot = &chara->slot[idx];
+
+    if (slot->def->flags & 0x2000) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 Shot_HasTwoAttrs(s32 side, s32 bits) {
+    s32 value = Shot_GetAttrValue(side, bits);
+    s32 num = 0;
+
+    if (value & SHOT_ATTR_2) {
+        num++;
+    }
+    if (value & SHOT_ATTR_1) {
+        num++;
+    }
+    if (value & SHOT_ATTR_3) {
+        num++;
+    }
+    if (num >= 2) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 Shot_GetAttrPair(s32 side, s32 bits, s32 *kindA, s32 *kindB) {
+    s32 value = Shot_GetAttrValue(side, bits);
+
+    *kindA = SHOT_KIND_DEFAULT;
+    *kindB = SHOT_KIND_DEFAULT;
+    if (!(value & (SHOT_ATTR_1 | SHOT_ATTR_2 | SHOT_ATTR_3))) {
+        return 0;
+    }
+    if (value & SHOT_ATTR_2) {
+        *kindA = 0x2D;
+    }
+    if (value & SHOT_ATTR_1) {
+        *kindB = 0x1F;
+    }
+    if (value & SHOT_ATTR_3) {
+        if (value & SHOT_ATTR_2) {
+            *kindB = 0x36;
+        }
+        if (value & SHOT_ATTR_1) {
+            *kindA = 0x36;
+        }
+    }
+    return 1;
+}
+
+void Shot_SetHeldFlagA(s32 side) {
+    func_0020CC68(side);
+}
+
+void Shot_SetHeldFlagB(s32 side) {
+    func_0020CCC0(side);
+}
+
+void Shot_Request(ShotRequest *req) {
+    ShotSlot_Fire(req);
+}
+
+void Shot_Stub(void) {
+}
+
+void Shot_SetCurSlot(s32 side, s32 idx) {
+    ShotChar *chara = &gShot->chara[side];
+
+    chara->curSlot = idx;
+}
+
+s32 Shot_GetCurSlot(s32 side) {
+    ShotChar *chara = &gShot->chara[side];
+
+    return chara->curSlot;
+}
+
+void Shot_Init(EftTask *task, void *param) {
+    s32 size;
+
+    func_001EBFC8(3);
+    gShot = func_001EBEB8(func_001EBFD8(), sizeof(ShotWork));
+    memset(gShot, 0, sizeof(ShotWork));
+    gShot->num = BtlScene_GetCharCount();
+    size = gShot->num * sizeof(ShotChar);
+    gShot->chara = func_001EBEB8(func_001EBFD8(), size);
+    memset(gShot->chara, 0, size);
+    gShot->group = func_001F3048(task, gShot->num + 1, 0);
+    func_001F3398(gShot->group, &D_00341D20, NULL);
+    {
+        ShotCharParam first = { 0, 0 };
+        ShotCharParam second = { 1, 0 };
+
+        ShotChar *chara;
+
+        chara = &gShot->chara[0];
+        chara->task = func_001F3398(gShot->group, &gShotCharClass, &first);
+        chara = &gShot->chara[1];
+        chara->task = func_001F3398(gShot->group, &gShotCharClass, &second);
+    }
+}
+
+void Shot_Term(EftTask *task) {
+    s32 i;
+
+    func_001EBFC8(3);
+    func_001EBF50(func_001EBFD8(), gShot->chara);
+    func_001EBF50(func_001EBFD8(), gShot);
+    gShot = NULL;
+    func_001EBF90(3);
+    func_001EBF90(4);
+    func_001EBF90(5);
+    for (i = 0; i < SHOT_FILE_NUM; i++) {
+        ShotFile_Set(0, i, NULL);
+        ShotFile_Set(1, i, NULL);
+    }
+}
+
+void Shot_Update(EftTask *task) {
+}
+
+void ShotChar_Init(EftTask *task, void *param_) {
+    ShotCharParam *param = param_;
+    ShotChar *chara = &gShot->chara[param->side];
+    s32 i;
+
+    task->state = param->side;
+    ShotChar_SetHeap(param->side);
+    chara->group = func_001F3048(task, SHOT_SLOT_NUM, 0x2000);
+    for (i = 0; i < SHOT_FILE_NUM; i++) {
+        if (ShotSlot_Init(param->side, i, ShotFile_Get(param->side, i))) {
+            ShotSlot_Start(param->side, i);
+        }
+    }
+}
+
+void ShotChar_Term(EftTask *task) {
+    ShotChar_ResetHeap(task->state);
+}
+
+void ShotChar_Update(EftTask *task) {
+    ShotChar *chara;
+    s32 i;
+
+    if (BtlScene_IsWholeScreen()) {
+        return;
+    }
+    for (i = 0; i < gShot->num; i++) {
+        chara = &gShot->chara[i];
+        if (!func_0020A700(i) && !func_0020A9C0(i)) {
+            chara->curSlot = -1;
+        }
+    }
+}
+
+void ShotChar_SetHeap(s32 side) {
+    func_001EBFC8(side == 0 ? 4 : 5);
+}
+
+void ShotChar_ResetHeap(s32 side) {
+    func_001EBF90(side == 0 ? 4 : 5);
+}
+
+s32 ShotSlot_Init(s32 side, s32 idx, u32 *file) {
+    ShotChar *chara = &gShot->chara[side];
+    ShotSlot *slot = &chara->slot[idx];
+    ShotDef *def;
+    ShotState *state;
+
+    memset(slot, 0, sizeof(ShotSlot));
+    state = &chara->state[idx];
+    if (file == NULL) {
+        return 0;
+    }
+    slot->state = state;
+    slot->file = file;
+    def = (ShotDef *)(file + (file[1] >> 2));
+    if ((s32)(file[2] - file[1]) <= 0) {
+        slot->file = NULL;
+        return 0;
+    }
+    slot->def = def;
+    if (def->unk18 != 0.0f) {
+        def->unk18 = def->unk18 / SHOT_FPS;
+    }
+    return 1;
+}
+
+ShotSlot *ShotSlot_Get(s32 side, s32 idx) {
+    ShotChar *chara = &gShot->chara[side];
+
+    return &chara->slot[idx];
+}
+
+void ShotSlot_Start(s32 side, s32 idx) {
+    ShotChar *chara = &gShot->chara[side];
+    ShotSlot *slot = &chara->slot[idx];
+    EftClass *cls;
+
+    if (slot->file != NULL) {
+        cls = gShotKind[slot->def->kind].slotClass;
+        if (cls != NULL) {
+            slot->task = func_001F3398(chara->group, cls, slot);
+        }
+    }
+}
+
+void ShotChar_StopSlots(s32 side) {
+    ShotSlot *slot = gShot->chara[side].slot;
+    s32 i;
+
+    for (i = 0; i < SHOT_SLOT_NUM; i++, slot++) {
+        if (slot->task != NULL) {
+            func_001F3258(slot->task);
+            func_001F3660(slot->task);
+            slot->task = NULL;
+        }
+    }
+}
+
+void ShotSlot_Fire(ShotRequest *req) {
+    ShotSlot *slot = ShotSlot_Get(req->side, req->slot);
+    EftClass *cls;
+    EftTask *task;
+    f32 frame;
+
+    if (slot == NULL) {
+        return;
+    }
+    task = slot->task;
+    cls = gShotKind[slot->def->kind].fireClass;
+    if (cls == NULL) {
+        return;
+    }
+    slot->req = *req;
+    slot->state->time = req->time * SHOT_FPS;
+    slot->state->speed = req->speed;
+    slot->state->unk8 = req->unk14;
+    slot->state->unk10 = req->unk18;
+    slot->def->unk18 = req->unk18;
+    if (slot->def->unk4 == 0) {
+        slot->state->time = 60;
+    }
+    slot->unk40 = 0;
+    frame = ShotSlot_GetFrame(slot);
+    Shot_SetCurSlot(req->side, req->slot);
+    if (BtlScene_IsWholeScreen()) {
+        slot->req.side = func_001F42A0();
+    }
+    func_00174038(slot, frame, slot->state->time);
+    func_001F3398(task->group, cls, slot);
+}
+
+void ShotChar_Stop(s32 side) {
+    ShotChar *chara = &gShot->chara[side];
+
+    if (chara->task != NULL) {
+        BtlScene_Reset(side == 0 ? 2 : 3);
+        ShotChar_SetHeap(side);
+        func_001F3660(chara->task);
+        chara->task = NULL;
+    }
+}
+
+void ShotChar_Start(s32 side) {
+    ShotChar *chara = &gShot->chara[side];
+
+    if (chara->task == NULL) {
+        ShotCharParam param = { side, 0 };
+
+        chara->task = func_001F3398(gShot->group, &gShotCharClass, &param);
+    }
+}
+
+/* The picture of the fighter's motion in which the attack leaves (guess). */
+f32 ShotSlot_GetFrame(ShotSlot *slot) {
+    f32 frame = 0.85f * SHOT_FPS;
+
+    if (slot->def == NULL) {
+        return frame;
+    }
+    switch (slot->def->unk4) {
+    case 0:
+        break;
+    case 1:
+        if (slot->def->unk8 == 4) {
+            frame = 0.8f * SHOT_FPS;
+        }
+        break;
+    case 2:
+        if (slot->def->unk8 == 4) {
+            frame = 0.8f * SHOT_FPS;
+        } else {
+            frame = 1.3f * SHOT_FPS;
+        }
+        if (slot->def->kind == 0x85) {
+            frame = 0.7f * SHOT_FPS;
+        }
+        if (slot->def->kind == 0xB6) {
+            frame = 0.0f;
+        }
+        break;
+    }
+    if (slot->def->kind == 0x83) {
+        frame = 1.0f * SHOT_FPS;
+    }
+    return frame;
+}
+
+void ShotFile_Clear(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 7; i++) {
+        for (j = 0; j < SHOT_SLOT_NUM; j++) {
+            gShotFile[i][j] = NULL;
+        }
+    }
+}
+
+u32 *ShotFile_Get(s32 side, s32 idx) {
+    if (BtlScene_IsWholeScreen()) {
+        return gShotFile[side][idx];
+    }
+    return func_00208738(side, idx);
+}
+
+void ShotFile_Set(s32 side, s32 idx, u32 *file) {
+    if (BtlScene_IsWholeScreen()) {
+        gShotFile[side][idx] = file;
+    }
+}

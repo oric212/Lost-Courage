@@ -3,6 +3,7 @@
 #include "battle/battle_task.h"
 #include "battle/com.h"
 #include "battle/eft_root.h"
+#include "battle/shot.h"
 #include "battle/stg_break.h"
 #include "game/save_data.h"
 #include "sys/file.h"
@@ -20,8 +21,6 @@ typedef struct {
 void *func_00211288(s32 side); /* the fighter in play */
 void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
 s32 func_00211310(void *chara, s32 a, s32 bit);
-void func_00148810(s32 side);
-void func_00148888(s32 side);
 void func_001F5FD8(s32 side);
 void func_001F63D8(s32 side);
 void func_001F65E8(s32 side);
@@ -117,7 +116,7 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
         func_001F5FD8(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
-            func_00148888(task->side);
+            ShotChar_Start(task->side);
         }
         if (task->voiceFile >= 0) {
             if (task->side == 0) {
@@ -242,7 +241,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
         func_00262330(0, task->side, task->side);
         func_001F65E8(task->side);
         Com_RebindSide(task->side);
-        func_00148888(task->side);
+        ShotChar_Start(task->side);
         if (task->side == 0) {
             gBattle->unkA0 = 0;
             func_00298240(work->unkC, &gBattle->unkA0);
@@ -346,7 +345,7 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         func_001F63D8(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
-            func_00148888(task->side);
+            ShotChar_Start(task->side);
         }
         if (task->voiceFile >= 0) {
             if (task->side == 0) {
@@ -569,7 +568,7 @@ void Battle_CheckChangeFighter(s32 side) {
         chara = func_00208228(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
-            func_00148810(side);
+            ShotChar_Stop(side);
         }
         task.unk4 = chara + FILE_MODEL;
         task.state = 0;
@@ -622,7 +621,7 @@ void Battle_CheckSwitchMember(s32 side) {
     s32 unused;
 
     if (func_00211310(func_00211288(side), 0xC, 0x20)) {
-        func_00148810(side);
+        ShotChar_Stop(side);
         chara = func_00208228(side, NULL, NULL, NULL);
         idx = chara / 9;
         item = func_00208508(side);
@@ -690,7 +689,7 @@ void Battle_CheckReloadFighter(s32 side) {
         chara = func_00208228(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
-            func_00148810(side);
+            ShotChar_Stop(side);
         }
         task.unk4 = chara + FILE_MODEL;
         task.state = 0;

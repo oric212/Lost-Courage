@@ -171,6 +171,10 @@ Learned on BT2:
 - Several packets in one function whose pointer stays in `$v0`: each has a variable of its own in its own block. One variable for all moves to another register (`Snow_Draw`).
 - A global pointer read in front of a branch, used behind it and then read again: only the first store goes through a local copy (`snow->stage = ...; gSnow->texFile = ...`, `Snow_Init`).
 - `li`, `movn` or `movz` for a 0 or 1 that a test already gives: the original has `if`/`else` with two stores (`Snow_Init`, `state`).
+- A `beq` with 1 followed by `slti 2`, `bnel` to the default: the `switch` has a `case 0: break;` in front (`ShotSlot_GetFrame`).
+- A field read again on every path although nothing changed it: the original goes the whole way each time (`slot->def->kind`), without a local for the middle pointer (`ShotSlot_GetFrame`).
+- `dsll` and plain branches where ours makes `movn` chains of 32-bit values: the mask is a `u64` (`Shot_GetAttrMask`).
+- `sltu $v0,$zero,x` for one bit of a flag word: `if (x & bit) return 1; return 0;`. With `return (x & bit) != 0;` the compiler shifts the bit down (`Shot_IsSlotFlag2000`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
