@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
@@ -51,9 +50,14 @@ typedef struct {
     Rope *rope[7];
 } ShotRopeWork; /* 0xAC0 */
 
+typedef union {
+    f32 f[4];
+    s64 d[2];
+} __attribute__((aligned(16))) ParamVec;
+
 typedef struct {
-    VuVec pos;
-    VuVec dir;
+    ParamVec pos;
+    ParamVec dir;
     ShotSlot *slot; /* 0x20 */
     ShotFxGroup *group;
     EftModel *model;
@@ -370,7 +374,6 @@ void ShotRopeSlot_Update(EftTask *task) {
 void ShotRopeSlot_Reset(EftTask *task) {
 }
 
-#ifdef NON_MATCHING
 void ShotRope_AddRope(EftTask *task) {
     EftTask *owner = func_001F3758(task);
     ShotRopeWork *work = task->work;
@@ -379,11 +382,11 @@ void ShotRope_AddRope(EftTask *task) {
     RopeParam param;
 
     param = (RopeParam){
-        { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f }, slot, &group->fx, group->model, slot->req.side,
+        { { 0.0f, 0.0f, 0.0f, 1.0f } }, { { 0.0f, 0.0f, 0.0f, 1.0f } }, slot, &group->fx, group->model, slot->req.side,
         slot->req.time * 30.0f, work->ropeNum, work->ropeNum * 2 + 1, 10.0f, slot->state->unk10, 0.9f, 6.0f
     };
-    Vec4_Copy(param.pos, work->from);
-    Vec4_Copy(param.dir, work->dir);
+    Vec4_Copy(param.pos.f, work->from);
+    Vec4_Copy(param.dir.f, work->dir);
     if (slot->def->kind == KIND_ONE_ROPE) {
         VuVec to;
         VuVec from;
@@ -395,7 +398,7 @@ void ShotRope_AddRope(EftTask *task) {
         func_00208DE8(func_0020B3D0(slot->req.side), to, NODE_CENTER);
         func_00208798(slot->req.side, from);
         Vec3_Sub(diff, to, from);
-        Vec3_Normalize(param.dir, diff);
+        Vec3_Normalize(param.dir.f, diff);
         diff[1] = 0.0f;
         dist = Vec3_Length(diff) * 0.0025f;
         if (dist > 1.5f) {
@@ -404,16 +407,13 @@ void ShotRope_AddRope(EftTask *task) {
         Mtx_StoreIdentity(m);
         Mtx_StoreIdentity(nodeMtx);
         func_00208F98(slot->req.side, nodeMtx, 0x30);
-        func_0029E038(param.dir, param.dir, nodeMtx[0], Mathf_WrapAngle(dist * -0.34906584f));
-        Mtx_MulVec4(param.dir, m, param.dir);
+        func_0029E038(param.dir.f, param.dir.f, nodeMtx[0], Mathf_WrapAngle(dist * -0.34906584f));
+        Mtx_MulVec4(param.dir.f, m, param.dir.f);
         param.unk40 = 0.3f;
     }
     work->rope[work->ropeNum] = func_00195818(&param);
     work->ropeNum++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_rope", ShotRope_AddRope);
-#endif
 
 void ShotRope_FreeRopes(EftTask *task) {
     ShotRopeWork *work = task->work;

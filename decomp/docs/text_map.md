@@ -96,6 +96,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1588E0 | 0x159678 | `src/battle/shot_row.c` (attack kind that sets off blasts beside each other) |
 | 0x159678 | 0x15A370 | `src/battle/shot_sweep.c` (attack kind whose beam sweeps over the stage) |
 | 0x15A370 | 0x15AD08 | `src/battle/shot_gather.c` (attack kinds with a ball that is gathered, then thrown) |
+| 0x15AD08 | 0x15C038 | `src/battle/shot_press.c` (long finishing attack that presses against the opponent; guess) |
+| 0x15C038 | 0x15CCB0 | `src/battle/shot_orbs.c` (attack kind that brings out several objects and lets them go together) |
 
 ## Landmarks in the game's code
 

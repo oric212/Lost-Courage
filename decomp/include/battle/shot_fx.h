@@ -240,6 +240,8 @@ typedef struct {
     f32 speed;
 } ShotRayParam; /* 0x30 */
 
+void ShotFx_GetFiles(ShotSlot *slot, void **out, s32 num, s32 first);
+void ShotFx_FreeFiles(void **file, s32 num);
 s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group);
 void ShotFx_Unload(ShotFxGroup *group);
 void ShotFx_ResetTex(ShotFxGroup *group);

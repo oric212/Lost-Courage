@@ -4,6 +4,7 @@
 Usage (in the container): python3 scripts/check.py        prints only what does not match, and a count
 """
 
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -21,7 +22,7 @@ def check(source):
 
 def main():
     sources = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "src").rglob("*.c"))]
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(min(16, os.cpu_count() or 8)) as pool:
         results = list(pool.map(check, sources))
     for _, problems in results:
         print("\n".join(problems), end="\n" if problems else "")

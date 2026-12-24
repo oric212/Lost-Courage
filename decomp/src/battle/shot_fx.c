@@ -321,7 +321,7 @@ void ShotFx_GetFiles(ShotSlot *slot, void **out, s32 num, s32 first) {
     }
 }
 
-void ShotFx_FreeFiles(void) {
+void ShotFx_FreeFiles(void **file, s32 num) {
 }
 
 /* Loads what the slot's attack needs; gives the number of the first file after it. */

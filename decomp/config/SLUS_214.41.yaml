@@ -158,7 +158,9 @@ segments:
       - [0x0588E0, c, battle/shot_row]
       - [0x059678, c, battle/shot_sweep]
       - [0x05A370, c, battle/shot_gather]
-      - [0x05AD08, asm, cod/05AD08]
+      - [0x05AD08, c, battle/shot_press]
+      - [0x05C038, c, battle/shot_orbs]
+      - [0x05CCB0, asm, cod/05CCB0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -198,7 +200,9 @@ segments:
       - [0x241780, .data, battle/shot_row]
       - [0x2417B0, .data, battle/shot_sweep]
       - [0x2417E0, .data, battle/shot_gather]
-      - [0x241810, data, cod/241810]
+      - [0x241810, .data, battle/shot_press]
+      - [0x241840, .data, battle/shot_orbs]
+      - [0x241870, data, cod/241870]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -263,6 +267,9 @@ segments:
       - [0x26E24C, rodata, cod/26E24C]
       - [0x26E250, .rodata, battle/shot_sweep]
       - [0x26E268, rodata, cod/26E268]
+      - [0x26E270, .rodata, battle/shot_press]
+      - [0x26E2D0, .rodata, battle/shot_orbs]
+      - [0x26E300, rodata, cod/26E300]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -313,11 +320,13 @@ segments:
       - [0x28467C, .lit4, battle/shot_fan]
       - [0x28468C, .lit4, battle/shot_burst]
       - [0x284690, .lit4, battle/shot_lob]
-      - [0x284698, lit4, cod/284698]
+      - [0x284698, .lit4, battle/shot_rope]
       - [0x2846A8, .lit4, battle/shot_cine]
-      - [0x2846B0, lit4, cod/2846B0]
+      - [0x2846B8, lit4, cod/2846B8]
       - [0x2846BC, .lit4, battle/shot_sweep]
-      - [0x2846CC, lit4, cod/2846CC]
+      - [0x2846CC, .lit4, battle/shot_press]
+      - [0x28470C, .lit4, battle/shot_orbs]
+      - [0x284710, lit4, cod/284710]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

@@ -55,8 +55,13 @@ typedef struct {
     f32 unk10[4];
 } __attribute__((aligned(16))) FlashParam; /* 0x20 */
 
+typedef union {
+    f32 f[4];
+    s64 d[2];
+} __attribute__((aligned(16))) ParamVec;
+
 typedef struct {
-    VuVec pos;
+    ParamVec pos;
     s32 side;
     s32 unk14;
     s32 unk18;
@@ -74,6 +79,7 @@ s32 func_0020B3D0(s32 side); /* the other side */
 
 s32 ShotCine_GetNode(s32 side, s32 bits, ShotSlot *slot);
 void *ShotCine_GetCamFile(ShotSlot *slot);
+void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOut);
 void ShotCine_UpdateFlashes(EftTask *task);
 void ShotCine_Init(EftTask *task, void *param);
 void ShotCine_Term(EftTask *task);
@@ -168,7 +174,7 @@ void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOu
     if (hasBurst) {
         BurstParam burst;
 
-        burst = (BurstParam){ { work->pos[0], work->pos[1], work->pos[2], 1.0f }, slot->req.side, 0, 1, 1, 0 };
+        burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0, 1, 1, 0 };
         burst.unk14 = 0x47;
         func_001DBF28(&burst);
     }
@@ -377,14 +383,13 @@ void *ShotCine_GetCamFile(ShotSlot *slot) {
     return file;
 }
 
-#ifdef NON_MATCHING
 void ShotCine_UpdateFlashes(EftTask *task) {
     ShotCineWork *work = task->work;
     ShotSlot *slot = work->slot;
     s32 other = func_0020B3D0(slot->req.side);
     BurstParam burst;
 
-    burst = (BurstParam){ { work->pos[0], work->pos[1], work->pos[2], 1.0f }, slot->req.side, 0, 1, 1, 0 };
+    burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0, 1, 1, 0 };
     if (Shot_TestBits(slot->req.side, 2)) {
         burst.unk14 = 0x37;
         func_001DBF28(&burst);
@@ -415,6 +420,3 @@ void ShotCine_UpdateFlashes(EftTask *task) {
         ShotCine_Flash(task, 1, 0.5f, 0.0f, 1.0f);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_cine", ShotCine_UpdateFlashes);
-#endif

@@ -197,6 +197,8 @@ Learned on BT2:
 - When only a few lines differ, write 10 to 40 variants of the function (order of statements and declarations, `if` / `switch` / early return, index or pointer, a helper) and compare them all at once with `fdiff.py`; that settles most of them. After two or three rounds without progress, note the function in open_questions.md and go on.
 - `subu`, `sll 1`, `sra 1` after a halving: `(n + n % 2) / 2`, half of n rounded up.
 - A stack frame that is too small by the size of a known struct, with everything else matching: the original declares one that it does not use (`ShotTwin_AddRays`).
+- Fields or `memset` arguments of a parameter struct set in another order, everything else equal: its vectors are `union { f32 f[4]; s64 d[2]; }` aligned to 16, not `VuVec` (`ShotOrbs_AddOrb`, `ShotRope_AddRope`, `ShotCine_UpdateFlashes`).
+- A constant loaded inside a loop right before its use, with the operands in source order (`mul.s $f12,$f3,$f12`), while other constants sit in saved registers: a variable set before the loop that found no register (`f32 step = ...;`, `ShotPress_AddRing`).
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
