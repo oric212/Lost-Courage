@@ -132,6 +132,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x180398 | 0x181B10 | `src/battle/eft_ray.c` (light rays around a point) |
 | 0x181B10 | 0x181F58 | `src/battle/eft_shock.c` (the blast a big energy ball leaves) |
 | 0x181F58 | 0x182B38 | `src/battle/rush_ball.c` (balls in flight of the attacks that fire several) |
+| 0x182B38 | 0x184000 | `src/battle/orb.c` (the homing orbs of `shot_orbs.c`) |
 
 ## Landmarks in the game's code
 

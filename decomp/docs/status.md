@@ -14,8 +14,8 @@ Written 2026-12-24. Rewrite this file when the state changes.
 
 ## Open
 
-- Next: the homing orbs of `shot_orbs.c`, 0x182B38 to 0x184000 (classes 0x341EE8 and 0x341F00), then the effects after them. All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
-- State: 28.39 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 2,056 functions match; about 4,936 of the main executable are not begun.
+- Next: the particles along a path, 0x184000 to 0x187xxx (classes 0x341F20 and 0x341F38), then the effects after them. All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
+- State: 28.69 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 2,082 functions match; about 4,910 of the main executable are not begun.
 - 37 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user

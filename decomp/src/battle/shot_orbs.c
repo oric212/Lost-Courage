@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
+#include "battle/orb.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -44,32 +45,6 @@ typedef struct {
     EftTask *orb[7];
 } ShotOrbsWork; /* 0xAC0 */
 
-typedef union {
-    f32 f[4];
-    s64 d[2];
-} __attribute__((aligned(16))) ParamVec;
-
-typedef struct {
-    ParamVec pos;
-    ParamVec dir;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
-    s32 side; /* 0x30 */
-    s32 unk34;
-    s32 unk38;
-    s32 idx;
-    ShotOrbsSlotWork *group; /* 0x40 */
-    ShotSlot *slot;
-    void *file;
-    u8 isLast;
-} OrbParam; /* 0x50 */
-
-EftTask *func_00182B38(OrbParam *param); /* creates one */
-void func_00182B60(EftTask *orb, s32 delay); /* lets it go */
-void func_00182BB0(EftTask *orb); /* ends it */
-s32 func_00182C00(EftTask *orb); /* is it still there? */
 void func_00208F18(s32 side, VuMtx mtx, s32 node);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
@@ -312,7 +287,7 @@ void ShotOrbs_AddOrb(EftTask *task) {
 
     param = (OrbParam){
         { { 0.0f, 0.0f, 0.0f, 1.0f } }, { { 0.0f, 0.0f, 0.0f, 1.0f } }, 10.0f, slot->def->unk18, 0.9f, 6.0f, slot->req.side,
-        15, 300, work->orbNum, group, slot, group->file[0], 0
+        15, 300, work->orbNum, &group->fx, slot, group->file[0], 0
     };
     {
         VuVec pos;
@@ -330,7 +305,7 @@ void ShotOrbs_AddOrb(EftTask *task) {
     if (work->orbNum == LAST_ORB) {
         param.isLast = 1;
     }
-    work->orb[work->orbNum] = func_00182B38(&param);
+    work->orb[work->orbNum] = Orb_Create(&param);
     work->orbNum++;
 }
 
@@ -340,7 +315,7 @@ void ShotOrbs_FreeOrbs(EftTask *task) {
 
     for (i = 0; i < work->orbNum; i++) {
         if (work->orb[i] != NULL) {
-            func_00182BB0(work->orb[i]);
+            Orb_End(work->orb[i]);
             work->orb[i] = NULL;
         }
     }
@@ -352,7 +327,7 @@ void ShotOrbs_LetGo(EftTask *task) {
 
     for (i = 0; i < work->orbNum; i++) {
         if (work->orb[i] != NULL) {
-            func_00182B60(work->orb[i], i * ORB_DELAY);
+            Orb_Launch(work->orb[i], i * ORB_DELAY);
         }
     }
 }
@@ -365,7 +340,7 @@ u8 ShotOrbs_HasOrb(EftTask *task) {
 
     for (i = 0; i < work->orbNum; i++) {
         if (work->orb[i] != NULL) {
-            if (func_00182C00(work->orb[i])) {
+            if (Orb_IsLeft(work->orb[i])) {
                 isAny = 1;
             }
         }

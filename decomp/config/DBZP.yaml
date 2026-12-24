@@ -71,6 +71,7 @@ options:
     - config/symbols/lightning.txt
     - config/symbols/eft_ray.txt
     - config/symbols/rush_ball.txt
+    - config/symbols/orb.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
