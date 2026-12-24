@@ -205,6 +205,11 @@ Learned on BT2:
 - The loads for a call stand in another order than ours: the order of the prototype's parameters decides it, floats before or after the integers (`EftAim_TurnTo` in `ShotFall_Update`).
 - `li v0,160` / `bne` and later `slt v0,v0,v1` instead of `slti 161`: the constant is in a variable set right in front of the test (`ShotFall_UpdateModel`).
 - `li v0,1024` / `or` instead of `ori`, or a last call that is no tail call though it could be one: the function works with or returns 64 bits (`ShotEvent_GetBits`, `ShotEvent_IsHeld`).
+- `lw $v0,0($s0); bnez $v0; move $s1,$v0` at the end of a loop over a list: it tests the link itself, `while (*link != NULL) { item = *link; ... }` (`AuraSpark_FreeAll`).
+- The same constant loaded again straight into `$f12` for every call, where ours shares a saved register: the call stands in a small inline function (`Aura_SetColor`).
+- `ld` of a 32-bit field for a test of several bits: they are bit fields, tested with `||` (`Aura_GetFlameFlags`).
+- `addu` with base and index in the other order, everything else equal: read through a pointer declared first, `f32 *base = work->width; base[i]` (`AuraFlame_GetWidth`), or through an inline function that returns the element's address (`Aura_SetColor`).
+- An array of four numbers on the stack that ours steps through with a pointer, where the original adds the index each time: a structure with `x, y, z, w` (`AuraFlame_DrawAll`).
 - Two `andi` of one word in front of both branches, the second test first: `x & a ? !(x & b) : 0` (`ShotBeams_UpdateRain`). With `&&` they become one mask.
 - The same instruction in the delay slot of a branch and again in the arm behind it: every arm of an `if` / `else if` / `else` sets the variable itself, with the common case first (`ShotRelay_UpdateFx`, `ShotStick_UpdateFx`).
 - `if ((x & 1) && !(x & 2))` on a field becomes one 64-bit test (`ld; dsll; bne`). Separate `andi` tests come from nested `if`s; equal arms written out twice are merged again (`ShotRelay_PostUpdate`).
