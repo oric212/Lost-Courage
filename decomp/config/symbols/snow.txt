@@ -1,0 +1,12 @@
+// Small sprites that fall around the camera and lie in heaps. "Snow" is ours, after the constant fall and the white
+// colour; the stage's setting -5 turns it on.
+Snow_Init = 0x00146D78; // type:func // guess
+Snow_Term = 0x001471A0; // type:func // guess
+Snow_Update = 0x001471C8; // type:func // guess
+Snow_Stub = 0x001474F8; // type:func // guess
+Snow_Stub2 = 0x00147500; // type:func // guess
+Snow_Wrap = 0x00147508; // type:func // guess
+Snow_Draw = 0x00147620; // type:func // guess
+gSnowClass = 0x00340218; // size:0x18 // guess
+gSnow = 0x00387758; // size:0x4 // guess
+gStageLights = 0x003B0580; // size:0x110 // guess

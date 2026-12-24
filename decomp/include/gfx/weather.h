@@ -7,6 +7,7 @@ extern EftClass gWeatherClass;
 
 void Weather_Sub(f32 *out, f32 *a, f32 *b);
 void Weather_Add(f32 *out, f32 *a, f32 *b);
+s32 Weather_ClipCode(f32 *pos);
 void Weather_SetNum(s32 num);
 s32 Weather_GetNum(void);
 void Weather_SetFlags(s32 flags);

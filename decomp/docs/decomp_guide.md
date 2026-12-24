@@ -168,6 +168,9 @@ Learned on BT2:
 - `movn` where the original branches around one addition: both ways end in the same code, written twice (`if (x) { p += n; f(p); } else { f(p); }`, `WeatherPtcl_Draw`), or both ways load the value themselves (`Weather_Init`).
 - Two spilled locals whose stack places are swapped: swap their declarations (`WeatherPtcl_Move`).
 - `sll` and `dsll` for the same field of a packed register value: the macro does not cast its argument, `((a) << 24)`, and the callers give different types (`WeatherPtcl_Move`).
+- Several packets in one function whose pointer stays in `$v0`: each has a variable of its own in its own block. One variable for all moves to another register (`Snow_Draw`).
+- A global pointer read in front of a branch, used behind it and then read again: only the first store goes through a local copy (`snow->stage = ...; gSnow->texFile = ...`, `Snow_Init`).
+- `li`, `movn` or `movz` for a 0 or 1 that a test already gives: the original has `if`/`else` with two stores (`Snow_Init`, `state`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

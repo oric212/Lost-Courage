@@ -77,6 +77,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1437A8 | 0x144200 | `src/gfx/smoke.c` (smoke that rises from places of a stage) |
 | 0x144200 | 0x145A30 | `src/gfx/edge_wall.c` (the edge of a stage, lit up near a fighter; the end is a guess) |
 | 0x145A30 | 0x146D78 | `src/gfx/weather.c` (particles that drift around the camera; its two vector helpers are also used by the next module, so both may have been one file) |
+| 0x146D78 | 0x147CB0 | `src/gfx/snow.c` (falling and drifting snow; the name is a guess) |
 
 ## Landmarks in the game's code
 

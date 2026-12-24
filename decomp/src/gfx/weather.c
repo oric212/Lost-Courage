@@ -4,6 +4,7 @@
 #include "battle/eft_root.h"
 #include "battle/stg_col.h"
 #include "gfx/poly.h"
+#include "gfx/snow.h"
 #include "gfx/tex_set.h"
 #include "gfx/weather.h"
 #include "sys/lib.h"
@@ -92,12 +93,6 @@ typedef struct {
     u32 t;
 } StBits;
 
-/* The stage's lights: `pos[i][3]` is how far one reaches. */
-typedef struct {
-    VuVec pos[16];
-    s32 num;
-} StageLights;
-
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
@@ -108,7 +103,6 @@ void func_00282468(s32 *color);
 void func_0029D920(VuMtx mtx);
 
 extern VuMtx *D_00387A34;
-extern StageLights D_003B0580;
 
 void Weather_Init(EftTask *task, void *param);
 void Weather_Term(EftTask *task);
@@ -472,11 +466,11 @@ void WeatherPtcl_Move(WeatherPtcl *ptcl, WeatherView *view, s32 num) {
         if (func_00276D00()) {
             /* Nothing is visible near a light. */
             light = 1.0f;
-            for (j = 0; j < D_003B0580.num; j++) {
-                sceVu0SubVector(diff, D_003B0580.pos[j], pos);
+            for (j = 0; j < gStageLights.num; j++) {
+                sceVu0SubVector(diff, gStageLights.pos[j], pos);
                 diff[1] = 0.0f;
                 diff[3] = 1.0f;
-                rate = sceVu0InnerProduct(diff, diff) / (D_003B0580.pos[j][3] * D_003B0580.pos[j][3]);
+                rate = sceVu0InnerProduct(diff, diff) / (gStageLights.pos[j][3] * gStageLights.pos[j][3]);
                 if (rate < light) {
                     light = rate;
                 }
