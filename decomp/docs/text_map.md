@@ -94,6 +94,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1569D0 | 0x157688 | `src/battle/shot_cine.c` (attack kind shown as a scene with its own camera) |
 | 0x157688 | 0x1588E0 | `src/battle/shot_twin.c` (attack kind with a beam from each side) |
 | 0x1588E0 | 0x159678 | `src/battle/shot_row.c` (attack kind that sets off blasts beside each other) |
+| 0x159678 | 0x15A370 | `src/battle/shot_sweep.c` (attack kind whose beam sweeps over the stage) |
+| 0x15A370 | 0x15AD08 | `src/battle/shot_gather.c` (attack kinds with a ball that is gathered, then thrown) |
 
 ## Landmarks in the game's code
 
