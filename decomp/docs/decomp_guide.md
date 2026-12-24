@@ -200,6 +200,8 @@ Learned on BT2:
 - Fields or `memset` arguments of a parameter struct set in another order, everything else equal: its vectors are `union { f32 f[4]; s64 d[2]; }` aligned to 16, not `VuVec` (`ShotOrbs_AddOrb`, `ShotRope_AddRope`, `ShotCine_UpdateFlashes`).
 - A constant loaded inside a loop right before its use, with the operands in source order (`mul.s $f12,$f3,$f12`), while other constants sit in saved registers: a variable set before the loop that found no register (`f32 step = ...;`, `ShotPress_AddRing`).
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
+- The same instruction in the delay slot of a branch and again in the arm behind it: every arm of an `if` / `else if` / `else` sets the variable itself, with the common case first (`ShotRelay_UpdateFx`).
+- `if ((x & 1) && !(x & 2))` on a field becomes one 64-bit test (`ld; dsll; bne`). Separate `andi` tests come from nested `if`s; equal arms written out twice are merged again (`ShotRelay_PostUpdate`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 

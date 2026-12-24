@@ -163,7 +163,10 @@ segments:
       - [0x05CCB0, c, battle/shot_flash]
       - [0x05D7C0, c, battle/shot_throw]
       - [0x05E4E0, c, battle/shot_throw2]
-      - [0x05F260, asm, cod/05F260]
+      - [0x05F260, c, battle/shot_relay]
+      - [0x0601A0, c, battle/shot_model]
+      - [0x060E20, c, battle/shot_stay]
+      - [0x061780, asm, cod/061780]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -208,7 +211,10 @@ segments:
       - [0x241870, .data, battle/shot_flash]
       - [0x2418A0, .data, battle/shot_throw]
       - [0x2418D0, .data, battle/shot_throw2]
-      - [0x241900, data, cod/241900]
+      - [0x241900, .data, battle/shot_relay]
+      - [0x241930, .data, battle/shot_model]
+      - [0x241960, .data, battle/shot_stay]
+      - [0x241990, data, cod/241990]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -278,7 +284,10 @@ segments:
       - [0x26E300, .rodata, battle/shot_flash]
       - [0x26E340, .rodata, battle/shot_throw]
       - [0x26E380, .rodata, battle/shot_throw2]
-      - [0x26E3B8, rodata, cod/26E3B8]
+      - [0x26E3C0, .rodata, battle/shot_relay]
+      - [0x26E3E0, .rodata, battle/shot_model]
+      - [0x26E400, .rodata, battle/shot_stay]
+      - [0x26E418, rodata, cod/26E418]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -335,7 +344,9 @@ segments:
       - [0x2846BC, .lit4, battle/shot_sweep]
       - [0x2846CC, .lit4, battle/shot_press]
       - [0x28470C, .lit4, battle/shot_orbs]
-      - [0x284710, lit4, cod/284710]
+      - [0x284710, .lit4, battle/shot_relay]
+      - [0x28473C, .lit4, battle/shot_model]
+      - [0x284740, lit4, cod/284740]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

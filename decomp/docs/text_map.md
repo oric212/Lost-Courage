@@ -101,6 +101,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x15CCB0 | 0x15D7C0 | `src/battle/shot_flash.c` (attack kind with a camera cut and a flash when it hits) |
 | 0x15D7C0 | 0x15E4E0 | `src/battle/shot_throw.c` (attack kind that throws a model) |
 | 0x15E4E0 | 0x15F260 | `src/battle/shot_throw2.c` (the same with two models) |
+| 0x15F260 | 0x1601A0 | `src/battle/shot_relay.c` (attack kind of two shots: the second takes over when the first has hit) |
+| 0x1601A0 | 0x160E20 | `src/battle/shot_model.c` (attack kind that is a model, held and then let go) |
+| 0x160E20 | 0x161780 | `src/battle/shot_stay.c` (attack kind that stays at the fighter and points ahead) |
 
 ## Landmarks in the game's code
 
