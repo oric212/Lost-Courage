@@ -69,6 +69,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x130CC8 | 0x1312A0 | `src/gfx/cloud.c` (a drifting layer around the camera) |
 | 0x1312A0 | 0x132938 | `src/gfx/geyser.c` (columns that shoot up from the ground) |
 | 0x132938 | 0x132D78 | `src/battle/eft_root.c` (which effects a stage has) |
+| 0x132D78 | 0x135F50 | `src/battle/stg_break.c` (the cut scene in which a stage breaks) |
 
 ## Landmarks in the game's code
 

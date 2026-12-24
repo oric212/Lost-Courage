@@ -4,6 +4,7 @@
 #include "battle/battle_work.h"
 #include "battle/effect.h"
 #include "battle/eft_root.h"
+#include "battle/stg_break.h"
 #include "game/save_data.h"
 #include "gfx/bubble.h"
 #include "gfx/screen_tex.h"
@@ -41,7 +42,6 @@ typedef struct {
 } ModelWork;
 
 extern EftClass D_0033FFE0;
-extern EftClass D_003400E0;
 extern EftClass D_00340230;
 extern EftClass D_00342A28;
 extern EftClass D_00343600;
@@ -497,7 +497,7 @@ void BtlScene_CreateLayers(EftGroup *group) {
         gBtlScene->unk10 = func_001F3398(gBtlScene->group, &D_00342A28, 0);
     }
     if (gBtlScene->layers & LAYER_18) {
-        gBtlScene->unk18 = func_001F3398(gBtlScene->group, &D_003400E0, 0);
+        gBtlScene->unk18 = func_001F3398(gBtlScene->group, &gStgBreakClass, 0);
     }
 }
 

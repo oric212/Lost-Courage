@@ -3,6 +3,7 @@
 #include "battle/battle_task.h"
 #include "battle/com.h"
 #include "battle/eft_root.h"
+#include "battle/stg_break.h"
 #include "game/save_data.h"
 #include "sys/file.h"
 
@@ -19,9 +20,6 @@ typedef struct {
 void *func_00211288(s32 side); /* the fighter in play */
 void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
 s32 func_00211310(void *chara, s32 a, s32 bit);
-void func_00134688(void);
-s32 func_00134720(void);
-void func_00134748(void);
 void func_00148810(s32 side);
 void func_00148888(s32 side);
 void func_001F5FD8(s32 side);
@@ -403,7 +401,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        func_00134688();
+        StgBreak_Start();
         task->state++;
         return 0;
     case 4:
@@ -432,7 +430,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (func_00134720()) {
+        if (StgBreak_IsRunning()) {
             return 0;
         }
         func_00284E68(2, 0, 1.0f);
@@ -440,7 +438,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         break;
     case 9:
         if (func_00284E08(2)) {
-            func_00134748();
+            StgBreak_Stop();
             task->state++;
         }
         break;

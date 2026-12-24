@@ -123,6 +123,13 @@ Learned on BT2:
 - A palette loop that counts up although nothing seems to use the counter: the original wrote `clut[i * 4 + 1]`, not a moving pointer. A zero stored from a float register (`swc1`) instead of `sw zero`: a float variable holds 0 at that point (`f32 dot = 0.0f;`).
 - `move $s3,$sp` behind the constants in front of a loop is an index (`out.pos[num]`) that the compiler turned into a pointer; a pointer variable of the source would be set before them. So write `planes[i]`, not `plane++`.
 - `mtc1 $zero` in front of the first test of a function: a float variable declared with `= 0.0f`, although it is set again before its real use.
+- A constant loaded before a branch and used behind both ways: a local variable set at the top (`f32 height = 270.0f;`, `Stage_GetStartPos`).
+- A plain load (`lw`) in the delay slot of the first branch: it comes from in front of the branch, never from behind it, because a load may fault. The source reads the value before the test (`StgBreak_FixModel`).
+- A table on the stack is cleared with `memset` and then gets a few values, where ours copies it from read-only data: at least three quarters of the *written* values are zero. Write all four components of each row (`StgBreak_DrawFlat`).
+- A constant used twice in a loop is hoisted when the loop has at most 256 instructions. `-da` prints the number ("real insns"); one more instruction decides it (`StgBreak_DrawModel`: `if (test()) { n++; }` instead of `n += test();`).
+- Fields of a vector stored in the order 2, 3, 0, 1 through a pointer of its own (`addiu v0,a0,16`), or three loads in front of three stores: an inline function that sets the vector (`Break_SetVec`).
+- Each result of an allocator stays in `v0` and goes straight to `a0`: every use has its own variable in its own block, not one shared variable (`StgBreakScene_Update`).
+- `li v0,1` far in front of `if (flag) { if (n == 0) return 0; n--; } return 1;`: the source has the `return 0` in the `else` (`if (n != 0) { n--; } else { return 0; }`, all `StgBreak_Update*`).
 - Two registers for one packet (`move $t4,$a3`), one of them the same for all packets of the function: one pointer variable for the whole function, and in each block the start of the packet of its own.
 - `move $v0,$v1; addiu $v1,$v1,size` when a packet is allocated: `cur = (Packet *)gPacketCur; packet = cur++; gPacketCur = (u8 *)cur;`.
 - The same register for all values of a packet (`li $t8; sd $t8` again and again) while the register numbers have their own: `value = ...; packet[4] = value;` with one variable for the function.
