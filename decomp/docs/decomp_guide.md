@@ -49,6 +49,9 @@ Learned on BT2:
 - Grids on Windows: variant names must differ in more than upper and lower case.
 - A register one higher than expected after a call: the called function returns a value, also where the caller ignores it (`BattlePhaseDemo_Update`).
 - `p = &gBattle->result; p->unk8[f()]` reads `gBattle` before the call, `gBattle->result.unk8[f()]` after it (`BattlePhaseOver_Begin`).
+- Packets for the graphics chip are one flat struct of words filled by a compound literal (`include/sys/gs.h`, `BattleHud_SetDrawEnv`). Nested arrays or structs, or a condition moved out into a variable, give different code.
+- `movn` and `movz` swapped: write the condition the other way round.
+- Constants of a local initialised struct loaded after a call: the variable before it is initialised by that call in its own declaration (`BattleHud_Draw`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

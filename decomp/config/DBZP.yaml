@@ -32,6 +32,7 @@ options:
     - config/symbols/battle_state.txt
     - config/symbols/battle_menu.txt
     - config/symbols/battle_phase.txt
+    - config/symbols/battle_hud.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
 

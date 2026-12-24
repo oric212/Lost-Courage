@@ -31,6 +31,7 @@ options:
     - config/symbols/battle_state.txt
     - config/symbols/battle_menu.txt
     - config/symbols/battle_phase.txt
+    - config/symbols/battle_hud.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
 
@@ -61,7 +62,8 @@ segments:
       - [0x0061B8, c, battle/battle_menu]
       - [0x0081F0, asm, cod/0081F0]
       - [0x009BC8, c, battle/battle_phase]
-      - [0x00ACE0, asm, cod/00ACE0]
+      - [0x00ACE0, c, battle/battle_hud]
+      - [0x00B938, asm, cod/00B938]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -90,6 +92,8 @@ segments:
       - [0x2876B0, .sdata, battle/battle_state]
       - [0x2876B8, .sdata, battle/battle_menu]
       - [0x2876C0, sdata, cod/2876C0]
+      - [0x2876C8, .sdata, battle/battle_hud]
+      - [0x2876D8, sdata, cod/2876D8]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

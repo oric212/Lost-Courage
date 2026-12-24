@@ -1,4 +1,5 @@
 #include "common.h"
+#include "battle/battle_hud.h"
 #include "battle/battle_main.h"
 #include "battle/battle_menu.h"
 #include "battle/battle_phase.h"
@@ -65,12 +66,6 @@ typedef struct {
 
 extern ModelTestView *D_00387A40;
 
-void func_0010ACE0(void);
-void func_0010AD18(void);
-void func_0010AED8(void);
-void func_0010AF00(void);
-void func_0010AF08(void);
-void func_0010B008(void);
 void func_001F8760(BattleResult *result);
 s32 func_0020A658(s32 side);
 s32 func_0020A758(s32 side);
@@ -355,7 +350,7 @@ void BattleState_Reset(void) {
     }
     Battle_ClearResult();
     BattleMenu_Reset();
-    func_0010ACE0();
+    BattleHud_Reset();
     BattleTime_Reset(&gBattle->result.time);
     BattleState_Call(gBattleState->table[gBattleState->phase].begin, gBattleState->phase);
 }
@@ -363,7 +358,7 @@ void BattleState_Reset(void) {
 void BattleState_Init(void) {
     gBattleState = Mem_Alloc(sizeof(BattleState));
     memset(gBattleState, 0, sizeof(BattleState));
-    func_0010AD18();
+    BattleHud_Init();
     BattleMenu_Init(0);
     BattleState_Reset();
 }
@@ -375,7 +370,7 @@ void BattleState_Exit(void) {
     Mem_Free(gBattleState);
     gBattleState = NULL;
     BattleMenu_Exit();
-    func_0010AED8();
+    BattleHud_Exit();
 }
 
 /* Pauses the battle when a player asks for it. */
@@ -443,12 +438,12 @@ s32 BattleState_Next(void) {
         BattleState_Call(gBattleState->table[gBattleState->phase].begin, gBattleState->phase);
     }
     if (gBattle->setup.mode == 6) {
-        func_0010B008();
+        BattleHud_DrawBars();
         return 0;
     }
-    func_0010AF00();
+    BattleHud_Update();
     if (!(gBattle->flags & 0x2000)) {
-        func_0010AF08();
+        BattleHud_Draw();
     }
     func_00284CD8();
     if (Menu_IsDirty()) {

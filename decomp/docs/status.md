@@ -10,7 +10,7 @@ Written 2026-12-24. Rewrite this file when the state changes.
 - Both images split and rebuild byte-identical from assembly (`configure.py`, `ninja`).
 
 - The compiler and its flags are settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8` reproduces the first modules.
-- Linked as C: `src/main.c` (start-up), `src/sys/file.c` (file layer), `src/sys/adx.c` (streamed sound), `src/battle/battle_main.c` (battle set-up, main loop, shutdown), `src/battle/battle_task.c` (changing fighters and stage during a battle), `src/battle/battle_state.c` (phases of a battle, clock, result) and `src/battle/battle_menu.c` (pause and end menus with their tables; four drawing functions still in assembly), and `src/battle/battle_phase.c` (what each phase of a battle does). `python scripts/progress.py` gives the figures.
+- Linked as C: `src/main.c` (start-up), `src/sys/file.c` (file layer), `src/sys/adx.c` (streamed sound), `src/battle/battle_main.c` (battle set-up, main loop, shutdown), `src/battle/battle_task.c` (changing fighters and stage during a battle), `src/battle/battle_state.c` (phases of a battle, clock, result) and `src/battle/battle_menu.c` (pause and end menus with their tables; four drawing functions still in assembly), `src/battle/battle_phase.c` (what each phase of a battle does) and `src/battle/battle_hud.c` (frame of the on-screen display). `python scripts/progress.py` gives the figures.
 
 ## Open
 

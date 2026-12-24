@@ -1,4 +1,5 @@
 #include "common.h"
+#include "battle/battle_hud.h"
 #include "battle/battle_main.h"
 #include "battle/battle_menu.h"
 #include "battle/battle_phase.h"
@@ -27,19 +28,6 @@ typedef struct {
 extern PhaseChar **D_00387A40;
 
 s32 rand(void);
-void func_0010B0C8(void);
-void func_0010B158(void);
-void func_0010B1E8(void);
-void func_0010B278(void);
-void func_0010B308(void);
-void func_0010B398(void);
-void func_0010B428(void);
-void func_0010B490(void);
-void func_0010B4F8(void);
-void func_0010B568(void);
-void func_0010B5D0(void);
-void func_0010B638(void);
-void func_0010B658(void);
 s32 func_0020ADA0(s32 side);
 s32 func_0020B328(s32 side);
 s32 func_0020BF00(s32 side);
@@ -276,7 +264,7 @@ s32 BattlePhaseWin_Begin(BattlePhaseArg *arg) {
             arg->work.talk.line[0] = rand() % 2 + 3;
             arg->work.step = 0;
         }
-        func_0010B428();
+        BattleHud_ShowWin();
     } else {
         arg->work.talk.side[0] = other;
         if (func_0020B328(other)) {
@@ -286,12 +274,12 @@ s32 BattlePhaseWin_Begin(BattlePhaseArg *arg) {
         }
         arg->work.step = 0;
         arg->work.talk.line[0] = 42;
-        func_0010B490();
+        BattleHud_ShowLose();
     }
     gBattle->flags |= 0x200;
     func_0029BAC0(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
-    func_0010B658();
-    func_0010B638();
+    BattleHud_StopUnkD0();
+    BattleHud_StopUnkF70();
     return 1;
 }
 
@@ -358,7 +346,7 @@ s32 BattlePhaseWin_End(BattlePhaseArg *arg) {
 s32 BattlePhaseFight_Begin(BattlePhaseArg *arg) {
     gBattle->flags &= ~0x200;
     gBattle->flags &= ~0x400;
-    func_0010B568();
+    BattleHud_StartUnkF70();
     return 1;
 }
 
@@ -373,7 +361,7 @@ s32 BattlePhaseFight_Next(BattlePhaseArg *arg) {
         }
     } else {
         if (gBattle->setup.mode == 4 && func_0020BF00(0)) {
-            func_0010B4F8();
+            BattleHud_ShowUnk119630();
         }
         if (!BattleMenu_Update(arg->players->pausedBy, 0)) {
             if (arg->check != NULL && arg->check(arg->players)) {
@@ -403,14 +391,14 @@ s32 BattlePhaseOver_Begin(BattlePhaseArg *arg) {
     if (BattleResult_IsKo()) {
         result = &gBattle->result;
         if (result->unk8[BattleResult_Side1Won()] & 0x4000000000000LL) {
-            func_0010B278();
+            BattleHud_ShowKo2();
         } else {
-            func_0010B1E8();
+            BattleHud_ShowKo();
         }
     } else if (BattleResult_IsTimeUp()) {
-        func_0010B308();
+        BattleHud_ShowTimeUp();
     } else if (BattleResult_IsRingOut()) {
-        func_0010B398();
+        BattleHud_ShowRingOut();
     }
     return 1;
 }
@@ -434,7 +422,7 @@ s32 BattlePhaseReady_Begin(BattlePhaseArg *arg) {
     gBattle->flags |= 0x200;
     arg->work.step = 0;
     func_0029BAC0(&arg->work.wait.timer, 0.8f, 0.0f, 1.0f);
-    func_0010B5D0();
+    BattleHud_StartUnkD0();
     return 1;
 }
 
@@ -446,7 +434,7 @@ s32 BattlePhaseReady_Next(BattlePhaseArg *arg) {
     switch (arg->work.step) {
         case 0:
             if (func_0029BAF8(&arg->work.wait.timer)) {
-                func_0010B0C8();
+                BattleHud_ShowReady();
                 gBattle->flags &= ~0x200;
                 gBattle->flags |= 0x400;
                 func_0029BAC0(&arg->work.wait.timer, 2.0f, 0.0f, 1.0f);
@@ -463,7 +451,7 @@ s32 BattlePhaseReady_Next(BattlePhaseArg *arg) {
 }
 
 s32 BattlePhaseReady_End(BattlePhaseArg *arg) {
-    func_0010B158();
+    BattleHud_ShowFight();
     return 1;
 }
 
