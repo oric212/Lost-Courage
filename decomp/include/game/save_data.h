@@ -10,7 +10,9 @@ typedef struct {
 
 /* Options and progress, kept on the memory card. Only the fields used so far. */
 typedef struct {
-    u8 unk0[0x81C];
+    u8 unk0[0x808];
+    s32 unk808;
+    u8 unk80C[0x10];
     s32 unk81C;
     u8 unk820[0x7E8];
     u32 flags; /* bit 0: the second voice language */

@@ -42,6 +42,7 @@ options:
     - config/symbols/effect_hit.txt
     - config/symbols/stg_col.txt
     - config/symbols/com_seq.txt
+    - config/symbols/effect.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -93,7 +94,9 @@ segments:
       - [0x021550, c, battle/com_move]
       - [0x023140, c, battle/com_path]
       - [0x024768, c, battle/com_state]
-      - [0x026098, asm, cod/026098]
+      - [0x026098, c, battle/battle_scene]
+      - [0x026D40, c, battle/effect_cam]
+      - [0x027018, asm, cod/027018]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -129,7 +132,8 @@ segments:
       - [0x26D0A8, rodata, cod/26D0A8]
       - [0x26D0B0, .rodata, battle/com_path]
       - [0x26D0C8, .rodata, battle/com_state]
-      - [0x26D450, rodata, cod/26D450]
+      - [0x26D450, .rodata, battle/battle_scene]
+      - [0x26D468, rodata, cod/26D468]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -163,7 +167,9 @@ segments:
       - [0x2876EC, .sdata, battle/stg_col]
       - [0x2876F0, .sdata, battle/stg_trace]
       - [0x2876FC, .sdata, battle/com]
-      - [0x287700, sdata, cod/287700]
+      - [0x287700, .sdata, battle/battle_scene]
+      - [0x287708, .sdata, battle/effect_cam]
+      - [0x28770C, sdata, cod/28770C]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

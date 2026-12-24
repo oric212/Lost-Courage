@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_main.h"
 #include "battle/effect.h"
+#include "battle/battle_scene.h"
 #include "battle/battle_state.h"
 #include "battle/battle_task.h"
 #include "battle/com.h"
@@ -35,14 +36,6 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_00126098(s32 a);
-void func_001261E0(void);
-void func_00126258(void);
-void func_001262A0(void);
-void func_001262D0(s32 a);
-void func_001263D0(s32 a);
-void func_00126688(s32 a);
-void func_001268E8(void);
 void func_001F5A98(void);
 void func_001F6C38(s32 a);
 void func_001F6CF8(void);
@@ -480,7 +473,7 @@ void Battle_InitScene(void) {
     BattleState_Init();
     func_00242F60();
     func_00242300();
-    func_00126098(0);
+    BtlScene_Init(0);
     gBattle->unkB0 = gBattle->archive + (gBattle->archive[2] >> 2);
     gBattle->unkB4 = gBattle->archive + (gBattle->archive[4] >> 2);
     gBattle->unk2C = NULL;
@@ -500,7 +493,7 @@ void Battle_Restart(void) {
     gBattle->flags &= ~0x1000;
     gBattle->flags &= ~0x2000;
     File_ResetQueue();
-    func_001262D0(0);
+    BtlScene_Reset(0);
     if (work->unk2C != NULL) {
         Mem_Free(work->unk2C);
         work->unk2C = NULL;
@@ -532,7 +525,7 @@ void Battle_Restart(void) {
     Com_ResetAll();
     func_0025BE48();
     func_0025A310();
-    func_001262D0(loaded != 0);
+    BtlScene_Reset(loaded != 0);
     func_00280BC0();
     BattleState_Reset();
     func_002422C8();
@@ -549,7 +542,7 @@ void Battle_ExitScene(void) {
     func_00280DE8();
     func_0025BEE0();
     func_0025A468();
-    func_001261E0();
+    BtlScene_Term();
     Com_Term();
     func_001F6CF8();
     func_0025E5D8();
@@ -607,12 +600,12 @@ s32 Battle_Update(void) {
     single = 0;
     func_001F71B0();
     func_001F7860();
-    func_00126258();
+    BtlScene_Update();
     func_00260F80();
     EffectHit_Update();
-    func_001262A0();
+    BtlScene_PostUpdate();
     func_001F7FE0();
-    func_001268E8();
+    BtlScene_CheckStageChange();
     func_0025BF08(0);
     func_0025C098(func_002112A0(0)->unk1534);
     func_0025BF08(1);
@@ -656,7 +649,7 @@ s32 Battle_Update(void) {
     func_00243680();
     func_002423F8();
     func_00280E30();
-    func_00126688(single);
+    BtlScene_SetSingleView(single);
     return single;
 }
 
@@ -673,7 +666,7 @@ s32 Battle_Draw(void) {
     }
     func_00265EB8(0);
     func_002810B0();
-    func_001263D0(1);
+    BtlScene_Draw(1);
     func_00278F00();
     func_002810E8();
     if (BattleState_Next()) {
@@ -707,11 +700,11 @@ s32 Battle_DrawSplit(void) {
     func_002810B0();
     func_0025BF08(0);
     func_0025C058();
-    func_001263D0(1);
+    BtlScene_Draw(1);
     func_00278F00();
     func_0025BF08(1);
     func_0025C058();
-    func_001263D0(0);
+    BtlScene_Draw(0);
     func_00278F00();
     func_002810E8();
     func_00271560(0, 0x1FF, 0, 0x1BF);

@@ -54,13 +54,6 @@ typedef struct {
     s32 side;
 } ComChara;
 
-/* What an effect belongs to. */
-typedef struct {
-    u8 unk0[0x18];
-    s16 kind;
-} ComBlast;
-
-f32 func_00127AB8(Effect *effect); /* guess: its radius */
 f32 func_001FA308(ComChara *chara);
 f32 func_001FA318(ComChara *chara);
 s32 func_001FA390(ComChara *chara);
@@ -112,7 +105,7 @@ void Com_UpdateState(ComWork *com) {
 /* The blasts of the other fighter that come closer. */
 void Com_LookForThreat(ComWork *com) {
     ComThreat *threat = &com->state.threat;
-    EffectWork *work = func_001272E0();
+    EffectWork *work = EftHit_GetList();
     Effect *effect;
     VuVec move;
     VuVec way;
@@ -142,7 +135,7 @@ void Com_LookForThreat(ComWork *com) {
             continue;
         }
         dist -= func_002086B0(com->side);
-        dist -= func_00127AB8(effect);
+        dist -= EftHit_GetRadiusA(effect);
         if (dist < 0.0f) {
             dist = 0.0f;
         }
@@ -150,8 +143,8 @@ void Com_LookForThreat(ComWork *com) {
             threat->time = dist / speed;
         }
         if (effect->type == 0) {
-            if (effect->unk68 != NULL) {
-                switch (((ComBlast *)effect->unk68)->kind) {
+            if (effect->blast != NULL) {
+                switch (effect->blast->kind) {
                 case 0:
                 case 4:
                 case 8:
@@ -163,7 +156,7 @@ void Com_LookForThreat(ComWork *com) {
                 }
             }
         } else if (effect->data != NULL) {
-            switch (effect->data->unk4) {
+            switch (effect->data->kind) {
             case 0:
             case 1:
                 threat->unk10++;

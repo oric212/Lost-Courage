@@ -1,0 +1,121 @@
+#include "common.h"
+#include "battle/battle_scene.h"
+#include "battle/battle_work.h"
+#include "sys/lib.h"
+
+/* The camera cut of an attack: plays a recorded camera along with the fighter. */
+
+typedef struct {
+    EftCamArg arg;
+    u8 isActive;
+    u8 isPaused;
+    u8 isHold; /* stays on the last picture */
+    s32 side;
+} EftCam; /* 0x14 */
+
+typedef struct {
+    u8 unk0[0x18580];
+} CharFile;
+
+typedef struct {
+    CharFile *file;
+} CharFiles;
+
+extern CharFiles *D_00387A40;
+
+void *func_001EBEB8(s32 heap, s32 size);
+void func_001EBF50(s32 heap, void *ptr);
+s32 func_001EBFD8(void);
+f32 func_0020A2F8(s32 side);
+s32 func_0020A700(s32 side);
+void func_0025A490(s32 anim);
+f32 func_0025AAD0(void); /* length */
+f32 func_0025AAF0(void); /* time */
+void func_0025AB10(f32 time);
+void func_0025ABC8(void);
+void func_0025AC40(void);
+void func_0025AC90(CharFile *file);
+
+EftCam *gEftCam = NULL;
+
+void EftCam_Init(void) {
+    gEftCam = func_001EBEB8(func_001EBFD8(), sizeof(EftCam));
+    memset(gEftCam, 0, sizeof(EftCam));
+}
+
+void EftCam_Term(void) {
+    func_001EBF50(func_001EBFD8(), gEftCam);
+    gEftCam = NULL;
+}
+
+void EftCam_Clear(void) {
+    if (gEftCam != NULL) {
+        memset(gEftCam, 0, sizeof(EftCam));
+    }
+}
+
+void EftCam_Start(EftCamArg *arg) {
+    gEftCam->arg = *arg;
+    func_0025A490(arg->anim);
+    if (arg->side != -1) {
+        func_0025AC90(&D_00387A40->file[arg->side]);
+    }
+    func_0025AB10(0.0f);
+    func_0025ABC8();
+    gEftCam->side = arg->side;
+    gEftCam->isActive = 1;
+    gEftCam->isHold = 0;
+}
+
+void EftCam_SetHold(s32 isHold) {
+    gEftCam->isHold = isHold;
+}
+
+void EftCam_SetPaused(u8 isPaused) {
+    if (gEftCam->isActive) {
+        gEftCam->isPaused = isPaused;
+    }
+}
+
+s32 EftCam_IsPaused(void) {
+    return gEftCam->isPaused;
+}
+
+s32 EftCam_IsActive(void) {
+    return gEftCam->isActive;
+}
+
+void EftCam_Stop(void) {
+    if (gEftCam->isActive) {
+        func_0025AC40();
+        gEftCam->isActive = 0;
+    }
+}
+
+void EftCam_Update(void) {
+    f32 time = 0.0f;
+
+    if (!gEftCam->isActive || gEftCam->isPaused || (gBattle->flags & BATTLE_FLAG_100)) {
+        return;
+    }
+    if (gEftCam->side != -1) {
+        if (func_0020A700(gEftCam->side)) {
+            if (gEftCam->arg.unk8 == 0x61) {
+                time = func_0020A2F8(gEftCam->side) + 1.0f;
+            } else {
+                time += func_0020A2F8(gEftCam->side);
+            }
+        }
+    } else {
+        time = func_0025AAF0() + 2.0f;
+    }
+    if (func_0025AAD0() < time) {
+        func_0025AB10(func_0025AAD0());
+        if (!gEftCam->isHold) {
+            func_0025AC40();
+            gEftCam->isActive = 0;
+        }
+    } else {
+        func_0025AB10(time);
+    }
+}

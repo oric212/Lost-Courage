@@ -114,6 +114,9 @@ Learned on BT2:
 - `lw s3; move s2,s3`: a value read once and copied to a second variable, with other statements between the two (`Com_CheckHeight`).
 - A long sum is added in another order: the compiler regroups one expression, but not separate `sum += x;` statements (`Com_UpdateTargetParts`).
 - Tables of cases can be read from the image: write the `switch` in the order of the bodies' addresses (`Com_GetAction`).
+- A constant loaded inside a loop, before a branch that does not need it: a variable of its own (`single = 1;`) set there (`BtlScene_CheckStageChange`).
+- A pointer that walks a list has the register of the counter: the compiler keeps the copy with the later last use. `next = cur + 1; effect = cur; cur = next;` keeps `cur` (same function).
+- `nop` behind a `jal` whose argument register was set in front of an earlier branch: the original calls without the argument, through a declaration without prototype (`BtlScene_IsEffectHidden`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

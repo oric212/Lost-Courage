@@ -9,7 +9,7 @@
 typedef struct {
     s32 shape; /* 0: a sphere that moves, 1: a beam */
     f32 scale; /* of the radius, against the stage */
-    s32 unk8;
+    f32 unk8;
     union {
         ColSphere *sphere;
         ColCapsule *beam;
@@ -30,25 +30,70 @@ typedef struct {
     s32 flags; /* 1: hit the stage, 2: a fighter, 4: another effect */
 } EffectHit; /* 0xD0 */
 
+/* The definition of a technique. */
 typedef struct {
-    s32 unk0;
-    s32 unk4;
+    s32 id;
+    s32 class;
     s32 kind;
+    s32 unkC;
+    s32 power;
+    u8 unk14[0x18];
+    s32 flags2;
+    s32 flags;
+    s16 unk34;
+    s8 maxHits;
+    s8 unk37;
 } EffectParam;
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8[0x18];
+    u8 unk0[8];
+    f32 unk8;
+} EffectModel;
+
+/* A technique in use. */
+typedef struct {
+    s32 side;
+    s32 kind;
+    s32 unk8;
+    u8 unkC[0x14];
     EffectParam *param;
+    EffectModel *unk24;
 } EffectData;
+
+/* A small blast. */
+typedef struct {
+    s64 unk0[2];
+    u8 unk10[2];
+    s16 side;
+    u8 unk14[2];
+    s16 unk16;
+    s16 kind;
+    u8 unk1A;
+    u8 unk1B;
+    u8 unk1C[4];
+    f32 unk20;
+    u8 unk24[0xC];
+    s32 power;
+    u8 unk34[0xC];
+} EffectBlast; /* 0x40 */
+
+/* What the hit tests tell the task of an effect. */
+typedef struct EftTask {
+    s32 unk0;
+    s32 flags; /* 0x3F: what it hit, 0x200: that is shown already, 0x4000: hits several times */
+    s16 result;
+    s8 countA;
+    s8 hitCount;
+    s32 unkC;
+    VuVec pos;
+} EftTask;
 
 /* A blast, beam or the like of a fighter. */
 typedef struct {
     s32 side;
     s32 unk4;
-    s32 power; /* guess */
-    s32 type;
+    s32 power;
+    s32 type; /* 0: a blast, 1: a technique */
     u8 unk10[0x10];
     VuVec pos;
     VuVec prevPos;
@@ -56,9 +101,9 @@ typedef struct {
     s32 flags;
     s32 unk54;
     u8 unk58[8];
-    void *unk60;
+    EftTask *task;
     EffectData *data;
-    void *unk68;
+    EffectBlast *blast;
     s32 unk6C;
     EffectHit hit;
     u8 unk140[0x40];
@@ -67,24 +112,48 @@ typedef struct {
 typedef struct {
     Effect effect[EFFECT_NUM];
     s32 num;
-} EffectWork;
+} EffectWork; /* 0x6010 */
 
-EffectWork *func_001272E0(void);
-void func_00127320(s32 idx, s32 event, f32 *pos);
-s32 func_00127480(Effect *effect, s32 what); /* can hit 0: the stage, 1: a fighter, 2: another effect */
-s32 func_001275A0(Effect *effect);
-s32 func_00127600(Effect *effect);
-s32 func_00127828(Effect *a, Effect *b); /* 1: the first loses, 2: the second, 4: they struggle */
-s32 func_00127888(Effect *effect);
-void func_001278A8(Effect *effect);
-s32 func_001278C0(Effect *effect);
-s32 func_001278D8(Effect *effect);
-s32 func_00127908(Effect *effect);
-void func_00127938(Effect *effect);
-void func_00127958(Effect *effect, s32 value);
-s32 func_00127970(Effect *effect);
-s32 func_00127988(Effect *effect);
-void func_001279F8(s32 idx, ColTri *tri);
+void EftHit_Init(void);
+void EftHit_Term(void);
+Effect *EftHit_GetNew(void);
+void EftHit_Add(Effect *effect);
+void EftHit_BeginFrame(void);
+EffectWork *EftHit_GetList(void);
+s32 EftHit_GetTaskFlags(u32 idx);
+void EftHit_SetTaskFlag(u32 idx, s32 flag, f32 *pos);
+void EftHit_SpawnImpacts(void);
+s32 EftHit_CanHit(Effect *effect, s32 what); /* 0: the stage, 1: a fighter, 2: another effect */
+s32 EftHit_IsStoppedByHit(Effect *effect);
+s32 EftHit_RearmImpact(Effect *effect);
+s32 EftHit_ClashTech(Effect *a, Effect *b);
+s32 EftHit_Clash(Effect *a, Effect *b); /* 1: the first loses, 2: the second, 3: both, 4: they struggle */
+s32 EftHit_IsMultiHit(Effect *effect);
+void EftHit_IncHitCount(Effect *effect);
+s32 EftHit_GetHitCount(Effect *effect);
+s32 EftHit_GetMaxHits(Effect *effect);
+s32 EftHit_GetDefUnk37(Effect *effect);
+void EftHit_IncCountA(Effect *effect);
+void EftHit_SetCountA(Effect *effect, s32 count);
+s32 EftHit_GetCountA(Effect *effect);
+s32 EftHit_HasDefFlag20(Effect *effect);
+s32 EftHit_HasDefFlag8(Effect *effect);
+void EftHit_NotifyBlastTask(u32 idx, ColTri *tri);
+s32 EftHit_IsRushHit(Effect *effect);
+f32 EftHit_GetRadiusA(Effect *effect);
+f32 EftHit_GetRadiusB(Effect *effect);
+void EftHit_SetRadiusA(Effect *effect, f32 radius);
+void EftHit_SetRadiusB(Effect *effect, f32 radius);
+void EftHit_UpdateResults(void);
+s32 EftHit_CalcResult(Effect *effect);
+void EftHitArena_Init(void);
+void EftHitArena_Term(void);
+void EftHitArena_Reset(void);
+f32 EftHit_GetScale(Effect *effect);
+f32 EftHit_InitRadius(Effect *effect);
+void EftHit_InitMultiHit(Effect *effect);
+void EftHit_SpawnBlastImpact(Effect *effect);
+void EftHit_SpawnTechImpact(Effect *effect);
 
 void EffectHit_Update(void);
 

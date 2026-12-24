@@ -185,7 +185,7 @@ void EffectHit_PrepareAll(void) {
         EffectHit_PrepareSphere, EffectHit_PrepareBeam, EffectHit_PrepareNone, EffectHit_PrepareNone,
         EffectHit_PrepareNone,   EffectHit_PrepareNone, EffectHit_PrepareNone,
     };
-    EffectWork *work = func_001272E0();
+    EffectWork *work = EftHit_GetList();
     s32 i;
 
     for (i = 0; i < work->num; i++) {
@@ -306,12 +306,12 @@ s32 EffectHit_NoneVsChara(Chara *chara, EffectHit *hit) {
 
 void EffectHit_HitChara(Effect *effect, s32 side, s32 idx) {
     if (func_002029C8(side, effect)) {
-        if (func_00127600(effect)) {
-            func_00127320(idx, 2, effect->hit.contact);
+        if (EftHit_RearmImpact(effect)) {
+            EftHit_SetTaskFlag(idx, 2, effect->hit.contact);
         }
     } else if (func_00202AA8(side, effect)) {
-        if (func_00127600(effect)) {
-            func_00127320(idx, 1, effect->hit.contact);
+        if (EftHit_RearmImpact(effect)) {
+            EftHit_SetTaskFlag(idx, 1, effect->hit.contact);
         }
     }
 }
@@ -323,36 +323,36 @@ void EffectHit_HitCharaMulti(Effect *effect, s32 side, s32 idx) {
     s32 count;
     s32 num;
 
-    func_00127938(effect);
-    interval = func_00127908(effect);
-    max = func_001278D8(effect);
-    count = func_00127970(effect);
-    num = func_001278C0(effect);
+    EftHit_IncCountA(effect);
+    interval = EftHit_GetDefUnk37(effect);
+    max = EftHit_GetMaxHits(effect);
+    count = EftHit_GetCountA(effect);
+    num = EftHit_GetHitCount(effect);
     if (max < num) {
-        func_00127320(idx, 1, effect->hit.contact);
+        EftHit_SetTaskFlag(idx, 1, effect->hit.contact);
         return;
     }
     if (num > 0 && count < interval) {
-        if (!func_00127988(effect)) {
-            func_00127320(idx, 0x8000, effect->hit.contact);
+        if (!EftHit_HasDefFlag20(effect)) {
+            EftHit_SetTaskFlag(idx, 0x8000, effect->hit.contact);
         }
     } else if (func_002029C8(side, effect)) {
-        func_001278A8(effect);
-        func_00127958(effect, 0);
-        if (!func_00127988(effect)) {
-            func_00127320(idx, 0x8000, effect->hit.contact);
+        EftHit_IncHitCount(effect);
+        EftHit_SetCountA(effect, 0);
+        if (!EftHit_HasDefFlag20(effect)) {
+            EftHit_SetTaskFlag(idx, 0x8000, effect->hit.contact);
         }
-        if (func_00127600(effect)) {
-            func_00127320(idx, 2, effect->hit.contact);
+        if (EftHit_RearmImpact(effect)) {
+            EftHit_SetTaskFlag(idx, 2, effect->hit.contact);
         }
     } else if (func_00202AA8(side, effect)) {
-        func_001278A8(effect);
-        func_00127958(effect, 0);
-        if (!func_00127988(effect)) {
-            func_00127320(idx, 0x8000, effect->hit.contact);
+        EftHit_IncHitCount(effect);
+        EftHit_SetCountA(effect, 0);
+        if (!EftHit_HasDefFlag20(effect)) {
+            EftHit_SetTaskFlag(idx, 0x8000, effect->hit.contact);
         }
-        if (func_00127600(effect)) {
-            func_00127320(idx, 1, effect->hit.contact);
+        if (EftHit_RearmImpact(effect)) {
+            EftHit_SetTaskFlag(idx, 1, effect->hit.contact);
         }
     }
 }
@@ -362,14 +362,14 @@ void EffectHit_CharaPass(void) {
         EffectHit_SphereVsChara, EffectHit_BeamVsChara, EffectHit_NoneVsChara, EffectHit_NoneVsChara,
         EffectHit_NoneVsChara,   EffectHit_NoneVsChara, EffectHit_NoneVsChara,
     };
-    EffectWork *work = func_001272E0();
+    EffectWork *work = EftHit_GetList();
     s32 i;
 
     for (i = 0; i < work->num; i++) {
         Effect *effect = &work->effect[i];
         f32 *contact = work->effect[i].hit.contact;
 
-        if (func_00127480(&work->effect[i], 1)) {
+        if (EftHit_CanHit(&work->effect[i], 1)) {
             s32 side = effect->side ^ 1;
 
             if (test[effect->hit.shape](&D_00387A40->chara[side], &work->effect[i].hit)) {
@@ -381,14 +381,14 @@ void EffectHit_CharaPass(void) {
                         continue;
                     }
                     if (func_002023D0(side, effect)) {
-                        func_00127320(i, 0x40, work->effect[i].hit.contact);
+                        EftHit_SetTaskFlag(i, 0x40, work->effect[i].hit.contact);
                         func_001A6028(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202630(side, effect)) {
-                        func_00127320(i, 0x80, contact);
+                        EftHit_SetTaskFlag(i, 0x80, contact);
                         func_001A6028(contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202798(side, effect)) {
-                        func_00127320(i, 0x20, contact);
-                    } else if (func_00127888(effect)) {
+                        EftHit_SetTaskFlag(i, 0x20, contact);
+                    } else if (EftHit_IsMultiHit(effect)) {
                         EffectHit_HitCharaMulti(effect, side, i);
                     } else {
                         EffectHit_HitChara(effect, side, i);
@@ -532,17 +532,17 @@ s32 EffectHit_BeamVsSphere(EffectHit *a, EffectHit *b) {
 }
 
 void EffectHit_ClashPass(void) {
-    EffectWork *work = func_001272E0();
+    EffectWork *work = EftHit_GetList();
     s32 i;
     s32 j;
 
     for (i = 0; i < work->num - 1; i++) {
-        if (func_00127480(&work->effect[i], 2)) {
+        if (EftHit_CanHit(&work->effect[i], 2)) {
             for (j = i; j < work->num; j++) {
                 s32 isHit = 0;
 
                 if (work->effect[i].side != work->effect[j].side) {
-                    if (func_00127480(&work->effect[j], 2)) {
+                    if (EftHit_CanHit(&work->effect[j], 2)) {
                         s32 result;
 
                         if (work->effect[i].hit.shape == 0 && work->effect[j].hit.shape == 0) {
@@ -569,28 +569,28 @@ void EffectHit_ClashPass(void) {
                                 }
                             }
                         }
-                        result = func_00127828(&work->effect[i], &work->effect[j]);
+                        result = EftHit_Clash(&work->effect[i], &work->effect[j]);
                         if (isHit) {
                             work->effect[i].hit.flags |= 4;
                             if (result & 1) {
-                                func_00127320(i, 8, work->effect[i].hit.pos);
+                                EftHit_SetTaskFlag(i, 8, work->effect[i].hit.pos);
                             }
                             if (result & 2) {
-                                func_00127320(j, 8, work->effect[j].hit.pos);
+                                EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                             }
                             if (result & 4) {
                                 if (func_0020B158()) {
-                                    func_00127320(i, 8, work->effect[i].hit.pos);
-                                    func_00127320(j, 8, work->effect[j].hit.pos);
+                                    EftHit_SetTaskFlag(i, 8, work->effect[i].hit.pos);
+                                    EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                                 } else if (BattleState_GetPhase() >= 4) {
-                                    func_00127320(i, 8, work->effect[i].hit.pos);
-                                    func_00127320(j, 8, work->effect[j].hit.pos);
+                                    EftHit_SetTaskFlag(i, 8, work->effect[i].hit.pos);
+                                    EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                                 } else {
                                     func_0020CD70(0);
                                     func_0020CD70(1);
                                     if (!func_001A7AA8()) {
-                                        func_00127320(i, 0x100, work->effect[i].hit.pos);
-                                        func_00127320(j, 0x100, work->effect[j].hit.pos);
+                                        EftHit_SetTaskFlag(i, 0x100, work->effect[i].hit.pos);
+                                        EftHit_SetTaskFlag(j, 0x100, work->effect[j].hit.pos);
                                         func_001A7840(work->effect[i].hit.pos, &work->effect[i], &work->effect[j]);
                                     }
                                 }
@@ -727,19 +727,19 @@ void EffectHit_PlayStageSound(Effect *effect) {
 }
 
 void EffectHit_StagePass(void) {
-    EffectWork *work = func_001272E0();
+    EffectWork *work = EftHit_GetList();
     s32 i;
 
     for (i = 0; i < work->num; i++) {
         Effect *effect = &work->effect[i];
 
-        if (func_00127480(effect, 0)) {
+        if (EftHit_CanHit(effect, 0)) {
             s32 isBig = 0;
 
             if (effect->data != NULL) {
                 EffectParam *param = effect->data->param;
 
-                if (param->unk4 == 0) {
+                if (param->class == 0) {
                     if (param->kind == 4) {
                         isBig = 1;
                     }
@@ -748,9 +748,9 @@ void EffectHit_StagePass(void) {
                 }
             }
             if (EffectHit_TestStage(&effect->hit, effect->type == 0, isBig)) {
-                if (func_001275A0(effect)) {
-                    func_00127320(i, 4, effect->hit.contact);
-                    func_001279F8(i, &effect->hit.tri);
+                if (EftHit_IsStoppedByHit(effect)) {
+                    EftHit_SetTaskFlag(i, 4, effect->hit.contact);
+                    EftHit_NotifyBlastTask(i, &effect->hit.tri);
                     EffectHit_PlayStageSound(effect);
                     if (effect->type == 1) {
                         func_0020D048(effect->pos, 100.0f, 1500.0f, 3.0f, 0.5f);

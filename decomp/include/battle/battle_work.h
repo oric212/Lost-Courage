@@ -112,6 +112,7 @@ typedef struct {
 
 #define BATTLE_FLAG_1 0x1
 #define BATTLE_FLAG_SPLIT 0x2 /* both players on their own half of the screen */
+#define BATTLE_FLAG_100 0x100 /* guess: the fight stands still */
 #define BATTLE_FLAG_RETRY 0x8000 /* start again with the same fighters */
 
 extern BattleWork *gBattle;
