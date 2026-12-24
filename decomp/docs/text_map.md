@@ -1,0 +1,33 @@
+# Code map
+
+Read from the executables on 2026-12-24 by static analysis; nothing is confirmed by matching yet. Ends are exclusive. Function counts come from BT2-Recomp's function map (Ghidra plus call targets).
+
+## Main executable (`SLUS_214.41`)
+
+| Start | End | Functions | What | Evidence |
+| --- | --- | ---: | --- | --- |
+| 0x100000 | 0x100258 | 3 | Sony's startup code | Entry point 0x100008 |
+| 0x100258 | 0x2B2388 | 7,041 | The game's own code | All 2,981 functions that use `$gp` lie here |
+| 0x2B2388 | 0x2B30E0 | 29 | Not known: end of the game or start of CRI | No `$gp`, no strings |
+| 0x2B30E0 | about 0x30C930 | about 3,138 | CRI: Sofdec, ADXT 9.71, ADXF 7.44 and their file layers | Version and error strings |
+| about 0x30C930 | 0x33B67C | about 928 | Sony's libraries, C library, compiler runtime | Error and semaphore names, call patterns |
+| 0x33B680 | 0x33F350 | | VU1 microprograms (`.vutext`) | Section table |
+
+Data: `.data` 0x33F400, `.rodata` 0x36C180, `.lit4` 0x383E00, `.sdata` 0x387680, `.sbss` 0x387E80, `.bss` 0x387F80 to 0x3B3038. `$gp` is 0x38BDF0.
+
+Inside the game's code, 0x26BB48 to 0x2712B0 is the only run of more than 0x3000 bytes without `$gp`.
+
+## Menu overlay (`BIN/DBZP.BIN`)
+
+Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (at least 494 functions, none using `$gp`), data to 0x43058F.
+
+## Landmarks in the game's code
+
+| Address | What | Evidence |
+| --- | --- | --- |
+| 0x100388 | `main`: IOP restart, IRX modules | Called by the entry point |
+| 0x100708, 0x100950, 0x100C40 | Archive set-up: `zs2us.dir`, `zs2us_1.afs`, `zs2us_2.afs` | Strings |
+| 0x244708 to 0x259740 | Menu screens (shop, edit, password, items, map) | Flash label strings |
+| 0x24BE80, 0x24BEA8 | Movies `zs2usop.sfd`, `zs2used.sfd` | Strings |
+| 0x28A0B8, 0x28A578 | Memory card; also looks for the first game's save (`BASLUS-21227`) | Strings |
+| 0x299380 | Loading screen | `now_loading` |

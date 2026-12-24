@@ -1,0 +1,58 @@
+name: Dragon Ball Z - Budokai Tenkaichi 2 (USA) (SLUS-21441)
+sha1: 64ca01af0124c6dc9be50e30e7ca861b9814fddd
+options:
+  basename: SLUS_214.41
+  target_path: disc/SLUS_214.41.rom
+  elf_path: build/SLUS_214.41.elf
+  base_path: ..
+  platform: ps2
+  compiler: EEGCC
+
+  # From the ELF's .reginfo: the start of .lit4 + 0x7FF0.
+  gp_value: 0x0038BDF0
+  ld_gp_expression: cod_LIT4_START + 0x7FF0
+
+  ld_script_path: build/SLUS_214.41.ld
+  ld_dependencies: True
+  ld_wildcard_sections: True
+  ld_bss_contains_common: True
+  create_asm_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+
+  symbol_addrs_path:
+    - config/symbols/boot.txt
+    - config/symbols/lib_strings.txt
+  undefined_funcs_auto_path: build/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/undefined_syms_auto.txt
+
+  section_order: [".text", ".data", ".rodata", ".lit4", ".sdata", ".sbss", ".bss"]
+  auto_link_sections: []
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+
+segments:
+  - name: cod
+    type: code
+    start: 0x000000
+    vram: 0x00100000
+    bss_size: 0x2B1B8
+    subalign: null
+    align: 128
+    subsegments:
+      # Offset = address - 0x100000. The section bounds are those of the ELF's section table.
+      - [0x000000, asm, cod/000000] # .text: Sony's crt0
+      - [0x000258, asm, cod/000258] # the game's own code
+      - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
+      - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
+      # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
+      - [0x23F350, textbin, cod/23F350]
+      - [0x23F400, data, cod/23F400] # .data
+      - [0x26C148, data, cod/26C148] # .eh_frame
+      - [0x26C180, rodata, cod/26C180] # .rodata
+      - [0x283E00, lit4, cod/283E00] # .lit4
+      - [0x287680, sdata, cod/287680] # .sdata
+      - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
+      - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
+      - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
+  - [0x287E80]

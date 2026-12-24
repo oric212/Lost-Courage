@@ -1,0 +1,20 @@
+# Status
+
+Written 2026-12-24. Rewrite this file when the state changes.
+
+## Done
+
+- The project stands on BT2-Recomp, moved to `port/` with its history. Its 434 Python tests pass there; its native build has not been run from the new place.
+- `extract.py` checks the executables and writes the flat image that the split works on.
+- Code map ([text_map.md](text_map.md)) and names for 268 functions: 254 library functions from their own error messages, 14 from the startup code.
+- Both images split and rebuild byte-identical from assembly (`configure.py`, `ninja`).
+
+## Open
+
+- **Nothing is decompiled yet: 0%.**
+
+## Decided by the user
+
+- The project lives in `D:\Cs\Cpp\bt2-decomp` (2026-12-24).
+- From Tenkaichi3Decomp only names and notes, no C code (2026-12-24).
+- Work goes on along the roadmap until the user says stop; commits are the checkpoints; pushing only on request (2026-12-24).
