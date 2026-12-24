@@ -1,0 +1,59 @@
+// Kinds of attacks (rows of gShotKind). Each kind has a class for the slot's task and one for the task of a shot.
+// The names say what the code does with the shot's two ends; the shapes of the tasks are alike.
+ShotNullSlot_Init = 0x00148AE0; // type:func // guess
+ShotNullSlot_Term = 0x00148B00; // type:func // guess
+ShotNullSlot_Update = 0x00148B08; // type:func // guess
+ShotNull_Init = 0x00148B10; // type:func // guess
+ShotNull_Term = 0x00148B50; // type:func // guess
+ShotNull_Reset = 0x00148B58; // type:func // guess
+ShotNull_Update = 0x00148B70; // type:func // guess
+ShotNull_PostUpdate = 0x00148C40; // type:func // guess
+ShotNull_Draw = 0x00148C48; // type:func // guess
+gShotNullSlotClass = 0x003413F8; // size:0x18 // guess
+gShotNullClass = 0x00341410; // size:0x18 // guess
+// Kinds 0xA8 and 0x15D: from the fighter to 30 units behind the opponent, with a camera of its own.
+ShotLink_UpdateBlur = 0x00148C50; // type:func // guess
+ShotLink_UpdateFx = 0x00148E20; // type:func // guess
+ShotLink_Init = 0x00148F90; // type:func // guess
+ShotLink_Term = 0x00149028; // type:func // guess
+ShotLink_Update = 0x00149090; // type:func // guess
+ShotLink_PostUpdate = 0x00149660; // type:func // guess
+ShotLink_Reset = 0x001496F8; // type:func // guess
+ShotLink_Draw = 0x00149710; // type:func // guess
+ShotLinkSlot_Init = 0x00149718; // type:func // guess
+ShotLinkSlot_Term = 0x00149790; // type:func // guess
+ShotLinkSlot_Update = 0x001497A8; // type:func // guess
+ShotLinkSlot_Reset = 0x001497C0; // type:func // guess
+gShotLinkSlotClass = 0x00341428; // size:0x18 // guess
+gShotLinkClass = 0x00341440; // size:0x18 // guess
+// Kind 0xFA: sends off five clouds, one after the other.
+ShotVolley_AddHit = 0x001497C8; // type:func // guess
+ShotVolley_UpdateFx = 0x00149990; // type:func // guess
+ShotVolley_SendCloud = 0x00149AE8; // type:func // guess
+ShotVolley_Init = 0x00149D38; // type:func // guess
+ShotVolley_Term = 0x00149DB8; // type:func // guess
+ShotVolley_Update = 0x00149E10; // type:func // guess
+ShotVolley_PostUpdate = 0x0014A260; // type:func // guess
+ShotVolley_Reset = 0x0014A320; // type:func // guess
+ShotVolley_Draw = 0x0014A378; // type:func // guess
+ShotVolleySlot_Init = 0x0014A380; // type:func // guess
+ShotVolleySlot_Term = 0x0014A488; // type:func // guess
+ShotVolleySlot_Update = 0x0014A4D0; // type:func // guess
+ShotVolleySlot_Reset = 0x0014A500; // type:func // guess
+gShotVolleySlotClass = 0x00341458; // size:0x18 // guess
+gShotVolleyClass = 0x00341470; // size:0x18 // guess
+// Kinds 0x51 and 0x8E: flies on its own and turns to the opponent.
+ShotBall_AddHit = 0x0014A508; // type:func // guess
+ShotBall_UpdateFx = 0x0014A6D0; // type:func // guess
+ShotBall_Init = 0x0014A868; // type:func // guess
+ShotBall_Term = 0x0014A910; // type:func // guess
+ShotBall_Update = 0x0014A968; // type:func // guess
+ShotBall_PostUpdate = 0x0014AED0; // type:func // guess
+ShotBall_Reset = 0x0014AF78; // type:func // guess
+ShotBall_Draw = 0x0014AFD0; // type:func // guess
+ShotBallSlot_Init = 0x0014AFD8; // type:func // guess
+ShotBallSlot_Term = 0x0014B040; // type:func // guess
+ShotBallSlot_Update = 0x0014B058; // type:func // guess
+ShotBallSlot_Reset = 0x0014B070; // type:func // guess
+gShotBallSlotClass = 0x00341488; // size:0x18 // guess
+gShotBallClass = 0x003414A0; // size:0x18 // guess

@@ -2,6 +2,7 @@
 #include "battle/battle_work.h"
 #include "battle/eft_root.h"
 #include "gfx/cloud.h"
+#include "gfx/eft_model.h"
 #include "gfx/poly.h"
 #include "gfx/tex_set.h"
 #include "sys/lib.h"
@@ -19,13 +20,9 @@
 #define TEX_CLUT_BLOCK 0x2A00
 
 typedef struct {
-    u8 unk0[0x80];
-} CloudModel;
-
-typedef struct {
     s32 unk0[2];
     TexSet tex;
-    CloudModel model; /* 0x210 */
+    EftModel model; /* 0x210 */
     f32 dir[2];       /* 0x290 */
     f32 s;            /* 0x298: how far the texture has moved */
     f32 t;
@@ -46,14 +43,6 @@ typedef struct {
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
-void func_001EC288(CloudModel *model, void *file);
-void func_001EC308(CloudModel *model, TexSet *tex);
-void func_001EC310(CloudModel *model, VuMtx mtx);
-void func_001EC378(CloudModel *model, u8 isOn);
-void func_001EC3A0(CloudModel *model, u8 isOn);
-void func_001EC420(CloudModel *model, f32 s, f32 t);
-void func_001EC440(CloudModel *model, f32 range);
-void func_001EC488(CloudModel *model, u8 arg1);
 s32 func_00276D00(void);
 u64 *func_0028B1A8(void);
 void func_0028B1C0(u64 *end);

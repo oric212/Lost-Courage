@@ -10,9 +10,9 @@ typedef struct {
     s32 side;
     s32 slot;
     s32 unk8;
-    f32 speed; /* guess */
+    f32 size;
     f32 time; /* 0x10: in seconds */
-    f32 unk14;
+    f32 speed;
     f32 unk18;
 } ShotRequest; /* 0x1C */
 
@@ -23,14 +23,15 @@ typedef struct {
     s32 unk8;
     u8 unkC[0xC];
     f32 unk18;
-    u8 unk1C[0x14];
+    s32 shape; /* 0: a sphere, else a beam */
+    u8 unk20[0x10];
     s32 flags; /* 0x30 */
 } ShotDef;
 
 typedef struct {
     s32 time; /* in pictures */
+    f32 size;
     f32 speed;
-    f32 unk8;
     s32 unkC;
     f32 unk10;
 } ShotState; /* 0x14 */
@@ -56,7 +57,7 @@ s32 Shot_GetAttrPair(s32 side, s32 bits, s32 *kindA, s32 *kindB);
 void Shot_SetHeldFlagA(s32 side);
 void Shot_SetHeldFlagB(s32 side);
 void Shot_Request(ShotRequest *req);
-void Shot_Stub(void);
+void Shot_Stub(s32 size);
 void Shot_SetCurSlot(s32 side, s32 idx);
 s32 Shot_GetCurSlot(s32 side);
 void ShotChar_SetHeap(s32 side);

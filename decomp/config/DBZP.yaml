@@ -63,6 +63,7 @@ options:
     - config/symbols/weather.txt
     - config/symbols/snow.txt
     - config/symbols/shot.txt
+    - config/symbols/shot_kinds.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

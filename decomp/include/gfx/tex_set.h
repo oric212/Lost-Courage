@@ -20,6 +20,7 @@ typedef struct {
 typedef struct {
     TexEntry entry[TEX_SET_MAX];
     s32 num;
+    s32 isSent; /* to the graphics chip in this picture (guess) */
 } TexSet; /* 0x208 */
 
 void func_001F3DC8(TexSet *set, void *file); /* fills the set */

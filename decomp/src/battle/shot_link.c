@@ -1,0 +1,435 @@
+#include "common.h"
+#include "battle/battle_scene.h"
+#include "battle/shot_fx.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/*
+ * Two kinds of attacks: one that shows nothing, and one that connects the fighter with the opponent and has a camera
+ * of its own.
+ */
+
+#define KIND_NULL_LONG 0xBE
+
+#define BEHIND 30.0f
+#define BLUR_STEP 0.1f
+
+/* From 0x10 on (the lower ones: SHOT_FLAG_*). */
+#define FLAG_BLOCKED 0x10
+#define FLAG_CAMERA 0x80
+#define FLAG_FIRED 0x100
+#define FLAG_MISSED 0x400
+#define FLAG_BLUR 0x800
+
+typedef struct {
+    s32 unk0;
+    ShotSlot *slot;
+} ShotNullWork;
+
+typedef struct {
+    ShotFxGroup fx;
+    u32 *camFile; /* 0x1E80 */
+    s32 unk1E84;
+} ShotLinkSlotWork; /* 0x1E88 */
+
+typedef struct {
+    s32 flags;
+    s32 holdNode;
+    s32 fireNode;
+    s32 unkC;
+    s32 time; /* 0x10: of the camera */
+    f32 speed;
+    f32 size;
+    f32 blur; /* 0 to 1 */
+    VuVec dir; /* 0x20 */
+    VuVec hold;
+    VuVec from; /* 0x40 */
+    VuVec unk50;
+    VuVec to; /* 0x60 */
+    VuVec prevTo;
+    VuVec move; /* 0x80 */
+    ShotSlot *slot; /* 0x90 */
+    ShotFx fx;
+    ShotNodes nodes; /* 0x840 */
+} ShotLinkWork; /* 0xA90 */
+
+typedef struct {
+    f32 color[4];
+    f32 unk10[4];
+} __attribute__((aligned(16))) FlashParam; /* 0x20 */
+
+typedef struct {
+    VuVec pos;
+    s32 side;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 kind; /* 0x20 */
+} BurstParam; /* 0x30 */
+
+void func_0019F8D0(FlashParam *param);
+void func_001DBF28(BurstParam *param);
+s32 func_0020A758(s32 side);
+s32 func_0020AB90(s32 side);
+s32 func_0020B3D0(s32 side); /* the other side */
+void func_0020D3B0(s32 side, f32 *dir, f32 value);
+
+void ShotNullSlot_Init(EftTask *task, void *param);
+void ShotNullSlot_Term(EftTask *task);
+void ShotNullSlot_Update(EftTask *task);
+void ShotNull_Init(EftTask *task, void *param);
+void ShotNull_Term(EftTask *task);
+void ShotNull_Reset(EftTask *task);
+void ShotNull_Update(EftTask *task);
+void ShotNull_PostUpdate(EftTask *task);
+void ShotNull_Draw(EftTask *task);
+void ShotLinkSlot_Init(EftTask *task, void *param);
+void ShotLinkSlot_Term(EftTask *task);
+void ShotLinkSlot_Update(EftTask *task);
+void ShotLinkSlot_Reset(EftTask *task);
+void ShotLink_Init(EftTask *task, void *param);
+void ShotLink_Term(EftTask *task);
+void ShotLink_Update(EftTask *task);
+void ShotLink_PostUpdate(EftTask *task);
+void ShotLink_Reset(EftTask *task);
+void ShotLink_Draw(EftTask *task);
+
+EftClass gShotNullSlotClass = { ShotNullSlot_Update, ShotNullSlot_Init, ShotNullSlot_Term };
+EftClass gShotNullClass = { ShotNull_Update,     ShotNull_Init,  ShotNull_Term,
+                            ShotNull_PostUpdate, ShotNull_Reset, ShotNull_Draw };
+EftClass gShotLinkSlotClass = { ShotLinkSlot_Update, ShotLinkSlot_Init, ShotLinkSlot_Term, NULL, ShotLinkSlot_Reset };
+EftClass gShotLinkClass = { ShotLink_Update,     ShotLink_Init,  ShotLink_Term,
+                            ShotLink_PostUpdate, ShotLink_Reset, ShotLink_Draw };
+
+void ShotNullSlot_Init(EftTask *task, void *param) {
+    func_001F3048(task, 2, sizeof(ShotNullWork));
+}
+
+void ShotNullSlot_Term(EftTask *task) {
+}
+
+void ShotNullSlot_Update(EftTask *task) {
+}
+
+void ShotNull_Init(EftTask *task, void *param) {
+    ShotNullWork *work = task->work;
+
+    memset(work, 0, sizeof(ShotNullWork));
+    work->slot = param;
+}
+
+void ShotNull_Term(EftTask *task) {
+}
+
+void ShotNull_Reset(EftTask *task) {
+    func_001F3638(task);
+}
+
+void ShotNull_Update(EftTask *task) {
+    ShotNullWork *work = task->work;
+
+    if (work->slot == NULL) {
+        func_001F3638(task);
+        return;
+    }
+    if (work->slot->def == NULL) {
+        func_001F3638(task);
+        return;
+    }
+    if (work->slot->def->kind == KIND_NULL_LONG) {
+        Shot_TestBits(work->slot->req.side, 4);
+        if (Shot_TestBits(work->slot->req.side, 8) || Shot_TestBits(work->slot->req.side, 0x80)) {
+            func_001F3638(task);
+        }
+    } else {
+        func_001F3638(task);
+    }
+}
+
+void ShotNull_PostUpdate(EftTask *task) {
+}
+
+void ShotNull_Draw(EftTask *task) {
+}
+
+/* Blurs the picture along the shot. */
+void ShotLink_UpdateBlur(EftTask *task) {
+    ShotLinkWork *work = task->work;
+    ShotSlot *slot = work->slot;
+    s32 other = func_0020B3D0(slot->req.side);
+    f32 blur;
+    VuVec pos;
+
+    if (slot->def->flags & 0x200) {
+        if (Shot_TestBits(other, 0x10)) {
+            work->flags |= FLAG_BLUR;
+            func_00208DE8(slot->req.side, pos, 0x11);
+            EftAim_GetDir(work->dir, pos, slot->req.side);
+        }
+        if (Shot_TestBits(other, 0x20)) {
+            work->flags &= ~FLAG_BLUR;
+            work->blur = 0.0f;
+        }
+        if (work->flags & FLAG_BLUR) {
+            work->blur += BLUR_STEP;
+            if (work->blur > 1.0f) {
+                work->blur = 1.0f;
+            }
+        }
+    }
+    if (task->state >= 4) {
+        if (work->blur < 0.0f) {
+            work->blur = 0.0f;
+        }
+    }
+    blur = work->blur;
+    {
+        s32 a = blur * 8.0f;
+        s32 b = blur * 32.0f;
+        s32 c = blur * 128.0f;
+
+        func_002837C0(0, 0x80, 0x80, 0x80, (u8)a);
+        func_00283800(0, 0x80, 0x80, 0x80, (u8)b);
+        func_00283840(0, 0x80, 0x80, 0x80, (u8)c);
+    }
+    func_00283770(0, work->dir, 0);
+}
+
+void ShotLink_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
+    ShotLinkWork *work = task->work;
+    ShotSlot *slot = work->slot;
+    VuVec center;
+    VuVec pos;
+    s32 what;
+    s32 i;
+    s32 j;
+
+    func_00208DE8(func_0020B3D0(slot->req.side), center, NODE_CENTER);
+    for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
+        ShotFxSort *sort = &group->sort[i];
+
+        for (j = 0; j < sort->num; j++) {
+            if (sort->part[j].start == SHOT_FX_ON_FLAG_20) {
+                Vec4_Copy(pos, center);
+            } else {
+                Vec4_Copy(pos, work->to);
+            }
+            what = func_0014EFA8(side, group, &work->fx, i, j, work->flags & SHOT_FLAG_OVER, work->flags & SHOT_FLAG_ENDED);
+            if (what) {
+                what |= 0x40;
+                func_001513D0(slot, group, &work->fx, &work->nodes, pos, work->dir, i, j, work->size, j, what);
+            }
+        }
+    }
+}
+
+void ShotLink_Init(EftTask *task, void *param) {
+    ShotSlot *slot = param;
+    EftTask *owner = func_001F3758(task);
+    ShotLinkWork *work = task->work;
+    ShotLinkSlotWork *group = owner->work;
+    ShotState *state;
+
+    memset(work, 0, sizeof(ShotLinkWork));
+    work->slot = slot;
+    state = slot->state;
+    work->speed = state->speed;
+    work->size = state->size;
+    func_0014EAE8(&group->fx, &work->fx);
+    if (work->slot->def->kind == 0x15D) {
+        work->flags |= FLAG_MISSED;
+    }
+}
+
+void ShotLink_Term(EftTask *task) {
+    EftTask *owner = func_001F3758(task);
+    ShotLinkWork *work = task->work;
+    ShotLinkSlotWork *group = owner->work;
+    ShotSlot *slot = work->slot;
+
+    func_0014EEF8(&group->fx, &work->fx);
+    Shot_SetHeldFlagA(slot->req.side);
+    if (work->flags & FLAG_CAMERA) {
+        EftCam_Stop();
+    }
+}
+
+void ShotLink_Update(EftTask *task) {
+    EftTask *owner = func_001F3758(task);
+    ShotLinkWork *work = task->work;
+    ShotLinkSlotWork *group = owner->work;
+    ShotSlot *slot = work->slot;
+    s32 isNext = 0;
+    s32 other = func_0020B3D0(slot->req.side);
+    s32 isShown;
+
+    if (func_001264F0(slot->req.side)) {
+        return;
+    }
+    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+        EftCamArg arg = { (s32)group->camFile, slot->req.side, slot->def->kind };
+
+        EftCam_Start(&arg);
+        work->flags |= FLAG_CAMERA;
+    }
+    if (work->flags & FLAG_CAMERA) {
+        work->time++;
+    }
+    func_00152530(slot, &work->nodes);
+    switch (task->state) {
+    case 0:
+        if (Shot_TestBits(slot->req.side, 2)) {
+            work->holdNode = NODE_HAND;
+            func_00208DE8(slot->req.side, work->hold, NODE_HAND);
+            EftAim_GetDir(work->dir, work->hold, slot->req.side);
+            task->state = 1;
+        }
+        break;
+    case 1:
+        isNext = 1;
+        break;
+    case 2:
+        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        if (Shot_TestBits(slot->req.side, 4)) {
+            work->fireNode = NODE_HAND;
+            func_00208DE8(slot->req.side, work->from, NODE_HAND);
+            Vec4_Copy(work->unk50, work->from);
+            Vec4_Copy(work->to, work->unk50);
+            Vec4_Copy(work->prevTo, work->to);
+            EftAim_GetDir(work->dir, work->to, slot->req.side);
+            Vec3_Scale(work->move, work->dir, work->speed);
+            work->flags |= FLAG_FIRED;
+            task->state = 3;
+        }
+        break;
+    case 3:
+        isNext = 1;
+        break;
+    case 4:
+        if (slot->def->flags & 0x10) {
+            VuVec push;
+
+            Vec4_Scale(push, work->dir, -1.0f);
+            func_0020D3B0(slot->req.side, push, 4.0f);
+        }
+        if (Shot_TestBits(slot->req.side, 0x10)) {
+            work->flags |= FLAG_MISSED;
+        }
+        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Vec4_Copy(work->prevTo, work->to);
+        {
+            VuVec diff;
+            f32 dist;
+
+            if (!(work->flags & FLAG_MISSED)) {
+                func_00208DE8(other, work->to, NODE_CENTER);
+                Vec3_Sub(diff, work->to, work->from);
+                dist = sqrtf(Vec3_Dot(diff, diff)) + BEHIND;
+                Vec3_Normalize(diff, diff);
+                Vec3_ScaleAdd(work->to, diff, dist, work->from);
+            } else {
+                func_00208DE8(slot->req.side, work->to, NODE_AIM);
+                Vec3_Sub(diff, work->to, work->from);
+                Vec3_Normalize(diff, diff);
+                Vec3_ScaleAdd(work->to, diff, BEHIND, work->from);
+            }
+            Vec4_Copy(work->dir, diff);
+        }
+        if (Shot_TestBits(other, 0x40)) {
+            FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
+            BurstParam burst;
+
+            func_0019F8D0(&flash);
+            burst = (BurstParam){ { work->from[0], work->from[1], work->from[2], 1.0f }, slot->req.side, 0x47, 1, 1, 0 };
+            burst.kind = 0;
+            func_001DBF28(&burst);
+            burst.kind = 3;
+            func_001DBF28(&burst);
+            burst.kind = 10;
+            func_001DBF28(&burst);
+            burst.kind = 14;
+            func_001DBF28(&burst);
+            burst.kind = 21;
+            func_001DBF28(&burst);
+        }
+        if (Shot_TestBits(slot->req.side, 8)) {
+            work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
+            task->state = 5;
+        }
+        break;
+    case 5:
+        isNext = 1;
+        break;
+    }
+    if (Shot_TestBits(slot->req.side, 0x80)) {
+        if (!(work->flags & SHOT_FLAG_HIT)) {
+            work->flags |= SHOT_FLAG_ENDED;
+        }
+        work->flags |= SHOT_FLAG_OVER;
+    }
+    func_00151FB0(&work->fx);
+    ShotLink_UpdateFx(slot->req.side, task, &group->fx);
+    isShown = func_00152200(&group->fx, &work->fx) != 0;
+    if (isNext) {
+        task->state++;
+    }
+    if (func_0020A758(slot->req.side)) {
+        ShotLink_UpdateBlur(task);
+    }
+    if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
+        func_001F3638(task);
+        return;
+    }
+    if (work->flags & SHOT_FLAG_OVER) {
+        work->flags |= SHOT_FLAG_FREE;
+    }
+}
+
+void ShotLink_PostUpdate(EftTask *task) {
+    ShotLinkWork *work = task->work;
+
+    if (func_001264F0(work->slot->req.side)) {
+        return;
+    }
+    work->flags &= ~FLAG_BLOCKED;
+    if ((u16)task->result & 1) {
+        Vec3_Copy(work->to, task->pos);
+        work->flags |= FLAG_BLOCKED;
+    }
+    if ((u16)task->result & 4) {
+        work->flags |= SHOT_FLAG_OVER;
+    }
+}
+
+void ShotLink_Reset(EftTask *task) {
+    func_001F3638(task);
+}
+
+void ShotLink_Draw(EftTask *task) {
+}
+
+void ShotLinkSlot_Init(EftTask *task, void *param) {
+    ShotSlot *slot = param;
+    ShotLinkSlotWork *group = task->work;
+
+    Shot_Stub(sizeof(ShotLinkSlotWork));
+    memset(group, 0, sizeof(ShotLinkSlotWork));
+    func_0014E258(slot, &group->fx);
+    group->camFile = BtlScene_GetPackEntry(slot->file, 2);
+    func_001F3048(task, 2, sizeof(ShotLinkWork));
+}
+
+void ShotLinkSlot_Term(EftTask *task) {
+    ShotLinkSlotWork *group = task->work;
+
+    func_0014E968(&group->fx);
+}
+
+void ShotLinkSlot_Update(EftTask *task) {
+    ShotLinkSlotWork *group = task->work;
+
+    func_0014E970(&group->fx);
+}
+
+void ShotLinkSlot_Reset(EftTask *task) {
+}

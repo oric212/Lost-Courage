@@ -79,6 +79,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x145A30 | 0x146D78 | `src/gfx/weather.c` (particles that drift around the camera; its two vector helpers are also used by the next module, so both may have been one file) |
 | 0x146D78 | 0x147CB0 | `src/gfx/snow.c` (falling and drifting snow; the name is a guess) |
 | 0x147CB0 | 0x148AE0 | `src/battle/shot.c` (the attacks a fighter can fire, one slot each; 375 kinds, whose classes follow in the modules behind it) |
+| 0x148AE0 | 0x1497C8 | `src/battle/shot_link.c` (attack kinds: one that shows nothing; 0xA8 and 0x15D, which connect fighter and opponent) |
+| 0x1497C8 | 0x14A508 | `src/battle/shot_volley.c` (attack kind 0xFA: five clouds one after the other) |
+| 0x14A508 | 0x14B078 | `src/battle/shot_ball.c` (attack kinds 0x51 and 0x8E: flies on its own and turns to the opponent) |
 
 ## Landmarks in the game's code
 

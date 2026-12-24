@@ -175,6 +175,8 @@ Learned on BT2:
 - A field read again on every path although nothing changed it: the original goes the whole way each time (`slot->def->kind`), without a local for the middle pointer (`ShotSlot_GetFrame`).
 - `dsll` and plain branches where ours makes `movn` chains of 32-bit values: the mask is a `u64` (`Shot_GetAttrMask`).
 - `sltu $v0,$zero,x` for one bit of a flag word: `if (x & bit) return 1; return 0;`. With `return (x & bit) != 0;` the compiler shifts the bit down (`Shot_IsSlotFlag2000`).
+- A kind of attack is one file: slot class and shot class in `.data`, the hit entry, the pictures, `Init`, `Term`, `Update` with a `switch` over six states, `PostUpdate`, `Reset`, `Draw`, then the slot's four functions. Start from the nearest finished file, for example `src/battle/shot_ball.c`; most functions differ only in offsets.
+- Four equal floats stored in the order 0, 3, 1, 2: they are the members of an aligned vector struct, not of a plain array (`ShotVolley_SendCloud`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
