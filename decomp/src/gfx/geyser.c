@@ -5,6 +5,7 @@
 #include "battle/eft_task.h"
 #include "gfx/geyser.h"
 #include "gfx/poly.h"
+#include "gfx/spray.h"
 #include "gfx/tex_set.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -73,17 +74,6 @@ typedef struct {
     u8 color[4];
 } StageSpray;
 
-/* A vector as the effects' settings hold it. */
-typedef union {
-    f32 f[4];
-    struct {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 w;
-    } v;
-} __attribute__((aligned(16))) EftVec;
-
 typedef struct {
     EftVec pos;
     EftVec colorA;
@@ -96,21 +86,6 @@ typedef struct {
     s32 unk44;
     s32 unk48;
 } SmokeParam; /* 0x50 */
-
-typedef struct {
-    EftVec pos;
-    EftVec unk10;
-    EftVec color;
-    f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    s32 unk3C;
-    f32 unk40;
-    f32 unk44;
-    f32 unk48;
-    f32 unk4C;
-    s32 unk50;
-} SprayParam; /* 0x60 */
 
 typedef struct {
     u64 tag;
@@ -129,11 +104,6 @@ typedef struct {
     VuVec pos;
 } GeyserCamera;
 
-EftTask *func_0013A438(SprayParam *param);
-void func_0013A460(EftTask *task);
-void func_0013A4B0(EftTask *task, u8 isOn);
-void *func_0013A518(EftTask *task);
-void func_0013A558(EftTask *task, f32 *pos);
 EftTask *func_001437A8(SmokeParam *param);
 void func_001437D0(EftTask *task);
 void *func_00143820(EftTask *task);
@@ -257,7 +227,7 @@ void Geyser_TaskTerm(EftTask *task) {
     Geyser *geyser = task->work;
 
     if (geyser->spray != NULL) {
-        func_0013A460(geyser->spray);
+        Spray_Stop(geyser->spray);
         geyser->spray = NULL;
     }
     if (geyser->smoke != NULL) {
@@ -297,7 +267,7 @@ void Geyser_TaskUpdate(EftTask *task) {
             }
             geyser->cur.stayTime--;
             if (geyser->cur.stayTime <= 0) {
-                func_0013A4B0(geyser->spray, 1);
+                Spray_SetPaused(geyser->spray, 1);
                 geyser->cur.stayTime = 0;
                 task->state++;
             }
@@ -341,8 +311,8 @@ void Geyser_Start(EftTask *task, Geyser *geyser) {
     Vec4_Copy(geyser->cur.topColor, geyser->cur.color);
     geyser->cur.topColor[3] = 0.0f;
     geyser->fadeSpeed = geyser->param.color[3] / geyser->cur.fadeTime;
-    func_0013A4B0(geyser->spray, 0);
-    func_0013A558(geyser->spray, geyser->param.pos);
+    Spray_SetPaused(geyser->spray, 0);
+    Spray_SetPos(geyser->spray, geyser->param.pos);
     func_00143868(geyser->smoke, geyser->param.pos);
 }
 
@@ -526,7 +496,7 @@ void *Geyser_GetSprayWork(EftTask *task) {
     if (geyser->spray == NULL) {
         return NULL;
     }
-    return func_0013A518(geyser->spray);
+    return Spray_GetWork(geyser->spray);
 }
 
 void Geyser_CreateSmoke(EftTask *task) {
@@ -582,11 +552,11 @@ void Geyser_CreateSpray(EftTask *task) {
     param.color.f[1] = src->color[1];
     param.color.f[2] = src->color[2];
     param.color.f[3] = src->color[3];
-    param.unk30 = geyser->cur.height / 150.0f + 8.0f;
-    param.unk38 = geyser->cur.width / 10.0f * 4.8f;
-    param.unk3C = geyser->cur.height / 150.0f + 25.0f;
+    param.speed = geyser->cur.height / 150.0f + 8.0f;
+    param.size = geyser->cur.width / 10.0f * 4.8f;
+    param.life = geyser->cur.height / 150.0f + 25.0f;
     if (geyser->spray == NULL) {
-        geyser->spray = func_0013A438(&param);
-        func_0013A4B0(geyser->spray, 1);
+        geyser->spray = Spray_Create(&param);
+        Spray_SetPaused(geyser->spray, 1);
     }
 }

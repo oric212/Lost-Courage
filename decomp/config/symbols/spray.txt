@@ -1,0 +1,22 @@
+// Spray at the foot of the columns from the ground, and where a stage has it. The names are ours, after what the code does.
+Spray_Create = 0x0013A438; // type:func // guess
+Spray_Stop = 0x0013A460; // type:func // guess
+Spray_SetPaused = 0x0013A4B0; // type:func // guess
+Spray_GetWork = 0x0013A518; // type:func // guess
+Spray_SetPos = 0x0013A558; // type:func // guess
+Spray_Init = 0x0013A5B0; // type:func // guess
+Spray_Term = 0x0013A7B0; // type:func // guess
+Spray_LoadTexture = 0x0013A7E0; // type:func // guess
+Spray_TaskInit = 0x0013A820; // type:func // guess
+Spray_TaskTerm = 0x0013A8A8; // type:func // guess
+Spray_TaskStub = 0x0013A8B0; // type:func // guess
+Spray_TaskUpdate = 0x0013A8B8; // type:func // guess
+Spray_TaskDraw = 0x0013A948; // type:func // guess
+Spray_FindFree = 0x0013A9A8; // type:func // guess
+Spray_AddDrop = 0x0013A9E0; // type:func // guess
+Spray_MoveDrops = 0x0013ABD8; // type:func // guess
+Spray_DrawDrops = 0x0013AC78; // type:func // guess
+Spray_DrawSprite = 0x0013AD28; // type:func // guess
+gSpraySetClass = 0x00340128; // size:0x18 // guess
+gSprayClass = 0x00340140; // size:0x18 // guess
+gSpray = 0x0038773C; // size:0x4 // guess

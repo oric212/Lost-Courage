@@ -151,6 +151,8 @@ Learned on BT2:
 - `li $v0,0x8F00; slt` where ours compares with 0x8EFF: the bound was a variable (`bottom << 4`), folded later (`Surface_IsOffScreen`).
 - Both `andi` of `if ((x & 8) && !(x & 4))` in front of the first branch: `flags = x; has = flags & 4; flags &= 8; if (flags && !has)` (`Surface_BuildPalettes`).
 - Functions at the end of a file that others call or contain: written as `__inline__` without `static`; the compiler puts them behind all others. Too large ones are called, the rest is copied in (`Surface_AddLitTri`).
+- Registers of a whole function swapped because a parameter is recalculated (`width *= size * 0.0625f`): give the result a variable of its own (`Spray_DrawSprite`).
+- Three `lw` in front of the tests of an inline check: it takes the values (`s32 x, s32 y, s32 z`), not the pointer (`Spray_DrawSprite`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
