@@ -1,0 +1,34 @@
+// The opponent controlled by the console (src/battle/com.c, com_seq.c): set-up and the player of its button sequences. BT3 has
+// another design (BtlAi...), so all names are from what BT2's code does.
+Com_BindFiles = 0x0011E688; // type:func
+Com_ResetAll = 0x0011E6C0; // type:func
+Com_Rebind = 0x0011E7F8; // type:func // guess
+Com_RebindSide = 0x0011E828; // type:func // guess
+Com_Init = 0x0011E868; // type:func
+Com_Term = 0x0011E928; // type:func
+Com_Update = 0x0011E988; // type:func
+Com_GetMotion = 0x0011EB48; // type:func
+Com_GetMotionRate = 0x0011EB68; // type:func // guess
+Com_GetMotionLength = 0x0011EB88; // type:func // guess
+Com_GetMotionSpeed = 0x0011EBA8; // type:func // guess
+Com_GetMotionStep = 0x0011EBC8; // type:func // guess
+Com_IsInGroup = 0x0011EC10; // type:func
+Com_IsMotion = 0x0011ECA8; // type:func
+Com_GetPad = 0x0011ED28; // type:func
+Com_TestStep = 0x0011EF10; // type:func
+Com_EndSeq = 0x0011F1E0; // type:func
+Com_IsInterrupted = 0x0011F248; // type:func // guess
+Com_IsHit = 0x0011F370; // type:func // guess
+Com_RunSpecial = 0x0011F408; // type:func
+Com_RunSeq = 0x0011F7D8; // type:func
+Com_BindData = 0x0011FA50; // type:func
+Com_InitSeq = 0x0011FAC8; // type:func
+Com_Queue = 0x0011FAE0; // type:func
+Com_StartNext = 0x0011FBC8; // type:func
+Com_Stop = 0x0011FD48; // type:func
+Com_StopCurrent = 0x0011FD78; // type:func
+Com_GetMask = 0x0011FD98; // type:func // guess
+Com_BindSide = 0x0011FE00; // type:func
+Com_Think = 0x0011FE80; // type:func
+gCom = 0x003876FC; // size:0x4
+sMotionGroup = 0x0036CC20; // size:0x168

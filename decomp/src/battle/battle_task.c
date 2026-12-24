@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_main.h"
 #include "battle/battle_task.h"
+#include "battle/com.h"
 #include "game/save_data.h"
 #include "sys/file.h"
 
@@ -17,8 +18,6 @@ typedef struct {
 void *func_00211288(s32 side); /* the fighter in play */
 void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
 s32 func_00211310(void *chara, s32 a, s32 bit);
-void func_0011E7F8(void);
-void func_0011E828(s32 side);
 void func_00132938(void);
 void func_00132960(void);
 void func_00134688(void);
@@ -119,7 +118,7 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
         func_00262280();
         func_00262330(0, task->side, task->side);
         func_001F5FD8(task->side);
-        func_0011E828(task->side);
+        Com_RebindSide(task->side);
         if (task->unkC >= 0) {
             func_00148888(task->side);
         }
@@ -245,7 +244,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
         func_00262280();
         func_00262330(0, task->side, task->side);
         func_001F65E8(task->side);
-        func_0011E828(task->side);
+        Com_RebindSide(task->side);
         func_00148888(task->side);
         if (task->side == 0) {
             gBattle->unkA0 = 0;
@@ -348,7 +347,7 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         func_00262280();
         func_00262330(0, task->side, task->side);
         func_001F63D8(task->side);
-        func_0011E828(task->side);
+        Com_RebindSide(task->side);
         if (task->unkC >= 0) {
             func_00148888(task->side);
         }
@@ -454,7 +453,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         work->flags &= ~0x2000;
         func_00272070();
         func_001F6B00();
-        func_0011E7F8();
+        Com_Rebind();
         func_00132938();
         func_00280BC0();
         Mem_Free(work->unk2C);
@@ -511,7 +510,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         gBattle->flags &= ~0x2000;
         func_00272070();
         func_001F6B00();
-        func_0011E7F8();
+        Com_Rebind();
         func_00132938();
         func_00280BC0();
         return 1;

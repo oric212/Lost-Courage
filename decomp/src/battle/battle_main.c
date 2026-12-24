@@ -3,6 +3,7 @@
 #include "battle/effect.h"
 #include "battle/battle_state.h"
 #include "battle/battle_task.h"
+#include "battle/com.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
 #include "sys/adx.h"
@@ -34,10 +35,6 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_0011E6C0(void);
-void func_0011E868(s32 a);
-void func_0011E928(void);
-void func_0011E988(void);
 void func_00126098(s32 a);
 void func_001261E0(void);
 void func_00126258(void);
@@ -475,7 +472,7 @@ void Battle_InitScene(void) {
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
     func_001F6C38(2);
-    func_0011E868(2);
+    Com_Init(2);
     func_0025BEB8();
     func_0025A400();
     func_00280CD8();
@@ -532,7 +529,7 @@ void Battle_Restart(void) {
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
     func_001F5A98();
-    func_0011E6C0();
+    Com_ResetAll();
     func_0025BE48();
     func_0025A310();
     func_001262D0(loaded != 0);
@@ -553,7 +550,7 @@ void Battle_ExitScene(void) {
     func_0025BEE0();
     func_0025A468();
     func_001261E0();
-    func_0011E928();
+    Com_Term();
     func_001F6CF8();
     func_0025E5D8();
     func_00278D40();
@@ -646,7 +643,7 @@ s32 Battle_Update(void) {
     }
     func_001F8420();
     func_001F86F8();
-    func_0011E988();
+    Com_Update();
     Battle_CheckChangeFighter(0);
     Battle_CheckChangeFighter(1);
     Battle_CheckSwitchMember(0);

@@ -71,8 +71,9 @@ s32 Overlay_Load(s32 idx) {
     }
 
 /*
- * One instruction differs: the branch on the clock's first word is `bnez` in the original and `bnezl` here. The read
- * has to be volatile for the delay slot in front of it to come out right, so the original line looks different.
+ * One instruction differs: the branch on the clock's first word is `bnez` in the original and `bnezl` here. It matches
+ * when func_00271078 is defined earlier in this file, so the original file also holds the code around 0x271078. The
+ * read has to be volatile for the delay slot in front of it to come out right.
  */
 #ifdef NON_MATCHING
 int main(void) {

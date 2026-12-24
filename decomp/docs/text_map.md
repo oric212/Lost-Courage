@@ -45,7 +45,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x114570 | 0x1174B8 | `src/battle/hud_radar.c` (the radar of each side; the padding of the next tables proves the end) |
 | 0x1174B8 | 0x11A620 | `src/battle/hud_center.c` (large messages in the middle of the screen, warning signs) |
 | 0x11A620 | 0x11C6E8 | `src/battle/effect_hit.c` (hit tests: fighters; blasts and beams against fighters, each other, the stage) |
-| 0x11C6E8 | 0x11E688 | `src/battle/stg_col.c` (the stage: ground below a fighter, pushing fighters out, sight lines, triangles for shadows) |
+| 0x11C6E8 | 0x11D978 | `src/battle/stg_col.c` (the stage: ground below a fighter, pushing fighters out) |
+| 0x11D978 | 0x11E688 | `src/battle/stg_trace.c` (sight lines, triangles for shadows; the calls of `StgCol_FirstBit` prove that it is another file) |
+| 0x11E688 | 0x11EC10 | `src/battle/com.c` (the opponent controlled by the console: set-up, one frame; the calls of `Com_GetMotion` prove the end) |
+| 0x11EC10 | 0x11FF78 | `src/battle/com_seq.c` (the player of its button sequences; the end is a guess) |
 
 ## Landmarks in the game's code
 

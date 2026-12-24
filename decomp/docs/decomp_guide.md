@@ -98,6 +98,12 @@ Learned on BT2:
 - Values loaded in front of the first branch although a later one needs them: locals set at the top (`StgGround_TestTri`).
 - `list + (num << 6)` and then the offset of the array: `*(list->tri + list->num)`, not `list->tri[list->num]` (`StgCol_CollectCb`).
 - A float in `.sdata` read with `lui` instead of `$gp`: a literal near the largest number (`3.4028233e38f`); the compiler stores one copy for each function (`HIT_FAR`).
+- `beqzl` where ours has `beqz` (or the reverse) and a call follows directly: the called function is in another file (or the reverse: earlier in the same file). Rename our definition to test it (`Com_IsHit`, `StgCol_TraceZone`).
+- `jal` although the call is the last thing and its result is returned: one of the two functions returns a type smaller than `s32`. Yes/no functions often return `u8` (`Com_IsMotion`).
+- A block of statements behind the later branches, reached from two places, with addresses built from an earlier base: it stands twice in the source and was merged (`Com_Queue`).
+- `v0` and `v1` swapped around a library call: look for a missing prototype first; `ninja` warns about a pointer made from an integer (`Com_Term`).
+- `li v1,30; slt` instead of `slti`: the limit is a variable, compared from the left (`Com_RunSeq`).
+- `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
