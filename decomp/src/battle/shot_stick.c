@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
@@ -90,7 +89,6 @@ void ShotStick_AddHit(EftTask *task) {
     EftHit_Add(effect);
 }
 
-#ifdef NON_MATCHING
 void ShotStick_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
     ShotStickWork *work = task->work;
     ShotSlot *slot = work->slot;
@@ -105,19 +103,17 @@ void ShotStick_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
     VuVec at;
 
     Vec4_Copy(at, work->pos);
-    if (work->flags & FLAG_STUCK) {
-        if (!(work->flags & FLAG_AT_OTHER)) {
-            isOver = work->flags & SHOT_FLAG_OVER;
-            work->flags |= FLAG_AT_OTHER;
-        } else {
-            func_00208DE8(work->other, pos, NODE_CENTER);
-            Vec4_Copy(at, pos);
-            isStuck = 1;
-            isStuckOver = work->flags & FLAG_OVER;
-            isOver = isStuckOver;
-        }
-    } else {
+    if (!(work->flags & FLAG_STUCK)) {
         isOver = work->flags & SHOT_FLAG_OVER;
+    } else if (!(work->flags & FLAG_AT_OTHER)) {
+        isOver = work->flags & SHOT_FLAG_OVER;
+        work->flags |= FLAG_AT_OTHER;
+    } else {
+        func_00208DE8(work->other, pos, NODE_CENTER);
+        Vec4_Copy(at, pos);
+        isStuck = 1;
+        isStuckOver = work->flags & FLAG_OVER;
+        isOver = isStuckOver;
     }
     for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
         ShotFxSort *sort = &group->sort[i];
@@ -145,9 +141,6 @@ void ShotStick_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_stick", ShotStick_UpdateFx);
-#endif
 
 void ShotStick_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
