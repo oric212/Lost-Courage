@@ -152,7 +152,9 @@ segments:
       - [0x0533D8, c, battle/shot_fan]
       - [0x054098, c, battle/shot_burst]
       - [0x054D10, c, battle/shot_lob]
-      - [0x055868, asm, cod/055868]
+      - [0x055868, c, battle/shot_rope]
+      - [0x0569D0, c, battle/shot_cine]
+      - [0x057688, asm, cod/057688]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -186,7 +188,9 @@ segments:
       - [0x241660, .data, battle/shot_fan]
       - [0x241690, .data, battle/shot_burst]
       - [0x2416C0, .data, battle/shot_lob]
-      - [0x2416F0, data, cod/2416F0]
+      - [0x2416F0, .data, battle/shot_rope]
+      - [0x241720, .data, battle/shot_cine]
+      - [0x241750, data, cod/241750]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -242,6 +246,9 @@ segments:
       - [0x26E130, .rodata, battle/shot_burst]
       - [0x26E150, .rodata, battle/shot_lob]
       - [0x26E168, rodata, cod/26E168]
+      - [0x26E170, .rodata, battle/shot_rope]
+      - [0x26E1A0, .rodata, battle/shot_cine]
+      - [0x26E1B8, rodata, cod/26E1B8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -293,6 +300,8 @@ segments:
       - [0x28468C, .lit4, battle/shot_burst]
       - [0x284690, .lit4, battle/shot_lob]
       - [0x284698, lit4, cod/284698]
+      - [0x2846A8, .lit4, battle/shot_cine]
+      - [0x2846B0, lit4, cod/2846B0]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

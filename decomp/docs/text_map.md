@@ -90,6 +90,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1533D8 | 0x154098 | `src/battle/shot_fan.c` (attack kind of five shots side by side) |
 | 0x154098 | 0x154D10 | `src/battle/shot_burst.c` (attack kind that bursts into eight shots) |
 | 0x154D10 | 0x155868 | `src/battle/shot_lob.c` (attack kind that is thrown and falls) |
+| 0x155868 | 0x1569D0 | `src/battle/shot_rope.c` (attack kinds that throw ropes and hold the opponent; guess) |
+| 0x1569D0 | 0x157688 | `src/battle/shot_cine.c` (attack kind shown as a scene with its own camera) |
 
 ## Landmarks in the game's code
 

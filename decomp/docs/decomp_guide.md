@@ -190,6 +190,8 @@ Learned on BT2:
 - Two `|=` in a row give other code than one with both bits.
 - One variable at function scope and one in each block give different stack offsets: compare the frame size first.
 - `param = (T){ ... }` builds the value aside and copies it; an initialiser does not.
+- An early `return` inside an `if` block and an `else` branch give different jumps when both end in the same call: with the `return` each path keeps its own call (`ShotCine_GetCamFile`).
+- `Item *p = &work->item[i];` in a loop addresses with base and offset; `work->item[i].x` folds the offset into the pointer.
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
