@@ -1,0 +1,5 @@
+// Directions from an effect to a fighter (src/battle/effect_aim.c).
+BtlView_Get = 0x0012D390; // type:func // guess
+EftAim_GetDir = 0x0012D3A0; // type:func // guess
+EftAim_GetDirOnce = 0x0012D488; // type:func // guess
+EftAim_TurnTo = 0x0012D5D8; // type:func // guess

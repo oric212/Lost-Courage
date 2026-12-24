@@ -45,6 +45,8 @@ options:
     - config/symbols/effect.txt
     - config/symbols/vu0.txt
     - config/symbols/math3d.txt
+    - config/symbols/poly.txt
+    - config/symbols/effect_aim.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -103,7 +105,10 @@ segments:
       - [0x0286B8, c, sys/vu0]
       - [0x02A3F8, c, sys/mathf]
       - [0x02A4B0, c, sys/math3d]
-      - [0x02B9B0, asm, cod/02B9B0]
+      - [0x02B9B0, c, gfx/poly]
+      - [0x02D390, c, battle/effect_aim]
+      - [0x02D868, c, gfx/poly_prim]
+      - [0x02E888, asm, cod/02E888]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -170,7 +175,9 @@ segments:
       - [0x284158, .lit4, sys/vu0]
       - [0x284160, .lit4, sys/mathf]
       - [0x284168, .lit4, sys/math3d]
-      - [0x284178, lit4, cod/284178]
+      - [0x284178, .lit4, gfx/poly]
+      - [0x284180, .lit4, gfx/poly_prim]
+      - [0x284188, lit4, cod/284188]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

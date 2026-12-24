@@ -1,0 +1,22 @@
+// Polygons cut off at the edges of the view and drawn as single triangles (src/gfx/poly.c, src/gfx/poly_prim.c).
+// The names follow what the code does.
+ViewClip_GetPlanes = 0x0012B9B0; // type:func // guess
+ViewClip_Init = 0x0012B9C0; // type:func // guess
+PolyVtx_ClipPlaneSce = 0x0012BB50; // type:func // guess
+PolyVtx_ClipPlane = 0x0012BEC0; // type:func // guess
+PolyVtx_Draw = 0x0012C250; // type:func // guess
+PolyVtx_DrawTex = 0x0012C468; // type:func // guess
+PolyVtx_DrawFixedZ = 0x0012C9E8; // type:func // guess
+ClipPoly_DrawMtx = 0x0012CF50; // type:func // guess
+ClipPoly_DrawCur = 0x0012D170; // type:func // guess
+PolyVtx_Project = 0x0012D868; // type:func // guess
+PolyVtx_GetNormal = 0x0012D8D0; // type:func
+PolyVtx_IsOffScreen = 0x0012D928; // type:func // guess
+PolyVtx_IsQuadOffScreen = 0x0012D970; // type:func // guess
+ClipPoly_DrawTri = 0x0012DA70; // type:func // guess
+PolyVtx_DrawTri = 0x0012E158; // type:func // guess
+ClipPoly_IsOffScreen = 0x0012E840; // type:func // guess
+gViewClipPlane = 0x003886C0; // size:0x50 // guess
+// 0x387AD8: where the next packet of this frame goes; 0x387AE0: the list of packets for each depth
+gPacketCur = 0x00387AD8; // size:0x4 // guess
+gPacketOrder = 0x00387AE0; // size:0x4 // guess

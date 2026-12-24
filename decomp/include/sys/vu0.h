@@ -181,6 +181,7 @@ f32 Mathf_CosFast(f32 x);
 f32 sinf(f32 x);
 f32 cosf(f32 x);
 f32 atanf(f32 x);
+f32 acosf(f32 x);
 f32 atan2f(f32 y, f32 x);
 f32 sqrtf(f32 x);
 

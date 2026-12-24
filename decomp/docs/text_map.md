@@ -61,6 +61,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1286B8 | 0x12A3F8 | `src/sys/vu0.c` (vectors and matrices; its table and constants at 0x36D8E0 to 0x36D990 prove that it is one file) |
 | 0x12A3F8 | 0x12A4B0 | `src/sys/mathf.c` (fast sine and cosine; it has its own copy of the table) |
 | 0x12A4B0 | 0x12B9B0 | `src/sys/math3d.c` (light calculated into palettes, matrices from directions, curves; compiled C that calls libvu0) |
+| 0x12B9B0 | 0x12D390 | `src/gfx/poly.c` (polygons cut off at the edges of the view; the end is a guess) |
+| 0x12D390 | 0x12D868 | `src/battle/effect_aim.c` (where an effect flies; both ends are guesses) |
+| 0x12D868 | 0x12E888 | `src/gfx/poly_prim.c` (projection of those polygons, single triangles as packets) |
 
 ## Landmarks in the game's code
 

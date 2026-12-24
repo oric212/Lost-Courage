@@ -46,7 +46,7 @@ extern s32 D_00340230[];
 extern s32 D_00342A28[];
 extern s32 D_00343600[];
 
-void func_0012B9C0(void);
+void ViewClip_Init(void);
 void func_0012E888(void);
 void func_0012E8C8(void);
 void func_0012E900(void);
@@ -194,7 +194,7 @@ void BtlScene_Draw(u8 isFirst) {
         }
         func_001F3D98();
     }
-    func_0012B9C0();
+    ViewClip_Init();
     func_0012E900();
     func_001F2F90(gBtlScene->root);
 }
