@@ -56,6 +56,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x124768 | 0x126098 | `src/battle/com_state.c` (what the opponent knows of the fight; accessors of the opponent) |
 | 0x126098 | 0x126D40 | `src/battle/battle_scene.c` (the scene that holds the effects: layers, what stands still or is hidden, change of the stage) |
 | 0x126D40 | 0x127018 | `src/battle/effect_cam.c` (camera cut of an attack; the border is a guess) |
+| 0x127018 | 0x128570 | `src/battle/effect_list.c` (the effects that can hit something in this frame, their shapes, results and impacts) |
 
 ## Landmarks in the game's code
 

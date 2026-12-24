@@ -96,7 +96,8 @@ segments:
       - [0x024768, c, battle/com_state]
       - [0x026098, c, battle/battle_scene]
       - [0x026D40, c, battle/effect_cam]
-      - [0x027018, asm, cod/027018]
+      - [0x027018, c, battle/effect_list]
+      - [0x028570, asm, cod/028570]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -134,6 +135,8 @@ segments:
       - [0x26D0C8, .rodata, battle/com_state]
       - [0x26D450, .rodata, battle/battle_scene]
       - [0x26D468, rodata, cod/26D468]
+      - [0x26D470, .rodata, battle/effect_list]
+      - [0x26D8D8, rodata, cod/26D8D8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -154,7 +157,8 @@ segments:
       - [0x2840DC, .lit4, battle/com_move]
       - [0x284118, .lit4, battle/com_path]
       - [0x28411C, .lit4, battle/com_state]
-      - [0x284150, lit4, cod/284150]
+      - [0x284150, .lit4, battle/effect_list]
+      - [0x284158, lit4, cod/284158]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -169,7 +173,8 @@ segments:
       - [0x2876FC, .sdata, battle/com]
       - [0x287700, .sdata, battle/battle_scene]
       - [0x287708, .sdata, battle/effect_cam]
-      - [0x28770C, sdata, cod/28770C]
+      - [0x28770C, .sdata, battle/effect_list]
+      - [0x287714, sdata, cod/287714]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

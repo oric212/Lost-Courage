@@ -13,10 +13,12 @@ typedef struct {
     union {
         ColSphere *sphere;
         ColCapsule *beam;
+        void *any;
     } cur;
     union {
         ColSphere *sphere;
         ColCapsule *beam;
+        void *any;
     } prev;
     VuVec pos; /* where it was when it hit */
     VuVec contact;

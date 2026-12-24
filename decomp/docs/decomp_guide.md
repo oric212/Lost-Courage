@@ -117,6 +117,8 @@ Learned on BT2:
 - A constant loaded inside a loop, before a branch that does not need it: a variable of its own (`single = 1;`) set there (`BtlScene_CheckStageChange`).
 - A pointer that walks a list has the register of the counter: the compiler keeps the copy with the later last use. `next = cur + 1; effect = cur; cur = next;` keeps `cur` (same function).
 - `nop` behind a `jal` whose argument register was set in front of an earlier branch: the original calls without the argument, through a declaration without prototype (`BtlScene_IsEffectHidden`).
+- `jal` and a normal exit where ours ends in `j` (a tail call): the function has an early `return;` somewhere. Turn `if (a) { ... }` around into `if (!a) { return; }` (`EftHit_SetTaskFlag`, `EftHit_NotifyBlastTask`).
+- `x = cur; cur += n;` on a pointer in a structure: copy it to a local, step the local, write it back (`EftHitArena_Alloc*`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
