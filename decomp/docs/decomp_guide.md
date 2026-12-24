@@ -124,6 +124,10 @@ Learned on BT2:
 - `move $s3,$sp` behind the constants in front of a loop is an index (`out.pos[num]`) that the compiler turned into a pointer; a pointer variable of the source would be set before them. So write `planes[i]`, not `plane++`.
 - `mtc1 $zero` in front of the first test of a function: a float variable declared with `= 0.0f`, although it is set again before its real use.
 - Two registers for one packet (`move $t4,$a3`), one of them the same for all packets of the function: one pointer variable for the whole function, and in each block the start of the packet of its own.
+- `move $v0,$v1; addiu $v1,$v1,size` when a packet is allocated: `cur = (Packet *)gPacketCur; packet = cur++; gPacketCur = (u8 *)cur;`.
+- The same register for all values of a packet (`li $t8; sd $t8` again and again) while the register numbers have their own: `value = ...; packet[4] = value;` with one variable for the function.
+- A division of two constants that is still done at run time: the divisor was set in front of the loop or a branch and the quotient is taken where the compiler no longer knows it.
+- `beqz` over a single `li` where ours has `movz`: write both assignments in both branches (`if (!a) { width = 256; } else { width = 256; x = 256; }`); the common one is merged later.
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
 - Pointer or index into an array decides which addresses a loop keeps; which use takes which can be searched for (`EffectHit_CharaPass`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).

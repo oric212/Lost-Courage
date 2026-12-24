@@ -4,6 +4,7 @@
 #include "battle/battle_work.h"
 #include "battle/effect.h"
 #include "game/save_data.h"
+#include "gfx/screen_tex.h"
 #include "sys/vu0.h"
 #include "sys/lib.h"
 
@@ -47,9 +48,6 @@ extern s32 D_00342A28[];
 extern s32 D_00343600[];
 
 void ViewClip_Init(void);
-void func_0012E888(void);
-void func_0012E8C8(void);
-void func_0012E900(void);
 void func_0012F2C0(Effect *effect);
 void func_00138640(void);
 void func_0013BE90(Effect *effect);
@@ -118,7 +116,7 @@ void BtlScene_Init(s32 layers) {
     func_001EBDC8(0);
     Vu0_Init();
     func_001F3768();
-    func_0012E888();
+    ScreenTex_Init();
     EftHit_Init();
     EftCam_Init();
     func_001E4C08();
@@ -132,7 +130,7 @@ void BtlScene_Term(void) {
     func_001E4C40();
     EftHit_Term();
     EftCam_Term();
-    func_0012E8C8();
+    ScreenTex_Term();
     func_001F37C0();
     func_001EBE68();
     func_001EBFE8(0);
@@ -195,7 +193,7 @@ void BtlScene_Draw(u8 isFirst) {
         func_001F3D98();
     }
     ViewClip_Init();
-    func_0012E900();
+    ScreenTex_Update();
     func_001F2F90(gBtlScene->root);
 }
 

@@ -47,6 +47,7 @@ options:
     - config/symbols/math3d.txt
     - config/symbols/poly.txt
     - config/symbols/effect_aim.txt
+    - config/symbols/screen_tex.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -108,7 +109,8 @@ segments:
       - [0x02B9B0, c, gfx/poly]
       - [0x02D390, c, battle/effect_aim]
       - [0x02D868, c, gfx/poly_prim]
-      - [0x02E888, asm, cod/02E888]
+      - [0x02E888, c, gfx/screen_tex]
+      - [0x02F208, asm, cod/02F208]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -193,7 +195,8 @@ segments:
       - [0x287700, .sdata, battle/battle_scene]
       - [0x287708, .sdata, battle/effect_cam]
       - [0x28770C, .sdata, battle/effect_list]
-      - [0x287714, sdata, cod/287714]
+      - [0x287714, .sdata, gfx/screen_tex]
+      - [0x287718, sdata, cod/287718]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
