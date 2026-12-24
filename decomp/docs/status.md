@@ -14,10 +14,13 @@ Written 2026-12-24. Rewrite this file when the state changes.
 
 ## Open
 
-- `main` differs in one instruction; the reason is known ([open_questions.md](open_questions.md)); the build uses its original assembly.
+- **Paused by the user on 2026-12-24.** Next: the attack kinds from 0x15AD08 on; what is known of them is in [shot_kinds.md](shot_kinds.md).
+- State: 19.37 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical.
+- 33 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user
 
 - The project lives in `D:\Cs\Cpp\bt2-decomp` (2026-12-24).
 - From Tenkaichi3Decomp only names and notes, no C code (2026-12-24).
+- A few helper agents may work in parallel, not many, to save usage; none has been started (2026-12-24).
 - Work goes on along the roadmap until the user says stop; commits are the checkpoints; pushing only on request (2026-12-24).

@@ -192,6 +192,9 @@ Learned on BT2:
 - `param = (T){ ... }` builds the value aside and copies it; an initialiser does not.
 - An early `return` inside an `if` block and an `else` branch give different jumps when both end in the same call: with the `return` each path keeps its own call (`ShotCine_GetCamFile`).
 - `Item *p = &work->item[i];` in a loop addresses with base and offset; `work->item[i].x` folds the offset into the pointer.
+- One statement moved across a call can settle the order of loads behind it: set the default before the call, not after it (`ShotGather_UpdateFx`).
+- `if (x & 1) y; else if (x & 2) y;` keeps two tests. Joined with `||`, the compiler makes one mask of them (`ShotSweep_PostUpdate`).
+- When only a few lines differ, write 10 to 40 variants of the function (order of statements and declarations, `if` / `switch` / early return, index or pointer, a helper) and compare them all at once with `fdiff.py`; that settles most of them. After two or three rounds without progress, note the function in open_questions.md and go on.
 - `subu`, `sll 1`, `sra 1` after a halving: `(n + n % 2) / 2`, half of n rounded up.
 - A stack frame that is too small by the size of a known struct, with everything else matching: the original declares one that it does not use (`ShotTwin_AddRays`).
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
