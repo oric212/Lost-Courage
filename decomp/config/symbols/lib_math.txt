@@ -14,3 +14,7 @@ sceVu0SubVector = 0x00312650; // type:func // guess
 sceVu0CopyVector = 0x003126C8; // type:func // guess
 sceVu0CopyMatrix = 0x003126D8; // type:func // guess
 sceVu0UnitMatrix = 0x00312740; // type:func // guess
+// Behind the game's own wrappers for a light, a light colour and a drop shadow (src/sys/vu0.c).
+sceVu0LightColorMatrix = 0x00312BC0; // type:func // guess
+sceVu0NormalLightMatrix = 0x00312B00; // type:func // guess
+sceVu0DropShadowMatrix = 0x00312D30; // type:func // guess

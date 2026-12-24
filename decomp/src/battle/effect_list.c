@@ -26,9 +26,6 @@ typedef struct {
     VuVec pos;
 } BlastImpactArg; /* 0x50 */
 
-void func_00129AE8(f32 *out, f32 *v); /* normalize */
-void func_00129B70(f32 *out, f32 *a, f32 *b); /* a - b */
-void func_00129C28(f32 *out, f32 *v); /* copy */
 void func_001740C0(s32 side);
 s32 func_00181ED0(BlastImpactArg *arg);
 void func_0019F370(f32 *pos, s32 arg1);
@@ -850,7 +847,7 @@ void EftHit_SpawnBlastImpact(Effect *effect) {
         } else {
             memset(&arg, 0, sizeof(arg));
             arg.blast = *blast;
-            func_00129C28(arg.pos, effect->task->pos);
+            Vec4_Copy(arg.pos, effect->task->pos);
             if (!func_00181ED0(&arg)) {
                 func_0019F3B0(effect->task->pos, effect->unk4);
             }
@@ -890,8 +887,8 @@ void EftHit_SpawnTechImpact(Effect *effect) {
     }
     if (effect->task->flags & TASK_HIT_STAGE) {
         func_00276478(&height);
-        func_00129B70(dir, effect->prevPos, effect->pos);
-        func_00129AE8(dir, dir);
+        Vec3_Sub(dir, effect->prevPos, effect->pos);
+        Vec3_Normalize(dir, dir);
         if (func_00276908(7)) {
             if (height > effect->task->pos[1]) {
                 func_001D1C78(effect->task->pos, dir, effect->side, 1.0f);

@@ -4,6 +4,7 @@
 #include "battle/battle_work.h"
 #include "battle/effect.h"
 #include "game/save_data.h"
+#include "sys/vu0.h"
 #include "sys/lib.h"
 
 /* The scene that holds the effects of a battle: its layers, who may move in it and who is drawn. */
@@ -45,9 +46,6 @@ extern s32 D_00340230[];
 extern s32 D_00342A28[];
 extern s32 D_00343600[];
 
-void func_00128758(void);
-void func_00128E90(void);
-void func_00128EC0(void);
 void func_0012B9C0(void);
 void func_0012E888(void);
 void func_0012E8C8(void);
@@ -118,7 +116,7 @@ void BtlScene_Init(s32 layers) {
         BtlScene_SetSingleView(1);
     }
     func_001EBDC8(0);
-    func_00128E90();
+    Vu0_Init();
     func_001F3768();
     func_0012E888();
     EftHit_Init();
@@ -145,8 +143,8 @@ void BtlScene_Term(void) {
 }
 
 void BtlScene_Update(void) {
-    func_00128758();
-    func_00128EC0();
+    Vu0_InitAxisRegs();
+    Vu0Cur_Init();
     func_001E4C70();
     EftHit_BeginFrame();
     EftCam_Update();
@@ -186,8 +184,8 @@ void BtlScene_Reset(s32 what) {
 
 void BtlScene_Draw(u8 isFirst) {
     gBtlScene->isSecondView = isFirst != 1;
-    func_00128758();
-    func_00128EC0();
+    Vu0_InitAxisRegs();
+    Vu0Cur_Init();
     if (isFirst) {
         func_001E4ED0();
         func_00138640();
