@@ -1,0 +1,28 @@
+// Settings of the graphics chip for drawing the battle display (src/battle/hud_env.c). Each sends one packet.
+// Colour from the picture only where its alpha is set; End... undoes the function before it.
+HudEnv_BeginDestAlpha = 0x0010B938; // type:func // guess
+HudEnv_EndDestAlpha = 0x0010BA60; // type:func // guess
+// Draws only pixels whose alpha is greater than `ref` and marks them in the alpha of the picture.
+HudEnv_BeginCutAlpha = 0x0010BB80; // type:func // guess
+// Empty.
+HudEnv_Unk10BCF8 = 0x0010BCF8; // type:func
+// Draws only where the picture is marked.
+HudEnv_BeginMarked = 0x0010BD00; // type:func // guess
+HudEnv_EndMarked = 0x0010BDF0; // type:func // guess
+// Writes only alpha, to mark a shape.
+HudEnv_BeginMark = 0x0010BF38; // type:func // guess
+HudEnv_EndMark = 0x0010C060; // type:func // guess
+HudEnv_BeginAlphaOnly = 0x0010C170; // type:func // guess
+HudEnv_EndAlphaOnly = 0x0010C298; // type:func // guess
+// Draws into the buffer behind the two pictures instead of the screen.
+HudEnv_SetTarget = 0x0010C3B8; // type:func // guess
+HudEnv_ResetTarget = 0x0010C4E0; // type:func // guess
+HudEnv_SetTexture = 0x0010C650; // type:func // guess
+HudEnv_ResetBlend = 0x0010C6E8; // type:func // guess
+// Context 2: writes only alpha.
+HudEnv_LockColor = 0x0010C770; // type:func // guess
+HudEnv_UnlockColor = 0x0010C868; // type:func // guess
+HudEnv_SetBlendAdd = 0x0010C958; // type:func // guess
+HudEnv_ResetBlendAdd = 0x0010C9E0; // type:func // guess
+HudEnv_BeginCutAdd = 0x0010CA68; // type:func // guess
+HudEnv_EndCutAdd = 0x0010CBE0; // type:func // guess
