@@ -50,11 +50,11 @@ s32 rand(void);
 HudPart *func_00203D08(s32 fighter);
 s32 func_0020C5A8(s32 fighter);
 s32 func_0020A5C0(s32 fighter);
-f32 func_0030D498(f32 angle); /* sine */
+f32 sinf(f32 angle); /* sine */
 void func_0029D548(void); /* keeps the matrix */
 void func_0029D580(s32 num);
 s32 func_0011A5F8(void);
-s32 func_00117488(void);
+s32 HudRadar_Run(void);
 s32 func_0020B6E0(s32 fighter);
 s32 func_0020B7E0(s32 fighter);
 
@@ -859,7 +859,7 @@ void HudArrow_Update(BattleHud *hud, s32 side, s32 unused) {
 
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 3);
     if (state->teamLeft >= 3 && gBattle->setup.unk10 != 2) {
-        move = func_0030D498(state->unk740) * -2.0f;
+        move = sinf(state->unk740) * -2.0f;
         SpriteUv_Set(&sprite[0].uv, 64, 16, 80, 32, 21);
         Sprite_FitUv(&sprite[0], 0);
         Sprite_Move(&sprite[0], move + 2, 61);
@@ -933,15 +933,15 @@ s32 HudParts_Update(void) {
             func_0029D548();
             if (i == 0) {
                 if (state->unk73C > 0) {
-                    pos.x += func_0030D498(state->faceAngle) * 10.0f;
+                    pos.x += sinf(state->faceAngle) * 10.0f;
                 } else {
-                    pos.x += func_0030D498(state->faceAngle) * -10.0f;
+                    pos.x += sinf(state->faceAngle) * -10.0f;
                 }
             } else {
                 if (state->unk73C > 0) {
-                    pos.x += func_0030D498(state->faceAngle) * 10.0f;
+                    pos.x += sinf(state->faceAngle) * 10.0f;
                 } else {
-                    pos.x += func_0030D498(state->faceAngle) * -10.0f;
+                    pos.x += sinf(state->faceAngle) * -10.0f;
                 }
             }
             SpriteMtx_Translate(&pos);
@@ -995,7 +995,7 @@ s32 HudParts_Run(void) {
     HudParts_Update();
     HudParts_Draw();
     func_0011A5F8();
-    func_00117488();
+    HudRadar_Run();
     return 0;
 }
 

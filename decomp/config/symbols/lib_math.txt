@@ -1,0 +1,16 @@
+// newlib: gcc writes the root in place and calls sqrtf only when the result is not a number (HudRadar_GetDistance).
+sqrtf = 0x0030D670; // type:func
+// cos and sin follow each other as in newlib; HudRadar_WriteField draws circles with cos for x and sin for y.
+cosf = 0x0030D2C0; // type:func
+sinf = 0x0030D498; // type:func
+// Gets the inner products with two axes and gives the angle between them (HudRadar_WriteFighter).
+atan2f = 0x0030D628; // type:func // guess
+// Sony's libvu0, recognised from the uses in hud_radar.c and from the library's fixed order.
+sceVu0ApplyMatrix = 0x00312418; // type:func // guess
+sceVu0OuterProduct = 0x00312490; // type:func // guess
+sceVu0InnerProduct = 0x003124B0; // type:func // guess
+sceVu0Normalize = 0x003124D8; // type:func // guess
+sceVu0SubVector = 0x00312650; // type:func // guess
+sceVu0CopyVector = 0x003126C8; // type:func // guess
+sceVu0CopyMatrix = 0x003126D8; // type:func // guess
+sceVu0UnitMatrix = 0x00312740; // type:func // guess

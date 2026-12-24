@@ -25,7 +25,7 @@ typedef struct {
     Sprite ki[61]; /* five bars of 11, five lights and the end */
     Sprite sign[12]; /* two bars and a light */
     Sprite arrow[3];
-    u8 unk3720[0x720];
+    Sprite radar[19];
 } BattleHudSide; /* 0x3E40 */
 
 typedef struct {
@@ -128,6 +128,34 @@ typedef struct {
     s32 (*messageFunc)(Sprite *dst, HudMessage *msg); /* returns 1 when it is over */
 } HudCombo; /* 0xA8 */
 
+/* A ring that grows around a point of the radar. */
+typedef struct {
+    f32 radius;
+    f32 end;
+    s32 isShown;
+    s32 pos[2];
+    u32 color;
+} HudRadarRing; /* 0x18 */
+
+typedef struct {
+    f32 range;
+    f32 far;
+    f32 border;
+    f32 near;
+    f32 unk10; /* radius of the battlefield, guess */
+    f32 zoom; /* 0: near, 1: far */
+    HudRadarRing enemy;
+    HudRadarRing item;
+    HudRadarRing own;
+    f32 pulse;
+    u8 unk64[0xC];
+    f32 mtx[4][4] __attribute__((aligned(16)));
+    f32 view[4][4];
+    f32 scale;
+    u8 unkF4[0xC];
+    f32 pos[4];
+} HudRadar; /* 0x110 */
+
 typedef struct {
     BattleHudAnim center;
     BattleHudAnim fight; /* guess */
@@ -135,7 +163,8 @@ typedef struct {
     HudPulse pause;
     BattleHudState state[2];
     HudCombo combo[2];
-    u8 unk10C0[0x290];
+    u8 unk10C0[0x70];
+    HudRadar radar[2];
     s32 (*centerFunc)(void); /* these four return 1 when they are over */
     s32 (*fightFunc)(void);
     s32 unk1358;

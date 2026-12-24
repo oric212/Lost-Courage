@@ -42,6 +42,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x10E268 | 0x111328 | `src/battle/hud_parts.c` (energy, blast gauge, frame, portraits, team, signs; the same original file) |
 | 0x111328 | 0x112818 | `src/battle/hud_combo.c` (counters and messages; a new original file, seen from the padding of its tables) |
 | 0x112850 | 0x114570 | `src/gfx/sprite.c` (flat pictures: textures, drawing, moving; the vector-unit loop at 0x112818 in front of it is hand-written) |
+| 0x114570 | 0x1174B8 | `src/battle/hud_radar.c` (the radar of each side; the padding of the next tables proves the end) |
 
 ## Landmarks in the game's code
 
