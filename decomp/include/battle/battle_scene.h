@@ -1,9 +1,7 @@
 #ifndef BATTLE_BATTLE_SCENE_H
 #define BATTLE_BATTLE_SCENE_H
 
-#include "types.h"
-
-struct EftTask;
+#include "battle/eft_task.h"
 
 void BtlScene_Init(s32 layers); /* 0: the usual ones */
 void BtlScene_Term(void);
@@ -26,7 +24,7 @@ void BtlScene_SetSingleView(s32 isSingle);
 s32 BtlScene_IsSingleView(void);
 void BtlScene_FreeLayer0(void);
 void BtlScene_CreateLayer0(void);
-struct EftTask *BtlScene_GetGroup(void);
+EftGroup *BtlScene_GetGroup(void);
 s32 BtlScene_IsEffectStopped(s32 side, s32 kind);
 s32 BtlScene_IsEffectHidden(s32 side, s32 kind);
 void BtlScene_RequestStageChange(void);
@@ -34,7 +32,7 @@ s32 BtlScene_IsStageChangeRequested(void);
 void BtlScene_ClearStageChangeRequest(void);
 void BtlScene_CheckStageChange(void);
 void func_00126AD0(void *parent);
-void BtlScene_CreateLayers(struct EftTask *group);
+void BtlScene_CreateLayers(EftGroup *group);
 void BtlScene_FreeLayers(void);
 void BtlScene_UpdateRecords(void);
 

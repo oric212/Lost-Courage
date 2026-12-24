@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_work.h"
+#include "battle/eft_root.h"
 #include "gfx/cloud.h"
 #include "gfx/poly.h"
 #include "gfx/tex_set.h"
@@ -42,7 +43,6 @@ typedef struct {
     VuVec pos;
 } CloudCamera;
 
-s32 func_00132980(void);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
@@ -118,7 +118,7 @@ void Cloud_Draw(void) {
     if (!gCloud->isUsed) {
         return;
     }
-    if (!func_00132980()) {
+    if (!StageEft_IsVisible()) {
         return;
     }
     Cloud_SendTextures(1, 0);

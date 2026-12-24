@@ -1,6 +1,7 @@
 #ifndef BATTLE_EFFECT_H
 #define BATTLE_EFFECT_H
 
+#include "battle/eft_task.h"
 #include "gfx/collision.h"
 
 #define EFFECT_NUM 64
@@ -78,17 +79,6 @@ typedef struct {
     s32 power;
     u8 unk34[0xC];
 } EffectBlast; /* 0x40 */
-
-/* What the hit tests tell the task of an effect. */
-typedef struct EftTask {
-    s32 unk0;
-    s32 flags; /* 0x3F: what it hit, 0x200: that is shown already, 0x4000: hits several times */
-    s16 result;
-    s8 countA;
-    s8 hitCount;
-    s32 unkC;
-    VuVec pos;
-} EftTask;
 
 /* A blast, beam or the like of a fighter. */
 typedef struct {

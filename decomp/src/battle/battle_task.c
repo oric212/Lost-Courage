@@ -2,6 +2,7 @@
 #include "battle/battle_main.h"
 #include "battle/battle_task.h"
 #include "battle/com.h"
+#include "battle/eft_root.h"
 #include "game/save_data.h"
 #include "sys/file.h"
 
@@ -18,8 +19,6 @@ typedef struct {
 void *func_00211288(s32 side); /* the fighter in play */
 void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
 s32 func_00211310(void *chara, s32 a, s32 bit);
-void func_00132938(void);
-void func_00132960(void);
 void func_00134688(void);
 s32 func_00134720(void);
 void func_00134748(void);
@@ -389,7 +388,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
             work->unk2C = File_QueueAdd(0x3E09, NULL, 1);
         }
         File_QueueStep(1);
-        func_00132960();
+        StageEft_Clear();
         func_002720B8();
         func_00280BB0(1);
         task->state++;
@@ -454,7 +453,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         func_00272070();
         func_001F6B00();
         Com_Rebind();
-        func_00132938();
+        StageEft_Restart();
         func_00280BC0();
         Mem_Free(work->unk2C);
         work->unk2C = NULL;
@@ -479,7 +478,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         task->state++;
         break;
     case 1:
-        func_00132960();
+        StageEft_Clear();
         func_002720B8();
         func_00280BB0(1);
         work = gBattle;
@@ -511,7 +510,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         func_00272070();
         func_001F6B00();
         Com_Rebind();
-        func_00132938();
+        StageEft_Restart();
         func_00280BC0();
         return 1;
     default:

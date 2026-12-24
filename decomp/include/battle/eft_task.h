@@ -1,7 +1,7 @@
 #ifndef BATTLE_EFT_TASK_H
 #define BATTLE_EFT_TASK_H
 
-#include "types.h"
+#include "sys/vu0.h"
 
 /* The effects' tasks: each belongs to a group, has a class with its functions, and may have a group of its own. */
 
@@ -24,7 +24,14 @@ typedef struct {
 struct EftTask {
     u8 flags; /* bit 0: is about to be freed (guess) */
     u8 state;
-    u8 unk2[0x22];
+    u8 unk2[2];
+    s32 hit; /* 0x3F: what it hit, 0x200: that is shown already, 0x4000: hits several times */
+    s16 result;
+    s8 countA;
+    s8 hitCount;
+    s32 unkC;
+    VuVec pos;
+    s32 unk20;
     EftGroup *group; /* 0x24 */
     EftClass *cls;
     u8 unk2C[0xC];

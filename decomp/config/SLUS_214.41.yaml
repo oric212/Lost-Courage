@@ -51,6 +51,7 @@ options:
     - config/symbols/bubble.txt
     - config/symbols/cloud.txt
     - config/symbols/geyser.txt
+    - config/symbols/eft_root.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -116,7 +117,8 @@ segments:
       - [0x02F208, c, gfx/bubble]
       - [0x030CC8, c, gfx/cloud]
       - [0x0312A0, c, gfx/geyser]
-      - [0x032938, asm, cod/032938]
+      - [0x032938, c, battle/eft_root]
+      - [0x032D78, asm, cod/032D78]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -126,9 +128,11 @@ segments:
       - [0x23F5C8, .data, battle/battle_menu]
       - [0x23FFB8, .data, battle/menu_text]
       - [0x23FFE0, data, cod/23FFE0]
+      - [0x240010, .data, gfx/bubble]
       - [0x240028, .data, gfx/cloud]
       - [0x240040, .data, gfx/geyser]
-      - [0x240070, data, cod/240070]
+      - [0x240070, .data, battle/eft_root]
+      - [0x2400E0, data, cod/2400E0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -193,7 +197,8 @@ segments:
       - [0x284188, .lit4, gfx/bubble]
       - [0x284208, .lit4, gfx/cloud]
       - [0x284214, .lit4, gfx/geyser]
-      - [0x28422C, lit4, cod/28422C]
+      - [0x28422C, .lit4, battle/eft_root]
+      - [0x284230, lit4, cod/284230]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -212,7 +217,8 @@ segments:
       - [0x287714, .sdata, gfx/screen_tex]
       - [0x287718, .sdata, gfx/cloud]
       - [0x28771C, .sdata, gfx/geyser]
-      - [0x287720, sdata, cod/287720]
+      - [0x287720, .sdata, battle/eft_root]
+      - [0x287724, sdata, cod/287724]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

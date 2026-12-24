@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/battle_work.h"
+#include "battle/eft_root.h"
 #include "battle/eft_task.h"
 #include "gfx/geyser.h"
 #include "gfx/poly.h"
@@ -128,8 +129,6 @@ typedef struct {
     VuVec pos;
 } GeyserCamera;
 
-s32 func_00132980(void);
-f32 func_00132D00(void);
 EftTask *func_0013A438(SprayParam *param);
 void func_0013A460(EftTask *task);
 void func_0013A4B0(EftTask *task, u8 isOn);
@@ -329,7 +328,7 @@ void Geyser_TaskUpdate(EftTask *task) {
 }
 
 void Geyser_TaskDraw(EftTask *task) {
-    if (func_00132980()) {
+    if (StageEft_IsVisible()) {
         Vu0Cur_Push();
         Vu0Cur_LoadMtx(D_00387A34->mtx);
         Geyser_Draw(task);
@@ -421,7 +420,7 @@ void Geyser_Draw(EftTask *task) {
         { 0.0f, 1.0f, 1.0f, 1.0f },
         { 1.0f, 1.0f, 1.0f, 1.0f },
     };
-    f32 bright = func_00132D00();
+    f32 bright = Stage_GetBrightness();
     u64 tex0;
     s32 z;
     s32 i;

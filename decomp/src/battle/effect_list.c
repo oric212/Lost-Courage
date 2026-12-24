@@ -132,7 +132,7 @@ s32 EftHit_GetTaskFlags(u32 idx) {
     if (effect->task == NULL) {
         return 0;
     }
-    return effect->task->flags;
+    return effect->task->hit;
 }
 
 void EftHit_SetTaskFlag(u32 idx, s32 flag, f32 *pos) {
@@ -160,16 +160,16 @@ void EftHit_SpawnImpacts(void) {
         if (effect->task == NULL) {
             continue;
         }
-        if (effect->task->flags & TASK_IS_SHOWN) {
+        if (effect->task->hit & TASK_IS_SHOWN) {
             continue;
         }
         if (effect->flags & 2) {
             continue;
         }
-        if (effect->task->flags & 0x20) {
+        if (effect->task->hit & 0x20) {
             continue;
         }
-        if (!(effect->task->flags & 0x3F)) {
+        if (!(effect->task->hit & 0x3F)) {
             continue;
         }
         if (effect->blast != NULL) {
@@ -178,7 +178,7 @@ void EftHit_SpawnImpacts(void) {
         if (effect->data != NULL) {
             EftHit_SpawnTechImpact(effect);
         }
-        effect->task->flags |= TASK_IS_SHOWN;
+        effect->task->hit |= TASK_IS_SHOWN;
     }
 }
 
@@ -190,7 +190,7 @@ s32 EftHit_CanHit(Effect *effect, s32 what) {
     if (effect->task == NULL) {
         return 0;
     }
-    flags = effect->task->flags;
+    flags = effect->task->hit;
     if (effect->type == 0) {
         if (what == 0) {
             if (!(effect->flags & 0x20)) {
@@ -269,10 +269,10 @@ s32 EftHit_RearmImpact(Effect *effect) {
         return 1;
     }
     task = effect->task;
-    if (!(task->flags & TASK_IS_MULTI)) {
+    if (!(task->hit & TASK_IS_MULTI)) {
         return 1;
     }
-    task->flags &= ~TASK_IS_SHOWN;
+    task->hit &= ~TASK_IS_SHOWN;
     return 1;
 }
 #else
@@ -348,7 +348,7 @@ s32 EftHit_IsMultiHit(Effect *effect) {
     s32 isMulti = 0;
 
     if (effect->task != NULL) {
-        if (effect->task->flags & TASK_IS_MULTI) {
+        if (effect->task->hit & TASK_IS_MULTI) {
             isMulti = 1;
         }
     }
@@ -533,15 +533,15 @@ s32 EftHit_CalcResult(Effect *effect) {
     f32 radius;
     f32 dist;
 
-    if (effect->task->flags & TASK_HIT_STAGE) {
+    if (effect->task->hit & TASK_HIT_STAGE) {
         result = 5;
     }
-    if (effect->task->flags & 0x8000) {
-        effect->task->flags &= ~0x8000;
+    if (effect->task->hit & 0x8000) {
+        effect->task->hit &= ~0x8000;
         result = 1;
     }
-    if (effect->task->flags & TASK_HIT_FIGHTER) {
-        if (effect->task->flags & TASK_IS_MULTI) {
+    if (effect->task->hit & TASK_HIT_FIGHTER) {
+        if (effect->task->hit & TASK_IS_MULTI) {
             count = EftHit_GetHitCount(effect);
             if (EftHit_GetMaxHits(effect) < count) {
                 if (!EftHit_HasDefFlag20(effect)) {
@@ -552,31 +552,31 @@ s32 EftHit_CalcResult(Effect *effect) {
             result = 4;
         }
     }
-    if (effect->task->flags & 8) {
+    if (effect->task->hit & 8) {
         result = 4;
     }
-    if (effect->task->flags & 2) {
-        if (!(effect->task->flags & TASK_IS_MULTI)) {
+    if (effect->task->hit & 2) {
+        if (!(effect->task->hit & TASK_IS_MULTI)) {
             result = 5;
         }
     }
-    if (effect->task->flags & 0x20) {
+    if (effect->task->hit & 0x20) {
         result = 5;
     }
-    if (effect->task->flags & 0x100) {
+    if (effect->task->hit & 0x100) {
         result = 3;
     }
     radius = func_00272FA8() + 0.0f;
     dist = sqrtf(effect->pos[0] * effect->pos[0] + effect->pos[2] * effect->pos[2]);
-    if (!(effect->task->flags & TASK_HIT_STAGE)) {
+    if (!(effect->task->hit & TASK_HIT_STAGE)) {
         if (radius < dist) {
             result = 5;
-            if (!(effect->task->flags & 0x10)) {
+            if (!(effect->task->hit & 0x10)) {
                 sceVu0CopyVector(effect->task->pos, effect->pos);
                 dist = sqrtf(effect->task->pos[0] * effect->task->pos[0] + effect->task->pos[2] * effect->task->pos[2]);
                 effect->task->pos[0] *= func_00272FA8() / dist;
                 effect->task->pos[2] *= func_00272FA8() / dist;
-                effect->task->flags |= 0x10;
+                effect->task->hit |= 0x10;
             }
         }
     }
@@ -813,9 +813,9 @@ void EftHit_InitMultiHit(Effect *effect) {
     }
     if (isMulti == 1) {
         if (effect->data->param->maxHits > 0) {
-            effect->task->flags |= TASK_IS_MULTI;
-            if (effect->task->flags & TASK_HIT_FIGHTER) {
-                effect->task->flags &= ~TASK_HIT_FIGHTER;
+            effect->task->hit |= TASK_IS_MULTI;
+            if (effect->task->hit & TASK_HIT_FIGHTER) {
+                effect->task->hit &= ~TASK_HIT_FIGHTER;
             }
             if (EftHit_GetHitCount(effect) > 0) {
                 if (EftHit_HasDefFlag20(effect)) {
@@ -842,7 +842,7 @@ void EftHit_SpawnBlastImpact(Effect *effect) {
         func_0019F370(effect->task->pos, effect->unk4);
         break;
     case 0x12:
-        if (effect->task->flags & 3) {
+        if (effect->task->hit & 3) {
             func_0019F3B0(effect->task->pos, effect->unk4);
         } else {
             memset(&arg, 0, sizeof(arg));
@@ -871,7 +871,7 @@ void EftHit_SpawnTechImpact(Effect *effect) {
         if (data->param->flags2 & 1) {
             func_0019F3B0(effect->task->pos, effect->unk4);
         }
-    } else if (effect->task->flags & TASK_IS_MULTI) {
+    } else if (effect->task->hit & TASK_IS_MULTI) {
         if (EftHit_IsRushHit(effect)) {
             func_00208DE8(func_0020B3D0(effect->side), pos, 0x11);
             func_0019F3B0(pos, effect->unk4);
@@ -885,7 +885,7 @@ void EftHit_SpawnTechImpact(Effect *effect) {
     } else {
         func_0019F600(effect->task->pos, effect->unk4);
     }
-    if (effect->task->flags & TASK_HIT_STAGE) {
+    if (effect->task->hit & TASK_HIT_STAGE) {
         func_00276478(&height);
         Vec3_Sub(dir, effect->prevPos, effect->pos);
         Vec3_Normalize(dir, dir);

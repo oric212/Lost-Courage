@@ -3,6 +3,7 @@
 #include "battle/battle_state.h"
 #include "battle/battle_work.h"
 #include "battle/effect.h"
+#include "battle/eft_root.h"
 #include "game/save_data.h"
 #include "gfx/bubble.h"
 #include "gfx/screen_tex.h"
@@ -13,8 +14,6 @@
 
 #define SCENE_STAGE_CHANGE 1
 
-typedef struct EftTask EftTask;
-
 /* Which layers of `group` exist. */
 #define LAYER_14 0x1
 #define LAYER_8 0x2
@@ -24,7 +23,7 @@ typedef struct EftTask EftTask;
 
 typedef struct {
     void *root;
-    EftTask *group;
+    EftGroup *group;
     EftTask *unk8;
     EftTask *unkC;
     EftTask *unk10;
@@ -41,12 +40,11 @@ typedef struct {
     u8 unk58;
 } ModelWork;
 
-extern s32 D_0033FFE0[];
-extern s32 D_00340070[];
-extern s32 D_003400E0[];
-extern s32 D_00340230[];
-extern s32 D_00342A28[];
-extern s32 D_00343600[];
+extern EftClass D_0033FFE0;
+extern EftClass D_003400E0;
+extern EftClass D_00340230;
+extern EftClass D_00342A28;
+extern EftClass D_00343600;
 
 void ViewClip_Init(void);
 void func_00138640(void);
@@ -64,12 +62,10 @@ void func_001F2D30(void *root);
 void func_001F2DE0(void *root);
 void func_001F2E60(void *root, s32 arg1);
 void func_001F2F90(void *root);
-EftTask *func_001F3048(void *parent, s32 arg1, s32 arg2);
 void *func_001F30A8(s32 arg0, s32 arg1, s32 arg2);
 void func_001F3288(void *root);
-void func_001F3308(void *root, s32 *kind, s32 arg2);
-EftTask *func_001F3358(EftTask *parent, s32 *kind, s32 arg2);
-EftTask *func_001F3398(EftTask *parent, s32 *kind, s32 arg2);
+void func_001F3308(void *root, EftClass *cls, s32 arg2);
+EftTask *func_001F3358(EftGroup *group, EftClass *cls, s32 arg2);
 void func_001F3660(EftTask *task);
 void func_001F3768(void);
 void func_001F37C0(void);
@@ -121,7 +117,7 @@ void BtlScene_Init(s32 layers) {
     EftCam_Init();
     func_001E4C08();
     gBtlScene->root = func_001F30A8(0, 1, 0);
-    func_001F3308(gBtlScene->root, D_0033FFE0, 0);
+    func_001F3308(gBtlScene->root, &D_0033FFE0, 0);
 }
 
 void BtlScene_Term(void) {
@@ -313,11 +309,11 @@ void BtlScene_FreeLayer0(void) {
 
 void BtlScene_CreateLayer0(void) {
     if (gBtlScene->unk8 == NULL) {
-        gBtlScene->unk8 = func_001F3358(gBtlScene->group, D_00340070, 0);
+        gBtlScene->unk8 = func_001F3358(gBtlScene->group, &gStageEftClass, 0);
     }
 }
 
-EftTask *BtlScene_GetGroup(void) {
+EftGroup *BtlScene_GetGroup(void) {
     return gBtlScene->group;
 }
 
@@ -455,7 +451,7 @@ void BtlScene_CheckStageChange(void) {
             if (!isDown || !state || !func_0020B2B8(other) || func_0020AE40(other)) {
                 continue;
             }
-            if (effect->task->flags & 0x4000) {
+            if (effect->task->hit & 0x4000) {
                 if (effect->flags & 0x10) {
                     isChange = 1;
                     effect->flags |= 0xA;
@@ -487,21 +483,21 @@ void func_00126B00(void) {
 void func_00126B08(void) {
 }
 
-void BtlScene_CreateLayers(EftTask *group) {
+void BtlScene_CreateLayers(EftGroup *group) {
     if (gBtlScene->layers & LAYER_14) {
-        gBtlScene->unk14 = func_001F3398(gBtlScene->group, D_00343600, 0);
+        gBtlScene->unk14 = func_001F3398(gBtlScene->group, &D_00343600, 0);
     }
     if (gBtlScene->layers & LAYER_8) {
-        gBtlScene->unk8 = func_001F3398(gBtlScene->group, D_00340070, 0);
+        gBtlScene->unk8 = func_001F3398(gBtlScene->group, &gStageEftClass, 0);
     }
     if (gBtlScene->layers & LAYER_C) {
-        gBtlScene->unkC = func_001F3398(gBtlScene->group, D_00340230, 0);
+        gBtlScene->unkC = func_001F3398(gBtlScene->group, &D_00340230, 0);
     }
     if (gBtlScene->layers & LAYER_10) {
-        gBtlScene->unk10 = func_001F3398(gBtlScene->group, D_00342A28, 0);
+        gBtlScene->unk10 = func_001F3398(gBtlScene->group, &D_00342A28, 0);
     }
     if (gBtlScene->layers & LAYER_18) {
-        gBtlScene->unk18 = func_001F3398(gBtlScene->group, D_003400E0, 0);
+        gBtlScene->unk18 = func_001F3398(gBtlScene->group, &D_003400E0, 0);
     }
 }
 

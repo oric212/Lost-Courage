@@ -24,4 +24,5 @@ Bubble_IsOnScreen = 0x001307B0; // type:func // guess
 Bubble_GetRandomDir = 0x001307F8; // type:func // guess
 Bubble_DrawQuad = 0x001308C8; // type:func // guess
 Bubble_BindTexture = 0x00130C88; // type:func // guess
+gBubbleClass = 0x00340010; // size:0x18 // guess
 gBubble = 0x00387E8C; // size:0x4 // guess

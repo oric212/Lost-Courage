@@ -1,0 +1,17 @@
+// The effects that belong to a stage (src/battle/eft_root.c). The names are inferences: the table of classes, the
+// stage's file and settings that decide which of them exist.
+StageEft_Restart = 0x00132938; // type:func // guess
+StageEft_Clear = 0x00132960; // type:func // guess
+StageEft_IsVisible = 0x00132980; // type:func // guess
+StageEft_SetVisible = 0x001329A0; // type:func // guess
+StageEft_Init = 0x001329D8; // type:func // guess
+StageEft_Term = 0x00132A38; // type:func // guess
+StageEft_Update = 0x00132A70; // type:func // guess
+StageEft_FreeTasks = 0x00132A78; // type:func // guess
+StageEft_CreateTasks = 0x00132AB8; // type:func // guess
+StageEft_IsKindUsed = 0x00132B50; // type:func // guess
+Stage_GetStartPos = 0x00132C68; // type:func // guess
+Stage_GetBrightness = 0x00132D00; // type:func // guess
+gStageEftTable = 0x00340088; // size:0x58 // guess
+gStageEftClass = 0x00340070; // size:0x18 // guess
+gStageEft = 0x00387720; // size:0x4 // guess

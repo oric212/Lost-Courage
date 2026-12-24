@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/battle_work.h"
+#include "battle/eft_root.h"
 #include "gfx/bubble.h"
 #include "gfx/poly.h"
 #include "sys/lib.h"
@@ -107,7 +108,6 @@ typedef struct {
     u64 unused;
 } PacketStrip; /* 0x80 */
 
-s32 func_00132980(void);
 s32 func_0013B350(f32 *height); /* the water's surface */
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
@@ -151,6 +151,8 @@ void Bubble_GetRandomDir(f32 *out);
 void Bubble_DrawQuad(f32 *pos, VuMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, BubbleTex *tex, u8 layer);
 void Bubble_BindTexture(s32 arg0, s32 arg1);
 
+EftClass gBubbleClass = { Bubble_Update, Bubble_Init, Bubble_Term, Bubble_LoadTexture, NULL, Bubble_Draw };
+
 /* A fighter dives in: the faster, the more bubbles. */
 s32 Bubble_StartBurst(s32 side) {
     VuVec speed;
@@ -179,10 +181,10 @@ s32 Bubble_StartBurst(s32 side) {
     return 1;
 }
 
-void Bubble_Stub(struct Effect *effect) {
+void Bubble_Stub(Effect *effect) {
 }
 
-void Bubble_Init(void) {
+void Bubble_Init(EftTask *task, void *param) {
     if (gBubble == NULL) {
         gBubble = func_001EBEB8(func_001EBFD8(), sizeof(BubbleWork));
         memset(gBubble, 0, sizeof(BubbleWork));
@@ -198,7 +200,7 @@ void Bubble_Init(void) {
     func_001F3DC8(gBubble->tex, BtlScene_GetCommonEntry(0xED));
 }
 
-void Bubble_Term(void) {
+void Bubble_Term(EftTask *task) {
     if (gBubble->pool != NULL) {
         func_001EBF50(func_001EBFD8(), gBubble->pool);
         gBubble->pool = NULL;
@@ -213,18 +215,18 @@ void Bubble_Term(void) {
     }
 }
 
-void Bubble_Update(void) {
+void Bubble_Update(EftTask *task) {
     Bubble_UpdateSides();
     Bubble_UpdateViews();
     BubbleList_Update(&gBubble->first, &gBubble->last);
 }
 
-void Bubble_LoadTexture(void) {
+void Bubble_LoadTexture(EftTask *task) {
     Bubble_BindTexture(1, 0);
 }
 
-void Bubble_Draw(void) {
-    if (func_00132980()) {
+void Bubble_Draw(EftTask *task) {
+    if (StageEft_IsVisible()) {
         sceVu0InversMatrix(gBubble->mtx, *D_00387A34);
         gBubble->mtx[3][0] = gBubble->mtx[3][1] = gBubble->mtx[3][2] = 0.0f;
         BubbleList_Draw(gBubble->first);
