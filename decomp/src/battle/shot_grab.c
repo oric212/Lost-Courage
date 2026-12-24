@@ -57,7 +57,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_001740C0(s32 side);
+void ShotEvent_TellHit(s32 side);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 f32 func_0020A068(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -322,7 +322,7 @@ void ShotGrab_PostUpdate(EftTask *task) {
             goto over;
         }
         if (!(work->flags & FLAG_STUCK)) {
-            func_001740C0(slot->req.side);
+            ShotEvent_TellHit(slot->req.side);
             work->flags |= FLAG_STUCK;
             work->hitSize *= STUCK_GROW;
         }

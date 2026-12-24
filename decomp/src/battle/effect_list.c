@@ -26,7 +26,7 @@ typedef struct {
     VuVec pos;
 } BlastImpactArg; /* 0x50 */
 
-void func_001740C0(s32 side);
+void ShotEvent_TellHit(s32 side);
 s32 func_00181ED0(BlastImpactArg *arg);
 void func_0019F370(f32 *pos, s32 arg1);
 void func_0019F3B0(f32 *pos, s32 arg1);
@@ -314,8 +314,8 @@ s32 EftHit_ClashTech(Effect *a, Effect *b) {
     sceVu0SubVector(way, b->prevPos, a->prevPos);
     if (sceVu0InnerProduct(moveA, way) > 0.0f && sceVu0InnerProduct(moveA, moveB) < 0.0f) {
         result = 4;
-        func_001740C0(0);
-        func_001740C0(1);
+        ShotEvent_TellHit(0);
+        ShotEvent_TellHit(1);
     } else {
         sceVu0SubVector(way, a->pos, b->pos);
         sceVu0Normalize(moveA, moveA);

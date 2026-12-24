@@ -73,7 +73,7 @@ typedef struct {
 } ShotRingWork; /* 0xCC0 */
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-void func_00174100(s32 side);
+void ShotEvent_TellKeep(s32 side);
 s32 func_001917B0(EftTask *ball, u8 isHeld, f32 *pos);
 s32 func_00191838(EftTask *ball, f32 *dir);
 s32 func_00191960(EftTask *ball, u8 isHeld);
@@ -215,7 +215,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
             work->num++;
             EftAim_GetDir(work->dir, work->path, slot->req.side);
             ShotRing_AddOrb(task);
-            func_00174100(slot->req.side);
+            ShotEvent_TellKeep(slot->req.side);
         }
         for (i = 0; i < ORB_NUM; i++) {
             orb = &work->orb[i];

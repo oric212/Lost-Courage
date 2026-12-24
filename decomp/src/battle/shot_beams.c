@@ -90,7 +90,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void func_00174100(s32 side);
+void ShotEvent_TellKeep(s32 side);
 void func_00191688(EftTask *ray); /* ends it (guess) */
 s32 func_001917B0(EftTask *ray, u8 isHeld, f32 *pos);
 s32 func_00191838(EftTask *ray, f32 *dir);

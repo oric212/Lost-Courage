@@ -68,7 +68,7 @@ typedef struct {
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
-void func_00174100(s32 side);
+void ShotEvent_TellKeep(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
 f32 func_00207EE8(s32 side); /* guess: height of the fighter */
 s32 func_001917B0(EftTask *ball, u8 isHeld, f32 *pos);
@@ -215,7 +215,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
             work->num++;
             EftAim_GetDirOnce(slot, work->dir, work->path, slot->req.side);
             ShotSurround_ThrowOrb(task);
-            func_00174100(slot->req.side);
+            ShotEvent_TellKeep(slot->req.side);
         }
         for (i = 0; i < ORB_NUM; i++) {
             NOrb *orb = &work->orb[i];

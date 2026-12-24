@@ -64,7 +64,7 @@ typedef struct {
 
 EftTask *func_00191600(ShotRayParam *param);
 s32 func_00191728(EftTask *ray);
-void func_00174100(s32 side);
+void ShotEvent_TellKeep(s32 side);
 void func_0019F3B0(f32 *pos, s32 arg1);
 s32 func_0020B3D0(s32 side); /* the other side */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
@@ -264,7 +264,7 @@ s32 ShotOrbit_UpdateRays(EftTask *task) {
                 work->rayNum++;
                 work->flags |= FLAG_RAY;
             }
-            func_00174100(slot->req.side);
+            ShotEvent_TellKeep(slot->req.side);
         }
     }
     for (i = 0; i < RAY_NUM; i++) {

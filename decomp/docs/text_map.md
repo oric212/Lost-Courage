@@ -122,6 +122,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x170A10 | 0x171970 | `src/battle/shot_fall.c` (attack kinds 0x174, 0x175: a little down; from above) |
 | 0x171970 | 0x172408 | `src/battle/shot_stab.c` (attack kind 0xAA: sticks to the opponent, can hit as a beam) |
 | 0x172408 | 0x173100 | `src/battle/shot_orbit.c` (attack kind 0x109: beams to a point that goes round) |
+| 0x173100 | 0x174010 | `src/battle/shot_shake.c` (attack kinds 5, 6, 0xBD: flies unsteadily) |
+| 0x174010 | 0x174C78 | `src/battle/shot_event.c` (the events of an attack, read from the motion) |
 
 ## Landmarks in the game's code
 

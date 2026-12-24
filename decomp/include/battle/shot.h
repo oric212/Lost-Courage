@@ -25,11 +25,13 @@ typedef struct {
     u8 unk10[8];
     f32 unk18;
     s32 shape; /* 0: a sphere, else a beam */
-    u8 unk20[0x10];
+    s32 unk20; /* 5 to 7: shown as a scene (guess) */
+    u8 unk24[0xC];
     s32 flags; /* 0x30 */
     s16 num; /* of balls, where there are several */
     u8 unk36[2];
     u8 node[6]; /* 0x38: points of the fighter, for each event */
+    s16 frame[6]; /* 0x3E: when the events come without the fighter's motion; -1: none */
 } ShotDef;
 
 typedef struct {

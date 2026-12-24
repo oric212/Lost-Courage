@@ -98,7 +98,7 @@ typedef struct {
 
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
-void func_00174100(s32 side);
+void ShotEvent_TellKeep(s32 side);
 s32 func_001918F8(EftTask *task, s32 arg1);
 void func_0019A7F0(s32 side, s32 arg1);
 void func_0019F8D0(FlashParam *param);
@@ -194,7 +194,7 @@ s32 ShotScene_UpdateRay(EftTask *task) {
             work->rayNum++;
             work->flags |= FLAG_RAY;
         }
-        func_00174100(slot->req.side);
+        ShotEvent_TellKeep(slot->req.side);
     }
     ray = &work->ray;
     if (func_00191728(ray->task)) {

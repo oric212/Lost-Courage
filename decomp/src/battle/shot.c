@@ -51,8 +51,8 @@ void func_001EBF50(s32 heap, void *ptr);
 void func_001EBF90(s32 heap);
 void func_001EBFC8(s32 heap);
 s32 func_001EBFD8(void);
-s32 func_00174010(s32 id);
-void func_00174038(ShotSlot *slot, s32 frame, s32 time);
+s32 ShotEvent_Get(s32 id);
+void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
 s32 func_001F42A0(void);
 void func_001F3258(EftTask *task);
 void func_001F3660(EftTask *task);
@@ -78,7 +78,7 @@ extern EftClass gShotTimedSlotClass, gShotTimedClass, gShotTossSlotClass, gShotT
 extern EftClass gShotSurroundSlotClass, gShotSurroundClass, gShotShowSlotClass, gShotShowClass, gShotMainSlotClass, gShotMainClass, gShotHandSlotClass, gShotHandClass;
 extern EftClass gShotDebrisSlotClass, gShotDebrisClass, gShotPieceSlotClass, gShotPieceClass, gShotSceneSlotClass, gShotSceneClass, gShotBeamsSlotClass, gShotBeamsClass;
 extern EftClass gShotSplitSlotClass, gShotSplitClass, gShotGrabSlotClass, gShotGrabClass, gShotFallSlotClass, gShotFallClass, gShotStabSlotClass, gShotStabClass;
-extern EftClass gShotOrbitSlotClass, gShotOrbitClass, D_00341CF0, D_00341D08, D_00341D20, D_00341D50, D_00341D68, D_00341D80;
+extern EftClass gShotOrbitSlotClass, gShotOrbitClass, gShotShakeSlotClass, gShotShakeClass, gShotEventMainClass, D_00341D50, D_00341D68, D_00341D80;
 extern EftClass D_00341D98;
 
 void Shot_Init(EftTask *task, void *param);
@@ -92,8 +92,8 @@ EftClass gShotClass = { Shot_Update, Shot_Init, Shot_Term };
 EftClass gShotCharClass = { ShotChar_Update, ShotChar_Init, ShotChar_Term };
 ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotNullSlotClass, &gShotNullClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotEchoSlotClass, &gShotEchoClass },
-    { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass }, { &D_00341CF0, &D_00341D08 },
-    { &D_00341CF0, &D_00341D08 }, { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass },
+    { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotShakeSlotClass, &gShotShakeClass },
+    { &gShotShakeSlotClass, &gShotShakeClass }, { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass },
     { &gShotLobSlotClass, &gShotLobClass }, { &gShotNullSlotClass, &gShotNullClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
@@ -155,7 +155,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotPropSlotClass, &gShotPropClass }, { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotEchoSlotClass, &gShotEchoClass },
-    { &gShotEchoSlotClass, &gShotEchoClass }, { &D_00341CF0, &D_00341D08 }, { &gShotNullSlotClass, &gShotNullClass },
+    { &gShotEchoSlotClass, &gShotEchoClass }, { &gShotShakeSlotClass, &gShotShakeClass }, { &gShotNullSlotClass, &gShotNullClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotNullSlotClass, &gShotNullClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotNullSlotClass, &gShotNullClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
@@ -250,7 +250,7 @@ u64 Shot_GetAttrMask(s32 bits) {
 }
 
 s32 Shot_TestBits(s32 id, s32 bits) {
-    return (func_00174010(id) & bits) != 0;
+    return (ShotEvent_Get(id) & bits) != 0;
 }
 
 s32 Shot_GetAttrValue(s32 side, s32 bits) {
@@ -374,7 +374,7 @@ void Shot_Init(EftTask *task, void *param) {
     gShot->chara = func_001EBEB8(func_001EBFD8(), size);
     memset(gShot->chara, 0, size);
     gShot->group = func_001F3048(task, gShot->num + 1, 0);
-    func_001F3398(gShot->group, &D_00341D20, NULL);
+    func_001F3398(gShot->group, &gShotEventMainClass, NULL);
     {
         ShotCharParam first = { 0, 0 };
         ShotCharParam second = { 1, 0 };
@@ -535,7 +535,7 @@ void ShotSlot_Fire(ShotRequest *req) {
     if (BtlScene_IsWholeScreen()) {
         slot->req.side = func_001F42A0();
     }
-    func_00174038(slot, frame, slot->state->time);
+    ShotEvent_Start(slot, frame, slot->state->time);
     func_001F3398(task->group, cls, slot);
 }
 

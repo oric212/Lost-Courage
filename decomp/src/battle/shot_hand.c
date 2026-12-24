@@ -77,7 +77,7 @@ typedef struct {
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020AB90(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
-void func_001740C0(s32 side);
+void ShotEvent_TellHit(s32 side);
 void *func_001EDB20(ModelBuf *buf, void *file);
 void func_001EDBA8(void *model);
 void func_001EDBD8(void *model, s32 isShown);
@@ -349,7 +349,7 @@ void ShotHand_Update(EftTask *task) {
                 Vec4_Copy(work->pos, work->modelPos);
             }
             if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_TOLD)) {
-                func_001740C0(slot->req.side);
+                ShotEvent_TellHit(slot->req.side);
                 work->flags |= FLAG_TOLD;
             }
             if (Shot_TestBits(slot->req.side, 8)) {

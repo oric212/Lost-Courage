@@ -7,7 +7,7 @@ What is known of `gShotKind`'s classes and what comes next. Finished files are l
 - Two classes of 0x18 bytes follow each other in `.data`: the slot's (loads the pictures) and the shot's (one attack in flight). Their order is update, init, term, post-update, reset, draw. `shot.c` lists the classes of all 375 kinds; several kinds share a pair.
 - The code of a kind stands together: entering the hit, showing the pictures, the shot's six functions, the slot's four, then its own helpers. Helpers behind the slot's functions belong to the kind that calls them.
 - The shot's work begins with its flags, the points of the fighter, speed and size, then eight vectors (direction, held, from, hand, path, position, last position, movement), the slot, the pictures (`ShotFx`, 0x7AC bytes) and the points they follow (`ShotNodes`, 0x250 bytes). The kind's own fields come after that. A kind with its own camera has 0x10 bytes more in front.
-- Events of the fighter's motion drive it, tested with `Shot_TestBits`: 2 hold, 4 fire, 8 end, 0x40 hand, 0x80 stop; 0x10 and 0x20 differ from kind to kind.
+- Events of the fighter's motion drive it, read by the task of `shot_event.c` and tested with `Shot_TestBits`: 2 hold, 4 fire, 8 end, 0x40 hand, 0x80 stop; 0x10 and 0x20 differ from kind to kind.
 - Flags 1, 2 and 4 are over, free and ended in every kind; the others are the kind's own.
 
 ## Not decompiled yet
@@ -16,8 +16,6 @@ In the order of the classes. "Last" is the last function of the slot class, not 
 
 | Slot class | Shot init | Shot update | Slot init | Last |
 | --- | --- | --- | --- | --- |
-| 0x341CF0 | 0x173690 | 0x173788 | 0x173F70 | 0x174008 |
-| 0x341D20 | 0x1742B0 | 0x1743D0 | 0x174170 | 0x174268 |
 | 0x341D50 | 0x175468 | 0x175538 | 0x1759B0 | 0x175A48 |
 | 0x341D80 | 0x176068 | 0x176140 | 0x1766C8 | 0x176850 |
 
