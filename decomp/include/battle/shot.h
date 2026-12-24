@@ -26,6 +26,7 @@ typedef struct {
     s32 shape; /* 0: a sphere, else a beam */
     u8 unk20[0x10];
     s32 flags; /* 0x30 */
+    s16 num; /* of balls, where there are several */
 } ShotDef;
 
 typedef struct {

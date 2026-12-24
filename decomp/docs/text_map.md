@@ -82,6 +82,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x148AE0 | 0x1497C8 | `src/battle/shot_link.c` (attack kinds: one that shows nothing; 0xA8 and 0x15D, which connect fighter and opponent) |
 | 0x1497C8 | 0x14A508 | `src/battle/shot_volley.c` (attack kind 0xFA: five clouds one after the other) |
 | 0x14A508 | 0x14B078 | `src/battle/shot_ball.c` (attack kinds 0x51 and 0x8E: flies on its own and turns to the opponent) |
+| 0x14B078 | 0x14BF78 | `src/battle/shot_ring.c` (attack kind 0xFB: eight balls in a ring) |
+| 0x14BF78 | 0x14D458 | `src/battle/shot_rush.c` (30 attack kinds: many balls one after the other, spread in nine ways) |
 
 ## Landmarks in the game's code
 
