@@ -17,7 +17,6 @@ typedef struct {
 
 void func_00121550(ComWork *com);
 void func_001215F8(ComWork *com);
-void func_00123BE0(void);
 void func_00124768(ComWork *com);
 f32 func_001FA318(ComChara *chara);
 f32 func_001FA340(ComChara *chara);
@@ -37,7 +36,7 @@ ComSys *gCom = NULL;
 void Com_BindFiles(void) {
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
         Com_BindData();
-        func_00123BE0();
+        Com_BindNodes();
     }
 }
 
@@ -76,7 +75,7 @@ void Com_ResetAll(void) {
 
 void Com_Rebind(void) {
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
-        func_00123BE0();
+        Com_BindNodes();
     }
 }
 

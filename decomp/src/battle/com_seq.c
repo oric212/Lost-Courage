@@ -24,8 +24,6 @@ typedef struct {
 } ComGauge;
 
 s32 func_00122EC0(ComWork *com, s32 arg1, s32 arg2);
-void func_00123CD8(ComWork *com, f32 *from, f32 *to);
-void func_00124098(ComWork *com);
 s32 func_001FA3A8(s32 motion); /* its flags */
 ComGauge *func_00202E80(ComChara *chara);
 s32 func_00203B88(ComChara *chara);
@@ -370,7 +368,7 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
     case 0xFC:
         if (com->state.unk20) {
             Com_Stop(com);
-            func_00124098(com);
+            Com_ResetFind(com);
             if (com->state.unk8C & 0x20) {
                 Com_Queue(com, 0xFA, 0);
             } else {
@@ -379,7 +377,7 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
                 }
                 Com_Queue(com, 0xDD, 0);
             }
-        } else if (com->unkBE4 > 0 && com->unk1030 < 50.0f) {
+        } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
             Com_Queue(com, 0xFC, 0);
         }
@@ -387,7 +385,7 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
     case 0xFD:
         if (com->state.unk20) {
             Com_Stop(com);
-            func_00124098(com);
+            Com_ResetFind(com);
             if (com->state.unk8C & 0x20) {
                 Com_Queue(com, 0xFB, 0);
             } else {
@@ -396,7 +394,7 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
                 }
                 Com_Queue(com, 0xDD, 0);
             }
-        } else if (com->unkBE4 > 0 && com->unk1030 < 50.0f) {
+        } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
             Com_Queue(com, 0xFD, 0);
         }
@@ -404,12 +402,12 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
     case 0xFA:
         if (com->state.unk20 && !(com->state.unk8C & 0x20)) {
             Com_Stop(com);
-            func_00124098(com);
+            Com_ResetFind(com);
             if (!func_00126058(com, 0, 4)) {
                 Com_Queue(com, 0x7D, 0);
             }
             Com_Queue(com, 0xDD, 0);
-        } else if (com->unkBE4 > 0 && com->unk1030 < 50.0f) {
+        } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
             if (com->state.unk20) {
                 Com_Queue(com, 0xFA, 0);
@@ -421,12 +419,12 @@ u8 Com_RunSpecial(ComWork *com, s32 id) {
     case 0xFB:
         if (com->state.unk20 && !(com->state.unk8C & 0x20)) {
             Com_Stop(com);
-            func_00124098(com);
+            Com_ResetFind(com);
             if (!func_00126058(com, 0, 4)) {
                 Com_Queue(com, 0x7D, 0);
             }
             Com_Queue(com, 0xDD, 0);
-        } else if (com->unkBE4 > 0 && com->unk1030 < 50.0f) {
+        } else if (com->path.num > 0 && com->move.dist < 50.0f) {
             Com_Stop(com);
             if (com->state.unk20) {
                 Com_Queue(com, 0xFB, 0);
@@ -575,7 +573,7 @@ void Com_Queue(ComWork *com, s32 id, s32 mask) {
     } else if (id >= 0xFE) {
         if (id == 0xFE) {
             Com_Stop(com);
-            func_00124098(com);
+            Com_ResetFind(com);
         }
     } else {
         seq->queue[seq->tail] = id;
@@ -616,7 +614,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
         VuVec pos;
 
         func_00208DE8(com->side, pos, 3);
-        func_00123CD8(com, pos, com->state.unk30);
+        Com_StartFind(com, pos, com->state.unk30);
         func_00122EC0(com, id != 0xFA, 1);
         break;
     }
@@ -628,7 +626,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
 
         func_00208DE8(com->side, pos, 3);
         sceVu0CopyVector(to, nodes->point[rand() % nodes->num]);
-        func_00123CD8(com, pos, to);
+        Com_StartFind(com, pos, to);
         func_00122EC0(com, id != 0xFC, 0);
         break;
     }
@@ -706,7 +704,7 @@ void Com_Think(ComWork *com) {
         if (gBattle->side[com->side].isCpu) {
             if (!com->unk11EC) {
                 Com_Stop(com);
-                func_00124098(com);
+                Com_ResetFind(com);
             }
             com->unk11EC = 1;
             if (!com->seq.isBusy) {

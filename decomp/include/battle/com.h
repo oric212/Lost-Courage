@@ -123,6 +123,109 @@ typedef struct {
     ComRule rule[1];
 } ComRules;
 
+#define COM_NODE_MAX 0x100
+#define COM_NEAR_MAX 16
+#define COM_PATH_MAX 32
+#define COM_NO_NODE 0xFF
+
+typedef struct {
+    u8 prev; /* node it was reached from */
+    s8 link; /* of that node */
+    f32 cost;
+} ComFindNode; /* 8 */
+
+/* The search for a way through the stage. */
+typedef struct {
+    VuVec from;
+    VuVec to;
+    s32 first; /* nodes */
+    s32 last;
+    s32 head; /* of the queue */
+    s32 num;
+    s32 state;
+    s32 isBusy;
+    s32 near; /* index of the node that is tried */
+    ComFindNode node[COM_NODE_MAX];
+    u8 queue[COM_NODE_MAX]; /* cheapest first */
+    u8 flags[COM_NODE_MAX]; /* 1: was queued, 2: was visited */
+    s32 nearNode[COM_NEAR_MAX]; /* closest first; -1: none */
+} ComFind; /* 0xA80 */
+
+/* The way that was found, from the goal back to the start. Heights grow downwards. */
+typedef struct {
+    s32 id;
+    s32 num;
+    s32 isChecked; /* heights are up to date */
+    s32 isDone;    /* no more corners to cut */
+    s32 cutFrom;
+    s32 cutTo;
+    VuVec point[COM_PATH_MAX];
+    s16 floor[COM_PATH_MAX];
+    s16 ceil[COM_PATH_MAX];
+    s8 ceilObj[COM_PATH_MAX]; /* what the height depends on; -1: nothing that breaks */
+    s8 floorObj[COM_PATH_MAX];
+    f32 dist[COM_PATH_MAX];   /* to the point before */
+    s16 midFloor[COM_PATH_MAX]; /* half-way to the point before */
+    s8 midObj[COM_PATH_MAX];
+    u8 flags[COM_PATH_MAX]; /* to measure again; 1: floor, 2: ceil, 4: midFloor, 8: dist */
+    s8 step[COM_PATH_MAX];  /* points that lie on one line */
+} ComPath; /* 0x400 */
+
+/* How the fighter follows it. */
+typedef struct {
+    s32 pathId;
+    u8 isPastEnd;
+    u8 isBeforeStart;
+    u8 unk6;
+    s32 pos; /* the point it goes to */
+    f32 rate; /* of the way from the point behind */
+    s32 prevPos;
+    s32 aim;
+    s32 unk18;
+    s32 goalKind; /* 0: own place, 1: the other fighter */
+    s32 frame;
+    s32 unk24;
+    s32 flags; /* 1: has to go up, 2: down, 4: far away */
+    s32 state;
+    s32 step;
+    s32 stepFrame;
+    s32 slowFrame;
+    s32 unk3C;
+    f32 floor;
+    f32 ceil;
+    s32 idleFrame;
+    s32 hiddenFrame;
+    f32 dist; /* to the goal */
+    s32 unk54[3];
+    VuVec onPath;
+    VuVec target;
+    u8 unk80[0x10];
+    VuVec goal;
+} ComMove; /* 0xA0 */
+
+/* The places the console knows in a stage, from the battle file. Offsets, with pointers behind them. */
+typedef struct {
+    s32 version; /* 1000 */
+    s32 stage;
+    s32 num;
+    s32 linkMax; /* of one node */
+    s32 offset[14];
+    VuVec *point;
+    void *unk4C;
+    s8 *nodeObj; /* the node can be used once this object is broken; -1: always */
+    s16 *ceil;
+    s16 *ceilBroken;
+    s16 *floor;
+    s16 *floorBroken;
+    s8 *obj; /* the object the heights depend on */
+    f32 *linkDist;
+    u8 *link; /* COM_NO_NODE: none */
+    s8 *linkWall; /* the link can be used once this object is broken */
+    s16 *linkFloor;
+    s16 *linkFloorBroken;
+    s8 *linkObj;
+} ComNodes; /* 0x80 */
+
 /* A fighter that the console controls. */
 typedef struct {
     s32 side;
@@ -132,13 +235,9 @@ typedef struct {
     ComPad pad;
     ComPad prevPad;
     ComSeq seq;
-    u8 unk15C[0xA88];
-    s32 unkBE4;
-    u8 unkBE8[0x448];
-    f32 unk1030;
-    u8 unk1034[0x1C];
-    VuVec unk1050;
-    u8 unk1060[0x20];
+    ComFind find;
+    ComPath path;
+    ComMove move;
     ComState state;
     ComRules *rules;
     ComRule *rule;
@@ -149,13 +248,6 @@ typedef struct {
     s32 unk11E8;
     u8 unk11EC;
 } ComWork; /* 0x11F0 */
-
-typedef struct {
-    u8 unk0[8];
-    s32 num;
-    u8 unkC[0x3C];
-    VuVec *point;
-} ComNodes;
 
 typedef struct {
     ComWork *work;
@@ -196,6 +288,16 @@ u32 Com_GetPadState(s32 side, u8 *stick);
 void Com_Queue(ComWork *com, s32 id, s32 mask);
 void Com_Stop(ComWork *com);
 s32 Com_GetMask(ComWork *com);
+
+f32 Com_GetDist(f32 *a, f32 *b);
+void Com_BindNodes(void);
+void Com_StartFind(ComWork *com, f32 *from, f32 *to);
+void Com_UpdateFind(ComWork *com);
+void Com_ResetFind(ComWork *com);
+void Com_MeasurePath(ComWork *com);
+void Com_MeasurePathDist(ComWork *com);
+void Com_CutPath(ComWork *com);
+
 ComWork *func_00125FF0(s32 idx);
 void *func_00126040(ComWork *com);                 /* its fighter */
 s32 func_00126058(ComWork *com, s32 word, s32 bit); /* a bit of the fighter's state */

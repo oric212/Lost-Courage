@@ -103,6 +103,11 @@ Learned on BT2:
 - A block of statements behind the later branches, reached from two places, with addresses built from an earlier base: it stands twice in the source and was merged (`Com_Queue`).
 - `v0` and `v1` swapped around a library call: look for a missing prototype first; `ninja` warns about a pointer made from an integer (`Com_Term`).
 - `li v1,30; slt` instead of `slti`: the limit is a variable, compared from the left (`Com_RunSeq`).
+- A constant is loaded in front of a loop where the original loads it inside, or the other way round: the loop pass compares the constant's use with the number of instructions in the loop, so a few instructions more or less anywhere in the loop decide it. `-da` writes `*.loop`, which says "moved" or "not desirable" (`Com_MeasurePath`: `flags = path->flags[i] & ~1; path->flags[i] = flags;` with an `s32` counts one more each than `&=`).
+- `li s5,-9; and` instead of `andi 0xF7`: the byte went through an `s32` variable (`Com_MeasurePathDist`).
+- Two saved registers swapped in the whole function: `*.lreg` of `-da` lists uses and length of each variable; the larger `log2(uses) * uses / length` gets the first register. A variable declared inside a `case` block can settle it (`Com_UpdateFind`).
+- A field is read through the outer struct once (`0xBE4(a0)`) and through the pointer afterwards: the first test is written `com->path.num`.
+- A loop whose first tests stand at its end, behind a jump: `for (;;)` with the tests as `return` and `break` at the top.
 - A loop with a `break` that comes out twice, once in front of the loop: the exit is a `goto` behind the block (`Com_Choose`).
 - `slti` 8, then `slti` 6 for "6 or 7": a `switch` with two cases (`Is6Or7`).
 - `movn` where ours branches around `|=`: the joined value is calculated first, then assigned in the `if` (`Com_GetPad`).
