@@ -1,0 +1,18 @@
+// Parts of the battle display: clock, health and energy (src/battle/hud_gauge.c).
+// Clears what the display of one side remembers.
+HudState_Reset = 0x0010CD18; // type:func // guess
+Battle_GetFaceFile = 0x0010CD98; // type:func // guess
+Battle_GetFace = 0x0010CDD8; // type:func // guess
+// A random offset of up to 5 pixels that dies down.
+HudShake_Update = 0x0010CE18; // type:func // guess
+HudShake_Start = 0x0010CFC8; // type:func // guess
+// The seconds left, or the sign for no limit.
+HudClock_Draw = 0x0010CFE0; // type:func // guess
+HudClock_Update = 0x0010D028; // type:func // guess
+// 10000 points of health for each bar; the bars behind the first are lamps.
+HudHealth_Draw = 0x0010D3A0; // type:func // guess
+HudHealth_SetBar = 0x0010D548; // type:func // guess
+HudHealth_Update = 0x0010D818; // type:func // guess
+// Five bars that fill one after another.
+HudKi_Draw = 0x0010DD40; // type:func // guess
+HudKi_SetBar = 0x0010DEA8; // type:func // guess

@@ -54,7 +54,7 @@ BattleHud *gBattleHud = NULL;
 
 void BattleHud_Reset(void) {
     memset(gBattleHud, 0, 0x1370);
-    memset(gBattleHud->side, 0, 0x7E60);
+    memset(gBattleHud->sprites.side, 0, 0x7E60);
 }
 
 void BattleHud_Init(void) {
@@ -153,12 +153,12 @@ BattleHudFiles *BattleHud_GetFiles(void) {
     return &gBattleHud->files;
 }
 
-BattleHudSide *BattleHud_GetSides(void) {
-    return gBattleHud->side;
+BattleHudSprites *BattleHud_GetSides(void) {
+    return &gBattleHud->sprites;
 }
 
 BattleHudSide *BattleHud_GetSide(s32 side) {
-    return &gBattleHud->side[side];
+    return &gBattleHud->sprites.side[side];
 }
 
 void BattleHud_ShowReady(void) {
@@ -273,7 +273,7 @@ void BattleHud_StartUnkD0(void) {
 
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6 && hud->unkD0Func == NULL) {
-        memset(&hud->unkD0, 0, sizeof(hud->unkD0));
+        memset(&hud->state, 0, sizeof(hud->state));
         hud->unkD0Func = func_00111138;
     }
 }

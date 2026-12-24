@@ -52,8 +52,7 @@ typedef struct {
     SpriteRect rect;
     SpriteUv uv;
     SpriteColor color;
-    s32 unk1C;
-    s32 corner[4][4]; /* x, y, z, w of top left, top right, bottom left, bottom right */
+    s32 corner[4][4] __attribute__((aligned(16))); /* x, y, z, w of top left, top right, bottom left, bottom right */
 } Sprite; /* 0x60 */
 
 typedef struct {

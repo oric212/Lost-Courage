@@ -59,6 +59,11 @@ Learned on BT2:
 - A constant loaded after the values it is used with: it sits in a variable of its own (`half = 0.5f`).
 - A loop whose exit leaves the function: `return` and `break` give different loops (`Sprite_LoadTexture`).
 - Grids that vary a parameter's type: take the header's prototype out, or the file does not compile and the grid says 9999.
+- A constant table read as `*(table + 10)` and as `table[10]` gives different address code (`HudClock_Update`).
+- `x += 143; x -= cut;` as two statements keeps the two additions, `x += 143 - cut` regroups them (`HudHealth_SetBar`).
+- A load whose value is never used: both arms of an `if (a == b)` became the same, because equal values may stand for each other (`HudHealth_Update`: `if (last == now) shown = now; else shown = last;`).
+- Structs copied with `ld`/`sd` instead of `ldl`/`ldr` hold something aligned to 8 or 16 bytes (`Sprite`).
+- A constant table that stands behind the initial values of a local array in the read-only data was declared `static` inside the function, after that array (`HudClock_Update`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

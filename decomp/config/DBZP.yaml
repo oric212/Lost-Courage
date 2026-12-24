@@ -34,6 +34,7 @@ options:
     - config/symbols/battle_phase.txt
     - config/symbols/battle_hud.txt
     - config/symbols/hud_env.txt
+    - config/symbols/hud_gauge.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
