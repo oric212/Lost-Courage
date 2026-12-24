@@ -118,6 +118,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x16B2D8 | 0x16D7D8 | `src/battle/shot_scene.c` (attacks shown as a scene with a camera: over seventy kinds) |
 | 0x16D7D8 | 0x16EF50 | `src/battle/shot_beams.c` (attack kinds 0xA7, 0x157, 0x167, 0x168: up to fourteen beams) |
 | 0x16EF50 | 0x16FEC0 | `src/battle/shot_split.c` (attack kind 0x58: beams three at a time) |
+| 0x16FEC0 | 0x170A10 | `src/battle/shot_grab.c` (attack kind 0x150: goes on at the opponent where the hand moves) |
+| 0x170A10 | 0x171970 | `src/battle/shot_fall.c` (attack kinds 0x174, 0x175: a little down; from above) |
+| 0x171970 | 0x172408 | `src/battle/shot_stab.c` (attack kind 0xAA: sticks to the opponent, can hit as a beam) |
+| 0x172408 | 0x173100 | `src/battle/shot_orbit.c` (attack kind 0x109: beams to a point that goes round) |
 
 ## Landmarks in the game's code
 

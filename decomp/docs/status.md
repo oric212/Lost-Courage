@@ -14,9 +14,9 @@ Written 2026-12-24. Rewrite this file when the state changes.
 
 ## Open
 
-- Next: the attack kinds from 0x16FEC0 on; what is known of them is in [shot_kinds.md](shot_kinds.md).
-- State: 24.35 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 1,757 functions match; about 5,242 of the main executable are not begun.
-- 30 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
+- Next: the attack kinds from 0x173100 on; what is known of them is in [shot_kinds.md](shot_kinds.md).
+- State: 25.05 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 1,817 functions match; about 5,180 of the main executable are not begun.
+- 32 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user
 

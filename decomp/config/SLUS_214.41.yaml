@@ -180,7 +180,11 @@ segments:
       - [0x06B2D8, c, battle/shot_scene]
       - [0x06D7D8, c, battle/shot_beams]
       - [0x06EF50, c, battle/shot_split]
-      - [0x06FEC0, asm, cod/06FEC0]
+      - [0x06FEC0, c, battle/shot_grab]
+      - [0x070A10, c, battle/shot_fall]
+      - [0x071970, c, battle/shot_stab]
+      - [0x072408, c, battle/shot_orbit]
+      - [0x073100, asm, cod/073100]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -242,7 +246,11 @@ segments:
       - [0x241BA0, .data, battle/shot_scene]
       - [0x241BD0, .data, battle/shot_beams]
       - [0x241C00, .data, battle/shot_split]
-      - [0x241C30, data, cod/241C30]
+      - [0x241C30, .data, battle/shot_grab]
+      - [0x241C60, .data, battle/shot_fall]
+      - [0x241C90, .data, battle/shot_stab]
+      - [0x241CC0, .data, battle/shot_orbit]
+      - [0x241CF0, data, cod/241CF0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -329,7 +337,11 @@ segments:
       - [0x26E5F0, .rodata, battle/shot_scene]
       - [0x26E650, .rodata, battle/shot_beams]
       - [0x26E690, .rodata, battle/shot_split]
-      - [0x26E6A8, rodata, cod/26E6A8]
+      - [0x26E6B0, .rodata, battle/shot_grab]
+      - [0x26E6D0, .rodata, battle/shot_fall]
+      - [0x26E6F0, .rodata, battle/shot_stab]
+      - [0x26E710, .rodata, battle/shot_orbit]
+      - [0x26E728, rodata, cod/26E728]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -400,7 +412,11 @@ segments:
       - [0x284870, .lit4, battle/shot_scene]
       - [0x284890, .lit4, battle/shot_beams]
       - [0x2848A4, .lit4, battle/shot_split]
-      - [0x2848B0, lit4, cod/2848B0]
+      - [0x2848B0, .lit4, battle/shot_grab]
+      - [0x2848B8, .lit4, battle/shot_fall]
+      - [0x2848D8, .lit4, battle/shot_stab]
+      - [0x2848E0, .lit4, battle/shot_orbit]
+      - [0x2848F0, lit4, cod/2848F0]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

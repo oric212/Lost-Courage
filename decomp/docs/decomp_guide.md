@@ -202,6 +202,8 @@ Learned on BT2:
 - `flag = 0; if (x & bit) flag = 1;` keeps the test in a saved register across a call, `(x & bit) != 0` as an argument does not.
 - A run of stores of one constant in another order: the last statement is often moved to the front. Try the orders of the statements with a script (`ShotHandSlot_Init`, `ShotPiece_StartPiece`).
 - After a call the original takes `$v1` where ours takes `$v0`: the callee returns a value that is not used. Declare it `s32` instead of `void` (`func_001918F8` in `ShotScene_UpdateRay`).
+- The loads for a call stand in another order than ours: the order of the prototype's parameters decides it, floats before or after the integers (`EftAim_TurnTo` in `ShotFall_Update`).
+- `li v0,160` / `bne` and later `slt v0,v0,v1` instead of `slti 161`: the constant is in a variable set right in front of the test (`ShotFall_UpdateModel`).
 - Two `andi` of one word in front of both branches, the second test first: `x & a ? !(x & b) : 0` (`ShotBeams_UpdateRain`). With `&&` they become one mask.
 - The same instruction in the delay slot of a branch and again in the arm behind it: every arm of an `if` / `else if` / `else` sets the variable itself, with the common case first (`ShotRelay_UpdateFx`, `ShotStick_UpdateFx`).
 - `if ((x & 1) && !(x & 2))` on a field becomes one 64-bit test (`ld; dsll; bne`). Separate `andi` tests come from nested `if`s; equal arms written out twice are merged again (`ShotRelay_PostUpdate`).
