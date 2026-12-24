@@ -57,6 +57,8 @@ Learned on BT2:
 - Two addresses in a loop where one counter should do (`addu a0,s1,a2`, `addu a1,t1,a2`): the elements are plain arrays (`corner[i][0]`), not structs (`Sprite_Transform`).
 - A chain `a | b | c | d` of 64-bit parts comes out regrouped: build it with `|=`, one statement for each part (`Sprite_Write`, `Sprite_LoadTexture`).
 - A constant loaded after the values it is used with: it sits in a variable of its own (`half = 0.5f`).
+- A list walked with the next pointer read late and copied (`lw v0; bnez; move s1,v0`): `for (link = &list->first; *link != NULL; link = &item->next)` with `item = *link` (`Bolt_Move`, `Bolt_Free`).
+- `addu` with the offset first (`addu v0,s0,v1`) where ours has the base first: the element is an array member, or the address was built as a number, `(T *)(i * sizeof(T) + (u32)base)` (`Bolt_AddPoints`).
 - A loop whose exit leaves the function: `return` and `break` give different loops (`Sprite_LoadTexture`).
 - Grids that vary a parameter's type: take the header's prototype out, or the file does not compile and the grid says 9999.
 - A constant table read as `*(table + 10)` and as `table[10]` gives different address code (`HudClock_Update`).

@@ -68,6 +68,7 @@ options:
     - config/symbols/shot_kinds2.txt
     - config/symbols/eft_streak.txt
     - config/symbols/aura.txt
+    - config/symbols/lightning.txt
     - config/symbols/eft_ray.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt

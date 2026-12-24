@@ -399,8 +399,8 @@ void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 axisX, f32 a
                    s32 s, s32 t, s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexSet *tex);
 u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
 s32 func_001F39D8(TexEntry *entry);
-void func_001802E0(s32 side);
-void func_00180350(s32 side);
+s32 Lightning_Start(s32 side);
+s32 Lightning_Stop(s32 side);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 s32 func_00207F88(s32 side); /* bits about the fighter */
 s32 func_00207FC0(s32 side); /* the aura's colour */
@@ -1704,9 +1704,9 @@ void Aura_SendTex(Aura *aura) {
 
 void Aura_PreloadSide(s32 side) {
     if (func_00207F88(side) & 0xC) {
-        func_001802E0(side);
+        Lightning_Start(side);
     } else {
-        func_00180350(side);
+        Lightning_Stop(side);
     }
 }
 

@@ -128,6 +128,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x175A50 | 0x176858 | `src/battle/shot_drop.c` (attack kind 0xA5: throws five models down, with its own camera) |
 | 0x176858 | 0x178940 | `src/battle/eft_streak.c` (streaks of light around a fighter that moves fast) |
 | 0x178940 | 0x17D558 | `src/battle/aura.c` (the aura of a fighter: flames and sparks) |
+| 0x17D558 | 0x180398 | `src/battle/lightning.c` (the lightning around a fighter) |
 | 0x180398 | 0x181B10 | `src/battle/eft_ray.c` (light rays around a point) |
 
 ## Landmarks in the game's code
