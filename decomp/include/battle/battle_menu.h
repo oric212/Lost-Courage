@@ -69,6 +69,13 @@ typedef struct {
     s32 unk1C;
 } MenuWork; /* 0x20 */
 
+extern MenuWork *gMenuWork;
+
+MenuWork *Menu_GetWork(void);
+s32 Menu_GetUnk18(void);
+s32 Menu_GetUnk1C(void);
+void *Menu_GetPictureText(s32 isTitle, s32 idx);
+void *Menu_GetPictureText2(s32 isTitle, s32 idx);
 void BattleMenu_Reset(void);
 void BattleMenu_Init(s32 unused);
 void BattleMenu_Exit(void);

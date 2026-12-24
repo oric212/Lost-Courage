@@ -34,6 +34,7 @@ options:
     - config/symbols/battle_hud.txt
     - config/symbols/hud_env.txt
     - config/symbols/hud_gauge.txt
+    - config/symbols/menu_text.txt
     - config/symbols/hud_parts.txt
     - config/symbols/hud_combo.txt
     - config/symbols/gfx_sprite.txt
@@ -65,7 +66,7 @@ segments:
       - [0x003168, c, battle/battle_task]
       - [0x004E90, c, battle/battle_state]
       - [0x0061B8, c, battle/battle_menu]
-      - [0x0081F0, asm, cod/0081F0]
+      - [0x0081F0, c, battle/menu_text]
       - [0x009BC8, c, battle/battle_phase]
       - [0x00ACE0, c, battle/battle_hud]
       - [0x00B938, c, battle/hud_env]
@@ -82,7 +83,8 @@ segments:
       - [0x23F400, .data, main] # .data
       - [0x23F408, .data, battle/battle_state]
       - [0x23F5C8, .data, battle/battle_menu]
-      - [0x23FFB8, data, cod/23FFB8]
+      - [0x23FFB8, .data, battle/menu_text]
+      - [0x23FFE0, data, cod/23FFE0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -91,7 +93,7 @@ segments:
       - [0x26C3F0, .rodata, battle/battle_state]
       - [0x26C418, rodata, cod/26C418]
       - [0x26C420, .rodata, battle/battle_menu]
-      - [0x26C498, rodata, cod/26C498]
+      - [0x26C498, .rodata, battle/menu_text]
       - [0x26C4F0, .rodata, battle/battle_phase]
       - [0x26C588, .rodata, battle/hud_env]
       - [0x26C688, .rodata, battle/hud_gauge]
@@ -101,7 +103,7 @@ segments:
       - [0x26C958, .rodata, gfx/sprite]
       - [0x26C988, rodata, cod/26C988]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
-      - [0x283E0C, lit4, cod/283E0C]
+      - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
       - [0x283E28, .lit4, battle/hud_gauge]
       - [0x283E34, lit4, cod/283E34] # of HudKi_Update and HudBlast_Update, in assembly until they match
@@ -112,7 +114,7 @@ segments:
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
       - [0x2876B8, .sdata, battle/battle_menu]
-      - [0x2876C0, sdata, cod/2876C0]
+      - [0x2876C0, .sdata, battle/menu_text]
       - [0x2876C8, .sdata, battle/battle_hud]
       - [0x2876D8, .sdata, battle/hud_parts]
       - [0x2876E0, .sdata, battle/hud_combo]

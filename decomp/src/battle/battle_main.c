@@ -419,7 +419,7 @@ void GameWork_Reset(void) {
         memset(gGameWork->unk40, 0, sizeof(gGameWork->unk40));
         memset(gGameWork->unk88, 0, sizeof(gGameWork->unk88));
         memset(gGameWork->unk390, 0, 0xE8);
-        memset(gGameWork->unk478, 0, sizeof(gGameWork->unk478));
+        memset(&gGameWork->unk478, 0, sizeof(gGameWork->unk478));
         memset(gGameWork->unk48C, 0, sizeof(gGameWork->unk48C));
         memset(gGameWork->unk4B4, 0, sizeof(gGameWork->unk4B4));
         gGameWork->unk4C0 = 0;

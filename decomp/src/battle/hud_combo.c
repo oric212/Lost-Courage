@@ -19,7 +19,7 @@ extern ComboChar **D_00387A40;
 
 void func_0029BAC0(HudTimer *timer, f32 seconds, f32 start, f32 end);
 s32 func_0029BAF8(HudTimer *timer); /* 1: is over */
-void func_00109A20(s32 x, s32 y, s32 idx, f32 part, s32 isRight);
+void Menu_DrawName(s32 x, s32 y, s32 idx, f32 part, s32 isRight);
 s32 func_0020A168(s32 fighter);
 s32 func_0020B6A0(s32 fighter);
 s32 func_0020B6E0(s32 fighter);
@@ -148,10 +148,10 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
         case 1:
             if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
                 func_0029BAC0(&msg->timer, 1.2f, 0.0f, 1.0f);
-                func_00109A20(x, y, msg->kind - 4, 1.0f, msg->side);
+                Menu_DrawName(x, y, msg->kind - 4, 1.0f, msg->side);
                 msg->step++;
             } else {
-                func_00109A20(x, y, msg->kind - 4, msg->timer.value, msg->side);
+                Menu_DrawName(x, y, msg->kind - 4, msg->timer.value, msg->side);
             }
             break;
         case 2:
@@ -159,13 +159,13 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
                 func_0029BAC0(&msg->timer, 0.1f, 1.0f, 0.0f);
                 msg->step++;
             }
-            func_00109A20(x, y, msg->kind - 4, 1.0f, msg->side);
+            Menu_DrawName(x, y, msg->kind - 4, 1.0f, msg->side);
             break;
         case 3:
             if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
                 return 1;
             }
-            func_00109A20(x, y, msg->kind - 4, msg->timer.value, msg->side);
+            Menu_DrawName(x, y, msg->kind - 4, msg->timer.value, msg->side);
             break;
         }
     } else {

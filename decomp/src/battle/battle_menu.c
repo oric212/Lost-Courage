@@ -17,7 +17,7 @@ typedef struct {
 
 extern MenuChar **D_00387A40;
 
-s32 func_00109818(void);
+s32 Menu_GetScrollMax(void);
 void func_00286568(void *a, void *b, void *c);
 s32 func_0028C648(void);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -224,7 +224,7 @@ s32 BattleMenu_ScrollSkills(MenuCall *call) {
     line = func_002A0C40() * 18;
     if (call->menu->state == MENU_STATE_READY) {
         move = 0;
-        max = func_00109818();
+        max = Menu_GetScrollMax();
         pad = gPad[work->player].repeat;
         pos = work->scroll[work->player];
         if (func_0028C648()) {

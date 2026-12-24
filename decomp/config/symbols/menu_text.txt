@@ -1,0 +1,18 @@
+// Texts and pictures that fill a whole menu: the list of skills, the names shown in an attack.
+Menu_DrawPicture4 = 0x001081F0; // type:func // guess
+Menu_DrawPicture5 = 0x00108440; // type:func // guess
+MenuText_IsLineEnd = 0x001086B8; // type:func // guess
+MenuText_SkipLine = 0x001086E0; // type:func // guess
+Menu_GetPictureTex = 0x00108720; // type:func // guess
+Menu_DrawPicture = 0x00108780; // type:func // guess
+Menu_DrawPower = 0x00108910; // type:func // guess
+Menu_DrawButtons = 0x00108A60; // type:func // guess
+Menu_IsSkillLocked = 0x00108DC0; // type:func // guess
+Menu_DrawSkills = 0x00108E98; // type:func // guess
+Menu_DrawScrollBar = 0x00109698; // type:func // guess
+Menu_GetScrollMax = 0x00109818; // type:func // guess
+Menu_FindName = 0x00109960; // type:func // guess
+Menu_DrawName = 0x00109A20; // type:func // guess
+// Offset and width of the picture of each button.
+sMenuButtons = 0x0033FFB8; // guess
+sMenuLight = 0x003876C0; // size:0x4 // guess

@@ -33,7 +33,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x101A10 | 0x103168 | `src/battle/battle_main.c` (the end is a guess) |
 | 0x103168 | 0x104E90 | `src/battle/battle_task.c` (both ends are guesses) |
 | 0x104E90 | 0x1061B8 | `src/battle/battle_state.c` (both ends are guesses) |
-| 0x1061B8 | 0x1081F0 | `src/battle/battle_menu.c`; the original file goes on behind 0x1081F0 with the drawing of the skill list |
+| 0x1061B8 | 0x1081F0 | `src/battle/battle_menu.c`; the original file goes on behind it |
+| 0x1081F0 | 0x109BC8 | `src/battle/menu_text.c` (skill list, scroll bar, names; the same original file) |
 | 0x109BC8 | 0x10ACE0 | `src/battle/battle_phase.c` (the functions behind the phase tables; both ends are guesses) |
 | 0x10ACE0 | 0x10B938 | `src/battle/battle_hud.c`; what is drawn over a battle. The drawing of the single parts follows behind it |
 | 0x10B938 | 0x10CD18 | `src/battle/hud_env.c` (settings of the graphics chip for it; perhaps the same original file) |

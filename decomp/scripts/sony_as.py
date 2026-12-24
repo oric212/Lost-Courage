@@ -50,6 +50,17 @@ RULES = [
 RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result in RULES]
 
 
+# A constant loaded right behind a filled delay slot stays in front of the next call, whose own slot gets a nop
+# (Menu_DrawName; the same at 0x1602C0). Loaded behind anything else it goes into the slot (0x12FDDC).
+LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*jal\s[^\n]*\n)")
+
+
+def keep_load(m):
+    if ".set noat" in m.group(1):
+        return m.group(0)
+    return f"{m.group(1)}\t.set\tnoreorder\n{m.group(2)}\tnop\n\t.set\treorder\n"
+
+
 def rewrite(line):
     for pattern, result in RULES:
         m = pattern.match(line)
@@ -62,7 +73,7 @@ def main():
     with open(sys.argv[1], encoding="latin-1", newline="\n") as f:
         lines = f.read().split("\n")
     with open(sys.argv[1], "w", encoding="latin-1", newline="\n") as f:
-        f.write("\n".join(map(rewrite, lines)))
+        f.write(LOAD_CALL.sub(keep_load, "\n".join(map(rewrite, lines))))
 
 
 if __name__ == "__main__":

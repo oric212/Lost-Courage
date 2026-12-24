@@ -75,6 +75,12 @@ Learned on BT2:
 - `sltiu v0,v0,1` where a plain comparison gives `xori`: the source is `if (a < b) x = 0; else x = 1;` (`HudTeam_Slide`).
 - Tables padded to 16 bytes in the read-only data: a new original file starts there (`hud_combo.c`).
 - Data of a function that stays in assembly, between data of functions in C: give it as a named constant or an `__asm__` line in the `#else` arm (`HudFrame_SetFlames`).
+- `(x + 0x700) << 4` keeps the addition in front, `(x + 0x700) * 16` becomes `x * 16 + 0x7000` (`Menu_DrawPicture`).
+- `negu` / `slti` / `movn` for an absolute value: `if (h < 0) { h = -h; }`; a `?:` gives `bltzl` / `negu`.
+- Packed 64-bit values with every part shifted and cast on its own (`(u64)r | ((u64)g << 8) | ...`) come out in the original order; ready-made constants for some parts do not.
+- Start values of a long loop may be moved across several calls. Their order decides where each one lands: try every order in front of the first call (`Menu_DrawSkills`).
+- A load in a delay slot whose register nobody reads: a further argument of the called function (`Menu_DrawButtons`).
+- `y += n;` and `n` added in every use differ in when arguments are loaded (`Menu_DrawPicture4`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

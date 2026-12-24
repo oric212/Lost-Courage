@@ -3,7 +3,7 @@ HudNumber_Set = 0x00111328; // type:func // guess
 // The same with other pictures; returns the place of the first digit.
 HudNumber_SetSmall = 0x001114C0; // type:func // guess
 // The messages and counters beside a fighter during an attack.
-// Kinds 0 to 3 are pictures of the archive, 4 to 8 are names drawn by func_00109A20.
+// Kinds 0 to 3 are pictures of the archive, 4 to 8 are names drawn by Menu_DrawName.
 HudMessage_Update = 0x00111690; // type:func // guess
 HudMessage_Start = 0x00111A98; // type:func // guess
 HudMessage_Draw = 0x00111B10; // type:func // guess
