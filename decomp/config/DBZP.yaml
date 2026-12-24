@@ -74,6 +74,7 @@ options:
     - config/symbols/orb.txt
     - config/symbols/emitter.txt
     - config/symbols/whirl.txt
+    - config/symbols/jet.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

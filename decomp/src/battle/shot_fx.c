@@ -158,15 +158,15 @@ void Whirl_SetRest(void *task, u8 time);
 void Whirl_SetOneView(void *task);
 void Whirl_SetKind(void *task, s32 isOn);
 s32 Whirl_IsReady(void *task);
-void * func_0018E030(Fx6Param *param);
-void func_0018E098(void *task);
-void func_0018E1A8(void *task, f32 *pos);
-void func_0018E2F8(void *task, f32 *dir);
-void func_0018E350(void *task, f32 size);
-void func_0018E480(void *task, u8 time);
-void func_0018E4C8(void *task, u8 time);
-s32 func_0018E558(void *task);
-void func_0018E5E0(void *task, s32 isOn);
+void * Jet_Create(Fx6Param *param);
+void Jet_Stop(void *task);
+void Jet_SetPos(void *task, f32 *pos);
+void Jet_SetDir(void *task, f32 *dir);
+void Jet_SetScale(void *task, f32 size);
+void Jet_SetDelay(void *task, u8 time);
+void Jet_SetRest(void *task, u8 time);
+s32 Jet_IsReady(void *task);
+void Jet_SetKind(void *task, s32 isOn);
 void * func_00190510(Fx6Param *param);
 void func_00190570(void *task);
 void func_00190680(void *task, f32 *pos);
@@ -994,23 +994,23 @@ void ShotFx_Update6(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
 
         Vec4_Copy(param.dir, dir);
         Vec4_Copy(param.pos, pos);
-        *task = func_0018E030(&param);
-        func_0018E480(*task, part->fadeIn);
-        func_0018E4C8(*task, part->fadeOut);
-        func_0018E5E0(*task, 1);
+        *task = Jet_Create(&param);
+        Jet_SetDelay(*task, part->fadeIn);
+        Jet_SetRest(*task, part->fadeOut);
+        Jet_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
-            func_0018E1A8(*task, pos);
+            Jet_SetPos(*task, pos);
         }
         if (what & FX_SIZE) {
-            func_0018E350(*task, size);
+            Jet_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_0018E2F8(*task, dir);
+            Jet_SetDir(*task, dir);
         }
         if (what & FX_END) {
-            func_0018E098(*task);
+            Jet_Stop(*task);
         }
     }
 }
@@ -1497,7 +1497,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             func_001E7178(&set->fx5[i]);
         }
         for (i = 0; i < 5; i++) {
-            if (!func_0018E558(set->fx6[i])) {
+            if (!Jet_IsReady(set->fx6[i])) {
                 set->fx6[i] = NULL;
             }
         }

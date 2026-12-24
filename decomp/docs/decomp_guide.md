@@ -59,6 +59,7 @@ Learned on BT2:
 - A constant loaded after the values it is used with: it sits in a variable of its own (`half = 0.5f`).
 - A list walked with the next pointer read late and copied (`lw v0; bnez; move s1,v0`): `for (link = &list->first; *link != NULL; link = &item->next)` with `item = *link` (`Bolt_Move`, `Bolt_Free`).
 - `addu` with the offset first (`addu v0,s0,v1`) where ours has the base first: the element is an array member, or the address was built as a number, `(T *)(i * sizeof(T) + (u32)base)` (`Bolt_AddPoints`).
+- Addresses that are calculated before a test although only the branch uses them: written after the test, the scheduler moves them up. With a pointer variable before the test the same instructions come in another order (`Jet_SendTex`; there also `((TexEntry *)tex)[idx]` for offset first).
 - A loop whose exit leaves the function: `return` and `break` give different loops (`Sprite_LoadTexture`).
 - Grids that vary a parameter's type: take the header's prototype out, or the file does not compile and the grid says 9999.
 - A constant table read as `*(table + 10)` and as `table[10]` gives different address code (`HudClock_Update`).
