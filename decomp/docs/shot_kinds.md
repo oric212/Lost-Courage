@@ -10,12 +10,6 @@ What is known of `gShotKind`'s classes and what comes next. Finished files are l
 - Events of the fighter's motion drive it, read by the task of `shot_event.c` and tested with `Shot_TestBits`: 2 hold, 4 fire, 8 end, 0x40 hand, 0x80 stop; 0x10 and 0x20 differ from kind to kind.
 - Flags 1, 2 and 4 are over, free and ended in every kind; the others are the kind's own.
 
-## Not decompiled yet
+## What is left
 
-In the order of the classes. "Last" is the last function of the slot class, not the end of the file.
-
-| Slot class | Shot init | Shot update | Slot init | Last |
-| --- | --- | --- | --- | --- |
-| 0x341D80 | 0x176068 | 0x176140 | 0x1766C8 | 0x176850 |
-
-From 0x341DB0 on, the classes no longer come in such pairs. That part has not been read.
+Every pair of classes up to 0x341DB0 has its C. From there on the classes no longer come in pairs: they are the pools that draw streaks and the like for the attacks (from 0x176858).

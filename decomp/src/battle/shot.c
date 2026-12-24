@@ -78,8 +78,8 @@ extern EftClass gShotTimedSlotClass, gShotTimedClass, gShotTossSlotClass, gShotT
 extern EftClass gShotSurroundSlotClass, gShotSurroundClass, gShotShowSlotClass, gShotShowClass, gShotMainSlotClass, gShotMainClass, gShotHandSlotClass, gShotHandClass;
 extern EftClass gShotDebrisSlotClass, gShotDebrisClass, gShotPieceSlotClass, gShotPieceClass, gShotSceneSlotClass, gShotSceneClass, gShotBeamsSlotClass, gShotBeamsClass;
 extern EftClass gShotSplitSlotClass, gShotSplitClass, gShotGrabSlotClass, gShotGrabClass, gShotFallSlotClass, gShotFallClass, gShotStabSlotClass, gShotStabClass;
-extern EftClass gShotOrbitSlotClass, gShotOrbitClass, gShotShakeSlotClass, gShotShakeClass, gShotEventMainClass, gShotStreamSlotClass, gShotStreamClass, D_00341D80;
-extern EftClass D_00341D98;
+extern EftClass gShotOrbitSlotClass, gShotOrbitClass, gShotShakeSlotClass, gShotShakeClass, gShotEventMainClass, gShotStreamSlotClass, gShotStreamClass, gShotDropSlotClass;
+extern EftClass gShotDropClass;
 
 void Shot_Init(EftTask *task, void *param);
 void Shot_Term(EftTask *task);
@@ -147,7 +147,7 @@ ShotKind gShotKind[SHOT_KIND_NUM] = {
     { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass },
     { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass },
     { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotSceneSlotClass, &gShotSceneClass },
-    { &gShotSceneSlotClass, &gShotSceneClass }, { &D_00341D80, &D_00341D98 }, { &gShotNullSlotClass, &gShotNullClass },
+    { &gShotSceneSlotClass, &gShotSceneClass }, { &gShotDropSlotClass, &gShotDropClass }, { &gShotNullSlotClass, &gShotNullClass },
     { &gShotBeamsSlotClass, &gShotBeamsClass }, { &gShotLinkSlotClass, &gShotLinkClass }, { &gShotRelaySlotClass, &gShotRelayClass },
     { &gShotStabSlotClass, &gShotStabClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
     { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass }, { &gShotMainSlotClass, &gShotMainClass },
