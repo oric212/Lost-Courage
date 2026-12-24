@@ -134,6 +134,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x181F58 | 0x182B38 | `src/battle/rush_ball.c` (balls in flight of the attacks that fire several) |
 | 0x182B38 | 0x184000 | `src/battle/orb.c` (the homing orbs of `shot_orbs.c`) |
 | 0x184000 | 0x187DF8 | `src/battle/emitter.c` (particles sent out from a point or along a line; one function still in assembly) |
+| 0x187DF8 | 0x18C308 | `src/battle/whirl.c` (the same with size, density and turning that change while it runs; one function still in assembly) |
 
 ## Landmarks in the game's code
 

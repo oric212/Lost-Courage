@@ -146,18 +146,18 @@ typedef struct {
     u8 unk40;
 } Fx14Param; /* 0x50 */
 
-void * func_0018BA90(Fx12Param *param);
-void func_0018BAD0(void *task);
-void func_0018BB10(void *task);
-void func_0018BB50(void *task, f32 *pos);
-void func_0018BDE0(void *task, f32 *pos);
-void func_0018BE48(void *task, f32 *pos);
-void func_0018BF08(void *task, f32 size);
-void func_0018BFD8(void *task, u8 time);
-void func_0018C020(void *task, u8 time);
-void func_0018C068(void *task);
-void func_0018C0B0(void *task, s32 isOn);
-s32 func_0018C0F0(void *task);
+void * Whirl_Create(Fx12Param *param);
+void Whirl_Stop(void *task);
+void Whirl_End(void *task);
+void Whirl_SetPos(void *task, f32 *pos);
+void Whirl_SetFrom(void *task, f32 *pos);
+void Whirl_SetTo(void *task, f32 *pos);
+void Whirl_SetScale(void *task, f32 size);
+void Whirl_SetDelay(void *task, u8 time);
+void Whirl_SetRest(void *task, u8 time);
+void Whirl_SetOneView(void *task);
+void Whirl_SetKind(void *task, s32 isOn);
+s32 Whirl_IsReady(void *task);
 void * func_0018E030(Fx6Param *param);
 void func_0018E098(void *task);
 void func_0018E1A8(void *task, f32 *pos);
@@ -1147,28 +1147,28 @@ void ShotFx_Update12(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fi
         Vec4_Copy(param.pos, pos);
         Vec4_Copy(param.prevPos, pos);
         Vec4_Copy(param.from, from);
-        *task = func_0018BA90(&param);
-        func_0018BFD8(*task, part->fadeIn);
-        func_0018C020(*task, part->fadeOut);
+        *task = Whirl_Create(&param);
+        Whirl_SetDelay(*task, part->fadeIn);
+        Whirl_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_0018C068(*task);
+            Whirl_SetOneView(*task);
         }
-        func_0018C0B0(*task, 1);
+        Whirl_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
-            func_0018BB50(*task, pos);
-            func_0018BDE0(*task, pos);
-            func_0018BE48(*task, from);
+            Whirl_SetPos(*task, pos);
+            Whirl_SetFrom(*task, pos);
+            Whirl_SetTo(*task, from);
         }
         if (what & FX_SIZE) {
-            func_0018BF08(*task, size);
+            Whirl_SetScale(*task, size);
         }
         if (what & FX_FREE) {
-            func_0018BB10(*task);
+            Whirl_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_0018BAD0(*task);
+            Whirl_Stop(*task);
         }
     }
 }
@@ -1522,7 +1522,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (!func_0018C0F0(set->fx12[i])) {
+            if (!Whirl_IsReady(set->fx12[i])) {
                 set->fx12[i] = NULL;
             }
         }
