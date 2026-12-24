@@ -113,6 +113,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x166ED0 | 0x1676A8 | `src/battle/shot_show.c` (attack kind that is only to be seen) |
 | 0x1676A8 | 0x168158 | `src/battle/shot_main.c` (the usual attack, used by most kinds) |
 | 0x168158 | 0x168EE8 | `src/battle/shot_hand.c` (attack kind 0x65: a thing in the hand that goes to the opponent) |
+| 0x168EE8 | 0x16A408 | `src/battle/shot_debris.c` (attack kind 0x10D: seven pieces float and fly) |
+| 0x16A408 | 0x16B2D8 | `src/battle/shot_piece.c` (attack kinds 0x68, 0x69: one piece that floats and flies) |
 
 ## Landmarks in the game's code
 
