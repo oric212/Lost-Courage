@@ -53,7 +53,7 @@ s32 func_0020A5C0(s32 fighter);
 f32 sinf(f32 angle); /* sine */
 void func_0029D548(void); /* keeps the matrix */
 void func_0029D580(s32 num);
-s32 func_0011A5F8(void);
+s32 HudWarning_Run(void);
 s32 HudRadar_Run(void);
 s32 func_0020B6E0(s32 fighter);
 s32 func_0020B7E0(s32 fighter);
@@ -994,7 +994,7 @@ s32 HudParts_Draw(void) {
 s32 HudParts_Run(void) {
     HudParts_Update();
     HudParts_Draw();
-    func_0011A5F8();
+    HudWarning_Run();
     HudRadar_Run();
     return 0;
 }

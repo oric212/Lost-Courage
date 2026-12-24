@@ -2,6 +2,7 @@
 #include "gfx/sprite.h"
 #include "battle/battle_hud.h"
 #include "battle/battle_main.h"
+#include "battle/hud_center.h"
 #include "game/save_data.h"
 #include "sys/adx.h"
 #include "sys/file.h"
@@ -35,15 +36,6 @@ typedef struct {
 s32 HudParts_Run(void);
 void HudPause_Draw(void);
 s32 HudCombo_Run(void);
-s32 func_001174B8(void);
-s32 func_00117820(void);
-s32 func_00117D10(void);
-s32 func_00118200(void);
-s32 func_001186F0(void);
-s32 func_00118AB8(void);
-s32 func_00118E80(void);
-s32 func_00119258(void);
-s32 func_00119630(void);
 void func_00286568(void *a, void *b, void *c);
 void func_0028B010(void *packet, s32 size);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -168,7 +160,7 @@ void BattleHud_ShowReady(void) {
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF1 : 0x37D8), 0);
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_001174B8;
+        hud->centerFunc = HudCenter_Ready;
     }
 }
 
@@ -179,7 +171,7 @@ void BattleHud_ShowFight(void) {
     if (gBattle->setup.mode != 6 && hud->fightFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF2 : 0x37D9), 0);
         memset(&hud->fight, 0, sizeof(hud->fight));
-        hud->fightFunc = func_00117820;
+        hud->fightFunc = HudCenter_Fight;
     }
 }
 
@@ -190,7 +182,7 @@ void BattleHud_ShowKo(void) {
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF3 : 0x37DA), 0);
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_00117D10;
+        hud->centerFunc = HudCenter_Ko;
     }
 }
 
@@ -201,7 +193,7 @@ void BattleHud_ShowKo2(void) {
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF4 : 0x37DB), 0);
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_00118200;
+        hud->centerFunc = HudCenter_Ko2;
     }
 }
 
@@ -212,7 +204,7 @@ void BattleHud_ShowTimeUp(void) {
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF6 : 0x37DD), 0);
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_001186F0;
+        hud->centerFunc = HudCenter_TimeUp;
     }
 }
 
@@ -223,7 +215,7 @@ void BattleHud_ShowRingOut(void) {
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         Voice_Play(gBattle->setup.unkC * 7 + ((gSaveData->flags & 1) ? 0x3BF5 : 0x37DC), 0);
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_00118AB8;
+        hud->centerFunc = HudCenter_RingOut;
     }
 }
 
@@ -233,7 +225,7 @@ void BattleHud_ShowWin(void) {
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_00118E80;
+        hud->centerFunc = HudCenter_Win;
     }
 }
 
@@ -243,7 +235,7 @@ void BattleHud_ShowLose(void) {
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6 && hud->centerFunc == NULL) {
         memset(&hud->center, 0, sizeof(hud->center));
-        hud->centerFunc = func_00119258;
+        hud->centerFunc = HudCenter_Lose;
     }
 }
 
@@ -254,7 +246,7 @@ void BattleHud_ShowUnk119630(void) {
     if (gBattle->setup.mode != 6) {
         memset(&hud->unk78, 0, sizeof(hud->unk78));
         func_00297FE0(1, 0x2C, 0x7F, 0x40, 1);
-        hud->centerFunc = func_00119630;
+        hud->centerFunc = HudCenter_Unk119630;
     }
 }
 

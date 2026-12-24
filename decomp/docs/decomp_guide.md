@@ -11,7 +11,7 @@ The goal is C that compiles to the original bytes. All commands with a compiler 
 5. Link it: replace the range's `asm` line in `config/SLUS_214.41.yaml` by `[offset, c, <area>/<module>]`, continue the assembly behind it, add `.rodata`, `.lit4` and `.sdata` lines for the data the file emits, and list a new symbol file in both yamls.
 6. `configure.py`, then `ninja`. It succeeds only when both images are byte-identical; `python scripts/romdiff.py` lists the words that differ, by function. Then `python scripts/progress.py`, and `python scripts/dev.py python3 scripts/check.py` for all files at once.
 
-A function that does not match after real effort: `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);`, in the `#else` of an `#ifdef NON_MATCHING` that holds the best attempt, with a note on what differs. `fdiff.py` compares the attempt, the build takes the assembly. If the function has strings of its own, give them a `rodata` line. Do the small functions first; one hard function must not block a file.
+A function that does not match after real effort: `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);`, in the `#else` of an `#ifdef NON_MATCHING` that holds the best attempt, with a note on what differs. `fdiff.py` compares the attempt, the build takes the assembly. If the function has strings of its own, give them a `rodata` line. Tables of its own can stand in C as `const`, but after the `INCLUDE_ASM`: it leaves the section without the compiler knowing, and what follows a `const` would land in `.text` (`HudWarning_Update`). Do the small functions first; one hard function must not block a file.
 
 ## Symbol files
 
@@ -86,6 +86,8 @@ Learned on BT2:
 - A comparison whose result nobody uses: `if` and `else` with the same statements (`HudRadar_WriteField`).
 - `sltiu` in a `switch`: the value is unsigned (`HudRadar_UpdateItemRing`).
 - `addu` of index and base in the other order: a pointer taken first, `out = &pkt[odd];`, before the value is calculated (`HudRadar_WriteSearch`).
+- `sb` to a field directly before a call, in `v0` where ours takes `v1`: `if` and `else` around the call before it set the same value (`HudCenter_Ready`).
+- `li v0,255; subu` without `andi`: the byte value is kept in a `u32` (`HudCenter_Fight`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

@@ -38,6 +38,7 @@ options:
     - config/symbols/hud_parts.txt
     - config/symbols/hud_combo.txt
     - config/symbols/hud_radar.txt
+    - config/symbols/hud_center.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -78,7 +79,8 @@ segments:
       - [0x012818, asm, cod/012818] # a loop written by hand for the vector unit
       - [0x012850, c, gfx/sprite]
       - [0x014570, c, battle/hud_radar]
-      - [0x0174B8, asm, cod/0174B8]
+      - [0x0174B8, c, battle/hud_center]
+      - [0x01A620, asm, cod/01A620]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -105,7 +107,8 @@ segments:
       - [0x26C820, .rodata, battle/hud_combo] # a new source file: the tables before it are padded to 16
       - [0x26C958, .rodata, gfx/sprite]
       - [0x26C988, .rodata, battle/hud_radar]
-      - [0x26C9F8, rodata, cod/26C9F8] # starts with padding: a new source file
+      - [0x26CA00, .rodata, battle/hud_center] # a new source file
+      - [0x26CBB0, rodata, cod/26CBB0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -115,7 +118,8 @@ segments:
       - [0x283EB4, .lit4, battle/hud_combo]
       - [0x283EFC, lit4, cod/283EFC] # of HudRadar_WriteField, in assembly until it matches
       - [0x283F10, .lit4, battle/hud_radar]
-      - [0x283F48, lit4, cod/283F48]
+      - [0x283F48, .lit4, battle/hud_center]
+      - [0x284030, lit4, cod/284030] # the first five of HudWarning_Update, in assembly until it matches
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

@@ -358,7 +358,7 @@ void SpriteMtx_Push(void) {
     func_0029C8A8();
 }
 
-void SpriteMtx_SetPos(Vec2 *pos) {
+void SpriteMtx_SetPos(Vec2 *pos, f32 unused) {
     Vec4 vec;
 
     vec = (Vec4){ pos->x, pos->y, 0.0f, 1.0f };

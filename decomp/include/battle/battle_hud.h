@@ -25,7 +25,8 @@ typedef struct {
     Sprite ki[61]; /* five bars of 11, five lights and the end */
     Sprite sign[12]; /* two bars and a light */
     Sprite arrow[3];
-    Sprite radar[19];
+    Sprite radar[12];
+    Sprite warning[7];
 } BattleHudSide; /* 0x3E40 */
 
 typedef struct {
@@ -91,9 +92,25 @@ typedef struct {
     s32 unk74C;
 } BattleHudState; /* 0x750 */
 
+/* One large message in the middle. */
 typedef struct {
-    u8 unk0[0x3C];
+    s32 step;
+    HudTimer timer;
+    HudTimer timer2;
+    Vec2 pos;
 } BattleHudAnim; /* 0x3C */
+
+/* A sign that appears beside a fighter. */
+typedef struct {
+    u8 isCircle; /* an arrow that turns, instead of a sign */
+    s32 kind;
+    s32 isShown;
+    s32 alpha;
+    u32 count;
+    s32 num; /* of the picture */
+    HudTimer timer;
+    Vec2 pos;
+} HudWarning; /* 0x38 */
 
 typedef struct {
     s32 step;
@@ -163,7 +180,7 @@ typedef struct {
     HudPulse pause;
     BattleHudState state[2];
     HudCombo combo[2];
-    u8 unk10C0[0x70];
+    HudWarning warning[2];
     HudRadar radar[2];
     s32 (*centerFunc)(void); /* these four return 1 when they are over */
     s32 (*fightFunc)(void);
