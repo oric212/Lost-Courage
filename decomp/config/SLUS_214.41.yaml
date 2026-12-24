@@ -30,6 +30,7 @@ options:
     - config/symbols/battle_task.txt
     - config/symbols/battle_state.txt
     - config/symbols/battle_menu.txt
+    - config/symbols/battle_phase.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/undefined_syms_auto.txt
 
@@ -59,6 +60,8 @@ segments:
       - [0x004E90, c, battle/battle_state]
       - [0x0061B8, c, battle/battle_menu]
       - [0x0081F0, asm, cod/0081F0]
+      - [0x009BC8, c, battle/battle_phase]
+      - [0x00ACE0, asm, cod/00ACE0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -76,8 +79,12 @@ segments:
       - [0x26C418, rodata, cod/26C418]
       - [0x26C420, .rodata, battle/battle_menu]
       - [0x26C498, rodata, cod/26C498]
+      - [0x26C4F0, .rodata, battle/battle_phase]
+      - [0x26C588, rodata, cod/26C588]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, lit4, cod/283E0C]
+      - [0x283E1C, .lit4, battle/battle_phase]
+      - [0x283E28, lit4, cod/283E28]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

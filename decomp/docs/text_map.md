@@ -34,6 +34,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x103168 | 0x104E90 | `src/battle/battle_task.c` (both ends are guesses) |
 | 0x104E90 | 0x1061B8 | `src/battle/battle_state.c` (both ends are guesses) |
 | 0x1061B8 | 0x1081F0 | `src/battle/battle_menu.c`; the original file goes on behind 0x1081F0 with the drawing of the skill list |
+| 0x109BC8 | 0x10ACE0 | `src/battle/battle_phase.c` (the functions behind the phase tables; both ends are guesses) |
 
 ## Landmarks in the game's code
 

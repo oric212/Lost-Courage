@@ -1,0 +1,41 @@
+// The functions behind the phase tables of battle_state.c (src/battle/battle_phase.c).
+// Each phase has Begin, Update, Next (returns the phase to go on with) and End.
+// Phase 0: plays scenes 0, 1, 2 one after the other.
+BattlePhaseDemo_Begin = 0x00109BC8; // type:func // guess
+BattlePhaseDemo_Update = 0x00109BE8; // type:func // guess
+BattlePhaseDemo_Next = 0x00109C60; // type:func // guess
+BattlePhaseDemo_End = 0x00109D38; // type:func // guess
+// Phase 1: both fighters speak a line, picked by the opponent they face.
+BattlePhaseTalk_Begin = 0x00109D78; // type:func // guess
+BattlePhaseTalk_Update = 0x00109F00; // type:func // guess
+BattlePhaseTalk_Next = 0x0010A030; // type:func // guess
+BattlePhaseTalk_End = 0x0010A1A0; // type:func // guess
+// Phase 5: the winner speaks.
+BattlePhaseWin_Begin = 0x0010A1E8; // type:func // guess
+BattlePhaseWin_Update = 0x0010A3B0; // type:func // guess
+BattlePhaseWin_Next = 0x0010A4D0; // type:func // guess
+BattlePhaseWin_End = 0x0010A598; // type:func // guess
+// Phase 3: runs the pause menu and ends when Battle_CheckEnd says so.
+BattlePhaseFight_Begin = 0x0010A5F8; // type:func // guess
+BattlePhaseFight_Update = 0x0010A640; // type:func // guess
+BattlePhaseFight_Next = 0x0010A648; // type:func // guess
+BattlePhaseFight_End = 0x0010A748; // type:func // guess
+// Phase 4: 3.5 seconds, with a different start for a knock-out, the time being up and a ring-out.
+BattlePhaseOver_Begin = 0x0010A750; // type:func // guess
+BattlePhaseOver_Update = 0x0010A838; // type:func // guess
+BattlePhaseOver_Next = 0x0010A840; // type:func // guess
+BattlePhaseOver_End = 0x0010A880; // type:func // guess
+// Phase 2: 0.8 and then 2 seconds before the fight.
+BattlePhaseReady_Begin = 0x0010A888; // type:func // guess
+BattlePhaseReady_Update = 0x0010A8E0; // type:func // guess
+BattlePhaseReady_Next = 0x0010A8E8; // type:func // guess
+BattlePhaseReady_End = 0x0010A9B8; // type:func // guess
+// Phase 6: the menu after the battle.
+BattlePhaseMenu_Begin = 0x0010A9D8; // type:func // guess
+BattlePhaseMenu_Update = 0x0010AA80; // type:func // guess
+BattlePhaseMenu_Next = 0x0010AA88; // type:func // guess
+BattlePhaseMenu_End = 0x0010AB40; // type:func // guess
+// The fifth functions of the phases. Bit 3 of the pad is tested by the first two.
+BattlePlayers_CheckPause = 0x0010AB78; // type:func // guess
+BattlePlayers_CheckSkip = 0x0010AC08; // type:func // guess
+BattlePlayers_ChooseWinner = 0x0010AC90; // type:func // guess

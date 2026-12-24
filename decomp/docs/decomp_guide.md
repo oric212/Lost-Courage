@@ -47,6 +47,8 @@ Learned on BT2:
 - A loop with one test at its top and a jump back to it: `while` with `i++` as the last statement and `menu->items[i]` written out each time, not an item pointer (`Menu_FindMenu`, `Menu_FindChosen`).
 - Two saved registers swapped after a run of calls: try the order of the statements that use the results (`Menu_Update`: `frame = 0` came first).
 - Grids on Windows: variant names must differ in more than upper and lower case.
+- A register one higher than expected after a call: the called function returns a value, also where the caller ignores it (`BattlePhaseDemo_Update`).
+- `p = &gBattle->result; p->unk8[f()]` reads `gBattle` before the call, `gBattle->result.unk8[f()]` after it (`BattlePhaseOver_Begin`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

@@ -22,7 +22,7 @@ s32 Battle_CheckEnd(void);
 s32 BattleResult_IsQuit(void);
 s32 BattleResult_IsRetry(void);
 s32 BattleResult_HasWinner(void);
-s32 BattleResult_Side0Won(void);
+s32 BattleResult_PlayerWon(void);
 s32 BattleResult_Side1Won(void);
 s32 BattleResult_IsKo(void);
 s32 BattleResult_IsTimeUp(void);

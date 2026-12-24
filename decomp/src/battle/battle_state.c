@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_main.h"
 #include "battle/battle_menu.h"
+#include "battle/battle_phase.h"
 #include "battle/battle_state.h"
 #include "battle/battle_task.h"
 #include "sys/adx.h"
@@ -44,11 +45,6 @@ typedef struct {
     ModelTestCamera *camera; /* file 0x3C2D, one entry per character */
 } ModelTest; /* 0x40 */
 
-typedef struct {
-    void (*unk0)(void); /* the phase's fifth function */
-    s32 *unk4;
-} BattlePhaseArg;
-
 typedef s32 (*BattlePhaseFunc)(BattlePhaseArg *arg);
 
 typedef struct {
@@ -56,52 +52,19 @@ typedef struct {
     BattlePhaseFunc update;
     BattlePhaseFunc next; /* returns the phase to go on with */
     BattlePhaseFunc end;
-    void (*unk10)(void); /* passed to the other four */
+    s32 (*check)(BattlePlayers *players); /* passed to the other four */
 } BattlePhase; /* 0x14 */
 
 typedef struct {
     s32 phase;
     BattlePhaseArg arg;
-    u8 unkC[0xF8];
     BattlePhase *table;
-    s32 playerNum;
-    s32 pausedBy;
+    BattlePlayers players;
     u8 unk110;
 } BattleState; /* 0x114 */
 
 extern ModelTestView *D_00387A40;
 
-s32 func_00109BC8(BattlePhaseArg *arg);
-s32 func_00109BE8(BattlePhaseArg *arg);
-s32 func_00109C60(BattlePhaseArg *arg);
-s32 func_00109D38(BattlePhaseArg *arg);
-s32 func_00109D78(BattlePhaseArg *arg);
-s32 func_00109F00(BattlePhaseArg *arg);
-s32 func_0010A030(BattlePhaseArg *arg);
-s32 func_0010A1A0(BattlePhaseArg *arg);
-s32 func_0010A1E8(BattlePhaseArg *arg);
-s32 func_0010A3B0(BattlePhaseArg *arg);
-s32 func_0010A4D0(BattlePhaseArg *arg);
-s32 func_0010A598(BattlePhaseArg *arg);
-s32 func_0010A5F8(BattlePhaseArg *arg);
-s32 func_0010A640(BattlePhaseArg *arg);
-s32 func_0010A648(BattlePhaseArg *arg);
-s32 func_0010A748(BattlePhaseArg *arg);
-s32 func_0010A750(BattlePhaseArg *arg);
-s32 func_0010A838(BattlePhaseArg *arg);
-s32 func_0010A840(BattlePhaseArg *arg);
-s32 func_0010A880(BattlePhaseArg *arg);
-s32 func_0010A888(BattlePhaseArg *arg);
-s32 func_0010A8E0(BattlePhaseArg *arg);
-s32 func_0010A8E8(BattlePhaseArg *arg);
-s32 func_0010A9B8(BattlePhaseArg *arg);
-s32 func_0010A9D8(BattlePhaseArg *arg);
-s32 func_0010AA80(BattlePhaseArg *arg);
-s32 func_0010AA88(BattlePhaseArg *arg);
-s32 func_0010AB40(BattlePhaseArg *arg);
-void func_0010AB78(void);
-void func_0010AC08(void);
-void func_0010AC90(void);
 void func_0010ACE0(void);
 void func_0010AD18(void);
 void func_0010AED8(void);
@@ -158,24 +121,24 @@ s16 sTimeLimit[] = {-1, 60, 90, 120, 180, 45};
 
 /* begin, update, next, end, and the function passed to them */
 BattlePhase sPhases[7] = {
-    { func_00109BC8, func_00109BE8, func_00109C60, func_00109D38, func_0010AC08 },
-    { func_00109D78, func_00109F00, func_0010A030, func_0010A1A0, func_0010AC08 },
-    { func_0010A888, func_0010A8E0, func_0010A8E8, func_0010A9B8, NULL },
-    { func_0010A5F8, func_0010A640, func_0010A648, func_0010A748, func_0010AB78 },
-    { func_0010A750, func_0010A838, func_0010A840, func_0010A880, NULL },
-    { func_0010A1E8, func_0010A3B0, func_0010A4D0, func_0010A598, func_0010AC08 },
-    { func_0010A9D8, func_0010AA80, func_0010AA88, func_0010AB40, func_0010AC90 },
+    { BattlePhaseDemo_Begin, BattlePhaseDemo_Update, BattlePhaseDemo_Next, BattlePhaseDemo_End, BattlePlayers_CheckSkip },
+    { BattlePhaseTalk_Begin, BattlePhaseTalk_Update, BattlePhaseTalk_Next, BattlePhaseTalk_End, BattlePlayers_CheckSkip },
+    { BattlePhaseReady_Begin, BattlePhaseReady_Update, BattlePhaseReady_Next, BattlePhaseReady_End, NULL },
+    { BattlePhaseFight_Begin, BattlePhaseFight_Update, BattlePhaseFight_Next, BattlePhaseFight_End, BattlePlayers_CheckPause },
+    { BattlePhaseOver_Begin, BattlePhaseOver_Update, BattlePhaseOver_Next, BattlePhaseOver_End, NULL },
+    { BattlePhaseWin_Begin, BattlePhaseWin_Update, BattlePhaseWin_Next, BattlePhaseWin_End, BattlePlayers_CheckSkip },
+    { BattlePhaseMenu_Begin, BattlePhaseMenu_Update, BattlePhaseMenu_Next, BattlePhaseMenu_End, BattlePlayers_ChooseWinner },
 };
 
 /* Modes 1, 4 and 5: starts with phase 2. */
 BattlePhase sPhasesShort[7] = {
     { NULL },
     { NULL },
-    { func_0010A888, func_0010A8E0, func_0010A8E8, func_0010A9B8, NULL },
-    { func_0010A5F8, func_0010A640, func_0010A648, func_0010A748, func_0010AB78 },
-    { func_0010A750, func_0010A838, func_0010A840, func_0010A880, NULL },
+    { BattlePhaseReady_Begin, BattlePhaseReady_Update, BattlePhaseReady_Next, BattlePhaseReady_End, NULL },
+    { BattlePhaseFight_Begin, BattlePhaseFight_Update, BattlePhaseFight_Next, BattlePhaseFight_End, BattlePlayers_CheckPause },
+    { BattlePhaseOver_Begin, BattlePhaseOver_Update, BattlePhaseOver_Next, BattlePhaseOver_End, NULL },
     { NULL },
-    { func_0010A9D8, func_0010AA80, func_0010AA88, func_0010AB40, func_0010AC90 },
+    { BattlePhaseMenu_Begin, BattlePhaseMenu_Update, BattlePhaseMenu_Next, BattlePhaseMenu_End, BattlePlayers_ChooseWinner },
 };
 
 /* Mode 6: the fight only. */
@@ -183,10 +146,10 @@ BattlePhase sPhasesFight[7] = {
     { NULL },
     { NULL },
     { NULL },
-    { func_0010A5F8, func_0010A640, func_0010A648, func_0010A748, func_0010AB78 },
-    { func_0010A750, func_0010A838, func_0010A840, func_0010A880, NULL },
+    { BattlePhaseFight_Begin, BattlePhaseFight_Update, BattlePhaseFight_Next, BattlePhaseFight_End, BattlePlayers_CheckPause },
+    { BattlePhaseOver_Begin, BattlePhaseOver_Update, BattlePhaseOver_Next, BattlePhaseOver_End, NULL },
     { NULL },
-    { func_0010A9D8, func_0010AA80, func_0010AA88, func_0010AB40, func_0010AC90 },
+    { BattlePhaseMenu_Begin, BattlePhaseMenu_Update, BattlePhaseMenu_Next, BattlePhaseMenu_End, BattlePlayers_ChooseWinner },
 };
 
 void ModelTest_SetView(void) {
@@ -350,18 +313,18 @@ s32 ModelTest_Show(s32 idx) {
 
 /* Calls one of the four functions of a phase. */
 s32 BattleState_Call(BattlePhaseFunc func, s32 phase) {
-    void (*extra)(void);
+    s32 (*check)(BattlePlayers *players);
 
     if (func == NULL) {
         return -1;
     }
-    extra = gBattleState->table[phase].unk10;
-    if (extra != NULL) {
-        gBattleState->arg.unk0 = extra;
-        gBattleState->arg.unk4 = &gBattleState->playerNum;
+    check = gBattleState->table[phase].check;
+    if (check != NULL) {
+        gBattleState->arg.check = check;
+        gBattleState->arg.players = &gBattleState->players;
     } else {
-        gBattleState->arg.unk0 = NULL;
-        gBattleState->arg.unk4 = NULL;
+        gBattleState->arg.check = NULL;
+        gBattleState->arg.players = NULL;
     }
     return func(&gBattleState->arg);
 }
@@ -371,9 +334,9 @@ void BattleState_Reset(void) {
     AdxSe_Stop(1);
     memset(gBattleState, 0, sizeof(BattleState));
     if (gBattle->flags & BATTLE_FLAG_SPLIT) {
-        gBattleState->playerNum = 2;
+        gBattleState->players.playerNum = 2;
     } else {
-        gBattleState->playerNum = 1;
+        gBattleState->players.playerNum = 1;
     }
     switch (gBattle->setup.mode) {
     case 6:
@@ -420,21 +383,21 @@ s32 BattleState_CheckPause(void) {
     switch (func_0028C648()) {
     case 1:
         if (!(gBattle->flags & 0x100)) {
-            gBattleState->pausedBy = 0;
+            gBattleState->players.pausedBy = 0;
             gBattle->flags ^= 0x100;
             Adx_PauseVoices();
         }
         break;
     case 2:
         if (!(gBattle->flags & 0x100)) {
-            gBattleState->pausedBy = 1;
+            gBattleState->players.pausedBy = 1;
             gBattle->flags ^= 0x100;
             Adx_PauseVoices();
         }
         break;
     case 3:
         if (!(gBattle->flags & 0x100)) {
-            gBattleState->pausedBy = 0;
+            gBattleState->players.pausedBy = 0;
             gBattle->flags ^= 0x100;
             Adx_PauseVoices();
         }
@@ -636,7 +599,7 @@ s32 BattleResult_HasWinner(void) {
     return (Battle_GetResult()->flags & 3) != 0;
 }
 
-s32 BattleResult_Side0Won(void) {
+s32 BattleResult_PlayerWon(void) {
     BattleResult *result;
 
     result = Battle_GetResult();
