@@ -72,29 +72,11 @@ typedef struct {
     s32 orbNum; /* 0xCB0 */
 } ShotRingWork; /* 0xCC0 */
 
-typedef struct {
-    ShotSlot *slot;
-    ShotRingSlotWork *group;
-    ShotNodes *nodes;
-    f32 *pos;
-    f32 *dir; /* 0x10 */
-    s32 idx;
-    s32 num;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    f32 size;
-    f32 speed;
-} OrbParam; /* 0x30 */
-
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 void func_00174100(s32 side);
-EftTask *func_00191600(OrbParam *param);
-s32 func_00191728(EftTask *ball); /* is it still there? */
 s32 func_001917B0(EftTask *ball, u8 isHeld, f32 *pos);
 s32 func_00191838(EftTask *ball, f32 *dir);
 s32 func_00191960(EftTask *ball, u8 isHeld);
-s32 func_001919C8(EftTask *ball);
 s32 func_00191A18(EftTask *ball, f32 delay);
 
 void ShotRing_Init(EftTask *task, void *param);
@@ -157,8 +139,8 @@ void ShotRing_AddOrb(EftTask *task) {
     f32 angle;
 
     if (orb != NULL) {
-        OrbParam param = {
-            slot, group, &work->nodes, work->path, work->dir, work->orbNum, 8, 2, 1, 0, work->size, slot->state->speed
+        ShotRayParam param = {
+            slot, &group->fx, &work->nodes, work->path, work->dir, work->orbNum, 8, 2, 1, 0.0f, work->size, slot->state->speed
         };
 
         orb->ball = func_00191600(&param);

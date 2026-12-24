@@ -86,6 +86,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x14BF78 | 0x14D458 | `src/battle/shot_rush.c` (30 attack kinds: many balls one after the other, spread in nine ways) |
 | 0x14D458 | 0x14E1E0 | `src/battle/shot_echo.c` (attack kinds that leave a train of pictures behind) |
 | 0x14E1E0 | 0x152A00 | `src/battle/shot_fx.c` (pictures shared by all attack kinds; points of the fighter they follow) |
+| 0x152A00 | 0x1533D8 | `src/battle/shot_stick.c` (attack kind that sticks to the opponent) |
+| 0x1533D8 | 0x154098 | `src/battle/shot_fan.c` (attack kind of five shots side by side) |
+| 0x154098 | 0x154D10 | `src/battle/shot_burst.c` (attack kind that bursts into eight shots) |
+| 0x154D10 | 0x155868 | `src/battle/shot_lob.c` (attack kind that is thrown and falls) |
 
 ## Landmarks in the game's code
 

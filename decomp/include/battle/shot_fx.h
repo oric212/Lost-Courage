@@ -224,6 +224,22 @@ typedef struct {
     } point[6]; /* 0x190 */
 } ShotNodes; /* 0x250 */
 
+/* One of several shots that an attack fires at once. */
+typedef struct {
+    ShotSlot *slot;
+    ShotFxGroup *group;
+    ShotNodes *nodes;
+    f32 *pos;
+    f32 *dir; /* 0x10 */
+    s32 idx;
+    s32 num;
+    s32 start; /* which parts of the picture it has: those that start then */
+    s32 mode; /* 0x20 */
+    f32 unk24;
+    f32 size;
+    f32 speed;
+} ShotRayParam; /* 0x30 */
+
 s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group);
 void ShotFx_Unload(ShotFxGroup *group);
 void ShotFx_ResetTex(ShotFxGroup *group);
@@ -246,6 +262,10 @@ void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events);
 void ShotFx_GrowHit(ShotFxGroup *group, ShotFx *fx);
 f32 ShotFx_GetHitScale(ShotFx *fx);
 void ShotFx_TellFighter(s32 side, ShotSlot *slot);
+
+EftTask *func_00191600(ShotRayParam *param);
+s32 func_001919C8(EftTask *task);
+s32 func_00191728(EftTask *task); /* 0: it has ended */
 
 s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side);
 EftTask *func_001F3758(EftTask *task); /* the task that owns the group (guess) */
