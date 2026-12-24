@@ -58,6 +58,7 @@ options:
     - config/symbols/water.txt
     - config/symbols/storm.txt
     - config/symbols/smoke.txt
+    - config/symbols/edge_wall.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -130,7 +131,8 @@ segments:
       - [0x03B350, c, gfx/water]
       - [0x042608, c, gfx/storm]
       - [0x0437A8, c, gfx/smoke]
-      - [0x044200, asm, cod/044200]
+      - [0x044200, c, gfx/edge_wall]
+      - [0x045A30, asm, cod/045A30]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -150,7 +152,8 @@ segments:
       - [0x240158, .data, gfx/water]
       - [0x240170, .data, gfx/storm]
       - [0x240188, .data, gfx/smoke]
-      - [0x2401B8, data, cod/2401B8]
+      - [0x2401B8, .data, gfx/edge_wall]
+      - [0x2401E8, data, cod/2401E8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -229,6 +232,8 @@ segments:
       - [0x284504, .lit4, gfx/storm]
       - [0x284514, .lit4, gfx/smoke]
       - [0x284518, lit4, cod/284518]
+      - [0x284524, .lit4, gfx/edge_wall]
+      - [0x28452C, lit4, cod/28452C]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -253,7 +258,8 @@ segments:
       - [0x28773C, .sdata, gfx/spray]
       - [0x287740, .sdata, gfx/storm]
       - [0x287744, .sdata, gfx/smoke]
-      - [0x28774C, sdata, cod/28774C]
+      - [0x28774C, .sdata, gfx/edge_wall]
+      - [0x287754, sdata, cod/287754]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

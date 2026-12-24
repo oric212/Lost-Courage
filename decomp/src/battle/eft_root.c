@@ -4,6 +4,7 @@
 #include "battle/eft_root.h"
 #include "gfx/bubble.h"
 #include "gfx/cloud.h"
+#include "gfx/edge_wall.h"
 #include "gfx/geyser.h"
 #include "gfx/smoke.h"
 #include "gfx/spray.h"
@@ -43,13 +44,12 @@ s32 func_00276D00(void);
 void func_00282468(s32 *color);
 
 extern EftClass D_003401E8;
-extern EftClass D_003401B8;
 extern EftClass D_00340218;
 
 EftClass gStageEftClass = { StageEft_Update, StageEft_Init, StageEft_Term };
 StageEftEntry gStageEftTable[STAGE_EFT_MAX] = {
     { &gCloudClass, 4 },   { &D_003401E8, 6 },       { &gSurfaceClass, -3 }, { &gSmokeSetClass, 11 },
-    { &gSpraySetClass, 12 },   { &gGeyserSetClass, 10 }, { &D_003401B8, -2 }, { &gStormClass, -4 },
+    { &gSpraySetClass, 12 },   { &gGeyserSetClass, 10 }, { &gEdgeWallSetClass, -2 }, { &gStormClass, -4 },
     { &D_00340218, -5 },   { &gWaterClass, 7 },       { &gBubbleClass, 7 },
 };
 StageEft *gStageEft = NULL;
