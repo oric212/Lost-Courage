@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/com.h"
 #include "battle/stg_col.h"
+#include "sys/vu0.h"
 #include "gfx/collision.h"
 
 /* How the opponent follows the path it has found. */
@@ -49,7 +50,6 @@ f32 func_0029DFD0(f32 *v); /* length */
 f32 func_0030D1E8(f32 x); /* ceilf */
 f32 func_0030D3C0(f32 x); /* floorf */
 f32 func_0030D610(f32 x); /* asinf */
-void func_00312610(f32 *out, f32 *a, f32 *b, f32 rate);
 
 void Com_Follow(ComWork *com);
 
@@ -198,8 +198,8 @@ continue;
 break;
         }
         sceVu0SubVector(dir, path->point[idx - 1], path->point[idx]);
-        func_00312680(dir, dir, t);
-        func_00312638(out, dir, path->point[idx]);
+        sceVu0ScaleVector(dir, dir, t);
+        sceVu0AddVector(out, dir, path->point[idx]);
     }
     if (rate != NULL) {
         *rate = t;
@@ -234,7 +234,7 @@ void Com_UpdateAim(ComWork *com) {
         do {
             dist = GetDistXZ(path->point[idx - 1], path->point[idx]);
             if (ahead < dist) {
-                func_00312610(move->target, path->point[idx - 1], path->point[idx], ahead / dist);
+                sceVu0InterVector(move->target, path->point[idx - 1], path->point[idx], ahead / dist);
                 break;
             }
             idx--;
@@ -372,7 +372,7 @@ void Com_CheckHeight(ComWork *com) {
             if (floors[j] < pos[1] - func_00207F38(com->side)) {
                 switch (j) {
                 case 0:
-                    func_00312610(a, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(a, path->point[i - 1], path->point[i], 0.5f);
                     a[1] = floors[j];
                     sceVu0CopyVector(b, path->point[i]);
                     b[1] = floors[j];
@@ -380,7 +380,7 @@ void Com_CheckHeight(ComWork *com) {
                 case 1:
                     sceVu0CopyVector(a, path->point[i - 1]);
                     a[1] = floors[j];
-                    func_00312610(b, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(b, path->point[i - 1], path->point[i], 0.5f);
                     b[1] = floors[j];
                     break;
                 }
@@ -400,7 +400,7 @@ void Com_CheckHeight(ComWork *com) {
             if (pos[1] < ceils[j]) {
                 switch (j) {
                 case 0:
-                    func_00312610(a, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(a, path->point[i - 1], path->point[i], 0.5f);
                     a[1] = ceils[j];
                     sceVu0CopyVector(b, path->point[i]);
                     b[1] = ceils[j];
@@ -408,7 +408,7 @@ void Com_CheckHeight(ComWork *com) {
                 case 1:
                     sceVu0CopyVector(a, path->point[i - 1]);
                     a[1] = ceils[j];
-                    func_00312610(b, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(b, path->point[i - 1], path->point[i], 0.5f);
                     b[1] = ceils[j];
                     break;
                 }
@@ -437,7 +437,7 @@ void Com_CheckHeight(ComWork *com) {
             if (isNew[0]) {
                 switch (j) {
                 case 0:
-                    func_00312610(floorPos, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(floorPos, path->point[i - 1], path->point[i], 0.5f);
                     floorPos[1] = floor;
                     break;
                 case 1:
@@ -450,7 +450,7 @@ void Com_CheckHeight(ComWork *com) {
             if (isNew[1]) {
                 switch (j) {
                 case 0:
-                    func_00312610(ceilPos, path->point[i - 1], path->point[i], 0.5f);
+                    sceVu0InterVector(ceilPos, path->point[i - 1], path->point[i], 0.5f);
                     ceilPos[1] = ceil;
                     break;
                 case 1:
@@ -486,8 +486,8 @@ void Com_CheckHeight(ComWork *com) {
             if (fabsf(dot) > 0.001f) {
                 rate = -(sceVu0InnerProduct(plane, a) + plane[3]) / dot;
                 if (rate > 0.0f && rate < 1.0f) {
-                    func_00312680(hit, d, rate);
-                    func_00312638(hit, hit, a);
+                    sceVu0ScaleVector(hit, d, rate);
+                    sceVu0AddVector(hit, hit, a);
                     if (hit[1] > floorPos[1]) {
                         move->floor -= hit[1] - floorPos[1];
                     }

@@ -1,0 +1,15 @@
+// Lighting of palettes, axes from directions, curves (src/sys/math3d.c). BT3's notes do not name these; the names follow
+// the arithmetic.
+Clut_AddDiffuse = 0x0012A4B0; // type:func // guess
+Clut_AddSpecular = 0x0012A610; // type:func // guess
+Clut_Lerp = 0x0012A880; // type:func
+Mtx_MakeTangent = 0x0012AAC0; // type:func // guess
+Mtx_MakeFromDir = 0x0012AD78; // type:func
+Mtx_MakeFromDirDown = 0x0012AEE0; // type:func
+Mathf_WrapAngle = 0x0012B048; // type:func
+Curve_CatmullRom = 0x0012B0E8; // type:func
+Curve_CatmullRomFirst = 0x0012B280; // type:func
+Curve_CatmullRomLast = 0x0012B420; // type:func
+Curve_Bezier = 0x0012B5B8; // type:func
+Curve_Line = 0x0012B748; // type:func
+Curve_KochanekBartels = 0x0012B788; // type:func

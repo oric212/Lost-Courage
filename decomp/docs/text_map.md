@@ -60,6 +60,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x128570 | 0x1286B8 | `src/sys/rand.c` (random numbers) |
 | 0x1286B8 | 0x12A3F8 | `src/sys/vu0.c` (vectors and matrices; its table and constants at 0x36D8E0 to 0x36D990 prove that it is one file) |
 | 0x12A3F8 | 0x12A4B0 | `src/sys/mathf.c` (fast sine and cosine; it has its own copy of the table) |
+| 0x12A4B0 | 0x12B9B0 | `src/sys/math3d.c` (light calculated into palettes, matrices from directions, curves; compiled C that calls libvu0) |
 
 ## Landmarks in the game's code
 

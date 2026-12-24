@@ -45,6 +45,7 @@ options:
     - config/symbols/com_seq.txt
     - config/symbols/effect.txt
     - config/symbols/vu0.txt
+    - config/symbols/math3d.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

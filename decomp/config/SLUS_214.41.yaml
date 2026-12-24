@@ -44,6 +44,7 @@ options:
     - config/symbols/com_seq.txt
     - config/symbols/effect.txt
     - config/symbols/vu0.txt
+    - config/symbols/math3d.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -101,7 +102,8 @@ segments:
       - [0x028570, c, sys/rand]
       - [0x0286B8, c, sys/vu0]
       - [0x02A3F8, c, sys/mathf]
-      - [0x02A4B0, asm, cod/02A4B0]
+      - [0x02A4B0, c, sys/math3d]
+      - [0x02B9B0, asm, cod/02B9B0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -142,7 +144,8 @@ segments:
       - [0x26D470, .rodata, battle/effect_list]
       - [0x26D8D8, rodata, cod/26D8D8]
       - [0x26D8E0, .rodata, sys/vu0]
-      - [0x26D990, rodata, cod/26D990]
+      - [0x26D990, .rodata, sys/math3d]
+      - [0x26DAD0, rodata, cod/26DAD0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -166,7 +169,8 @@ segments:
       - [0x284150, .lit4, battle/effect_list]
       - [0x284158, .lit4, sys/vu0]
       - [0x284160, .lit4, sys/mathf]
-      - [0x284168, lit4, cod/284168]
+      - [0x284168, .lit4, sys/math3d]
+      - [0x284178, lit4, cod/284178]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

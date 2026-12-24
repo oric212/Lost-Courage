@@ -235,7 +235,7 @@ s32 StgCol_TraceSphere(s32 zone, ColCapsule *path, f32 *pos, f32 *time, ColTri *
     sceVu0SubVector(work.sweep.move, work.sweep.path.to, work.sweep.path.from);
     work.sweep.length = sqrtf(sceVu0InnerProduct(work.sweep.move, work.sweep.move));
     if (work.sweep.length > 0.0f) {
-        func_00312680(work.sweep.dir, work.sweep.move, 1.0f / work.sweep.length);
+        sceVu0ScaleVector(work.sweep.dir, work.sweep.move, 1.0f / work.sweep.length);
     } else {
         sceVu0CopyVector(work.sweep.dir, D_00344BE0);
     }
@@ -272,7 +272,7 @@ s32 StgCol_SplitStep(f32 *step, f32 *move, f32 radius, f32 length) {
             return 1;
         }
         num++;
-        func_00312680(step, move, one / num);
+        sceVu0ScaleVector(step, move, one / num);
     } while (0);
     return num;
 }
@@ -280,7 +280,7 @@ s32 StgCol_SplitStep(f32 *step, f32 *move, f32 radius, f32 length) {
 void StgCol_StepSphere(ColSphere *sphere, ColBox *box, f32 *step) {
     VuVec half;
 
-    func_00312638(sphere->pos, sphere->pos, step);
+    sceVu0AddVector(sphere->pos, sphere->pos, step);
     half[2] = half[1] = half[0] = sphere->radius + 0.1f;
     func_0028CF10(box, sphere->pos, half);
 }
@@ -293,8 +293,8 @@ void StgCol_PushSphere(ColSphere *sphere, ColBox *box, f32 *point) {
 
     sceVu0SubVector(diff, sphere->pos, point);
     dist = sqrtf(sceVu0InnerProduct(diff, diff));
-    func_00312680(push, diff, (sphere->radius - dist) / dist);
-    func_00312638(sphere->pos, sphere->pos, push);
+    sceVu0ScaleVector(push, diff, (sphere->radius - dist) / dist);
+    sceVu0AddVector(sphere->pos, sphere->pos, push);
     half[2] = half[1] = half[0] = sphere->radius + 1.1f;
     func_0028CF10(box, sphere->pos, half);
 }

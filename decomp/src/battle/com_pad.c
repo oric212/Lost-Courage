@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/com.h"
 #include "sys/lib.h"
+#include "sys/vu0.h"
 
 /* The controller of the opponent. */
 
@@ -13,7 +14,6 @@ typedef struct {
 
 f32 *func_002112C8(ComChara *chara); /* its position */
 f32 func_0029DFD0(f32 *v);           /* length */
-void func_00312680(f32 *out, f32 *in, f32 scale);
 
 /* From -1 .. 1 to 0 .. 255. */
 static inline void SetStick(ComPad *pad, f32 x, f32 y) {
@@ -67,7 +67,7 @@ void Com_StickTo(ComWork *com, f32 *pos, f32 near, f32 rate) {
     d[1] = 0.0f;
     len = func_0029DFD0(d);
     if (!(len < near)) {
-        func_00312680(d, d, 1.0f / len);
+        sceVu0ScaleVector(d, d, 1.0f / len);
         dir = ((ComChara *)Com_GetChara(com))->dir;
         x = cosf(dir) * d[0] - sinf(dir) * d[2];
         y = -(sinf(dir) * d[0] + cosf(dir) * d[2]);

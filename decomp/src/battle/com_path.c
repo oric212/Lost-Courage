@@ -1,13 +1,13 @@
 #include "battle/com.h"
 #include "battle/battle_work.h"
 #include "battle/stg_col.h"
+#include "sys/vu0.h"
 #include "gfx/collision.h"
 #include "sys/lib.h"
 
 f32 func_00273000(void); /* the stage's highest place */
 f32 func_00273048(void); /* its lowest */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
-void func_00312610(f32 *out, f32 *a, f32 *b, f32 rate);
 
 #define COL_OBJ 0x40000000
 
@@ -525,7 +525,7 @@ void Com_MeasurePath(ComWork *com) {
             path->isChecked = 0;
             break;
         } else if ((path->flags[i] & 4) && i > 0) {
-            func_00312610(seg.from, path->point[i], path->point[i - 1], 0.5f);
+            sceVu0InterVector(seg.from, path->point[i], path->point[i - 1], 0.5f);
             sceVu0CopyVector(seg.to, seg.from);
             seg.to[1] = bottom;
             seg.from[3] = 1.0f;
@@ -620,8 +620,8 @@ void Com_CutPath(ComWork *com) {
             sceVu0SubVector(diff, seg.to, seg.from);
             for (i = 1; i < num; i++) {
                 j = path->cutFrom - i;
-                func_00312680(move, diff, i / (f32)num);
-                func_00312638(path->point[j], seg.from, move);
+                sceVu0ScaleVector(move, diff, i / (f32)num);
+                sceVu0AddVector(path->point[j], seg.from, move);
                 path->flags[j] |= 0xF;
             }
             path->flags[path->cutFrom] |= 0xC;

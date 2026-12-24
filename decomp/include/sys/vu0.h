@@ -15,6 +15,13 @@ void sceVu0SubVector(f32 *out, f32 *a, f32 *b);
 void sceVu0CopyVector(f32 *out, f32 *in);
 void sceVu0CopyMatrix(VuMtx out, VuMtx in);
 void sceVu0UnitMatrix(VuMtx out);
+void sceVu0MulMatrix(VuMtx out, VuMtx a, VuMtx b);
+void sceVu0InversMatrix(VuMtx out, VuMtx in);
+void sceVu0RotMatrixZ(VuMtx out, VuMtx in, f32 angle);
+void sceVu0AddVector(f32 *out, f32 *a, f32 *b);
+void sceVu0ScaleVector(f32 *out, f32 *in, f32 scale);
+void sceVu0DivVector(f32 *out, f32 *in, f32 value);
+void sceVu0InterVector(f32 *out, f32 *a, f32 *b, f32 rate); /* a * rate + b * (1 - rate) */
 
 void sceVu0NormalLightMatrix(VuMtx out, f32 *a, f32 *b, f32 *c);
 void sceVu0LightColorMatrix(VuMtx out, f32 *a, f32 *b, f32 *c, f32 *ambient);
@@ -173,6 +180,7 @@ f32 Mathf_CosFast(f32 x);
 /* newlib */
 f32 sinf(f32 x);
 f32 cosf(f32 x);
+f32 atanf(f32 x);
 f32 atan2f(f32 y, f32 x);
 f32 sqrtf(f32 x);
 

@@ -3,6 +3,7 @@
 #include "battle/effect.h"
 #include "battle/hud_gauge.h"
 #include "battle/stg_col.h"
+#include "sys/vu0.h"
 #include "gfx/collision.h"
 
 /* What a fighter controlled by the console knows about the fight. */
@@ -87,8 +88,6 @@ f32 func_00273000(void); /* its highest place */
 f32 func_00273048(void); /* its lowest */
 f32 func_0029DFD0(f32 *v); /* length */
 f32 func_0030D610(f32 x); /* asinf */
-void func_00312638(f32 *out, f32 *a, f32 *b); /* a + b */
-void func_00312680(f32 *out, f32 *v, f32 scale);
 
 s32 Com_GetAction(ComChara *chara);
 void Com_LookForThreat(ComWork *com);
@@ -207,7 +206,7 @@ void Com_UpdateTargetPos(ComWork *com) {
     target->dir[1] += func_00210C40(chara);
     target->dist = func_0029DFD0(target->dir);
     if (target->dist > 0.0001f) {
-        func_00312680(target->dir, target->dir, 1.0f / target->dist);
+        sceVu0ScaleVector(target->dir, target->dir, 1.0f / target->dist);
     } else {
         target->dir[0] = sinf(func_002112C8(chara)->angle);
         target->dir[1] = 0.0f;
@@ -539,19 +538,19 @@ void Com_LookAround(ComWork *com) {
     face[2] = cosf(func_002112C8(chara)->angle) * 100.0f;
     face[3] = 0.0f;
     sceVu0CopyVector(seg.from, *chara->model->unkF40);
-    func_00312638(seg.to, seg.from, front);
+    sceVu0AddVector(seg.to, seg.from, front);
     Com_LookAlong(&com->state.around[0], &seg, height);
     sceVu0SubVector(seg.to, seg.from, front);
     Com_LookAlong(&com->state.around[1], &seg, height);
-    func_00312638(seg.to, seg.from, side);
+    sceVu0AddVector(seg.to, seg.from, side);
     Com_LookAlong(&com->state.around[3], &seg, height);
     sceVu0SubVector(seg.to, seg.from, side);
     Com_LookAlong(&com->state.around[2], &seg, height);
-    func_00312638(seg.to, seg.from, up);
+    sceVu0AddVector(seg.to, seg.from, up);
     Com_LookAlong(&com->state.around[4], &seg, height);
     sceVu0SubVector(seg.to, seg.from, up);
     Com_LookAlong(&com->state.around[5], &seg, height);
-    func_00312638(seg.to, seg.from, face);
+    sceVu0AddVector(seg.to, seg.from, face);
     Com_LookAlong(&com->state.around[6], &seg, height);
 }
 

@@ -18,3 +18,12 @@ sceVu0UnitMatrix = 0x00312740; // type:func // guess
 sceVu0LightColorMatrix = 0x00312BC0; // type:func // guess
 sceVu0NormalLightMatrix = 0x00312B00; // type:func // guess
 sceVu0DropShadowMatrix = 0x00312D30; // type:func // guess
+// The rest of libvu0 that src/sys/math3d.c uses, recognised from their instructions.
+sceVu0MulMatrix = 0x00312448; // type:func
+sceVu0InversMatrix = 0x00312560; // type:func
+sceVu0DivVector = 0x003125D0; // type:func
+sceVu0InterVector = 0x00312610; // type:func
+sceVu0AddVector = 0x00312638; // type:func
+sceVu0ScaleVector = 0x00312680; // type:func
+sceVu0RotMatrixZ = 0x003127E0; // type:func
+atanf = 0x0030CF58; // type:func // guess
