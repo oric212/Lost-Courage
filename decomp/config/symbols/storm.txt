@@ -1,0 +1,20 @@
+// A thunderstorm over a stage. The names are ours, after what the code does.
+Storm_Project = 0x00142608; // type:func // guess
+Storm_Init = 0x00142648; // type:func // guess
+Storm_Term = 0x00142710; // type:func // guess
+Storm_Update = 0x00142738; // type:func // guess
+Bolt_Draw = 0x001427E8; // type:func // guess
+Storm_Draw = 0x00142E38; // type:func // guess
+Storm_LoadTexture = 0x00142E60; // type:func // guess
+Bolt_Init = 0x00142E68; // type:func // guess
+Bolt_Start = 0x00142EB0; // type:func // guess
+Rain_Init = 0x00143090; // type:func // guess
+Rain_Update = 0x00143168; // type:func // guess
+Rain_Write = 0x001431C0; // type:func // guess
+Rain_Wrap = 0x00143380; // type:func // guess
+Rain_Draw = 0x00143558; // type:func // guess
+Storm_InitMore = 0x00143790; // type:func // guess
+Storm_UpdateMore = 0x00143798; // type:func // guess
+Storm_DrawMore = 0x001437A0; // type:func // guess
+gStormClass = 0x00340170; // size:0x18 // guess
+gStorm = 0x00387740; // size:0x4 // guess

@@ -56,6 +56,7 @@ options:
     - config/symbols/surface.txt
     - config/symbols/spray.txt
     - config/symbols/water.txt
+    - config/symbols/storm.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -126,7 +127,8 @@ segments:
       - [0x035F50, c, gfx/surface]
       - [0x03A438, c, gfx/spray]
       - [0x03B350, c, gfx/water]
-      - [0x042608, asm, cod/042608]
+      - [0x042608, c, gfx/storm]
+      - [0x0437A8, asm, cod/0437A8]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -144,7 +146,8 @@ segments:
       - [0x240110, .data, gfx/surface]
       - [0x240128, .data, gfx/spray]
       - [0x240158, .data, gfx/water]
-      - [0x240170, data, cod/240170]
+      - [0x240170, .data, gfx/storm]
+      - [0x240188, data, cod/240188]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -184,6 +187,8 @@ segments:
       - [0x26DD10, .rodata, gfx/spray]
       - [0x26DD20, .rodata, gfx/water]
       - [0x26DD40, rodata, cod/26DD40]
+      - [0x26DD90, .rodata, gfx/storm]
+      - [0x26DDA0, rodata, cod/26DDA0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -218,7 +223,8 @@ segments:
       - [0x2842B4, .lit4, gfx/surface]
       - [0x2842F8, .lit4, gfx/spray]
       - [0x284310, .lit4, gfx/water]
-      - [0x284504, lit4, cod/284504]
+      - [0x284504, .lit4, gfx/storm]
+      - [0x284514, lit4, cod/284514]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -241,7 +247,8 @@ segments:
       - [0x287724, .sdata, battle/stg_break]
       - [0x287738, .sdata, gfx/surface]
       - [0x28773C, .sdata, gfx/spray]
-      - [0x287740, sdata, cod/287740]
+      - [0x287740, .sdata, gfx/storm]
+      - [0x287744, sdata, cod/287744]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
