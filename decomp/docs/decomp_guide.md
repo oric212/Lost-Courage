@@ -53,6 +53,12 @@ Learned on BT2:
 - `movn` and `movz` swapped: write the condition the other way round.
 - Constants of a local initialised struct loaded after a call: the variable before it is initialised by that call in its own declaration (`BattleHud_Draw`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
+- A list walked by a loop that starts with a jump to its test, or keeps two counters: index the parameter (`sprite[i].flags`), do not step a pointer (`Sprite_WriteCopy`, `Sprite_SetFlagsAll`).
+- Two addresses in a loop where one counter should do (`addu a0,s1,a2`, `addu a1,t1,a2`): the elements are plain arrays (`corner[i][0]`), not structs (`Sprite_Transform`).
+- A chain `a | b | c | d` of 64-bit parts comes out regrouped: build it with `|=`, one statement for each part (`Sprite_Write`, `Sprite_LoadTexture`).
+- A constant loaded after the values it is used with: it sits in a variable of its own (`half = 0.5f`).
+- A loop whose exit leaves the function: `return` and `break` give different loops (`Sprite_LoadTexture`).
+- Grids that vary a parameter's type: take the header's prototype out, or the file does not compile and the grid says 9999.
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):

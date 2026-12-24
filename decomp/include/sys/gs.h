@@ -15,8 +15,9 @@
 #define GS_REG(name) u32 name##Lo, name##Hi, name##Reg, name##Pad
 
 /* `count`: quadwords behind the DMA tag */
-#define GS_HEAD(count) \
-    0x10000000 | (count), 0, 0x10000000, 0x50000000 | (count), 0x8000 | ((count) - 1), 0x10000000, 0xE, 0
+#define GS_HEAD_VIF0(count, vif0) \
+    0x10000000 | (count), 0, vif0, 0x50000000 | (count), 0x8000 | ((count) - 1), 0x10000000, 0xE, 0
+#define GS_HEAD(count) GS_HEAD_VIF0(count, 0x10000000)
 #define GS_SET(reg, lo, hi) lo, hi, reg, 0
 #define GS_SET64(reg, value) (u32)(value), (u32)((value) >> 32), reg, 0
 

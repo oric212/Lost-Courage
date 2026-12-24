@@ -7,4 +7,5 @@
 - **Names marked `// guess`** in `config/symbols/boot.txt`.
 - **Drawing of the menus** (`src/battle/battle_menu.c`): `func_00106DC0`, `func_00106F48`, `Menu_DrawTree`, `Menu_Draw` build packets for the graphics chip and are not written in C yet.
 - **`ModelTest_Load`, `Battle_CheckEnd`** (`src/battle/battle_state.c`). Same instructions, other order; the images use the original assembly. For the first, every order of the assignments was tried; for the second, about 60 shapes of the exits.
+- **`Sprite_Write`, `Sprite_Transform`, `Sprite_ClearScreenAlpha`** (`src/gfx/sprite.c`): 22 of 348, 16 of 80 and 6 of 79 instructions differ, all of them registers or neighbouring stores. For the second, every order of the assignments was tried. The images use the original assembly.
 - **`Battle_CheckSwitchMember`** (`src/battle/battle_task.c`). Two neighbouring stores (`task.state`, `task.unkC`) are swapped. Every order of the five assignments, the division at every position, inline helpers and chained assignments were tried. The image uses the original assembly.

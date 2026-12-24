@@ -37,6 +37,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x109BC8 | 0x10ACE0 | `src/battle/battle_phase.c` (the functions behind the phase tables; both ends are guesses) |
 | 0x10ACE0 | 0x10B938 | `src/battle/battle_hud.c`; what is drawn over a battle. The drawing of the single parts follows behind it |
 | 0x10B938 | 0x10CD18 | `src/battle/hud_env.c` (settings of the graphics chip for it; perhaps the same original file) |
+| 0x112850 | 0x114570 | `src/gfx/sprite.c` (flat pictures: textures, drawing, moving; the vector-unit loop at 0x112818 in front of it is hand-written) |
 
 ## Landmarks in the game's code
 

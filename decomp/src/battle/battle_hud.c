@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gfx/sprite.h"
 #include "battle/battle_hud.h"
 #include "battle/battle_main.h"
 #include "game/save_data.h"
@@ -6,11 +7,6 @@
 #include "sys/file.h"
 #include "sys/gs.h"
 #include "sys/lib.h"
-
-typedef struct {
-    f32 x;
-    f32 y;
-} HudPos;
 
 typedef struct {
     GS_PACKET_HEAD;
@@ -39,9 +35,6 @@ typedef struct {
 s32 func_00111138(void);
 void func_00111170(void);
 s32 func_001125B0(void);
-void func_00113528(void);
-void func_00113598(HudPos *offset);
-void func_00114328(void);
 s32 func_001174B8(void);
 s32 func_00117820(void);
 s32 func_00117D10(void);
@@ -114,15 +107,15 @@ void BattleHud_Update(void) {
 
 void BattleHud_Draw(void) {
     BattleHud *hud = BattleHud_GetWork();
-    HudPos offset = { 0.0f, 8.0f };
+    Vec2 offset = { 0.0f, 8.0f };
 
     if (gBattle->setup.mode != 6) {
         gBattleHud->unk91F0 = 0;
         gBattleHud->unk91F4 = 1;
-        func_00113528();
-        func_00113598(&offset);
+        SpriteMtx_Push();
+        SpriteMtx_Translate(&offset);
         BattleHud_SetDrawEnv();
-        func_00114328();
+        Sprite_ClearScreenAlpha();
         if (hud->fightFunc != NULL && hud->fightFunc()) {
             hud->fightFunc = NULL;
         }
@@ -139,12 +132,12 @@ void BattleHud_Draw(void) {
 }
 
 void BattleHud_DrawBars(void) {
-    HudPos offset = { 0.0f, 0.0f };
+    Vec2 offset = { 0.0f, 0.0f };
 
-    func_00113528();
-    func_00113598(&offset);
+    SpriteMtx_Push();
+    SpriteMtx_Translate(&offset);
     BattleHud_SetDrawEnv();
-    func_00114328();
+    Sprite_ClearScreenAlpha();
     func_00111170();
 }
 
