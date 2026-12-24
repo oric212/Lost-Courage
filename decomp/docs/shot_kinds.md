@@ -12,4 +12,4 @@ What is known of `gShotKind`'s classes and what comes next. Finished files are l
 
 ## What is left
 
-Every pair of classes up to 0x341DB0 has its C. From there on the classes no longer come in pairs: they are the pools that draw streaks and the like for the attacks (from 0x176858).
+Every pair of classes up to 0x341DB0 has its C. From there on the classes belong to other effects: the streaks of fast movement (`eft_streak.c`), then the aura.

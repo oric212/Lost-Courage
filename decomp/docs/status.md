@@ -14,8 +14,8 @@ Written 2026-12-24. Rewrite this file when the state changes.
 
 ## Open
 
-- Next: the attack kinds from 0x176858 on; what is known of them is in [shot_kinds.md](shot_kinds.md).
-- State: 25.84 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 1,878 functions match; about 5,119 of the main executable are not begun.
+- Next: the fighter's aura, from 0x178940 on (classes 0x341DC8 and 0x341DE0). All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
+- State: 26.32 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 1,906 functions match; about 5,091 of the main executable are not begun.
 - 32 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user

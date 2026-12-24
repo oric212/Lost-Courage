@@ -126,6 +126,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x174010 | 0x174C78 | `src/battle/shot_event.c` (the events of an attack, read from the motion) |
 | 0x174C78 | 0x175A50 | `src/battle/shot_stream.c` (attack kinds 0x4F, 0x75, 0xF5, 0xF6, 0x14A: up to thirty beams in a stream) |
 | 0x175A50 | 0x176858 | `src/battle/shot_drop.c` (attack kind 0xA5: throws five models down, with its own camera) |
+| 0x176858 | 0x178940 | `src/battle/eft_streak.c` (streaks of light around a fighter that moves fast) |
 
 ## Landmarks in the game's code
 
