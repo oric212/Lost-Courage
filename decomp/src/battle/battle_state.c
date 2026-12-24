@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/battle_main.h"
+#include "battle/battle_menu.h"
 #include "battle/battle_state.h"
 #include "battle/battle_task.h"
 #include "sys/adx.h"
@@ -101,11 +102,6 @@ s32 func_0010AB40(BattlePhaseArg *arg);
 void func_0010AB78(void);
 void func_0010AC08(void);
 void func_0010AC90(void);
-void func_00106680(void);
-void func_001066B8(s32 a);
-void func_001066D0(void);
-void func_00107740(void);
-s32 func_001081E0(void);
 void func_0010ACE0(void);
 void func_0010AD18(void);
 void func_0010AED8(void);
@@ -395,7 +391,7 @@ void BattleState_Reset(void) {
         break;
     }
     Battle_ClearResult();
-    func_00106680();
+    BattleMenu_Reset();
     func_0010ACE0();
     BattleTime_Reset(&gBattle->result.time);
     BattleState_Call(gBattleState->table[gBattleState->phase].begin, gBattleState->phase);
@@ -405,7 +401,7 @@ void BattleState_Init(void) {
     gBattleState = Mem_Alloc(sizeof(BattleState));
     memset(gBattleState, 0, sizeof(BattleState));
     func_0010AD18();
-    func_001066B8(0);
+    BattleMenu_Init(0);
     BattleState_Reset();
 }
 
@@ -415,7 +411,7 @@ void BattleState_Exit(void) {
     Battle_UpdateResult();
     Mem_Free(gBattleState);
     gBattleState = NULL;
-    func_001066D0();
+    BattleMenu_Exit();
     func_0010AED8();
 }
 
@@ -492,8 +488,8 @@ s32 BattleState_Next(void) {
         func_0010AF08();
     }
     func_00284CD8();
-    if (func_001081E0()) {
-        func_00107740();
+    if (Menu_IsDirty()) {
+        Menu_Draw();
     }
     return 0;
 }

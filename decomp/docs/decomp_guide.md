@@ -44,6 +44,9 @@ Learned on BT2:
 - `sltiu` in a `switch`: its value is unsigned; the order of the comparisons changes with it (`BattleState_CheckPause`).
 - A full `lw` where only a halfword is needed: the value went through an `s32` variable first (`BattleTime_Update`).
 - A floating-point constant in `.lit4` and the tables a file uses belong to it: split those sections in the yaml too (`battle_state.c`).
+- A loop with one test at its top and a jump back to it: `while` with `i++` as the last statement and `menu->items[i]` written out each time, not an item pointer (`Menu_FindMenu`, `Menu_FindChosen`).
+- Two saved registers swapped after a run of calls: try the order of the statements that use the results (`Menu_Update`: `frame = 0` came first).
+- Grids on Windows: variant names must differ in more than upper and lower case.
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

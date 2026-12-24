@@ -1,0 +1,952 @@
+#include "common.h"
+#include "battle/battle_main.h"
+#include "battle/battle_menu.h"
+#include "battle/battle_state.h"
+#include "battle/battle_work.h"
+#include "sys/adx.h"
+#include "sys/file.h"
+#include "sys/pad.h"
+
+/* The menus of a battle: pause and end. The Menu_ functions know nothing of the battle. */
+
+typedef struct {
+    u8 unk0[0x5C];
+    s32 unk5C;
+    u8 unk60[0x18520];
+} MenuChar; /* 0x18580, see BattleChar */
+
+extern MenuChar **D_00387A40;
+
+s32 func_00109818(void);
+void func_00286568(void *a, void *b, void *c);
+s32 func_0028C648(void);
+void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
+s32 func_002A0C40(void);
+s32 func_002A0D58(void *text);
+
+MenuItem *Menu_FindItem(Menu *menu, s32 id);
+MenuItem *Menu_FindChosen(Menu *parent, Menu *menu);
+MenuWork *Menu_GetWork(void);
+s32 Menu_GetChosen(Menu *menu, s32 id);
+s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player);
+void Menu_Exit(void);
+void Menu_Init(void);
+void Menu_Reset(Menu *menu);
+void Menu_SetChecked(Menu *menu, s32 id, u8 on);
+void Menu_SetChosen(Menu *menu, s32 id, u8 on);
+void Menu_SetMenu(Menu *menu);
+void Menu_SetUnk18(s32 value);
+s32 BattleMenu_ResetOptions(MenuCall *call);
+s32 BattleMenu_ScrollSkills(MenuCall *call);
+s32 BattleMenu_SetCpu(MenuCall *call);
+
+s32 sMenuWhich = 0; /* 0: pause, 1: the end of the battle */
+MenuWork *gMenuWork = NULL;
+
+/* text, id, sub, func, arg, kind, isChecked, isTitle */
+MenuItem sMenuConfirmItems[] = {
+    { {-3, -3}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {3, 3}, 0, NULL, NULL, 0, 1 },
+    { {4, 4}, 1, NULL, NULL, 0, 2 },
+};
+Menu sMenuConfirm = { sMenuConfirmItems, 3, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuSkillsItems[] = {
+    { {0, 0}, 1, NULL, NULL, 0, 3, 0, 1 },
+};
+Menu sMenuSkills = { sMenuSkillsItems, 1, 1.0f, 15, 15, 2, -1 };
+
+MenuItem sMenuPicture4Items[] = {
+    { {0, 0}, 1, NULL, NULL, 0, 4, 0, 1 },
+};
+Menu sMenuPicture4 = { sMenuPicture4Items, 1, 1.0f, 8, 16, 2, -1 };
+
+MenuItem sMenuPicture5Items[] = {
+    { {0, 0}, 1, NULL, NULL, 0, 5, 0, 1 },
+};
+Menu sMenuPicture5 = { sMenuPicture5Items, 1, 1.0f, 8, 16, 2, -1 };
+
+MenuItem sMenuCpuItems[] = {
+    { {-4, -4}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {33, 33}, 2, NULL, NULL, 0, 2 },
+    { {34, 34}, 3, NULL, NULL, 0, 2 },
+    { {35, 35}, 4, NULL, NULL, 0, 2 },
+    { {36, 36}, 5, NULL, NULL, 0, 2 },
+    { {37, 37}, 6, NULL, NULL, 0, 2 },
+    { {38, 38}, 7, NULL, NULL, 0, 2 },
+};
+Menu sMenuCpu = { sMenuCpuItems, 7, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode0Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {5, 5}, 8, NULL, NULL, 0, 2 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {13, 13}, 15, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode0 = { sMenuMode0Items, 5, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode1Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {31, 31}, 10, &sMenuPicture4, NULL, 0, 0 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {21, 21}, 24, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode1 = { sMenuMode1Items, 4, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuEndItems[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {7, 7}, 23, NULL, NULL, 0, 1 },
+    { {13, 13}, 15, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {16, 16}, 16, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuEnd = { sMenuEndItems, 5, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode2Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {5, 5}, 8, NULL, NULL, 0, 2 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {21, 21}, 24, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode2 = { sMenuMode2Items, 4, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode3Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {5, 5}, 8, NULL, NULL, 0, 2 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {21, 21}, 24, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode3 = { sMenuMode3Items, 5, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode4Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {25, 25}, 8, NULL, NULL, 0, 2 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {22, 22}, 11, &sMenuPicture5, NULL, 0, 0 },
+    { {26, 26}, 20, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode4 = { sMenuMode4Items, 5, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode7Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {29, 29}, 21, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode7 = { sMenuMode7Items, 3, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode8Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {29, 29}, 21, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {30, 30}, 22, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode8 = { sMenuMode8Items, 4, 1.0f, 32, 24, 2, -1 };
+
+MenuItem sMenuMode5Items[] = {
+    { {-1, -2}, 1, NULL, NULL, 0, 2, 0, 1 },
+    { {5, 5}, 8, NULL, NULL, 0, 2 },
+    { {10, 10}, 9, &sMenuSkills, BattleMenu_ScrollSkills, 0, 0 },
+    { {32, 32}, 12, &sMenuCpu, BattleMenu_SetCpu, 0, 0 },
+    { {39, 39}, 13, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {13, 13}, 15, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+    { {15, 15}, 17, &sMenuConfirm, BattleMenu_ResetOptions, 0, 0 },
+};
+Menu sMenuMode5 = { sMenuMode5Items, 7, 1.0f, 32, 24, 2, -1 };
+
+/* The menu to show, by the mode of the battle. */
+Menu *BattleMenu_Get(s32 which) {
+    Menu *menu;
+
+    menu = NULL;
+    switch (which) {
+    case 0:
+        switch (gBattle->setup.mode) {
+        case 1:
+            menu = &sMenuMode1;
+            break;
+        case 2:
+            menu = &sMenuMode2;
+            break;
+        case 3:
+            menu = &sMenuMode3;
+            break;
+        case 4:
+            menu = &sMenuMode4;
+            break;
+        case 5:
+            menu = &sMenuMode5;
+            break;
+        case 0:
+        case 6:
+            menu = &sMenuMode0;
+            break;
+        case 7:
+            menu = &sMenuMode7;
+            break;
+        case 8:
+            menu = &sMenuMode8;
+            break;
+        }
+        break;
+    case 1:
+        if (gBattle->setup.mode == 0) {
+            menu = &sMenuEnd;
+        }
+        break;
+    }
+    return menu;
+}
+
+s32 BattleMenu_ResetOptions(MenuCall *call) {
+    Menu *menu;
+
+    if (call->isEntered) {
+        menu = BattleMenu_Get(sMenuWhich);
+        Menu_SetChecked(menu, 1, 0);
+        Menu_SetChecked(menu, 0, 0);
+        sMenuConfirm.cursor = 2;
+    }
+    return 0;
+}
+
+/* The stick and the shoulder buttons move the list of skills. */
+s32 BattleMenu_ScrollSkills(MenuCall *call) {
+    MenuWork *work;
+    s32 line;
+    s32 max;
+    s32 pad;
+    s32 pos;
+    s32 move;
+
+    work = Menu_GetWork();
+    line = func_002A0C40() * 18;
+    if (call->menu->state == MENU_STATE_READY) {
+        move = 0;
+        max = func_00109818();
+        pad = gPad[work->player].repeat;
+        pos = work->scroll[work->player];
+        if (func_0028C648()) {
+            pad = 0;
+        }
+        if (pad & 0x10) {
+            move = -32;
+        }
+        if (pad & 0x40) {
+            move += 32;
+        }
+        if (pad & 0x20) {
+            move += line;
+        }
+        if (pad & 0x80) {
+            move -= line;
+        }
+        if (pad & 0x800) {
+            move += line;
+        }
+        if (pad & 0x400) {
+            move -= line;
+        }
+        if (pad & 0x200) {
+            move += 10000;
+        }
+        if (pad & 0x100) {
+            move -= 10000;
+        }
+        if (move != 0) {
+            if (move < 0) {
+                if (pos != 0) {
+                    func_00297FE0(0, 0, 0x40, 0x40, 1);
+                }
+            } else if (pos != max) {
+                func_00297FE0(0, 0, 0x40, 0x40, 1);
+            }
+            pos += move;
+        }
+        if (pos < 0) {
+            pos = 0;
+        }
+        if (max < pos) {
+            pos = max;
+        }
+        work->scroll[work->player] = pos;
+    }
+    return 0;
+}
+
+/* Training: line 1 stops the opponent, the others set how well it fights. */
+s32 BattleMenu_SetCpu(MenuCall *call) {
+    Menu *menu;
+    u8 isCpu;
+    s32 level;
+
+    if (call->isEntered) {
+        menu = BattleMenu_Get(sMenuWhich);
+        Menu_SetChecked(menu, 2, 0);
+        Menu_SetChecked(menu, 3, 0);
+        Menu_SetChecked(menu, 4, 0);
+        Menu_SetChecked(menu, 5, 0);
+        Menu_SetChecked(menu, 6, 0);
+        Menu_SetChecked(menu, 7, 0);
+        Menu_SetChosen(menu, 2, 0);
+        Menu_SetChosen(menu, 3, 0);
+        Menu_SetChosen(menu, 4, 0);
+        Menu_SetChosen(menu, 5, 0);
+        Menu_SetChosen(menu, 6, 0);
+        Menu_SetChosen(menu, 7, 0);
+        Battle_GetSideCpu(1, &isCpu, &level);
+        if (!isCpu) {
+            sMenuCpu.cursor = 1;
+        } else {
+            sMenuCpu.cursor = level + 2;
+        }
+    }
+    if (call->menu->state == MENU_STATE_READY) {
+        menu = BattleMenu_Get(sMenuWhich);
+        Menu_GetChosen(menu, 2);
+        Menu_GetChosen(menu, 3);
+        Menu_GetChosen(menu, 4);
+        Menu_GetChosen(menu, 5);
+        Menu_GetChosen(menu, 6);
+        Menu_GetChosen(menu, 7);
+        if (sMenuCpu.cursor == 1) {
+            isCpu = 0;
+            level = 0;
+        } else {
+            isCpu = 1;
+            level = sMenuCpu.cursor - 2;
+        }
+        Battle_SetSideCpu(1, isCpu, level);
+    }
+    return 0;
+}
+
+void BattleMenu_Reset(void) {
+    Menu_Reset(BattleMenu_Get(0));
+    Menu_Reset(BattleMenu_Get(1));
+    sMenuWhich = 0;
+}
+
+void BattleMenu_Init(s32 unused) {
+    Menu_Init();
+}
+
+void BattleMenu_Exit(void) {
+    Menu_Exit();
+}
+
+/* Steps the menu. Returns 0 when it is not open. */
+s32 BattleMenu_Update(s32 player, s32 which) {
+    Menu *menu;
+    MenuItem *item;
+    MenuChar *chara;
+    void (*setResult)(s32 flags, s32 flags2);
+
+    if (which == 0 && !(gBattle->flags & 0x100)) {
+        return 0;
+    }
+    sMenuWhich = which;
+    menu = BattleMenu_Get(which);
+    if (gBattle->setup.mode != 7 && gBattle->setup.mode != 8) {
+        chara = &(*D_00387A40)[player];
+        Menu_SetUnk18(chara->unk5C);
+        setResult = Battle_SetWinner;
+    } else {
+        setResult = Battle_SetResult;
+    }
+    if (Menu_Update(which, NULL, menu, player)) {
+        gBattle->flags ^= 0x100;
+        Adx_ResumeVoices();
+        return 0;
+    }
+    Menu_SetMenu(menu);
+    item = Menu_FindChosen(NULL, menu);
+    if (item != NULL) {
+        func_00297FE0(0, 1, 0x40, 0x40, 1);
+        switch (item->id) {
+        case 13:
+        case 23:
+            setResult(8, 0x8000);
+            break;
+        case 15:
+            setResult(8, 0x20);
+            break;
+        case 16:
+            setResult(8, 0x100);
+            break;
+        case 17:
+            setResult(8, 0x10);
+            break;
+        case 18:
+            setResult(8, 0x200);
+            break;
+        case 20:
+            setResult(8, 0x400);
+            break;
+        case 19:
+            setResult(8, 0x800);
+            break;
+        case 21:
+            setResult(8, 0x1000);
+            break;
+        case 22:
+            setResult(8, 0x4000);
+            break;
+        case 24:
+            if (player == 0) {
+                setResult(8, 0x40);
+            } else {
+                setResult(8, 0x80);
+            }
+            break;
+        case 14:
+            break;
+        }
+    }
+    return 1;
+}
+
+s32 Menu_IsSkills(Menu *menu) {
+    return menu->items->kind == MENU_KIND_SKILLS;
+}
+
+s32 Menu_IsKind4(Menu *menu) {
+    return menu->items->kind == MENU_KIND_4;
+}
+
+s32 Menu_IsKind5(Menu *menu) {
+    return menu->items->kind == MENU_KIND_5;
+}
+
+void *Menu_GetText(s32 idx) {
+    u32 *archive;
+
+    archive = gBattle->unk24;
+    return archive + (archive[idx] >> 2);
+}
+
+void *Menu_GetLineText(s32 idx) {
+    return Menu_GetText(idx + 22);
+}
+
+void *Menu_GetPictureText(s32 isTitle, s32 idx) {
+    s32 base;
+
+    base = 62;
+    if (isTitle) {
+        base = 7;
+    }
+    return Menu_GetText(base + idx);
+}
+
+void *Menu_GetPictureText2(s32 isTitle, s32 idx) {
+    s32 base;
+
+    base = 99;
+    if (isTitle) {
+        base = 77;
+    }
+    return Menu_GetText(base + idx);
+}
+
+MenuItem *Menu_FindItem(Menu *menu, s32 id) {
+    MenuItem *found;
+    s32 i;
+
+    found = NULL;
+    for (i = 0; i < menu->itemNum; i++) {
+        if (id == menu->items[i].id) {
+            found = &menu->items[i];
+            break;
+        }
+        if (menu->items[i].sub != NULL) {
+            found = Menu_FindItem(menu->items[i].sub, id);
+            if (found != NULL) {
+                break;
+            }
+        }
+    }
+    return found;
+}
+
+/* The menu that holds the line. */
+Menu *Menu_FindMenu(Menu *menu, s32 id) {
+    Menu *found;
+    s32 i;
+
+    found = NULL;
+    i = 0;
+    while (i < menu->itemNum) {
+        if (id == menu->items[i].id) {
+            found = menu;
+            break;
+        }
+        if (menu->items[i].sub != NULL) {
+            found = Menu_FindMenu(menu->items[i].sub, id);
+            if (found != NULL) {
+                break;
+            }
+        }
+        i++;
+    }
+    return found;
+}
+
+s32 Menu_GetWidth(Menu *menu) {
+    s32 player;
+    s32 width;
+    s32 w;
+    s32 i;
+
+    player = gMenuWork->player;
+    width = 0;
+    if (menu == NULL) {
+        return 0;
+    }
+    if (Menu_IsSkills(menu)) {
+        width = func_002A0C40() * 20;
+    } else if (Menu_IsKind4(menu)) {
+        width = func_002A0C40() * 16;
+    } else if (Menu_IsKind5(menu)) {
+        width = func_002A0C40() * 22;
+    } else {
+        for (i = 0; i < menu->itemNum; i++) {
+            w = func_002A0D58(Menu_GetLineText(menu->items[i].text[player]));
+            if (width < w) {
+                width = w;
+            }
+        }
+        if (width < 128) {
+            width = 128;
+        }
+    }
+    return (s32)(width * menu->scale) + menu->marginX * 2;
+}
+
+s32 Menu_GetHeight(Menu *menu) {
+    s32 height;
+
+    if (menu == NULL) {
+        return 0;
+    }
+    if (Menu_IsSkills(menu)) {
+        height = func_002A0C40() * 18;
+    } else if (Menu_IsKind4(menu)) {
+        height = func_002A0C40() * 12;
+    } else if (Menu_IsKind5(menu)) {
+        height = func_002A0C40() * 15;
+    } else {
+        height = menu->itemNum * 28;
+    }
+    return (s32)(height * menu->scale) + menu->marginY * 2;
+}
+
+s32 Menu_IsSubOpen(Menu *menu) {
+    s32 i;
+
+    for (i = 0; i < menu->itemNum; i++) {
+        if (menu->items[i].sub != NULL && menu->open == i) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+#ifndef NON_MATCHING /* drawing: not written in C yet */
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", func_00106DC0);
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", func_00106F48);
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawTree);
+#endif
+
+void Menu_Call(Menu *menu, s32 idx, u8 isActive) {
+    MenuCall call;
+    MenuItem *item;
+    s32 result;
+
+    item = &menu->items[idx];
+    if (item->func != NULL && item->isRunning == 1) {
+        call.menu = menu;
+        call.id = item->id;
+        call.arg = item->arg;
+        call.isFirst = item->wasCalled == 0;
+        call.isEntered = item->isEntered;
+        result = item->func(&call);
+        if (result == 1) {
+            item->isRunning = 0;
+        }
+        item->wasCalled = 1;
+        item->isEntered = 0;
+        if (isActive) {
+            gMenuWork->isDirty = result;
+        }
+    }
+}
+
+/* Moves the cursor from a title to the next line. */
+void Menu_SkipTitles(Menu *menu) {
+    s32 start;
+
+    start = menu->cursor;
+    if (Menu_IsSkills(menu) || Menu_IsKind4(menu) || Menu_IsKind5(menu)) {
+        return;
+    }
+    while (1) {
+        if (menu->cursor < 0) {
+            menu->cursor = menu->itemNum - 1;
+        }
+        if (menu->cursor >= menu->itemNum) {
+            menu->cursor = 0;
+        }
+        if (!menu->items[menu->cursor].isTitle) {
+            break;
+        }
+        menu->cursor++;
+        if (menu->cursor == start) {
+            break;
+        }
+    }
+}
+
+void Menu_SetDirty(void) {
+    gMenuWork->isDirty = 1;
+}
+
+void Menu_Init(void) {
+    u32 *archive;
+
+    gMenuWork = Mem_Alloc(sizeof(MenuWork));
+    memset(gMenuWork, 0, sizeof(MenuWork));
+    Menu_SetDirty();
+    archive = gBattle->unk24;
+    gMenuWork->archive = archive + (archive[6] >> 2);
+    func_00286568(gMenuWork, gMenuWork->archive, gMenuWork->archive);
+}
+
+void Menu_Exit(void) {
+    Mem_Free(gMenuWork);
+    gMenuWork = NULL;
+}
+
+#ifndef NON_MATCHING /* drawing: not written in C yet */
+INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_Draw);
+#endif
+
+MenuWork *Menu_GetWork(void) {
+    return gMenuWork;
+}
+
+void Menu_SetMenu(Menu *menu) {
+    gMenuWork->menu = menu;
+}
+
+/* Steps a menu and those opened from it. Returns 1 once it has closed. */
+s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player) {
+    MenuItem *item;
+    s32 pad;
+    s32 hasSound;
+    s32 start;
+    s32 move;
+    s32 i;
+    s32 w0;
+    s32 h0;
+    s32 w1;
+    s32 h1;
+
+    gMenuWork->isDirty = 1;
+    gMenuWork->player = player;
+    Menu_SkipTitles(menu);
+    if (menu->open >= 0) {
+        if (menu->items[menu->open].sub != NULL) {
+            Menu_Call(menu, menu->open, 0);
+            if (Menu_Update(which, menu, menu->items[menu->open].sub, player) == 1) {
+                menu->items[menu->open].isRunning = 0;
+                menu->open = -1;
+            }
+            return 0;
+        }
+        menu->open = -1;
+    }
+    if (menu->items[menu->cursor].func == NULL || !menu->items[menu->cursor].isRunning) {
+        pad = gPad[player].pressed;
+        if (func_0028C648()) {
+            pad = 0;
+        }
+        if (Menu_IsSkills(menu) || Menu_IsKind4(menu) || Menu_IsKind5(menu)) {
+            hasSound = 0;
+        } else {
+            hasSound = 1;
+        }
+        switch (menu->state) {
+        case MENU_STATE_OPEN:
+            func_00297FE0(0, 4, 0x40, 0x40, 1);
+            menu->state = MENU_STATE_OPENING;
+            w0 = Menu_GetWidth(parent);
+            h0 = Menu_GetHeight(parent);
+            w1 = Menu_GetWidth(menu);
+            h1 = Menu_GetHeight(menu);
+            menu->frame = 0;
+            menu->width = w0;
+            menu->height = h0;
+            menu->widthStep = (w1 - w0) / 6.0f;
+            menu->heightStep = (h1 - h0) / 6.0f;
+            /* fallthrough */
+        case MENU_STATE_OPENING:
+            menu->width += menu->widthStep;
+            menu->height += menu->heightStep;
+            menu->frame++;
+            if (menu->frame >= 6) {
+                menu->width = Menu_GetWidth(menu);
+                menu->height = Menu_GetHeight(menu);
+                menu->state = MENU_STATE_READY;
+            }
+            break;
+        case MENU_STATE_CLOSE:
+            func_00297FE0(0, 5, 0x40, 0x40, 1);
+            menu->state = MENU_STATE_CLOSING;
+            w0 = Menu_GetWidth(parent);
+            h0 = Menu_GetHeight(parent);
+            w1 = Menu_GetWidth(menu);
+            h1 = Menu_GetHeight(menu);
+            menu->frame = 0;
+            menu->width = w1;
+            menu->height = h1;
+            menu->widthStep = (w0 - w1) / 6.0f;
+            menu->heightStep = (h0 - h1) / 6.0f;
+            /* fallthrough */
+        case MENU_STATE_CLOSING:
+            menu->width += menu->widthStep;
+            menu->height += menu->heightStep;
+            menu->frame++;
+            if (menu->frame >= 6) {
+                menu->width = Menu_GetWidth(parent);
+                menu->height = Menu_GetHeight(parent);
+                menu->state = MENU_STATE_OPEN;
+                return 1;
+            }
+            break;
+        case MENU_STATE_READY:
+            if (player >= 0) {
+                if (gMenuWork->menu != menu) {
+                    if (pad & 0x1000) {
+                        menu->state = MENU_STATE_CLOSE;
+                        break;
+                    }
+                } else if ((pad & 0x1008) && which == 0) {
+                    menu->state = MENU_STATE_CLOSE;
+                    break;
+                }
+            }
+            start = menu->cursor;
+            move = 0;
+            if (player >= 0) {
+                if (pad & 0x10) {
+                    if (hasSound) {
+                        func_00297FE0(0, 0, 0x40, 0x40, 1);
+                    }
+                    move = -1;
+                }
+                if (pad & 0x40) {
+                    if (hasSound) {
+                        func_00297FE0(0, 0, 0x40, 0x40, 1);
+                    }
+                    move = 1;
+                }
+            }
+            menu->cursor += move;
+            while (1) {
+                if (menu->cursor < 0) {
+                    menu->cursor = menu->itemNum - 1;
+                }
+                if (menu->cursor >= menu->itemNum) {
+                    menu->cursor = 0;
+                }
+                if (menu->cursor == start || !menu->items[menu->cursor].isTitle) {
+                    break;
+                }
+                menu->cursor += move;
+            }
+            item = &menu->items[menu->cursor];
+            if (player >= 0 && (pad & 0x4000)) {
+                item->isChosen = 1;
+                if (item->sub != NULL) {
+                    menu->open = menu->cursor;
+                    Menu_Update(which, menu, menu->items[menu->open].sub, player);
+                    if (item->func != NULL) {
+                        item->isRunning = 1;
+                        item->isEntered = 1;
+                    }
+                } else if (item->func != NULL) {
+                    item->isRunning = 1;
+                    item->isEntered = 1;
+                } else {
+                    switch (item->kind) {
+                    case MENU_KIND_CLOSE:
+                        menu->state = MENU_STATE_CLOSE;
+                        break;
+                    case MENU_KIND_TOGGLE:
+                        if (menu->toggleMode == 1) {
+                            for (i = 0; i < menu->itemNum; i++) {
+                                menu->items[i].isChecked = 0;
+                            }
+                            item->isChecked = 1;
+                        } else if (menu->toggleMode == 2) {
+                            item->isChecked ^= 1;
+                            if (item->isChecked) {
+                                for (i = 0; i < menu->itemNum; i++) {
+                                    if (i != menu->cursor) {
+                                        menu->items[i].isChecked = 0;
+                                    }
+                                }
+                            }
+                        } else if (menu->toggleMode == 0) {
+                            item->isChecked ^= 1;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+    }
+    if (menu->items[menu->cursor].sub == NULL) {
+        Menu_Call(menu, menu->cursor, 1);
+    }
+    return 0;
+}
+
+s32 Menu_GetChecked(Menu *menu, s32 id) {
+    MenuItem *item;
+
+    item = Menu_FindItem(menu, id);
+    if (item != NULL) {
+        return item->isChecked;
+    }
+    return 0;
+}
+
+void Menu_SetChecked(Menu *menu, s32 id, u8 on) {
+    MenuItem *item;
+
+    item = Menu_FindItem(menu, id);
+    if (item != NULL) {
+        item->isChecked = on;
+    }
+}
+
+s32 Menu_GetChosen(Menu *menu, s32 id) {
+    MenuItem *item;
+
+    item = Menu_FindItem(menu, id);
+    if (item != NULL) {
+        return item->isChosen;
+    }
+    return 0;
+}
+
+void Menu_SetChosen(Menu *menu, s32 id, u8 on) {
+    MenuItem *item;
+
+    item = Menu_FindItem(menu, id);
+    if (item != NULL) {
+        item->isChosen = on;
+    }
+}
+
+void Menu_SetTitle(Menu *menu, s32 id, u8 on) {
+    MenuItem *item;
+
+    item = Menu_FindItem(menu, id);
+    if (item != NULL) {
+        item->isTitle = on;
+    }
+}
+
+void Menu_Reset(Menu *menu) {
+    s32 i;
+
+    if (menu == NULL) {
+        return;
+    }
+    menu->open = -1;
+    menu->cursor = 0;
+    menu->state = MENU_STATE_OPEN;
+    for (i = 0; i < menu->itemNum; i++) {
+        menu->items[i].isRunning = 0;
+        menu->items[i].isChecked = 0;
+        menu->items[i].isChosen = 0;
+        if (menu->items[i].sub != NULL) {
+            Menu_Reset(menu->items[i].sub);
+        }
+    }
+    gMenuWork->isDirty = 0;
+}
+
+/* The line of the outer menu whose question was answered with yes. */
+MenuItem *Menu_FindChosen(Menu *parent, Menu *menu) {
+    MenuItem *found;
+    s32 i;
+
+    found = NULL;
+    i = 0;
+    while (i < menu->itemNum) {
+        if (menu->items[i].kind == MENU_KIND_DECIDE && menu->items[i].isChosen) {
+            if (parent == NULL) {
+                found = &menu->items[i];
+            } else {
+                found = &parent->items[parent->cursor];
+            }
+            break;
+        }
+        if (menu->items[i].sub != NULL) {
+            if (parent == NULL) {
+                parent = menu;
+            }
+            found = Menu_FindChosen(parent, menu->items[i].sub);
+            if (found != NULL) {
+                break;
+            }
+        }
+        i++;
+    }
+    return found;
+}
+
+/* Whether the menu opened from this line stands open. */
+s32 Menu_IsOpen(Menu *menu, s32 id) {
+    MenuItem *item;
+    Menu *owner;
+
+    item = Menu_FindItem(menu, id);
+    if (item == NULL) {
+        return 0;
+    }
+    if (item->sub == NULL) {
+        return 0;
+    }
+    owner = Menu_FindMenu(menu, id);
+    if (owner == NULL) {
+        return 0;
+    }
+    return owner->items[owner->open].id == id;
+}
+
+void Menu_SetUnk18(s32 value) {
+    gMenuWork->unk18 = value;
+}
+
+void Menu_SetUnk1C(s32 value) {
+    gMenuWork->unk1C = value;
+}
+
+s32 Menu_GetUnk18(void) {
+    return gMenuWork->unk18;
+}
+
+s32 Menu_GetUnk1C(void) {
+    return gMenuWork->unk1C;
+}
+
+s32 Menu_IsDirty(void) {
+    return gMenuWork->isDirty;
+}

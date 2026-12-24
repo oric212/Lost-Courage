@@ -5,5 +5,6 @@
 - **Data of `DBZP.BIN`.** Its first non-zero byte is at 0x4213C8; where its data section starts and whether read-only data lies apart is open.
 - **Overlay functions.** 494 are known, from call targets and analysis; functions reached only through pointers may be missing.
 - **Names marked `// guess`** in `config/symbols/boot.txt`.
+- **Drawing of the menus** (`src/battle/battle_menu.c`): `func_00106DC0`, `func_00106F48`, `Menu_DrawTree`, `Menu_Draw` build packets for the graphics chip and are not written in C yet.
 - **`ModelTest_Load`, `Battle_CheckEnd`** (`src/battle/battle_state.c`). Same instructions, other order; the images use the original assembly. For the first, every order of the assignments was tried; for the second, about 60 shapes of the exits.
 - **`Battle_CheckSwitchMember`** (`src/battle/battle_task.c`). Two neighbouring stores (`task.state`, `task.unkC`) are swapped. Every order of the five assignments, the division at every position, inline helpers and chained assignments were tried. The image uses the original assembly.
