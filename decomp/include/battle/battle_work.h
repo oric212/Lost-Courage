@@ -80,7 +80,9 @@ typedef struct {
     void *unk30;
     u8 unk34[0x3C];
     BattleFiles files;
-    u8 unk90[0x20];
+    u8 unk90[0x10];
+    s64 unkA0; /* one for each side */
+    s64 unkA8;
     u32 *unkB0; /* parts 2 and 4 of `archive` */
     u32 *unkB4;
     BattleSetup setup;

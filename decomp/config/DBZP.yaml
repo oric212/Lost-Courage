@@ -28,6 +28,7 @@ options:
     - config/symbols/sys_file.txt
     - config/symbols/sys_adx.txt
     - config/symbols/battle_main.txt
+    - config/symbols/battle_task.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
 

@@ -35,6 +35,8 @@ Learned on BT2:
 - `f(g(x) - 1)` and `v = g(x); f(v - 1)` load the other arguments of `f` in a different order (`Voice_FadeOut`).
 - `(array + i)->m` adds the index first (`addu v0,idx,base`), `array[i].m` the base first or the member offset (`Battle_Restart`).
 - One variable for two unrelated uses can cost a register copy: give each use its own (`Battle_Update`).
+- In a `switch`, `return 0` inside a case and `break` to a `return 0` behind it give different code. When the logic is clear but the exits differ, try each case both ways (`BattleTask_ReloadStage`).
+- Two arms that choose only one argument: repeating the whole call in both gives a branch, a variable gives `movn` (`BattleTask_ChangeStage`).
 - Stores right after a call come out rotated: the last one in the source is often the first in the code (`Battle_SetSide`).
 - Small initialised data stands in source order, strings where their function is compiled. A string in front of variables means the variables are declared below that function (`gFileState`).
 

@@ -1,0 +1,10 @@
+// Changing fighters and stage during a battle (src/battle/battle_task.c). Each task is stepped once per frame.
+Battle_GetCurrentMember = 0x00103168; // type:func
+BattleTask_ChangeFighter = 0x001031E0; // type:func // guess
+BattleTask_LoadItem = 0x00103488; // type:func // guess
+BattleTask_SwitchMember = 0x00103650; // type:func // guess
+BattleTask_LoadItemBoth = 0x001038F0; // type:func // guess
+BattleTask_ReloadFighter = 0x00103A90; // type:func // guess
+BattleTask_ChangeStage = 0x00103CB0; // type:func // guess
+BattleTask_ReloadStage = 0x00103F50; // type:func // guess
+Battle_ChangeStage = 0x001040E0; // type:func // guess
