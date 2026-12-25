@@ -64,7 +64,7 @@ public:
     // Optional (BT2_TEXTURE_NAMES): sees every register write and the image data, to name the textures
     // drawn as PCSX2 does (gs/textures/gs_texture_names.h); PACKED data is then decoded.
     GsTextureNames* texture_names=nullptr;
-    // Online battles (ee/online_view.h): the other player's view mark (1 or 2; 0 none). A SCISSOR set through A+D
+    // Online battles (BattleView_SetProj): the other player's view mark (1 or 2; 0 none). A SCISSOR set through A+D
     // whose top row is that mark is made empty in a copy of its transfer, which is what is checked and handed on,
     // so that view draws nothing here; so is a scissor that is exactly one half of the split screen (an effect clipped
     // to a half would stop at the middle of a full-screen view). The game's own data is never changed.

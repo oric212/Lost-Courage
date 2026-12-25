@@ -12,6 +12,7 @@ struct NativePadState {
     std::array<std::uint32_t,2> buffers{};std::uint32_t table=0;bool open=false;
     unsigned fields_open=0,transfers=0;
     // A second DualShock 2 in port 2 (slot 1), scripted (BT2_PAD2_SCRIPT) or live (on_pad2_input).
-    bool second=false;DualShock2 pad2;
+    // `second`: there is one, or a player may connect one; `connected2`: it is connected now (EeRuntime::pad2_connected).
+    bool second=false,connected2=false;DualShock2 pad2;
     std::array<std::uint32_t,2> buffers2{};bool open2=false;unsigned transfers2=0;
 };

@@ -1,0 +1,61 @@
+#include "host/live_settings.h"
+#include <cstring>
+#include <set>
+#include <stdexcept>
+
+namespace live_settings {
+namespace {
+const std::uint8_t* pictures=nullptr; // PcSettings.fightPictures.
+
+// A switch's value, or none (null): unless it was set before the program began.
+void put(const char* name,const char* value) {
+    static std::set<std::string> ours;
+    if(!ours.contains(name) && std::getenv(name))return;
+    ours.insert(name);
+    _putenv_s(name,value?value:""); // An empty value removes it.
+}
+}
+
+void write(const Settings& s) {
+    const auto flag=[](const char* name,bool on) {put(name,on?"1":nullptr);};
+    const bool online=std::getenv("BT2_NET")!=nullptr;
+    const std::string folder=pack();
+    put("BT2_HD_TEXTURES",s.hd_textures && !folder.empty()?folder.c_str():nullptr);
+    put("BT2_HD_BUTTONS",s.playstation_buttons?nullptr:"xbox");
+    put("BT2_SUPER_SAMPLING",std::to_string(s.super_sampling).c_str());
+    flag("BT2_WIDESCREEN",s.widescreen);
+    flag("BT2_SIXTY_FPS",s.sixty_fps);
+    flag("BT2_LIGHT_BLUR",s.light_blur);
+    flag("BT2_QUICK_START",s.quick_start && !online);
+    flag("BT2_VARIABLE_REFRESH",s.variable_refresh);
+    // Always on: the game computes the same with them and nothing gets slower or worse. 0 by hand, for comparisons.
+    for(const char* always:{"BT2_LOW_INPUT_LAG","BT2_FAST_LOADING","BT2_EDGE_FILTER"})put(always,"1");
+    flag("BT2_STRUGGLE_BUTTONS",s.struggle_buttons);
+    variable_refresh=on("BT2_VARIABLE_REFRESH");
+}
+
+std::uint32_t fightPictures() {
+    std::uint32_t count=0;
+    if(pictures)std::memcpy(&count,pictures,4);
+    return count;
+}
+
+void toGame(std::span<std::uint8_t> memory) {
+    constexpr std::size_t settings=0x000FFF00; // PcSettings.
+    const char* side=std::getenv("BT2_ONLINE_VIEW");
+    const std::int32_t values[]{on("BT2_STRUGGLE_BUTTONS"),side?std::atoi(side):0};
+    std::memcpy(memory.data()+settings,values,sizeof values);
+    pictures=memory.data()+settings+sizeof values;
+    const std::int32_t picture[]{on("BT2_WIDESCREEN"),on("BT2_LIGHT_BLUR")};
+    std::memcpy(memory.data()+settings+sizeof values+4,picture,sizeof picture);
+}
+
+void atStart() {
+    if(const char* path=std::getenv("BT2_PLAYER_SETTINGS")) {
+        const auto settings=Settings::load(path);
+        if(!settings)throw std::runtime_error(std::string("No settings file at ")+path);
+        write(*settings);
+    }
+    variable_refresh=on("BT2_VARIABLE_REFRESH");
+}
+}

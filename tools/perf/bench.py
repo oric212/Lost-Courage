@@ -28,17 +28,19 @@ shutil.copytree(RELEASE / "saves/Card 2", out / "card")
 env = {k: v for k, v in os.environ.items() if not k.startswith("BT2_")}
 env.update(
     BT2_GPU_GS="on", BT2_HD_TEXTURES=str(RELEASE / "data/textures/SLUS-21441-texture pack 2"), BT2_HD_BUTTONS="xbox",
-    BT2_SUPER_SAMPLING="16", BT2_GAME_PATCHES="widescreen", BT2_SIXTY_FPS="1", BT2_DOF_STRENGTH="25", BT2_EDGE_FILTER="1",
+    BT2_SUPER_SAMPLING="16", BT2_WIDESCREEN="1", BT2_SIXTY_FPS="1", BT2_LIGHT_BLUR="1", BT2_EDGE_FILTER="1",
     BT2_FAST_LOADING="1", BT2_QUICK_START="1", BT2_LOW_INPUT_LAG="1", BT2_STRUGGLE_BUTTONS="1",
     BT2_TEXTURE_OVERRIDES=str(RELEASE / "assets/struggle-buttons/xbox"), BT2_CARD_FOLDER=str(out / "card"),
     BT2_PROFILE_TOTALS="1", BT2_FRAME_LIMIT=pictures, BT2_PAD_SCRIPT=(SESSION / "pad.txt").read_text().strip())
 if how == "light":
-    for name in ("BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_TEXTURE_OVERRIDES", "BT2_SIXTY_FPS", "BT2_EDGE_FILTER", "BT2_DOF_STRENGTH"):
+    for name in ("BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_TEXTURE_OVERRIDES", "BT2_SIXTY_FPS", "BT2_EDGE_FILTER", "BT2_LIGHT_BLUR"):
         del env[name]
     env["BT2_SUPER_SAMPLING"] = "1"
 if how == "window":
     env.update(BT2_VIEWER="1", BT2_VIEWER_CLOSE="1", BT2_AUDIO_DEVICE="1", BT2_MASTER_VOLUME="0", BT2_VARIABLE_REFRESH="1",
                BT2_WINDOW_AT="-1780,300", BT2_LATENCY_LOG=str(out / "latency.log"))
+if "BT2_EARLY_MARGIN_US" in os.environ:  # The wait that keeps a fight's pictures even (in_between_frames.h).
+    env["BT2_EARLY_MARGIN_US"] = os.environ["BT2_EARLY_MARGIN_US"]
 if which == "recompiled":
     env["BT2_GAME_OFF"] = "all"
 program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/bt2-native.exe"

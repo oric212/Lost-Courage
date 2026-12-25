@@ -12,7 +12,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | 2. Vector math | done |
 | 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared in 24 fights, the 25 episodes' openings and the main menu's screens. Next: whole story parts, playing by hand |
 | 4. What is left of the game's code | open |
-| 5. Extras | widescreen, 60 fps, HD textures, struggle buttons, Low input lag and online battles work; launcher and settings are not taken over |
+| 5. Extras | widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
 
 ## How it works
 
@@ -22,7 +22,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 4. **Connect both sides with generated stubs:**
    - recompiled code calls C: the port's `replaceFunction` puts a stub at the function's address
    - C calls recompiled code: a stub copies the argument registers into the port's CPU context
-   - C calls C through a slot, a jump that the runtime can turn to another function; so its hooks (fight starter, widescreen) and the switches still work
+   - C calls C through a slot, a jump that the runtime can turn to another function; so its hooks (the fight starter, online battles) and the switches still work
    - C calls through a pointer: the compiler sends these calls to a lookup by PS2 address (`-mindirect-branch=thunk-extern`)
 5. **Every function has a switch,** C or recompiled: `BT2_GAME_OFF=<names, @file or all>`. When something breaks, halving the list finds the function. Functions that take a whole structure can only be switched all together.
 6. **Unnamed constants** (strings, tables) lie at 0x00190000, over PS2 code that nothing runs any more, where recompiled code and transfers can read them.
@@ -39,12 +39,44 @@ The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresse
 | Converting to a whole number stops at the limits | replaced, as above |
 | Constants are cut off, not rounded, also calculated ones (`1.0f / 511.0f`) | written into the preprocessed C as exact numbers; 159 of the 552 constants would be wrong |
 | The compiler must not work out `acosf(1.0f)` itself | its own math functions are off |
-| Assembly for the PS2 inside the C | `game/ps2_asm.py` translates it, instruction by instruction; the vector unit's registers are the runtime's, so recompiled code sees the same ones |
+| Assembly for the PS2 inside the C | `game/ps2_asm.py` translates it, instruction by instruction; the vector unit's registers are the runtime's, so recompiled code sees the same ones. The compiler is told that it reads and writes memory; without that it dropped values stored for it |
 | Arguments are worked out from left to right (`f(rand(), rand())`) | `game/arguments.py` puts them into variables first. `tools/check/call_order.py` compares the order of all calls with the PS2's code: 4 of 7,518 functions differ, none in a way that matters |
 | A structure as an argument or result travels by its address | small C functions between the two sides, written by the build; also for files that declare it as a pointer |
 | A function's address as a value | the PS2's address, which tables and recompiled code know |
 
 Not handled, and reported by the script: 64-bit floats, and floats converted to 64-bit numbers.
+
+## Settings and extras
+
+- **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
+- **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
+- **Always on, no settings:** low input lag, fast loading (not online) and edge smoothing. Setting `BT2_LOW_INPUT_LAG`, `BT2_FAST_LOADING` or `BT2_EDGE_FILTER` to 0 turns them off for comparisons.
+- **In the game's own C** (`#ifdef BT2_PC` in bt2-decomp), told by the few numbers of `include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
+
+| Extra | Where in the C |
+| --- | --- |
+| Widescreen: the picture | `WIDE_OR` in the cameras' files; `Camera_FollowShape` for a fight that is running |
+| Widescreen: the fight display keeps its shape | `sprite.c`, `text.c`, `battle_main.c` |
+| Background blur "Light": a quarter of the game's | the palette in `depth_blur.c` |
+| Struggle buttons: Square in beam struggles and clashes | `fighter_land.c`, the prompt in `hud_center.c` |
+| Saving without questions, and the memory card icon | `Mc_AutoSave` in `mc.c`, called by the menus' and the story's save screens; `SaveIcon_Draw` in `screen_fade.c` |
+| Story menus: hold up or down to scroll, faster with time, no wrapping | `story_select.c` |
+| Online: the own view on the whole screen, own radar and prompt | `battle_view.c`, `hud_radar.c`, `hud_center.c` |
+| Online: each round starts locked on; no "Return to Main Menu" | `fighter.c`, `battle_menu.c` |
+| The right English win lines for Super Saiyan 2 Goku | `adx.c` |
+
+- **Saving.** The game saves by itself where it used to ask, and only when something changed. It still asks before a new game overwrites a save. Seen: a new game, an option changed, the end of a story chapter (and that save loaded again), Options > Save. Not seen: the password screens, the tournament, Ultimate Battle Z, the shop. An online battle never saves.
+- **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `user/saves`.
+- **Struggle buttons, measured** (scripted presses against the computer). The player loses below and wins above about:
+
+| Level of the computer | Beam struggle | Clash |
+| --- | --- | --- |
+| 3 | 4 presses a second | 4 to 5 |
+| 5 | 4 to 6 | 6 |
+| 7 | 6 to 8 | 6 (it counts as at level 5) |
+
+- **HD textures** are found by the names that PCSX2 gives them, made from the texture's data; the packs are named that way. The C knows a texture's file and number, but not that name: using them would need a table made from the disc, and the pictures are already read ahead when the game loads a file (907 of 979 in the recorded fight). So it stays as it is.
+- **Still outside the C:** quick start, fast loading, low input lag, the in-between pictures, volumes.
 
 ## What was found (2026-12-25)
 
@@ -52,11 +84,14 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Single functions:** 1,612 were compared on their own calls in a fight. None differs in a way that matters: `Aura_TaskUpdate` (numbers that are never set), `Fighter_ClearBonuses` (a result that is never set), `Mem_Init` and `SceneModel_Create` (the library's own bookkeeping).
 - **24 fights** (48 fighters, 16 stages, 900 pictures each): fighters and effects end up equal. What differs is what the game copies from unused stack into drawing lists, and counters of sound and loading.
 - **The story:** the openings of all 25 episodes run and end equal but for the same leftovers; the menus' ten screens differ in 1 to 4 words.
-- **A recorded session** of the user (first fight, 5,300 pictures at their settings) draws the same pictures and in-between pictures.
+- **A recorded session** of the user: over its seven fights (24,000 pictures, plain graphics, 4:3) 227 of 228 pictures compared are identical to the recompiled game's, the last one all but identical.
+- **60 fps switched on in the menu** froze the game, unless super-sampling changed too: the second renderer waited for the first one's unfinished work (`GpuGsMirror::attachShared`).
 - **Mistakes found that way:** the old C of `Bolt_SetPoints` had wrong values (it matches the PS2's bytes since); the build script had sent `EdgeWall_DrawTri`'s calls to the wrong place, which ended two fights.
+- **The planet that blows up** when a stage is destroyed was a narrow strip (seen by the user): the dropped values of the table above. Of the blocks of PS2 assembly, 17 that use memory were at risk; all are covered since.
 - **Address 0.** The original reads through an empty pointer in places (`GscThread_Run` in episode 23). `game_block.cpp` catches that and gives the PS2's low memory; the log names the function.
 - **Online:** two copies on one PC stayed alike into a fight (3,201 fields, 54 checks). Before, addresses of the PC had leaked through unset values into the sound requests; `bridge.asm` clears them. Both players need the same build of the C, which is checked when they connect.
 - **One field less while loading:** the runtime tells time by counting calls, and the C makes others. So whole runs are compared by their memory at the end, no longer field by field.
+- **Straight cuts through the light of beams:** the game's own drawing. Large glows stand at one single depth, so the ground hides them from one line on. The C, the recompiled code and BT2-Recomp draw the same picture; it was not compared with a PS2 or an emulator.
 - **Not played by hand yet.**
 
 ## Known difficulties
@@ -66,21 +101,32 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Prototypes that disagree.** Three needed another C for the PC (`SceneModel_SetDrawA8`, `SpriteMtx_SetPos`, `StageFx_AddB`); the rest are harmless on the PC.
 - **Hardware.** 14 functions wait for or write to the PS2's hardware and stay recompiled: `game/files.txt` names them.
 - **Values that the C leaves unset** (bt2-decomp's `docs/original_bugs.md`) need a value on the PC.
-- **Widescreen** changes nine numbers in the game's code and data; the C reads them from there (`patched.h` in bt2-decomp).
 - **Two test tools** (`BT2_RERUN_CHECK`, `BT2_RUN_AHEAD_MEASURE`) watch the game's memory in a way that excludes the PS2's addresses and do not run with the C.
 
 ## Speed (2026-12-25)
 
-The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`; two runs each, which agreed within 3 % (in a window: one run each):
+The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`, one program at a time:
 
-| | With the C | The same program, recompiled | BT2-Recomp |
-| --- | --- | --- | --- |
-| Plain graphics (1x), pictures a second | 263 | 164 | 162 |
-| The user's settings (16x, HD, 60 fps), pictures a second | 120 | 120 | 120 |
-| Processor time at the user's settings | 100 s | 112 s | 111 s |
-| In a window at real speed: fields late | 0 of 7,712 | - | 1 of 7,713 |
+| | With the C | BT2-Recomp |
+| --- | --- | --- |
+| Plain graphics (1x), pictures a second | 248 | 163 |
+| The user's settings (16x, HD, 60 fps), pictures a second | 113 | 114 |
+| Processor time at the user's settings | 101 s | 109 s |
+| In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 | 0 |
+| The longest gap between two pictures (16.7 ms is even) | 18.0 ms | 17.5 ms |
 
-At the user's settings the graphics card sets the speed. With plain graphics, where the game's code counts for more, the whole program is about 1.6 times as fast.
+At the user's settings the graphics card sets the speed. With plain graphics the whole program is about 1.5 times as fast.
+
+**Input lag in fights.** Each picture waits a margin past the usual moment, so that they come evenly (`early_moment_` in `in_between_frames.h`). In a window, the first 36 s of that fight:
+
+| Margin | Picture shown, after its field's start | More than 2 ms off |
+| --- | --- | --- |
+| 11 ms (BT2-Recomp) | 11.5 ms | 2 |
+| **8 ms (chosen)** | 9.0 ms | 0 |
+| 5 ms | not measured | 8 |
+| 2 ms | 7.0 ms | 8 |
+
+With 8 ms, three fights (4.2 minutes) had 4 such pictures and one gap of 33 ms at a fight's start.
 
 ## Steps
 
@@ -92,7 +138,7 @@ Each step ends with a playable game and a commit.
    *Done when* fights, menus and story pass their comparison.
 4. **The rest of the game's code:** the 14 functions for the hardware.
    *Done when* no recompiled function of the game's own code runs.
-5. **Extras** connected again, one at a time.
+5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)).
 6. **Linux** (the user, 2026-12-25): support of our own, written from scratch later. Until then the program is for Windows only.
 
 ## How it is checked

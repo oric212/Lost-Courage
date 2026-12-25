@@ -124,6 +124,9 @@ public:
     std::pair<unsigned,unsigned> pictureSizeFor(std::uint64_t job);
     std::uint64_t lastJob() const {return started_-1;} // The game's thread's, after a start.
     GpuGsMirror& renderer() {return mirror_;}
+    // Made in the middle of a game (the player turned 60 fps battles on): the GS as it is now, `game` the game's own sink.
+    // Before the first input.
+    void continueFrom(const GsCommandSink& game) {sink_.state=game.state;mirror_.continueFrom(primary_);}
     const bool replay_only;
     // For checks: the "in-between" picture is drawn all the way to the newer frame (blend 1), so it must
     // equal the main renderer's picture of that frame.
@@ -209,11 +212,12 @@ private:
     // (vif1SpareTransfer: run as they are, or left out).
     bool pairedToEnd() const;
     bool early_drawn_=false; // The thread's: the newer frame's picture was drawn early (finishEarly).
-    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 11 ms: the
+    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 8 ms: the
     // picture's processor work varies by a few ms from frame to frame with the same data, for no single cause, and a faster
-    // pipeline only moves the moment earlier. Longer gains nothing (docs/plans/graphics/HIGH_FRAME_RATE_PLAN.md, "The margin").
+    // pipeline only moves the moment earlier. With 5 or 2 ms
+    // pictures came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
     // BT2_EARLY_MARGIN_US=<microseconds> sets it (for comparisons).
-    UsualMoment early_moment_{std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):11000),UsualMoment::Rise::Gentle};
+    UsualMoment early_moment_{std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):8000),UsualMoment::Rise::Gentle};
     // drawBeforeMain: the frame asked for (the game's thread), its hold on the main renderer's thread and when it was opened.
     std::optional<Clock::time_point> before_main_;
     // Shared with the calls other threads make later (the presenter's, the main GS thread's), which may outlive this.

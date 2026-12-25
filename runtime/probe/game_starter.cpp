@@ -95,6 +95,9 @@ void loadSave(std::uint8_t* rdram,EeRuntime& runtime) {
     in.read(reinterpret_cast<char*>(rdram+read32(rdram,save_pointer)),save_size);
     if(!in)throw std::runtime_error("game starter: the card's BT2 save could not be read");
     save_loaded=true;
+    // As after the game's own loading: the card's save is this game's, and the game's C saves to it (GAME_FLAG_ON_CARD).
+    const std::uint32_t flags=read32(rdram,progress_pointer)+progress_flags;
+    write32(rdram,flags,read32(rdram,flags)|0x400u);
 }
 
 // BT2_UNLOCK_ROSTER=1 (online sessions, docs/plans/online/ONLINE_BATTLE_PLAN.md): every fighter selectable. The save
@@ -132,6 +135,7 @@ void startBattle(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) 
     call(rdram,context,runtime,setup_clear);
     const std::uint32_t system=read32(rdram,system_pointer),progress=read32(rdram,progress_pointer);
     std::memset(rdram+system+setup_flags,0,8);
+    if(configured.players==2)write32(rdram,system+setup_flags,2); // The split screen (BATTLE_FLAG_SPLIT), as the Dueling menus set it.
     // The CPU on both sides; with `players`, side 0 (1) or both sides (2) the controllers' (the setter's third argument 0, as
     // the story's battles set it).
     for(std::uint32_t side=0;side<2;++side) {
@@ -160,7 +164,7 @@ void startBattle(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) 
     // The settings the versus menus leave (kind 0: a battle to the end, without the demo's time limit
     // and its return to the title; then the music, whose file is 15903 + it, and the stage); the demo
     // picker passes kind 6 with 5 and 3.
-    call(rdram,context,runtime,battle_set,{0,configured.music,0,1,4,stage});
+    call(rdram,context,runtime,battle_set,{0,configured.music,configured.time_rule,1,4,stage});
     write32(rdram,progress+progress_flags,read32(rdram,progress+progress_flags)|0x4); // Set before both the demo's and the menus' battles.
     setRegister(context,2,0);
     setRegister(context,29,stack);
@@ -285,9 +289,10 @@ void endRun(PS2Runtime* runtime,unsigned flips_from_now) {
 
 // The end of a part: the story loop's after-battle step (0x2AC4A0) runs the results and, after a win,
 // the save flow, through 0x2582E8, whose result is nonzero when the story goes on (cleared) and zero
-// when the part is reset for another try (lost). The run ends 300 flips after the step.
+// when the part is reset for another try (lost). The run ends 300 flips after the step (BT2_FLIPS_AFTER_PART
+// for more: through the scene after the battle and the save at the chapter's end).
 constexpr std::uint32_t after_battle=0x2AC4A0,battle_results=0x2582E8;
-constexpr unsigned flips_after_part=300;
+const unsigned flips_after_part=[]{const char* v=std::getenv("BT2_FLIPS_AFTER_PART");return v?unsigned(std::atoi(v)):300u;}();
 PS2Runtime::RecompiledFunction original_after_battle=nullptr,original_results=nullptr;
 unsigned parts_completed=0,battles_cleared=0,battles_lost=0;
 // What each story battle was and gave (STORY_MODE_PLAN.md, "Battle rules and rewards"), read when its

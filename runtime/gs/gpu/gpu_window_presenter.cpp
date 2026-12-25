@@ -7,6 +7,8 @@
 #include <windows.h>
 #include <dwmapi.h>
 #include "gs/gpu/gpu_window_presenter.h"
+#include "host/live_settings.h"
+#include <optional>
 #include "gs/gpu/gpu_when_log.h"
 #include "host/display_frame.h"
 #include "host/drop_log.h"
@@ -63,7 +65,7 @@ VkOffset3D extent(int width,int height) {return {width,height,1};}
 bool prepareEarly() {static const bool on=!(std::getenv("BT2_PRESENT_PREPARED") && std::string_view(std::getenv("BT2_PRESENT_PREPARED"))=="0");return on;}
 
 // BT2_VARIABLE_REFRESH=1 (the setting "Variable refresh"): presented at once, tearing allowed (present).
-bool variableRefresh() {static const bool on=std::getenv("BT2_VARIABLE_REFRESH") && std::string_view(std::getenv("BT2_VARIABLE_REFRESH"))=="1";return on;}
+bool variableRefresh() {return live_settings::variable_refresh;}
 
 // BT2_PRESENT_WAIT=1: presents wait for the display's refresh (sync interval 1), as before 2026-12-10 (present).
 bool waitForRefresh() {static const bool on=std::getenv("BT2_PRESENT_WAIT") && std::string_view(std::getenv("BT2_PRESENT_WAIT"))=="1";return on;}
@@ -97,8 +99,8 @@ bool displayRefresh(std::chrono::steady_clock::time_point& refresh,std::chrono::
 // BT2_SHARP_SCALING=0: the bilinear stretch as before (for comparing pictures).
 bool sharpScaling() {static const bool on=!(std::getenv("BT2_SHARP_SCALING") && std::string_view(std::getenv("BT2_SHARP_SCALING"))=="0");return on;}
 
-// BT2_EDGE_FILTER=1 (the setting "Edge smoothing"): the picture's edges smoothed before it is scaled (edgeFilter).
-bool edgeFiltering() {static const bool on=std::getenv("BT2_EDGE_FILTER") && std::string_view(std::getenv("BT2_EDGE_FILTER"))=="1";return on;}
+// BT2_EDGE_FILTER=1 (always on for a player): the picture's edges smoothed before it is scaled (edgeFilter).
+bool edgeFiltering() {static const bool on=live_settings::on("BT2_EDGE_FILTER");return on;}
 
 // BT2_EDGE_FILTER_SAVE=<picture>:<path prefix>: the window's n-th renderer picture (counted from 1) as it comes and
 // after the edge filter, written to <prefix>-before.ppm and <prefix>-after.ppm (to compare them; with the filter on).
@@ -225,6 +227,7 @@ void scaleSharp(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::
 }
 
 struct GpuWindowPresenter::State {
+    std::optional<Vulkan::PresentMode> present_mode; // As last set through DXGI.
     HWND window=nullptr;
     std::unique_ptr<WindowPlatform> platform;
     std::unique_ptr<Vulkan::WSI> wsi;
@@ -535,9 +538,13 @@ bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
         // and the user saw it smoother (2026-12-10, docs/plans/graphics/HIGH_FRAME_RATE_PLAN.md). With the setting
         // "Variable refresh" (BT2_VARIABLE_REFRESH=1) tearing is allowed too: a VRR display then refreshes when
         // the picture comes. BT2_PRESENT_WAIT=1: the wait for the refresh as before (for comparisons).
-        if(s.wsi->uses_dxgi())
-            s.wsi->set_present_mode(variableRefresh()?Vulkan::PresentMode::UnlockedMaybeTear
-                                    :waitForRefresh()?Vulkan::PresentMode::SyncToVBlank:Vulkan::PresentMode::UnlockedNoTearing);
+        s.present_mode.reset();
+    }
+    // Asked for before each picture: the player may have changed the setting.
+    if(s.wsi->uses_dxgi()) {
+        const auto mode=variableRefresh()?Vulkan::PresentMode::UnlockedMaybeTear
+                        :waitForRefresh()?Vulkan::PresentMode::SyncToVBlank:Vulkan::PresentMode::UnlockedNoTearing;
+        if(s.present_mode!=mode) {s.wsi->set_present_mode(mode);s.present_mode=mode;}
     }
     s.platform->size(client_width,client_height);
     auto& device=*device_;

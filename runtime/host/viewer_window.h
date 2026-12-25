@@ -36,7 +36,7 @@ public:
     explicit ViewerWindow(Scaling scaling=Scaling::Integer):scaling_(scaling) {}
     ~ViewerWindow() {if(hwnd_)DestroyWindow(hwnd_);}
     void present(const DisplayFrame& frame,unsigned flip) {
-        present(covered_?cover_:frame,"BT2 Recomp - frame "+std::to_string(flip)+(frame.unwritten?" (unwritten pixels)":""));
+        present(covered_?cover_:frame,"BT2 Native - frame "+std::to_string(flip)+(frame.unwritten?" (unwritten pixels)":""));
     }
     // While covered the game's pictures are shown as black (the status line stays): quick start passes the logos, the
     // films and the title unseen (probe/quick_start.h). Menus drawn by the port are not covered.
@@ -64,7 +64,7 @@ public:
         if(closed_)return;
         if(!presenter_)throw std::runtime_error("Viewer: the renderer's picture needs a GPU presenter");
         if(!hwnd_)create();
-        setTitle("BT2 Recomp - frame "+std::to_string(flip));
+        setTitle("BT2 Native - frame "+std::to_string(flip));
         if(covered_)showOnGpu(&cover_,cover_.width,cover_.height);else showOnGpu(nullptr,width,height);
         pump();
     }
@@ -74,7 +74,7 @@ public:
         if(closed_)return;
         if(!presenter_)throw std::runtime_error("Viewer: the renderer's picture needs a GPU presenter");
         if(!hwnd_)create();
-        setTitle("BT2 Recomp - frame "+std::to_string(flip));
+        setTitle("BT2 Native - frame "+std::to_string(flip));
         if(!covered_)showOnGpu(nullptr,width,height,true);
         pump();
     }
@@ -144,8 +144,7 @@ public:
     }
     bool opened() const {return hwnd_!=nullptr;}
     HWND handle() const {return hwnd_;} // For dialogs that belong to the window.
-    // The launcher's window while the game runs (runtime/game/game_main.cpp): hidden once the game's window is up,
-    // shown again when the player comes back to the launcher.
+    // Hides the window, or shows it again in front.
     void setVisible(bool visible) {
         if(!hwnd_)return;
         ShowWindow(hwnd_,visible?SW_SHOW:SW_HIDE);
@@ -248,15 +247,15 @@ private:
     void create() {
         SetProcessDPIAware(); // One picture pixel is a whole number of screen pixels; the system does not rescale the window.
         WNDCLASSA wc{};wc.lpfnWndProc=&ViewerWindow::proc;wc.hInstance=GetModuleHandleA(nullptr);
-        wc.lpszClassName="BT2RecompViewer";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);
-        wc.hIcon=LoadIconA(wc.hInstance,MAKEINTRESOURCEA(1)); // The program's icon (runtime/game/*.rc), none in tools.
+        wc.lpszClassName="BT2NativeWindow";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);
+        wc.hIcon=LoadIconA(wc.hInstance,MAKEINTRESOURCEA(1)); // The program's icon (runtime/host/bt2_native.rc).
         RegisterClassA(&wc);
         RECT r{0,0,LONG(pictureWidth(640*scale_,448*scale_)),LONG(448*scale_)};AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,FALSE);
-        // BT2_WINDOW_AT=<x>,<y>: where the launcher's window was, so the game's opens in its place (and on its screen,
-        // which a fullscreen window then fills): one window from the launcher to the game.
+        // BT2_WINDOW_AT=<x>,<y>: the window's top left corner on the screen, and with it the screen that a fullscreen
+        // window fills.
         int x=CW_USEDEFAULT,y=CW_USEDEFAULT;
         if(const char* at=std::getenv("BT2_WINDOW_AT")) {int ax=0,ay=0;if(std::sscanf(at,"%d,%d",&ax,&ay)==2) {x=ax;y=ay;}}
-        hwnd_=CreateWindowA(wc.lpszClassName,"BT2 Recomp",WS_OVERLAPPEDWINDOW|WS_VISIBLE,x,y,
+        hwnd_=CreateWindowA(wc.lpszClassName,"BT2 Native",WS_OVERLAPPEDWINDOW|WS_VISIBLE,x,y,
             r.right-r.left,r.bottom-r.top,nullptr,nullptr,wc.hInstance,this);
         if(!hwnd_)throw std::runtime_error("Viewer window creation failed");
         SetWindowLongPtrA(hwnd_,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));

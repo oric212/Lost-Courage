@@ -70,7 +70,7 @@ void UpnpPort::run() {
         fail("no answer from the router");
     else {
         Com<IStaticPortMapping> mapping;
-        const Bstr udp(L"UDP"),client(wide(local)),description(L"BT2 Recomp online battle");
+        const Bstr udp(L"UDP"),client(wide(local)),description(L"BT2 Native online battle");
         if(FAILED(mappings.p->Add(port_,udp.value,port_,client.value,VARIANT_TRUE,description.value,mapping.out())) || !mapping.p)
             fail("the router refused (another PC may use the port)");
         else {

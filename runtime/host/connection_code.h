@@ -1,4 +1,4 @@
-// An online battle's connection code (docs/plans/online/ONLINE_BATTLE_PLAN.md): the host's IPv4 address in eight
+// An online battle's connection code (BT2-Recomp's docs/plans/online/ONLINE_BATTLE_PLAN.md): the host's IPv4 address in eight
 // characters the joiner types or pastes instead of an address and port, such as "K7QM-2XPA". Crockford's base32 (no I,
 // L, O or U; I, L and O read as 1, 1 and 0): 32 bits of address and an 8-bit check over the address and port, so a
 // mistyped code is refused (all but one in 256) rather than joining somewhere else. A port other than the usual one
@@ -13,7 +13,7 @@
 
 namespace connection_code {
 constexpr std::string_view digits="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-constexpr std::uint16_t usual_port=7411; // The launcher's default port; a code for it carries no port.
+constexpr std::uint16_t usual_port=7411; // The settings' default port; a code for it carries no port.
 
 inline unsigned check(std::uint32_t ip,std::uint16_t port) {
     std::uint64_t hash=0xCBF29CE484222325ull;

@@ -76,6 +76,11 @@ def prepare(text):
             parts[3] = ", ".join(f'"{c}"' for c in kept)
             if not kept:
                 parts.pop()
+        if len(parts) > 1 and '"memory"' not in body:
+            # The text reads and writes through addresses, which GCC would not know: it dropped values that were stored for it
+            # (the planet of StgBreak_DrawModel, 2026-12-25). The PS2's compiler kept them.
+            parts += [""] * (3 - len(parts))
+            parts[3:] = [", ".join(parts[3:] + ['"memory"'])]
         out += [text[end:start], " : ".join(parts)]
         end = stop
     return "".join(out) + text[end:]

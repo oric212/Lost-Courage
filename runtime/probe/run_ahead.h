@@ -10,7 +10,7 @@
 // would have read. Nothing runs twice and no state is saved; the game computes what it does without run-ahead.
 //
 // 60 fps: the in-between renderer's recording closes at each fight wait (started) and the pair goes out at the list
-// (present). Not in fast forward or fast loading, or online. Part of the setting "Low input lag"
+// (present). Not in fast forward or fast loading, or online. Always on in a player's run
 // (BT2_LOW_INPUT_LAG=1); BT2_RUN_AHEAD=0 or 1 turns it off or on by itself (comparisons, runs without a window).
 #pragma once
 #include <array>

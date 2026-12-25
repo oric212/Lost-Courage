@@ -1,5 +1,5 @@
-// A menu as data and the effect of presses on it; no drawing and no host calls. Used by the launcher
-// and the in-game overlay (docs/plans/launcher/LAUNCHER_PLAN.md). A menu is a stack of screens; a
+// A menu as data and the effect of presses on it; no drawing and no host calls. Used by the
+// in-game menu (host/overlay.h) and an online battle's waiting screens (host/online_screens.h). A menu is a stack of screens; a
 // screen is a title and entries. Entries act through small callbacks, so the menu owns no settings.
 #pragma once
 #include <functional>
@@ -22,7 +22,7 @@ struct MenuEntry {
     std::function<bool()> available;             // Also disabled while this returns false (it depends on another setting).
     MenuIcon icon=MenuIcon::None;                // Its picture on a browser screen.
     std::string section;                         // On a panel screen: a heading shown above this entry (it starts a group).
-    // A big card (on a first-look screen): consecutive cards make a row, Left and Right move along it, Up and Down leave
+    // A big card (on a first-look screen; over the game a button under the rows): consecutive cards make a row, Left and Right move along it, Up and Down leave
     // it; `card_text` is its lines under the label ('\n' between them).
     bool card=false;std::string card_text;
     bool usable() const {return enabled && (!available || available());}
@@ -32,15 +32,9 @@ struct MenuScreen {
     std::string title;
     std::vector<MenuEntry> entries;
     unsigned highlighted=0;
-    // Drawn as the console's browser (a row of icons on grey) instead of a list; every arrow moves
-    // through the row.
-    bool browser=false;
-    // Drawn as a panel (after BT3-Recomp's netplay panel): the title with a status pill at its right, the entries in groups
-    // under their headings (MenuEntry::section), each with its value at the right of its line.
-    bool panel=false;
-    std::function<std::string()> status; // The pill's text; empty for none. In the first screen's look: the heading under the logo.
+    std::function<std::string()> status; // In the first screen's look: the heading under the logo; empty for none.
     // Drawn in the first screen's look (black, the ring, the logo, the list beside it) though not the first screen, with
-    // Back (the user, 2026-11-12: the online pages as the launcher's first screen, not a panel of another style).
+    // Back: an online battle's waiting screens (the user, 2026-11-12: not a panel of another style).
     bool first_look=false;
     // Tabs across the top (the settings; the user, 2026-12-14: less clutter): their names, which this screen is, and what
     // opens tab n in its place (PreviousTab and NextTab, around the ends).
@@ -73,6 +67,9 @@ public:
     bool empty() const {return stack_.empty();}
     std::size_t depth() const {return stack_.size();}
     const MenuScreen& screen() const {return stack_.back();}
+    const MenuScreen& first() const {return stack_.front();}
+    // Highlights entry `at` of the top screen where it can be.
+    void highlight(unsigned at) {auto& s=stack_.back();if(at<s.entries.size() && s.entries[at].usable())s.highlighted=at;}
 
     void press(MenuKey key) {
         if(stack_.empty())return;
@@ -89,7 +86,6 @@ public:
             break;
         }
         case MenuKey::Left: case MenuKey::Right:
-            if(s.browser) {press(key==MenuKey::Right?MenuKey::Down:MenuKey::Up);break;}
             if(s.entries[s.highlighted].card) { // Along the row of cards.
                 const unsigned next=key==MenuKey::Right?s.highlighted+1:s.highlighted-1;
                 if(next<s.entries.size() && s.entries[next].card && s.entries[next].usable())s.highlighted=next;

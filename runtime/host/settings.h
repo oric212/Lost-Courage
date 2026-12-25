@@ -1,4 +1,4 @@
-// The player's settings (docs/plans/launcher/LAUNCHER_PLAN.md): a typed record and its text form,
+// The player's settings: a typed record and its text form,
 // one "key = value" per line. A file with an unknown key or a value out of range is refused by name;
 // a missing key keeps its default, so older files stay readable.
 #pragma once
@@ -13,36 +13,27 @@
 
 struct Settings {
     std::string disc;               // The game's disc image: a file name in the data folder (host/game_folders.h).
-    bool integer_scaling=true;      // Off: the picture is stretched to the window.
     bool fullscreen=false;
-    unsigned window_scale=2;        // Window size as a multiple of the game's picture; the launcher offers what fits the screen.
+    unsigned window_scale=2;        // Window size as a multiple of the game's picture; the menu offers what fits the screen.
     bool show_frame_rate=false;
-    bool variable_refresh=false;    // Pictures presented without waiting for the display's refresh, for VRR displays (gs/gpu/gpu_window_presenter.cpp), from the next start.
-    bool low_input_lag=true;        // The one input lag setting: each picture shown as soon as the game has drawn it (host/early_picture.h), in fights drawn as soon as it is built (probe/run_ahead.h), from the next start.
+    bool variable_refresh=false;    // Pictures presented without waiting for the display's refresh, for VRR displays (gs/gpu/gpu_window_presenter.cpp).
     unsigned master_volume=100,music_volume=100,voice_volume=100,effects_volume=100; // Percent.
-    bool hd_textures=false;         // The texture pack in data/textures (host/game_folders.h), from the next start.
-    unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16); 4 and more draw at twice the resolution. From the next start.
-    bool widescreen=false;          // The game's 16:9 patch (ee/game_patches.h), from the next start.
-    bool hud_4_3=true;              // Widescreen: each piece of the fight HUD at its own 4:3 proportions, at its side (ee/hud_widescreen.h), from the next start.
-    bool hd_outline=true;           // Super-sampled: the ink outline per sample (the native pass ink-edges, gs/gpu/native/), from the next start.
-    bool light_depth_of_field=false; // The fights' distance blur at a quarter (the native pass dof-weight, gs/gpu/native/), from the next start.
-    bool edge_smoothing=false;      // The window's edge filter on the finished picture (gs/gpu/gpu_window_presenter.cpp), from the next start.
-    bool sixty_fps=false;           // 60 fps battles: pictures between the fight's frames (gs/gpu/in_between_frames.h), from the next start.
-    bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art. From the next start.
+    bool hd_textures=false;         // The texture pack in data/textures (host/game_folders.h).
+    unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16); 4 and more draw at twice the resolution.
+    bool widescreen=false;          // 16:9, drawn so by the game's C (../bt2-decomp, include/pc_settings.h).
+    bool light_blur=false;          // Fights: the background blurs a quarter as much (../bt2-decomp, src/gfx/depth_blur.c).
+    bool sixty_fps=false;           // 60 fps battles: pictures between the fight's frames (gs/gpu/in_between_frames.h).
+    bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
     // Fast forward: a key (virtual-key code, 0 for none) and a gamepad button (Count for none), held
     // or pressed once to switch.
     unsigned fast_forward_key=0x09; // Tab.
     unsigned fast_forward_button=GamepadState::Count;
     bool fast_forward_toggle=false;
-    bool fast_loading=true; // Silent loading waits run as fast as the machine allows (host/loading_skip.h), from the next start.
     bool quick_start=false; // The game starts at its main menu with the save loaded, logos, films and title passed unseen (probe/quick_start.h).
-    bool struggle_buttons=true; // Beam struggles pushed by Square or Cross as well as the sticks (ee/struggle_buttons.h), from the next start.
-    // What opens the in-game menu on a gamepad besides the DualSense's PS button and Escape:
-    // the two stick buttons together, or Start with Select.
-    bool overlay_start_select=false;
+    bool struggle_buttons=true; // Two fighters struggle: Square in place of the sticks (../bt2-decomp, src/battle/fighter_land.c).
     // Port 2 connected: a second gamepad, or the keyboard when there is one gamepad, plays as player 2
-    // (host/input_mapping.h, assignPlayers). From the next start (the game finds its controllers as it boots).
+    // (host/input_mapping.h, assignPlayers).
     bool second_controller=false;
     // The card in slot 1: a folder name in the saves folder; empty: none (the game program then makes one).
     std::string memory_card;
@@ -59,11 +50,11 @@ struct Settings {
 
     std::string text() const {
         std::ostringstream out;
-        out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\ninteger_scaling = "<<integer_scaling<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
-           <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nlow_input_lag = "<<low_input_lag<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
-           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nhud_4_3 = "<<hud_4_3<<"\nhd_outline = "<<hd_outline<<"\nlight_depth_of_field = "<<light_depth_of_field<<"\nedge_smoothing = "<<edge_smoothing<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
-           <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nfast_loading = "<<fast_loading<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
-           <<"\noverlay_start_select = "<<overlay_start_select<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
+        out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
+           <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
+           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
+           <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
+           <<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
         for(unsigned n=0;n<16;++n)out<<"key_"<<PadScript::names[n]<<" = "<<unsigned(mapping.keys[n])<<"\n";
         for(unsigned n=0;n<16;++n)out<<"button_"<<PadScript::names[n]<<" = "<<buttonName(mapping.buttons[n])<<"\n";
@@ -91,25 +82,21 @@ struct Settings {
                 throw std::runtime_error("Setting "+key+" names no gamepad button: "+value);
             };
             if(key=="disc")s.disc=value;
-            // Keys of older files (folders chosen in a dialog, cards taken off the list): no longer used.
-            else if(key=="disc_folder" || key=="card_folder" || key=="hidden_card") {}
+            // Keys of older files (folders chosen in a dialog, cards taken off the list, the menu's buttons, and what is always on now: low input lag, fast loading, ...): no longer used.
+            else if(key=="disc_folder" || key=="card_folder" || key=="hidden_card" || key=="overlay_start_select" || key=="low_input_lag"
+                    || key=="integer_scaling" || key=="hud_4_3" || key=="hd_outline" || key=="edge_smoothing" || key=="fast_loading") {}
             else if(key=="stick_sensitivity")s.mapping.stick_sensitivity=number(50,200);
-            else if(key=="integer_scaling")s.integer_scaling=number(0,1);
             else if(key=="fullscreen")s.fullscreen=number(0,1);
             else if(key=="window_scale")s.window_scale=number(1,max_window_scale);
             else if(key=="show_frame_rate")s.show_frame_rate=number(0,1);
             else if(key=="variable_refresh")s.variable_refresh=number(0,1);
-            else if(key=="low_input_lag")s.low_input_lag=number(0,1);
             else if(key=="master_volume")s.master_volume=number(0,100);
             else if(key=="music_volume")s.music_volume=number(0,100);
             else if(key=="voice_volume")s.voice_volume=number(0,100);
             else if(key=="effects_volume")s.effects_volume=number(0,100);
             else if(key=="hd_textures")s.hd_textures=number(0,1);
             else if(key=="widescreen")s.widescreen=number(0,1);
-            else if(key=="hud_4_3")s.hud_4_3=number(0,1);
-            else if(key=="hd_outline")s.hd_outline=number(0,1);
-            else if(key=="light_depth_of_field")s.light_depth_of_field=number(0,1);
-            else if(key=="edge_smoothing")s.edge_smoothing=number(0,1);
+            else if(key=="light_blur" || key=="light_depth_of_field")s.light_blur=number(0,1);
             else if(key=="sixty_fps")s.sixty_fps=number(0,1);
             else if(key=="playstation_buttons")s.playstation_buttons=number(0,1);
             else if(key=="super_sampling") {
@@ -119,10 +106,8 @@ struct Settings {
             else if(key=="fast_forward_key")s.fast_forward_key=number(0,255);
             else if(key=="fast_forward_button")s.fast_forward_button=button(true);
             else if(key=="fast_forward_toggle")s.fast_forward_toggle=number(0,1);
-            else if(key=="fast_loading")s.fast_loading=number(0,1);
             else if(key=="quick_start")s.quick_start=number(0,1);
             else if(key=="struggle_buttons")s.struggle_buttons=number(0,1);
-            else if(key=="overlay_start_select")s.overlay_start_select=number(0,1);
             else if(key=="second_controller")s.second_controller=number(0,1);
             else if(key=="online_port")s.online_port=number(1,65535);
             else if(key=="online_delay")s.online_delay=number(0,8);
@@ -132,8 +117,8 @@ struct Settings {
                 s.online_address=value;
             }
             else if(key=="memory_card") {
-                // One folder name. A full path (a card elsewhere, from an older file) is dropped; the
-                // launcher or the game program then uses a card of the saves folder.
+                // One folder name. A full path (a card elsewhere, from an older file) is dropped; tools/run.py
+                // then uses a card of user/cards.
                 const bool full=(value.size()>2 && value[1]==':' && (value[2]=='\\' || value[2]=='/')) || value.starts_with("\\\\");
                 if(full)continue;
                 if(value.find_first_of("/\\:*?\"<>|")!=std::string::npos || value==".." || value==".")throw std::runtime_error("Setting memory_card is not a folder name: "+value);

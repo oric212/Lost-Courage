@@ -1,6 +1,33 @@
 # Where the code comes from
 
-- `runtime/`, `cmake/`, `tools/build/` and `tools/check/`: taken from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken. Changed here since: `runtime/ee/ee_runtime.h`, `runtime/ee/native_functions.h`, `runtime/ee/state_hash.*`, `runtime/ee/watched_memory.cpp`, `runtime/probe/native_check.cpp`, `runtime/probe/probe_state.h`, `runtime/probe/entry_probe.cpp`, `runtime/probe/online_session.cpp`.
-- `runtime/native/`, `game/`, `CMakeLists.txt`, `tools/run.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`: written for this project.
+## Taken from BT2-Recomp
 
-Not in this repository, but part of the built program: [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build, and the game's own code, made from your copy of the game.
+`runtime/`, `tools/build/`, `tools/check/compare_state_hash.py` (there in `tools/ps2recomp/`) and the list in `cmake/start_functions.cmake` (there in `CMakeLists.txt`): from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken.
+
+Changed here since (December 2026):
+
+| Folder | Files |
+| --- | --- |
+| `runtime/ee/` | `ee_runtime.h`, `native_functions.h`, `ps2_fpu.cpp`, `ps2_runtime_dispatch.cpp`, `retained_ee_stack.cpp`, `state_hash.*`, `watched_memory.cpp` |
+| `runtime/gs/cpu/` | `gs_command_sink.h` |
+| `runtime/gs/gpu/` | `gpu_gs_backend.*`, `gpu_gs_mirror.*`, `gpu_window_presenter.cpp`, `gs_render_thread.cpp`, `hd_texture_pack.*`, `in_between_frames.h`, `pipeline_warmup.cpp` |
+| `runtime/gs/gpu/native/` | `native_pass.h`, `native_passes.*` |
+| `runtime/gs/textures/` | `gs_texture_names.cpp`, `palette_painter.cpp` |
+| `runtime/host/` | `audio_device.h`, `clipboard.h`, `connection_code.h`, `crash_handler.h`, `flight_recorder.h`, `frame_pacer.h`, `hid_gamepads.h`, `host_input.h`, `logo_image.h`, `menu_host.h`, `menu_input.h`, `menu_model.h`, `menu_renderer.h`, `net_lockstep.cpp`, `online_screens.h`, `overlay.h`, `player_session.h`, `power_throttling.h`, `program_path.h`, `sample_profiler.h`, `settings.h`, `stall_watchdog.h`, `stop_reasons.h`, `thread_priority.h`, `thread_time.h`, `upnp_port.cpp`, `utf8.h`, `viewer_window.h` |
+| `runtime/probe/` | `entry_probe.cpp`, `game_starter.*`, `native_check.cpp`, `online_session.*`, `probe_state.h`, `quick_start.cpp`, `run_ahead.h`, `run_ahead_measure.cpp` |
+| `runtime/services/` | `cri_audio.h`, `native_pad_state.h`, `pad_service.cpp` |
+| `runtime/vu/` | `vu1.cpp` |
+| `tools/build/` | `make_icons.py`, `msvc.py` |
+| `tools/check/` | `compare_state_hash.py` |
+
+## Written for this project
+
+- `runtime/native/`, and in `runtime/host/`: `live_settings.*`, `save_files.*`, `save_screens.h`, `bt2_native.rc`
+- `game/`, `CMakeLists.txt`
+- `tools/run.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`
+- `assets/icons/bt2-native.ico`, drawn by `tools/build/make_icons.py`
+
+## Not in this repository, but part of the built program
+
+- [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build
+- The game's own code, made from your copy of the game

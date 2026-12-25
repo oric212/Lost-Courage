@@ -10,6 +10,7 @@
 #include "host/display_frame.h"
 #include "host/stop_reasons.h"
 #include "host/crash_handler.h"
+#include "host/live_settings.h"
 #include "context.hpp"
 #include "device.hpp"
 #include "gs_interface.hpp"
@@ -140,6 +141,7 @@ void GpuGsBackend::init(unsigned super_sampling) {
     state->device->set_device_lost_callback([] {deviceLost("VK_ERROR_DEVICE_LOST");});
     ParallelGS::GSOptions options;options.super_sampling=ParallelGS::SuperSampling(super_sampling);
     options.super_sampled_textures=superSampledTextures(super_sampling);
+    options.dynamic_super_sampling=live_settings::playing(); // The player may change it.
     // The pipelines BT2 draws with compiled first, with the native passes' programs (pipeline_warmup.h).
     pipeline_warmup::install(*state->device);
     options.before_precompile=[device=state->device.get()] {NativePasses::preparePrograms(*device);pipeline_warmup::compileKnown(*device);};
@@ -199,6 +201,7 @@ void GpuGsBackend::initShared(GpuGsBackend& primary,unsigned super_sampling) {
     state->context=primary.state_->context;state->device=primary.state_->device;
     ParallelGS::GSOptions options;options.super_sampling=ParallelGS::SuperSampling(super_sampling);
     options.super_sampled_textures=superSampledTextures(super_sampling);
+    options.dynamic_super_sampling=live_settings::playing(); // As the primary's: the same programs.
     // Its work on the async compute queue runs beside the main renderer's on the graphics queue instead of after
     // it (docs/plans/ee/PERFORMANCE_PLAN.md, item 4d); its scanouts stay on the graphics queue.
     // BT2_IN_BETWEEN_GRAPHICS_QUEUE=1 keeps it on the graphics queue (for comparisons).
@@ -216,6 +219,35 @@ void GpuGsBackend::initShared(GpuGsBackend& primary,unsigned super_sampling) {
     state->gs.set_hacks(hacks);
     state->native=std::make_unique<NativePasses>(state->gs,*state->device);
     state_=std::move(state);
+}
+
+void GpuGsBackend::setSuperSampling(unsigned super_sampling) {
+    auto& s=*state_;
+    {std::lock_guard guard(s.kept_lock);for(auto& k:s.kept)k={};} // Of the old size.
+    s.samples=super_sampling;s.high_resolution=super_sampling>=4;
+    s.gs.set_super_sampling_rate(ParallelGS::SuperSampling(super_sampling),ParallelGS::GSOptions{}.ordered_super_sampling,superSampledTextures(super_sampling));
+    if(s.reserve) {
+        s.reserve.reset();s.reserve=std::make_unique<GpuMemoryReserve>(*s.device,super_sampling);
+        if(s.pack)s.reserve->expectTextures(s.pack->budget());
+    }
+}
+
+void GpuGsBackend::disableHdTextures() {
+    auto& s=*state_;
+    if(!s.pack)return;
+    s.gs.flush();
+    s.gs.texture_replacement={};
+    s.variants.clear();s.late_pages.clear();
+    s.pack.reset();
+    s.gs.invalidate_vram(); // The textures it had made from the pack go.
+}
+
+void GpuGsBackend::continueFrom(const GpuGsBackend& primary) {
+    auto& to=state_->gs;const auto& from=primary.state_->gs;
+    to.get_register_state()=from.get_register_state();
+    to.get_priv_register_state()=from.get_priv_register_state();
+    to.get_gif_path(3)=from.get_gif_path(3); // The one transfer uses.
+    to.clobber_register_state();
 }
 
 void GpuGsBackend::showPictureOf(const GpuGsBackend* source) {state_->shown_from=source==this?nullptr:source;state_->shown_slot=-1;}
@@ -468,6 +500,7 @@ void copyPages(Vulkan::Device& device,const Vulkan::Buffer& vram,Vulkan::Command
 
 void GpuGsBackend::copyPageBeforeUpload(unsigned page) {
     auto& s=*state_;
+    if(!s.pack)return; // HD textures turned off.
     auto& copy=s.palette_copies[s.next_palette_copy];
     // The slot the frame's end submits; while the GPU is three frames behind it is still busy, and the page is not copied.
     if(copy.pending || std::find(copy.before_pages.begin(),copy.before_pages.end(),page)!=copy.before_pages.end())return;
@@ -588,8 +621,7 @@ bool GpuGsBackend::presentHeldAt(unsigned slot,std::chrono::steady_clock::time_p
     return state_->presenter && picture && state_->presenter->showPictureAt(picture,at,kind);
 }
 
-void GpuGsBackend::enableHdTextures(const std::filesystem::path& folder,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons,
-                                    const std::filesystem::path& overrides) {
+void GpuGsBackend::enableHdTextures(const std::filesystem::path& folder,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons) {
     if(!budget_bytes) {
         // The largest device-local heap's room left (VK_EXT_memory_budget), halved: the rest for the renderer and others.
         auto& device=*state_->device;
@@ -601,7 +633,7 @@ void GpuGsBackend::enableHdTextures(const std::filesystem::path& folder,std::uin
                 room=std::max<std::uint64_t>(room,heaps[h].budget_size-heaps[h].device_usage);
         budget_bytes=std::clamp<std::uint64_t>(room/2,256ull<<20,8ull<<30);
     }
-    state_->pack=std::make_shared<HdTexturePack>(*state_->device,folder,budget_bytes,playstation_buttons,overrides);
+    state_->pack=std::make_shared<HdTexturePack>(*state_->device,folder,budget_bytes,playstation_buttons);
     if(state_->reserve)state_->reserve->expectTextures(budget_bytes);
     replaceTextures(names);
     if(std::getenv("BT2_PALETTE_CHECK"))names.palette_truth=[this]{return readVram();}; // Diagnostics: the painted palettes checked.
@@ -612,7 +644,12 @@ void GpuGsBackend::shareHdTextures(const GpuGsBackend& primary,GsTextureNames& n
     state_->pack=primary.state_->pack;
     primary.state_->palette_targets.push_back({&names,late_palettes}); // Drawn palettes from the primary's copies.
     state_->shared_from=const_cast<GpuGsBackend*>(&primary);
-    if(primary.state_->names)names.shareHashesWith(*primary.state_->names); // It names the same textures.
+    if(auto* main=primary.state_->names) {
+        // It names the same textures: from the main renderer's copy of GS memory, which in the middle of a game is not empty.
+        const bool count=names.count_drawn;
+        names=*main;names.count_drawn=count;names.palette_truth={};names.shared_hits=names.shared_misses=0;
+        names.shareHashesWith(*main);
+    }
     replaceTextures(names);
 }
 

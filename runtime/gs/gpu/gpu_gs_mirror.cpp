@@ -11,7 +11,9 @@ void GpuGsMirror::attach(GsCommandSink& cpu,unsigned super_sampling) {
 
 void GpuGsMirror::attachShared(GsCommandSink& cpu,GpuGsMirror& primary,unsigned super_sampling,unsigned thread_index) {
     primary.drain();
-    gpu_.initShared(primary.gpu_,super_sampling);
+    // Making a renderer changes the shared device's frame, which waits for every open command buffer: the primary's is
+    // submitted first and its thread stands still. In a running game (60 fps switched on in the menu) that wait never ended.
+    primary.whilePaused([&]{gpu_.initShared(primary.gpu_,super_sampling);});
     startThread(cpu,thread_index);
     primary_=&primary;primary.followers_.push_back(this);
 }
@@ -53,10 +55,9 @@ void GpuGsMirror::nameTextures(GsTextureNames& names) {
     named_.texture_names=&names;
 }
 
-void GpuGsMirror::enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons,
-                                   const std::filesystem::path& overrides) {
+void GpuGsMirror::enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons) {
     drain();
-    gpu_.enableHdTextures(pack,budget_bytes,names,playstation_buttons,overrides);
+    gpu_.enableHdTextures(pack,budget_bytes,names,playstation_buttons);
     named_.texture_names=&names;
 }
 

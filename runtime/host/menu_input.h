@@ -41,15 +41,14 @@ inline unsigned menuButtons(const GamepadState& pad) {
     return held;
 }
 
-// Opens the in-game menu: the guide button (the DualSense's PS button), the keyboard's Escape, and on
-// any gamepad either both stick buttons together or, when chosen, Start with Select. It fires once
-// when the combination becomes complete and again only after it was released.
+// Opens the in-game menu, and closes it: Share with Options (Select with Start), the guide button (the DualSense's PS
+// button) and the keyboard's Escape. It fires once when the combination becomes complete and again only after it was
+// released.
 class OverlayTrigger {
 public:
-    bool update(const GamepadState& pad,bool escape,bool start_select) {
-        const bool combination=pad.connected && (pad.held(GamepadState::Guide)
-            || (start_select?pad.held(GamepadState::Start) && pad.held(GamepadState::Back):pad.held(GamepadState::LeftStick) && pad.held(GamepadState::RightStick)));
-        const bool now=combination || escape,fired=now && !was_;
+    bool update(const GamepadState& pad,bool escape) {
+        const bool now=escape || (pad.connected && (pad.held(GamepadState::Guide) || (pad.held(GamepadState::Start) && pad.held(GamepadState::Back))));
+        const bool fired=now && !was_;
         was_=now;
         return fired;
     }
@@ -57,6 +56,34 @@ public:
 
 private:
     bool was_=false;
+};
+
+// Two thumbs never press Share and Options in the same field, and Options alone pauses the game: each of the two reaches
+// the game only once it is clear that the other does not follow, after `wait` fields or when it is let go (the game then
+// sees it for as long as a short press).
+class ChordGuard {
+public:
+    static constexpr unsigned wait=5,tap=3; // Fields.
+    // A field's held buttons; returns those the game sees.
+    std::uint32_t field(std::uint32_t buttons) {
+        const GamepadState::Button both[2]={GamepadState::Start,GamepadState::Back};
+        for(unsigned n=0;n<2;++n) {
+            const std::uint32_t bit=1u<<both[n];
+            if(buttons&bit) {
+                if(held_[n]<=wait)++held_[n];
+                if(held_[n]<=wait)buttons&=~bit;
+                continue;
+            }
+            if(held_[n] && held_[n]<=wait)tap_[n]=tap;
+            held_[n]=0;
+            if(tap_[n]) {--tap_[n];buttons|=bit;}
+        }
+        return buttons;
+    }
+    void clear() {*this={};}
+
+private:
+    unsigned held_[2]{},tap_[2]{};
 };
 
 // Fast forward from its key and button: held, or switched by each new press.

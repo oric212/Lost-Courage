@@ -1,7 +1,7 @@
 #include "online_session.h"
 #include "native/game_block.h"
 #include "ee/ee_runtime.h"
-#include "ee/online_view.h"
+#include "host/live_settings.h"
 #include "host/connection_code.h"
 #include "host/frame_pacer.h"
 #include "host/menu_host.h"
@@ -51,7 +51,7 @@ void setSwitch(const char* name,const char* value) {
 }
 
 // The session ended under a player's game (the other player left or fell silent, the games went apart): the reason goes to
-// the log, where the launcher reads it ("ended: Online session: ...", game_main.cpp) and shows it on its online page, and
+// the run's messages and
 // over the game's last picture for two seconds; then the game ends at once, at this field. Before, the end was thrown
 // through the running game: the window was held open frozen until closed, and the shutdown that followed the unwinding
 // could wait forever on the graphics device (the user, 2026-11-12: the game stuck after the other player left).
@@ -83,15 +83,15 @@ std::vector<connection_code::Address> internetAddresses(unsigned port) {
     return found;
 }
 
-// A player's window while connecting (host/online_screens.h): what is awaited, and Cancel (or Back) to return to the
-// launcher. No port has to be open: the host's code is copied by itself (the user: make the code copyable), the
+// A player's window while connecting (host/online_screens.h): what is awaited, and Cancel (or Back) to end the
+// program. No port has to be open: the host's code is copied by itself (the user: make the code copyable), the
 // joiner's reply code too, and the host's game watches the clipboard for that reply, then sends to the joiner's address
 // until the joiner is heard (hole punching: the host's router and firewall then let the joiner in). Confirm on a code,
 // or Ctrl+C, copies it again.
 void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& address) {
     using namespace std::chrono_literals;
     MenuHost host(window,input);
-    { // The launcher's logo (assets next to the program), as on the launcher's online page.
+    { // The logo, when there is one next to the program (host/logo_image.h).
         wchar_t path[MAX_PATH];
         if(const DWORD length=GetModuleFileNameW(nullptr,path,MAX_PATH);length && length<MAX_PATH)host.setLogo(std::filesystem::path(path).parent_path()/"assets"/"logo.png");
     }
@@ -177,7 +177,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
         if(!address.host && !late && std::chrono::steady_clock::now()-start>=(online_screens::needsReply(joining())?45s:10s))late=true;
         refresh();
     });
-    if(!host.run(address.host?"BT2 Recomp - hosting an online battle":"BT2 Recomp - joining an online battle") || !connected)std::exit(PlayerSession::launcher_exit_code);
+    if(!host.run(address.host?"BT2 Native - hosting an online battle":"BT2 Native - joining an online battle") || !connected)std::exit(PlayerSession::left_online_exit_code);
 }
 
 // The running program, hashed: two different builds refuse each other.
@@ -211,7 +211,7 @@ void afterField() {
     // Outside fights (the menus, the select screens) each player is told which side is theirs: on one machine the
     // game's two-player screens show both cursors alike (the user, 2026-11-04: which fighter the other picked was unclear).
     // The log says when the line comes and goes (tool runs, which have no window, check it so).
-    if(const auto frames=onlineFightFrames();frames!=online.fight_frames) {online.fight_frames=frames;online.fight_seen=online.fields;}
+    if(const auto frames=live_settings::fightPictures();frames!=online.fight_frames) {online.fight_frames=frames;online.fight_seen=online.fields;}
     const bool fighting=online.fight_frames && online.fields-online.fight_seen<60;
     if(fighting!=online.fighting || online.fields==1) {
         online.fighting=fighting;

@@ -2,6 +2,7 @@
 #include "gs/gpu/gpu_gs_mirror.h"
 #include "gs/gpu/in_between_frames.h"
 #endif
+#include "host/live_settings.h"
 #include "host/viewer_window.h"
 #include "gs/textures/gs_texture_names.h"
 #include "probe_state.h"
@@ -31,16 +32,9 @@
 #include "vu/vu1_program.h"
 #include "ee/ee_runtime.h"
 #include "ee/dma_chain.h"
-#include "ee/game_patches.h"
 #include "ee/guest_image.h"
-#include "ee/struggle_buttons.h"
-#include "ee/voice_lines.h"
-#include "ee/hud_widescreen.h"
 #include "ee/native_functions.h"
 #include "native/game_block.h"
-#include "ee/online_view.h"
-#include "ee/online_menus.h"
-#include "ee/online_lock_on.h"
 #include "ee/ps2_runtime_macros.h"
 #include "ee/state_hash.h"
 #include <algorithm>
@@ -180,8 +174,9 @@ int main(int argc, char** argv) {
     }
     stopPowerThrottling();
     try {
+        live_settings::atStart(); // A player's run: the switches from their settings file.
         prepareOnlineSession(); // BT2_NET: before anything reads the switches a session sets.
-        if (argc != probe_argument_count) throw std::runtime_error("Usage: bt2-entry-probe STOP_REPORT DISC_IMAGE");
+        if (argc != probe_argument_count) throw std::runtime_error("Usage: bt2-native STOP_REPORT DISC_IMAGE");
         // The game's memory at its start, made from the player's disc image (ee/guest_image.h).
         const std::vector<std::uint8_t> image = guestImage(gameExecutableFromDisc(argv[2]));
         EeRuntime runtime;
@@ -292,7 +287,7 @@ int main(int argc, char** argv) {
         } drop_summary;
         // BT2_FAST_FORWARD: the whole run in fast forward, as when its key is held (to measure it).
         if (pacer && std::getenv("BT2_FAST_FORWARD")) pacer->free_run = true;
-        // BT2_FAST_LOADING=1 (the setting "Fast loading"): silent loading waits run free (host/loading_skip.h).
+        // BT2_FAST_LOADING=1 (always on for a player): silent loading waits run free (host/loading_skip.h).
         static struct FastLoading {
             bool on = false;LoadingSkip skip;
             ~FastLoading() {if (on) std::cerr << std::dec << "Fast loading: " << skip.fields << " fields run free." << std::endl;}
@@ -588,17 +583,10 @@ int main(int argc, char** argv) {
         // Viewer mode: present the displayed framebuffer at each flip; keep the last frame visible after
         // the run stops until the window is closed. Closing the window during a run ends the process.
         const char* scale = std::getenv("BT2_VIEWER_SCALE");
-        static bool hud_at_4_3 = false; // Widescreen with the fight HUD at 4:3 (ee/hud_widescreen.h).
         static ViewerWindow viewer(scale && std::string_view(scale) == "stretch" ? ViewerWindow::Scaling::Stretch : ViewerWindow::Scaling::Integer);
-        {   // The widescreen patch draws 16:9; the window shows it so.
-            const char* patches = std::getenv("BT2_GAME_PATCHES");
-            for (const GamePatch* patch : parseGamePatches(patches ? patches : "")) if (patch->name == "widescreen") {
-                viewer.setWidescreen(true);
-                // The fight HUD at its own proportions (ee/hud_widescreen.h, installed below); BT2_HUD_STRETCHED=1 (the
-                // setting "Fight HUD at 4:3" off) leaves it stretched with the picture.
-                const char* stretched = std::getenv("BT2_HUD_STRETCHED");
-                if (!stretched || std::string_view(stretched) != "1") hud_at_4_3 = true;
-            }
+        {   // In widescreen the game draws 16:9; the window shows it so.
+            const char* wide = std::getenv("BT2_WIDESCREEN");
+            if (wide && std::string_view(wide) == "1") viewer.setWidescreen(true);
         }
         if (std::getenv("BT2_VIEWER_FULLSCREEN")) viewer.setLayout(2, true); // Tool runs: the player's fullscreen layout.
         struct ViewerHold {bool active;~ViewerHold(){if(active && viewer.opened())viewer.waitUntilClosed();}} viewer_hold{viewer_mode && !std::getenv("BT2_VIEWER_CLOSE")}; // BT2_VIEWER_CLOSE: the window closes with the run (automated runs with a window).
@@ -612,7 +600,8 @@ int main(int argc, char** argv) {
         static std::unique_ptr<PlayerSession> player;
         static std::ofstream pad_record;
         if (std::getenv("BT2_HOST_INPUT")) {
-            if (!viewer_mode) throw std::runtime_error("BT2_HOST_INPUT needs the viewer");
+            // BT2_SETTINGS_TEST: also without a window, as fast as it goes.
+            if (!viewer_mode && !std::getenv("BT2_SETTINGS_TEST")) throw std::runtime_error("BT2_HOST_INPUT needs the viewer");
             host_input = std::make_unique<HostInput>();
             runtime.on_pad_input = [] {
                 if (!viewer.focused()) return PadInput{};
@@ -638,8 +627,11 @@ int main(int argc, char** argv) {
             if (const char* settings_path = std::getenv("BT2_PLAYER_SETTINGS")) {
                 player = std::make_unique<PlayerSession>(settings_path, viewer, *host_input, runtime.audio_mixer, pacer.get());
                 player->online = std::getenv("BT2_NET") != nullptr;
+                player->card_folder = runtime.memory_card_folder;
                 runtime.on_pad_input = [] { return player->padInput(); };
-                if (player->settings.second_controller) runtime.on_pad2_input = [] { return player->pad2Input(); }; // Port 2 connected.
+                // Port 2: the player may connect a controller there while the game runs.
+                runtime.on_pad2_input = [] { return player->pad2Input(); };
+                runtime.pad2_connected = [] { return player->settings.second_controller; };
             }
             if (const char* path = std::getenv("BT2_PAD_RECORD")) {
                 pad_record.open(path);
@@ -702,7 +694,8 @@ int main(int argc, char** argv) {
             throw std::runtime_error("BT2_GPU_GS must be on: the GPU renderer is the only renderer");
         {
             // BT2_SUPER_SAMPLING=<1|2|4|8|16>: samples per pixel; 4 or more scan out at twice the resolution.
-            const unsigned super_sampling = std::getenv("BT2_SUPER_SAMPLING") ? static_cast<unsigned>(std::stoul(std::getenv("BT2_SUPER_SAMPLING"))) : 1u;
+            static unsigned super_sampling = 1;
+            super_sampling = std::getenv("BT2_SUPER_SAMPLING") ? static_cast<unsigned>(std::stoul(std::getenv("BT2_SUPER_SAMPLING"))) : 1u;
             gpu_mirror.attach(runtime.gs_sink, super_sampling);
             probe_gs_memory = [] {return gpu_mirror.readVram();}; // BT2_REPLAY_CALL's GS memory (call_replay.cpp).
             // The names follow the renderer on the GS thread (gs/gpu/gpu_gs_mirror.h), not the game's sink.
@@ -710,23 +703,23 @@ int main(int argc, char** argv) {
             if (std::getenv("BT2_GPU_TIMESTAMPS")) gpu_mirror.enableTimestamps(); // GPU time by stage, printed at the end.
             // BT2_HD_TEXTURES=<pack folder>[:<budget in MB; default: half the card's free video memory>]: draw with a
             // PCSX2 texture pack's replacements (docs/plans/graphics/HD_TEXTURES_PLAN.md). BT2_HD_BUTTONS=xbox: the
-            // pack's Xbox button art instead of its PlayStation art. BT2_TEXTURE_OVERRIDES=<folder>: the port's own
-            // replacements for a setting (the beam struggle prompt, ee/struggle_buttons.h), over the pack's; without a
-            // pack they are the only replacements.
-            const char* overrides = std::getenv("BT2_TEXTURE_OVERRIDES");
-            if (overrides && !std::getenv("BT2_HD_TEXTURES")) {
-                texture_name_log.names.count_drawn = !texture_name_log.path.empty();
-                gpu_mirror.enableHdTextures(overrides, 0, texture_name_log.names, true, overrides);
-            }
-            if (const char* hd = std::getenv("BT2_HD_TEXTURES")) {
+            // pack's Xbox button art instead of its PlayStation art.
+            static const auto start_hd_textures = [] {
+                const char* hd = std::getenv("BT2_HD_TEXTURES");
+                if (!hd) return;
+                texture_name_log.names.count_drawn = !texture_name_log.path.empty(); // Only the naming log counts draws.
                 std::string folder = hd;std::uint64_t budget_mb = 0;
                 if (const auto colon = folder.rfind(':'); colon != std::string::npos && colon > 1) {budget_mb = std::stoull(folder.substr(colon + 1));folder.resize(colon);}
-                texture_name_log.names.count_drawn = !texture_name_log.path.empty(); // Only the naming log counts draws.
                 const char* buttons = std::getenv("BT2_HD_BUTTONS");
                 if (buttons && std::string_view(buttons) != "xbox" && std::string_view(buttons) != "playstation")
                     throw std::runtime_error("BT2_HD_BUTTONS must be xbox or playstation");
-                gpu_mirror.enableHdTextures(folder, budget_mb << 20, texture_name_log.names, !buttons || std::string_view(buttons) == "playstation",
-                                            overrides ? std::filesystem::path(overrides) : std::filesystem::path());
+                gpu_mirror.enableHdTextures(folder, budget_mb << 20, texture_name_log.names, !buttons || std::string_view(buttons) == "playstation");
+            };
+            start_hd_textures();
+            // A player may turn HD textures on later: their names must have followed GS memory from the start.
+            if (live_settings::playing() && !gpu_mirror.hasHdTextures()) {
+                texture_name_log.names.count_drawn = !texture_name_log.path.empty();
+                gpu_mirror.nameTextures(texture_name_log.names);
             }
             // BT2_SIXTY_FPS=1 (the setting "60 fps battles"): a picture between each two fight frames, drawn
             // from the game's commands by a second renderer (gs/gpu/in_between_frames.h); the game is unchanged.
@@ -750,12 +743,13 @@ int main(int argc, char** argv) {
                 runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr; // field_picture checks in_between.
                 in_between_started = false;in_between.reset();
             };
-            if (const char* sixty = std::getenv("BT2_SIXTY_FPS")) {
+            // `running`: turned on in the middle of a game.
+            static const auto make_in_between = [&runtime, viewer_mode](std::string_view sixty, bool running) {
                 if (std::getenv("BT2_VIF1_DUMP") || std::getenv("BT2_VIF1_REPLACE")) throw std::runtime_error("BT2_SIXTY_FPS excludes BT2_VIF1_DUMP and BT2_VIF1_REPLACE");
                 in_between = std::make_unique<InBetweenFrames>(gpu_mirror, runtime.vif1, super_sampling,
-                                                               std::getenv("BT2_HD_TEXTURES") != nullptr || std::getenv("BT2_TEXTURE_OVERRIDES") != nullptr,
-                                                               std::string_view(sixty) == "replay");
-                in_between->scan_replay = std::string_view(sixty) == "check"; // "In-between" pictures drawn all the way to the newer frame.
+                                                               gpu_mirror.hasHdTextures(), sixty == "replay");
+                if (running) in_between->continueFrom(runtime.gs_sink);
+                in_between->scan_replay = sixty == "check"; // "In-between" pictures drawn all the way to the newer frame.
                 if (const char* view = std::getenv("BT2_ONLINE_VIEW")) in_between->hideView(3 - unsigned(std::atoi(view))); // As the main renderer (below).
                 runtime.take_vif1_transfer = [&runtime](std::vector<std::uint32_t>& words) {
                     return in_between->takeVif1Transfer(words);
@@ -836,7 +830,8 @@ int main(int argc, char** argv) {
                     if (gpu_mirror.presentPictureOf(in_between->renderer(), field)) {++in_between->shown;sixty_fps::direct_shown = true;}
                 };
                 std::cerr << "60 fps battles: in-between pictures on" << (in_between->replay_only ? " (replay check)" : "") << std::endl;
-            }
+            };
+            if (const char* sixty = std::getenv("BT2_SIXTY_FPS")) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
@@ -863,7 +858,7 @@ int main(int argc, char** argv) {
             // `display`: the registers that will show the frame. Whether they started.
             using PairClock = std::chrono::steady_clock;
             static std::function<bool(const std::array<std::uint64_t, 15>&, PairClock::time_point, PairClock::duration, unsigned)> show_early_sixty;
-            if (viewer_mode && pacer && in_between)
+            if (viewer_mode && pacer && (in_between || live_settings::playing()))
                 show_early_sixty = [&runtime](const std::array<std::uint64_t, 15>& display, PairClock::time_point field_end, PairClock::duration limit, unsigned field) {
                     // Neither picture waits on this thread: the main renderer's is scanned out by its own GS thread after the
                     // list's packets (a scanout here waited about 4 ms for them), the in-between one on its thread; whichever
@@ -949,7 +944,14 @@ int main(int argc, char** argv) {
             // BT2_LOW_INPUT_LAG=1 (the setting "Low input lag"; host/early_picture.h): at the end of a field that flipped,
             // the next picture (drawn by then) goes out, at the moment such pictures are usually ready, before the field's
             // deadline is waited for. Not with BT2_PICTURE_AT_DEADLINE or in an online session.
-            if (viewer_mode && pacer && std::getenv("BT2_LOW_INPUT_LAG") && std::string_view(std::getenv("BT2_LOW_INPUT_LAG")) == "1"
+            static const bool low_lag_on = live_settings::on("BT2_LOW_INPUT_LAG"); // Always in a player's run (host/live_settings.cpp).
+            static const auto decide_early = [] {
+                const auto off = [](const char* name) {return std::getenv(name) && std::string_view(std::getenv(name)) == "0";};
+                const bool usable = low_lag::field_picture && viewer.gpuPresented() && !(in_between && (in_between->replay_only || in_between->scan_replay));
+                sixty_fps::early = usable && in_between && !delay_fights && !off("BT2_SIXTY_FPS_EARLY");
+                early_frames = usable && !off("BT2_EARLY_FRAMES");
+            };
+            if (viewer_mode && pacer && low_lag_on
                 && !std::getenv("BT2_PICTURE_AT_DEADLINE") && !std::getenv("BT2_NET")) {
                 // Low input lag's picture (the next flip's, complete at this field's end), scanned out by the main renderer's
                 // GS thread after the field's packets and presented from there at the same moment of every field: when 99%
@@ -1021,13 +1023,9 @@ int main(int argc, char** argv) {
                 } low_lag_summary;
                 std::cerr << "Low input lag: on" << std::endl;
                 // With 60 fps battles, early pictures (sixty_fps::early); the list's field is found as for early fight frames.
-                const auto off = [](const char* name) {return std::getenv(name) && std::string_view(std::getenv(name)) == "0";};
-                if (in_between && !in_between->replay_only && !in_between->scan_replay && viewer.gpuPresented() && !delay_fights && !off("BT2_SIXTY_FPS_EARLY")) {
-                    sixty_fps::early = true;
-                    std::cerr << "60 fps battles: early pictures on" << std::endl;
-                }
-                if (viewer.gpuPresented() && !(in_between && (in_between->replay_only || in_between->scan_replay)) && !off("BT2_EARLY_FRAMES")) {
-                    early_frames = true;
+                decide_early();
+                if (sixty_fps::early) std::cerr << "60 fps battles: early pictures on" << std::endl;
+                if (early_frames) {
                     if (const char* folder = std::getenv("BT2_EARLY_CHECK")) early_check.folder = folder;
                     std::cerr << "Early fight frames: on" << (early_check.folder.empty() ? "" : " (check)") << std::endl;
                 }
@@ -1113,7 +1111,7 @@ int main(int argc, char** argv) {
                         const Clock::duration period = pacer->period();
                         // 60 fps: its in-between picture at the usual moment after the field's start (finished up to two fields
                         // after it: the list comes late in the field), its own picture a field later.
-                        if (show_early_sixty && show_early_sixty(registers, field_start, 2 * period, flip)) return true;
+                        if (in_between && show_early_sixty && show_early_sixty(registers, field_start, 2 * period, flip)) return true;
                         // Scanned out and presented from the main renderer's GS thread after the frame's packets, at the same
                         // moment of every field (as Low input lag's pictures): the game's thread waits for neither.
                         static unsigned turn = 0;
@@ -1163,10 +1161,50 @@ int main(int argc, char** argv) {
             static const auto end_if_closed = [] {
                 if (viewer.closed()) {std::cerr << "Viewer closed; ending the run." << std::endl; std::exit(0);}
             };
+            // The settings the player changed in the menu, from the next picture on (host/live_settings.h).
+            static std::array<std::string, 4> renderer_settings;
+            static const auto rendererSettings = [] {
+                std::array<std::string, 4> values;std::size_t n = 0;
+                for (const char* name : {"BT2_SUPER_SAMPLING", "BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_SIXTY_FPS"}) {
+                    const char* value = std::getenv(name);values[n++] = value ? value : "";
+                }
+                return values;
+            };
+            renderer_settings = rendererSettings();
+            static const auto follow_settings = [&runtime] {
+                if (!player || player->online || !player->takeChanged()) return;
+                live_settings::write(player->settings);
+                live_settings::toGame(runtime.memory());
+                viewer.setWidescreen(player->settings.widescreen);
+                // The renderer. A change of it ends the in-between pictures' renderer first, which is then made again as the
+                // main one is: they share the device, the pack and the size of the states handed over.
+                const auto now = rendererSettings();
+                if (now != renderer_settings) {
+                    const auto before = std::exchange(renderer_settings, now);
+                    const auto changed = [&](std::size_t from, std::size_t to) {return !std::equal(now.begin() + from, now.begin() + to, before.begin() + from);};
+                    if (in_between) {
+                        try {in_between->wait();} catch (const std::exception& e) {std::cerr << "60 fps battles: " << e.what() << std::endl;}
+                        runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
+                        in_between_started = false;delayed_main.pending = false;in_between.reset();
+                        sixty_fps::direct = false;
+                    }
+                    if (changed(1, 3)) {
+                        gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
+                        try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
+                    }
+                    if (changed(0, 1)) {
+                        super_sampling = player->settings.super_sampling;
+                        gpu_mirror.change([](GpuGsBackend& gpu) {gpu.setSuperSampling(super_sampling);});
+                    }
+                    if (player->settings.sixty_fps) make_in_between("1", true);
+                }
+                decide_early();
+            };
             runtime.on_display_flip = [&runtime, viewer_mode] {
+                follow_settings();
                 const auto flip = runtime.gs_display_flips;
                 // Run-ahead: in its fights pictures are shown when their lists are drawn, at the flips none (probe/run_ahead.h).
-                static const bool loads_followed = (gpu_mirror.followLoads(runtime.memory()), true);(void)loads_followed;
+                gpu_mirror.followLoads(runtime.memory()); // Once for each pack.
                 gpu_mirror.noteLoads(std::uint64_t(runtime.ncmd_read_calls) + runtime.fileio_calls + runtime.load_poll_idles + runtime.file_load_idles + runtime.asset_poll_idles, in_between != nullptr && sixty_fps::fight_waits > 0);
                 if (run_ahead::requested()) {
                     run_ahead::flipped(runtime.gs_privileged);
@@ -1199,7 +1237,7 @@ int main(int argc, char** argv) {
                 // The worker's last frame ends before the main renderer's flip (they share the device and the HD pack).
                 bool in_between_ready = false;
                 // Checks and snapshots wait for the frame; play only keeps the in-between thread within a frame of the game.
-                static const bool exact_in_between = in_between && (in_between->replay_only || in_between->scan_replay || std::getenv("BT2_SIXTY_FPS_SNAPSHOT"));
+                const bool exact_in_between = in_between && (in_between->replay_only || in_between->scan_replay || std::getenv("BT2_SIXTY_FPS_SNAPSHOT"));
                 if (in_between) try {if (exact_in_between) in_between_ready = in_between->wait();else in_between->keepPace(pacer && !pacer->freeRun());} catch (const std::exception& e) {stop_in_between(e);}
                 gpu_mirror.flip();
                 {
@@ -1435,9 +1473,6 @@ int main(int argc, char** argv) {
             };
             std::cerr << "VIF1 replacement at flip " << at_flip << ": " << replacements.size() << " transfers" << std::endl;
         }
-        // BT2_GAME_PATCHES=<name>[,<name>]: the player's optional patches of the executable (ee/game_patches.h).
-        if (const char* list = std::getenv("BT2_GAME_PATCHES"))
-            for (const GamePatch* patch : parseGamePatches(list)) {applyGamePatch(runtime.memory(), *patch);std::cerr << "Game patch: " << patch->name << std::endl;}
         loadStartupEvidence(runtime,argv);
         constexpr std::uint32_t zero_start=startup_zero_start,zero_end=startup_zero_end;
         runtime.expectStartupZeroRegion(zero_start, zero_end);
@@ -1462,13 +1497,11 @@ int main(int argc, char** argv) {
         auto replacements = installGameBlock(runtime, gameBlockFolder());
         for (const auto& replacement : nativeReplacements()) replacements.push_back(replacement);
         if (const char* check = std::getenv("BT2_NATIVE_CHECK")) installNativeCheck(runtime, check, replacements);
-        // BT2_ONLINE_VIEW=1|2 (online battles): the local player, whose view alone is shown full screen (ee/online_view.h).
+        // BT2_ONLINE_VIEW=1|2 (online battles): the local player, whose view alone is shown full screen: the C
+        // makes both views so (PcSettings.onlineSide), the renderer leaves out the other one.
         if (const char* view = std::getenv("BT2_ONLINE_VIEW")) {
             const unsigned player = unsigned(std::atoi(view));
             if (player != 1 && player != 2) throw std::runtime_error("BT2_ONLINE_VIEW is 1 or 2");
-            if (!registerOnlineView(runtime, player)) throw std::runtime_error("BT2_ONLINE_VIEW: the game's view setup is not the expected code");
-            if (!registerOnlineMenus(runtime)) throw std::runtime_error("BT2_ONLINE_VIEW: the game's pause menu is not the expected code");
-            if (!registerOnlineLockOn(runtime)) throw std::runtime_error("BT2_ONLINE_VIEW: the fighters' frame update is not the expected code");
             runtime.gs_sink.hidden_view = 3 - player;
         }
         // BT2_REPLAY_CALL (docs/plans/validation/PCSX2_COMPARISON_PLAN.md): one function on a state captured from PCSX2, then exit.
@@ -1484,25 +1517,13 @@ int main(int argc, char** argv) {
                 title_start(rdram, ctx, base);
             });
         }
-        // Widescreen with the setting "Fight HUD at 4:3": each HUD piece placed at 4:3 where the game computes it.
-        if (hud_at_4_3) {
-            static struct HudSummary {~HudSummary() {
-                const auto c = hud_widescreen::counts();
-                std::cerr << std::dec << "Fight HUD at 4:3: " << c.records << " pieces, " << c.copies << " radar copies and " << c.texts << " texts placed." << std::endl;
-            }} hud_summary;
-            std::cerr << (hud_widescreen::install(runtime, 0.75f) ? "Fight HUD at 4:3: on." : "Fight HUD at 4:3: the game's code differs; stretched.") << std::endl;
-        }
-        // Super Saiyan 2 Goku's English win lines, two files early on the disc (ee/voice_lines.h).
-        if (!voice_lines::install(runtime)) std::cerr << "Win lines: the game's code differs; as on the disc." << std::endl;
-        // BT2_STRUGGLE_BUTTONS=1 (the setting "Struggle buttons"): Square and Cross push in a beam struggle.
-        if (const char* buttons = std::getenv("BT2_STRUGGLE_BUTTONS"); buttons && std::string_view(buttons) == "1")
-            std::cerr << (struggle_buttons::install(runtime) ? "Beam struggles by buttons: on." : "Beam struggles by buttons: the game's code differs; off.") << std::endl;
+        live_settings::toGame(runtime.memory()); // What the game's own C reads (../bt2-decomp, include/pc_settings.h).
         // BT2_START_BATTLE / BT2_START_SCREEN / BT2_START_EPISODE: a CPU-against-CPU battle, a screen or a
         // story episode without input, for tool runs (game_starter.h).
         {
             const char* battle = std::getenv("BT2_START_BATTLE");
             const char* screen = std::getenv("BT2_START_SCREEN");
-            if ((battle || (screen && !std::getenv("BT2_NET"))) && std::getenv("BT2_PLAYER_SETTINGS")) throw std::runtime_error("BT2_START_BATTLE and BT2_START_SCREEN are for tool runs, not a player's session");
+            if ((battle || (screen && !std::getenv("BT2_NET"))) && std::getenv("BT2_PLAYER_SETTINGS") && !std::getenv("BT2_SETTINGS_TEST")) throw std::runtime_error("BT2_START_BATTLE and BT2_START_SCREEN are for tool runs, not a player's session");
             if ((std::getenv("BT2_PAD2_SCRIPT") || std::getenv("BT2_PAD2_LIVE")) && std::getenv("BT2_PLAYER_SETTINGS")) throw std::runtime_error("BT2_PAD2_SCRIPT and BT2_PAD2_LIVE are for tool runs, not a player's session");
             const char* episode = std::getenv("BT2_START_EPISODE");
             if ((battle != nullptr) + (screen != nullptr) + (episode != nullptr) > 1) throw std::runtime_error("BT2_START_BATTLE, BT2_START_SCREEN and BT2_START_EPISODE exclude each other");
@@ -1516,6 +1537,7 @@ int main(int argc, char** argv) {
                     if (start.players > 2) throw std::runtime_error("BT2_START_BATTLE_PLAYER is 1 or 2");
                 }
                 if (const char* level = std::getenv("BT2_START_BATTLE_CPU_LEVEL")) start.cpu_level = static_cast<std::uint32_t>(std::stoul(level));
+                if (const char* rule = std::getenv("BT2_START_BATTLE_TIME")) start.time_rule = static_cast<std::uint32_t>(std::stoul(rule));
                 start.struggle_cpu = std::getenv("BT2_START_BATTLE_STRUGGLE_CPU") && std::string_view(std::getenv("BT2_START_BATTLE_STRUGGLE_CPU")) == "1";
                 installBattleStarter(runtime, start);
             }
@@ -1561,7 +1583,7 @@ int main(int argc, char** argv) {
             });
         }
         // The fight's frame functions mark EeRuntime::fight_step while they run (fight frames for 60 fps and the drop
-        // log) and the HUD they build as a fight's (ee/hud_widescreen.h).
+        // log).
         {
             static PS2Runtime::RecompiledFunction original_steps[2] = {};
             struct InStep {

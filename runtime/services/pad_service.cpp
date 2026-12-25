@@ -37,7 +37,7 @@ bool EeRuntime::nativePadCall(std::uint8_t* rdram,R5900Context* context,const Si
     if(r.send_size!=dbc_words*4 || r.recv_size!=dbc_words*4 || r.receive!=r.send_source)throw UnsupportedSyscall(0x77,context->pc);
     auto& state=nativePadState();
     std::array<std::uint32_t,dbc_words> w;for(unsigned n=0;n<dbc_words;++n)w[n]=read32(rdram,r.send_source+n*4);
-    const auto port_result=[&](std::uint32_t port){return port==0 || state.second?dbc_connected:dbc_no_device;};
+    const auto port_result=[&](std::uint32_t port){return port==0 || state.connected2?dbc_connected:dbc_no_device;};
     bool startup=false;
     if(server.id==dbc_main) {
         switch(r.rpc_number) {
@@ -56,7 +56,7 @@ bool EeRuntime::nativePadCall(std::uint8_t* rdram,R5900Context* context,const Si
         case dbc_attach: w[1]=0;break;
         case dbc_query:
             if(w[1]!=0x1038002 && w[1]!=0x101800C)throw UnsupportedSyscall(0x77,context->pc);
-            if(w[0]==0 || state.second){w[2]=1;w[3]=w[1]==0x1038002?3:1;}
+            if(w[0]==0 || state.connected2){w[2]=1;w[3]=w[1]==0x1038002?3:1;}
             w[dbc_result]=port_result(w[0]);break;
         default: throw UnsupportedSyscall(0x77,context->pc);
         }
@@ -80,6 +80,7 @@ NativePadState& EeRuntime::nativePadState() {
         if(const char* script=std::getenv("BT2_PAD_SCRIPT");script && !on_pad_input)native_pad_->pad.script=PadScript::parse(script);
         if(const char* script=std::getenv("BT2_PAD2_SCRIPT");script && !on_pad2_input) {native_pad_->pad2.script=PadScript::parse(script);native_pad_->second=true;}
         if(on_pad2_input)native_pad_->second=true;
+        native_pad_->connected2=native_pad_->second && (!pad2_connected || pad2_connected());
     }
     return *native_pad_;
 }
@@ -89,7 +90,7 @@ bool EeRuntime::padButtonsHeld() const {
 }
 
 std::optional<PadInput> EeRuntime::padHeld(unsigned port) const {
-    if(!native_pad_ || (port && !native_pad_->second))return std::nullopt;
+    if(!native_pad_ || (port && !native_pad_->connected2))return std::nullopt;
     const auto& pad=port?native_pad_->pad2:native_pad_->pad;
     return PadInput{std::uint16_t(~pad.buttons),pad.sticks};
 }
@@ -101,8 +102,13 @@ void EeRuntime::readPadInput(NativePadState& state) {
     if(on_pad_step && state.pad.script_steps!=steps)on_pad_step(state.pad.field,{std::uint16_t(~state.pad.buttons),state.pad.sticks});
     if(state.second) {
         state.pad2.advanceField();
+        // Plugged in or out while the game runs: its library finds out by itself, by the port's answers and its blocks.
+        if(const bool now=!pad2_connected || pad2_connected();now!=state.connected2) {
+            state.connected2=now;
+            if(state.transfers)write32(memory_.data(),state.table+4,now);
+        }
         if(on_pad2_input) {
-            const auto input=on_pad2_input();
+            const auto input=state.connected2?on_pad2_input():PadInput{};
             const PadInput before{std::uint16_t(~state.pad2.buttons),state.pad2.sticks};state.pad2.hold(input);
             if(on_pad2_change && input!=before)on_pad2_change(state.pad2.field,input);
         }
@@ -123,11 +129,11 @@ void EeRuntime::nativePadVblank(std::uint8_t* rdram) {
         // Detection complete: the socket table reports the connected device.
         checkMemory(rdram,state.table,128);
         for(unsigned n=0;n<dbc_detected_table.size();++n)write32(rdram,state.table+n*4,dbc_detected_table[n]);
-        if(state.second)write32(rdram,state.table+4,1);
+        if(state.connected2)write32(rdram,state.table+4,1);
     }
     writePadBlocks(state,state.transfers,state.transfers2);
     ++state.transfers;++native_pad_transfers;
-    if(state.open2)++state.transfers2;
+    if(state.open2 && state.connected2)++state.transfers2;
 }
 
 void EeRuntime::writePadBlocks(NativePadState& state,unsigned first,unsigned second) {
@@ -139,7 +145,7 @@ void EeRuntime::writePadBlocks(NativePadState& state,unsigned first,unsigned sec
     const auto block=nativePadBlock(state.pad,first);
     state.pad.buttons=own;
     for(unsigned n=0;n<block.size();++n)write32(rdram,buffer+n*4,block[n]);
-    if(state.open2) {
+    if(state.open2 && state.connected2) {
         const auto buffer2=state.buffers2[second%2];checkMemory(rdram,buffer2,128);
         const auto block2=nativePadBlock(state.pad2,second+1);
         for(unsigned n=0;n<block2.size();++n)write32(rdram,buffer2+n*4,block2[n]);

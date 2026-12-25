@@ -74,8 +74,17 @@ public:
     // GS memory as drawn so far (4 MB; the comparison with PCSX2, docs/plans/validation/PCSX2_COMPARISON_PLAN.md, step 7).
     std::vector<std::uint32_t> readVram() {const auto hold=use();const auto words=gpu_.readVram();return {words.begin(),words.end()};}
     void enableTimestamps() {const auto hold=use();gpu_.enableTimestamps();}
-    void enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons=true,
-                          const std::filesystem::path& overrides={});
+    void enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons=true);
+    // A change of the renderer in a running game: `fn` on the calling thread, with the GS threads standing still and their
+    // work submitted. With no second renderer attached.
+    void change(const std::function<void(GpuGsBackend&)>& fn) {drain();whilePaused([&]{fn(gpu_);});}
+    bool hasHdTextures() {return gpu_.hdTexturePack()!=nullptr;}
+    // A second renderer attached in the middle of a game: the GS registers as `primary`'s.
+    void continueFrom(GpuGsMirror& primary) {
+        primary.drain();
+        const auto hold=use();
+        gpu_.continueFrom(primary.gpu_);named_.state=primary.named_.state;
+    }
     // The GPU image of the displayed circuits, from the privileged registers the game last wrote and
     // the video mode of its SetGsCrt request (2 NTSC, 3 PAL), which sets SMODE1 on hardware.
     DisplayFrame scanout(const std::array<std::uint64_t,15>& privileged,unsigned crt_mode,unsigned field);

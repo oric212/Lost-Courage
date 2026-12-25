@@ -37,20 +37,15 @@ set(BT2_RUNTIME_SOURCES
     runtime/ee/ee_sound_dispatch.cpp
     runtime/ee/ee_thread_scheduler.cpp
     runtime/ee/frame_save.cpp
-    runtime/ee/game_patches.cpp
     runtime/ee/gs_downloads_later.cpp
     runtime/ee/guest_image.cpp
     runtime/ee/guest_interface.cpp
-    runtime/ee/hud_widescreen.cpp
     runtime/ee/ipu_block.cpp
     runtime/ee/ipu_csc.cpp
     runtime/ee/ipu_device.cpp
     runtime/ee/ipu_input.cpp
     runtime/ee/ipu_vlc.cpp
     runtime/ee/native_functions.cpp
-    runtime/ee/online_lock_on.cpp
-    runtime/ee/online_menus.cpp
-    runtime/ee/online_view.cpp
     runtime/ee/ps2_fpu.cpp
     runtime/ee/ps2_runtime_dispatch.cpp
     runtime/ee/ps2_runtime_memory.cpp
@@ -60,8 +55,6 @@ set(BT2_RUNTIME_SOURCES
     runtime/ee/sofdec_picture.cpp
     runtime/ee/start_code_scan.cpp
     runtime/ee/state_hash.cpp
-    runtime/ee/struggle_buttons.cpp
-    runtime/ee/voice_lines.cpp
     runtime/ee/vu0_macro.cpp
     runtime/ee/watched_memory.cpp
     runtime/gs/cpu/gs_command_sink.cpp
@@ -112,7 +105,6 @@ set(BT2_GPU_SOURCES
     runtime/gs/gpu/gs_render_thread.cpp
     runtime/gs/gpu/hd_texture_pack.cpp
     runtime/gs/gpu/native/alpha_fill.cpp
-    runtime/gs/gpu/native/dof_weight.cpp
     runtime/gs/gpu/native/fighters.cpp
     runtime/gs/gpu/native/filtered_layers.cpp
     runtime/gs/gpu/native/glow.cpp
@@ -134,7 +126,10 @@ add_library(bt2-recompiled OBJECT ${BT2_START_FUNCTIONS})
 set(BT2_PROGRAM_SOURCES
     runtime/gs/gpu/in_between_frames.cpp
     runtime/gs/gpu/same_output.cpp
+    runtime/host/bt2_native.rc
+    runtime/host/live_settings.cpp
     runtime/host/net_lockstep.cpp
+    runtime/host/save_files.cpp
     runtime/host/upnp_port.cpp
     runtime/probe/call_ram.cpp
     runtime/probe/call_replay.cpp
@@ -193,5 +188,5 @@ target_precompile_headers(bt2-native PRIVATE
     <algorithm> <array> <bit> <cstdint> <cstdlib> <cstring> <functional> <iostream> <map> <memory>
     <optional> <set> <span> <stdexcept> <string> <unordered_map> <vector> <immintrin.h>)
 
-target_link_libraries(bt2-native PRIVATE bt2-recompiled bt2-runtime bt2-gpu winmm xinput hid setupapi)
+target_link_libraries(bt2-native PRIVATE bt2-recompiled bt2-runtime bt2-gpu winmm xinput hid setupapi comdlg32 shell32 ole32)
 target_link_options(bt2-native PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)

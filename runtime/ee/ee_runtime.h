@@ -582,7 +582,7 @@ public:
     std::function<std::span<const std::uint32_t>(std::vector<std::uint32_t>&)> take_vif1_transfer;
     bool vif1_running=false; // While a VIF1 transfer runs: what reaches the GS sink is VU1's and VIF1's output.
     // While one of the fight's frame functions runs (0x102F30, 0x102E80, called from the fight loop 0x103000; counted by
-    // the probe's hooks): its 400-line wait makes a fight frame, and the HUD it builds is the fight's (ee/hud_widescreen.h).
+    // the probe's hooks): its 400-line wait makes a fight frame.
     unsigned fight_step=0;
     std::function<void()> on_field_end; // At each VBLANK, before anything of the next field runs (state hash); never changes guest state.
     std::function<PadInput()> on_pad_input; // Live controller input, asked once per field; unset for scripted runs.
@@ -594,6 +594,7 @@ public:
     void writePadBlocks(NativePadState& state,unsigned first,unsigned second); // The controllers' blocks of those numbers.
     NativePadState* openedPads() {return native_pad_.get();} // The controller service's state; null before it starts.
     std::function<void()> on_vif1_list_drawn; // After each display list sent by the VIF1 channel has run.
+    std::function<bool()> pad2_connected; // With on_pad2_input: whether that controller is connected now (none: always).
     std::function<PadInput()> on_pad2_input; // Live input of a controller in port 2, asked before on_pad_input (none: port 2 empty, or BT2_PAD2_SCRIPT).
     // Buttons pressed for the player in port 1 this field (a PadScript bit each, as PadInput::pressed), asked once per field
     // after the controller's own input; added to what the game reads, not to the controller's state (quick start,

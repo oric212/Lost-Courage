@@ -1,8 +1,8 @@
 // The clipboard, for online battles' connection codes (host/connection_code.h): the host's window copies its code for
-// a chat, the launcher pastes it. The clipboard is opened with the window as its owner (without one, EmptyClipboard
+// a chat, and the joiner's reply code is pasted into it. The clipboard is opened with the window as its owner (without one, EmptyClipboard
 // leaves no owner and the text may not stay) and again a few times when another program holds it for a moment
 // (clipboard history and chat programs read every change). The text is Unicode, which chat programs read.
-// What the pasted text gives is decided by pure functions the tests check.
+// What the pasted text gives is decided by pure functions.
 #pragma once
 #include "host/connection_code.h"
 #include <optional>

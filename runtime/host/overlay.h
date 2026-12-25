@@ -1,18 +1,25 @@
-// The in-game menu (docs/plans/launcher/LAUNCHER_PLAN.md, Overlay): shown over the dimmed game
+// The in-game menu: shown over the dimmed game
 // picture while the game stands still. Changes take effect and are saved at once.
 #pragma once
 #include "host/menu_host.h"
+#include "host/save_screens.h"
 #include "host/stall_watchdog.h"
+#include <vector>
 
-enum class OverlayResult {Resume,Title,Launcher,Quit};
+enum class OverlayResult {Resume,Title,EndOnline,Quit};
 
-// `applied` runs after every change, after the settings were saved. `close_after_ms` and `last_drawn`
-// serve the pause test: the menu closes by itself and hands back the last picture it drew.
-inline OverlayResult runOverlay(Settings& settings,const std::string& settings_path,ViewerWindow& window,HostInput& input,
-                                const DisplayFrame& picture,const std::function<void()>& applied,unsigned close_after_ms=0,DisplayFrame* last_drawn=nullptr);
+// For the pause test: the menu closes by itself after `close_after_ms`, `keys` are pressed in it meanwhile, and it hands
+// back the last picture it drew.
+struct OverlayTest {unsigned close_after_ms=0;std::vector<MenuKey> keys;DisplayFrame drawn;};
+
+// Share with Options (and the PS button) close the menu as they opened it.
+inline std::function<bool()> closedByItsButtons(HostInput& input) {
+    OverlayTrigger again;again.swallow();
+    return [&input,again]() mutable {return again.update(input.gamepad(),false);};
+}
 
 // An online battle's menu: both games stand still while it is open (`keep_alive`, run every 100 ms, keeps the session
-// going and throws when it ends), and it only resumes or ends the battle; Launcher: end it (the other player is told).
+// going and throws when it ends), and it only resumes or ends the battle (EndOnline: the other player is told).
 inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,const DisplayFrame& picture,const std::function<void()>& keep_alive,unsigned close_after_ms=0) {
     const stall_watchdog::Paused waiting; // The game stands still for the player (host/stall_watchdog.h).
     MenuHost host(window,input);host.close_after_ms=close_after_ms; // The pause test closes it by itself.
@@ -22,39 +29,52 @@ inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,cons
     main.entries.push_back(menuAction("End online battle",[&] {
         MenuScreen screen;screen.title="End the online battle?";
         screen.entries.push_back(menuAction("No, go back",[&host]{host.menu.close();}));
-        screen.entries.push_back(menuAction("Yes",[&host,&result]{result=OverlayResult::Launcher;host.finished=true;},"The other player is told, and you return to the launcher."));
+        screen.entries.push_back(menuAction("Yes",[&host,&result]{result=OverlayResult::EndOnline;host.finished=true;},"The other player is told, and the game closes."));
         host.menu.open(std::move(screen));
-    },"Leaves the battle and returns to the launcher; the other player is told."));
+    },"Leaves the battle and closes the game; the other player is told."));
     host.menu.open(std::move(main));
     host.menu.on_leave_root=[&]{host.finished=true;}; // Back resumes.
+    host.close_when=closedByItsButtons(input);
     host.every(100,keep_alive);
-    if(!host.run("BT2 Recomp - paused",&picture))return OverlayResult::Launcher; // The window closed: leave the battle.
+    if(!host.run("BT2 Native - paused",&picture))return OverlayResult::EndOnline; // The window closed: leave the battle.
     return result;
 }
 
-inline OverlayResult runOverlay(Settings& settings,const std::string& settings_path,ViewerWindow& window,HostInput& input,
-                                const DisplayFrame& picture,const std::function<void()>& applied,unsigned close_after_ms,DisplayFrame* last_drawn) {
+// The menu opens on the settings, on the tab and the row it was left at: a value is changed with left and right, a tab with
+// L1 and R1. Under every tab: Resume, Title screen, Quit game. Circle on it resumes. `applied` runs after every change,
+// after the settings were saved. `pack`: the HD texture pack's name for the setting (menu_screens::graphicsTab). `saves`: for
+// Import save and Export save; without a card they are not there.
+inline OverlayResult runOverlay(Settings& settings,const std::string& settings_path,ViewerWindow& window,HostInput& input,const DisplayFrame& picture,
+                                const std::function<void()>& applied,std::function<std::optional<std::string>()> pack,const save_screens::Places& saves,OverlayTest* test=nullptr) {
     const stall_watchdog::Paused waiting; // The game stands still for the player (host/stall_watchdog.h).
-    MenuHost host(window,input);host.close_after_ms=close_after_ms;
+    MenuHost host(window,input);
+    if(test) {host.close_after_ms=test->close_after_ms;host.test_keys=test->keys;}
     OverlayResult result=OverlayResult::Resume;
     const std::function<void()> changed=[&] {settings.save(settings_path);applied();};
     const auto confirmed=[&](const char* title,OverlayResult chosen) {
         MenuScreen screen;screen.title=title;
         screen.entries.push_back(menuAction("No, go back",[&host]{host.menu.close();}));
-        screen.entries.push_back(menuAction("Yes",[&host,&result,chosen]{result=chosen;host.finished=true;},"Progress that the game has not saved is lost."));
+        screen.entries.push_back(menuAction("Yes",[&host,&result,chosen]{result=chosen;host.finished=true;},"The game saves by itself between its screens; what came after that is lost."));
         host.menu.open(std::move(screen));
     };
-    MenuScreen main;main.title="Paused";
-    main.entries.push_back(menuAction("Resume",[&]{host.finished=true;}));
-    // The settings as in the launcher (menu_screens::settingsTabs), over the game.
-    main.entries.push_back(menuAction("Settings",[&]{host.menu.open(menu_screens::settingsTabs(host,settings,changed));},"Display, picture, controls, sound, loading."));
-    main.entries.push_back(menuAction("Return to the title screen",[&]{confirmed("Return to the title screen?",OverlayResult::Title);},"Starts the game again; the logos and films pass in fast forward."));
-    main.entries.push_back(menuAction("Quit to the launcher",[&]{confirmed("Quit to the launcher?",OverlayResult::Launcher);}));
-    main.entries.push_back(menuAction("Quit game",[&]{confirmed("Quit the game?",OverlayResult::Quit);}));
-    host.menu.open(std::move(main));
+    const std::vector<MenuEntry> actions{
+        menuAction("Resume",[&]{host.finished=true;}),
+        menuAction("Title screen",[&]{confirmed("Return to the title screen?",OverlayResult::Title);},"Starts the game again; the logos and films pass in fast forward."),
+        menuAction("Quit game",[&]{confirmed("Quit the game?",OverlayResult::Quit);}),
+    };
+    std::vector<MenuEntry> save_entries;
+    if(!saves.card.empty())save_entries=save_screens::entries(host,saves,[&]{result=OverlayResult::Title;host.finished=true;});
+    static unsigned last_tab=0,last_row=0;
+    host.menu.open(menu_screens::settingsTabs(host,settings,"Paused",changed,actions,std::move(pack),last_tab,save_entries));
+    host.menu.highlight(last_row);
     host.menu.on_leave_root=[&]{host.finished=true;}; // Back resumes.
-    const bool open=host.run("BT2 Recomp - paused",&picture);
-    if(last_drawn)*last_drawn=host.last_drawn;
+    host.close_when=closedByItsButtons(input);
+    const bool open=host.run("BT2 Native - paused",&picture);
+    {
+        const auto& left=host.menu.first();
+        last_tab=left.tab;last_row=left.entries[left.highlighted].card?0:left.highlighted;
+    }
+    if(test)test->drawn=host.last_drawn;
     if(!open)return OverlayResult::Quit;
     return result;
 }

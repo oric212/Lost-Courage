@@ -1,7 +1,7 @@
-// The game's logo on the launcher's first screen (docs/plans/launcher/LAUNCHER_PLAN.md, Style): a PNG
-// with transparency in the assets folder next to the programs (assets/logo.png, copied there by the
-// build from assets/launcher/logo.png). Read with the Windows imaging component and scaled with its
-// high-quality filter to the size a screen needs; without the file the screen has no logo.
+// The game's logo on an online battle's waiting screens (probe/online_session.cpp): a PNG with
+// transparency, assets/logo.png next to the program, which the player adds: the build makes none.
+// Read with the Windows imaging component and scaled with its high-quality filter to the size a
+// screen needs; without the file the screen has no logo.
 #pragma once
 #ifndef NOMINMAX
 #define NOMINMAX

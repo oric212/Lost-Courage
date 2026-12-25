@@ -99,6 +99,12 @@ public:
     static void registerRenderThread(unsigned index);
     // Privileged register by its index in the 0x12000000 block (address offset / 16).
     void privileged(unsigned index,std::uint64_t value);
+    // Changes in a running game (the player's settings; the backend made in a player's run, live_settings::playing). With no
+    // second renderer attached and everything else on the device standing still (GpuGsMirror::change).
+    void setSuperSampling(unsigned super_sampling);
+    void disableHdTextures(); // The original textures again; the names go on following the renderer's input.
+    // A second renderer made in the middle of a game: its GS registers as `primary`'s are now. GS memory comes with takeState.
+    void continueFrom(const GpuGsBackend& primary);
     // Scans out the displayed circuits for one field and reads the image back (empty when nothing is displayed).
     DisplayFrame scanout(unsigned field);
     // Scans out the displayed circuits for one field and keeps the image: its size, {0, 0} when nothing
@@ -114,8 +120,7 @@ public:
     // it has one. The summary line says what was found, loaded and dropped. `budget_bytes` 0: half of the video
     // memory the card has free now (at least 256 MB, at most 8 GB). `playstation_buttons`: the pack's
     // PlayStation button art (else its Xbox art).
-    void enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons=true,
-                          const std::filesystem::path& overrides={});
+    void enableHdTextures(const std::filesystem::path& pack,std::uint64_t budget_bytes,GsTextureNames& names,bool playstation_buttons=true);
     std::string hdTextureSummary() const;
     std::string nativePassSummary() const; // gs/gpu/native/native_passes.h
     HdTexturePack* hdTexturePack(); // The pack (null without one), for tests.

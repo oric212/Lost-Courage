@@ -1,5 +1,6 @@
 #include "gs/gpu/native/native_passes.h"
 #include "gs/gpu/native/native_pass.h"
+#include "host/live_settings.h"
 #include "device.hpp"
 #include <array>
 #include <atomic>
@@ -26,13 +27,9 @@ constexpr std::array passes{
     // step 6), on either queue. Off by default until checked; its first form, the GPU's rasterizer, was turned off by
     // the user on 2026-11-03 because it kept the in-between renderer on the graphics queue.
     NativePass{"fighters",NativePass::Off,fightersDraw,fighters,fightersPrepare},
-    // The depth of field's weights scaled by the user's setting "Depth of field" (docs/plans/graphics/IMAGE_QUALITY_PLAN.md
-    // step 5b); at the game's strength the renderer draws the pass.
-    NativePass{"dof-weight",NativePass::WithLighterDof,dofWeightDraw,dofWeight,dofWeightPrepare},
     // Render passes of whole-pixel full-screen layers (the depth's tint, alpha clears and copies), each pixel's samples
     // run through them with the renderer's arithmetic (docs/plans/graphics/NATIVE_FIGHT_RENDERING_PLAN.md, "Revision of
-    // 2026-12-15"). After dof-weight, whose weight layers keep render passes of their own. On (the user's decision of
-    // 2026-12-15: the fastest version measured).
+    // 2026-12-15"). On (the user's decision of 2026-12-15: the fastest version measured).
     NativePass{"screen-layers",NativePass::On,screenLayersDraw,screenLayers,screenLayersPrepare},
     // The blurred pictures of the depth of field and the bloom blended back over the frame, filtered per sample with the
     // renderer's own sampling (filtered_layers.cpp); with super-sampling only, on: the same output.
@@ -49,8 +46,7 @@ std::array<bool,passes.size()> enabledPasses() {
     const char* setting=std::getenv("BT2_NATIVE_PASSES");
     const std::string_view text(setting?setting:"");
     if(!setting || text.starts_with('-'))
-        for(std::size_t n=0;n<passes.size();++n)on[n]=passes[n].on_by_default==NativePass::On
-            || (passes[n].on_by_default==NativePass::WithLighterDof && dofStrength()<256);
+        for(std::size_t n=0;n<passes.size();++n)on[n]=passes[n].on_by_default==NativePass::On;
     if(!setting || text=="none")return on;
     for(std::size_t at=0;at<=text.size();) {
         const auto end=std::min(text.find(',',at),text.size());
@@ -115,8 +111,7 @@ struct NativePasses::State {
 
 NativePasses::NativePasses(ParallelGS::GSInterface& gs,Vulkan::Device& device):state_(std::make_unique<State>(gs,device)) {
     state_->on=enabledPasses();
-    const auto on=[this](std::string_view name) {for(std::size_t n=0;n<passes.size();++n)if(name==passes[n].name)return state_->on[n];return false;};
-    state_->context.ink_edges_on=on("ink-edges");state_->context.ink_band_on=on("ink-band");state_->context.dof_strength=dofStrength();
+    state_->context.ink_edges_on=nativePassEnabled("ink-edges");state_->context.ink_band_on=nativePassEnabled("ink-band");
     bool any=false;for(const bool on:state_->on)any=any || on;
     if(!any)return;
     gs.native_render_pass=[state=state_.get()](const NativeRenderPass& pass) {
@@ -134,7 +129,8 @@ NativePasses::NativePasses(ParallelGS::GSInterface& gs,Vulkan::Device& device):s
 
 void NativePasses::preparePrograms(Vulkan::Device& device) {
     const auto on=enabledPasses();
-    for(std::size_t n=0;n<passes.size();++n)if(on[n])passes[n].prepare(device);
+    for(std::size_t n=0;n<passes.size();++n)
+        if(on[n])passes[n].prepare(device);
 }
 
 NativePasses::~NativePasses() {

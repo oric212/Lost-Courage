@@ -268,8 +268,11 @@ std::filesystem::path gameBlockFolder() {
 }
 
 std::uint64_t gameBlockHash(const std::filesystem::path& folder) {
-    std::ifstream in(folder / "game.bin", std::ios::binary);
-    std::string text(std::istreambuf_iterator<char>(in), {});
+    std::string text;
+    for (const char* name : {"game.bin", "data.bin"}) {
+        std::ifstream in(folder / name, std::ios::binary);
+        text.append(std::istreambuf_iterator<char>(in), {});
+    }
     if (const char* names = std::getenv("BT2_GAME_OFF")) text += names;
     return nativeCodeHash({reinterpret_cast<const std::uint8_t*>(text.data()), text.size()});
 }

@@ -20,15 +20,13 @@ struct NativeContext {
     Vulkan::BufferHandle upload_buffer;
     const Vulkan::Buffer* upload(VkDeviceSize bytes);
     // The settings, read once as the renderer's passes start (the passes run per render pass: reading the environment
-    // there cost each GS thread about 2% of its time): the passes on (nativePassEnabled) and dofStrength.
+    // there cost each GS thread about 2% of its time): the passes on (nativePassEnabled).
     bool ink_edges_on=false,ink_band_on=false;
-    std::uint32_t dof_strength=256;
 };
 
 struct NativePass {
     const char* name;
-    // WithLighterDof: on when the depth of field is set lighter (BT2_DOF_STRENGTH below 100).
-    enum Default {Off,On,WithLighterDof} on_by_default;
+    enum Default {Off,On} on_by_default;
     bool (*draws)(const ParallelGS::RegisterState& registers);
     bool (*run)(const NativeRenderPass& pass,NativeContext& context);
     // Makes its compute programs, so the pipelines known to be needed can be compiled before the first frame.
@@ -66,10 +64,6 @@ void screenLayersPrepare(Vulkan::Device& device);
 bool filteredLayersDraw(const ParallelGS::RegisterState& registers); // filtered_layers.cpp
 bool filteredLayers(const NativeRenderPass& pass,NativeContext& context);
 void filteredLayersPrepare(Vulkan::Device& device);
-bool dofWeightDraw(const ParallelGS::RegisterState& registers); // dof_weight.cpp
-bool dofWeight(const NativeRenderPass& pass,NativeContext& context);
-void dofWeightPrepare(Vulkan::Device& device);
-std::uint32_t dofStrength(); // In 256ths of the game's weights (dof_weight.cpp).
 bool underwaterDraw(const ParallelGS::RegisterState& registers); // underwater.cpp
 bool underwater(const NativeRenderPass& pass,NativeContext& context);
 void underwaterPrepare(Vulkan::Device& device);

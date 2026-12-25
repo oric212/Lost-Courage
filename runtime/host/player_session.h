@@ -1,12 +1,12 @@
-// A game run for a player rather than for a test: the settings file decides the window, the
-// volumes and the controls; the in-game menu and fast forward are available. The game program
-// (runtime/game/game_main.cpp) starts the runtime with BT2_PLAYER_SETTINGS set to the settings file;
-// automated runs never set it.
+// A game run for a player rather than for a test: the settings file decides the window, the volumes and the controls; the
+// in-game menu and fast forward are available. tools/run.py --play starts the program so, with BT2_PLAYER_SETTINGS set to
+// the settings file; automated runs never set it.
 #pragma once
 #include <array>
 #include "host/flight_recorder.h"
 #include "host/frame_rate_display.h"
 #include "host/frame_pacer.h"
+#include "host/live_settings.h"
 #include "host/overlay.h"
 #include "host/press_latch.h"
 #include "services/audio_mixer.h"
@@ -16,11 +16,13 @@
 #include <cstdlib>
 #include <filesystem>
 #include <functional>
+#include <sstream>
+#include <utility>
 
 class PlayerSession {
 public:
-    static constexpr int launcher_exit_code=2; // The player chose "Quit to the launcher".
-    // The player chose "Return to the title screen": the game program starts the game again. Not 3, which is also what
+    static constexpr int left_online_exit_code=2; // The player ended the online battle.
+    // The player chose "Title screen": tools/run.py starts the game again. Not 3, which is also what
     // the C library's abort() ends a program with: a failure must never read as this choice.
     static constexpr int title_exit_code=6;
     static constexpr int online_ended_exit_code=4; // The online session ended by itself (the other player left): its reason is in the log.
@@ -36,31 +38,60 @@ public:
         :path_(std::move(path)),window_(window),input_(input),mixer_(mixer),pacer_(pacer) {
         if(auto loaded=Settings::load(path_))settings=*loaded;else throw std::runtime_error("No settings file at "+path_);
         apply();
+        // BT2_SETTINGS_TEST=<field>:<key>=<value>[;<key>=<value>...][,<field>:...]: at that field these settings change as
+        // the menu would change them (the file is left alone), to test each switch in a running game.
+        if(const char* test=std::getenv("BT2_SETTINGS_TEST")) {
+            std::istringstream all(test);std::string step;
+            while(std::getline(all,step,',')) {
+                const auto colon=step.find(':');
+                if(colon==std::string::npos)throw std::runtime_error("BT2_SETTINGS_TEST is <field>:<key>=<value>[;...][,...]");
+                std::string lines,line;std::istringstream in(step.substr(colon+1));
+                while(std::getline(in,line,';'))if(const auto at=line.find('=');at!=std::string::npos)lines+=line.substr(0,at)+" = "+line.substr(at+1)+"\n";
+                settings_tests_.push_back({unsigned(std::stoul(step)),lines});
+            }
+        }
+        // BT2_PAUSE_TEST_KEYS=<menu keys, one letter each>: pressed in that menu (U D L R, C confirm, B back, P and N the
+        // tab before and the next).
+        if(const char* keys=std::getenv("BT2_PAUSE_TEST_KEYS"))
+            for(const char* k=keys;*k;++k) {
+                const auto at=std::string_view("UDLRCBPN").find(*k);
+                if(at==std::string_view::npos)throw std::runtime_error("BT2_PAUSE_TEST_KEYS: U, D, L, R, C, B, P or N");
+                pause_test_.keys.push_back(MenuKey(at));
+            }
         // BT2_PAUSE_TEST=<field>:<milliseconds>[:<picture file>]: the in-game menu opens by itself at
         // that field, closes after that time and writes the last picture it drew (to reproduce what a
         // pause at a certain moment does, without a key press).
         if(const char* test=std::getenv("BT2_PAUSE_TEST")) {
             const std::string text(test);const auto first=text.find(':'),second=text.find(':',first+1);
             if(first==std::string::npos)throw std::runtime_error("BT2_PAUSE_TEST is <field>:<milliseconds>[:<picture file>]");
-            pause_test_field_=unsigned(std::stoul(text.substr(0,first)));pause_test_ms_=unsigned(std::stoul(text.substr(first+1,second==std::string::npos?second:second-first-1)));
+            pause_test_field_=unsigned(std::stoul(text.substr(0,first)));pause_test_.close_after_ms=unsigned(std::stoul(text.substr(first+1,second==std::string::npos?second:second-first-1)));
             if(second!=std::string::npos)pause_test_picture_=text.substr(second+1);
         }
     }
     bool fastForward() const {return fast_;}
+    // Whether a setting changed since the last call: the parts of the program that follow the settings then switch.
+    bool takeChanged() {return std::exchange(changed_,false);}
     // The picture under the in-game menu when it opens; without it, the last picture given to shown().
     // Set when pictures are shown on the GPU, which then reads the last one back only for the menu.
     std::function<DisplayFrame()> picture_source;
+    std::filesystem::path card_folder; // The memory card the game plays with, for the menu's Import save and Export save.
 
     // Once per field: the controller state for the game. Opens the in-game menu when its combination
     // is pressed (the game stands still meanwhile) and follows the fast forward key and button.
     PadInput padInput() {
-        if(pause_test_field_ && ++fields_==pause_test_field_) {
-            DisplayFrame drawn;
+        ++fields_;
+        for(const auto& test:settings_tests_)if(test.field==fields_) {
+            settings=Settings::parse(settings.text()+test.lines);changedNow();
+            std::fprintf(stderr,"Settings test at field %u: %s",fields_,test.lines.c_str());
+        }
+        if(pause_test_field_ && fields_==pause_test_field_) {
             takePicture();
-            if(online)runOnlineOverlay(window_,input_,picture_,online_keep_alive,pause_test_ms_);
-            else runOverlay(settings,path_,window_,input_,picture_,[this]{apply();},pause_test_ms_,&drawn);
-            if(!pause_test_picture_.empty() && drawn.width)writePpm(pause_test_picture_,drawn);
+            OverlayResult result=OverlayResult::Resume;
+            if(online)runOnlineOverlay(window_,input_,picture_,online_keep_alive,pause_test_.close_after_ms);
+            else result=menu(&pause_test_);
+            if(!pause_test_picture_.empty() && pause_test_.drawn.width)writePpm(pause_test_picture_,pause_test_.drawn);
             std::fprintf(stderr,"Pause test: menu shown at field %u over a picture of %u x %u\n",fields_,picture_.width,picture_.height);
+            if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Title?title_exit_code:0); // Its keys chose so.
         }
         const bool focused=window_.focused();
         // The record key: the flight recorder's last 20 s to the user folder, for a report (host/flight_recorder.h).
@@ -73,41 +104,46 @@ public:
         const auto players=assignPlayers(input_.gamepads());
         const auto& pad=players.one;
         const bool keyboard=focused && !(settings.second_controller && players.keyboard_two); // The keyboard plays port 2 then.
-        if(trigger_.update(pad,focused && HostInput::keyDown(VK_ESCAPE),settings.overlay_start_select)) {
+        if(trigger_.update(pad,focused && HostInput::keyDown(VK_ESCAPE))) {
             if(online) {openOnlineMenu();return {};}
             setFast(false);
             takePicture();
-            const auto result=runOverlay(settings,path_,window_,input_,picture_,[this]{apply();});
-            if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Launcher?launcher_exit_code:result==OverlayResult::Title?title_exit_code:0);
-            trigger_.swallow();swallow_=true;
+            const auto result=menu(nullptr);
+            if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Title?title_exit_code:0);
+            trigger_.swallow();swallow_=true;chord_.clear();
             return {};
         }
         const bool fast_button=settings.fast_forward_button<GamepadState::Count && pad.connected && pad.held(GamepadState::Button(settings.fast_forward_button));
         if(!online)setFast(fast_switch_.update((settings.fast_forward_key && HostInput::keyDown(std::uint8_t(settings.fast_forward_key))) || fast_button,settings.fast_forward_toggle));
-        auto mapped=mapInput(settings.mapping,masked(pad),[keyboard](std::uint8_t key){return keyboard && HostInput::keyDown(key);});
         // Each press since the last field, sampled between fields, given to the game so that its reads see it (press_latch.h).
         input_.sampleBetweenFields(std::vector<std::uint8_t>(settings.mapping.keys.begin(),settings.mapping.keys.end()));
         const auto presses=fieldPresses();
-        GamepadState pressed_pad=pad;
+        // Share and Options reach the game only when they are not the menu's (ChordGuard); a press between two fields counts
+        // as held in the second.
+        constexpr std::uint32_t chord=1u<<GamepadState::Start|1u<<GamepadState::Back;
+        GamepadState pressed_pad=pad,held_pad=pad;
         pressed_pad.buttons=presses.pads.empty()?0u:presses.pads.front();
+        held_pad.buttons=(pad.buttons&~chord)|(chord_.field(pad.buttons|pressed_pad.buttons)&chord);
+        pressed_pad.buttons&=~chord;
+        auto mapped=mapInput(settings.mapping,masked(held_pad),[keyboard](std::uint8_t key){return keyboard && HostInput::keyDown(key);});
         const auto pressed=mapInput(settings.mapping,masked(pressed_pad),[keyboard,&presses](std::uint8_t key){return keyboard && key && presses.keys[key];});
         mapped.pressed=latch_.field(mapped.pressed,pressed.pressed);
         // What was held when the menu closed (the button that confirmed Resume) reaches the game only after its release.
         if(swallow_) {if(mapped.pressed)mapped.pressed=0;else swallow_=false;}
         return mapped;
     }
-    // An online battle's menu (Resume, End online battle); ending it returns to the launcher, the other player told.
+    // An online battle's menu (Resume, End online battle); ending it ends the program, the other player told.
     void openOnlineMenu() {
         takePicture();
-        if(runOnlineOverlay(window_,input_,picture_,online_keep_alive)!=OverlayResult::Resume)std::exit(launcher_exit_code);
-        trigger_.swallow();swallow_=true;
+        if(runOnlineOverlay(window_,input_,picture_,online_keep_alive)!=OverlayResult::Resume)std::exit(left_online_exit_code);
+        trigger_.swallow();swallow_=true;chord_.clear();
     }
     // While an online game waits for the other player (no field is played, so padInput is not asked): the menu's
     // combination opens the online menu there too. Before, a player whose opponent had paused could do nothing until
     // they resumed (the user, 2026-11-12: pausing online froze the game and would not unpause).
     void menuWhileWaiting() {
         const auto players=assignPlayers(input_.gamepads());
-        if(trigger_.update(players.one,window_.focused() && HostInput::keyDown(VK_ESCAPE),settings.overlay_start_select))openOnlineMenu();
+        if(trigger_.update(players.one,window_.focused() && HostInput::keyDown(VK_ESCAPE)))openOnlineMenu();
     }
     // Once per field with "Player 2 controller" (asked before padInput): port 2's controller state, the second
     // gamepad's or, with one gamepad, the keyboard's (assignPlayers). The in-game menu and fast forward stay player 1's.
@@ -168,7 +204,10 @@ private:
         presses_taken_=false;
         return presses_;
     }
-    unsigned pause_test_field_=0,pause_test_ms_=0,fields_=0;std::string pause_test_picture_;
+    ChordGuard chord_;
+    bool changed_=false;
+    struct SettingsTest {unsigned field;std::string lines;};std::vector<SettingsTest> settings_tests_; // BT2_SETTINGS_TEST.
+    OverlayTest pause_test_;unsigned pause_test_field_=0,fields_=0;std::string pause_test_picture_;
     std::string frame_rate_,online_status_;
     static constexpr unsigned record_key_code=0x77; // F8.
     bool record_held_=false;
@@ -193,8 +232,14 @@ private:
     FrameRateDisplay frame_rate_display_;
 
     void takePicture() {if(picture_source)picture_=picture_source();}
+    void changedNow() {apply();changed_=true;}
+    OverlayResult menu(OverlayTest* test) {
+        return runOverlay(settings,path_,window_,input_,picture_,[this]{changedNow();},
+                          []{return std::optional(std::filesystem::path(live_settings::pack()).filename().string());},
+                          {card_folder,std::filesystem::path(path_).parent_path()/"saves"},test);
+    }
     void apply() {
-        window_.setScaling(settings.integer_scaling?ViewerWindow::Scaling::Integer:ViewerWindow::Scaling::Stretch);
+        window_.setScaling(ViewerWindow::Scaling::Integer);
         window_.setLayout(settings.window_scale,settings.fullscreen);
         mixer_.master_percent=settings.master_volume;mixer_.music_percent=settings.music_volume;mixer_.speech_percent=settings.voice_volume;mixer_.extra_percent=settings.effects_volume;
         if(!settings.show_frame_rate && !fast_){frame_rate_.clear();window_.setStatus(statusLine());}

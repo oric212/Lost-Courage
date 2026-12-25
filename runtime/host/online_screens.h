@@ -71,7 +71,7 @@ inline MenuScreen hosting(const Hosting& h,std::function<void()> cancel,std::fun
     else if(home)screen.entries.push_back(codeEntry("Code: ",*home,h.copied,copy,"Home network only: your internet address was not found."));
     else screen.entries.push_back(line("Code: none","This PC is not on a network."));
     if(home && internet)screen.entries.push_back(codeEntry("Home code: ",*home,h.copied,copy,"For a player on the same home network (no reply code needed)."));
-    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Back to the launcher."));
+    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Ends the program."));
     return screen;
 }
 
@@ -96,7 +96,7 @@ inline MenuScreen joining(const Joining& j,std::function<void()> cancel,std::fun
     screen.entries.push_back(line("Host: "+host,
         !j.late?"The battle starts when the host answers."
         :needsReply(j)?"No answer yet: check that the host pasted your reply code (Ctrl+V).":"No answer yet: check the code, and that the host is waiting."));
-    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Back to the launcher."));
+    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Ends the program."));
     return screen;
 }
 }

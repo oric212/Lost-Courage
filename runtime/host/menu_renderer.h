@@ -1,5 +1,6 @@
-// Draws a menu screen into a frame (docs/plans/launcher/LAUNCHER_PLAN.md, Style), after the console's
-// system menu (the user's reference pictures):
+// Draws a menu screen into a frame. The in-game menu (host/overlay.h) and an online battle's waiting
+// screens (host/online_screens.h) are rows on a dark haze. The other looks, which no screen here uses
+// now, follow the console's system menu (the user's reference pictures):
 // - the first screen: black, a tilted ring of glowing points turning at the left, the entries beside
 //   it without a title (the chosen one light blue, the others grey), the game's logo above them, and
 //   the buttons at the bottom;
@@ -8,7 +9,7 @@
 //   screen's title in yellow above the entries;
 // - the chosen entry's value on the line under it, in white, with a small left/right mark when the
 //   arrows change it; the other entries show their label only.
-// The in-game menu is shown on the dark haze alone. Everything is drawn by this code with a system
+// Everything is drawn by this code with a system
 // font; no artwork of the console's menu is used.
 #pragma once
 #ifndef NOMINMAX
@@ -39,9 +40,6 @@ public:
     MenuRenderer(const MenuRenderer&)=delete;
     MenuRenderer& operator=(const MenuRenderer&)=delete;
 
-    // Whether a game disc is in (the launcher: a disc image of the data folder is chosen); the first
-    // screen then shows a small disc blinking in its top right corner.
-    void setDiscPresent(std::function<bool()> present) {disc_present_=std::move(present);}
     // The logo shown on the first screen (a PNG with transparency); none when the file is missing.
     void setLogo(std::filesystem::path path) {logo_path_=std::move(path);logo_={};}
 
@@ -50,10 +48,8 @@ public:
     DisplayFrame draw(const MenuScreen& screen,unsigned width,unsigned height,double seconds,bool root,const std::string& prompt={},
                       const DisplayFrame* backdrop=nullptr) {
         prepare(width,height);
-        if(screen.browser)return browser(screen,seconds);
         const bool over_game=backdrop && backdrop->width,first=(root || screen.first_look) && !over_game;
         const std::string heading=first && screen.first_look && screen.status?screen.status():std::string();
-        if(screen.panel && !first)return panel(screen,seconds,prompt,over_game);
         // The dark look (2026-11-12): cards, or rows; the in-game menu as rows over the game; the first screen keeps its ring.
         const bool has_cards=std::any_of(screen.entries.begin(),screen.entries.end(),[](const MenuEntry& e){return e.card;});
         const std::string named=screen.status?screen.status():screen.title;
@@ -63,8 +59,6 @@ public:
         std::copy(haze_[first || over_game?0:1].begin(),haze_[first || over_game?0:1].end(),bits_);
         if(first) {
             ring(seconds);
-            if(disc_present_ && disc_present_()) {if(disc_since_<0)disc_since_=seconds;discMark(seconds-disc_since_);}
-            else disc_since_=-1;
         }
         else if(!over_game) {fan(seconds);cubes(seconds,screen.highlighted);}
         SetBkMode(dc_,TRANSPARENT);
@@ -113,7 +107,7 @@ public:
 private:
     enum class Symbol {Cross,Circle};
 
-    // The dark look's pieces (the user, 2026-11-12: the online page's direction, refined, for every launcher page and the
+    // The dark look's pieces (the user, 2026-11-12: the online page's direction, refined, for every page and the
     // in-game menu). A rectangle with cut corners, filled, its edge, and a soft glow around it.
     void cutFill(int x0,int y0,int x1,int y1,int c,std::uint32_t colour,double alpha) {
         const auto q=[&](double ax,double ay,double bx,double by,double cx,double cy,double dx,double dy) {blendConvex({ax,ay,bx,by,cx,cy,dx,dy},4,colour,alpha);};
@@ -166,7 +160,7 @@ private:
         const bool tabs=!screen.tabs.empty();
         hint(Symbol::Cross,"Enter",w*(tabs?24:34)/100,by,unit);
         if(back)hint(Symbol::Circle,"Back",w*(tabs?44:58)/100,by,unit);
-        if(tabs)text("Q / E   LB / RB   Tabs",w*62/100,by-unit/12,hint_,RGB(226,226,232));
+        if(tabs)text("L1 / R1   Tabs",w*62/100,by-unit/12,hint_,RGB(226,226,232));
     }
     // A screen's tabs (MenuScreen::tabs) across the page at `y`: the chosen one lit, with a bar under it; returns the row's
     // bottom.
@@ -233,11 +227,11 @@ private:
     }
     // Entries as rows from `y` on between `left` and `right`: the label at the left, its value at the right, the chosen
     // row on a faint band with a light blue bar at its left (and arrows when Left and Right change it).
-    void rowList(const MenuScreen& screen,const std::vector<unsigned>& entries,int y,double seconds,int left,int right) {
+    void rowList(const MenuScreen& screen,const std::vector<unsigned>& entries,int y,double seconds,int left,int right,int kept=0) {
         const int h=int(height_),unit=h/24;
         if(entries.empty())return;
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
-        const int row=std::min(unit*3/2,(h-unit*6-y)/std::max(int(entries.size()),1)),pad=unit/2,t=std::max(unit/12,2);
+        const int row=std::min(unit*3/2,(h-unit*6-kept-y)/std::max(int(entries.size()),1)),pad=unit/2,t=std::max(unit/12,2);
         HFONT font=listFont(std::min(row*2/3,unit*4/5)); // Never larger than a full row's: one size from page to page.
         for(const unsigned n:entries) {
             const auto& entry=screen.entries[n];
@@ -262,7 +256,24 @@ private:
             y+=row;
         }
     }
-    // A dark page of rows (every launcher page that is not the first screen, a list or cards; the connect screens; the
+    // Entries side by side at `y`, of one width, in the rows' colours: the chosen one on a faint band with a light blue bar
+    // under it.
+    void buttonRow(const MenuScreen& screen,const std::vector<unsigned>& entries,int y,double seconds,int left,int right) {
+        const int unit=int(height_)/24,gap=unit/2,t=std::max(unit/12,2),height=unit*5/4,count=int(entries.size());
+        const int width=(right-left-gap*(count-1))/count;
+        const double pulse=0.5+0.5*std::sin(seconds*3.0);
+        HFONT font=listFont(unit*4/5);
+        for(int i=0;i<count;++i) {
+            const auto& entry=screen.entries[entries[i]];
+            const bool on=entries[i]==screen.highlighted;
+            const int x0=left+i*(width+gap),x1=x0+width;
+            cutFill(x0,y,x1,y+height,unit/4,on?0x0060A8F0u:0x00FFFFFFu,on?0.13+0.05*pulse:0.05);
+            if(on)cutFill(x0+unit/4,y+height-t*2,x1-unit/4,y+height,0,0x0060C8FFu,0.9);
+            textCentred(fit(entry.label,font,width-unit),(x0+x1)/2,y+height/2-unit*11/20,font,
+                        on?RGB(BYTE(120+30*pulse),BYTE(210+20*pulse),255):RGB(196,196,204));
+        }
+    }
+    // A dark page of rows (the connect screens; the
     // in-game menu over the game, without the logo).
     DisplayFrame rows(const MenuScreen& screen,double seconds,const std::string& prompt,const std::string& heading,bool with_logo) {
         std::copy(haze_[0].begin(),haze_[0].end(),bits_);
@@ -270,115 +281,18 @@ private:
         const int w=int(width_);
         int y=darkHeader(heading,with_logo);
         if(!screen.tabs.empty())y=tabBar(screen,y-int(height_)/48,seconds);
-        std::vector<unsigned> all(screen.entries.size());
-        for(unsigned n=0;n<all.size();++n)all[n]=n;
+        std::vector<unsigned> all,buttons;
+        for(unsigned n=0;n<screen.entries.size();++n)(screen.entries[n].card?buttons:all).push_back(n);
         const bool tabs=!screen.tabs.empty(); // The settings' tabs: wider, for their labels and values.
-        rowList(screen,all,y,seconds,w*(tabs?20:27)/100,w*(tabs?80:73)/100);
+        const int left=w*(tabs?20:27)/100,right=w*(tabs?80:73)/100,row=buttons.empty()?0:int(height_)/24*2;
+        rowList(screen,all,y,seconds,left,right,row);
+        // The buttons on one line under the rows, at the same place on every tab.
+        if(row)buttonRow(screen,buttons,int(height_)-int(height_)/24*6-row+int(height_)/48,seconds,left,right);
         darkFooter(screen,prompt);
         DisplayFrame frame;frame.width=width_;frame.height=height_;frame.bgra.assign(bits_,bits_+std::size_t(width_)*height_);
         return frame;
     }
-    // A panel screen (MenuScreen::panel): a dark translucent panel at the right of the fan, the title in yellow with the
-    // status in a pill at its right, gold headings over the groups, each entry's value at the right of its line, the chosen
-    // line on a light band.
-    DisplayFrame panel(const MenuScreen& screen,double seconds,const std::string& prompt,bool over_game) {
-        std::copy(haze_[over_game?0:1].begin(),haze_[over_game?0:1].end(),bits_);
-        if(!over_game) {fan(seconds);cubes(seconds,screen.highlighted);}
-        SetBkMode(dc_,TRANSPARENT);
-        const int w=int(width_),h=int(height_),unit=h/24;
-        if(!over_game)clock(unit);
-        const unsigned count=unsigned(screen.entries.size());
-        unsigned sections=0;for(const auto& e:screen.entries)if(!e.section.empty())++sections;
-        const int left=w*44/100,right=w*95/100,pad=unit*2/3;
-        const int row=std::min(unit*13/10,(h-unit*12)/std::max(int(count)+int(sections)+2,1)),head=row;
-        HFONT entry_font=listFont(std::min(row*7/10,unit*9/10));
-        const int body=int(count)*row+int(sections)*head;
-        const int top=std::max(h/2-(body+unit*3)/2,unit*3),bottom=top+unit*3+body+pad;
-        const auto rect=[&](int x0,int y0,int x1,int y1,std::uint32_t colour,double alpha) {
-            blendConvex({double(x0),double(y0),double(x1),double(y0),double(x1),double(y1),double(x0),double(y1)},4,colour,alpha);
-        };
-        rect(left,top,right,bottom,0x000A0818u,0.62);
-        rect(left,top,right,top+2,0x00F0DE46u,0.85); // A gold edge along the top.
-        // The header: the title, and the status pill flush right.
-        text(screen.title,left+pad,top+unit/2,title_,RGB(240,222,70));
-        if(screen.status) {
-            const std::string status=screen.status();
-            if(!status.empty()) {
-                const std::string shown=fit(status,note_,(right-left)/2);
-                const int tw=extent(shown,note_),ph=unit*9/10,px1=right-pad,px0=px1-tw-unit,py0=top+unit*3/4;
-                rect(px0,py0,px1,py0+ph,0x0060C8FFu,0.20);
-                rect(px0,py0,px1,py0+1,0x0060C8FFu,0.9);rect(px0,py0+ph-1,px1,py0+ph,0x0060C8FFu,0.9);
-                rect(px0,py0,px0+1,py0+ph,0x0060C8FFu,0.9);rect(px1-1,py0,px1,py0+ph,0x0060C8FFu,0.9);
-                text(shown,px0+unit/2,py0+(ph-unit*2/3)/2,note_,RGB(150,215,255));
-            }
-        }
-        int y=top+unit*3;
-        const double pulse=0.5+0.5*std::sin(seconds*3.0);
-        for(unsigned n=0;n<count;++n) {
-            const auto& entry=screen.entries[n];
-            if(!entry.section.empty()) {text(entry.section,left+pad,y+head/3,note_,RGB(214,176,72));y+=head;}
-            const bool on=n==screen.highlighted,usable=entry.usable();
-            if(on)rect(left+pad/2,y,right-pad/2,y+row,0x0060A8F0u,0.20+0.06*pulse);
-            const COLORREF colour=!usable?RGB(84,84,94):on?RGB(BYTE(110+30*pulse),BYTE(206+20*pulse),255):RGB(196,196,204);
-            const std::string value=entry.value?entry.value():std::string();
-            const int value_room=value.empty()?0:(right-left)*45/100;
-            const std::string label=fit(entry.label,entry_font,right-left-pad*3-value_room);
-            const int ty=y+row/8;
-            if(usable)text(label,left+pad*3/2,ty,entry_font,colour);else plainText(label,left+pad*3/2,ty,entry_font,colour);
-            if(!value.empty()) {
-                const std::string shown=fit(value,entry_font,value_room);
-                const bool arrows=on && entry.adjust && !entry.confirm;
-                const int vx=right-pad*3/2-extent(shown,entry_font)-(arrows?unit:0);
-                text(shown,vx,ty,entry_font,!usable?RGB(84,84,94):on?RGB(240,240,244):RGB(150,170,190));
-                if(arrows)arrowsMark(right-pad*3/2-unit/3,y+row/2-unit/8,unit*2/3);
-            }
-            y+=row;
-        }
-        const std::string& note=!prompt.empty()?prompt:screen.entries[screen.highlighted].note;
-        if(!note.empty())noteLines(note,!prompt.empty()?RGB(255,225,120):RGB(170,170,184));
-        const int by=h-unit*3;
-        hint(Symbol::Cross,"Enter",w*34/100,by,unit);
-        hint(Symbol::Circle,"Back",w*58/100,by,unit);
-        DisplayFrame frame;frame.width=width_;frame.height=height_;frame.bgra.assign(bits_,bits_+std::size_t(width_)*height_);
-        return frame;
-    }
 
-    // The console's browser: grey, the chosen item's icon, name and details at the top left, the
-    // screen's title in yellow at the top right, the items as a row of icons (the chosen one lit and
-    // gently bobbing, the others dimmed), what is in use marked under its icon.
-    DisplayFrame browser(const MenuScreen& screen,double seconds) {
-        std::copy(haze_[2].begin(),haze_[2].end(),bits_);
-        SetBkMode(dc_,TRANSPARENT);
-        const int w=int(width_),h=int(height_),unit=h/24;
-        const auto& chosen=screen.entries[screen.highlighted];
-        icon(chosen.icon,w*7/100,h*9/100,h*4/100,seconds,1.0,true);
-        text(fit(chosen.label,title_,w*50/100),w*12/100,h*5/100,title_,RGB(240,240,244));
-        if(!chosen.note.empty())plainText(fit(chosen.note,note_,w*52/100),w*12/100,h*5/100+unit*4/3,note_,RGB(200,200,206));
-        textRight(screen.title,w*93/100,h*5/100,title_,RGB(240,222,70));
-        // The icons: up to five in a row, two rows at a time.
-        constexpr unsigned per_row=5,rows_shown=2;
-        const unsigned count=unsigned(screen.entries.size()),row_of_chosen=screen.highlighted/per_row;
-        const unsigned first_row=row_of_chosen<rows_shown?0:row_of_chosen-rows_shown+1;
-        const int cell=w*16/100,size=h*7/100,top=h*38/100,row_height=h*25/100;
-        for(unsigned n=first_row*per_row;n<count && n<(first_row+rows_shown)*per_row;++n) {
-            const auto& entry=screen.entries[n];
-            const unsigned in_row=std::min(per_row,count-(n/per_row)*per_row);
-            const int x=w/2-int(in_row)*cell/2+int(n%per_row)*cell+cell/2,y=top+int(n/per_row-first_row)*row_height;
-            const bool on=n==screen.highlighted;
-            const double bob=on?std::sin(seconds*2.4)*h*0.006:0.0;
-            icon(entry.icon,x,int(y+bob),on?size*12/10:size,on?seconds:0.0,!entry.usable()?0.35:on?1.0:0.55,on);
-            const std::string value=entry.value?entry.value():std::string();
-            if(!value.empty())textCentred(fit(value,note_,cell-unit/2),x,y+size*14/10,note_,on?RGB(120,210,255):RGB(170,190,205));
-            if(on)textCentred(fit(entry.label,note_,cell*2),x,y+size*14/10+(value.empty()?0:unit),note_,RGB(244,244,248));
-        }
-        if((first_row+rows_shown)*per_row<count)triangle(w/2,top+int(rows_shown)*row_height-unit,unit/3,false,RGB(50,90,230));
-        if(first_row>0)triangle(w/2,top-size*15/10,unit/3,true,RGB(50,90,230));
-        const int by=h-unit*3;
-        hint(Symbol::Cross,"Enter",w*34/100,by,unit);
-        hint(Symbol::Circle,"Back",w*58/100,by,unit);
-        DisplayFrame frame;frame.width=width_;frame.height=height_;frame.bgra.assign(bits_,bits_+std::size_t(width_)*height_);
-        return frame;
-    }
     // An item's icon centred at (cx, cy), `size` its half height; `seconds` turns a disc; `light` 0..1
     // dims it into the background.
     void icon(MenuIcon kind,int cx,int cy,int size,double seconds,double light,bool shadow) {
@@ -440,9 +354,7 @@ private:
     HFONT title_=nullptr,entry_=nullptr,note_=nullptr,hint_=nullptr;
     HFONT list_=nullptr;int list_size_=0; // The smaller type of a long list (listFont).
     std::vector<std::uint32_t> haze_[3]; // The still part of the backgrounds: first screen, other screens, browser.
-    double disc_since_=-1; // When the disc mark began to show; negative while no disc is in.
     std::filesystem::path logo_path_;LogoImage logo_;unsigned logo_box_w_=0,logo_box_h_=0;
-    std::function<bool()> disc_present_;
 
     void release() {
         for(HFONT font:{title_,entry_,note_,hint_,list_})if(font)DeleteObject(font);
@@ -606,15 +518,6 @@ private:
             double x,y;at(angle,x,y);
             glow(x,y,height_*(0.040+0.010*depth),0.80+0.30*depth);
         }
-    }
-    // The disc in the top right corner: it blinks about once a second for four seconds after the disc
-    // came in, then fades out within half a second and stays away.
-    void discMark(double since) {
-        static constexpr double blinking=4.0,fading=0.5;
-        if(since>=blinking+fading)return;
-        const double blink=0.25+0.75*(0.5+0.5*std::cos(since*6.283185307));
-        const double fade=since<blinking?1.0:1.0-(since-blinking)/fading;
-        spinningDisc(width_*0.92,height_*0.08,height_*0.035,since,blink*fade);
     }
     // A disc seen face on: a silver data side with rainbow reflections, fine grooves that turn with it,
     // a clear inner ring and the hole; `opacity` 0..1.
