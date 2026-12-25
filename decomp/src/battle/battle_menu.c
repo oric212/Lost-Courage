@@ -575,7 +575,6 @@ s32 Menu_IsSubOpen(Menu *menu) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 /* A picture of the menu archive; `row`: which of several below each other. */
 u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 row, s32 isCentered) {
     SpriteTexEntry *pic = &((SpriteTex *)gMenuWork->archive)->entry[idx];
@@ -587,6 +586,7 @@ u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 r
     s32 y1;
     u64 uv0;
     u64 uv1;
+    u64 tex0;
 
     if (!isCentered) {
         x0 = GS_X(x);
@@ -600,14 +600,18 @@ u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 r
         y1 = GS_Y(y + (height >> 1));
     }
     uv1 = GS_UV(width << 4, ((row + 1) * height) << 4);
-    uv0 = GS_UV(0, (row * height) << 4);
+    uv0 = GS_UV(0, (height * row) << 4);
     pkt[0] = 0x8400000000008001;
     pkt[1] = 0x535316F0;
     pkt += 2;
     pkt[0] = 0x156;
     pkt[1] = 0;
     pkt += 2;
-    pkt[0] = pic->tex0 | ((u64)clut << 37) | addr | ((u64)1 << 34);
+    tex0 = pic->tex0;
+    tex0 |= (u64)clut << 37;
+    tex0 |= addr;
+    tex0 |= (u64)1 << 34;
+    pkt[0] = tex0;
     pkt[1] = GS_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000);
     pkt += 2;
     pkt[0] = uv0;
@@ -618,9 +622,6 @@ u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 r
     pkt += 2;
     return pkt;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawPart);
-#endif
 
 #ifdef NON_MATCHING
 /* The board behind a menu: a quarter of it is drawn four times, mirrored about the middle. */

@@ -8,7 +8,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Start-up and battle frame
 
-- **`Menu_DrawPart`, `Menu_DrawBoard`** (`src/battle/battle_menu.c`): they do the same, but 46 of 98 and 66 of 108 instructions stand in another order or use other registers. About 200 shapes were tried.
+- **`Menu_DrawBoard`** (`src/battle/battle_menu.c`): 66 of 108 instructions, mostly their order. `Menu_DrawPart` matched when the texture word was put together in steps.
 
 ### On-screen display
 
@@ -66,10 +66,8 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Overlay
 
-- **`FilmTex_BuildStrips`** (`src/menu/film_tex.c`): 4 of 179; the order of three stores into the head. About 35
-  shapes were tried.
-- **`ItemFusion_BuildList`** (`src/menu/item_fusion.c`): 165 of 176, nearly all of it shift: the original saves `$s6`
-  and never uses it. About 400 shapes were tried.
+- **`FilmTex_BuildStrips`** (`src/menu/film_tex.c`): 3 of 179; the store of `head.word[0]` comes first in the original. About 700 shapes were tried.
+- **`ItemFusion_BuildList`** (`src/menu/item_fusion.c`): 165 of 176, nearly all of it shift: the original saves `$s6` and never uses it. A test with equal arms on a variable without a value gives that, but exchanges other registers. About 1,000 shapes were tried.
 
 ### Shadows, hair and scenes
 
@@ -77,7 +75,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Drawing over the whole screen, second part
 
-- **`ShockWave_CopyScreen`** (`src/gfx/shock_wave.c`): 33 of 310, registers. About 1,300 shapes were tried.
+- **`ShockWave_CopyScreen`** (`src/gfx/shock_wave.c`): 33 of 310, registers. About 3,800 shapes were tried.
 
 ### Drawing of the stage
 
@@ -95,7 +93,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Fighters
 
-- **`Fighter_FillResult`** (`src/battle/fighter.c`, fills in the results of a fight): 96 of 578 instructions; the compiler steps the pointers into the results differently. About 77 shapes were tried.
+- **`Fighter_FillResult`** (`src/battle/fighter.c`, fills in the results of a fight): 64 of 580 instructions; the original steps a pointer through `flags`.
 - **`FighterView_GetBoth`** (`src/battle/fighter_view.c`): 17 of 356 instructions; the original multiplies by a 1.0 that ours folds, and float registers differ.
 - **`Large_GetReactB`, `Large_GetReact100000B`, `Small_GetReact100000`** (`src/battle/fighter_param.c`): one cause for all three. They return a value, or another one when it is 0. The original copies the address to a second register behind `bnez`; ours has `beqzl`. About 120 shapes were tried.
 

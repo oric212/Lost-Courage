@@ -149,7 +149,9 @@ static inline u16 SaveItem_HasFlag(s32 id, s32 flag) {
 
 /* Lists the items that some fusion needs, without those that are chosen already. */
 #ifdef NON_MATCHING
-/* The original also saves $s6, which it never uses, and so has a bigger frame; everything else is the same. */
+/* The original also saves $s6, which it never uses, and so has a bigger frame; everything else is the same. A test in
+   the second loop with equal arms, whose variable is not set anywhere, saves it too (`if (x) { num++; } else { num++; }`),
+   but $s3 to $s6 and $t6 to $t8 change places then: the test belongs to some other statement, or is used less. */
 void ItemFusion_BuildList(void) {
     s32 i;
     s32 j;

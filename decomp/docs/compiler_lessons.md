@@ -186,6 +186,7 @@ How a loop is entered and left, its counters, lists.
 - `for (i = 0; i < 1; i++)` leaves no code but separates the blocks: it turns `bnezl` into `bnez`, changes registers and what is moved out of loops (`main`, `GreetingMode_Run`, `ClipPoly_DrawCur`; inferred from the bytes).
 - Offsets -4 and 0 from a pointer in a loop: the source has a pointer to the second field, `s32 *y = &pos[i - 1].y` (`HudFrame_Update`).
 - An index that goes through an `s64` copy, `s64 n = i; ... (s32)n * 32`, becomes a counter or pointer of its own (`CharaShadow_DrawFrame`).
+- `addu` with a register whose value is a known constant, where ours has `addiu`: the code behind the loop stands inside it, in the block of the `break` (`TexParts_Read`).
 
 ## Exchanged registers
 
@@ -274,6 +275,7 @@ Where a constant is loaded, and how often.
 - Without small data (`-G0`, the overlay) a float is built from two halves in `$1`; `sony_as.py` does that when it gets `-G0`.
 - The compiler cuts floats off instead of rounding them, so a constant may need one digit more or a last digit one higher than printed: 1388.8889f. `fdiff.py` does not compare the constants, only the image does.
 - A float constant in a variable of its own that is set at the top gets no saved register, but it is loaded where it is used, into `$f1` (`Fighter_Turn`).
+- `li` of a constant directly in front of its only store, behind the argument of the next call: a variable that is set at the top of the function (`partNum` in `TexParts_ReadPair`).
 
 ## Arithmetic
 
@@ -307,6 +309,8 @@ Floats, rounding, division, the order of terms.
 - One division check instead of two when a number is rounded up: `rest = x % 10; if (rest) { x = x - rest + 10; }`.
 - A quotient that is calculated before a call has a local of its own (`fighter_param.c`).
 - A limit written as a macro that repeats its argument, `(x) < 0 ? 0 : ((x) > 0xFF ? 0xFF : (x))`, matches where a variable or an inline function does not (`movie_draw.c`).
+- A second `mult` with exchanged operands: the source writes the product twice in different order, `(row + 1) * height` and `height * row` (`Menu_DrawPart`).
+- A 64-bit word of several fields that is put together in steps, `tex0 = a; tex0 |= b; tex0 |= c;`, is scheduled differently from one expression (`Menu_DrawPart`).
 
 ## Addresses, pointers and arrays
 
@@ -492,6 +496,7 @@ Alignment, copies, frame size.
 - `memcpy` between two arrays of one structure uses one base register, an assignment two.
 - Equal lists `{ ... }` of one type share one copy in `.rodata`; a type of its own in each function gives one each (`tex_file.c`).
 - A local array takes the place of an earlier one only when the block around the earlier one has ended (`DuelMenu_Draw`, `TrainingMenu_Draw`).
+- Values made of one variable, stored in an array in an unexpected order, with `v0` and `v1` exchanged: the array has an initialiser, `u32 key[4] = { a, a * 2, a * 3, a * 4 };`, not four assignments (`Password_MakeItem`).
 
 ## Order of instructions
 
