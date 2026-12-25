@@ -98,10 +98,10 @@ typedef struct {
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
-EftTask *func_0019D468(ThrowParam *param); /* creates one */
-void func_0019D6B8(EftTask *thrown, s32 what);
-void func_0019D758(EftTask *thrown, u8 isOn);
-void func_0019D7B0(EftTask *thrown, f32 *angles);
+EftTask *Thrown_Create(ThrowParam *param); /* creates one */
+void Thrown_SetEvents(EftTask *thrown, s32 what);
+void Thrown_SetCanHit(EftTask *thrown, u8 isOn);
+void Thrown_SetAngles(EftTask *thrown, f32 *angles);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 f32 func_0020A068(s32 side);
 s32 func_0020AB90(s32 side);
@@ -213,10 +213,10 @@ void ShotDrop_Throw(EftTask *task, s32 idx) {
         info.unk0[5] *= scale;
         info.unk0[6] *= scale;
         Vec4_Set(param.axis.f, 0.0f, -1.0f, 0.0f, 1.0f);
-        work->thrown[idx] = func_0019D468(&param);
-        func_0019D758(work->thrown[idx], 0);
-        func_0019D7B0(work->thrown[idx], angles);
-        func_0019D6B8(work->thrown[idx], 4);
+        work->thrown[idx] = Thrown_Create(&param);
+        Thrown_SetCanHit(work->thrown[idx], 0);
+        Thrown_SetAngles(work->thrown[idx], angles);
+        Thrown_SetEvents(work->thrown[idx], 4);
     }
 }
 

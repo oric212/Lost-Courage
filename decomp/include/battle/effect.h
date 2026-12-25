@@ -66,18 +66,22 @@ typedef struct {
 /* A small blast. */
 typedef struct {
     s64 unk0[2];
-    u8 unk10[2];
+    s16 from; /* the side it comes from (guess) */
     s16 side;
-    u8 unk14[2];
+    s16 node; /* where it begins (guess) */
     s16 unk16;
     s16 kind;
     u8 unk1A;
     u8 unk1B;
-    u8 unk1C[4];
+    s16 time; /* in pictures */
     f32 unk20;
-    u8 unk24[0xC];
+    f32 turn; /* how much it turns after the opponent */
+    f32 size;
+    s32 unk2C;
     s32 power;
-    u8 unk34[0xC];
+    u8 unk34;
+    u8 hits;
+    u8 unk36[0xA];
 } EffectBlast; /* 0x40 */
 
 /* A blast, beam or the like of a fighter. */

@@ -87,11 +87,11 @@ void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 
-EftTask *func_0019D468(CloudParam *param);
-void func_0019D6B8(EftTask *cloud, s32 value);
-void func_0019D6E8(EftTask *cloud);
-void func_0019D720(EftTask *cloud);
-s32 func_0019D808(EftTask *cloud);
+EftTask *Thrown_Create(CloudParam *param);
+void Thrown_SetEvents(EftTask *cloud, s32 value);
+void Thrown_Land(EftTask *cloud);
+void Thrown_SetHitFlag10(EftTask *cloud);
+s32 Thrown_IsReady(EftTask *cloud);
 void func_002088F0(s32 side, f32 *angle);
 
 void ShotVolley_Init(EftTask *task, void *param);
@@ -209,11 +209,11 @@ void ShotVolley_SendCloud(EftTask *task, s32 idx) {
         Mtx_MulVec4(param.dir, turn, param.dir);
         Vec3_Normalize(param.dir, param.dir);
     }
-    work->cloud[idx] = func_0019D468(&param);
+    work->cloud[idx] = Thrown_Create(&param);
     if (idx == work->max - 1) {
-        func_0019D720(work->cloud[idx]);
+        Thrown_SetHitFlag10(work->cloud[idx]);
     }
-    func_0019D6B8(work->cloud[idx], 4);
+    Thrown_SetEvents(work->cloud[idx], 4);
 }
 
 void ShotVolley_Init(EftTask *task, void *param) {
@@ -258,7 +258,7 @@ void ShotVolley_Update(EftTask *task) {
         return;
     }
     for (i = 0; i < work->max; i++) {
-        func_0019D6B8(work->cloud[i], 0);
+        Thrown_SetEvents(work->cloud[i], 0);
     }
     ShotNodes_Update(slot, &work->nodes);
     if (!(work->flags & FLAG_STARTED)) {
@@ -320,7 +320,7 @@ void ShotVolley_Update(EftTask *task) {
                 task->state = 5;
             }
             for (i = 0; i < work->max; i++) {
-                if (func_0019D808(work->cloud[i])) {
+                if (Thrown_IsReady(work->cloud[i])) {
                     break;
                 }
             }
@@ -336,7 +336,7 @@ void ShotVolley_Update(EftTask *task) {
         if (!(work->flags & SHOT_FLAG_HIT)) {
             work->flags |= SHOT_FLAG_ENDED;
             for (i = 0; i < work->max; i++) {
-                func_0019D6E8(work->cloud[i]);
+                Thrown_Land(work->cloud[i]);
             }
         }
         work->flags |= SHOT_FLAG_OVER;

@@ -86,11 +86,11 @@ typedef struct {
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
-EftTask *func_0019D468(ThrowParam *param); /* creates one */
-void func_0019D6B8(EftTask *thrown, s32 what);
-void func_0019D6E8(EftTask *thrown);
-void func_0019D720(EftTask *thrown);
-s32 func_0019D808(EftTask *thrown);
+EftTask *Thrown_Create(ThrowParam *param); /* creates one */
+void Thrown_SetEvents(EftTask *thrown, s32 what);
+void Thrown_Land(EftTask *thrown);
+void Thrown_SetHitFlag10(EftTask *thrown);
+s32 Thrown_IsReady(EftTask *thrown);
 void func_002088F0(s32 side, f32 *angles);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
@@ -199,8 +199,8 @@ void ShotThrow_Throw(EftTask *task, s32 idx) {
         Mtx_MulVec4(param.axis.f, mtx, param.axis.f);
         Vec3_Normalize(param.axis.f, param.axis.f);
     }
-    work->thrown[idx] = func_0019D468(&param);
-    func_0019D6B8(work->thrown[idx], 4);
+    work->thrown[idx] = Thrown_Create(&param);
+    Thrown_SetEvents(work->thrown[idx], 4);
 }
 
 void ShotThrow_Init(EftTask *task, void *param) {
@@ -246,7 +246,7 @@ void ShotThrow_Update(EftTask *task) {
         return;
     }
     for (i = 0; i < work->num; i++) {
-        func_0019D6B8(work->thrown[i], 0);
+        Thrown_SetEvents(work->thrown[i], 0);
     }
     ShotNodes_Update(slot, &work->nodes);
     if (!(work->flags & FLAG_STARTED)) {
@@ -306,7 +306,7 @@ void ShotThrow_Update(EftTask *task) {
                 task->state = 5;
             }
             for (i = 0; i < work->num; i++) {
-                if (func_0019D808(work->thrown[i])) {
+                if (Thrown_IsReady(work->thrown[i])) {
                     break;
                 }
             }
@@ -322,7 +322,7 @@ void ShotThrow_Update(EftTask *task) {
         if (!(work->flags & SHOT_FLAG_HIT)) {
             work->flags |= SHOT_FLAG_ENDED;
             for (i = 0; i < work->num; i++) {
-                func_0019D6E8(work->thrown[i]);
+                Thrown_Land(work->thrown[i]);
             }
         }
         work->flags |= SHOT_FLAG_OVER;

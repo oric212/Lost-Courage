@@ -144,6 +144,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x197108 | 0x19A9A8 | `src/battle/dash_aura.c` (the aura of a fighter on the move: flames that stream back) |
 | 0x19A9A8 | 0x19B650 | `src/battle/limb_fx.c` (an effect at an arm or leg of a fighter) |
 | 0x19B650 | 0x19C3F8 | `src/battle/twin_fx.c` (the same at two limbs at once; nothing calls it) |
+| 0x19C3F8 | 0x19D848 | `src/battle/thrown.c` (the models that attacks throw, and a small blast shown as a model) |
 
 ## Landmarks in the game's code
 

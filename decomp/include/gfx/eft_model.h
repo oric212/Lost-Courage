@@ -6,8 +6,10 @@
 
 /* A model of an effect: its file, how it is placed and how it is drawn. */
 typedef struct {
-    u8 unk0[0x80];
-} EftModel;
+    u8 unk0[0x48];
+    TexSet *tex;
+    u8 unk4C[0x34];
+} EftModel; /* 0x80 */
 
 void func_001EC288(EftModel *model, void *file);
 void func_001EC308(EftModel *model, TexSet *tex);

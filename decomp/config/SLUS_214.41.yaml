@@ -82,6 +82,7 @@ options:
     - config/symbols/dash_aura.txt
     - config/symbols/limb_fx.txt
     - config/symbols/twin_fx.txt
+    - config/symbols/thrown.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -223,7 +224,8 @@ segments:
       - [0x097108, c, battle/dash_aura]
       - [0x09A9A8, c, battle/limb_fx]
       - [0x09B650, c, battle/twin_fx]
-      - [0x09C3F8, asm, cod/09C3F8]
+      - [0x09C3F8, c, battle/thrown]
+      - [0x09D848, asm, cod/09D848]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -312,7 +314,8 @@ segments:
       - [0x2420A8, .data, battle/dash_aura]
       - [0x2420D8, .data, battle/limb_fx]
       - [0x2421B0, .data, battle/twin_fx]
-      - [0x242288, data, cod/242288]
+      - [0x242288, .data, battle/thrown]
+      - [0x2422B8, data, cod/2422B8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -413,6 +416,8 @@ segments:
       - [0x26E908, rodata, cod/26E908]
       - [0x26E960, .rodata, battle/rope]
       - [0x26E978, rodata, cod/26E978]
+      - [0x26E990, .rodata, battle/thrown]
+      - [0x26E9B0, rodata, cod/26E9B0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -507,7 +512,8 @@ segments:
       - [0x284C88, .lit4, battle/rope]
       - [0x284CB4, lit4, cod/284CB4]
       - [0x284CC0, .lit4, battle/dash_aura]
-      - [0x284D6C, lit4, cod/284D6C]
+      - [0x284D6C, .lit4, battle/thrown]
+      - [0x284D74, lit4, cod/284D74]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -554,7 +560,8 @@ segments:
       - [0x2877D8, .sdata, battle/dash_aura]
       - [0x2877E8, .sdata, battle/limb_fx]
       - [0x2877EC, .sdata, battle/twin_fx]
-      - [0x2877F0, sdata, cod/2877F0]
+      - [0x2877F0, .sdata, battle/thrown]
+      - [0x2877F8, sdata, cod/2877F8]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

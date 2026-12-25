@@ -1,0 +1,27 @@
+// The models that the attacks throw (src/battle/thrown.c). Names from what the code does.
+ThrownSet_Init = 0x0019C3F8; // type:func // guess
+ThrownSet_Update = 0x0019C4B8; // type:func // guess
+ThrownSet_Term = 0x0019C4C8; // type:func // guess
+Thrown_Init = 0x0019C4F8; // type:func // guess
+Thrown_Update = 0x0019C868; // type:func // guess
+Thrown_PostUpdate = 0x0019CA70; // type:func // guess
+Thrown_Draw = 0x0019CB18; // type:func // guess
+Thrown_Reset = 0x0019CC50; // type:func // guess
+Thrown_Term = 0x0019CCA8; // type:func // guess
+Thrown_Move = 0x0019CCD8; // type:func // guess
+Thrown_UpdateFx = 0x0019CFA0; // type:func // guess
+Thrown_AddBlastHit = 0x0019D0F8; // type:func // guess
+Thrown_AddHit = 0x0019D240; // type:func // guess
+Thrown_SetTex = 0x0019D390; // type:func // guess
+Thrown_Create = 0x0019D468; // type:func // guess
+Thrown_CreateBlast = 0x0019D4A8; // type:func // guess
+Thrown_Finish = 0x0019D680; // type:func // guess
+Thrown_SetEvents = 0x0019D6B8; // type:func // guess
+Thrown_Land = 0x0019D6E8; // type:func // guess
+Thrown_SetHitFlag10 = 0x0019D720; // type:func // guess
+Thrown_SetCanHit = 0x0019D758; // type:func // guess
+Thrown_SetAngles = 0x0019D7B0; // type:func // guess
+Thrown_IsReady = 0x0019D808; // type:func // guess
+gThrownSetClass = 0x00342288; // guess
+gThrownClass = 0x003422A0; // guess
+gThrown = 0x003877F0; // guess
