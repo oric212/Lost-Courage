@@ -174,6 +174,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1C7548 | 0x1C7760 | `src/battle/drift_fx.c` (a drifting picture; nothing allocates its set) |
 | 0x1C7760 | 0x1C8758 | `src/battle/ribbon.c` (ribbons that fly after a target; no caller found) |
 | 0x1C8758 | 0x1C88E8 | `src/battle/eft_sets.c` (creates the 59 sets of effects of a battle) |
+| 0x1C88E8 | 0x1C95C8 | `src/battle/side_swarm.c` (swarms at both sides of a fighter; no caller found) |
+| 0x1C95C8 | 0x1CB5F0 | `src/battle/flash.c` (streaks of light where a blast begins) |
+| 0x1CB5F0 | 0x1CCD60 | `src/battle/glow.c` (single glowing pictures of the blasts, the charging, the limbs and the shots) |
+| 0x1CCD60 | 0x1CDE48 | `src/battle/limb_swarm.c` (swarms along the limbs; not among the sets that are created) |
 | 0x1D28A8 | 0x1D3088 | `src/battle/stage_fx.c` (set-up of the ground's dust, stones and rings: nine lists of parts in one object; the functions around it, 0x1CDE48 to 0x1DBF28, create, move and draw them) |
 | 0x1D3088 | 0x1D5E30 | `src/battle/stage_dust.c` (the ground's lists A to E: coloured dust, clouds, rings and stones) |
 

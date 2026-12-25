@@ -269,30 +269,30 @@ void LimbFx_AddGlow(EftTask *task) {
     if (!desc->isGlowAhead) {
         Vec3_Scale(param.dir, param.dir, -1.0f);
     }
-    work->glow = func_001CC978(&param);
-    func_001CCC68(work->glow, work->glowTex, desc->glowTex, desc->glowTex + work->color);
-    func_001CCD10(work->glow, 2);
+    work->glow = Glow_Create(&param);
+    Glow_SetTex(work->glow, work->glowTex, desc->glowTex, desc->glowTex + work->color);
+    Glow_SetKind(work->glow, 2);
 }
 
 void LimbFx_MoveGlow(EftTask *task) {
     LimbFxWork *work = task->work;
 
-    func_001CCAC8(work->glow, work->pos);
-    func_001CCB20(work->glow, work->dir);
+    Glow_SetPos(work->glow, work->pos);
+    Glow_SetDir(work->glow, work->dir);
 }
 
 s32 LimbFx_HasGlow(EftTask *task) {
     LimbFxWork *work = task->work;
     s32 isOn = 0;
 
-    isOn |= func_001CCA88(work->glow);
+    isOn |= Glow_IsReady(work->glow);
     return isOn;
 }
 
 void LimbFx_StopGlow(EftTask *task) {
     LimbFxWork *work = task->work;
 
-    func_001CC9E8(work->glow);
+    Glow_Stop(work->glow);
 }
 
 /* 1 when the task had a slot. */

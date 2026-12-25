@@ -197,11 +197,11 @@ void *ArcFx_Add(LightParam *param);
 void ArcFx_Stop(void *task);
 void ArcFx_SetPos(void *task, f32 *pos);
 void ArcFx_SetKind(void *task, s32 kind);
-void *func_001CC978(GlowParam *param);
-void func_001CC9E8(void *task);
-void func_001CCAC8(void *task, f32 *pos);
-void func_001CCB20(void *task, f32 *dir);
-void func_001CCD10(void *task, s32 kind);
+void *Glow_Create(GlowParam *param);
+void Glow_Stop(void *task);
+void Glow_SetPos(void *task, f32 *pos);
+void Glow_SetDir(void *task, f32 *dir);
+void Glow_SetKind(void *task, s32 kind);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
@@ -655,8 +655,8 @@ void Struggle_AddFx(EftTask *task) {
                              kind->glowColor };
         Vec4_Copy(param.pos, work->pos);
         Vec4_Copy(param.dir, work->dir);
-        work->glow = func_001CC978(&param);
-        func_001CCD10(work->glow, 2);
+        work->glow = Glow_Create(&param);
+        Glow_SetKind(work->glow, 2);
     }
 }
 
@@ -687,7 +687,7 @@ void Struggle_EndFx(EftTask *task) {
         work->light = NULL;
     }
     if (work->glow != NULL) {
-        func_001CC9E8(work->glow);
+        Glow_Stop(work->glow);
         work->glow = NULL;
     }
 }
@@ -733,8 +733,8 @@ void Struggle_MoveFx(EftTask *task) {
     }
     Vec4_Copy(pos, work->pos);
     ArcFx_SetPos(work->light, pos);
-    func_001CCAC8(work->glow, work->pos);
-    func_001CCB20(work->glow, work->dir);
+    Glow_SetPos(work->glow, work->pos);
+    Glow_SetDir(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {
         func_001E7178(&work->model[i]);
     }
@@ -786,8 +786,8 @@ void Struggle_MoveSceneFx(EftTask *task) {
     }
     Vec4_Copy(pos, work->pos);
     ArcFx_SetPos(work->light, pos);
-    func_001CCAC8(work->glow, work->pos);
-    func_001CCB20(work->glow, work->dir);
+    Glow_SetPos(work->glow, work->pos);
+    Glow_SetDir(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {
         func_001E7178(&work->model[i]);
     }

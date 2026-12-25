@@ -112,12 +112,12 @@ s32 Swarm_SetPos(EftTask *task, f32 *pos);
 s32 Swarm_SetDir(EftTask *task, f32 *dir);
 s32 Swarm_SetTex(EftTask *task, void *texSet, s32 tex, s32 texNew);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
-EftTask *func_001CC978(LimbGlowParam *param);
-s32 func_001CC9E8(EftTask *task);
-s32 func_001CCA88(EftTask *task); /* still there? */
-s32 func_001CCAC8(EftTask *task, f32 *pos);
-s32 func_001CCB20(EftTask *task, f32 *dir);
-s32 func_001CCC68(EftTask *task, void *texSet, s32 tex, s32 texNew);
-s32 func_001CCD10(EftTask *task, s32 kind);
+EftTask *Glow_Create(LimbGlowParam *param);
+s32 Glow_Stop(EftTask *task);
+s32 Glow_IsReady(EftTask *task); /* still there? */
+s32 Glow_SetPos(EftTask *task, f32 *pos);
+s32 Glow_SetDir(EftTask *task, f32 *dir);
+s32 Glow_SetTex(EftTask *task, void *texSet, s32 tex, s32 texNew);
+s32 Glow_SetKind(EftTask *task, s32 kind);
 
 #endif

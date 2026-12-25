@@ -309,3 +309,9 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - A constant divisor loaded once for the division and once more for the check `break 7`: the literal stands twice in the source, `rand() % 360` each time, no variable (`stage_dust.c`).
 - Two `li 1` for two fields set together: one of them is `state++` in `case 0` (`stage_dust.c`).
 - Constants moved out of a loop come in the order of their first use; `f32 high = 96.0f;` right in front of its use changes that order (`stage_dust.c`).
+- Taking an entry out of a list with `move a0,v0; move v0,v1`: `next = NULL, prev = NULL` at the top, though only the last branch uses them (`LimbPoint_Remove`).
+- `beqzl; break 7` without its division: an `if (a % b == 0) { }` with an empty body (`LimbSwarm_Move`).
+- A comparison of a pointer with -0x10: a member array at 0x10 is tested as an address, `desc->unk10 == NULL` (`limb_swarm.c`).
+- `addiu v0,sp,x; addu` for only the fourth member of a screen position: the element is `{ s32 at[3]; s32 w; }` without alignment (`Flash_DrawParts`).
+- A global pointer copied from one register to another right away: one local that is set from the global twice (`SideSwarm_Start`).
+- `li 1` in front of a `switch`, in the register of a later result: that variable starts at 1 (`SideSwarmFx_Update`).

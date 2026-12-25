@@ -112,6 +112,10 @@ options:
     - config/symbols/drift_fx.txt
     - config/symbols/ribbon.txt
     - config/symbols/eft_sets.txt
+    - config/symbols/side_swarm.txt
+    - config/symbols/flash.txt
+    - config/symbols/glow.txt
+    - config/symbols/limb_swarm.txt
     - config/symbols/stage_fx.txt
     - config/symbols/stage_dust.txt
     - config/symbols/lib_math.txt
@@ -285,7 +289,11 @@ segments:
       - [0x0C7548, c, battle/drift_fx]
       - [0x0C7760, c, battle/ribbon]
       - [0x0C8758, c, battle/eft_sets]
-      - [0x0C88E8, asm, cod/0C88E8]
+      - [0x0C88E8, c, battle/side_swarm]
+      - [0x0C95C8, c, battle/flash]
+      - [0x0CB5F0, c, battle/glow]
+      - [0x0CCD60, c, battle/limb_swarm]
+      - [0x0CDE48, asm, cod/0CDE48]
       - [0x0D28A8, c, battle/stage_fx]
       - [0x0D3088, c, battle/stage_dust]
       - [0x0D5E30, asm, cod/0D5E30]
@@ -408,7 +416,10 @@ segments:
       - [0x2429C8, .data, battle/drift_fx]
       - [0x2429F8, .data, battle/ribbon]
       - [0x242A28, .data, battle/eft_sets]
-      - [0x242C18, data, cod/242C18]
+      - [0x242C18, .data, battle/side_swarm]
+      - [0x242C50, .data, battle/flash]
+      - [0x242D80, .data, battle/glow]
+      - [0x242DB0, .data, battle/limb_swarm]
       - [0x242ED0, .data, battle/stage_dust]
       - [0x242FB0, .data, battle/stage_fx]
       - [0x242FC8, data, cod/242FC8]
@@ -656,7 +667,11 @@ segments:
       - [0x285148, .lit4, battle/particle]
       - [0x28516C, .lit4, battle/trail]
       - [0x285184, .lit4, battle/ribbon]
-      - [0x2851A0, lit4, cod/2851A0]
+      - [0x2851A0, .lit4, battle/side_swarm]
+      - [0x2851A8, .lit4, battle/flash]
+      - [0x2851D4, .lit4, battle/glow]
+      - [0x2851E8, .lit4, battle/limb_swarm]
+      - [0x2851EC, lit4, cod/2851EC]
       - [0x285494, .lit4, battle/stage_dust]
       - [0x2854DC, lit4, cod/2854DC]
       - [0x287680, .sdata, sys/file] # .sdata
@@ -734,7 +749,11 @@ segments:
       - [0x2878A4, .sdata, battle/drift_fx]
       - [0x2878A8, .sdata, battle/ribbon]
       - [0x2878B0, .sdata, battle/eft_sets]
-      - [0x2878B4, sdata, cod/2878B4]
+      - [0x2878B4, .sdata, battle/side_swarm]
+      - [0x2878B8, .sdata, battle/flash]
+      - [0x2878C0, .sdata, battle/glow]
+      - [0x2878C8, .sdata, battle/limb_swarm]
+      - [0x2878CC, sdata, cod/2878CC]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

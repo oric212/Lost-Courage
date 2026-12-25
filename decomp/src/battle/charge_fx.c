@@ -135,12 +135,12 @@ s32 Swarm_SetPos(void *task, f32 *pos);
 s32 Swarm_SetDir(void *task, f32 *dir);
 s32 Swarm_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
 s32 Swarm_SetKind(void *task, s32 kind);
-void *func_001CC978(GlowParam *param);
-s32 func_001CC9E8(void *task);
-s32 func_001CCAC8(void *task, f32 *pos);
-s32 func_001CCB20(void *task, f32 *dir);
-s32 func_001CCC68(void *task, FxTexD *tex, s32 texIdx, s32 color);
-s32 func_001CCD10(void *task, s32 kind);
+void *Glow_Create(GlowParam *param);
+s32 Glow_Stop(void *task);
+s32 Glow_SetPos(void *task, f32 *pos);
+s32 Glow_SetDir(void *task, f32 *dir);
+s32 Glow_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
+s32 Glow_SetKind(void *task, s32 kind);
 s32 func_001EBFD8(void);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
@@ -209,9 +209,9 @@ void ChargeFx_Init(EftTask *task, void *arg) {
                          files->glow.desc, (GlowColor *)files->glow.color + work->color };
         Vec4_Copy(p.pos, work->pos);
         Vec4_Copy(p.dir, work->dir);
-        work->glow = func_001CC978(&p);
-        func_001CCC68(work->glow, &files->glow.tex, 0, work->color);
-        func_001CCD10(work->glow, 2);
+        work->glow = Glow_Create(&p);
+        Glow_SetTex(work->glow, &files->glow.tex, 0, work->color);
+        Glow_SetKind(work->glow, 2);
     }
 }
 #else
@@ -235,8 +235,8 @@ void ChargeFx_Update(EftTask *task) {
             Swarm_SetDir(work->ring[i], work->dir);
         }
         ArcFx_SetPos(work->light, work->pos);
-        func_001CCAC8(work->glow, work->pos);
-        func_001CCB20(work->glow, work->dir);
+        Glow_SetPos(work->glow, work->pos);
+        Glow_SetDir(work->glow, work->dir);
         if (!func_0020AC48(work->param.side)) {
             work->flags |= CHARGE_ENDS;
         }
@@ -252,7 +252,7 @@ void ChargeFx_Update(EftTask *task) {
         }
         ArcFx_Stop(work->light);
         work->light = NULL;
-        func_001CC9E8(work->glow);
+        Glow_Stop(work->glow);
         work->glow = NULL;
         work->flags |= CHARGE_OVER;
     }

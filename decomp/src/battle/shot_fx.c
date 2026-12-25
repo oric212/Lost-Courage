@@ -218,17 +218,17 @@ void Trail_SetPos(void *task, f32 *from, s32 isJump);
 void Trail_SetSize(void *task, f32 size);
 void Trail_SetFadeTime(void *task, u8 time);
 void Trail_SetGlowTex(void *task, s32 arg1);
-void * func_001CC978(Fx1Param *param);
-void func_001CC9E8(void *task);
-void func_001CCA38(void *task);
-s32 func_001CCA88(void *task);
-void func_001CCAC8(void *task, f32 *pos);
-void func_001CCB20(void *task, f32 *dir);
-void func_001CCB90(void *task, f32 size);
-s32 func_001CCBD8(void *task, f32 time);
-s32 func_001CCC20(void *task, f32 time);
-void func_001CCCC0(void *task);
-void func_001CCD10(void *task, s32 isOn);
+void * Glow_Create(Fx1Param *param);
+void Glow_Stop(void *task);
+void Glow_End(void *task);
+s32 Glow_IsReady(void *task);
+void Glow_SetPos(void *task, f32 *pos);
+void Glow_SetDir(void *task, f32 *dir);
+void Glow_SetSize(void *task, f32 size);
+s32 Glow_SetDelay(void *task, f32 time);
+s32 Glow_SetRest(void *task, f32 time);
+void Glow_SetOneView(void *task);
+void Glow_SetKind(void *task, s32 isOn);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
@@ -774,31 +774,31 @@ void ShotFx_Update1(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
         Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
         param.pos[3] = 1.0f;
         Vec4_Copy(param.dir, dir);
-        *task = func_001CC978(&param);
-        func_001CCBD8(*task, part->fadeIn);
-        func_001CCC20(*task, part->fadeOut);
+        *task = Glow_Create(&param);
+        Glow_SetDelay(*task, part->fadeIn);
+        Glow_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_001CCCC0(*task);
+            Glow_SetOneView(*task);
         }
-        func_001CCD10(*task, 1);
+        Glow_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
             at[3] = 1.0f;
-            func_001CCAC8(*task, at);
+            Glow_SetPos(*task, at);
         }
         if (what & FX_SIZE) {
-            func_001CCB90(*task, size);
+            Glow_SetSize(*task, size);
         }
         if (what & FX_TURN) {
-            func_001CCB20(*task, dir);
+            Glow_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_001CCA38(*task);
+            Glow_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001CC9E8(*task);
+            Glow_Stop(*task);
         }
     }
 }
@@ -1443,7 +1443,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 8; i++) {
-            if (!func_001CCA88(set->fx1[i])) {
+            if (!Glow_IsReady(set->fx1[i])) {
                 set->fx1[i] = NULL;
             }
         }

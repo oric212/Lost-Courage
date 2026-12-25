@@ -1,0 +1,27 @@
+// Swarms at both sides of a fighter, three at each. Not used: nothing calls SideSwarm_Start.
+SideSwarmSet_Init = 0x001C88E8; // type:func // guess
+SideSwarmSet_Update = 0x001C8998; // type:func // guess
+SideSwarmSet_Reset = 0x001C89A8; // type:func // guess
+SideSwarmSet_Term = 0x001C89C8; // type:func // guess
+SideSwarmFx_Init = 0x001C89F8; // type:func // guess
+SideSwarmFx_Update = 0x001C8AD8; // type:func // guess
+SideSwarmFx_PostUpdate = 0x001C8C18; // type:func // guess
+SideSwarmFx_Draw = 0x001C8C68; // type:func // guess
+SideSwarmFx_Reset = 0x001C8C70; // type:func // guess
+SideSwarmFx_Term = 0x001C8CB0; // type:func // guess
+// The places and the directions, from four nodes of the body.
+SideSwarm_FindPlaces = 0x001C8CB8; // type:func // guess
+SideSwarm_CreateAll = 0x001C8F00; // type:func // guess
+SideSwarm_MoveAll = 0x001C9108; // type:func // guess
+SideSwarm_IsAnyReady = 0x001C91F0; // type:func // guess
+SideSwarm_StopAll = 0x001C9278; // type:func // guess
+SideSwarm_FreeSlot = 0x001C92E8; // type:func // guess
+SideSlot_Add = 0x001C9358; // type:func // guess
+SideSlot_Remove = 0x001C9388; // type:func // guess
+SideSlot_Take = 0x001C93F0; // type:func // guess
+SideSwarm_Start = 0x001C9448; // type:func // guess
+SideSwarm_Stop = 0x001C9510; // type:func // guess
+SideSwarm_GetSet = 0x001C95C0; // type:func // guess
+gSideSwarmSetClass = 0x00342C18; // size:0x18 // guess
+gSideSwarmFxClass = 0x00342C30; // size:0x18 // guess
+gSideSwarm = 0x003878B4; // size:0x4 // guess

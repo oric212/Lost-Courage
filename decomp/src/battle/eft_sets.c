@@ -60,7 +60,7 @@ extern EftClass gThrownSetClass;
 extern EftClass gLimbFxSetClass;
 extern EftClass gTwinFxSetClass;
 extern EftClass D_00343190;
-extern EftClass D_00342C18;
+extern EftClass gSideSwarmSetClass;
 extern EftClass gKiDiscSetClass;
 extern EftClass gShotHitSetClass;
 extern EftClass gShotRaySetClass;
@@ -79,7 +79,7 @@ extern EftClass gStageFxClass;
 extern EftClass gEftStreakClass;
 extern EftClass gParticleSetClass;
 extern EftClass gHitSparkClass;
-extern EftClass D_00342C50;
+extern EftClass gFlashSetClass;
 extern EftClass gTrailSetClass;
 extern EftClass gStreakSetClass;
 extern EftClass gCometMainClass;
@@ -90,7 +90,7 @@ extern EftClass gSpiralSetClass;
 extern EftClass gEmitSetClass;
 extern EftClass gWhirlSetClass;
 extern EftClass gCoronaMainClass;
-extern EftClass D_00342D80;
+extern EftClass gGlowMainClass;
 extern EftClass D_00343580;
 extern EftClass D_00343550;
 extern EftClass gLightFxSetClass;
@@ -123,7 +123,7 @@ EftSetEntry gEftSetTable[] = {
     { &gLimbFxSetClass, SET_IN_SPLIT },
     { &gTwinFxSetClass, SET_IN_SPLIT },
     { &D_00343190, SET_IN_SPLIT },
-    { &D_00342C18, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gSideSwarmSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gKiDiscSetClass, SET_IN_SPLIT },
     { &gShotHitSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gShotRaySetClass, SET_IN_SPLIT | SET_IN_WHOLE },
@@ -142,7 +142,7 @@ EftSetEntry gEftSetTable[] = {
     { &gEftStreakClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gParticleSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gHitSparkClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00342C50, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gFlashSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gTrailSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gStreakSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gCometMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
@@ -153,7 +153,7 @@ EftSetEntry gEftSetTable[] = {
     { &gEmitSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gWhirlSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gCoronaMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00342D80, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gGlowMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &D_00343580, SET_IN_SPLIT },
     { &D_00343550, SET_IN_SPLIT },
     { &gLightFxSetClass, SET_IN_SPLIT },

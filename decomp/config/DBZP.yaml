@@ -113,6 +113,10 @@ options:
     - config/symbols/drift_fx.txt
     - config/symbols/ribbon.txt
     - config/symbols/eft_sets.txt
+    - config/symbols/side_swarm.txt
+    - config/symbols/flash.txt
+    - config/symbols/glow.txt
+    - config/symbols/limb_swarm.txt
     - config/symbols/stage_fx.txt
     - config/symbols/stage_dust.txt
     - config/symbols/lib_math.txt

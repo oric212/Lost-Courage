@@ -284,14 +284,14 @@ void Trail_EndNow(void *task);
 void Trail_SetPos(void *task, f32 *from, s32 isJump);
 void Trail_SetPointMax(void *task, s32 num);
 s32 Trail_ChangeTex(void *task, s32 arg1, FxTexD *tex, s32 image, s32 color);
-void *func_001CB350(LightParam *param);
-s32 func_001CB470(void *task, f32 *pos);
-s32 func_001CB5A0(void *task, s32 kind);
-void *func_001CC978(GlowParam *param);
-void func_001CC9E8(void *task);
-void func_001CCA38(void *task);
-s32 func_001CCA88(void *task);
-void func_001CCD10(void *task, s32 kind);
+void *Flash_Create(LightParam *param);
+s32 Flash_SetPos(void *task, f32 *pos);
+s32 Flash_SetKind(void *task, s32 kind);
+void *Glow_Create(GlowParam *param);
+void Glow_Stop(void *task);
+void Glow_End(void *task);
+s32 Glow_IsReady(void *task);
+void Glow_SetKind(void *task, s32 kind);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 s32 func_001E70B0(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
@@ -437,7 +437,7 @@ void KiBlast_Stop(EftTask *task) {
         work->trail = NULL;
         Swarm_Stop(work->startRing);
         work->startRing = NULL;
-        func_001CC9E8(work->glow);
+        Glow_Stop(work->glow);
         work->glow = NULL;
     }
 }
@@ -462,7 +462,7 @@ void KiBlast_Free(EftTask *task) {
         work->trail = NULL;
         Swarm_End(work->startRing);
         work->startRing = NULL;
-        func_001CCA38(work->glow);
+        Glow_End(work->glow);
         work->glow = NULL;
     }
 }
@@ -562,8 +562,8 @@ void KiBlast_Init(EftTask *task, void *arg) {
                               &files->flashColor[work->color] };
             Vec4_Copy(p.pos, work->pos);
             Vec4_Copy(p.dir, work->dir);
-            work->flash = func_001CB350(&p);
-            func_001CB5A0(work->flash, 0);
+            work->flash = Flash_Create(&p);
+            Flash_SetKind(work->flash, 0);
         }
         {
         {
@@ -589,8 +589,8 @@ void KiBlast_Init(EftTask *task, void *arg) {
                               files->glowDesc, &files->glowColor[work->color] };
             Vec4_Copy(p.pos, work->pos);
             Vec4_Copy(p.dir, work->dir);
-            work->glow = func_001CC978(&p);
-            func_001CCD10(work->glow, 0);
+            work->glow = Glow_Create(&p);
+            Glow_SetKind(work->glow, 0);
         }
     }
     if (work->parts & PART_JET) {
@@ -722,13 +722,13 @@ void KiBlast_Update(EftTask *task) {
             ArcFx_SetPos(work->light, work->pos);
         } else {
             if (work->flash != NULL) {
-                func_001CB470(work->flash, work->from);
+                Flash_SetPos(work->flash, work->from);
             }
             if (work->trail != NULL) {
                 Trail_SetPos(work->trail, work->pos, 0);
             }
             if (work->glow != NULL) {
-                func_001CB470(work->glow, work->from);
+                Flash_SetPos(work->glow, work->from);
             }
         }
         if (work->parts & PART_JET) {
@@ -759,7 +759,7 @@ void KiBlast_Update(EftTask *task) {
         if (!ArcFx_IsAlive(work->light)) {
             work->light = NULL;
         }
-        if (!func_001CCA88(work->glow)) {
+        if (!Glow_IsReady(work->glow)) {
             work->glow = NULL;
         }
         if (work->flags & BLAST_ENDS) {

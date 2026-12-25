@@ -282,8 +282,8 @@ void TwinFx_AddGlow(EftTask *task) {
         if (!desc->isGlowAhead) {
             Vec3_Scale(param.dir, param.dir, -1.0f);
         }
-        work->glow[i] = func_001CC978(&param);
-        func_001CCC68(work->glow[i], work->glowTex, desc->glowTex, desc->glowTex + work->color);
+        work->glow[i] = Glow_Create(&param);
+        Glow_SetTex(work->glow[i], work->glowTex, desc->glowTex, desc->glowTex + work->color);
     }
 }
 
@@ -292,8 +292,8 @@ void TwinFx_MoveGlow(EftTask *task) {
     s32 i;
 
     for (i = 0; i < TWIN_NUM; i++) {
-        func_001CCAC8(work->glow[i], work->pos[i]);
-        func_001CCB20(work->glow[i], work->dir[i]);
+        Glow_SetPos(work->glow[i], work->pos[i]);
+        Glow_SetDir(work->glow[i], work->dir[i]);
     }
 }
 
@@ -303,7 +303,7 @@ s32 TwinFx_HasGlow(EftTask *task) {
     s32 i;
 
     for (i = 0; i < TWIN_NUM; i++) {
-        if (func_001CCA88(work->glow[i])) {
+        if (Glow_IsReady(work->glow[i])) {
             isOn = 1;
         } else {
             work->glow[i] = NULL;
@@ -317,7 +317,7 @@ void TwinFx_StopGlow(EftTask *task) {
     s32 i;
 
     for (i = 0; i < TWIN_NUM; i++) {
-        func_001CC9E8(work->glow[i]);
+        Glow_Stop(work->glow[i]);
     }
 }
 
