@@ -235,7 +235,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x2289D0 | 0x22BF00 | `src/battle/fighter_dash.c` (the states 0x08 to 0x10: flight, a walk, a jump, dashes) |
 | 0x22BF00 | 0x22F0D0 | `src/battle/fighter_dodge.c` (the states 0x11 to 0x21: up and down, steps aside, darts, lying, falling) |
 | 0x22F0D0 | 0x230BB0 | `src/battle/fighter_land.c` (the states 0x22 to 0x2C, 0xD9, 0xE0 to 0xE4: getting up, landing, blasts that meet, by a guess) |
-| 0x230BB0 | 0x234F50 | `src/battle/fighter_blast.c` (the states 0xAC to 0xBA, 0xBE to 0xC0, 0xCD to 0xD5: large attacks with ki, by a guess) |
+| 0x230BB0 | 0x237088 | `src/battle/fighter_blast.c` (the states 0xAC to 0xD8: large attacks with ki, attacks in flight, by a guess) |
+| 0x237088 | 0x238200 | `src/battle/fighter_throw.c` (the states 0x73, 0x7E to 0x85: throws, by a guess) |
 
 ## Landmarks in the game's code
 

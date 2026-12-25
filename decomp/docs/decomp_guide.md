@@ -390,3 +390,4 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `slti` twice for a range, where `if (a < x || a > y)` gives `sltiu`: a `switch` that lists every value (`func_002306F8`).
 - `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`func_002314F8`).
 - `beqz` for `beqzl` in several functions of a block at once: the small helpers that they call stand in front of them in the same original file. That finds file borders: `fighter_blast.c` begins with the helpers at 0x230BB0.
+- One division check instead of two when a number is rounded up: `rest = x % 10; if (rest) { x = x - rest + 10; }`.

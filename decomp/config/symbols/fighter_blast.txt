@@ -1,4 +1,4 @@
-// The states 0xAC to 0xBA, 0xBE to 0xC0 and 0xCD to 0xD5 of a fighter: its large attacks with ki (guess).
+// The states 0xAC to 0xD8 of a fighter: its large attacks with ki and its attacks in flight (guess).
 func_00230BB0 = 0x00230BB0; // type:func
 func_00230C48 = 0x00230C48; // type:func
 func_00230C60 = 0x00230C60; // type:func
@@ -33,3 +33,23 @@ func_002344F0 = 0x002344F0; // type:func
 func_00234720 = 0x00234720; // type:func
 func_00234D78 = 0x00234D78; // type:func
 func_00234E90 = 0x00234E90; // type:func
+func_00234F50 = 0x00234F50; // type:func
+func_002350E0 = 0x002350E0; // type:func
+func_00235438 = 0x00235438; // type:func
+func_00235530 = 0x00235530; // type:func
+func_00235568 = 0x00235568; // type:func
+func_00235990 = 0x00235990; // type:func
+func_00235F38 = 0x00235F38; // type:func
+func_00236310 = 0x00236310; // type:func
+func_00236438 = 0x00236438; // type:func
+func_002364B8 = 0x002364B8; // type:func
+func_002365E0 = 0x002365E0; // type:func
+func_002366E8 = 0x002366E8; // type:func
+func_002366F0 = 0x002366F0; // type:func
+func_00236900 = 0x00236900; // type:func
+func_00236E10 = 0x00236E10; // type:func
+func_00236E70 = 0x00236E70; // type:func
+func_00236EE8 = 0x00236EE8; // type:func
+func_00236F68 = 0x00236F68; // type:func
+func_00237030 = 0x00237030; // type:func
+func_00237080 = 0x00237080; // type:func

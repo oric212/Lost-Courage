@@ -1,0 +1,18 @@
+// The states 0x73 and 0x7E to 0x85 of a fighter: throws (guess).
+func_00237088 = 0x00237088; // type:func
+func_00237138 = 0x00237138; // type:func
+func_002371B8 = 0x002371B8; // type:func
+func_002373E8 = 0x002373E8; // type:func
+func_002374D8 = 0x002374D8; // type:func
+func_002374E0 = 0x002374E0; // type:func
+func_00237870 = 0x00237870; // type:func
+func_002379B8 = 0x002379B8; // type:func
+func_00237A28 = 0x00237A28; // type:func
+func_00237A48 = 0x00237A48; // type:func
+func_00237B90 = 0x00237B90; // type:func
+func_00237D40 = 0x00237D40; // type:func
+func_00237DD0 = 0x00237DD0; // type:func
+func_00237E20 = 0x00237E20; // type:func
+func_00237EC0 = 0x00237EC0; // type:func
+func_00238198 = 0x00238198; // type:func
+func_002381F8 = 0x002381F8; // type:func
