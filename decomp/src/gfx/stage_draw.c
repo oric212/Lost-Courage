@@ -117,8 +117,6 @@ s32 StageDraw_DrawParts(s32 isChanged, u8 *mark) {
         }                                                        \
     }
 
-/* 4 of 691 differ: the registers of `view` and of the 1 for `isChanged` in the second block for list[3] are exchanged. */
-#ifdef NON_MATCHING
 void Stage_Draw(BattleView *view) {
     u8 *mark;
     s32 kind = -1;
@@ -223,8 +221,10 @@ void Stage_Draw(BattleView *view) {
                     if (mesh[j].kind != kind) {
                         if (mesh[j].kind == 0) {
                             DrawProg_BeginStill(view->camera.toGs);
+                            kind = mesh[j].kind;
+                        } else {
+                            kind = mesh[j].kind;
                         }
-                        kind = mesh[j].kind;
                     }
                     if (mesh[j].kind == 0) {
                         DrawProg_CallStill(model);
@@ -277,9 +277,6 @@ void Stage_Draw(BattleView *view) {
         StageDraw_SetSolid();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/stage_draw", Stage_Draw);
-#endif
 
 /* What is far away, around the camera; only in the stages with `unk10` set. */
 void Stage_DrawFar(BattleView *view) {

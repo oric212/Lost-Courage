@@ -560,21 +560,25 @@ s32 NodeMask_GetNode(s32 mask);
 #define MARK_NODE 0x400000000 /* names a part */
 
 /* The marks that the motion passed in this picture. */
-#ifdef NON_MATCHING
-/* The original has the test for the sphere in front of the load of `to`, here it is behind it. */
 void CharaMotion_UpdateMarks(PoseChara *chara) {
     PoseAttack *attack = &chara->attack;
     CharaMotion *motion = &chara->motion;
-    s32 from = 0;
-    s32 to = 0;
-    s32 nodes = 0;
-    s32 beginNum = 0;
-    s32 endNum = 0;
-    s32 isSphere = 0;
+    s32 from;
+    s32 to;
+    s32 nodes;
+    s32 beginNum;
+    s32 endNum;
+    s32 isSphere;
     MotionFile *file;
 
     attack->current = -1;
     attack->num = 0;
+    to = 0;
+    from = 0;
+    nodes = 0;
+    beginNum = 0;
+    endNum = 0;
+    isSphere = 0;
     file = motion->file;
     if (file != NULL) {
         MotionMark *mark = file->mark;
@@ -593,8 +597,8 @@ void CharaMotion_UpdateMarks(PoseChara *chara) {
             if ((s32)(bits & MARK_BEGIN)) {
                 from = mark[i].from;
                 isSphere = (s32)(bits >> 32) & 1;
-                to = mark[i].to;
                 nodes = mark[i].nodes;
+                to = mark[i].to;
                 beginNum++;
             }
             if (bits & MARK_END) {
@@ -659,13 +663,6 @@ void CharaMotion_UpdateMarks(PoseChara *chara) {
         }
     }
 }
-#else
-/* PIC_TIME, which only this function uses */
-__asm__(".section .lit4\n"
-        ".globl D_00386E84\nD_00386E84: .word 0x3C888888\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/chara_pose", CharaMotion_UpdateMarks);
-#endif
 
 /* `isFromStart`: 0 keeps the time, up to the end of the new one. */
 void CharaMotion_Set(PoseChara *chara, s32 id, u8 isFromStart) {

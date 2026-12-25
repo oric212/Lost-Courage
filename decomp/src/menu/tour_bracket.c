@@ -3,7 +3,7 @@
 #include "battle/screen_fade.h"
 #include "gfx/gfx_frame.h"
 #include "gfx/picture.h"
-#include "menu/tour.h"
+#include "menu/tour_table.h"
 #include "screen/film.h"
 #include "sys/file.h"
 #include "sys/lib.h"
@@ -13,74 +13,8 @@
 
 /* The table of a tournament's matches: shows how far the fighters are and sets up the next battle. */
 
-#define ANIMS 8
 #define ENTRY_PICS 0x17800
 #define ENTRY_PICS_2 0x20560
-
-typedef struct {
-    void *file;
-    u32 *archive;
-    void *unk8;
-    void *unkC;
-    void *unk10;
-    void *unk14;
-    void *unk18;
-    void *unk1C;
-    void *unk20;
-    u8 unk24[0xC];
-    Movie movie[ANIMS]; /* 0x30 */
-    PictureTex *back;   /* 0x170 */
-    MoviePic *picture[82];
-    s32 flags; /* 0x2BC */
-    s32 unk2C0;
-    s32 unk2C4;
-    s32 winner; /* 0x2C8: 0 or 1 */
-    s32 unk2CC;
-    s32 srcNum; /* 0x2D0 */
-    CharaEntry *src;
-    CharaEntry *unk2D8;
-    s32 num;                    /* 0x2DC */
-    CharaEntry entry[LIST_MAX]; /* 0x2E0 */
-    CharaEntry unk1AF0[LIST_MAX];
-    s32 unk3300;
-    void *unk3304;
-    s32 time; /* 0x3308 */
-    s32 isGreeted;
-    s32 text; /* 0x3310 */
-    s32 unk3314;
-    s32 rounds;
-    s32 entrantNum;
-    s32 round; /* 0x3320 */
-    s32 match;
-    s32 scrollMin;
-    s32 scrollStep;
-    f32 scroll; /* 0x3330 */
-    s32 unk3334;
-    s32 unk3338;
-    TourEntrants entrants; /* 0x333C */
-    TourPairs pairs;       /* 0x353C */
-    Item *item;            /* 0x362C */
-    ItemParam *param;
-    TourEnemy *enemy;
-    SaveData *save[2];
-} TourBracket; /* 0x3640 */
-
-/* TourBracket.flags */
-#define BRACKET_LEAVE 2
-#define BRACKET_READY 4 /* takes the buttons */
-#define BRACKET_10 0x10
-#define BRACKET_RESULT 0x20
-#define BRACKET_40 0x40
-#define BRACKET_OVER 0x80
-#define BRACKET_100 0x100
-#define BRACKET_SCROLL 0x400
-#define BRACKET_WON 0x800
-#define BRACKET_SECOND 0x1000
-#define BRACKET_LOST 0x2000
-#define BRACKET_4000 0x4000
-#define BRACKET_BOTH 0x8000 /* the next match: two players, a player on the left, on the right */
-#define BRACKET_LEFT 0x10000
-#define BRACKET_RIGHT 0x20000
 
 #define SCROLL_MAX 0x200
 #define SCROLL_SPEED 3.0f
@@ -99,24 +33,6 @@ void Text_Draw(void);
 s32 Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 func_0024AF50(u32 idx);
-void TourTalk_Tenkaichi(TourBracket *work);
-void TourTalk_Cell(TourBracket *work);
-void TourTalk_DaiTenkaichi(TourBracket *work);
-void TourTable_Draw(TourBracket *work);
-void TourTable_Load(TourBracket *work);
-void TourTable_SetPairs(TourBracket *work);
-void TourTable_ChooseEntrants(TourBracket *work);
-void TourTable_Shuffle(TourBracket *work);
-void TourTable_SetPortraits(TourBracket *work);
-void TourTable_DecideOthers(TourBracket *work);
-void TourTable_Next(TourBracket *work);
-void TourTable_DecideLast(TourBracket *work);
-void TourTable_TakeResult(TourBracket *work);
-void TourTable_ShowVs(TourBracket *work);
-void TourTable_ShowWin(TourBracket *work);
-void TourTable_StepLoad(TourBracket *work);
-void TourTable_LoadPair(TourBracket *work);
-s32 TourTable_IsFinal(TourBracket *work);
 u64 Items_AddParamsById(Item *item, ItemParam *param, s32 *slot, s32 *value, s32 max);
 
 static inline u16 HasFlag(u16 flags, s32 flag) {
@@ -226,7 +142,7 @@ void TourBracket_Term(void) {
     Mem_Free(gTourBracket->unkC);
     Mem_Free(gTourBracket->unk10);
     Mem_Free(gTourBracket->unk14);
-    Mem_Free(gTourBracket->unk18);
+    Mem_Free(gTourBracket->portraits);
     Mem_Free(gTourBracket->archive);
     Mem_Free(gTourBracket->file);
     Mem_Free(gTourBracket);
@@ -235,7 +151,7 @@ void TourBracket_Term(void) {
 void TourBracket_Draw(void) {
     s32 i;
 
-    Picture_Draw(gTourBracket->back, 0, 0x80);
+    Picture_Draw((PictureTex *)gTourBracket->back[0], 0, 0x80);
     TourTable_Draw(gTourBracket);
     for (i = 0; i < ANIMS; i++) {
         Movie_Draw(&gTourBracket->movie[i]);
@@ -307,7 +223,7 @@ void TourBracket_Step(void) {
         ENTRANT(MATCH.entrant[0]).flags &= ~ENTRANT_8;
         ENTRANT(MATCH.entrant[1]).flags &= ~ENTRANT_8;
         Movie_SetVisible(&gTourBracket->movie[2], 0);
-        ENTRANT(MATCH.entrant[gTourBracket->winner]).unk8 = MATCH.unk8;
+        ENTRANT(MATCH.entrant[gTourBracket->winner]).place = MATCH.place;
         if (MATCH.flags & PAIR_FINAL) {
             if (ENTRANT(MATCH.entrant[gTourBracket->winner]).flags & ENTRANT_PLAYER) {
                 if (TOUR_STATE.players == 1) {

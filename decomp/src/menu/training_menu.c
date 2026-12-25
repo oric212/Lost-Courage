@@ -1,6 +1,7 @@
 #include "common.h"
 #include "menu/training.h"
 #include "screen/screen_line.h"
+#include "gfx/text_icon.h"
 
 /*
  * The menu of the training. Vegeta receives the player: he offers the training and a free fight. The training has two
@@ -133,9 +134,6 @@ TrainingMenu *gTrainingMenu = NULL;
 s64 func_00339410(void);
 void ScreenEye_Init(s32 *frame);
 void SaveData_AddItem(s32 id, s32 max, s32 num);
-void TextIcon_SetTex(ScreenTex *tex);
-s32 TextIcon_Begin(s32 block);
-void TextIcon_Step(struct TextEntry *entry, u64 **pkt, s32 *x, s32 *y, u16 **text, s32 block);
 
 /* ScreenText_Draw with the menu's texts, moved so that one or two lines stand in the middle. */
 void TrainingMenu_DrawTitle(Movie *movie, MovieRef *ref, s32 idx, s32 align) {

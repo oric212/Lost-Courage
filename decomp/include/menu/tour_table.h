@@ -5,10 +5,7 @@
 #include "menu/tour.h"
 #include "screen/screen_list.h"
 
-/*
- * The parts of the tournament's table that tour_bracket.c calls (tour_table.c). The struct is the one of gTourBracket
- * there.
- */
+/* The table of a tournament: who fights whom, the pictures and the talk (tour_table.c); tour_bracket.c runs it. */
 
 #define ANIMS 8
 
@@ -18,21 +15,6 @@ typedef struct {
     s32 x;
     s32 y;
 } TourPlace; /* 0xC */
-
-/* TourPair of tour.h; what stands in unkA there are three fields. */
-typedef struct {
-    u16 flags;
-    u16 entrant[2];
-    u16 next;
-    u16 place;    /* the winner's, a number of TourPlace */
-    u16 vsMove;   /* 0xA: which movement the two make before the match */
-    u16 scroll;   /* how far the table is moved, for TourTable_GetScroll */
-    u16 winMove;  /* 0xE: which one the winner makes */
-} TourMatch; /* 0x10 */
-
-typedef struct {
-    TourMatch pair[TOUR_PAIRS];
-} TourMatches;
 
 typedef struct {
     void *file;
@@ -84,7 +66,7 @@ typedef struct {
     s32 eye;
     s32 mouth;
     TourEntrants entrants; /* 0x333C */
-    TourMatches pairs;     /* 0x353C */
+    TourPairs pairs;       /* 0x353C */
     Item *item;            /* 0x362C */
     ItemParam *param;
     TourEnemy *enemy;

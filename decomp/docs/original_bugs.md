@@ -390,3 +390,31 @@ Seen in the code, but it is not known whether the game can get there.
 - **Where:** `UltimateRanking_SetFaces`, `src/menu/ultimate_ranking.c`.
 - **What it does:** it skips a record whose first character is 0x86 or more.
 - **Effect:** the line would keep the faces of the list shown before.
+
+### A late guard to the right is judged as one upwards
+
+- **Where:** `FighterHit_PassesGuard` (0x1FF008), `src/battle/fighter_hit.c`.
+- **What it does:** with button 15 held it reads the guard value of button 12.
+- **Probably meant:** the value of button 15 (0x23F3B0), as further down.
+- **Effect:** an attack may be stopped or not against its own values.
+
+### The camera keeps an old way
+
+- **Where:** 0x1FA858, `src/battle/fighter_view.c`.
+- **What it does:** when the looked-at part is the same at the start and the end, it clears `fromWay`.
+- **Probably meant:** `aimWay`.
+- **Effect:** the camera's own way is lost, that of its aim stays.
+
+### One rate is never used
+
+- **Where:** 0x1FA620, `src/battle/fighter_view.c`.
+- **What it does:** it tests bit 0x400 of word 14 twice, for 0.3 and then for 0.2.
+- **Probably meant:** another bit for the first.
+- **Effect:** 0.3 never lasts.
+
+### A bit is compared as a whole value
+
+- **Where:** 0x223AA8, `src/battle/fighter_guard.c`.
+- **What it does:** it tests the flags with `!= 0x80`, everywhere else single bits are tested.
+- **Probably meant:** `!(flags & 0x80)` (guess).
+- **Effect:** with other bits set the fighter sways all the same.

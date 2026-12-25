@@ -2,6 +2,7 @@
 #include "game/save_data.h"
 #include "screen/screen_list.h"
 #include "sys/file.h"
+#include "sys/password.h"
 
 /* A window that shows a password of 32 characters, for a character or an item that the player gives away (guess). */
 
@@ -23,28 +24,8 @@ typedef struct {
 #define PASS_OPEN 4
 #define PASS_CLOSED 8
 
-/* What a password is made from. */
-typedef struct {
-    s32 chara;
-    s32 item[7];
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-} PassChara; /* 0x30 */
-
-typedef struct {
-    s32 unk0[4];
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-} PassItem; /* 0x1C */
-
 PassView *gPassView = NULL;
 
-s32 Password_MakeChara(PassChara *param);
-s32 Password_MakeItem(PassItem *param);
-s8 *Password_GetText(void);
 void Text_Draw(void);
 s32 sprintf(char *dst, const char *format, ...);
 
@@ -252,29 +233,29 @@ void PassView_SetChara(u32 idx, s32 chara) {
         for (i = 0; i < 7; i++) {
             param.item[i] = gSaveData->chara[idx].item[i].id;
         }
-        param.unk20 = gSaveData->chara[idx].unk1E;
-        param.unk24 = 1;
-        param.unk28 = 1;
-        param.unk2C = 0;
+        param.ai = gSaveData->chara[idx].unk1E;
+        param.target = 1;
+        param.country = 1;
+        param.passType = 0;
         if (Password_MakeChara(&param)) {
-            gPassView->text = Password_GetText();
+            gPassView->text = (s8 *)Password_GetText();
         }
     }
 }
 
-void PassView_SetItem(s32 a, s32 b, s32 c, s32 d) {
+void PassView_SetItem(s32 chara, s32 chara2, s32 points, s32 level) {
     PassItem param;
 
     memset(&param, 0, sizeof(PassItem));
-    param.unk0[0] = a;
-    param.unk0[1] = b;
-    param.unk0[2] = c;
-    param.unk0[3] = d;
-    param.unk10 = 1;
-    param.unk18 = 1;
-    param.unk14 = 1;
+    param.chara[0] = chara;
+    param.chara[1] = chara2;
+    param.points = points;
+    param.level = level;
+    param.target = 1;
+    param.passType = 1;
+    param.country = 1;
     if (Password_MakeItem(&param)) {
-        gPassView->text = Password_GetText();
+        gPassView->text = (s8 *)Password_GetText();
     }
 }
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "menu/ultimate.h"
+#include "menu/ultimate_fight.h"
 
 /*
  * Ultimate Battle: the choice of the course and its level. A tower shows who is waiting on each floor; it moves down to
@@ -14,11 +15,6 @@
 #define TOWER_RIGHT 512.0f
 #define TEXT_NAME 0x2F
 #define TEXT_ABOUT 0x3E
-
-/* Who is on the floors of a course; in some courses two on each. */
-typedef struct {
-    s32 chara[2][10];
-} UltimateFighters; /* 0x50 */
 
 typedef struct {
     void *file;

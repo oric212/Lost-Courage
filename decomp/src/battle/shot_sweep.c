@@ -81,13 +81,13 @@ void ShotSweepSlot_Reset(EftTask *task);
 
 EftClass gShotSweepSlotClass = { ShotSweepSlot_Update, ShotSweepSlot_Init, ShotSweepSlot_Term, NULL, ShotSweepSlot_Reset };
 EftClass gShotSweepClass = { ShotSweep_Update, ShotSweep_Init, ShotSweep_Term, ShotSweep_PostUpdate, ShotSweep_Reset, ShotSweep_Draw };
-#ifdef NON_MATCHING
 void ShotSweep_AddMark(EftTask *task) {
     ShotSweepWork *work = task->work;
     StgColHit *hit = StgCol_GetHit();
     VuVec dir;
     VuVec back;
     s32 i;
+    s32 on = 0;
 
     for (i = 0; i < MARK_NUM; i++) {
         f32 *pos = work->mark[i].pos;
@@ -96,12 +96,14 @@ void ShotSweep_AddMark(EftTask *task) {
             f32 radius;
 
             work->mark[i].time = MARK_TIME;
-            work->mark[i].isUsed = 1;
+            on = 1;
+            work->mark[i].isUsed = on;
             Vec4_Copy(pos, hit->pos);
             radius = work->size * ShotFx_GetHitScale(&work->fx);
             Vec3_Sub(back, work->from, pos);
+            radius *= 0.5f;
             Vec3_Normalize(back, back);
-            Vec3_Scale(back, back, radius * 0.5f);
+            Vec3_Scale(back, back, radius);
             Vec3_Add(pos, pos, back);
             work->mark[i].pos[3] = 1.0f;
             Vec4_Copy(work->pos, pos);
@@ -115,9 +117,6 @@ void ShotSweep_AddMark(EftTask *task) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_sweep", ShotSweep_AddMark);
-#endif
 
 /* 0: there are none left. */
 s32 ShotSweep_UpdateMarks(EftTask *task) {

@@ -1,50 +1,13 @@
 #ifndef MENU_FILM_TEX_H
 #define MENU_FILM_TEX_H
 
+#include "sys/mwply.h"
 #include "sys/vu0.h"
 
 /*
  * Films (CRI Sofdec) as a texture: each picture is sent to the graphics chip's memory and drawn as a quad on the screen
  * or in the scene, so that a menu stays around it.
  */
-
-/* From CRI's library, as in src/screen/film.c. */
-typedef struct {
-    f32 vhz;
-    s32 disp_cycle;
-    s32 disp_latency;
-    s32 dec_svr;
-    s32 reserve[4];
-} MWS_PLY_INIT_SFD; /* 0x20 */
-
-typedef struct {
-    s32 ftype;
-    s32 max_bps;
-    s32 max_width;
-    s32 max_height;
-    s32 nfrm_pool_wk;
-    s32 max_stm;
-    void *work;
-    s32 wksize;
-    s32 compo_mode;
-    s32 reserve[3];
-} MWS_PLY_CPRM_SFD; /* 0x30 */
-
-typedef struct {
-    u8 *bufadr;
-    s32 unk4;
-    s32 unk8;
-    s32 width;
-    s32 height;
-    u8 unk14[0x7C];
-} MWS_PLY_FRM; /* 0x90 */
-
-typedef struct MwPlyObj *MWPLY;
-
-#define MWSFD_STAT_STOP 0
-#define MWSFD_STAT_PLAYING 2
-#define MWSFD_STAT_PLAYEND 3
-#define MWSFD_STAT_ERROR 4
 
 #define FILM_TEX_NUM 1 /* films at the same time */
 

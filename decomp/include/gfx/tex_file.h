@@ -44,7 +44,7 @@ typedef struct {
 } TexParts; /* 0x10 */
 
 u64 TexSize_GetLog2(s32 size); /* the exponent of a power of two; 112, 224, 448 and 640 are rounded up */
-void TexFile_Fix(TexFile **out, u32 *file, u32 *base); /* turns the file's offsets into addresses */
+void TexFile_Fix(void *out, void *file, void *base); /* turns the file's offsets into addresses */
 
 /* Pictures are sent to `block`, palettes to `clutBlock`; below 0: not sent. */
 void TexFile_SendAll(TexFile *file, s32 block, s32 clutBlock); /* one behind the other */

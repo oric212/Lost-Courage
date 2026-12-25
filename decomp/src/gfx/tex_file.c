@@ -243,14 +243,15 @@ u64 TexSize_GetLog2(s32 size) {
     return log;
 }
 
-void TexFile_Fix(TexFile **out, u32 *file, u32 *base) {
+void TexFile_Fix(void *out, void *file, void *base) {
+    TexFile **tex = out;
     u32 i;
 
-    *out = (TexFile *)base;
-    (*out)->entry = (TexFileEntry *)(file + (*out)->entryOffset);
-    for (i = 0; i < (*out)->num; i++) {
-        (*out)->entry[i].image = file + (*out)->entry[i].imageOffset;
-        (*out)->entry[i].clut = file + (*out)->entry[i].clutOffset;
+    *tex = base;
+    (*tex)->entry = (TexFileEntry *)((u32 *)file + (*tex)->entryOffset);
+    for (i = 0; i < (*tex)->num; i++) {
+        (*tex)->entry[i].image = (u32 *)file + (*tex)->entry[i].imageOffset;
+        (*tex)->entry[i].clut = (u32 *)file + (*tex)->entry[i].clutOffset;
     }
 }
 

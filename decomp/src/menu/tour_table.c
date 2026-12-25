@@ -1257,8 +1257,8 @@ void TourTable_Draw(TourBracket *work) {
         if (EntrantHasFlag(work, i, ENTRANT_PLAYER)) {
             MovieRect rect;
 
-            rect.top = ENTRANT(i).unk6 / 4 * 64;
-            rect.left = ENTRANT(i).unk6 % 4 * 64;
+            rect.top = ENTRANT(i).player / 4 * 64;
+            rect.left = ENTRANT(i).player % 4 * 64;
             rect.bottom = rect.top + 64;
             rect.right = rect.left + 64;
             Movie_SetClipClut(movie, &ref, 1);
@@ -1269,7 +1269,7 @@ void TourTable_Draw(TourBracket *work) {
         }
         sprintf(name, "mc_tournament_chara%d", i);
         Movie_FindClip(movie, name, &ref);
-        Movie_SetClipPos(movie, &ref, work->place[ENTRANT(i).unk8].x, work->place[ENTRANT(i).unk8].y);
+        Movie_SetClipPos(movie, &ref, work->place[ENTRANT(i).place].x, work->place[ENTRANT(i).place].y);
         if (ENTRANT(i).flags & ENTRANT_8) {
             Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
         } else {
@@ -1313,8 +1313,8 @@ void TourTable_Draw(TourBracket *work) {
         for (i = 0; i < 2; i++) {
             if (HasFlag(ENTRANT(MATCH.entrant[i]).flags, ENTRANT_PLAYER)) {
 
-                rect.top = ENTRANT(MATCH.entrant[i]).unk6 / 4 * 64;
-                rect.left = ENTRANT(MATCH.entrant[i]).unk6 % 4 * 64;
+                rect.top = ENTRANT(MATCH.entrant[i]).player / 4 * 64;
+                rect.left = ENTRANT(MATCH.entrant[i]).player % 4 * 64;
                 rect.bottom = rect.top + 64;
                 rect.right = rect.left + 64;
                 Movie_FindClip(movie, i ? "mc_tournament_frame_1" : "mc_tournament_frame_0", &ref);
@@ -1322,8 +1322,8 @@ void TourTable_Draw(TourBracket *work) {
                 Movie_SetClipRect(movie, &ref, &rect);
             }
         }
-        Movie_SetPos(movie, work->place[ENTRANT(MATCH.entrant[0]).unk8].x + (s32)work->scroll,
-                     work->place[ENTRANT(MATCH.entrant[0]).unk8].y);
+        Movie_SetPos(movie, work->place[ENTRANT(MATCH.entrant[0]).place].x + (s32)work->scroll,
+                     work->place[ENTRANT(MATCH.entrant[0]).place].y);
     }
     movie = &work->movie[ANIM_WIN];
     if (Movie_GetFlags(movie) & MOVIE_ON) {
@@ -1332,8 +1332,8 @@ void TourTable_Draw(TourBracket *work) {
         for (i = 0; i < 2; i++) {
             if (HasFlag(ENTRANT(MATCH.entrant[i]).flags, ENTRANT_PLAYER)) {
 
-                rect.top = ENTRANT(MATCH.entrant[i]).unk6 / 4 * 64;
-                rect.left = ENTRANT(MATCH.entrant[i]).unk6 % 4 * 64;
+                rect.top = ENTRANT(MATCH.entrant[i]).player / 4 * 64;
+                rect.left = ENTRANT(MATCH.entrant[i]).player % 4 * 64;
                 rect.bottom = rect.top + 64;
                 rect.right = rect.left + 64;
                 Movie_FindClip(movie, i ? "mc_tournament_frame_1" : "mc_tournament_frame_0", &ref);
@@ -1341,8 +1341,8 @@ void TourTable_Draw(TourBracket *work) {
                 Movie_SetClipRect(movie, &ref, &rect);
             }
         }
-        Movie_SetPos(movie, work->place[ENTRANT(MATCH.entrant[0]).unk8].x + (s32)work->scroll,
-                     work->place[ENTRANT(MATCH.entrant[0]).unk8].y);
+        Movie_SetPos(movie, work->place[ENTRANT(MATCH.entrant[0]).place].x + (s32)work->scroll,
+                     work->place[ENTRANT(MATCH.entrant[0]).place].y);
     }
     movie = &work->movie[ANIM_NAMES];
     if (Movie_GetFlags(movie) & MOVIE_ON) {
@@ -1352,7 +1352,7 @@ void TourTable_Draw(TourBracket *work) {
         for (i = 0; i < 2; i++) {
             s32 chara = ENTRANT(MATCH.entrant[i]).chara;
 
-            if (ENTRANT(MATCH.entrant[i]).unk4 > ENTRIES) {
+            if (ENTRANT(MATCH.entrant[i]).listIdx > ENTRIES) {
                 chara = CHARA_84;
             } else if (chara == CHARA_122 || chara == CHARA_123) {
                 chara = CHARA_LOCKED;
@@ -1379,7 +1379,7 @@ void TourTable_Draw(TourBracket *work) {
         Movie_SetClipRect(movie, &ref, &rect);
         for (i = 0; i < 2; i++) {
             if (HasFlag(ENTRANT(MATCH.entrant[i]).flags, ENTRANT_PLAYER)) {
-                u32 num = ENTRANT(MATCH.entrant[i]).unk6;
+                u32 num = ENTRANT(MATCH.entrant[i]).player;
 
                 rect.top = num / 5 * 64;
                 rect.bottom = rect.top + 64;
@@ -1402,7 +1402,7 @@ void TourTable_Draw(TourBracket *work) {
         for (i = 0; i < 2; i++) {
             s32 chara = ENTRANT(MATCH.entrant[i]).chara;
 
-            if (ENTRANT(MATCH.entrant[i]).unk4 > ENTRIES) {
+            if (ENTRANT(MATCH.entrant[i]).listIdx > ENTRIES) {
                 chara = CHARA_84;
             } else if (chara == CHARA_122 || chara == CHARA_123) {
                 chara = CHARA_LOCKED;
@@ -1444,7 +1444,7 @@ void TourTable_Draw(TourBracket *work) {
         }
         for (i = 0; i < 2; i++) {
             if (HasFlag(ENTRANT(MATCH.entrant[i]).flags, ENTRANT_PLAYER)) {
-                u32 num = ENTRANT(MATCH.entrant[i]).unk6;
+                u32 num = ENTRANT(MATCH.entrant[i]).player;
 
                 rect.top = num / 5 * 64;
                 rect.bottom = rect.top + 64;
@@ -1948,7 +1948,7 @@ void TourTable_DecidePair(TourBracket *work, s32 idx) {
             winner = rand() & 1;
             ENTRANT(PAIR(idx).entrant[winner ^ 1]).flags |= ENTRANT_OUT;
         }
-        ENTRANT(PAIR(idx).entrant[winner]).unk8 = PAIR(idx).place;
+        ENTRANT(PAIR(idx).entrant[winner]).place = PAIR(idx).place;
         if (PAIR(idx).flags & PAIR_TO_FIRST) {
             PAIR(PAIR(idx).next).entrant[0] = PAIR(idx).entrant[winner];
         } else if (PAIR(idx).flags & PAIR_TO_SECOND) {
@@ -2012,7 +2012,7 @@ s32 TourTable_GetScroll(s32 kind) {
 
 /* The table of matches of each level. */
 void TourTable_SetPairs(TourBracket *work) {
-    memset(&work->pairs, 0, sizeof(TourMatches));
+    memset(&work->pairs, 0, sizeof(TourPairs));
     switch (TOUR->state.level) {
         case 0:
             SET_ENTRANTS(0, 0, 1);
@@ -2168,15 +2168,15 @@ void TourTable_ChooseEntrants(TourBracket *work) {
                 i--;
             } else {
                 ENTRANT(i).chara = chara;
-                ENTRANT(i).unk4 = entry;
+                ENTRANT(i).listIdx = entry;
             }
         }
     }
     if (guest != -1) {
         ENTRANT(GUEST).flags |= ENTRANT_4;
         ENTRANT(GUEST).chara = guest;
-        ENTRANT(GUEST).unk4 = guestEntry;
-        ENTRANT(GUEST).unk8 = 22;
+        ENTRANT(GUEST).listIdx = guestEntry;
+        ENTRANT(GUEST).place = 22;
     }
 }
 
@@ -2201,7 +2201,7 @@ void TourTable_Shuffle(TourBracket *work) {
         }
     }
     for (i = 0; i < num; i++) {
-        ENTRANT(i).unk8 = i;
+        ENTRANT(i).place = i;
     }
     for (i = 0; i < work->entrantNum; i++) {
     }

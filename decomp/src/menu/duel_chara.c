@@ -6,9 +6,11 @@
 #include "gfx/gfx_frame.h"
 #include "gfx/movie.h"
 #include "gfx/picture.h"
+#include "menu/duel.h"
 #include "menu/duel_chara.h"
 #include "menu/menu_files.h"
 #include "menu/pass_screen.h"
+#include "menu/save_block.h"
 #include "screen/chara_edit.h"
 #include "screen/item_list.h"
 #include "screen/screen_list.h"
@@ -43,31 +45,11 @@
 #define CARD_TIME 120
 #define PIC_FACE 3
 #define PIC_FACE_OLD 13
-#define SAVE_SIZE 0x4000
 
 /* The kinds of one character, in the order of their names in the movie. */
 #define TYPE_NORMAL 0
 #define TYPE_CUSTOM 1
 #define TYPE_EDIT 2 /* opens the character edit screen */
-
-typedef struct {
-    SaveChara chara[84];
-} SaveCharas; /* 0xB28 */
-
-typedef struct {
-    SaveSkill skill[579];
-} SaveSkills; /* 0x90C */
-
-/* The whole save data; the two parts in the middle are kept over a battle. */
-typedef struct {
-    u8 unk0[0x1094];
-    s32 unk1094[2];
-    u8 unk109C[0x36C];
-    SaveCharas charas; /* 0x1408 */
-    SaveSkills skills; /* 0x1F30 */
-    s32 zeni;
-    u8 unk2840[0x17C0];
-} SaveBlock; /* 0x4000 */
 
 typedef struct {
     void *file;
@@ -157,28 +139,7 @@ enum {
     CARD_ASK
 };
 
-/* The part of GameWork that this screen uses. */
-typedef struct {
-    u8 unk0[0x390];
-    s32 idx[SIDES][TEAM_MAX]; /* the characters' places in the list */
-    s32 type[SIDES][TEAM_MAX]; /* 0x3B8 */
-    u8 unk3E0[0x28];
-    s32 form[SIDES][TEAM_MAX]; /* 0x408 */
-    s32 color[SIDES][TEAM_MAX]; /* 0x430 */
-    s32 kind; /* 0x458 */
-    u8 unk45C[0xC];
-    s32 option[SIDES][2]; /* 0x468: from both players' save data */
-} DuelGame;
 
-#define DUEL_GAME ((DuelGame *)gGameWork)
-
-typedef struct {
-    u8 unk0[0x810];
-    s32 level; /* guess: how strong the other side is */
-    s32 unk814[SIDES];
-} DuelSave;
-
-#define DUEL_SAVE ((DuelSave *)gSaveData)
 
 #define SE_MOVE 0
 #define SE_OK 1
@@ -269,15 +230,15 @@ void DuelChara_SetList(void) {
     gDuelChara->flags |= CHARA_CHANGED(1);
     for (i = 0; i < SIDES; i++) {
         for (j = 0; j < TEAM_MAX; j++) {
-            DUEL_GAME->idx[i][j] = i;
-            DUEL_GAME->type[i][j] = 0;
-            DUEL_GAME->form[i][j] = 0;
-            DUEL_GAME->color[i][j] = 0;
-            gDuelChara->column[i][j] = DUEL_GAME->idx[i][0] % LIST_COLUMNS;
-            gDuelChara->row[i][j] = DUEL_GAME->idx[i][0] / LIST_COLUMNS;
-            gDuelChara->form[i][j] = DUEL_GAME->form[i][0];
-            gDuelChara->charaType[i][j] = DUEL_GAME->type[i][0];
-            gDuelChara->charaColor[i][j] = DUEL_GAME->color[i][0];
+            DUEL->idx[i][j] = i;
+            DUEL->type[i][j] = 0;
+            DUEL->form[i][j] = 0;
+            DUEL->color[i][j] = 0;
+            gDuelChara->column[i][j] = DUEL->idx[i][0] % LIST_COLUMNS;
+            gDuelChara->row[i][j] = DUEL->idx[i][0] / LIST_COLUMNS;
+            gDuelChara->form[i][j] = DUEL->form[i][0];
+            gDuelChara->charaType[i][j] = DUEL->type[i][0];
+            gDuelChara->charaColor[i][j] = DUEL->color[i][0];
             LAST_FORM(i) = gDuelChara->form[i][0];
             gDuelChara->color[i] = 0;
             gDuelChara->type[i] = 0;
@@ -375,7 +336,7 @@ void DuelChara_Init(s32 part) {
     memset(gDuelChara, 0, sizeof(DuelChara));
     gDuelChara->file = ARCHIVE_PART(gDuelFile, part);
     gDuelChara->archive = func_002B24C8(gDuelChara->file, NULL, 0);
-    gDuelChara->kind = DUEL_GAME->kind;
+    gDuelChara->kind = DUEL->mode;
     LOAD_TEX(3);
     gDuelChara->back = (PictureTex *)tex;
     LOAD_TEX(10);
@@ -508,21 +469,21 @@ void DuelChara_Init(s32 part) {
     gDuelChara->flags |= CHARA_CHANGED(1);
     for (i = 0; i < SIDES; i++) {
         for (j = 0; j < TEAM_MAX; j++) {
-            if (!CharaList_IsChara(gDuelChara->list[i], DUEL_GAME->idx[i][j])) {
-                DUEL_GAME->idx[i][j] = i;
-                DUEL_GAME->type[i][j] = 0;
-                DUEL_GAME->color[i][j] = 0;
-                DUEL_GAME->form[i][j] = 0;
+            if (!CharaList_IsChara(gDuelChara->list[i], DUEL->idx[i][j])) {
+                DUEL->idx[i][j] = i;
+                DUEL->type[i][j] = 0;
+                DUEL->color[i][j] = 0;
+                DUEL->form[i][j] = 0;
             }
         }
     }
     for (i = 0; i < SIDES; i++) {
         for (j = 0; j < TEAM_MAX; j++) {
-            gDuelChara->column[i][j] = DUEL_GAME->idx[i][j] % LIST_COLUMNS;
-            gDuelChara->row[i][j] = DUEL_GAME->idx[i][j] / LIST_COLUMNS;
-            gDuelChara->charaType[i][j] = DUEL_GAME->type[i][j];
-            gDuelChara->charaColor[i][j] = DUEL_GAME->color[i][j];
-            gDuelChara->form[i][j] = DUEL_GAME->form[i][j];
+            gDuelChara->column[i][j] = DUEL->idx[i][j] % LIST_COLUMNS;
+            gDuelChara->row[i][j] = DUEL->idx[i][j] / LIST_COLUMNS;
+            gDuelChara->charaType[i][j] = DUEL->type[i][j];
+            gDuelChara->charaColor[i][j] = DUEL->color[i][j];
+            gDuelChara->form[i][j] = DUEL->form[i][j];
             gDuelChara->lastForm[i][gDuelChara->row[i][j] * LIST_COLUMNS + gDuelChara->column[i][j]] =
                 gDuelChara->form[i][j];
         }
@@ -1395,10 +1356,10 @@ s32 DuelChara_Run(s32 part) {
                     ScreenFade_Out(0, 0, 0);
                     for (i = 0; i < SIDES; i++) {
                         for (j = 0; j < TEAM_MAX; j++) {
-                            DUEL_GAME->idx[i][j] = PLACE(i, j);
-                            DUEL_GAME->type[i][j] = gDuelChara->charaType[i][j];
-                            DUEL_GAME->color[i][j] = gDuelChara->charaColor[i][j];
-                            DUEL_GAME->form[i][j] = gDuelChara->form[i][j];
+                            DUEL->idx[i][j] = PLACE(i, j);
+                            DUEL->type[i][j] = gDuelChara->charaType[i][j];
+                            DUEL->color[i][j] = gDuelChara->charaColor[i][j];
+                            DUEL->form[i][j] = gDuelChara->form[i][j];
                         }
                     }
                 }
@@ -1430,10 +1391,10 @@ end:
             case DUEL_PLAYERS:
                 Battle_SetSide(0, gDuelChara->num[0], 0, 0);
                 Battle_SetSide(1, gDuelChara->num[1], 0, 0);
-                DUEL_GAME->option[0][0] = gDuelChara->data[0].unk1094[0];
-                DUEL_GAME->option[1][0] = gDuelChara->data[1].unk1094[0];
-                DUEL_GAME->option[0][1] = gDuelChara->data[0].unk1094[1];
-                DUEL_GAME->option[1][1] = gDuelChara->data[1].unk1094[1];
+                DUEL->option[0][0] = gDuelChara->data[0].screen[0];
+                DUEL->option[1][0] = gDuelChara->data[1].screen[0];
+                DUEL->option[0][1] = gDuelChara->data[0].screen[1];
+                DUEL->option[1][1] = gDuelChara->data[1].screen[1];
                 break;
             case DUEL_WATCH:
                 Battle_SetSide(0, gDuelChara->num[0], 1, 0);

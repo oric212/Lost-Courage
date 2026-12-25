@@ -142,7 +142,7 @@ void SceneModel_UpdateAll(void);
 void StageFile_Free(void);
 void StageFile_Init(void);
 void StageFile_Term(void);
-void TexFile_Fix(PictureTex **tex, u32 *data, u32 *base);
+void TexFile_Fix(void *out, void *file, void *base);
 void TexFile_SendOne(PictureTex *tex, s32 idx, s32 block, s32 clutBlock);
 u64 TexSize_GetLog2(s32 size);
 void Stage_Draw(Camera *camera);

@@ -22,9 +22,9 @@
 typedef struct {
     u16 flags;
     u16 chara;
-    u16 unk4;
-    u16 unk6;
-    u16 unk8;
+    u16 listIdx; /* in the list of the characters */
+    u16 player;  /* its number, for the picture of the frame */
+    u16 place;   /* in the table */
     u16 item[TOUR_SLOTS]; /* 0xA */
     u16 color;            /* 0x18 */
     u16 unk1A;
@@ -44,8 +44,10 @@ typedef struct {
     u16 flags;
     u16 entrant[2];
     u16 next; /* the match that the winner goes on to */
-    u16 unk8;
-    u16 unkA[3];
+    u16 place;   /* the winner's, a number of TourPlace */
+    u16 vsMove;  /* 0xA: which movement the two make before the match */
+    u16 scroll;  /* how far the table is moved, for TourTable_GetScroll */
+    u16 winMove; /* 0xE: which one the winner makes */
 } TourPair; /* 0x10 */
 
 /* TourPair.flags */

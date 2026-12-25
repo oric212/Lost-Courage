@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_main.h"
 #include "menu/training.h"
+#include "gfx/text_icon.h"
 
 /* A lesson of the training: two characters talk, a window explains the technique with pictures, then comes a task. */
 
@@ -98,9 +99,6 @@ Lesson *gLesson = NULL;
 #define ENTRY (gLesson->lesson[TRAINING->lesson])
 
 s32 func_0024AF50(u32 idx);
-void TextIcon_SetTex(ScreenTex *tex);
-s32 TextIcon_Begin(s32 block);
-void TextIcon_Step(struct TextEntry *entry, u64 **pkt, s32 *x, s32 *y, u16 **text, s32 block);
 
 void Lesson_LoadShot(void) {
     ScreenTex *tex;

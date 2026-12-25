@@ -105,7 +105,7 @@ void Items_AddExp(Item *item, SaveSlot *slot, ExpTable *table, s32 exp);
 s32 Items_CanCarry(s32 id, s32 chara, Item *item);
 s32 Items_SumParams(s32 *value);
 
-void TexFile_Fix(ScreenTex **tex, u32 *data, u32 *base); /* makes a texture ready */
+void TexFile_Fix(void *out, void *file, void *base); /* makes a texture ready */
 u32 *func_002B24C8(void *file, void *dst, s32 a);          /* unpacks a file */
 
 #endif

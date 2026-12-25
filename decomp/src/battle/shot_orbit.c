@@ -89,8 +89,6 @@ void ShotOrbitSlot_Reset(EftTask *task);
 EftClass gShotOrbitSlotClass = { ShotOrbitSlot_Update, ShotOrbitSlot_Init, ShotOrbitSlot_Term, NULL, ShotOrbitSlot_Reset };
 EftClass gShotOrbitClass = { ShotOrbit_Update, ShotOrbit_Init, ShotOrbit_Term, ShotOrbit_PostUpdate, ShotOrbit_Reset, ShotOrbit_Draw };
 
-#ifdef NON_MATCHING
-/* The original keeps the address of the place beside that of the burst. */
 /* A burst where the beam meets the stage. */
 void ShotOrbit_AddBurst(EftTask *task) {
     ShotOrbitWork *work = task->work;
@@ -98,20 +96,22 @@ void ShotOrbit_AddBurst(EftTask *task) {
     VuVec normal;
     VuVec dir;
     s32 i;
+    s32 on = 0;
 
     for (i = 0; i < BURST_NUM; i++) {
-        ShotBurst *burst = &work->burst[i];
+        f32 *pos = work->burst[i].pos;
 
-        if (!burst->isUsed) {
-            burst->time = 0.0f;
-            burst->isUsed = 1;
-            Vec4_Copy(burst->pos, hit->pos);
-            Vec3_Sub(dir, work->from, burst->pos);
+        if (!work->burst[i].isUsed) {
+            work->burst[i].time = 0.0f;
+            on = 1;
+            work->burst[i].isUsed = on;
+            Vec4_Copy(pos, hit->pos);
+            Vec3_Sub(dir, work->from, pos);
             Vec3_Normalize(dir, dir);
             Vec3_Scale(dir, dir, 0.0f);
-            Vec3_Add(burst->pos, burst->pos, dir);
-            burst->pos[3] = 1.0f;
-            Vec4_Copy(work->pos, burst->pos);
+            Vec3_Add(pos, pos, dir);
+            work->burst[i].pos[3] = 1.0f;
+            Vec4_Copy(work->pos, pos);
             if (hit->obj >= 0) {
                 Vec3_Sub(normal, work->pos, work->from);
                 Vec3_Normalize(normal, normal);
@@ -121,9 +121,6 @@ void ShotOrbit_AddBurst(EftTask *task) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_orbit", ShotOrbit_AddBurst);
-#endif
 
 s32 ShotOrbit_UpdateBursts(EftTask *task) {
     ShotOrbitWork *work = task->work;

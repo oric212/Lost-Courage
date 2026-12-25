@@ -3,6 +3,7 @@
 #include "gfx/gfx_frame.h"
 #include "gfx/picture.h"
 #include "menu/menu_files.h"
+#include "menu/save_block.h"
 #include "menu/tour.h"
 #include "screen/chara_edit.h"
 #include "screen/item_list.h"
@@ -35,7 +36,6 @@
 #define CARD_TIME 120
 #define PIC_FACE 3
 #define PIC_FACE_OLD 13
-#define SAVE_SIZE 0x4000
 
 /* The kinds of one character, in the order of their names in the movie: normal, custom, with an EVO.Z item (guess). */
 #define TYPE_NORMAL 0
@@ -44,23 +44,6 @@
 
 /* The moving pictures. */
 enum { ANIM_BACK, ANIM_ENTRY, ANIM_LIST, ANIM_TYPE, ANIMS };
-
-typedef struct {
-    SaveChara chara[84];
-} SaveCharas; /* 0xB28 */
-
-typedef struct {
-    SaveSkill skill[579];
-} SaveSkills; /* 0x90C */
-
-/* The whole save data; the two parts in the middle are kept over a battle. */
-typedef struct {
-    u8 unk0[0x1408];
-    SaveCharas charas;
-    SaveSkills skills; /* 0x1F30 */
-    s32 zeni;
-    u8 unk2840[0x17C0];
-} SaveBlock; /* 0x4000 */
 
 typedef struct {
     u32 *file;
@@ -1233,9 +1216,9 @@ s32 TourChara_Run(s32 part) {
                 TourChara_Leave();
                 for (i = 0; i < gTourChara->players; i++) {
                     TOUR_STATE.entrants.entrant[i].chara = gTourChara->entrant[i];
-                    TOUR_STATE.entrants.entrant[i].unk4 = gTourChara->entrantIdx[i];
+                    TOUR_STATE.entrants.entrant[i].listIdx = gTourChara->entrantIdx[i];
                     TOUR_STATE.entrants.entrant[i].color = gTourChara->entrantColor[i];
-                    TOUR_STATE.entrants.entrant[i].unk6 = i;
+                    TOUR_STATE.entrants.entrant[i].player = i;
                     TOUR_STATE.entrants.entrant[i].flags |= ENTRANT_PLAYER;
                     if (gTourChara->entrantType[i] != TYPE_NORMAL) {
                         TOUR_STATE.entrants.entrant[i].flags |= ENTRANT_ITEMS;

@@ -16,28 +16,44 @@
 #define DUEL_STEP_STAGE 0x22
 #define DUEL_STEP_SETTING 0x23
 
-/* DuelWork.mode, after the names of their pictures in the menu; the menu's last entry are the settings. */
+/* DuelGame.mode, after the names of their pictures in the menu; the menu's last entry are the settings. */
 #define DUEL_1P_VS_COM 0
 #define DUEL_1P_VS_2P 1
 #define DUEL_COM_VS_COM 2
 #define DUEL_MODES 3
 
-/* DuelWork.kind */
+/* DuelGame.kind */
 #define DUEL_SINGLE 0
 #define DUEL_TAG 1
 #define DUEL_TEAM 2
 #define DUEL_KINDS 3
 
+#define DUEL_SIDES 2
+#define DUEL_MEMBERS 5
+
 /* What the screens tell each other: GameWork once more. */
 typedef struct {
-    u8 unk0[0x458];
-    s32 mode;
-    s32 stage; /* 0x45C: place in the list of the stages */
-    s32 bgm;   /* 0: any */
+    u8 unk0[0x390];
+    s32 idx[DUEL_SIDES][DUEL_MEMBERS];   /* the characters' places in the list */
+    s32 type[DUEL_SIDES][DUEL_MEMBERS];  /* 0x3B8 */
+    s32 chara[DUEL_SIDES][DUEL_MEMBERS]; /* 0x3E0 */
+    s32 form[DUEL_SIDES][DUEL_MEMBERS];  /* 0x408 */
+    s32 color[DUEL_SIDES][DUEL_MEMBERS]; /* 0x430 */
+    s32 mode;                            /* 0x458 */
+    s32 stage; /* place in the list of the stages */
+    s32 bgm;   /* 0x460: 0: any */
     s32 kind;
-} DuelWork;
+    s32 option[DUEL_SIDES][2]; /* 0x468: from both players' save data */
+} DuelGame;
 
-#define DUEL ((DuelWork *)gGameWork)
+typedef struct {
+    u8 unk0[0x810];
+    s32 level; /* guess: how strong the other side is */
+    s32 unk814[DUEL_SIDES];
+} DuelSave;
+
+#define DUEL ((DuelGame *)gGameWork)
+#define DUEL_SAVE ((DuelSave *)gSaveData)
 
 /* gGameWork->flags: the second player's save data is read from the other memory card (guess), and it is there. */
 #define GAME_FLAG_CARD 0x1000
