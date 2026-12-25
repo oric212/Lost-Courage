@@ -352,3 +352,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
 - Limiting and easing a variable matched only as macros on the variable, not as inline functions (`fighter_view.c`).
 - A compare whose result is not used: an `if`/`else` with the same statement in both arms (`fighter_view.c`).
+- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`func_001FBF58` behind `func_001FA858` in `fighter_view.c`).
+- Addresses added as (base + offset) + (index + k): an array inside `file->flight[idx]`, where `flight` is an array in the structure, not a pointer (`fighter_view.c`).
+- `slt v0,zero,x` with `movz`: `if (x < 1) x = 1;`, not `?:` (`fighter_hit.c`).
+- An integer argument prepared before the floats stands before them in the prototype.

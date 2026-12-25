@@ -140,7 +140,7 @@ typedef struct {
     s32 unk9A4;
     u8 unk9A8[4];
     s32 unk9AC;
-    u8 unk9B0[4];
+    f32 unk9B0;
     s32 unk9B4;
     u8 unk9B8[0x78];
     u8 unkA30[0x20];
@@ -154,21 +154,33 @@ typedef struct {
     u8 unkA85;
     f32 unkA88;
     f32 unkA8C;
-    u8 unkA90[0x34];
+    u8 unkA90[0x20];
+    s32 unkAB0;
+    s32 unkAB4;
+    u8 unkAB8;
+    u8 unkAB9;
+    u8 unkABA;
+    f32 unkABC;
+    f32 unkAC0;
     s32 unkAC4[13];
     FighterBonus bonus[4]; /* 0xAF8 */
     s32 unkB48;
-    u8 unkB4C[8];
+    s32 unkB4C;
+    u8 unkB50[4];
     u8 unkB54;
-    u8 unkB55[7];
+    u8 unkB55;
+    f32 unkB58;
     f32 unkB5C;
-    u8 unkB60[4];
+    f32 unkB60;
     f32 unkB64;
     f32 unkB68;
-    u8 unkB6C[0xC];
+    f32 unkB6C;
+    f32 unkB70;
+    s32 unkB74;
     s32 unkB78;
     s32 unkB7C;
-    u8 unkB80[0xC];
+    s32 unkB80;
+    u8 unkB84[8];
     s32 unkB8C;
     s32 unkB90;
     u8 unkB94[0x40];
@@ -187,16 +199,16 @@ typedef struct {
     f32 unk1020;
     u8 unk1024[0x140];
     s32 unk1164;
-    u8 unk1168[4];
+    s32 unk1168;
     s32 unk116C;
-    u8 unk1170[4];
+    s32 unk1170;
     s32 unk1174;
     s32 unk1178;
     u8 unk117C[4];
     s32 unk1180;
     s32 memberNum;
     s32 unk1188;
-    u8 unk118C[4];
+    s32 unk118C;
     FighterMember member[BATTLE_TEAM_MAX]; /* 0x1190 */
     s32 order[BATTLE_TEAM_MAX]; /* 0x1410 */
     s32 unk1424[2];
@@ -217,7 +229,12 @@ typedef struct {
     s32 unk1460;
     u8 unk1464;
     u8 unk1465;
-    u8 unk1466[0x42];
+    u8 unk1466[0xA];
+    s32 unk1470;
+    s32 unk1474;
+    s32 unk1478;
+    u8 unk147C[0x28];
+    s32 unk14A4;
     s32 unk14A8;
     FighterHitCount hitCount[2]; /* 0x14AC: its attacks (guess), those that hit it */
     u8 unk14FC[0x18];

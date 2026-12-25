@@ -11,6 +11,13 @@
 #define HALF_PI 1.5707963f
 #define OTHER_SIDE 0x40000000 /* in the number of a node: of the other fighter */
 
+#define VIEW_FLAG_1 0x1
+#define VIEW_FLAG_4 0x4
+#define VIEW_FLAG_8 0x8
+#define VIEW_FLAG_20 0x20
+#define VIEW_FLAG_80 0x80   /* stays at the end of the flight (guess) */
+#define VIEW_FLAG_TURN 0x100 /* turns back to the direction of the camera afterwards (guess) */
+
 #define BATTLE_FLAGS_NO_TIME 0x3800 /* the clock of the fight stands still (guess) */
 
 /* The camera's part of Fighter, at 0x150. */
@@ -24,16 +31,21 @@ typedef struct {
     f32 yawRest;  /* still to be turned */
     f32 phase;    /* of its up and down */
     f32 turn;     /* 0x20 */
-    u8 unk24[0x1C];
-    VuVec eye; /* 0x40: its place */
-    u8 unk50[0x20];
+    u8 unk24[0xC];
+    VuVec pos; /* 0x30 */
+    VuVec eye;
+    VuVec angle;
+    VuVec target;
     VuVec center; /* 0x70: of the body */
-    u8 unk80[0x20];
-    f32 rate; /* 0xA0 */
+    f32 shake[8]; /* up to four shakes: time left, strength */
+    f32 rate;     /* 0xA0 */
     f32 unkA4;
-    u8 unkA8[0xC];
+    u8 unkA8;
+    f32 unkAC;
+    u8 unkB0[4];
     s32 kind; /* 0xB4: which of the three distances */
-    u8 unkB8[8];
+    u8 canShake;
+    u8 unkB9[7];
     VuVec from; /* 0xC0: the flight around parts of the fighters; each value with its way */
     VuVec fromWay;
     VuVec look;
@@ -65,6 +77,37 @@ typedef struct {
     u8 unk2C8[0x38];
 } BattleView; /* 0x300 */
 
+/* A flight of the camera in the file of a character; angles in degrees. */
+typedef struct {
+    u8 fromNode[2]; /* at the start and at the end */
+    u8 aimNode[2];
+    f32 yaw[2]; /* at the start, and the way to the end */
+    f32 pitch[2];
+    f32 dist[2]; /* 0x14: in sizes of the fighter */
+    f32 time;    /* in seconds */
+    u16 viewFlags;
+    u16 flags;
+} FlightDef; /* 0x24 */
+
+typedef struct {
+    FlightDef flight[1];
+} FlightFile;
+
+#define FLIGHT_FROM_FIXED 0x1 /* does not follow the node */
+#define FLIGHT_FROM_OTHER 0x2 /* nodes of the other fighter */
+#define FLIGHT_AIM_FIXED 0x4
+#define FLIGHT_AIM_OTHER 0x8
+#define FLIGHT_END_FIXED 0x10
+#define FLIGHT_END_OTHER 0x20
+
+/* Another view of Chara. */
+typedef struct {
+    u8 unk0[8];
+    s32 unk8;
+    u8 unkC[0x97C];
+    FlightFile *flights; /* 0x988 */
+} CharaFlights;
+
 extern BattleView *D_00387A38;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
@@ -88,6 +131,20 @@ void func_0029E130(f32 *out, f32 *in, f32 angle); /* turns it up or down (guess)
 void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 f32 func_0030D580(f32 x); /* tangent (guess) */
 f32 func_0030D610(f32 x); /* arc sine */
+void func_00210868(Fighter *fighter, f32 *angle); /* of the other fighter */
+f32 func_00210D50(Fighter *fighter);              /* size of the other fighter */
+void func_00210F30(Fighter *fighter, f32 *pos, s32 node); /* of the other fighter */
+void func_00211220(f32 *out, f32 *in); /* the same for three angles */
+s32 func_00211328(Fighter *fighter, s32 word, s32 bit); /* set now and in the last picture */
+void func_0025AC40(void);
+void func_0025AE48(s32 side);
+void func_0025AEB8(s32 side);
+void func_0025AF28(s32 side);
+void func_0025C228(f32 *shake, f32 power, f32 time);
+void func_0025C298(f32 *shake);
+void func_0025C2D8(f32 *shake, f32 *pos, f32 *angle);
+s32 func_0025C458(f32 *eye, f32 *pos, f32 *target, f32 *arg3, f32 *arg4);
+f32 func_00272F60(void); /* radius of the stage (guess) */
 f32 fabsf(f32 x); /* built in */
 
 /* From -1 to 1, slower to both ends. */
@@ -806,4 +863,355 @@ void func_001FB830(Fighter *fighter) {
         VIEW(fighter)->kind++;
         VIEW(fighter)->kind %= 3;
     }
+}
+
+/* Shakes the fighter's camera. */
+void func_001FBE80(Fighter *fighter, f32 power, f32 time) {
+    if (VIEW(fighter)->canShake) {
+        func_0025C228(VIEW(fighter)->shake, power, time);
+    }
+}
+
+/* Passes on what the fighter's bits ask of the screen. */
+void func_001FBEB0(Fighter *fighter) {
+    if (func_00211310(fighter, 14, 1)) {
+        func_0025AC40();
+    }
+    if (func_00211310(fighter, 14, 2)) {
+        func_0025AE48(fighter->side);
+    }
+    if (func_00211310(fighter, 14, 4)) {
+        func_0025AEB8(fighter->side);
+    }
+    if (func_00211310(fighter, 14, 8)) {
+        func_0025AF28(fighter->side);
+    }
+}
+
+/* Moves the camera: where it should be, the shaking, the border of the stage, and a slow approach to that place. */
+void func_001FBF58(Fighter *fighter) {
+    FighterView *view = VIEW(fighter);
+    VuVec pos;
+    VuVec angle;
+    VuVec target;
+    VuVec shakePos;
+    VuVec shakeAngle;
+    s32 isBehind = 0;
+    s32 isTurned = 0;
+    s32 isSlow;
+    s32 isHit;
+    f32 max;
+    f32 len;
+    f32 rate;
+
+    if (func_00211310(fighter, 14, 0x20)) {
+        sceVu0CopyVector(pos, VIEW(fighter)->pos);
+        sceVu0CopyVector(angle, VIEW(fighter)->angle);
+        sceVu0CopyVector(target, VIEW(fighter)->target);
+    } else if (view->time > 0 || (view->flags & VIEW_FLAG_80)) {
+        func_001FA858(fighter, pos, angle, target);
+    } else if (func_00211310(fighter, 0, 1)) {
+        func_001FAFD8(fighter, pos, angle, target);
+        isBehind = 1;
+        isTurned = 1;
+    } else {
+        func_001FADF8(fighter, pos, angle, target);
+        isBehind = 1;
+    }
+    func_0025C2D8(view->shake, shakePos, shakeAngle);
+    pos[0] += shakePos[0];
+    pos[1] += shakePos[1];
+    pos[2] += shakePos[2];
+    func_0025C298(view->shake);
+    max = func_00272F60();
+    len = sqrtf(pos[0] * pos[0] + pos[2] * pos[2]);
+    if (len > max) {
+        f32 scale = max / len;
+
+        pos[0] *= scale;
+        pos[2] *= scale;
+    }
+    len = sqrtf(target[0] * target[0] + target[2] * target[2]);
+    if (len > max) {
+        f32 scale = max / len;
+
+        target[0] *= scale;
+        target[2] *= scale;
+    }
+    isSlow = !func_00211310(fighter, 14, 0x40);
+    if (func_00211328(fighter, 14, 0x80)) {
+        isSlow = 0;
+    }
+    rate = func_001FA620(fighter, pos, target);
+    if (isSlow) {
+        VuVec way;
+
+        way[0] = pos[0] - view->pos[0];
+        way[1] = pos[1] - view->pos[1];
+        way[2] = pos[2] - view->pos[2];
+        sceVu0ScaleVector(way, way, rate);
+        sceVu0AddVector(view->pos, view->pos, way);
+    } else {
+        sceVu0CopyVector(view->pos, pos);
+        view->rate = func_001FA588(fighter, pos, target);
+    }
+    sceVu0CopyVector(view->target, target);
+    if (isBehind) {
+        func_001FB568(fighter, view->pos, angle);
+    }
+    isHit = func_0025C458(view->eye, view->pos, view->target, &view->unkA4, &view->unkAC);
+    view->unkA8 = isHit;
+    if (isHit && isTurned) {
+        func_001FB6A0(fighter, angle);
+    }
+    if (isSlow) {
+        VuVec turn;
+
+        turn[0] = func_002111E8(angle[0] - view->angle[0]);
+        turn[1] = func_002111E8(angle[1] - view->angle[1]);
+        turn[2] = func_002111E8(angle[2] - view->angle[2]);
+        sceVu0ScaleVector(turn, turn, rate);
+        sceVu0AddVector(view->angle, view->angle, turn);
+        func_00211220(view->angle, view->angle);
+    } else {
+        sceVu0CopyVector(view->angle, angle);
+    }
+    view->angle[0] += shakeAngle[0];
+    view->angle[1] += shakeAngle[1];
+    view->angle[2] += shakeAngle[2];
+    view->pos[3] = 1.0f;
+    view->eye[3] = 1.0f;
+    view->angle[3] = 0.0f;
+    view->target[3] = 1.0f;
+}
+
+/* Starts a flight: places, angles and distance at its start, each with the way to its end. */
+void func_001FC3B0(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lookWay, f32 *aim, f32 *aimWay,
+                   s32 fromNode, s32 fromNodeEnd, s32 aimNode, s32 aimNodeEnd, f32 yaw, f32 yawWay, f32 pitch,
+                   f32 pitchWay, f32 dist, f32 distWay, s32 time, s32 flags) {
+    FighterView *view = VIEW(fighter);
+
+    sceVu0CopyVector(VIEW(fighter)->from, from);
+    sceVu0CopyVector(VIEW(fighter)->fromWay, fromWay);
+    sceVu0CopyVector(VIEW(fighter)->look, look);
+    sceVu0CopyVector(VIEW(fighter)->lookWay, lookWay);
+    sceVu0CopyVector(VIEW(fighter)->aim, aim);
+    sceVu0CopyVector(VIEW(fighter)->aimWay, aimWay);
+    view->fromNode = fromNode;
+    view->fromNodeEnd = fromNodeEnd;
+    view->aimNode = aimNode;
+    view->aimNodeEnd = aimNodeEnd;
+    view->flyYaw = yaw;
+    view->flyYawWay = yawWay;
+    view->flyPitch = pitch;
+    view->flyPitchWay = pitchWay;
+    view->flyDist = dist;
+    view->flyDistWay = distWay;
+    view->time = time;
+    view->timeMax = time;
+    view->flags = flags;
+    if (flags & VIEW_FLAG_1) {
+        func_002113C0(fighter, 14, 0x40, 1);
+    }
+    if (flags & VIEW_FLAG_8) {
+        func_002113C0(fighter, 14, 0x400, 1);
+    }
+}
+
+/* Starts a flight from where the camera is now, also out of another flight. */
+void func_001FC5A0(Fighter *fighter, f32 *fromWay, f32 *lookWay, f32 *aimWay, f32 yawWay, f32 pitchWay, f32 distWay,
+                   s32 fromNodeEnd, s32 aimNodeEnd, s32 time, s32 flags) {
+    FighterView *view = VIEW(fighter);
+    VuVec from;
+    VuVec look;
+    VuVec aim;
+    f32 yaw;
+    f32 pitch;
+    f32 dist;
+    f32 rate = 0.0f;
+    s32 fromNode;
+    s32 aimNode;
+
+    if (view->time > 0 || (view->flags & VIEW_FLAG_80)) {
+        if (view->timeMax > 0) {
+            rate = 1.0f - (f32)view->time / view->timeMax;
+        }
+        sceVu0ScaleVector(from, VIEW(fighter)->fromWay, rate);
+        sceVu0AddVector(from, from, VIEW(fighter)->from);
+        sceVu0ScaleVector(look, VIEW(fighter)->lookWay, rate);
+        sceVu0AddVector(look, look, VIEW(fighter)->look);
+        sceVu0ScaleVector(aim, VIEW(fighter)->aimWay, rate);
+        sceVu0AddVector(aim, aim, VIEW(fighter)->aim);
+        fromNode = view->fromNode;
+        aimNode = view->aimNode;
+        yaw = view->flyYaw + view->flyYawWay * rate;
+        pitch = view->flyPitch + view->flyPitchWay * rate;
+        dist = view->flyDist + view->flyDistWay * rate;
+    } else {
+        VuVec dir;
+
+        fromNode = -1;
+        aimNode = -1;
+        pitch = view->angle[0];
+        yaw = view->angle[1];
+        sceVu0CopyVector(look, VIEW(fighter)->target);
+        sceVu0SubVector(dir, VIEW(fighter)->target, VIEW(fighter)->pos);
+        dist = func_0029DFD0(dir);
+        dir[0] = cosf(-pitch) * sinf(yaw);
+        dir[1] = sinf(-pitch);
+        dir[2] = cosf(-pitch) * cosf(yaw);
+        sceVu0ScaleVector(dir, dir, dist);
+        sceVu0AddVector(from, VIEW(fighter)->pos, dir);
+        sceVu0CopyVector(aim, from);
+    }
+    flags &= ~(VIEW_FLAG_1 | VIEW_FLAG_8);
+    func_001FC3B0(fighter, from, fromWay, look, lookWay, aim, aimWay, fromNode, fromNodeEnd,
+                  aimNode, aimNodeEnd, yaw, yawWay, pitch, pitchWay, dist, distWay, time, flags);
+}
+
+/* Starts a flight of the character's file. */
+void func_001FC880(Fighter *fighter, s32 idx) {
+    FlightFile *file = ((CharaFlights *)fighter->chara)->flights;
+    u16 flags = file->flight[idx].flags;
+    VuVec from;
+    VuVec fromWay;
+    VuVec aim;
+    VuVec aimWay;
+    f32 yaw;
+    f32 size;
+    s32 fromNode;
+    s32 fromNodeEnd;
+    s32 aimNode;
+    s32 aimNodeEnd;
+    s32 time;
+    s32 viewFlags;
+    f32 yawWay;
+    f32 pitch;
+    f32 pitchWay;
+    f32 dist;
+    f32 distWay;
+
+    if (flags & FLIGHT_FROM_OTHER) {
+        VuVec angle;
+
+        func_00210868(fighter, angle);
+        yaw = angle[1];
+        size = func_00210D50(fighter);
+        if (flags & FLIGHT_FROM_FIXED) {
+            sceVu0CopyVector(from, D_00344BE0);
+            sceVu0CopyVector(fromWay, D_00344BE0);
+            fromNode = file->flight[idx].fromNode[0] | OTHER_SIDE;
+            fromNodeEnd = file->flight[idx].fromNode[1] | OTHER_SIDE;
+        } else {
+            VuVec end;
+
+            func_00210F30(fighter, from, file->flight[idx].fromNode[0]);
+            func_00210F30(fighter, end, file->flight[idx].fromNode[1]);
+            sceVu0SubVector(fromWay, end, from);
+            fromNode = -1;
+            fromNodeEnd = -1;
+        }
+    } else {
+        yaw = func_002112C8(fighter)->unkB4;
+        size = func_00207EE8(fighter->side);
+        if (flags & FLIGHT_FROM_FIXED) {
+            sceVu0CopyVector(from, D_00344BE0);
+            sceVu0CopyVector(fromWay, D_00344BE0);
+            fromNode = file->flight[idx].fromNode[0];
+            fromNodeEnd = file->flight[idx].fromNode[1];
+        } else {
+            VuVec end;
+
+            func_00208DE8(fighter->side, from, file->flight[idx].fromNode[0]);
+            func_00208DE8(fighter->side, end, file->flight[idx].fromNode[1]);
+            sceVu0SubVector(fromWay, end, from);
+            fromNode = -1;
+            fromNodeEnd = -1;
+        }
+    }
+    if (flags & FLIGHT_AIM_OTHER) {
+        if (flags & FLIGHT_AIM_FIXED) {
+            sceVu0CopyVector(aim, D_00344BE0);
+            aimNode = file->flight[idx].aimNode[0] | OTHER_SIDE;
+        } else {
+            func_00210F30(fighter, aim, file->flight[idx].aimNode[0]);
+            aimNode = -1;
+        }
+    } else {
+        if (flags & FLIGHT_AIM_FIXED) {
+            sceVu0CopyVector(aim, D_00344BE0);
+            aimNode = file->flight[idx].aimNode[0];
+        } else {
+            func_00208DE8(fighter->side, aim, file->flight[idx].aimNode[0]);
+            aimNode = -1;
+        }
+    }
+    if (flags & FLIGHT_END_OTHER) {
+        if (flags & FLIGHT_END_FIXED) {
+            sceVu0CopyVector(aimWay, D_00344BE0);
+            aimNodeEnd = file->flight[idx].aimNode[1] | OTHER_SIDE;
+        } else {
+            VuVec end;
+
+            func_00210F30(fighter, end, file->flight[idx].aimNode[1]);
+            sceVu0SubVector(aimWay, end, aim);
+            aimNodeEnd = -1;
+        }
+    } else {
+        if (flags & FLIGHT_END_FIXED) {
+            sceVu0CopyVector(aimWay, D_00344BE0);
+            aimNodeEnd = file->flight[idx].aimNode[1];
+        } else {
+            VuVec end;
+
+            func_00208DE8(fighter->side, end, file->flight[idx].aimNode[1]);
+            sceVu0SubVector(aimWay, end, aim);
+            aimNodeEnd = -1;
+        }
+    }
+    yaw = func_002111E8(yaw + file->flight[idx].yaw[0] / 180.0f * PI);
+    yawWay = file->flight[idx].yaw[1] / 180.0f * PI;
+    pitch = file->flight[idx].pitch[0] / 180.0f * PI;
+    pitchWay = file->flight[idx].pitch[1] / 180.0f * PI;
+    dist = file->flight[idx].dist[0] * size;
+    distWay = file->flight[idx].dist[1] * size;
+    viewFlags = file->flight[idx].viewFlags;
+    time = file->flight[idx].time * 30.0f;
+    if (time < 1) {
+        time = 1;
+    }
+    func_001FC3B0(fighter, from, fromWay, D_00344BE0, D_00344BE0, aim, aimWay, fromNode, fromNodeEnd,
+                  aimNode, aimNodeEnd, yaw, yawWay, pitch, pitchWay, dist, distWay, time, viewFlags);
+}
+
+/* Ends the flight. */
+void func_001FCD80(Fighter *fighter) {
+    FighterView *view = VIEW(fighter);
+
+    if (view->flags & VIEW_FLAG_4) {
+        func_002113C0(fighter, 14, 0x40, 1);
+    }
+    if (view->flags & VIEW_FLAG_20) {
+        func_002113C0(fighter, 14, 0x400, 1);
+    }
+    if (view->flags & VIEW_FLAG_TURN) {
+        VuVec way;
+
+        sceVu0SubVector(way, func_002112C8(fighter)->pos, VIEW(fighter)->pos);
+        if (fabsf(way[0]) > 0.001f || fabsf(way[2]) > 0.001f) {
+            f32 max = VIEW(fighter)->swingMax;
+            f32 swing = -func_002111E8(atan2f(way[0], way[2]) - view->yaw);
+
+            if (fabsf(swing) > max) {
+                if (swing > 0.0f) {
+                    swing = max;
+                } else {
+                    swing = -max;
+                }
+            }
+            VIEW(fighter)->swing = swing;
+        }
+    }
+    view->time = 0;
+    view->flags = 0;
 }
