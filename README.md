@@ -16,8 +16,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/fight.jpg" alt="Gohan and Goku trade blows in widescreen with HD textures" width="49%">
-  <img src="docs/images/planet.jpg" alt="Namek explodes, seen from space" width="49%">
+  <img src="docs/images/goku-ssj3.jpg" alt="Super Saiyan 3 Goku charges a Super Explosive Wave" width="49%">
+  <img src="docs/images/kamehameha.jpg" alt="Goku fires a Kamehameha" width="49%">
+  <img src="docs/images/great-ape.jpg" alt="Super Saiyan 3 Goku against the giant Great Ape Turles" width="49%">
+  <img src="docs/images/omega-shenron.jpg" alt="Omega Shenron catches Gohan on his spikes" width="49%">
+  <img src="docs/images/turles.jpg" alt="Turles prepares his Kill Driver" width="49%">
+  <img src="docs/images/cooler-piccolo.jpg" alt="Cooler and Piccolo fight on Namek" width="49%">
+  <br><sub>From real fights, with widescreen, HD textures and 16x super-sampling.</sub>
 </p>
 
 > **No game included.** You need your own copy for the PS2, **USA version (SLUS-21441)**, as an `.iso` disc image.
