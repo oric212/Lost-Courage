@@ -1,172 +1,127 @@
-<h1 align="center">Dragon Ball Z: Budokai Tenkaichi 2: Native PC Port</h1>
+<p align="center">
+  <img src="assets/banner.png" alt="Dragon Ball Z: Budokai Tenkaichi 2" width="100%">
+</p>
+
+<h1 align="center">BT2 Native</h1>
 
 <p align="center">
-  The 2006 PlayStation 2 fighting game on the PC, running from its own code in C.
+  <b>Dragon Ball Z: Budokai Tenkaichi 2</b>, the 2006 PlayStation 2 game, rebuilt from its own code in C to run on your PC.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-Windows-blue" alt="Windows">
   <img src="https://img.shields.io/badge/game%20code-C-2b7bd6" alt="Game code in C">
+  <img src="https://img.shields.io/badge/status-in%20development-e08a1e" alt="In development">
   <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0">
 </p>
 
-> **This repository contains no game.** You need your own copy of *Dragon Ball Z: Budokai Tenkaichi 2* for the PS2,
-> **USA version (SLUS-21441)**, as an `.iso` disc image. Other versions do not work.
-
 <p align="center">
-  <img src="docs/images/fight.jpg" alt="A fight in widescreen with HD textures" width="49%">
-  <img src="docs/images/menu.jpg" alt="The main menu, the memory card icon showing that the game just saved" width="49%"><br>
-  <sub>A fight with every setting on (left), and the main menu right after the game saved by itself (right).</sub>
+  <img src="docs/images/fight.jpg" alt="Gohan and Goku trade blows in widescreen with HD textures" width="49%">
+  <img src="docs/images/planet.jpg" alt="Namek explodes, seen from space" width="49%">
 </p>
 
-> **There is no download yet:** you build it yourself, and it has not been played through by hand. For the finished PC version,
-> with a launcher and downloads, see [BT2-Recomp](https://github.com/oric212/BT2-Recomp).
+> **No game included.** You need your own copy for the PS2, **USA version (SLUS-21441)**, as an `.iso` disc image.
+>
+> **Still in development.** You have to build it yourself. For a finished version to download, get
+> [BT2-Recomp](https://github.com/oric212/BT2-Recomp).
 
-## The game, and what the port adds
+## What is it?
 
-This is the original game, not an emulator: its code was written back into C that the PS2's compiler turns into exactly the
-original program (*bt2-decomp*), and that C is what runs here. Every mode is there, and your PS2 saves work.
+The original game, not an emulator and not a remake. Its code was turned back into C, checked down to the last byte against the
+PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves work.
 
-**Always there:**
+## What's better than on the PS2
 
-- **It saves by itself.** No "Would you like to save?": a small memory card flashes in the corner when the game saved.
-- **Less waiting:** fast loading.
-- **Low input lag.**
-- **Story menus that scroll** while you hold up or down, faster the longer you hold, and stop at the ends.
+- **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
+- **Smoother:** fights at 60 fps in place of 30, at the same speed and with the same rules.
+- **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
+- **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
+- **Kinder to your thumbs:** win beam struggles by mashing a button instead of spinning the sticks.
+- **Easier menus:** hold up or down to race through the story lists.
+- **Online:** fight a friend over the internet ([how](#playing-online)).
 
-**In the menu in the game** (Share + Options), each change at once:
+Press **Share + Options** at any time to change the settings. Changes apply at once, without leaving your fight; only quick start waits
+for the next launch.
 
-| Tab | Setting | What it does |
-| --- | --- | --- |
-| **Graphics** | Super-sampling | A sharper picture, up to 16x: 2560 x 1792 in place of the PS2's 640 x 448. |
-| | HD textures | Uses a texture pack made for PCSX2 (not included). |
-| | Widescreen | 16:9, with the fight display in its right shape. |
-| | Battle frame rate | 60: a picture drawn between each two of the game's 30. The fight's speed and rules stay the same. |
-| | Background blur | Light: less blur in the distance. |
-| **Display** | Fullscreen, window size | |
-| | Variable refresh | For FreeSync and G-Sync screens. |
-| | FPS counter | |
-| **Controls** | Button mapping, stick sensitivity | For the keyboard and the controller. |
-| | Button art | PlayStation or Xbox buttons in the texture pack. |
-| | Player 2 controller | |
-| **Sound** | Master, music, voices, effects | |
-| **Game** | Struggle buttons | Win beam struggles and clashes by mashing Square instead of turning the sticks. |
-| | Fast forward | Its key and button. |
-| | Quick start | Straight to the main menu with your save, from the next start on. |
-| | Import save, export save | See [Good to know](#good-to-know). |
-
-You can also fight a friend [online](#online).
-
-## Get started
-
-You need Windows 10 or 11 (64-bit), Visual Studio 2022 with the C++ tools, Python 3.12 or newer, Docker with an image that has GCC
-and Python (`IMAGE` in `game/build.py`), and next to this folder:
-
-- `../BT2-Recomp`, with the game's code recompiled and its dependencies fetched
-  ([how](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md))
-- `../bt2-decomp`, the C
-
-1. **Build it.** The first time compiles about 11,700 files.
-   ```
-   python game/build.py
-   python tools/build/msvc.py cmake -S . -B build -G "Ninja Multi-Config"
-   python tools/build/msvc.py cmake --build build --config Release --target bt2-native
-   ```
-2. **Put your `.iso`** in the `disc` folder; one in `../BT2-Recomp/rom` is found too.
-3. **Play:**
-   ```
-   python tools/run.py --play
-   ```
-
-### Good to know
-
-Your files are in the `user` folder, which git ignores. The first start copies your settings and memory card from BT2-Recomp, if it
-has some; the originals are only read.
-
-- **Saves:** in `user/cards`. To bring yours from PCSX2 or a PS2, choose **Game > Import save** in the menu: it lists the save files
-  in `user/saves`, your downloads and PCSX2's own folder. It reads memory cards (`.ps2`), `.cbs` and `.psu` files. The save you had
-  is kept in `user/saves`.
-- **Export save** writes yours to `user/saves` as a `.psu` file, which PCSX2's memory card tools read.
-- **HD textures:** put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
-  in its own folder inside `user/textures`. Without one, BT2-Recomp's is used.
-
-## Will it run on my PC?
-
-It needs what BT2-Recomp needs ([its table](https://github.com/oric212/BT2-Recomp#will-it-run-on-my-pc)): a graphics card with Vulkan
-and current drivers. Measured on one PC in the same recorded fight:
-
-| The same recorded fight (Radeon RX 9070 XT) | This port | BT2-Recomp |
-| --- | --- | --- |
-| Plain graphics, as fast as it goes | 248 pictures a second | 163 |
-| Everything on: 16x, HD textures, 60 fps | 113 | 114 |
-| In a window: pictures more than 2 ms off their time | none | none |
-
-With everything on, the graphics card sets the speed; the C mainly leaves the processor more room.
+<p align="center">
+  <img src="docs/images/menu.jpg" alt="The main menu, with the memory card icon in the corner" width="70%"><br>
+  <sub>The memory card in the corner: the game has just saved.</sub>
+</p>
 
 ## Controls
 
-A controller and the keyboard work at the same time, and every button can be changed in Controls > Button mapping.
+Use a controller or the keyboard. Every button can be changed in the menu.
 
 | PS2 | Xbox | Keyboard |
-|---|---|---|
+| :-- | :-- | :-- |
 | Cross / Circle / Square / Triangle | A / B / X / Y | Z / X / A / S |
 | L1 / R1 | LB / RB | Q / W |
 | L2 / R2 | LT / RT | E / R |
 | D-pad | D-pad | Arrow keys |
 | Start / Select | Menu / View | Enter / Backspace |
 | L3 / R3 | Stick clicks | C / V |
+| **Settings menu:** Share + Options | Menu + View | Escape |
+| **Fast forward** | | Tab, held |
 
-- **Share + Options** (Menu + View), the PS button or **Escape:** the menu in the game. Left and right change a value, L1 and R1 the
-  tab.
-- **Tab,** held: fast-forward.
+## Build and play
 
-## Online
+You need:
 
-Set `BT2_NET` before the start: `host:<port>` for the host, `join:<address>:<port>` or `join:<code>` for the other player. Both need the
-same build. There is no menu for it yet.
+- Windows 10 or 11 (64-bit) and a graphics card with Vulkan
+- Visual Studio 2022 with the C++ tools, Python 3.12 or newer, and Docker (the image is named in `game/build.py`)
+- next to this folder: `bt2-decomp` (the C) and `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
 
-## When something goes wrong
+Put your `.iso` in the `disc` folder and run:
 
-- **The game stopped?** It says why in plain words. All its messages are in `user/last-run.log`.
-- **A glitch?** Press **F8** right after it: that saves a record of the last 20 seconds in `user`.
+```
+python game/build.py
+python tools/build/msvc.py cmake -S . -B build -G "Ninja Multi-Config"
+python tools/build/msvc.py cmake --build build --config Release --target bt2-native
+python tools/run.py --play
+```
+
+The first build takes a while. After that, the last line is all you need.
+
+## Tips
+
+**Bring your save.** Choose **Game > Import save** in the menu. It reads PCSX2 memory cards (`.ps2`) and `.cbs` and `.psu` files, and
+keeps a copy of the save you had. **Export save** writes yours as a `.psu` file.
+
+**Add HD textures.** Put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
+in its own folder inside `user/textures`.
+
+**Coming from BT2-Recomp?** Your settings and save are copied over at the first start. The originals stay as they are.
+
+**Fights not smooth?** Lower the super-sampling first.
+
+**Something went wrong?** Press **F8** right after a glitch to record the last 20 seconds. That record and the messages of the last
+run (`last-run.log`) are in the `user` folder.
+
+### Playing online
+
+There is no menu for it yet. Both players need the same build, and set `BT2_NET` before the start: `host:<port>` for the host,
+`join:<address>:<port>` for the guest.
 
 ## For developers
 
-- **The C runs as it is.** It is compiled for the PC with 32-bit pointers, and the game's memory lies at the same addresses as on the
-  PS2, so C and recompiled code share their data.
-- **Every function runs from C or recompiled.** From C: all of the game's own code but 14 functions that drive the PS2's hardware.
-  Recompiled: those, and the libraries of Sony, CRI and the C compiler.
-- **Enhancements live in the game's C** where that is simpler: the PC's parts stand behind `#ifdef BT2_PC` in *bt2-decomp*, whose
-  rebuilt PS2 program stays byte-identical.
-- **Checked against the recompiled game:** seven recorded fights picture by picture, 24 more by their memory, the menus' screens and
-  the openings of all 25 story episodes. Of whole story parts only a few were run.
-
-| Path | Contents |
-| --- | --- |
-| [docs/plan.md](docs/plan.md) | How it works, what was found, what is next |
-| `game/` | Which files run from C, and the script that compiles them |
-| `runtime/native/` | The bridge between the C and the rest |
-| `runtime/` | Memory, graphics, sound, disc and controllers, from BT2-Recomp |
-| `tools/` | Building, running (`run.py --help`), checking, measuring |
+The C runs with the PS2's memory layout, side by side with the parts that stay recompiled: the libraries of Sony and CRI, and 14
+functions that drive the PS2's hardware. The full story is in [docs/plan.md](docs/plan.md); where each file comes from is in
+[NOTICE.md](NOTICE.md).
 
 ## Credits
 
-- **[oric212](https://github.com/oric212):** the decompilation and the PC port; owner and maintainer.
-- **[BT2-Recomp](https://github.com/oric212/BT2-Recomp):** the runtime ([NOTICE.md](NOTICE.md) says which parts).
-- **[PS2Recomp](https://github.com/ran-j/PS2Recomp)** by ran-j and contributors: the static recompiler (GPL-3.0).
-- **[Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp)** and **[BT3-Recomp](https://github.com/z3xox/BT3-Recomp)** by z3xox
-  and contributors: the decompilation's method, names and compiler notes; architecture references.
-- **[paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs)** by Arntzen Software: the GPU GS renderer (LGPL-3.0).
-- **[PCSX2](https://github.com/PCSX2/pcsx2)** and **[PS2SDK](https://github.com/ps2dev/ps2sdk):** behaviour references.
-- **mymc** by Ross Ridge: memory card and save formats (public domain).
-- **[xxHash](https://github.com/Cyan4973/xxHash)** by Yann Collet: XXH3, for PCSX2-compatible texture names (BSD-2-Clause).
-- **[Sal9im](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/):** the
-  supported HD texture pack (not included).
+Made by **[oric212](https://github.com/oric212)**, on the shoulders of:
+
+- [PS2Recomp](https://github.com/ran-j/PS2Recomp) by ran-j and contributors: the static recompiler
+- [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) by Arntzen Software: draws the PS2's graphics
+- [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) and [BT3-Recomp](https://github.com/z3xox/BT3-Recomp) by z3xox and
+  contributors: the decompilation's method, names and notes
+- [PCSX2](https://github.com/PCSX2/pcsx2) and [PS2SDK](https://github.com/ps2dev/ps2sdk): how the PS2 behaves
+- mymc by Ross Ridge: the save formats
+- [xxHash](https://github.com/Cyan4973/xxHash) by Yann Collet: names of HD textures
+- [Sal9im](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/): the HD texture pack
 
 ## Licence
 
-The code in this repository is licensed under the GNU General Public License v3.0; see [LICENSE](LICENSE).
-
-This is an unofficial fan project, not affiliated with or endorsed by Spike or Bandai Namco.
-*Dragon Ball Z: Budokai Tenkaichi 2* © Spike / Bandai Namco. It exists for preservation and interoperability and distributes no
-game content.
+[GPL-3.0](LICENSE). An unofficial fan project, not affiliated with or endorsed by Spike or Bandai Namco.
+*Dragon Ball Z: Budokai Tenkaichi 2* © Spike / Bandai Namco. No game content is distributed here.

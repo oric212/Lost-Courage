@@ -2,7 +2,7 @@
 
 ## Taken from BT2-Recomp
 
-`runtime/`, `tools/build/`, `tools/check/compare_state_hash.py` (there in `tools/ps2recomp/`) and the list in `cmake/start_functions.cmake` (there in `CMakeLists.txt`): from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken.
+`assets/banner.png` (there `BT2 Recomp Banner.png`), `runtime/`, `tools/build/`, `tools/check/compare_state_hash.py` (there in `tools/ps2recomp/`) and the list in `cmake/start_functions.cmake` (there in `CMakeLists.txt`): from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken.
 
 Changed here since (December 2026):
 
