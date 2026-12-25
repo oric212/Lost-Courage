@@ -207,7 +207,8 @@ Learned on BT2:
 - After a call the original takes `$v1` where ours takes `$v0`: the callee returns a value that is not used. Declare it `s32` instead of `void` (`func_001918F8` in `ShotScene_UpdateRay`).
 - The loads for a call stand in another order than ours: the order of the prototype's parameters decides it, floats before or after the integers (`EftAim_TurnTo` in `ShotFall_Update`).
 - `li v0,160` / `bne` and later `slt v0,v0,v1` instead of `slti 161`: the constant is in a variable set right in front of the test (`ShotFall_UpdateModel`).
-- `li v0,1024` / `or` instead of `ori`, or a last call that is no tail call though it could be one: the function works with or returns 64 bits (`ShotEvent_GetBits`, `ShotEvent_IsHeld`).
+- `li v0,1024` / `or` instead of `ori`, or a last call that is no tail call though it could be one: the function works with or returns 64 bits (`ShotEvent_GetBits`, `ShotEvent_IsHeld`). With a 32-bit result: `isOn = 0; isOn |= F(x); return isOn;` (`LimbFx_HasGlow`).
+- The address of a local array is kept in a saved register (`addiu s3,sp,16`) where ours computes it again at each use: the array belongs to the function itself, not to an inline function it calls (`LimbFx_TaskUpdate`).
 - `lw $v0,0($s0); bnez $v0; move $s1,$v0` at the end of a loop over a list: it tests the link itself, `while (*link != NULL) { item = *link; ... }` (`AuraSpark_FreeAll`).
 - The same constant loaded again straight into `$f12` for every call, where ours shares a saved register: the call stands in a small inline function (`Aura_SetColor`).
 - `ld` of a 32-bit field for a test of several bits: they are bit fields, tested with `||` (`Aura_GetFlameFlags`).

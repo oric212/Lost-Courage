@@ -142,6 +142,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x195220 | 0x195818 | `src/battle/body_fx.c` (an effect at the body of a fighter while a state lasts) |
 | 0x195818 | 0x197108 | `src/battle/rope.c` (the ropes that `shot_rope.c` creates) |
 | 0x197108 | 0x19A9A8 | `src/battle/dash_aura.c` (the aura of a fighter on the move: flames that stream back) |
+| 0x19A9A8 | 0x19B650 | `src/battle/limb_fx.c` (an effect at an arm or leg of a fighter) |
+| 0x19B650 | 0x19C3F8 | `src/battle/twin_fx.c` (the same at two limbs at once; nothing calls it) |
 
 ## Landmarks in the game's code
 

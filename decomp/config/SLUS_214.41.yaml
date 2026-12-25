@@ -80,6 +80,8 @@ options:
     - config/symbols/body_fx.txt
     - config/symbols/rope.txt
     - config/symbols/dash_aura.txt
+    - config/symbols/limb_fx.txt
+    - config/symbols/twin_fx.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -219,7 +221,9 @@ segments:
       - [0x095220, c, battle/body_fx]
       - [0x095818, c, battle/rope]
       - [0x097108, c, battle/dash_aura]
-      - [0x09A9A8, asm, cod/09A9A8]
+      - [0x09A9A8, c, battle/limb_fx]
+      - [0x09B650, c, battle/twin_fx]
+      - [0x09C3F8, asm, cod/09C3F8]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -306,7 +310,9 @@ segments:
       - [0x242060, .data, battle/body_fx]
       - [0x242078, .data, battle/rope]
       - [0x2420A8, .data, battle/dash_aura]
-      - [0x2420D8, data, cod/2420D8]
+      - [0x2420D8, .data, battle/limb_fx]
+      - [0x2421B0, .data, battle/twin_fx]
+      - [0x242288, data, cod/242288]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -546,7 +552,9 @@ segments:
       - [0x2877D0, .sdata, battle/body_fx]
       - [0x2877D4, .sdata, battle/rope]
       - [0x2877D8, .sdata, battle/dash_aura]
-      - [0x2877E8, sdata, cod/2877E8]
+      - [0x2877E8, .sdata, battle/limb_fx]
+      - [0x2877EC, .sdata, battle/twin_fx]
+      - [0x2877F0, sdata, cod/2877F0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
