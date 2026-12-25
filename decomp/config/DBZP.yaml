@@ -150,6 +150,7 @@ options:
     - config/symbols/fighter_motion.txt
     - config/symbols/fighter_view.txt
     - config/symbols/fighter_hit.txt
+    - config/symbols/fighter_member.txt
     - config/symbols/fighter_fx.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt

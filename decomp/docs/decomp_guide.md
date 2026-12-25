@@ -352,7 +352,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
 - Limiting and easing a variable matched only as macros on the variable, not as inline functions (`fighter_view.c`).
 - A compare whose result is not used: an `if`/`else` with the same statement in both arms (`fighter_view.c`).
-- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`func_001FBF58` behind `func_001FA858` in `fighter_view.c`).
+- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`func_001FBF58` behind `func_001FA858` in `fighter_view.c`). The order of two arguments can differ for the same reason (`fighter_hit.c`).
 - Addresses added as (base + offset) + (index + k): an array inside `file->flight[idx]`, where `flight` is an array in the structure, not a pointer (`fighter_view.c`).
 - `slt v0,zero,x` with `movz`: `if (x < 1) x = 1;`, not `?:` (`fighter_hit.c`).
 - An integer argument prepared before the floats stands before them in the prototype.
@@ -360,3 +360,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `andi 0xFF` behind two arms: `u8 x = c ? a : b ^ 1;`, not `if`/`else` (`fighter_fx.c`).
 - `mtc1 $zero` behind a call: the variable was set to 0 in front of the call (`FighterFx_AddFocusLines`).
 - 1/6 and 1/3 are written `0.16666668f` and `0.33333335f`: the compiler cuts `1.0f / 6.0f` off instead of rounding it.
+- A float constant that is loaded again instead of shared: `if (c) x = 1; else x = 0;`, without `x = 1` in front (`fighter_hit.c`).
+- A call whose argument is not prepared: the function has no prototype there (`func_00212878` in `fighter_hit.c`).

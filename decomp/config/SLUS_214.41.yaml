@@ -149,6 +149,7 @@ options:
     - config/symbols/fighter_motion.txt
     - config/symbols/fighter_view.txt
     - config/symbols/fighter_hit.txt
+    - config/symbols/fighter_member.txt
     - config/symbols/fighter_fx.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
@@ -358,7 +359,7 @@ segments:
       - [0x0F9A20, c, battle/fighter_motion]
       - [0x0FA3D0, c, battle/fighter_view]
       - [0x0FCE88, c, battle/fighter_hit]
-      - [0x0FF9F0, asm, cod/0FF9F0]
+      - [0x102DA0, c, battle/fighter_member]
       - [0x103E58, c, battle/fighter_fx]
       - [0x106E60, asm, cod/106E60]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
@@ -640,7 +641,8 @@ segments:
       - [0x26F2D0, .rodata, battle/eft_demo]
       - [0x26F308, rodata, cod/26F308]
       - [0x26F310, .rodata, battle/fighter_hit]
-      - [0x26F514, rodata, cod/26F514]
+      - [0x26F840, .rodata, battle/fighter_member]
+      - [0x26F874, rodata, cod/26F874]
       - [0x26F880, .rodata, battle/fighter_fx]
       - [0x26F940, rodata, cod/26F940]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
@@ -782,7 +784,7 @@ segments:
       - [0x285780, .lit4, battle/fighter]
       - [0x285784, .lit4, battle/fighter_view]
       - [0x285860, .lit4, battle/fighter_hit]
-      - [0x285888, lit4, cod/285888]
+      - [0x2858F8, .lit4, battle/fighter_member]
       - [0x285900, .lit4, battle/fighter_fx]
       - [0x285954, lit4, cod/285954]
       - [0x287680, .sdata, sys/file] # .sdata

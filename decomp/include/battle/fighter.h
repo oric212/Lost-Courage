@@ -105,14 +105,25 @@ typedef struct {
 } FighterInput; /* 0xC8 */
 
 typedef struct {
-    u8 unk0[0x13C];
+    f32 unk0[6]; /* three pairs */
+    u8 unk18[0x124];
     u8 unk13C[0x14];
     f32 unk150;
     u8 unk154[8];
     f32 unk15C;
-    u8 unk160[0x90];
+    u8 unk160[0x10];
+    f32 unk170;
+    u8 unk174[0xC];
+    VuVec unk180;
+    VuVec unk190;
+    VuVec unk1A0;
+    VuVec unk1B0;
+    VuVec unk1C0;
+    u8 unk1D0[0x20];
     f32 unk1F0;
-    u8 unk1F4[0x10];
+    f32 unk1F4;
+    u8 unk1F8;
+    u8 unk1F9[0xB];
     s32 unk204;
     u8 unk208;
     u8 unk209[0xA7];
@@ -150,10 +161,10 @@ typedef struct {
     s32 unk9B4;
     u8 unk9B8[0x48];
     VuVec unkA00;
-    u8 unkA10[0x10];
+    VuVec unkA10;
     s32 unkA20;
     u8 unkA24[0xC];
-    u8 unkA30[0x20];
+    VuVec unkA30[2];
     u8 unkA50[0x20];
     s32 unkA70;
     s32 unkA74;
@@ -164,7 +175,7 @@ typedef struct {
     u8 unkA85;
     f32 unkA88;
     f32 unkA8C;
-    u8 unkA90[0x20];
+    f32 unkA90[8];
     s32 unkAB0;
     s32 unkAB4;
     u8 unkAB8;
@@ -223,7 +234,7 @@ typedef struct {
     s32 order[BATTLE_TEAM_MAX]; /* 0x1410 */
     s32 unk1424[2];
     s32 unk142C;
-    u8 unk1430[4];
+    s32 unk1430;
     u8 unk1434;
     u8 unk1435[3];
     s32 unk1438; /* up to 0x1466: what it did in this battle (guess) */

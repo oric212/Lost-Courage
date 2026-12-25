@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_work.h"
 #include "battle/chara.h"
+#include "battle/effect.h"
 #include "battle/fighter.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -14,6 +15,8 @@
 #define KI_UNIT 100000 /* one bar */
 
 #define FIGHTERS_FLAG_4 0x4 /* FighterSys.flags */
+
+#define MOTION_100000 0x100000
 
 /* Bits of a motion, func_001FA3A8. */
 #define MOTION_GUARDS 0x10031 /* guess */
@@ -36,12 +39,24 @@ typedef struct {
     s32 unk8;
 } CharaHead;
 
+/* These kinds of reaction are not replaced when the fighter resists. */
+#define IS_GRABBED(kind) ((kind) >= 0x12 && ((kind) < 0x15 || (kind) == 0x23))
+
+/* Another view of Chara. */
+typedef struct {
+    u8 unk0[0xD7C];
+    s8 unkD7C;
+    s8 unkD7D;
+} CharaAim;
+
+#define CHARA_AIM(fighter) ((CharaAim *)(fighter)->chara)
+
 f32 func_00207EE8(s32 side);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
 f32 func_0029DFD0(f32 *v); /* length */
 void func_001FBE80(Fighter *fighter, f32 power, f32 time);
-void func_00203310(Fighter *fighter, s32 arg1, s32 arg2);
+s32 func_00203310(Fighter *fighter, s32 value, s32 bits); /* gives the damage */
 s32 func_00203888(Fighter *fighter, s32 value, s32 arg2); /* takes ki away */
 void func_00203968(Fighter *fighter, s32 value);
 void func_00203A10(Fighter *fighter, s32 value);
@@ -89,6 +104,32 @@ f32 func_00241A00(Fighter *fighter, s32 arg1);
 f32 func_00241A58(Fighter *fighter, s32 arg1);
 s32 func_00241BE0(Fighter *fighter, s32 arg1);
 s32 func_00241C98(Fighter *fighter, s32 arg1);
+void func_00203810(Fighter *fighter, s32 value);
+f32 func_00203AC8(Fighter *fighter);
+s32 func_00212878(); /* takes the fighter (sic) */
+s32 func_00218128(Fighter *fighter, s32 arg1);
+s32 func_0023EAE0(Fighter *fighter); /* the values of its attack */
+s32 func_0023ED10(Fighter *fighter);
+s32 func_0023EDC8(Fighter *fighter);
+s32 func_0023EE28(Fighter *fighter);
+s32 func_0023EE48(Fighter *fighter);
+s32 func_0023EE80(Fighter *fighter);
+s32 func_0023EEB8(Fighter *fighter);
+s32 func_0023EEF0(Fighter *fighter);
+s32 func_0023EF28(Fighter *fighter);
+s32 func_0023EF48(Fighter *fighter);
+s32 func_0023EF80(Fighter *fighter);
+f32 func_0023EFD8(Fighter *fighter);
+f32 func_0023F140(Fighter *fighter);
+f32 func_0023F178(Fighter *fighter);
+f32 func_0023F1B8(Fighter *fighter);
+f32 func_0023F1F8(Fighter *fighter);
+f32 func_0023F218(Fighter *fighter);
+f32 func_0023F278(Fighter *fighter);
+s32 func_0023F298(Fighter *fighter);
+f32 func_0023FC68(Fighter *fighter);
+s32 func_0025FD60(Chara *chara, s32 arg1, s32 arg2, s32 arg3);
+void func_0029B7C0(f32 *angle, f32 *in);
 f32 fabsf(f32 x); /* built in */
 
 #define COUNT_ATTACK(count, num) \
@@ -1143,5 +1184,1561 @@ void func_001FF818(void) {
                 func_002113C0(other, 16, 0x10000000, 1);
             }
         }
+    }
+}
+
+/* The attack of a fighter hits another one. */
+void func_001FF9F0(Fighter *fighter) {
+    VuVec pos;
+    VuVec otherPos;
+    VuVec diff;
+    VuVec angle;
+    s32 isBehind = 0;
+    f32 yaw = 0.0f;
+    s32 isKiLost = 0;
+    Fighter *other;
+    f32 power;
+    f32 time;
+    s32 num;
+    s32 flags;
+    s32 kind;
+    s32 level;
+    s32 value;
+    s32 bits;
+    s32 isStrong;
+
+    if (fighter->unkBF0 < 0) {
+        return;
+    }
+    other = func_00211288(fighter->unkBF0);
+    num = func_0023E520(fighter);
+    sceVu0CopyVector(pos, func_002112C8(fighter)->pos);
+    sceVu0CopyVector(otherPos, func_002112C8(other)->pos);
+    sceVu0SubVector(diff, otherPos, pos);
+    if (fabsf(diff[0]) > 0.001f || fabsf(diff[2]) > 0.001f) {
+        yaw = atan2f(diff[0], diff[2]);
+    }
+    func_0029B7C0(angle, (f32 *)&func_002112C8(other)->unk60[0x20]);
+    if (fabsf(func_002111E8(func_002111E8(func_002112C8(other)->unk10[1] + angle[1]) - yaw)) < HALF_PI) {
+        isBehind = 1;
+    }
+    flags = func_001FA3A8(func_001FA390(other));
+    if (flags & 0x200000) {
+        kind = func_0023EEB8(fighter);
+    } else if (flags & 0x400000) {
+        kind = func_0023EEF0(fighter);
+        fighter->unk1444++;
+    } else if (flags & 0x800000) {
+        kind = func_0023EE80(fighter);
+    } else if (func_00217488(other) == 0x9C || (flags & 0x40000)) {
+        kind = func_0023EF80(fighter);
+    } else {
+        level = 0;
+        if (func_0023F410(other) & 4) {
+            level = 1;
+        }
+        if (func_0023F410(other) & 8) {
+            level--;
+        }
+        if (func_0023F410(fighter) & 4) {
+            level--;
+        }
+        if (func_0023F410(fighter) & 8) {
+            level++;
+        }
+        if (func_00218128(other, 6)) {
+            level = 1;
+        }
+        if (other->unkAC4[5] > 0) {
+            level = 1;
+        }
+        if (level > 0 && (func_0023EFB8(fighter) & 4)) {
+            kind = 2;
+            if (func_0023F410(other) & 4) {
+                isKiLost = 1;
+            }
+        } else if (flags & MOTION_100000) {
+            kind = func_0023EE48(fighter);
+        } else if (flags & 0x20000) {
+            if (isBehind ||
+                (func_0025FD60(other->chara, 1, 0, 2) && CHARA_AIM(other)->unkD7D == ~CHARA_AIM(other)->unkD7C)) {
+                kind = func_0023EE28(fighter);
+            } else {
+                kind = func_0023EF48(fighter);
+            }
+        } else {
+            kind = func_0023EE28(fighter);
+        }
+    }
+    if (kind == 1) {
+        func_002113C0(fighter, 4, 8, 1);
+        return;
+    }
+    if (!IS_GRABBED(kind)) {
+        if (other->unkAC4[6] > 0) {
+            kind = 2;
+        }
+    }
+    other->unkB48 = kind;
+    if (kind != 2) {
+        other->unkB4C = func_0023EF28(fighter);
+        other->unkB58 = fighter->unk9B0 * func_0023F278(fighter) * func_0023FC68(other);
+        if (func_00212878()) {
+            other->unkB58 *= 1.0f - func_00203AC8(other);
+        }
+        other->unkB60 = func_0023F140(fighter);
+        if (func_0023EFB8(fighter) & 0x40) {
+            func_002113C0(other, 0, 2, 1);
+        }
+        func_00212DD8(other, func_001FD1A8(other->unkB48));
+    } else {
+        other->unkB7C = 3;
+        if (isKiLost) {
+            func_00203888(other, 2000, 0);
+        }
+    }
+    if (func_0023F298(fighter)) {
+        func_00206958(other, 0x800000);
+    }
+    power = func_0023F1F8(fighter);
+    time = func_0023F218(fighter);
+    if (func_0023EFB8(fighter) & 0x800) {
+        func_001FBE80(fighter, power, time);
+    }
+    func_001FBE80(other, power, time);
+    func_00212AA0(fighter, power * 0.5f, time * 0.5f);
+    func_00212AA0(other, power * 0.5f, time * 0.5f);
+    func_00206958(fighter, 0x200000);
+    if (func_0023EFB8(fighter) & 0x10000) {
+        func_00206958(fighter, 0x20000000);
+    }
+    if (func_0023EFB8(fighter) & 0x20000) {
+        func_00206958(fighter, 0x40000000);
+    }
+    if (func_0023EFB8(fighter) & 0x40000) {
+        func_00206958(fighter, 0x80000000);
+    }
+    func_002113C0(fighter, 5, 8, 0);
+    func_002113C0(fighter, 4, 2, 1);
+    if (flags & 2) {
+        func_002113C0(fighter, 4, 0x20, 1);
+    }
+    if (func_0023EFB8(fighter) & 0x200) {
+        func_002113C0(fighter, 5, 0x200, 1);
+    }
+    if (kind != 2) {
+        if (func_001FA3A8(func_001FA390(fighter)) & 8) {
+            f32 turn = func_0023F178(fighter);
+            f32 pitch = func_0023F1B8(fighter);
+
+            other->unkB54 = (func_0023EFB8(fighter) & 0x1000) != 0;
+            if (func_00202E80(fighter)->unk2C && num == 0x4A) {
+                other->unkB54 = 0;
+                turn = 0.0f;
+                pitch = -1.2217303f;
+            }
+            other->unkB5C = func_002112C8(fighter)->unkB4;
+            other->unkB6C = turn;
+            other->unkB70 = pitch;
+            other->unkB64 = 0.0f;
+            other->unkB68 = 0.0f;
+            func_002113C0(fighter, 3, 0xE, 1);
+            func_002113C0(other, 3, 0xE, 1);
+        } else {
+            other->unkB54 = isBehind;
+            other->unkB5C = yaw;
+            func_0020E4B0(other, other->unkB5C, func_0023EFD8(fighter));
+            if (func_0023EFB8(fighter) & 0x100) {
+                f32 turn;
+                f32 pitch;
+
+                func_002113C0(other, 6, 1, 1);
+                turn = func_0023F178(fighter);
+                pitch = func_0023F1B8(fighter);
+                if (other->unkB54) {
+                    other->unkB64 = func_002111E8(other->unkB5C + turn);
+                    other->unkB68 = pitch;
+                } else {
+                    other->unkB64 = func_002111E8(func_002111E8(other->unkB5C + turn) + PI);
+                    other->unkB68 = -pitch;
+                }
+            }
+            other->unkB6C = 0.0f;
+            other->unkB70 = 0.0f;
+        }
+    }
+    if (num == 0x4A) {
+        other->unkB55 = fighter->unkB55 = (func_0023F410(fighter) & 0x80000) != 0;
+    } else {
+        other->unkB55 = fighter->unkB55 = 0;
+    }
+    if (IS_GRABBED(kind)) {
+        other->unkB80 = func_0023EAE0(fighter);
+    } else {
+        value = func_0023EAE0(fighter);
+        bits = 0;
+        if (other->unkB54 && !(func_001FA3A8(func_001FA390(other)) & MOTION_100000)) {
+            value += value / 2;
+        }
+        switch (num) {
+        case 0x38:
+        case 0x39:
+        case 0x3A:
+        case 0x3B:
+        case 0x3C:
+            bits = 0x2000;
+            break;
+        case 0x33:
+        case 0x34:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+            bits = 0x1000;
+            break;
+        case 0x4F:
+        case 0x5D:
+            bits = 0x80;
+            break;
+        }
+        func_00203310(other, value, bits);
+    }
+    if (!func_00211310(fighter, 8, 1)) {
+        value = func_0023ED10(fighter);
+        if (func_00203C58(fighter, 0x40)) {
+            value += value / 2;
+        }
+        func_00203810(fighter, value);
+    }
+    fighter->unk9B4 += func_0023EDC8(fighter);
+    if (fighter->unk9B4 > 100000) {
+        fighter->unk9B4 = 100000;
+    }
+    if (func_0023EFB8(fighter) & 0x400) {
+        func_002113C0(other, 0, 1, 0);
+        if (func_00211310(other, 10, 0x200)) {
+            func_002113C0(other, 0, 0x10000, 1);
+        }
+    }
+    isStrong = 0;
+    switch (kind) {
+    case 0x10:
+    case 0x11:
+    case 0x26:
+        isStrong = 1;
+        break;
+    }
+    switch (func_0023E520(fighter)) {
+    case 0x1B:
+    case 0x33:
+    case 0x38:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x100, 1);
+        }
+        break;
+    case 0x1C:
+    case 0x34:
+    case 0x39:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x200, 1);
+        }
+        break;
+    case 0x1D:
+    case 0x35:
+    case 0x3A:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x40, 1);
+        }
+        break;
+    case 0x1E:
+    case 0x36:
+    case 0x3B:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x80, 1);
+        }
+        break;
+    case 0x1F:
+    case 0x37:
+    case 0x3C:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x400, 1);
+        }
+        break;
+    case 0x62:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x100, 1);
+        }
+        func_002113C0(fighter, 0x10, 0x800, 1);
+        break;
+    case 0x63:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x200, 1);
+        }
+        func_002113C0(fighter, 0x10, 0x800, 1);
+        break;
+    case 0x64:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x40, 1);
+        }
+        func_002113C0(fighter, 0x10, 0x800, 1);
+        break;
+    case 0x65:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x80, 1);
+        }
+        func_002113C0(fighter, 0x10, 0x800, 1);
+        break;
+    case 0x66:
+        if (isStrong) {
+            func_002113C0(fighter, 0x10, 0x400, 1);
+        }
+        func_002113C0(fighter, 0x10, 0x800, 1);
+        break;
+    case 0x67:
+        func_002113C0(fighter, 0x10, 0x1000, 1);
+        break;
+    case 0x20:
+    case 0x21:
+    case 0x22:
+        func_002113C0(fighter, 0x10, 0x4000, 1);
+        break;
+    case 0x23:
+    case 0x24:
+    case 0x25:
+        func_002113C0(fighter, 0x10, 0x8000, 1);
+        break;
+    }
+    fighter->unk143C++;
+    if (!(D_00387930->flags & FIGHTERS_FLAG_4)) {
+        D_00387930->flags |= FIGHTERS_FLAG_4;
+        func_002113C0(fighter, 0x10, 0x4000000, 1);
+    }
+    if (func_0023EFB8(fighter) & 1) {
+        other->unk14A4++;
+    }
+    func_001FCE88(other, num);
+    func_001FD088(fighter, num);
+    func_001FD138(num);
+}
+
+/*
+ * Blasts, techniques and attacks that reach a fighter: whether it is hit, evades or guards, and what that does.
+ * The same file as above: func_00201F90 matches only behind func_001FD870.
+ */
+
+#define EFFECT_UNK10 0x10 /* Effect.flags */
+
+/* How a fighter reacts to a hit, at 0xB48 of Fighter. */
+typedef struct {
+    s32 kind;
+    s32 unk4;
+    u8 unk8[4];
+    u8 isBehind;
+    u8 unkD;
+    f32 unk10;
+    f32 yaw;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    u8 unk3C[4];
+    s32 attack;
+    u8 unk44[0x34];
+} FighterReact; /* 0x78 */
+
+#define REACT(fighter) ((FighterReact *)&(fighter)->unkB48)
+
+/* The fighter looks along the way of the hit: it comes from behind. */
+#define IS_FROM_BEHIND(fighter, yaw) (fabsf(func_002111E8(func_002112C8(fighter)->unk10[1] - (yaw))) < HALF_PI)
+
+/* The sounds of a guarded or reflected hit. */
+#define PLAY_HIT_SOUND(effect) func_00210000((effect)->pos, func_002129F0(2) ? 0x1B : 0x11)
+#define PLAY_GUARD_SOUND(effect) func_00210000((effect)->pos, func_002129F0(2) ? 0xC : 0xD)
+
+s32 func_001FD1F0(Fighter *fighter);
+void func_001FD300(Fighter *fighter);
+void func_001FD870(void);
+s32 func_001FD940(void);
+void func_001FF648(Fighter *fighter);
+void func_001FF818(void);
+void func_001FF9F0(Fighter *fighter);
+void func_00202078(Fighter *fighter);
+void func_00203968(Fighter *fighter, s32 value);
+void func_00208DE8(s32 side, f32 *pos, s32 node);
+void func_0020D048(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
+void func_0020D240(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
+void func_0020E478(Fighter *fighter, f32 *dir, f32 speed);
+void func_00210000(f32 *pos, s32 id); /* a sound */
+f32 func_00210A98(Fighter *fighter);
+void func_00211418(Fighter *fighter, s32 bits);
+s32 func_00212408(Fighter *fighter, s32 attack, u8 arg2, u8 arg3);
+s32 func_002127F8(Fighter *fighter);
+s32 func_00212820(Fighter *fighter);
+void func_00212890(s32 time);
+s32 func_002129F0(s32 num); /* the clock of the fight modulo that */
+s32 func_0023F440(Fighter *fighter);
+s32 func_00240040(Effect *effect); /* bits of the blast */
+s32 func_00240148(Effect *effect);
+s32 func_002402A8(Effect *effect);
+s32 func_002403E0(Effect *effect);
+s32 func_00240728(Effect *effect);
+s32 func_002407A0(Effect *effect);
+s32 func_00240848(Effect *effect);
+s32 func_002408F0(Effect *effect);
+s32 func_00240980(Effect *effect);
+f32 func_00240B98(Effect *effect);
+f32 func_00240CA0(Effect *effect);
+s32 func_00240FA0(Fighter *fighter, s32 attack); /* the values of a technique */
+s32 func_00240FC8(Fighter *fighter, s32 attack);
+s32 func_00240FF0(Fighter *fighter, s32 attack);
+s32 func_002411E0(Fighter *fighter, s32 attack);
+f32 func_002414E0(Fighter *fighter, s32 attack);
+f32 func_002415A0(Fighter *fighter, s32 attack);
+s32 func_00241718(Fighter *fighter, s32 attack);
+s32 func_002417E8(Fighter *fighter, s32 attack);
+s32 func_00241820(Fighter *fighter, s32 attack);
+s32 func_00241868(Fighter *fighter, s32 attack);
+s32 func_002418A0(Fighter *fighter, s32 attack);
+s32 func_002418E8(Fighter *fighter, s32 attack);
+s32 func_00241920(Fighter *fighter, s32 attack);
+s32 func_00241958(Fighter *fighter, s32 attack);
+f32 func_00241A00(Fighter *fighter, s32 attack);
+f32 func_00241A58(Fighter *fighter, s32 attack);
+s32 func_00241C98(Fighter *fighter, s32 attack);
+s32 func_00241DD0(Fighter *fighter, s32 attack);
+s32 func_00241E30(Fighter *fighter, s32 attack);
+s32 func_00241EB0(Fighter *fighter, s32 attack);
+s32 func_00241ED0(Fighter *fighter, s32 attack);
+s32 func_00241F00(Fighter *fighter, s32 attack);
+f32 func_00241F20(Fighter *fighter, s32 attack);
+f32 func_00241F50(Fighter *fighter, s32 attack);
+s32 func_00241F80(Fighter *fighter, s32 attack);
+
+/* The direction that a hit comes with; returns its angle around the vertical axis. */
+f32 func_00200550(Fighter *fighter, Effect *effect, f32 *dir) {
+    VuVec pos;
+
+    if (effect->unk54 == 0) {
+        if (effect->type == 0) {
+            sceVu0SubVector(dir, effect->pos, effect->prevPos);
+        } else if (effect->data == NULL) {
+            sceVu0SubVector(dir, effect->pos, effect->prevPos);
+        } else {
+            s32 attack = effect->data->kind;
+            s32 kind = func_00240FA0(func_00211288(effect->data->side), attack);
+
+            if (kind == 0 || kind == 2) {
+                sceVu0SubVector(dir, effect->pos, effect->from);
+            } else {
+                sceVu0SubVector(dir, effect->pos, effect->prevPos);
+            }
+        }
+    } else {
+        func_00208DE8(fighter->side, pos, 3);
+        sceVu0SubVector(dir, pos, effect->pos);
+    }
+    if (fabsf(dir[0]) > 0.001f || fabsf(dir[2]) > 0.001f) {
+        sceVu0Normalize(dir, dir);
+        return atan2f(dir[0], dir[2]);
+    }
+    if (fabsf(dir[1]) > 0.001f) {
+        sceVu0Normalize(dir, dir);
+    }
+    return 0.0f;
+}
+
+/* The fighter guards a blast. */
+s32 func_00200680(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    s32 state;
+    s32 value;
+    f32 yaw;
+
+    if (func_00211310(fighter, 3, 2)) {
+        return 0;
+    }
+    state = func_001FD1F0(fighter);
+    yaw = func_00200550(fighter, effect, dir);
+    if (state != 9 && IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    if ((func_00240040(effect) & 1) && state != 9) {
+        return 0;
+    }
+    value = func_002402A8(effect);
+    switch (state) {
+    case 0:
+    case 7:
+        return 0;
+    case 8:
+        value /= 2;
+        break;
+    }
+    func_002113C0(fighter, 4, 0x200, 1);
+    func_00203310(fighter, value, 0xC);
+    switch (func_00240980(effect)) {
+    case 0xE:
+        func_00210000(effect->pos, 0x42);
+        break;
+    case 0xF:
+        PLAY_GUARD_SOUND(effect);
+        break;
+    default:
+        PLAY_HIT_SOUND(effect);
+        break;
+    }
+    func_0020E478(fighter, dir, func_00240CA0(effect));
+    func_001FBE80(fighter, 3.0f, 0.1f);
+    func_00212AA0(fighter, 1.0f, 0.1f);
+    fighter->unk1474++;
+    return 1;
+}
+
+/* The fighter guards a technique of the first two kinds. */
+s32 func_00200890(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    Fighter *other;
+    s32 attack;
+    s32 state;
+    s32 value;
+    f32 yaw;
+
+    if (func_00211310(fighter, 3, 8)) {
+        return 0;
+    }
+    if (effect->data == NULL) {
+        return 0;
+    }
+    state = func_001FD1F0(fighter);
+    yaw = func_00200550(fighter, effect, dir);
+    if (state != 9 && IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    attack = effect->data->kind;
+    other = func_00211288(effect->data->side);
+    if (func_00241F80(other, attack) & 0x200000) {
+        return 0;
+    }
+    value = func_00241E30(other, attack);
+    switch (state) {
+    case 0:
+    case 7:
+        return 0;
+    case 8:
+        value /= 2;
+        break;
+    }
+    func_002113C0(fighter, 4, 0x200, 1);
+    func_00203310(fighter, value, 0xC);
+    switch (func_00241F00(other, attack)) {
+    case 0:
+        break;
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        break;
+    }
+    func_0020E478(fighter, dir, func_00241F50(other, attack));
+    func_001FBE80(fighter, 3.0f, 0.2f);
+    func_00212AA0(fighter, 1.0f, 0.2f);
+    return 1;
+}
+
+/* The fighter guards a technique of the other three kinds. */
+s32 func_00200AD0(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    Fighter *other;
+    s32 attack;
+    s32 state;
+    s32 value;
+    s32 bits;
+    s32 isGrab = 0;
+    f32 yaw;
+    f32 speed;
+
+    if (func_00211310(fighter, 3, 4)) {
+        return 0;
+    }
+    if (effect->data == NULL) {
+        return 0;
+    }
+    attack = effect->data->kind;
+    other = func_00211288(effect->data->side);
+    state = func_001FD1F0(fighter);
+    switch (func_002417E8(other, attack)) {
+    case 0x1B:
+    case 0x1C:
+        if (func_0023F440(fighter) == 4 && !(func_002411E0(other, attack) & 0x100000)) {
+            switch (func_00241958(other, attack)) {
+            case 0:
+                break;
+            case 1:
+                PLAY_HIT_SOUND(effect);
+                break;
+            case 2:
+                func_00210000(effect->pos, 0x47);
+                break;
+            case 3:
+                func_00210000(effect->pos, 0x4A);
+                break;
+            }
+            return 1;
+        }
+        isGrab = 1;
+        break;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (state != 9 && IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    if (func_002411E0(other, attack) & 1) {
+        if (isGrab || state != 9) {
+            return 0;
+        }
+    }
+    if (func_00203C58(other, 0x10000000) && state != 9) {
+        return 0;
+    }
+    if ((func_00240FC8(other, attack) & 3) && *(f32 *)other->unkA30 >= 0.9999f && (func_002411E0(other, attack) & 8) &&
+        state != 9) {
+        return 0;
+    }
+    switch (state) {
+    case 0:
+    case 7:
+        return 0;
+    }
+    speed = func_002415A0(other, attack);
+    switch (func_00241920(other, attack)) {
+    case 0:
+        func_002113C0(fighter, 4, 0x200, 1);
+        break;
+    case 1:
+        func_002113C0(fighter, 4, 0x400, 1);
+        break;
+    case 2:
+        func_002113C0(fighter, 4, 0x400, 1);
+        break;
+    }
+    value = func_00212408(other, attack, 1, 0);
+    if (state == 8) {
+        value /= 2;
+    }
+    bits = 0xC;
+    if (func_00203C58(other, 0x8000000)) {
+        bits = 0xD;
+    }
+    func_00203310(fighter, value, bits);
+    switch (func_00241958(other, attack)) {
+    case 0:
+        break;
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        break;
+    }
+    func_0020E478(fighter, dir, speed);
+    func_001FBE80(fighter, 5.0f, 0.3f);
+    func_00212AA0(fighter, 1.0f, 0.3f);
+    return 1;
+}
+
+/* A blast hits the fighter. */
+s32 func_00200EF8(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    s32 flags;
+    s32 level;
+    s32 kind;
+    s32 isBehind;
+    f32 yaw;
+
+    if (effect->blast == NULL) {
+        return 0;
+    }
+    flags = func_001FA3A8(func_001FA390(fighter));
+    if (func_00211310(fighter, 3, 2)) {
+        return 0;
+    }
+    if (flags & 0x40) {
+        return 1;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        isBehind = 1;
+    } else {
+        isBehind = 0;
+    }
+    if (fighter->unkAC4[6] > 0) {
+        kind = 2;
+    } else if (flags & MOTION_100000) {
+        kind = func_002407A0(effect);
+    } else if (flags & 0x800000) {
+        kind = func_00240848(effect);
+    } else if (flags & 0x40000) {
+        kind = func_002408F0(effect);
+    } else {
+        level = 0;
+        if (func_0023F410(fighter) & 4) {
+            level = 1;
+        }
+        if (func_00218128(fighter, 6)) {
+            level = 1;
+        }
+        if (fighter->unkAC4[5] > 0) {
+            level = 1;
+        }
+        if (level > 0 && (func_00240040(effect) & 0x10)) {
+            kind = 2;
+        } else if ((flags & 0x20000) && (func_00240040(effect) & 0x10)) {
+            if (func_0025FD60(fighter->chara, 1, 0, 2) &&
+                CHARA_AIM(fighter)->unkD7D == ~CHARA_AIM(fighter)->unkD7C) {
+                kind = func_00240728(effect);
+            } else {
+                kind = 2;
+            }
+        } else {
+            kind = func_00240728(effect);
+        }
+    }
+    if (kind == 2) {
+        FighterReact *react = REACT(fighter);
+
+        react->kind = 2;
+        react->unk34 = 3;
+    } else {
+        FighterReact *react = REACT(fighter);
+
+        react->kind = kind;
+        react->unk10 = 0.0f;
+        react->unk18 = 0.0f;
+        fighter->unkB64 = 0.0f;
+        fighter->unkB68 = 0.0f;
+        react->yaw = yaw;
+        react->isBehind = isBehind;
+        func_0020E478(fighter, dir, func_00240B98(effect));
+        func_00212DD8(fighter, 0);
+    }
+    func_00206958(fighter, 0x800000);
+    if (func_00240980(effect) == 0xE) {
+        func_00210000(effect->pos, 0x42);
+    } else {
+        PLAY_HIT_SOUND(effect);
+    }
+    func_00203310(fighter, func_00240148(effect), 0);
+    func_001FBE80(fighter, 3.0f, 0.1f);
+    func_00212AA0(fighter, 1.0f, 0.1f);
+    switch (effect->blast->kind) {
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+    case 11:
+        func_002113C0(fighter, 0x10, 0x10000, 1);
+        break;
+    }
+    fighter->unk1470++;
+    return 1;
+}
+
+/* A technique of the first two kinds hits the fighter. */
+s32 func_00201250(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    Fighter *other;
+    s32 attack;
+    s32 kind;
+    s32 isBehind;
+    s32 value;
+    s32 bits;
+    f32 yaw;
+
+    if (func_00211310(fighter, 3, 8)) {
+        return 0;
+    }
+    if (effect->data == NULL) {
+        return 0;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        isBehind = 1;
+    } else {
+        isBehind = 0;
+    }
+    attack = effect->data->kind;
+    other = func_00211288(effect->data->side);
+    if (func_00240FA0(other, attack) != 4 && fabsf(func_00210A98(other)) > HALF_PI) {
+        return 0;
+    }
+    if (func_001FA3A8(func_001FA390(fighter)) & MOTION_100000) {
+        kind = func_00241ED0(other, attack);
+    } else {
+        kind = func_00241EB0(other, attack);
+    }
+    if (kind == 0) {
+        kind = 3;
+    }
+    if (kind == 1) {
+        return 0;
+    }
+    if (fighter->unkAC4[6] > 0) {
+        kind = 2;
+    }
+    if (kind != 2) {
+        FighterReact *react = REACT(fighter);
+
+        react->kind = kind;
+        react->unk10 = 0.0f;
+        react->unk18 = 0.0f;
+        fighter->unkB64 = 0.0f;
+        fighter->unkB68 = 0.0f;
+        react->yaw = yaw;
+        react->isBehind = isBehind;
+        func_0020E478(fighter, dir, func_00241F20(other, attack));
+        switch (kind) {
+        case 0x15:
+        case 0x16:
+        case 0x17:
+        case 0x18:
+        case 0x19:
+        case 0x1A:
+            fighter->unkB74 = func_00241C98(other, attack);
+            if (func_00203C58(fighter, 0x80000)) {
+                fighter->unkB74 /= 2;
+            }
+            break;
+        }
+    }
+    func_00206958(fighter, 0x800000);
+    switch (func_00241F00(other, attack)) {
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        func_00212DD8(fighter, 0);
+        break;
+    case 0:
+        func_00212DD8(fighter, 0);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        func_00212DD8(fighter, 1);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        func_00212DD8(fighter, 3);
+        break;
+    }
+    value = func_00241DD0(other, attack);
+    bits = 0;
+    switch (attack) {
+    case 0:
+        bits = 0x80;
+        break;
+    case 1:
+        bits = 0x100;
+        break;
+    }
+    func_00203310(fighter, value, bits);
+    func_001FBE80(fighter, 3.0f, 0.2f);
+    func_00212AA0(fighter, 1.0f, 0.2f);
+    return 1;
+}
+
+/* A technique of the other three kinds hits the fighter. */
+void func_00201568(Fighter *fighter, Fighter *other, Effect *effect, s32 kind, f32 yaw, u8 isBehind, f32 *dir) {
+    FighterReact *react = REACT(fighter);
+    s32 attack = effect->data->kind;
+    s32 value;
+    s32 bits;
+
+    react->kind = kind;
+    react->unk10 = 0.0f;
+    react->unk18 = 0.0f;
+    react->attack = attack;
+    func_002113C0(fighter, 6, 1, 1);
+    if (isBehind) {
+        fighter->unkB64 = yaw;
+        fighter->unkB68 = 0.0f;
+    } else {
+        fighter->unkB64 = func_002111E8(yaw + PI);
+        fighter->unkB68 = 0.0f;
+    }
+    react->yaw = yaw;
+    react->isBehind = isBehind;
+    func_0020E478(fighter, dir, func_002414E0(other, attack));
+    func_00206958(fighter, 0x800000);
+    switch (func_00241958(other, attack)) {
+    case 0:
+        func_00212DD8(fighter, 0);
+        break;
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        func_00212DD8(fighter, 0);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        func_00212DD8(fighter, 1);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        func_00212DD8(fighter, 3);
+        break;
+    }
+    value = func_00212408(other, attack, 0, 0);
+    bits = 0;
+    switch (attack) {
+    case 2:
+        bits = 0x200;
+        break;
+    case 3:
+        bits = 0x400;
+        break;
+    case 4:
+        bits = 0x800;
+        break;
+    }
+    if (func_00203C58(other, 0x8000000)) {
+        bits |= 1;
+    }
+    func_00203310(fighter, value, bits);
+    func_002113C0(fighter, 6, 0x10, 1);
+    func_0020D048(effect->pos, 100.0f, 1500.0f, 5.0f, 0.3f);
+    func_0020D240(effect->pos, 100.0f, 1000.0f, 1.0f, 0.3f);
+    func_002113C0(fighter, 1, 0x40000, 1);
+    func_002113C0(fighter, 1, 0x80000, 1);
+    if (func_00240FC8(other, attack) == 2) {
+        func_002113C0(other, 4, 0x4000000, 1);
+    }
+    fighter->unk1168 = 0;
+    if (attack == 4 && !func_00211310(fighter, 1, 1)) {
+        func_002113C0(fighter, 0, 1, 0);
+        if (func_00211310(fighter, 10, 0x200)) {
+            func_002113C0(fighter, 0, 0x10000, 1);
+        }
+    }
+    switch (attack) {
+    case 2:
+    case 3:
+        func_00212890(90);
+        break;
+    case 4:
+        func_00212890(120);
+        break;
+    }
+}
+
+/* The same without a reaction. */
+void func_00201968(Fighter *fighter, Fighter *other, Effect *effect) {
+    s32 attack = effect->data->kind;
+    s32 value;
+    s32 bits;
+
+    func_00206958(fighter, 0x800000);
+    switch (func_00241958(other, attack)) {
+    case 0:
+        func_00212DD8(fighter, 0);
+        break;
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        func_00212DD8(fighter, 0);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        func_00212DD8(fighter, 1);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        func_00212DD8(fighter, 3);
+        break;
+    }
+    value = func_00212408(other, attack, 0, 0);
+    bits = 0;
+    switch (attack) {
+    case 2:
+        bits = 0x200;
+        break;
+    case 3:
+        bits = 0x400;
+        break;
+    case 4:
+        bits = 0x800;
+        break;
+    }
+    if (func_00203C58(other, 0x8000000)) {
+        bits |= 1;
+    }
+    func_00203310(fighter, value, bits);
+    func_002113C0(fighter, 6, 0x10, 1);
+    func_0020D048(effect->pos, 100.0f, 1500.0f, 5.0f, 0.3f);
+    func_0020D240(effect->pos, 100.0f, 1000.0f, 1.0f, 0.3f);
+}
+
+/* A technique that takes hold of the fighter (guess): both get its values. */
+void func_00201B90(Fighter *fighter, Fighter *other, Effect *effect, s32 kind) {
+    FighterReact *react = REACT(fighter);
+    s32 attack = effect->data->kind;
+    s32 flags;
+    s32 isBehind;
+
+    if (other->unkB48 >= 3) {
+        return;
+    }
+    react->kind = kind;
+    react->unk10 = 0.0f;
+    react->unk18 = 0.0f;
+    fighter->unkB64 = 0.0f;
+    fighter->unkB68 = 0.0f;
+    other->unkAB0 = attack;
+    other->unkAB4 = func_002418E8(other, attack);
+    flags = func_002411E0(other, attack);
+    isBehind = 0;
+    if (flags & 0x8000) {
+        isBehind = 1;
+    }
+    if (flags & 0x800) {
+        other->unkAB8 = 1;
+        other->unkABC = func_00241A00(other, attack);
+        other->unkAC0 = func_00241A58(other, attack);
+    } else {
+        other->unkAB8 = 0;
+        other->unkABC = 0.0f;
+        other->unkAC0 = 0.0f;
+    }
+    if (flags & 0x20) {
+        other->unkAB9 = 1;
+    } else {
+        other->unkAB9 = 0;
+    }
+    if (flags & 0x2000000) {
+        other->unkABA = 1;
+    } else {
+        other->unkABA = 0;
+    }
+    func_002113C0(other, 4, 0x4000000, 1);
+    fighter->unkAB0 = other->unkAB0;
+    fighter->unkAB4 = other->unkAB4;
+    fighter->unkAB8 = other->unkAB8;
+    fighter->unkAB9 = other->unkAB9;
+    fighter->unkABA = other->unkABA;
+    fighter->unkABC = other->unkABC;
+    fighter->unkAC0 = other->unkAC0;
+    fighter->unkB54 = isBehind;
+    switch (func_00241958(other, attack)) {
+    case 0:
+        break;
+    case 1:
+        PLAY_HIT_SOUND(effect);
+        break;
+    case 2:
+        func_00210000(effect->pos, 0x47);
+        break;
+    case 3:
+        func_00210000(effect->pos, 0x4A);
+        break;
+    }
+}
+
+s32 func_00201D90(Fighter *fighter, Effect *effect) {
+    VuVec dir;
+    Fighter *other;
+    s32 attack;
+    s32 kind;
+    s32 isBehind;
+    s32 shape;
+    f32 yaw;
+
+    if (func_00211310(fighter, 3, 4)) {
+        return 0;
+    }
+    if (effect->data == NULL) {
+        return 0;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        isBehind = 1;
+    } else {
+        isBehind = 0;
+    }
+    attack = effect->data->kind;
+    other = func_00211288(effect->data->side);
+    shape = func_00240FA0(other, attack);
+    if ((shape == 0 || shape == 2) && fabsf(func_00210A98(other)) > HALF_PI) {
+        return 0;
+    }
+    if (func_001FA3A8(func_001FA390(fighter)) & MOTION_100000) {
+        if (effect->flags & EFFECT_UNK10) {
+            kind = func_002418A0(other, attack);
+        } else {
+            kind = func_00241868(other, attack);
+        }
+    } else {
+        if (effect->flags & EFFECT_UNK10) {
+            kind = func_00241820(other, attack);
+        } else {
+            kind = func_002417E8(other, attack);
+        }
+    }
+    if (kind == 0) {
+        kind = 3;
+    }
+    if (kind == 1) {
+        return 0;
+    }
+    if (kind == 2) {
+        func_00201968(fighter, other, effect);
+    } else if (kind == 0x1B || kind == 0x1C) {
+        func_00201B90(fighter, other, effect, kind);
+    } else if (fighter->unkAC4[6] > 0) {
+        func_00201968(fighter, other, effect);
+    } else {
+        func_00201568(fighter, other, effect, kind, yaw, isBehind, dir);
+    }
+    return 1;
+}
+
+/* The attacks of all fighters against each other. */
+void func_00201F90(void) {
+    s32 i;
+
+    for (i = 0; i < func_00211270(); i++) {
+        func_001FD300(func_00211288(i));
+    }
+    if (func_001FD940()) {
+        return;
+    }
+    func_001FD870();
+    for (i = 0; i < func_00211270(); i++) {
+        Fighter *fighter = func_00211288(i);
+
+        func_00202078(fighter);
+        func_001FF648(fighter);
+    }
+    func_001FF818();
+    for (i = 0; i < func_00211270(); i++) {
+        func_001FF9F0(func_00211288(i));
+    }
+}
+
+void func_00202078(Fighter *fighter) {
+    fighter->unkBF0 = -1;
+}
+
+/* The fighter gets out of the way of a blast or technique (guess). */
+s32 func_00202088(s32 side, Effect *effect) {
+    Fighter *fighter = func_00211288(side);
+    Fighter *other;
+    s32 attack;
+    s32 canEvade;
+    s32 isLarge;
+
+    if (func_0020A658(side)) {
+        return 1;
+    }
+    if (effect->type == 0) {
+        return func_00211310(fighter, 3, 2) != 0;
+    }
+    canEvade = 0;
+    isLarge = 0;
+    if (effect->data == NULL) {
+        return 0;
+    }
+    attack = effect->data->kind;
+    other = func_00211288(effect->data->side);
+    if (effect->data != NULL) {
+        switch (attack) {
+        case 0:
+        case 1:
+            if (func_00211310(fighter, 3, 8)) {
+                return 1;
+            }
+            if (func_00241F80(other, attack) & 0x400000) {
+                canEvade = 1;
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+            if (func_00211310(fighter, 3, 4)) {
+                return 0;
+            }
+            canEvade = 1;
+            isLarge = 1;
+            break;
+        }
+    }
+    if (func_00203C58(fighter, 0x100000000) && !func_002127F8(fighter) && func_00211310(fighter, 0, 0x4000) &&
+        func_00202E80(fighter)->unk2B && canEvade) {
+        func_002113C0(fighter, 4, 0x80000000, 1);
+        func_002113C0(fighter, 0, 0x4000, 0);
+        return 1;
+    }
+    if (!func_00212820(fighter)) {
+        return 0;
+    }
+    if ((func_001FA3A8(func_001FA390(fighter)) & 0x10031) && !EftHit_GetHitCount(effect) && canEvade) {
+        if (fighter->unk1168 > 0) {
+            func_002113C0(fighter, 4, 0x80000000, 1);
+            func_00203968(fighter, 50000);
+            if (func_00203C58(fighter, 0x20000) && isLarge) {
+                func_00203968(fighter, 50000);
+            }
+            func_00212DD8(fighter, 0x1F);
+            func_002113C0(fighter, 0x10, 0x800000, 1);
+            return 1;
+        }
+        if (fighter->unkAC4[1] > 0) {
+            fighter->unkAC4[1]--;
+            func_002113C0(fighter, 4, 0x80000000, 1);
+            switch (fighter->unkAC4[3]) {
+            case 0:
+                func_002113C0(fighter, 0xF, 0x400, 1);
+                break;
+            case 1:
+                func_002113C0(fighter, 0xF, 0x800, 1);
+                break;
+            }
+            return 1;
+        }
+        if (fighter->unkAC4[2] > 0) {
+            fighter->unkAC4[2]--;
+            func_002113C0(fighter, 4, 0x80000000, 1);
+            switch (fighter->unkAC4[3]) {
+            case 0:
+                func_002113C0(fighter, 0xF, 0x400, 1);
+                break;
+            case 1:
+                func_002113C0(fighter, 0xF, 0x800, 1);
+                break;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* The fighter strikes a blast away. */
+s32 func_002023D0(s32 side, Effect *effect) {
+    VuVec dir;
+    Fighter *fighter;
+    s32 isReady = 0;
+    f32 yaw;
+
+    fighter = func_00211288(side);
+    if (effect->type != 0) {
+        return 0;
+    }
+    if (effect->unk54 == 1) {
+        return 0;
+    }
+    if (effect->blast == NULL) {
+        return 0;
+    }
+    if (func_00240040(effect) & 2) {
+        return 0;
+    }
+    if (!func_00212820(fighter)) {
+        return 0;
+    }
+    if (!func_00211310(fighter, 3, 0x30) && func_00218128(fighter, 7)) {
+        func_00210000(effect->pos, 0x13);
+        return 1;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    if (func_00211310(fighter, 3, 0x4000) && fighter->unk1170 > 0 && !(func_0023F410(fighter) & 2)) {
+        isReady = 1;
+        func_002113C0(fighter, 4, 0x80000, 1);
+    }
+    if (!isReady) {
+        switch (effect->blast->kind) {
+        case 0:
+        case 4:
+        case 8:
+            if (!func_00211310(fighter, 3, 0x40)) {
+                return 0;
+            }
+            break;
+        default:
+            if (!func_00211310(fighter, 3, 0x80)) {
+                return 0;
+            }
+            break;
+        }
+    }
+    switch (func_00240980(effect)) {
+    case 0xE:
+    case 0xF:
+        PLAY_GUARD_SOUND(effect);
+        break;
+    default:
+        func_00210000(effect->pos, 0x13);
+        break;
+    }
+    func_00212DD8(fighter, 0xB);
+    func_00203968(fighter, 10000);
+    func_002113C0(fighter, 0x10, 0x2000000, 1);
+    fighter->unk1478++;
+    func_00211418(fighter, 0x2000000);
+    return 1;
+}
+
+s32 func_00202630(s32 side, Effect *effect) {
+    VuVec dir;
+    Fighter *fighter = func_00211288(side);
+    f32 yaw;
+
+    if (effect->type != 0) {
+        return 0;
+    }
+    if (effect->unk54 == 1) {
+        return 0;
+    }
+    if (effect->blast == NULL) {
+        return 0;
+    }
+    if (func_00240040(effect) & 2) {
+        return 0;
+    }
+    if (!func_00211310(fighter, 3, 0x100)) {
+        return 0;
+    }
+    if (!func_00212820(fighter)) {
+        return 0;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    switch (func_00240980(effect)) {
+    case 0xE:
+    case 0xF:
+        PLAY_GUARD_SOUND(effect);
+        break;
+    default:
+        func_00210000(effect->pos, 0x13);
+        break;
+    }
+    func_00212DD8(fighter, 0xB);
+    func_002113C0(fighter, 0x10, 0x2000000, 1);
+    fighter->unk1478++;
+    func_00211418(fighter, 0x2000000);
+    return 1;
+}
+
+/* The fighter takes the ki of a blast or technique for itself. */
+s32 func_00202798(s32 side, Effect *effect) {
+    VuVec dir;
+    Fighter *fighter;
+    s32 value = 0;
+    f32 yaw;
+
+    fighter = func_00211288(side);
+    if (effect->unk54 == 1) {
+        return 0;
+    }
+    if (!func_00211310(fighter, 3, 0x30)) {
+        s32 isReady = 0;
+
+        if (func_00211310(fighter, 3, 0x4000) && fighter->unk1170 > 0 && (func_0023F410(fighter) & 2)) {
+            isReady = 1;
+            func_002113C0(fighter, 4, 0x80000, 1);
+        }
+        if (!isReady) {
+            return 0;
+        }
+    }
+    if (!func_00212820(fighter)) {
+        return 0;
+    }
+    yaw = func_00200550(fighter, effect, dir);
+    if (IS_FROM_BEHIND(fighter, yaw)) {
+        return 0;
+    }
+    if (effect->type == 0) {
+        if (func_00240040(effect) & 2) {
+            return 0;
+        }
+        switch (func_00240980(effect)) {
+        case 0xE:
+        case 0xF:
+            return 0;
+        }
+        value = func_002403E0(effect) * 3;
+    } else {
+        Fighter *other;
+        s32 attack;
+        s32 num;
+
+        if (effect->data == NULL) {
+            return 0;
+        }
+        attack = effect->data->kind;
+        other = func_00211288(effect->data->side);
+        switch (attack) {
+        case 0:
+        case 1:
+            return 0;
+        case 2:
+        case 3:
+        case 4:
+            if (!(func_002411E0(other, attack) & 2)) {
+                return 0;
+            }
+            value = func_00241718(other, attack);
+            num = func_00240FF0(other, attack);
+            if (num >= 2) {
+                value /= num;
+            }
+            break;
+        }
+    }
+    func_00210000(effect->pos, 0x37);
+    func_00203810(fighter, value);
+    func_00206958(fighter, 0x20000000000);
+    fighter->unk1478++;
+    return 1;
+}
+
+/* Whether the fighter guards a blast or technique. */
+s32 func_002029C8(s32 side, Effect *effect) {
+    Fighter *fighter = func_00211288(side);
+    s32 isGuarded = 0;
+
+    if (effect->type == 0) {
+        isGuarded = func_00200680(fighter, effect);
+    } else if (effect->data != NULL) {
+        switch (effect->data->kind) {
+        case 0:
+        case 1:
+            isGuarded = func_00200890(fighter, effect);
+            break;
+        case 2:
+        case 3:
+        case 4:
+            isGuarded = func_00200AD0(fighter, effect);
+            break;
+        }
+    }
+    if (isGuarded && func_001FD1F0(fighter) == 8) {
+        func_002113C0(fighter, 0x10, 0x1000000, 1);
+    }
+    return isGuarded;
+}
+
+/* Whether a blast or technique hits the fighter. */
+s32 func_00202AA8(s32 side, Effect *effect) {
+    Fighter *fighter = func_00211288(side);
+    s32 isHit = 0;
+
+    switch (fighter->unkB48) {
+    case 0x9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x1B:
+    case 0x1C:
+    case 0x20:
+    case 0x23:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+        return 1;
+    }
+    if (effect->type == 0) {
+        isHit = func_00200EF8(fighter, effect);
+    } else if (effect->data != NULL) {
+        switch (effect->data->kind) {
+        case 0:
+        case 1:
+            isHit = func_00201250(fighter, effect);
+            break;
+        case 2:
+        case 3:
+        case 4:
+            isHit = func_00201D90(fighter, effect);
+            break;
+        }
+    }
+    if (isHit) {
+        if (!(D_00387930->flags & FIGHTERS_FLAG_4)) {
+            D_00387930->flags |= FIGHTERS_FLAG_4;
+            func_002113C0(func_00211288(effect->side), 0x10, 0x4000000, 1);
+        }
+    }
+    return isHit;
+}
+
+void func_00202BC0(void) {
+}
+
+/* Two fighters that hold each other at the same time: both let go (guess). */
+void func_00202BC8(void) {
+    Fighter *a = func_00211288(0);
+    Fighter *b = func_00211288(1);
+    FighterReact *reactA;
+    FighterReact *reactB;
+    u8 isHeld[2] = { 0 };
+
+    switch (a->unkB48) {
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x1B:
+    case 0x1C:
+    case 0x20:
+        isHeld[0] = 1;
+        break;
+    }
+    switch (b->unkB48) {
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x1B:
+    case 0x1C:
+    case 0x20:
+        isHeld[1] = 1;
+        break;
+    }
+    if (isHeld[0] && isHeld[1]) {
+        reactA = REACT(a);
+        reactB = REACT(b);
+        func_002113C0(a, 4, 0x800000, 0);
+        func_002113C0(b, 4, 0x800000, 0);
+        func_002113C0(a, 4, 0x4000000, 0);
+        func_002113C0(b, 4, 0x4000000, 0);
+        func_002113C0(a, 6, 1, 0);
+        func_002113C0(b, 6, 1, 0);
+        memset(reactA, 0, sizeof(FighterReact));
+        memset(reactB, 0, sizeof(FighterReact));
+        memset(a->unkA50, 0, 0x60);
+        memset(b->unkA50, 0, 0x60);
+        memset(&a->unkAB0, 0, 0x14);
+        memset(&b->unkAB0, 0, 0x14);
+        reactA->kind = 0xF;
+        reactB->kind = 0xF;
+        a->unkB60 = 4.6296296f;
+        b->unkB60 = 4.6296296f;
     }
 }
