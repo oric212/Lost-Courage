@@ -103,6 +103,7 @@ options:
     - config/symbols/focus_lines.txt
     - config/symbols/light_fx.txt
     - config/symbols/body_spark.txt
+    - config/symbols/soft_puff.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -265,7 +266,8 @@ segments:
       - [0x0B3880, c, battle/focus_lines]
       - [0x0B52D8, c, battle/light_fx]
       - [0x0B5688, c, battle/body_spark]
-      - [0x0B77B8, asm, cod/0B77B8]
+      - [0x0B77B8, c, battle/soft_puff]
+      - [0x0B8AA0, asm, cod/0B8AA0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -376,7 +378,8 @@ segments:
       - [0x242800, .data, battle/focus_lines]
       - [0x242830, .data, battle/light_fx]
       - [0x242860, .data, battle/body_spark]
-      - [0x242878, data, cod/242878]
+      - [0x242878, .data, battle/soft_puff]
+      - [0x2428D8, data, cod/2428D8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -495,7 +498,8 @@ segments:
       - [0x26EB20, .rodata, battle/arc_fx]
       - [0x26EB60, .rodata, battle/focus_lines]
       - [0x26EC20, .rodata, battle/body_spark]
-      - [0x26EF10, rodata, cod/26EF10]
+      - [0x26EF10, .rodata, battle/soft_puff]
+      - [0x26EF20, rodata, cod/26EF20]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -608,7 +612,8 @@ segments:
       - [0x284FBC, lit4, cod/284FBC]
       - [0x284FC0, .lit4, battle/focus_lines]
       - [0x284FE8, .lit4, battle/body_spark]
-      - [0x285038, lit4, cod/285038]
+      - [0x285038, .lit4, battle/soft_puff]
+      - [0x285074, lit4, cod/285074]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -675,7 +680,8 @@ segments:
       - [0x287870, .sdata, battle/arc_fx]
       - [0x287878, .sdata, battle/focus_lines]
       - [0x28787C, .sdata, battle/light_fx]
-      - [0x287880, sdata, cod/287880]
+      - [0x287880, .sdata, battle/soft_puff]
+      - [0x287884, sdata, cod/287884]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
