@@ -71,7 +71,7 @@ typedef struct {
 } BurstParam; /* 0x30 */
 
 void ScreenFlash_Add(FlashParam *param);
-void func_001DBF28(BurstParam *param);
+void SeRepeat_Add(BurstParam *param);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
@@ -176,7 +176,7 @@ void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOu
 
         burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0, 1, 1, 0 };
         burst.unk14 = 0x47;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
     ScreenFlash_Add(&flash);
 }
@@ -392,20 +392,20 @@ void ShotCine_UpdateFlashes(EftTask *task) {
     burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0, 1, 1, 0 };
     if (Shot_TestBits(slot->req.side, 2)) {
         burst.unk14 = 0x37;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
     if (Shot_TestBits(slot->req.side, 0x10)) {
         burst.unk14 = 0x4A;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
     if (Shot_TestBits(slot->req.side, 4)) {
         burst.unk14 = 0x52;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.unk14 = 0x1C;
         burst.unk18 = 1;
         burst.unk1C = 1;
         burst.kind = 0x5D;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
     if (Shot_TestBits(slot->req.side, 0x40)) {
         ShotCine_Flash(task, 0, 0.3f, 0.0f, 0.4f);
@@ -414,7 +414,7 @@ void ShotCine_UpdateFlashes(EftTask *task) {
         burst.unk14 = 0x36;
         burst.unk18 = 3;
         burst.unk1C = 4;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
     if (Shot_TestBits(other, 0x40)) {
         ShotCine_Flash(task, 1, 0.5f, 0.0f, 1.0f);

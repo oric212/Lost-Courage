@@ -119,6 +119,10 @@ options:
     - config/symbols/stage_fx.txt
     - config/symbols/stage_dust.txt
     - config/symbols/stage_rings.txt
+    - config/symbols/se_repeat.txt
+    - config/symbols/node_swarm.txt
+    - config/symbols/flat_beam.txt
+    - config/symbols/blade_trail.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -299,6 +303,11 @@ segments:
       - [0x0D3088, c, battle/stage_dust]
       - [0x0D5E30, c, battle/stage_rings]
       - [0x0D8AE8, asm, cod/0D8AE8]
+      - [0x0DBF28, c, battle/se_repeat]
+      - [0x0DC148, c, battle/node_swarm]
+      - [0x0DD1E8, c, battle/flat_beam]
+      - [0x0DDEA0, c, battle/blade_trail]
+      - [0x0DF458, asm, cod/0DF458]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -424,7 +433,12 @@ segments:
       - [0x242DB0, .data, battle/limb_swarm]
       - [0x242ED0, .data, battle/stage_dust]
       - [0x242FB0, .data, battle/stage_fx]
-      - [0x242FC8, data, cod/242FC8]
+      - [0x242FC8, .data, battle/se_repeat]
+      - [0x242FF8, data, cod/242FF8]
+      - [0x243000, .data, battle/node_swarm]
+      - [0x2431C0, .data, battle/flat_beam]
+      - [0x2431F0, .data, battle/blade_trail]
+      - [0x243240, data, cod/243240]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -552,6 +566,10 @@ segments:
       - [0x26F0A0, .rodata, battle/stage_dust]
       - [0x26F0B0, .rodata, battle/stage_rings]
       - [0x26F160, rodata, cod/26F160]
+      - [0x26F1D8, .rodata, battle/node_swarm]
+      - [0x26F1E0, .rodata, battle/flat_beam]
+      - [0x26F1F0, .rodata, battle/blade_trail]
+      - [0x26F240, rodata, cod/26F240]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -678,6 +696,9 @@ segments:
       - [0x285494, .lit4, battle/stage_dust]
       - [0x2854DC, .lit4, battle/stage_rings]
       - [0x285540, lit4, cod/285540]
+      - [0x285628, .lit4, battle/flat_beam]
+      - [0x285638, .lit4, battle/blade_trail]
+      - [0x285660, lit4, cod/285660]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -757,7 +778,11 @@ segments:
       - [0x2878B8, .sdata, battle/flash]
       - [0x2878C0, .sdata, battle/glow]
       - [0x2878C8, .sdata, battle/limb_swarm]
-      - [0x2878CC, sdata, cod/2878CC]
+      - [0x2878CC, .sdata, battle/se_repeat]
+      - [0x2878D0, .sdata, battle/node_swarm]
+      - [0x2878D4, .sdata, battle/flat_beam]
+      - [0x2878DC, .sdata, battle/blade_trail]
+      - [0x2878E0, sdata, cod/2878E0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

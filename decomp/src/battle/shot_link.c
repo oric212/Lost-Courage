@@ -68,7 +68,7 @@ typedef struct {
 } BurstParam; /* 0x30 */
 
 void ScreenFlash_Add(FlashParam *param);
-void func_001DBF28(BurstParam *param);
+void SeRepeat_Add(BurstParam *param);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -342,15 +342,15 @@ void ShotLink_Update(EftTask *task) {
             ScreenFlash_Add(&flash);
             burst = (BurstParam){ { work->from[0], work->from[1], work->from[2], 1.0f }, slot->req.side, 0x47, 1, 1, 0 };
             burst.kind = 0;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
             burst.kind = 3;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
             burst.kind = 10;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
             burst.kind = 14;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
             burst.kind = 21;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
         }
         if (Shot_TestBits(slot->req.side, 8)) {
             work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;

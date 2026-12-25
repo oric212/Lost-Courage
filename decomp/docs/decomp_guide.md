@@ -318,3 +318,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - A float that is calculated and compared but never used: the same clamp stands once more behind the loop (`StageFx_DrawListE`).
 - `x = c ? a : b` stores once, `x = b; if (c) x = a;` stores twice (`stage_rings.c`).
 - A constant step loaded before the field it is added to: the macro has the start value as an argument instead of reading the field (`StageFx_UpdateF`).
+- Inline functions that are not static are also emitted at the end of the file, in the order of their first declaration. `fdiff.py` does not see a wrong order, the image does (`Blade_SetVec`, `Blade_IsOff`).
+- `c.le; bc1t` over a long arm: the short arm comes first in C, and its statements stand once more at the end of the long one (`blade_trail.c`).
+- Exchanged stack slots of values kept through a loop: calculate the index inside the inner loop (`BladeTrail_Draw`).
+- A `li.d` into a whole register is turned into a load from `.rodata` by `scripts/sony_as.py` (`NodeSwarm_Init`).

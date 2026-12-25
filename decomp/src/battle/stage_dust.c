@@ -24,8 +24,8 @@ void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
 void StageFx_AddLimbDust(s32 side, f32 scale);
 f32 func_001DA640(VuPoint v); /* the length */
 s32 func_001DA8B8(VuMtx out, VuPoint up);
-void func_001DAA60(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, u8 layer,
-                   f32 u0, f32 v0, f32 u1, f32 v1);
+void func_001DAA60(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, f32 u0,
+                   f32 v0, f32 u1, f32 v1, u8 layer);
 void func_001DAF18(VuPoint pos, EmitMtx turn, EmitMtx mtx, f32 size, f32 arg4, f32 arg5, f32 arg6, u8 r, u8 g, u8 b,
                    u8 a, TexEntry *tex, u8 layer, f32 u0, f32 v0, f32 u1, f32 v1);
 
@@ -574,7 +574,7 @@ void StageFx_DrawListB(void) {
                 }
                 SET_DRAW_COLOR(color, part->light, part->color[3], 128.0f)
                 func_001DAA60(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
-                              &gStageFx->tex.entry[part->tex], part->layer, 0.0f, 0.0f, 1.0f, 1.0f);
+                              &gStageFx->tex.entry[part->tex], 0.0f, 0.0f, 1.0f, 1.0f, part->layer);
             }
         }
     }
@@ -822,7 +822,7 @@ void StageFx_DrawListD(void) {
             if (part->isUsed && part->isShown) {
                 SET_DRAW_COLOR(color, part->light, part->alpha, 255.0f)
                 func_001DAA60(part->pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
-                              &gStageFx->tex.entry[part->tex], part->layer, 0.0f, 0.0f, 1.0f, 1.0f);
+                              &gStageFx->tex.entry[part->tex], 0.0f, 0.0f, 1.0f, 1.0f, part->layer);
             }
         }
     }

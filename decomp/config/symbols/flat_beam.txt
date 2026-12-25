@@ -1,0 +1,27 @@
+// A flat beam that turns its flat side to the camera. Named after what the functions do.
+FlatBeam_UseTex = 0x001DD1E8; // type:func // guess
+FlatBeam_SendTex = 0x001DD220; // type:func // guess
+FlatBeam_Step = 0x001DD2E0; // type:func // guess
+FlatBeam_DrawBand = 0x001DD4C8; // type:func // guess
+FlatBeam_Init = 0x001DD8B0; // type:func // guess
+FlatBeam_Term = 0x001DDA00; // type:func // guess
+FlatBeam_Update = 0x001DDA10; // type:func // guess
+FlatBeam_PostUpdate = 0x001DDA88; // type:func // guess
+FlatBeam_Reset = 0x001DDA90; // type:func // guess
+FlatBeam_Draw = 0x001DDAA8; // type:func // guess
+FlatBeamMain_Init = 0x001DDB18; // type:func // guess
+FlatBeamMain_Term = 0x001DDB98; // type:func // guess
+FlatBeamMain_Update = 0x001DDBC8; // type:func // guess
+FlatBeamMain_Reset = 0x001DDBD8; // type:func // guess
+FlatBeam_Create = 0x001DDBE0; // type:func // guess
+FlatBeam_Stop = 0x001DDC50; // type:func // guess
+FlatBeam_End = 0x001DDCA0; // type:func // guess
+FlatBeam_IsReady = 0x001DDCF0; // type:func // guess
+FlatBeam_SetPos = 0x001DDD30; // type:func // guess
+FlatBeam_SetDir = 0x001DDD88; // type:func // guess
+FlatBeam_SetTex = 0x001DDDF8; // type:func // guess
+FlatBeam_SetOneView = 0x001DDE50; // type:func // guess
+gFlatBeamMainClass = 0x003431C0; // guess
+gFlatBeamClass = 0x003431D8; // guess
+gFlatBeam = 0x003878D4; // guess
+gFlatBeamGroup = 0x003878D8; // guess

@@ -1,0 +1,12 @@
+// A sound that is played several times with a pause between. Named after what the functions do.
+SeRepeat_Add = 0x001DBF28; // type:func // guess
+SeRepeatMain_Init = 0x001DBF50; // type:func // guess
+SeRepeatMain_Term = 0x001DBFA0; // type:func // guess
+SeRepeatMain_Update = 0x001DBFD8; // type:func // guess
+SeRepeat_Init = 0x001DBFE0; // type:func // guess
+SeRepeat_Term = 0x001DC050; // type:func // guess
+SeRepeat_Update = 0x001DC058; // type:func // guess
+SeRepeat_Reset = 0x001DC130; // type:func // guess
+gSeRepeatMainClass = 0x00342FC8; // guess
+gSeRepeatClass = 0x00342FE0; // guess
+gSeRepeat = 0x003878CC; // guess

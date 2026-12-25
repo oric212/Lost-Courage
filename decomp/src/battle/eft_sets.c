@@ -52,14 +52,14 @@ extern EftClass gStruggleSetClass;
 extern EftClass gEftRayBundleGroupClass;
 extern EftClass gEftRayGroupClass;
 extern EftClass gBodySparkClass;
-extern EftClass D_00343210;
+extern EftClass gBladeMainClass;
 extern EftClass gGatherBallClass;
 extern EftClass gBodyFxClass;
-extern EftClass D_003431C0;
+extern EftClass gFlatBeamMainClass;
 extern EftClass gThrownSetClass;
 extern EftClass gLimbFxSetClass;
 extern EftClass gTwinFxSetClass;
-extern EftClass D_00343190;
+extern EftClass gNodeSwarmMainClass;
 extern EftClass gSideSwarmSetClass;
 extern EftClass gKiDiscSetClass;
 extern EftClass gShotHitSetClass;
@@ -97,7 +97,7 @@ extern EftClass gLightFxSetClass;
 extern EftClass gFocusSetClass;
 extern EftClass D_00343240;
 extern EftClass gScreenFlashSetClass;
-extern EftClass D_00342FC8;
+extern EftClass gSeRepeatMainClass;
 
 EftClass gEftSetsClass = { EftSets_Update, EftSets_Init, EftSets_Term, NULL, EftSets_Reset, NULL };
 
@@ -115,14 +115,14 @@ EftSetEntry gEftSetTable[] = {
     { &gEftRayBundleGroupClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gEftRayGroupClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gBodySparkClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00343210, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gBladeMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gGatherBallClass, SET_IN_SPLIT },
     { &gBodyFxClass, SET_IN_SPLIT },
-    { &D_003431C0, SET_IN_SPLIT },
+    { &gFlatBeamMainClass, SET_IN_SPLIT },
     { &gThrownSetClass, SET_IN_SPLIT },
     { &gLimbFxSetClass, SET_IN_SPLIT },
     { &gTwinFxSetClass, SET_IN_SPLIT },
-    { &D_00343190, SET_IN_SPLIT },
+    { &gNodeSwarmMainClass, SET_IN_SPLIT },
     { &gSideSwarmSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gKiDiscSetClass, SET_IN_SPLIT },
     { &gShotHitSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
@@ -160,7 +160,7 @@ EftSetEntry gEftSetTable[] = {
     { &gFocusSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &D_00343240, SET_IN_SPLIT },
     { &gScreenFlashSetClass, SET_IN_SPLIT },
-    { &D_00342FC8, SET_IN_SPLIT },
+    { &gSeRepeatMainClass, SET_IN_SPLIT },
 };
 
 #define EFT_SET_NUM (s32)(sizeof(gEftSetTable) / sizeof(gEftSetTable[0]))

@@ -91,7 +91,7 @@ void func_001EDBD8(void *model, s32 isShown);
 void func_001EDC20(void *model, s32 arg1);
 void func_001EDD40(void *model, VuMtx mtx);
 void ScreenFlash_Add(FlashParam *param);
-void func_001DBF28(BurstParam *param);
+void SeRepeat_Add(BurstParam *param);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -223,15 +223,15 @@ void ShotProp_Burst(EftTask *task) {
 
         burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0x47, 1, 1, 0 };
         burst.kind = 0;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 3;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 10;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 14;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 21;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
 }
 

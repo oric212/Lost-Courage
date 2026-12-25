@@ -32,7 +32,16 @@ def load_constant(m):
     return f".set noat\n\tlui\t$1,{bits >> 16:#x}\n\t{move_c1(0x44800000, 1, int(m.group(1)))}\n\t.set at"
 
 
+def load_double(m):
+    """li.d into a whole register: from .rodata through $1, where the modern assembler refuses (NodeSwarm_Init)."""
+    bits, = struct.unpack("<Q", struct.pack("<d", float(m.group(2))))
+    label = f".Ldouble_{bits:x}"
+    return (f".section\t.rodata\n\t.align\t3\n{label}:\n\t.dword\t{bits:#x}\n\t.text\n"
+            f"\t.set\tnoat\n\tlui\t$1,%hi({label})\n\tld\t${m.group(1)},%lo({label})($1)\n\t.set\tat")
+
+
 RULES = [
+    (rf"li\.d\s+{R},(\S+)", load_double),
     # `move` was daddu, everywhere.
     (rf"move\s+{R},{R}", lambda m: f"daddu\t${m.group(1)},${m.group(2)},$0"),
     # The modern assembler refuses cvt.w.s for this processor (Adx_BgmVolume).

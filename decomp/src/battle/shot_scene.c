@@ -103,8 +103,8 @@ void DashAura_Command(s32 side, s32 arg1);
 void ScreenFlash_Add(FlashParam *param);
 void func_001CE4D0(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
 void func_001D2288(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
-void func_001DBF28(BurstParam *param);
-void func_001DDBE0(BeamParam *param);
+void SeRepeat_Add(BurstParam *param);
+void FlatBeam_Create(BeamParam *param);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
 s32 func_00207F88(s32 side); /* bits about the fighter */
 void func_00208F18(s32 side, VuMtx out, s32 node);
@@ -316,7 +316,7 @@ void ShotScene_UpdateBursts(EftTask *task) {
             burst = (BurstParam){ { { view[3][0], view[3][1], view[3][2], 1.0f } }, slot->req.side, 0, 1, 1, 0 };
             burst.kind = 0x30;
             burst.unk14 = 0x2C;
-            func_001DBF28(&burst);
+            SeRepeat_Add(&burst);
         }
     }
     if (Shot_TestBits(other, 0x40)) {
@@ -324,18 +324,18 @@ void ShotScene_UpdateBursts(EftTask *task) {
 
         burst = (BurstParam){ { { work->from[0], work->from[1], work->from[2], 1.0f } }, slot->req.side, 0x47, 1, 1, 0 };
         burst.kind = 0;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 3;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 10;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         burst.kind = 14;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
         if (slot->def->kind == 0x159) {
             burst.unk14 = 0x4A;
         }
         burst.kind = 21;
-        func_001DBF28(&burst);
+        SeRepeat_Add(&burst);
     }
 }
 
@@ -504,7 +504,7 @@ void ShotScene_UpdateKind(EftTask *task) {
             Vec3_Scale(ofs, dir.f, 19.2f);
             Vec3_Sub(pos.f, pos.f, ofs);
             param = (BeamParam){ slot->req.side, slot->def->unkC, 0.25f, 1.0f, 64.0f, 1.0f, pos, dir };
-            func_001DDBE0(&param);
+            FlatBeam_Create(&param);
         }
         break;
     }

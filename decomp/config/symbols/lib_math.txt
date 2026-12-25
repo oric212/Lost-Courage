@@ -32,3 +32,8 @@ sceVu0ScaleVectorXYZ = 0x00312FB0; // type:func
 sceVu0RotMatrixY = 0x00312930; // type:func
 // libgcc: the matching LightFx_Init converts its float colours to u64 with it.
 __fixunssfdi = 0x00321BD8; // type:func
+
+// Double arithmetic of the compiler's library: the calls it makes for `(f32)(x / 20.173162)` in NodeSwarm_Init, in this order.
+fptodp = 0x00321E88; // type:func
+dpdiv = 0x00322470; // type:func
+dptofp = 0x00322788; // type:func
