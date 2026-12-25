@@ -3,7 +3,9 @@
 
 Usage (in the container): python3 scripts/fdiff.py src/<area>/<module>.c [function ...]
 
-NON_MATCHING is defined, so the C of near-misses is compared; the linked build uses their original assembly.
+NON_MATCHING is defined, so the C of near-misses is compared; the linked build uses their original assembly. The C of
+a near-miss can change the code of functions behind it, so a function that differs is compared again as it is linked,
+without NON_MATCHING; one whose original assembly is linked (INCLUDE_ASM) never counts by that.
 
 A function is found in the original by its name in config/symbols/. Fields the linker fills in (call targets, halves
 of addresses, $gp offsets) are filled in here for symbols whose address is known (config/symbols/, func_ and D_
@@ -37,12 +39,12 @@ def run(command):
     return done.stdout
 
 
-def compile_c(src):
+def compile_c(src, *defines):
     """Each source has its own folder, so several runs can go at the same time."""
-    out = ROOT / "build" / "fdiff" / "_".join(Path(src).with_suffix("").parts)
+    out = ROOT / "build" / "fdiff" / "_".join(Path(src).with_suffix("").parts) / ("" if defines else "linked")
     out.mkdir(parents=True, exist_ok=True)
     asm, obj, g = str(out / "code.s"), out / "code.o", small_data(src)
-    run(["sh", CC, src, asm, *CC_FLAGS.split(), g, "-DNON_MATCHING"])
+    run(["sh", CC, src, asm, *CC_FLAGS.split(), g, *defines])
     run([AS, *CC_AS_FLAGS.split(), g, asm, "-o", str(obj)])
     return obj
 
@@ -119,6 +121,21 @@ def differing(ours, theirs, masks, start):
     return [i for i, ((a,), (b,)) in enumerate(pairs) if (a ^ b) & ~masks.get(start + i * 4, 0) & 0xFFFFFFFF]
 
 
+def matching_as_linked(src, names):
+    """The functions compiled from C in the linked build that are equal to the original there."""
+    source = (ROOT / src).read_text(encoding="utf-8")
+    if "NON_MATCHING" not in source:
+        return set()
+    try:
+        obj = compile_c(src)
+    except SystemExit:  # the original assembly of a file that is not linked yet does not exist
+        return set()
+    text, functions, masks = read_object(obj.read_bytes(), names)
+    return {name for name, (start, size) in functions.items()
+            if name in names and not re.search(rf'INCLUDE_ASM\("[^"]*", {name}\)', source)
+            and not differing(text[start:start + size], original(names[name], size), masks, start)}
+
+
 def disassemble(code, address, folder):
     raw = folder / "piece.bin"
     raw.write_bytes(code)
@@ -154,8 +171,8 @@ def show(left, right, relocated):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    obj = compile_c(sys.argv[1])
-    names, clean = known_names(), True
+    obj = compile_c(sys.argv[1], "-DNON_MATCHING")
+    names, clean, linked = known_names(), True, None
     text, functions, masks = read_object(obj.read_bytes(), names)
     for name, (start, size) in sorted(functions.items(), key=lambda item: item[1]):
         if sys.argv[2:] and name not in sys.argv[2:]:
@@ -166,7 +183,9 @@ def main():
             continue
         ours, theirs = text[start:start + size], original(names[name], size)
         bad = differing(ours, theirs, masks, start)
-        if not bad:
+        if bad and linked is None:
+            linked = matching_as_linked(sys.argv[1], names)
+        if not bad or name in linked:
             print(f"{name}: OK ({size:#x} bytes)")
             continue
         clean = False

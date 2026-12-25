@@ -10,17 +10,25 @@
 #define STAGE_4 4 /* BattleSetup.stageLoaded */
 #define WAIT_MAX 150
 #define FPS 30.0f
+
+#define SHAKE_TURN 37.69911f /* six waves in a second */
+#define SHAKE_MAX 127.0f
+
+#define BATTLE_FLAG_NO_SHAKE 0x400000000 /* guess */
+
 #define PICTURES 6 /* costumes of a character (guess) */
 
 /* The first motions of six groups of five. */
 #define IS_GROUP(motion, first) ((motion) >= (first) && (motion) < (first) + 5)
 
-/* The shaking, at 0x13C of Fighter. */
+/* The part of Fighter from 0x13C on. */
 typedef struct {
     f32 power;
-    s32 powerTime;
-    s32 time; /* in pictures */
-} FighterShake;
+    s32 time;      /* pictures left for the large motor */
+    s32 smallTime; /* and for the small one */
+    s32 count;
+    s32 smallCount;
+} FighterShake; /* 0x14 */
 
 #define SHAKE(fighter) ((FighterShake *)(fighter)->unk13C)
 
@@ -37,6 +45,7 @@ typedef struct {
 extern StateViewWork *D_00387A38;
 
 s32 func_002127F8(Fighter *fighter);
+void func_0028C810(s32 port, s32 large, s32 small); /* sets the motors */
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
 s32 func_0023F4D8(Fighter *fighter, s32 arg1, s32 idx);
@@ -267,9 +276,9 @@ void func_00212A18(Fighter *fighter, f32 power, f32 time) {
     if (power > 1.0f) {
         power = 1.0f;
     }
-    if (shake->powerTime <= 0 || power > shake->power) {
+    if (shake->time <= 0 || power > shake->power) {
         shake->power = power;
-        shake->powerTime = time * FPS;
+        shake->time = time * FPS;
     }
 }
 
@@ -278,12 +287,63 @@ void func_00212A70(Fighter *fighter, f32 time) {
     FighterShake *shake = SHAKE(fighter);
     s32 frames = time * FPS;
 
-    if (shake->time < frames) {
-        shake->time = frames;
+    if (shake->smallTime < frames) {
+        shake->smallTime = frames;
     }
 }
 
 void func_00212AA0(Fighter *fighter, f32 power, f32 time) {
     func_00212A18(fighter, power, time);
     func_00212A70(fighter, time);
+}
+
+/* The motors of the controller. */
+void func_00212AD8(Fighter *fighter) {
+    FighterShake *shake = SHAKE(fighter);
+    s32 port = fighter->unk153C;
+    s32 large;
+    s32 small;
+    s32 time;
+    s32 smallTime;
+
+    if (gBattle->flags & BATTLE_FLAG_NO_SHAKE) {
+        return;
+    }
+    if (gBattle->side[fighter->side].unk1C4) {
+        shake->time = 0;
+        shake->smallTime = 0;
+        return;
+    }
+    large = 0;
+    small = 0;
+    if (shake->time > 0) {
+        f32 half = 0.5f;
+        f32 wave = sinf(shake->count * SHAKE_TURN / 30.0f) * half + half;
+
+        large = shake->power * SHAKE_MAX * (wave * half + half);
+        shake->count++;
+    } else {
+        shake->count = 0;
+    }
+    if (shake->smallTime > 0) {
+        if (shake->smallCount & 1) {
+            small = 0;
+        } else {
+            small = 1;
+        }
+        shake->smallCount++;
+    } else {
+        shake->smallCount = 0;
+    }
+    func_0028C810(port, large, small);
+    time = shake->time - 1;
+    if (time < 0) {
+        time = 0;
+    }
+    smallTime = shake->smallTime - 1;
+    if (smallTime < 0) {
+        smallTime = 0;
+    }
+    shake->time = time;
+    shake->smallTime = smallTime;
 }

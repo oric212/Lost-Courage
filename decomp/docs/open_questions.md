@@ -49,6 +49,8 @@
 - **`func_001F8760`** (`src/battle/fighter.c`, fills in the results of a fight): 96 of 578 instructions; the compiler steps the pointers into the results differently. About 77 shapes were tried.
 - **`func_001FAFD8`** (`src/battle/fighter_view.c`): 17 of 356 instructions; the original multiplies by a 1.0 that ours folds, and float registers differ.
 - **`func_00210670`** (`src/battle/fighter_sound.c`, plays the marked voice lines): 10 of 80 instructions; the original steps a pointer of its own through the older marks. About 68 shapes were tried.
+- **`func_00215068`** (7 of 313), **`func_00215550`** (15 of 395), **`func_00215CA8`** (7 of 98), all in `src/battle/fighter_steer.c`: the registers of a difference and of the constant 0.0314159 are exchanged, probably one cause for all three.
+- **`func_00216208`** (`src/battle/fighter_steer.c`): one of 108 instructions; ours has a `move` in a delay slot where the original has a `nop`.
 - **`func_002183F0`** (`src/battle/fighter_act.c`): two of 84 instructions; the original tests `x ^ 1` against 0 with `bnez`, ours tests `x` with `beqz`. About 250 shapes were tried.
 - **`CharaBurst_Start`** (`src/battle/chara_burst.c`): 17 lines of 76, the original has the 0 and the angle in registers earlier. About 130 shapes were tried.
 - **`Thrown_Init`** (`src/battle/thrown.c`): the original computes `&param->info` twice, once into a saved register at the start and once into `a0` just before the structure is copied; ours uses the first for both, and the scratch registers of the later copies follow from that. The global common-subexpression pass joins them. About 160 shapes were tried (own locals, inline helper, casts, `memcpy`).

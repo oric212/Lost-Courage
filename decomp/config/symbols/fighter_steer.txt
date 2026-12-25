@@ -1,0 +1,17 @@
+// Turning and moving of a fighter.
+func_00215068 = 0x00215068; // type:func
+func_00215550 = 0x00215550; // type:func
+func_00215B80 = 0x00215B80; // type:func
+func_00215CA8 = 0x00215CA8; // type:func
+func_00215E30 = 0x00215E30; // type:func
+func_00215E88 = 0x00215E88; // type:func
+func_00216208 = 0x00216208; // type:func
+func_002163B8 = 0x002163B8; // type:func
+func_00216550 = 0x00216550; // type:func
+func_00216618 = 0x00216618; // type:func
+func_00216678 = 0x00216678; // type:func
+func_002166C0 = 0x002166C0; // type:func
+func_00216770 = 0x00216770; // type:func
+func_00216800 = 0x00216800; // type:func
+func_00216890 = 0x00216890; // type:func
+func_00216970 = 0x00216970; // type:func

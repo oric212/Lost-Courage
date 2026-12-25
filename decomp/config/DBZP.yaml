@@ -161,6 +161,9 @@ options:
     - config/symbols/fighter_other.txt
     - config/symbols/fighter_work.txt
     - config/symbols/fighter_state.txt
+    - config/symbols/fighter_voice.txt
+    - config/symbols/fighter_step.txt
+    - config/symbols/fighter_steer.txt
     - config/symbols/fighter_fly.txt
     - config/symbols/fighter_act.txt
     - config/symbols/fighter_attack.txt

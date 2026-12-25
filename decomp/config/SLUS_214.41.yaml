@@ -160,6 +160,9 @@ options:
     - config/symbols/fighter_other.txt
     - config/symbols/fighter_work.txt
     - config/symbols/fighter_state.txt
+    - config/symbols/fighter_voice.txt
+    - config/symbols/fighter_step.txt
+    - config/symbols/fighter_steer.txt
     - config/symbols/fighter_fly.txt
     - config/symbols/fighter_act.txt
     - config/symbols/fighter_attack.txt
@@ -382,7 +385,9 @@ segments:
       - [0x1107B0, c, battle/fighter_other]
       - [0x1111E8, c, battle/fighter_work]
       - [0x112320, c, battle/fighter_state]
-      - [0x112AD8, asm, cod/112AD8]
+      - [0x112C40, c, battle/fighter_voice]
+      - [0x113660, c, battle/fighter_step]
+      - [0x115068, c, battle/fighter_steer]
       - [0x116990, c, battle/fighter_fly]
       - [0x1175B0, c, battle/fighter_act]
       - [0x119908, c, battle/fighter_attack]
@@ -678,6 +683,7 @@ segments:
       - [0x26FA64, rodata, cod/26FA64]
       - [0x26FA70, .rodata, battle/fighter_state]
       - [0x26FAA8, rodata, cod/26FAA8]
+      - [0x26FAE0, .rodata, battle/fighter_steer]
       - [0x26FB00, .rodata, battle/fighter_act]
       - [0x26FEEC, rodata, cod/26FEEC]
       - [0x26FEF0, .rodata, battle/fighter_attack]
@@ -831,7 +837,9 @@ segments:
       - [0x285A10, .lit4, battle/fighter_other]
       - [0x285A1C, .lit4, battle/fighter_work]
       - [0x285A40, .lit4, battle/fighter_state]
-      - [0x285A48, lit4, cod/285A48]
+      - [0x285A4C, .lit4, battle/fighter_voice]
+      - [0x285A50, .lit4, battle/fighter_step]
+      - [0x285A74, .lit4, battle/fighter_steer]
       - [0x285AD8, .lit4, battle/fighter_fly]
       - [0x285AF4, .lit4, battle/fighter_act]
       - [0x285BA8, .lit4, battle/fighter_attack]

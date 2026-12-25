@@ -1,0 +1,10 @@
+// Voices of the fighters.
+func_00212C40 = 0x00212C40; // type:func
+func_00212D98 = 0x00212D98; // type:func
+func_00212DB0 = 0x00212DB0; // type:func
+func_00212DD8 = 0x00212DD8; // type:func
+func_00212DE0 = 0x00212DE0; // type:func
+func_00213050 = 0x00213050; // type:func
+func_002130B0 = 0x002130B0; // type:func
+func_00213310 = 0x00213310; // type:func
+func_002134D0 = 0x002134D0; // type:func

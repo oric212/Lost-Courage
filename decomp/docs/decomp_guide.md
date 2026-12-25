@@ -376,4 +376,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - The order of an inline function's parameters gives the order of its products (`func_002173E8`).
 - A choice between two calls stays a branch around `li` with one shared `jal` when both arms also hold the copy behind it: `speed = f(5); flight = speed;` in each (`func_0021BD30`).
 - `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
-- Quarter pi is `0.78539816f`; `0.7853981f` is one step too low, which only the image check shows.
+- The compiler cuts the decimals of a float off instead of rounding: choose digits slightly above the value (quarter pi is `0.78539816f`). Only the image check shows a wrong last bit.
+- A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`func_00216618` in `fighter_steer.c`).
+- `do { } while (0)` around a block moves what stands in the delay slots.

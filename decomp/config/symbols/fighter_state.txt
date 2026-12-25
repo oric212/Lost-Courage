@@ -19,3 +19,4 @@ func_002129F0 = 0x002129F0; // type:func
 func_00212A18 = 0x00212A18; // type:func
 func_00212A70 = 0x00212A70; // type:func
 func_00212AA0 = 0x00212AA0; // type:func
+func_00212AD8 = 0x00212AD8; // type:func

@@ -221,7 +221,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x20FAD0 | 0x2107B0 | `src/battle/fighter_sound.c` (sounds and voices of the fighters) |
 | 0x2107B0 | 0x2111E8 | `src/battle/fighter_other.c` (questions about the other fighter: way, distance, size, what it does) |
 | 0x2111E8 | 0x212320 | `src/battle/fighter_work.c` (access to the fighters and their bits; where they are put) |
-| 0x212320 | 0x212AD8 | `src/battle/fighter_state.c` (what a motion belongs to, the clock of the fight, random numbers) |
+| 0x212320 | 0x212C40 | `src/battle/fighter_state.c` (what a motion belongs to, the clock of the fight, random numbers, shaking of the controller) |
+| 0x212C40 | 0x213660 | `src/battle/fighter_voice.c` (voices of the fighters) |
+| 0x213660 | 0x215068 | `src/battle/fighter_step.c` (the step of a fighter through its states, its counters and gauges) |
+| 0x215068 | 0x216990 | `src/battle/fighter_steer.c` (turning and moving of a fighter) |
 | 0x216990 | 0x2175B0 | `src/battle/fighter_fly.c` (how the fighters fly and fall; access to their state; the end is a choice) |
 | 0x2175B0 | 0x219908 | `src/battle/fighter_act.c` (helpers of the states, the states 0x49 to 0x4F) |
 | 0x219908 | 0x21CAF0 | `src/battle/fighter_attack.c` (the states 0x50 to 0x65, 0x76 to 0x78, 0x7B to 0x7D: attacks from near and in flight) |

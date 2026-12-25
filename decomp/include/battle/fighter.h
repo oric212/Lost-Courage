@@ -141,9 +141,14 @@ typedef struct {
     VuVec oldPos[8]; /* 0x7B0: the last one is the newest */
     VuVec oldDir[8];
     s32 oldMask; /* 0x8B0: one bit for each that is set */
-    u8 unk8B4[0x18];
+    u8 unk8B4[0xC];
+    s32 unk8C0; /* up to 0x8DF: its state's own, cleared when one begins; first the step */
+    s32 unk8C4; /* pictures of the step */
+    s32 unk8C8; /* a motion */
     s32 unk8CC; /* pictures since the motion began (guess) */
-    u8 unk8D0[0xC];
+    f32 unk8D0;
+    f32 unk8D4;
+    f32 unk8D8;
     s32 unk8DC; /* bits of its state (guess) */
     s32 motion; /* 0x8E0 */
     s32 nextMotion;
@@ -173,7 +178,8 @@ typedef struct {
     s32 unk9AC;
     f32 unk9B0;
     s32 unk9B4;
-    u8 unk9B8[8];
+    f32 unk9B8; /* the angle of the view of state 0x6F */
+    s32 unk9BC; /* which view it has: 0 or 1 */
     s32 unk9C0; /* the button that ended the last charge (guess) */
     s32 unk9C4;
     s32 unk9C8; /* damage that it deals bit by bit (guess): what is left */
