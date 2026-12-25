@@ -210,12 +210,12 @@ void LimbFx_AddRings(EftTask *task) {
     for (i = 0; i < LIMB_RING_NUM; i++) {
         LimbRingParam param;
 
-        param = (LimbRingParam){ desc->rate[i], desc->size[i], { 0.0f }, { 0.0f }, desc->tex[i], work->ringTex,
+        param = (LimbRingParam){ desc->rate[i], desc->size[i], { { 0.0f } }, { { 0.0f } }, desc->tex[i], work->ringTex,
                                  &work->ringDesc[i], &work->ringColor[i], work->side };
-        Vec4_Copy(param.pos, work->pos);
-        Vec4_Copy(param.dir, work->dir);
+        Vec4_Copy(param.pos.f, work->pos);
+        Vec4_Copy(param.dir.f, work->dir);
         if (!desc->isAhead[i]) {
-            Vec3_Scale(param.dir, param.dir, -1.0f);
+            Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
         }
         work->ring[i] = func_001BC440(&param);
         func_001BC918(work->ring[i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);

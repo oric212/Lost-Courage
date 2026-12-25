@@ -118,7 +118,7 @@ void RushBall_AddHit(EftTask *task) {
     ShotSlot *slot = param->slot;
     f32 radius = work->radius;
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)param->ball.from;
+    *(EffectPath *)effect->from = *(EffectPath *)param->ball.from;
     if (param->flags & RUSH_BALL_LAST) {
         effect->flags |= 0x10;
     }
@@ -129,8 +129,8 @@ void RushBall_AddHit(EftTask *task) {
         ColCapsule *cur = EftHitArena_AllocBeam();
         ColCapsule *prev = EftHitArena_AllocBeam();
 
-        func_00295988(cur, (f32 *)effect->unk10, effect->pos, radius);
-        func_00295988(prev, (f32 *)effect->unk10, effect->prevPos, radius);
+        func_00295988(cur, (f32 *)effect->from, effect->pos, radius);
+        func_00295988(prev, (f32 *)effect->from, effect->prevPos, radius);
         EftHit_SetShapeBeams(effect, cur, prev);
         break;
     }
@@ -147,8 +147,8 @@ void RushBall_AddHit(EftTask *task) {
         ColCapsule *cur = EftHitArena_AllocBeam();
         ColCapsule *prev = EftHitArena_AllocBeam();
 
-        func_00295988(cur, (f32 *)effect->unk10, effect->pos, radius);
-        func_00295988(prev, (f32 *)effect->unk10, effect->prevPos, radius);
+        func_00295988(cur, (f32 *)effect->from, effect->pos, radius);
+        func_00295988(prev, (f32 *)effect->from, effect->prevPos, radius);
         EftHit_SetShapeBeams(effect, cur, prev);
         break;
     }

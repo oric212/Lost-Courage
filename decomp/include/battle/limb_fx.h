@@ -79,8 +79,8 @@ typedef struct {
 typedef struct {
     f32 rate;
     f32 size;
-    VuVec pos; /* 0x10 */
-    VuVec dir;
+    VuPoint pos; /* 0x10 */
+    VuPoint dir;
     s32 tex; /* 0x30 */
     void *texSet;
     void *desc;

@@ -94,6 +94,7 @@ options:
     - config/symbols/screen_patch.txt
     - config/symbols/chara_burst.txt
     - config/symbols/light_tail.txt
+    - config/symbols/struggle.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

@@ -21,8 +21,8 @@ typedef struct {
 } EffectStageCtx; /* 0x90 */
 
 s32 CharaBurst_StartGuard(f32 *pos, s32 side, s32 colorIdx, f32 scale, f32 *to, f32 *from);
-void func_001A7840(f32 *pos, Effect *a, Effect *b);
-s32 func_001A7AA8(void);
+f32 Struggle_Start(f32 *pos, Effect *a, Effect *b);
+s32 Struggle_IsOn(void);
 s32 func_00202088(s32 side, Effect *effect);
 s32 func_002023D0(s32 side, Effect *effect);
 s32 func_00202630(s32 side, Effect *effect);
@@ -588,10 +588,10 @@ void EffectHit_ClashPass(void) {
                                 } else {
                                     func_0020CD70(0);
                                     func_0020CD70(1);
-                                    if (!func_001A7AA8()) {
+                                    if (!Struggle_IsOn()) {
                                         EftHit_SetTaskFlag(i, 0x100, work->effect[i].hit.pos);
                                         EftHit_SetTaskFlag(j, 0x100, work->effect[j].hit.pos);
-                                        func_001A7840(work->effect[i].hit.pos, &work->effect[i], &work->effect[j]);
+                                        Struggle_Start(work->effect[i].hit.pos, &work->effect[i], &work->effect[j]);
                                     }
                                 }
                             }

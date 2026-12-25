@@ -424,7 +424,7 @@ void Thrown_AddBlastHit(EftTask *task) {
     if (blast->hits == 0) {
         return;
     }
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->task = task;
     effect->blast = blast;
     effect->unk54 = 0;
@@ -451,7 +451,7 @@ void Thrown_AddHit(EftTask *task) {
         return;
     }
     radius = work->size * ShotFx_GetHitScale(&work->fx);
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     if (work->flags & THROWN_HIT_FLAG_10) {

@@ -90,7 +90,7 @@ typedef struct {
     s32 unk4;
     s32 power;
     s32 type; /* 0: a blast, 1: a technique */
-    u8 unk10[0x10];
+    VuVec from; /* where it comes from (guess) */
     VuVec pos;
     VuVec prevPos;
     u8 unk40[0x10];

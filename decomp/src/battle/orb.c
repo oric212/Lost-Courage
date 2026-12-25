@@ -423,7 +423,7 @@ void Orb_AddHit(EftTask *task) {
     ColSphere *prev;
 
     effect->task = task;
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->data = (EffectData *)param->slot;
     if (work->param.isLast) {
         effect->flags |= 0x10;

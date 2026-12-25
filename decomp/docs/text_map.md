@@ -155,6 +155,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1A4B58 | 0x1A5378 | `src/battle/screen_patch.c` (a piece of the picture shown again through a mask) |
 | 0x1A5378 | 0x1A6358 | `src/battle/chara_burst.c` (a model with up to three rings that bursts out at a fighter) |
 | 0x1A6358 | 0x1A7818 | `src/battle/light_tail.c` (a band of light that trails behind something) |
+| 0x1A7818 | 0x1A9000 | `src/battle/struggle.c` (two attacks that push against each other) |
 
 ## Landmarks in the game's code
 

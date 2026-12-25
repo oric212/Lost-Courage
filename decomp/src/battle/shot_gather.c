@@ -81,7 +81,7 @@ void ShotGather_AddHit(EftTask *task) {
     ColSphere *cur;
     ColSphere *prev;
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
+    *(EffectPath *)effect->from = *(EffectPath *)work->path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     cur = EftHitArena_AllocSphere();

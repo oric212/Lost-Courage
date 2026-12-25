@@ -234,7 +234,7 @@ void ShotRelay_AddHit(EftTask *task) {
         path = (RelayPath *)work->path2;
         effect->flags |= 0x10;
     }
-    *(EffectPath *)effect->unk10 = *(EffectPath *)path;
+    *(EffectPath *)effect->from = *(EffectPath *)path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     cur = EftHitArena_AllocSphere();

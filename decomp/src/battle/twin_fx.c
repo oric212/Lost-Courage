@@ -202,8 +202,6 @@ void TwinFx_TaskReset(EftTask *task) {
 void TwinFx_TaskTerm(EftTask *task) {
 }
 
-#ifdef NON_MATCHING
-/* Two instructions of the first `memset` call are in another order. */
 void TwinFx_AddRings(EftTask *task) {
     TwinFxWork *work = task->work;
     LimbDesc *desc = work->desc;
@@ -213,22 +211,19 @@ void TwinFx_AddRings(EftTask *task) {
     for (i = 0; i < LIMB_RING_NUM; i++) {
         LimbRingParam param;
 
-        param = (LimbRingParam){ desc->rate[i], desc->size[i], { 0.0f }, { 0.0f }, desc->tex[i], work->ringTex,
+        param = (LimbRingParam){ desc->rate[i], desc->size[i], { { 0.0f } }, { { 0.0f } }, desc->tex[i], work->ringTex,
                                  &work->ringDesc[i], &work->ringColor[i], work->side };
         for (j = 0; j < TWIN_NUM; j++) {
-            Vec4_Copy(param.pos, work->pos[j]);
-            Vec4_Copy(param.dir, work->dir[j]);
+            Vec4_Copy(param.pos.f, work->pos[j]);
+            Vec4_Copy(param.dir.f, work->dir[j]);
             if (!desc->isAhead[i]) {
-                Vec3_Scale(param.dir, param.dir, -1.0f);
+                Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
             }
             work->ring[j][i] = func_001BC440(&param);
             func_001BC918(work->ring[j][i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/twin_fx", TwinFx_AddRings);
-#endif
 
 void TwinFx_MoveRings(EftTask *task) {
     TwinFxWork *work = task->work;

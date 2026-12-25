@@ -5,6 +5,17 @@
 
 /* Sony's libvu0: vectors and matrices, calculated on the first vector unit. */
 typedef f32 VuVec[4] __attribute__((aligned(16)));
+
+/* The same with names. Where the effects clear one inside of a parameter, only this one gives the original's code. */
+typedef union {
+    f32 f[4];
+    struct {
+        f32 x;
+        f32 y;
+        f32 z;
+        f32 w;
+    } v;
+} __attribute__((aligned(16))) VuPoint;
 typedef f32 VuMtx[4][4] __attribute__((aligned(16)));
 
 void sceVu0ApplyMatrix(f32 *out, VuMtx mtx, f32 *in);

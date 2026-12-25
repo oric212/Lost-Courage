@@ -144,8 +144,8 @@ typedef struct {
 typedef struct {
     f32 rate;
     f32 size;
-    VuVec pos; /* 0x10 */
-    VuVec dir;
+    VuPoint pos; /* 0x10 */
+    VuPoint dir;
     s32 texIdx; /* 0x30 */
     RingTex *tex;
     RingDesc *desc;
@@ -429,8 +429,6 @@ void CharaBurst_InitRings(CharaBurst *burst) {
     burst->ring[2] = NULL;
 }
 
-#ifdef NON_MATCHING
-/* Only registers around the clearing of `param`; LimbFx_AddRings and others match with the same code. */
 s32 CharaBurst_AddRings(CharaBurst *burst) {
     s32 i;
 
@@ -449,12 +447,12 @@ s32 CharaBurst_AddRings(CharaBurst *burst) {
     for (i = 0; i < burst->ringNum; i++) {
         RingParam param;
 
-        param = (RingParam){ burst->rate[i], burst->size[i], { 0.0f }, { 0.0f }, burst->texIdx[i], burst->ringTex,
+        param = (RingParam){ burst->rate[i], burst->size[i], { { 0.0f } }, { { 0.0f } }, burst->texIdx[i], burst->ringTex,
                              &burst->desc[i], &burst->color[i], burst->side };
-        Vec4_Copy(param.pos, burst->pos);
-        Vec4_Copy(param.dir, burst->dir);
+        Vec4_Copy(param.pos.f, burst->pos);
+        Vec4_Copy(param.dir.f, burst->dir);
         if (burst->isTurned[i]) {
-            Vec3_Scale(param.dir, param.dir, -1.0f);
+            Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
         }
         burst->ring[i] = func_001BC440(&param);
         if (burst->flags & BURST_GUARD) {
@@ -467,9 +465,6 @@ s32 CharaBurst_AddRings(CharaBurst *burst) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/chara_burst", CharaBurst_AddRings);
-#endif
 
 void CharaBurst_EndRings(CharaBurst *burst) {
     s32 i;

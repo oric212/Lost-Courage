@@ -109,9 +109,9 @@ typedef struct {
 extern PacketLink *gPacketList;
 
 void HitSpark_Emit2(f32 *pos, s32 arg1);
-void func_001A7A50(f32 *pos);
-void func_001A7AC8(void);
-void func_001A7CC8(f32 *pos);
+f32 Struggle_StartAt(f32 *pos);
+void Struggle_End(void);
+void Struggle_SetPos(f32 *pos);
 void *func_001B3880(GlowParam *param);
 void func_001BCAE0(void *task, s32 isOn);
 void func_001C0CB0(void *task, s32 isOn);
@@ -149,7 +149,7 @@ void ShotTimed_AddHit(EftTask *task) {
     Effect *effect = EftHit_GetNew();
     f32 radius = work->hitSize * ShotFx_GetHitScale(&work->fx);
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
+    *(EffectPath *)effect->from = *(EffectPath *)work->path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     switch (work->slot->def->shape) {
@@ -731,9 +731,9 @@ void ShotTimed_RunLong(EftTask *task) {
     }
     ShotTimed_SetNodes(slot->req.side, &work->nodes, work->from);
     if (work->time == 50) {
-        func_001A7A50(work->pos);
+        Struggle_StartAt(work->pos);
     }
-    func_001A7CC8(work->pos);
+    Struggle_SetPos(work->pos);
     if (work->time % 3 == 0) {
         VuVec at;
 
@@ -761,7 +761,7 @@ void ShotTimed_RunLong(EftTask *task) {
     }
     if (work->time == 1084) {
         work->blur = 0.0f;
-        func_001A7AC8();
+        Struggle_End();
         work->flags |= FLAG_TIME_UP;
     }
     func_001F45C0(work->blur);

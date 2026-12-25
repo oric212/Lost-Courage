@@ -413,7 +413,7 @@ void Rope_AddHit(EftTask *task) {
     f32 radius;
 
     effect->task = task;
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->data = (EffectData *)param->slot;
     radius = param->radius;
     cur = EftHitArena_AllocSphere();

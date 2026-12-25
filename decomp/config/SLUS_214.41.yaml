@@ -93,6 +93,7 @@ options:
     - config/symbols/screen_patch.txt
     - config/symbols/chara_burst.txt
     - config/symbols/light_tail.txt
+    - config/symbols/struggle.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -245,7 +246,8 @@ segments:
       - [0x0A4B58, c, battle/screen_patch]
       - [0x0A5378, c, battle/chara_burst]
       - [0x0A6358, c, battle/light_tail]
-      - [0x0A7818, asm, cod/0A7818]
+      - [0x0A7818, c, battle/struggle]
+      - [0x0A9000, asm, cod/0A9000]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -346,7 +348,8 @@ segments:
       - [0x242548, .data, battle/chara_burst]
       - [0x242668, data, cod/242668]
       - [0x242670, .data, battle/light_tail]
-      - [0x2426B0, data, cod/2426B0]
+      - [0x2426B0, .data, battle/struggle]
+      - [0x2426E0, data, cod/2426E0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -454,7 +457,8 @@ segments:
       - [0x26EA20, rodata, cod/26EA20]
       - [0x26EA30, .rodata, battle/chara_burst]
       - [0x26EA40, .rodata, battle/light_tail]
-      - [0x26EA80, rodata, cod/26EA80]
+      - [0x26EA80, .rodata, battle/struggle]
+      - [0x26EAB0, rodata, cod/26EAB0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -558,7 +562,8 @@ segments:
       - [0x284E64, .lit4, battle/streak]
       - [0x284E84, .lit4, battle/chara_burst]
       - [0x284E8C, .lit4, battle/light_tail]
-      - [0x284EBC, lit4, cod/284EBC]
+      - [0x284EBC, .lit4, battle/struggle]
+      - [0x284ED4, lit4, cod/284ED4]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -616,7 +621,8 @@ segments:
       - [0x287824, .sdata, battle/screen_patch]
       - [0x287828, .sdata, battle/chara_burst]
       - [0x287834, .sdata, battle/light_tail]
-      - [0x28783C, sdata, cod/28783C]
+      - [0x28783C, .sdata, battle/struggle]
+      - [0x287840, sdata, cod/287840]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

@@ -83,7 +83,7 @@ void ShotRay_AddHit(EftTask *task) {
     ShotSlot *slot = work->param.slot;
     f32 radius = work->size * ShotFx_GetHitScale(&work->fx);
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->task = task;
     effect->data = (EffectData *)slot;
     if (work->flags & RAY_HIT_FLAG_80) {

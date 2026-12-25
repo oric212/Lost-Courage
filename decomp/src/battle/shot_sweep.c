@@ -211,7 +211,7 @@ void ShotSweep_AddHit(EftTask *task) {
     ColCapsule *cur;
     ColCapsule *prev;
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
+    *(EffectPath *)effect->from = *(EffectPath *)work->path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     effect->flags |= 0x40;

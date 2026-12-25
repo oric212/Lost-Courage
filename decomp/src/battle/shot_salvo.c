@@ -82,7 +82,7 @@ void ShotSalvo_AddHit(EftTask *task) {
     Effect *effect = EftHit_GetNew();
     f32 radius = work->size * ShotFx_GetHitScale(&work->fx);
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
+    *(EffectPath *)effect->from = *(EffectPath *)work->path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     switch (work->slot->def->shape) {

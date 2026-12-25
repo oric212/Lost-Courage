@@ -188,7 +188,7 @@ void ShotHand_AddHit(EftTask *task) {
     Effect *effect = EftHit_GetNew();
     f32 radius = work->hitSize * ShotFx_GetHitScale(&work->fx);
 
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->path;
+    *(EffectPath *)effect->from = *(EffectPath *)work->path;
     effect->task = task;
     effect->data = (EffectData *)work->slot;
     effect->flags |= 0x4A;

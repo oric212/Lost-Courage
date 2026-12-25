@@ -70,7 +70,7 @@ void EftShock_AddHit(EftTask *task) {
     ColSphere *prev;
 
     effect->task = task;
-    *(EffectPath *)effect->unk10 = *(EffectPath *)work->from;
+    *(EffectPath *)effect->from = *(EffectPath *)work->from;
     effect->unk54 = 1;
     effect->flags |= 0x42;
     effect->blast = &work->param.blast;
