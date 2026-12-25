@@ -277,13 +277,13 @@ void ArcFx_Free(void *task);
 s32 ArcFx_IsAlive(void *task);
 void ArcFx_SetPos(void *task, f32 *pos);
 void ArcFx_SetKind(void *task, s32 kind);
-void *func_001C7150(TrailParam *param);
-void func_001C71C0(void *task);
-void func_001C71F0(void *task);
-void func_001C7220(void *task);
-void func_001C72E8(void *task, f32 *from, s32 isJump);
-void func_001C73E8(void *task, s32 num);
-s32 func_001C74A0(void *task, s32 arg1, FxTexD *tex, s32 image, s32 color);
+void *Trail_Create(TrailParam *param);
+void Trail_End(void *task);
+void Trail_Stop(void *task);
+void Trail_EndNow(void *task);
+void Trail_SetPos(void *task, f32 *from, s32 isJump);
+void Trail_SetPointMax(void *task, s32 num);
+s32 Trail_ChangeTex(void *task, s32 arg1, FxTexD *tex, s32 image, s32 color);
 void *func_001CB350(LightParam *param);
 s32 func_001CB470(void *task, f32 *pos);
 s32 func_001CB5A0(void *task, s32 kind);
@@ -344,8 +344,8 @@ void KiBlast_StartTrail(EftTask *task) {
                       work->color, tex, files->trailDesc, &files->trailColor[work->color] };
     Vec4_Copy(p.pos, work->pos);
     Vec4_Copy(p.dir, work->dir);
-    work->trail = func_001C7150(&p);
-    func_001C74A0(work->trail, 0, tex, 0, work->color);
+    work->trail = Trail_Create(&p);
+    Trail_ChangeTex(work->trail, 0, tex, 0, work->color);
     num = work->blast.trailTime * 0.8f;
     if (!(gBattle->flags & BATTLE_FLAG_2)) {
         if (num < 3) {
@@ -353,7 +353,7 @@ void KiBlast_StartTrail(EftTask *task) {
         } else if (num > 16) {
             num = 16;
         }
-        func_001C73E8(work->trail, num);
+        Trail_SetPointMax(work->trail, num);
     }
 }
 
@@ -433,7 +433,7 @@ void KiBlast_Stop(EftTask *task) {
         ArcFx_Stop(work->light);
         work->light = NULL;
     } else {
-        func_001C7220(work->trail);
+        Trail_EndNow(work->trail);
         work->trail = NULL;
         Swarm_Stop(work->startRing);
         work->startRing = NULL;
@@ -458,7 +458,7 @@ void KiBlast_Free(EftTask *task) {
         ArcFx_Free(work->light);
         work->light = NULL;
     } else {
-        func_001C71F0(work->trail);
+        Trail_Stop(work->trail);
         work->trail = NULL;
         Swarm_End(work->startRing);
         work->startRing = NULL;
@@ -725,7 +725,7 @@ void KiBlast_Update(EftTask *task) {
                 func_001CB470(work->flash, work->from);
             }
             if (work->trail != NULL) {
-                func_001C72E8(work->trail, work->pos, 0);
+                Trail_SetPos(work->trail, work->pos, 0);
             }
             if (work->glow != NULL) {
                 func_001CB470(work->glow, work->from);
@@ -802,8 +802,8 @@ void KiBlast_PostUpdate(EftTask *task) {
             work->flags |= BLAST_HAS_HIT;
         }
         if (work->trail != NULL) {
-            func_001C72E8(work->trail, work->pos, 1);
-            func_001C71C0(work->trail);
+            Trail_SetPos(work->trail, work->pos, 1);
+            Trail_End(work->trail);
             work->trail = NULL;
         }
     } else if (task->hit & (HIT_TURNED_BACK | HIT_REFLECTED)) {
@@ -814,7 +814,7 @@ void KiBlast_PostUpdate(EftTask *task) {
             work->pos[2] = task->pos[2];
             if (!(work->flags & BLAST_IS_MODEL)) {
                 if (work->trail != NULL) {
-                    func_001C7220(work->trail);
+                    Trail_EndNow(work->trail);
                     work->trail = NULL;
                 }
                 KiBlast_StartTrail(task);

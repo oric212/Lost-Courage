@@ -209,15 +209,15 @@ s32 Comet_SetDelay(void *task, f32 time);
 s32 Comet_SetRest(void *task, f32 time);
 void Comet_SetOneView(void *task, s32 side);
 void Comet_SetKind(void *task, s32 isOn);
-void * func_001C7150(Fx2Param *param);
-void func_001C71C0(void *task);
-void func_001C71F0(void *task);
-s32 func_001C7250(void *task);
-void func_001C7290(void *task, f32 *pos);
-void func_001C72E8(void *task, f32 *from, s32 isJump);
-void func_001C73A0(void *task, f32 size);
-void func_001C7438(void *task, u8 time);
-void func_001C74F8(void *task, s32 arg1);
+void * Trail_Create(Fx2Param *param);
+void Trail_End(void *task);
+void Trail_Stop(void *task);
+s32 Trail_IsUsed(void *task);
+void Trail_SetStart(void *task, f32 *pos);
+void Trail_SetPos(void *task, f32 *from, s32 isJump);
+void Trail_SetSize(void *task, f32 size);
+void Trail_SetFadeTime(void *task, u8 time);
+void Trail_SetGlowTex(void *task, s32 arg1);
 void * func_001CC978(Fx1Param *param);
 void func_001CC9E8(void *task);
 void func_001CCA38(void *task);
@@ -814,9 +814,9 @@ void ShotFx_Update2(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
         param = (Fx2Param){ 1, side, 0, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx2.tex, fileA, fileB };
         Vec4_Copy(param.dir, dir);
         Vec4_Copy(param.pos, at);
-        *task = func_001C7150(&param);
-        func_001C74F8(*task, arg);
-        func_001C7438(*task, part->fadeOut);
+        *task = Trail_Create(&param);
+        Trail_SetGlowTex(*task, arg);
+        Trail_SetFadeTime(*task, part->fadeOut);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
@@ -827,17 +827,17 @@ void ShotFx_Update2(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
             } else {
                 isJump = 0;
             }
-            func_001C7290(*task, at);
-            func_001C72E8(*task, from, isJump);
+            Trail_SetStart(*task, at);
+            Trail_SetPos(*task, from, isJump);
         }
         if (what & FX_SIZE) {
-            func_001C73A0(*task, size);
+            Trail_SetSize(*task, size);
         }
         if (what & FX_FREE) {
-            func_001C71F0(*task);
+            Trail_Stop(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001C71C0(*task);
+            Trail_End(*task);
         }
     }
 }
@@ -1447,7 +1447,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
                 set->fx1[i] = NULL;
             }
         }
-        if (!func_001C7250(set->fx2)) {
+        if (!Trail_IsUsed(set->fx2)) {
             set->fx2 = NULL;
         }
         if (!Streak_IsReady(set->fx3)) {

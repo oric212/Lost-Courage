@@ -168,6 +168,13 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1B77B8 | 0x1B8AA0 | `src/battle/soft_puff.c` (up to ten puffs drawn into the small copy of the picture: away from a place, towards it or around it; no caller found) |
 | 0x1B8AA0 | 0x1BCB48 | `src/battle/swarm.c` (up to 40 swarms of small parts, 700 in all, that fly from a place or gather at it; used by the shots, the auras and the charging) |
 | 0x1BCB48 | 0x1C0D18 | `src/battle/comet.c` (up to 10 groups of parts with tails, 200 parts and points in all; used by the shots, `ShotFx_Update4`) |
+| 0x1C0D18 | 0x1C14A0 | `src/battle/shot_hit.c` (the object that carries what a thrown shot shows and hits; used by `shot_toss.c` and `shot_toss2.c`) |
+| 0x1C14A0 | 0x1C4E08 | `src/battle/particle.c` (the particle system of the hit sparks: 256 particles, 1800 tracks that change their values over time) |
+| 0x1C4E08 | 0x1C7548 | `src/battle/trail.c` (trails behind flying things, a straight and a bent kind; used by the blasts and shots) |
+| 0x1C7548 | 0x1C7760 | `src/battle/drift_fx.c` (a drifting picture; nothing allocates its set) |
+| 0x1C7760 | 0x1C8758 | `src/battle/ribbon.c` (ribbons that fly after a target; no caller found) |
+| 0x1C8758 | 0x1C88E8 | `src/battle/eft_sets.c` (creates the 59 sets of effects of a battle) |
+| 0x1D28A8 | 0x1D3088 | `src/battle/stage_fx.c` (set-up of the ground's dust, stones and rings: nine lists of parts in one object; the functions around it, 0x1CDE48 to 0x1DBF28, create, move and draw them) |
 
 ## Landmarks in the game's code
 

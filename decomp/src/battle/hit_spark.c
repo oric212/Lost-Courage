@@ -159,19 +159,19 @@ void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 f32 func_001EEE50(f32 *pos); /* square of the distance to the camera (guess) */
 f32 func_001EEF18(f32 a, f32 b, f32 t);
-void *func_001C1D68(void *file); /* takes a file of pictures */
-Particle *func_001C1FC0(void); /* a new one */
-void func_001C2228(Particle *part);
-void func_001C2260(Particle *part);
+void *Particle_AddFile(void *file); /* takes a file of pictures */
+Particle *Particle_New(void); /* a new one */
+void Particle_InitFlat(Particle *part);
+void Particle_InitTurned(Particle *part);
 /* These make a value of a particle change between two times. */
-void func_001C1560(Particle *part, f32 *target, s16 from, s16 to, f32 step);
-void func_001C15A0(Particle *part, f32 *target, s16 from, s16 to, f32 *step);
-void func_001C15F8(Particle *part, u8 *target, s16 from, s16 to, u8 begin, u8 end);
-void func_001C1650(Particle *part, f32 *target, s16 from, s16 to, f32 begin, f32 end);
-void func_001C16A0(Particle *part, f32 *target, s16 from, s16 to, f32 *begin, const f32 *end);
-void func_001C1720(Particle *part, f32 *target, s16 from, s16 to, f32 begin, f32 end, f32 angle, f32 angleTo);
-void func_001C1790(Particle *part, u8 *target, s16 from, s16 to, s16 step, u8 *table, s32 num);
-void func_001C17F8(Particle *part, f32 *target, s16 from, s16 to, s8 arg4, u8 arg5, f32 *center, f32 a, f32 b);
+void Track_AddStep(Particle *part, f32 *target, s16 from, s16 to, f32 step);
+void Track_AddStepVec(Particle *part, f32 *target, s16 from, s16 to, f32 *step);
+void Track_AddBlendByte(Particle *part, u8 *target, s16 from, s16 to, u8 begin, u8 end);
+void Track_AddBlend(Particle *part, f32 *target, s16 from, s16 to, f32 begin, f32 end);
+void Track_AddBlendVec(Particle *part, f32 *target, s16 from, s16 to, f32 *begin, const f32 *end);
+void Track_AddSine(Particle *part, f32 *target, s16 from, s16 to, f32 begin, f32 end, f32 angle, f32 angleTo);
+void Track_AddFlip(Particle *part, u8 *target, s16 from, s16 to, s16 step, u8 *table, s32 num);
+void Track_AddFollow(Particle *part, f32 *target, s16 from, s16 to, s8 arg4, u8 arg5, f32 *center, f32 a, f32 b);
 
 void HitSpark_Update(EftTask *task);
 void HitSpark_Init(EftTask *task, void *param);
@@ -249,13 +249,13 @@ static inline void Blink(Particle *part) {
     if (num) {
         step = num;
     }
-    func_001C1790(part, &part->unkC, 1, time, step, table, 4);
+    Track_AddFlip(part, &part->unkC, 1, time, step, table, 4);
     num = part->time / 4;
     step = one;
     if (num) {
         step = num;
     }
-    func_001C1790(part, &part->unkD, 1, time, step, table, 4);
+    Track_AddFlip(part, &part->unkD, 1, time, step, table, 4);
 }
 
 /* dir: may be NULL; flatDir: used without its height. */
@@ -294,7 +294,7 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                 if (from != to) {
                     value = next;
                     Vec3_Scale(vec, dir, diff / (to - from + 1));
-                    func_001C15A0(part, part->pos, from, to, vec);
+                    Track_AddStepVec(part, part->pos, from, to, vec);
                 }
             }
         }
@@ -331,7 +331,7 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                         heightScale *= func_001EEF18(def->heightScale, def->heightScaleTo, to / (f32)part->time) * 0.01f;
                         change += change * heightScale;
                     }
-                    func_001C1560(part, &part->pos[1], from, to, change);
+                    Track_AddStep(part, &part->pos[1], from, to, change);
                     value = next;
                 }
             }
@@ -357,7 +357,7 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                 s16 to = end == whole ? whole : (s16)(end + 1.0f);
 
                 if (from != to) {
-                    func_001C1560(part, &part->size, from, to, (next - value) / (to - from + 1));
+                    Track_AddStep(part, &part->size, from, to, (next - value) / (to - from + 1));
                     value = next;
                 }
             }
@@ -390,9 +390,9 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                     f32 c = next * unit;
 
                     if (value == next) {
-                        func_001C1560(part, &part->angle, from, to, a);
+                        Track_AddStep(part, &part->angle, from, to, a);
                     } else {
-                        func_001C1650(part, &part->angle, from, to, a, c);
+                        Track_AddBlend(part, &part->angle, from, to, a, c);
                         value = next;
                     }
                 }
@@ -426,7 +426,7 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                     Vec3_Scale(step, vec, (next - value) / (to - from + 1));
                     value = next;
                     step[1] = 0.0f;
-                    func_001C15A0(part, part->pos, from, to, step);
+                    Track_AddStepVec(part, part->pos, from, to, step);
                 }
             }
         }
@@ -434,19 +434,19 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
     if (def->fadeIn != 0) {
         u8 alpha = part->color[3];
 
-        func_001C15F8(part, &part->color[3], 0, def->fadeIn, 0, alpha);
+        Track_AddBlendByte(part, &part->color[3], 0, def->fadeIn, 0, alpha);
     }
     if (def->fadeOut != 0) {
         u8 alpha = part->color[3];
 
-        func_001C15F8(part, &part->color[3], part->time - def->fadeOut, part->time, alpha, 0);
+        Track_AddBlendByte(part, &part->color[3], part->time - def->fadeOut, part->time, alpha, 0);
     }
     if (def->flags & SPARK_SHAKE) {
         s16 time = part->time;
         f32 a = Rand_FloatRange(0.0f, 0.2f) + 1.0f;
         f32 b = Rand_FloatRange(-0.2f, 0.0f) + 0.0f;
 
-        func_001C17F8(part, part->pos, 0, time, arg5, 1, center, a, b);
+        Track_AddFollow(part, part->pos, 0, time, arg5, 1, center, a, b);
     }
 }
 
@@ -491,11 +491,11 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
                 Vec4_Set(start, out * turnCos + pos[0], radius * cosine + pos[1],
                          out * turnSin + pos[2], 1.0f);
             }
-            part = func_001C1FC0();
+            part = Particle_New();
             if (part == NULL) {
                 continue;
             }
-            func_001C2260(part);
+            Particle_InitTurned(part);
             part->time = def->time + Rand_IntRange(0, def->timeRange);
             part->unk6 = ~(def->wait + Rand_IntRange(0, def->waitRange));
             Vec4_Copy(part->pos, start);
@@ -528,7 +528,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
                 s16 from = def->sizeFrom;
                 s16 to = def->sizeTo;
 
-                func_001C1560(part, &part->size, from, to,
+                Track_AddStep(part, &part->size, from, to,
                               (def->sizeStep + Rand_IntRange(0, def->sizeStepRange)) * 0.3f);
             }
             if (def->pushFrom < def->pushTo) {
@@ -538,7 +538,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
 
                     Vec3_Scale(begin, dir, def->push * 0.1f);
                     Vec3_Scale(end, dir, def->push2 * 0.1f);
-                    func_001C16A0(part, part->pos, from, to, begin, end);
+                    Track_AddBlendVec(part, part->pos, from, to, begin, end);
                 }
             }
             if (def->flyFrom < def->flyTo) {
@@ -547,7 +547,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
 
                 Vec4_Sub(fly, start, pos);
                 Vec3_Scale(fly, fly, (def->fly + Rand_IntRange(0, def->flyRange)) * 0.2f);
-                func_001C16A0(part, part->pos, from, to, fly, gVecZero);
+                Track_AddBlendVec(part, part->pos, from, to, fly, gVecZero);
             }
             if (def->slideFrom < def->slideTo) {
                 s16 from = def->slideFrom;
@@ -556,7 +556,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
                 Vec4_Sub(slide, start, pos);
                 Vec3_Scale(slide, slide, (def->slide + Rand_IntRange(0, def->slideRange)) * 0.2f);
                 slide[1] = 0.0f;
-                func_001C16A0(part, part->pos, from, to, slide, gVecZero);
+                Track_AddBlendVec(part, part->pos, from, to, slide, gVecZero);
             }
             if (def->riseFrom < def->riseTo) {
                 s16 from = def->riseFrom;
@@ -564,7 +564,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
                 f32 begin = (def->rise + Rand_IntRange(0, def->riseRange)) * 0.1f;
                 f32 end = (Rand_IntRange(0, -2) - (def->num / 2 - i - 1) * def->riseRing) * 0.1f;
 
-                func_001C1650(part, &part->pos[1], from, to, begin, end);
+                Track_AddBlend(part, &part->pos[1], from, to, begin, end);
             }
             if (def->flags & SPARK_BLINK) {
                 Blink(part);
@@ -573,17 +573,17 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
                 s16 time = part->time;
                 s32 sign = Rand_IntRange(0, 1) * 2 - 1;
 
-                func_001C1650(part, &part->angle, 0, time, def->turn * 0.0001f * sign, 0.0f);
+                Track_AddBlend(part, &part->angle, 0, time, def->turn * 0.0001f * sign, 0.0f);
             }
             if (def->fadeIn != 0) {
                 u8 alpha = part->color[3];
 
-                func_001C15F8(part, &part->color[3], 0, def->fadeIn, 0, alpha);
+                Track_AddBlendByte(part, &part->color[3], 0, def->fadeIn, 0, alpha);
             }
             if (def->fadeOut != 0) {
                 u8 alpha = part->color[3];
 
-                func_001C15F8(part, &part->color[3], part->time - def->fadeOut, part->time, alpha, 0);
+                Track_AddBlendByte(part, &part->color[3], part->time - def->fadeOut, part->time, alpha, 0);
             }
         }
     }
@@ -647,11 +647,11 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
                 Vec4_Set(start, out * turnCos + pos[0], radius * cosine + pos[1],
                          out * turnSin + pos[2], 1.0f);
             }
-            part = func_001C1FC0();
+            part = Particle_New();
             if (part == NULL) {
                 continue;
             }
-            func_001C2228(part);
+            Particle_InitFlat(part);
             HitSpark_InitPart(part, def, color, start, tex);
             part->unkD8 = part->unkD4 = 0x20;
             rate = Rand_FloatRange(0.0f, 1.0f);
@@ -677,7 +677,7 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
 
                         value = next;
                         Vec3_Scale(move, dir, diff);
-                        func_001C16A0(part, part->pos, from, to, move, gVecZero);
+                        Track_AddBlendVec(part, part->pos, from, to, move, gVecZero);
                     }
                 }
             }
@@ -688,9 +688,9 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
                 f32 a = def->circleFrom * scale * 0.01f;
                 f32 b = def->circleTo * scale * 0.01f;
 
-                func_001C1720(part, &part->pos[0], from, to, a, b, phase, phase + TWO_PI);
+                Track_AddSine(part, &part->pos[0], from, to, a, b, phase, phase + TWO_PI);
                 phase += HALF_PI;
-                func_001C1720(part, &part->pos[2], from, to, a, b, phase, phase + TWO_PI);
+                Track_AddSine(part, &part->pos[2], from, to, a, b, phase, phase + TWO_PI);
             }
             Vec4_Sub(move, part->pos, pos);
             Vec3_Normalize(move, move);
@@ -764,7 +764,7 @@ void HitSpark_EmitByDist(f32 *pos, s32 idx) {
 void HitSpark_Load(void) {
     s32 i;
 
-    gHitSpark->tex = func_001C1D68(BtlScene_GetCommonEntry(FILE_TEX));
+    gHitSpark->tex = Particle_AddFile(BtlScene_GetCommonEntry(FILE_TEX));
     gHitSpark->colors = *(SparkColors *)BtlScene_GetCommonEntry(FILE_COLORS);
     for (i = 0; i < SPARK_FILE_NUM; i++) {
         gHitSpark->file[i] = BtlScene_GetCommonEntry(gHitSparkFiles[i]);

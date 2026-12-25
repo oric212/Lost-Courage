@@ -45,7 +45,7 @@ typedef struct {
 } ModelWork;
 
 extern EftClass D_0033FFE0;
-extern EftClass D_00342A28;
+extern EftClass gEftSetsClass;
 extern EftClass D_00343600;
 
 void ViewClip_Init(void);
@@ -494,7 +494,7 @@ void BtlScene_CreateLayers(EftGroup *group) {
         gBtlScene->unkC = func_001F3398(gBtlScene->group, &gShotClass, 0);
     }
     if (gBtlScene->layers & LAYER_10) {
-        gBtlScene->unk10 = func_001F3398(gBtlScene->group, &D_00342A28, 0);
+        gBtlScene->unk10 = func_001F3398(gBtlScene->group, &gEftSetsClass, 0);
     }
     if (gBtlScene->layers & LAYER_18) {
         gBtlScene->unk18 = func_001F3398(gBtlScene->group, &gStgBreakClass, 0);

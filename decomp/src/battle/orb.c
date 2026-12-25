@@ -100,7 +100,7 @@ extern OrbModelWork *D_00387A40;
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
-void func_001C73E8(void *picture, s32 flags);
+void Trail_SetPointMax(void *picture, s32 flags);
 void func_001F3738(EftTask *task, s32 flags);
 void func_00208798(s32 side, f32 *pos);
 void func_002088F0(s32 side, f32 *angles);
@@ -214,9 +214,9 @@ void Orb_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
             }
             if (i == 2 && work->fx.set[0].fx2 != NULL) {
                 if (!(work->flags & ORB_FLIES)) {
-                    func_001C73E8(work->fx.set[0].fx2, 0);
+                    Trail_SetPointMax(work->fx.set[0].fx2, 0);
                 } else {
-                    func_001C73E8(work->fx.set[0].fx2, 0x10);
+                    Trail_SetPointMax(work->fx.set[0].fx2, 0x10);
                 }
             }
         }

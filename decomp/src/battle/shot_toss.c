@@ -45,11 +45,11 @@ void KiDisc_Throw(void *thing, ShotSlot *slot, f32 *dir, s32 arg3, f32 speed, f3
 s32 KiDisc_IsAlive(void *thing); /* 0: it has ended */
 void KiDisc_Stop(void *thing);
 void KiDisc_SetLast(void *thing);
-void *func_001C1048(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
-s32 func_001C1210(void *hit); /* 0: it has ended */
-void func_001C1258(void *hit, s32 event);
-void func_001C1460(void *hit, s32 arg1);
-void func_001C1480(void *hit, s32 isOver);
+void *ShotHit_Create(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
+s32 ShotHit_IsAlive(void *hit); /* 0: it has ended */
+void ShotHit_SetEvents(void *hit, s32 event);
+void ShotHit_SetOver(void *hit, s32 arg1);
+void ShotHit_SetEnded(void *hit, s32 isOver);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
 void ShotToss_Init(EftTask *task, void *param);
@@ -150,7 +150,7 @@ void ShotToss_Init(EftTask *task, void *param) {
     ShotFx_Init(&group->fx, &work->fx);
     owned = work->slot;
     for (i = 0; i < work->num; i++) {
-        work->hit[i] = func_001C1048(work->slot, &group->fx, work->hold, work->dir, state->size, owned->req.side);
+        work->hit[i] = ShotHit_Create(work->slot, &group->fx, work->hold, work->dir, state->size, owned->req.side);
     }
 }
 
@@ -179,7 +179,7 @@ void ShotToss_Update(EftTask *task) {
         i = 1;
     }
     for (; i < work->num; i++) {
-        func_001C1258(work->hit[i], 0);
+        ShotHit_SetEvents(work->hit[i], 0);
     }
     if (func_001264F0(slot->req.side)) {
         return;
@@ -199,7 +199,7 @@ void ShotToss_Update(EftTask *task) {
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->thing[0] = KiDisc_Create(Shot_GetAttrKind(slot->req.side, 2), slot->req.side, work->thingKind,
                                                work->thingSize, -1.0f, 1);
-                func_001C1258(work->hit[0], 2);
+                ShotHit_SetEvents(work->hit[0], 2);
                 task->state = 1;
             }
             break;
@@ -211,7 +211,7 @@ void ShotToss_Update(EftTask *task) {
             VuVec pos = { 0.0f };
 
             if (Shot_TestBits(slot->req.side, 0x40)) {
-                func_001C1258(work->hit[work->cur], 0x40);
+                ShotHit_SetEvents(work->hit[work->cur], 0x40);
                 work->thing[work->cur] =
                     KiDisc_Create(Shot_GetAttrKind(slot->req.side, 0x40), slot->req.side, work->thingKind,
                                   work->thingSize, 0.05f,
@@ -225,7 +225,7 @@ void ShotToss_Update(EftTask *task) {
                 EftAim_GetDirOnce(slot, work->dir, pos, slot->req.side);
                 KiDisc_Throw(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
                               (f32)work->slot->state->time / 30.0f);
-                func_001C1258(work->hit[work->cur], 4);
+                ShotHit_SetEvents(work->hit[work->cur], 4);
                 work->cur++;
                 if (work->cur == work->num) {
                     task->state = 3;
@@ -247,10 +247,10 @@ void ShotToss_Update(EftTask *task) {
                 num = 0;
                 for (i = 0; i < work->num; i++) {
                     if (work->hit[i] != NULL) {
-                        func_001C1460(work->hit[i], 1);
+                        ShotHit_SetOver(work->hit[i], 1);
                         work->hit[i] = NULL;
                     }
-                    if (!func_001C1210(work->hit[i])) {
+                    if (!ShotHit_IsAlive(work->hit[i])) {
                         num++;
                     }
                 }
@@ -269,7 +269,7 @@ void ShotToss_Update(EftTask *task) {
         work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
     }
     for (i = 0; i < work->num; i++) {
-        func_001C1480(work->hit[i], work->flags & SHOT_FLAG_ENDED);
+        ShotHit_SetEnded(work->hit[i], work->flags & SHOT_FLAG_ENDED);
         if (work->flags & SHOT_FLAG_ENDED) {
             KiDisc_Stop(work->thing[i]);
             work->thing[i] = NULL;

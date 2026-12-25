@@ -61,7 +61,7 @@ typedef struct {
 
 void func_001CF938(f32 *pos, f32 arg1, s32 arg2, f32 arg3, f32 arg4);
 void func_001CFBC0(f32 *pos, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
-void func_001D28E0(f32 *color);
+void StageFx_SetColor(f32 *color);
 void func_001D4678(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
@@ -364,7 +364,7 @@ void ShotPress_Fly(EftTask *task) {
     pos[1] = target[1] - 10.0f;
     pos[2] = work->pos[2];
     pos[3] = 1.0f;
-    func_001D28E0(color);
+    StageFx_SetColor(color);
     if (work->time >= 0 && work->time < TIME_RISE_END && work->time % 4 == 0) {
         f32 a;
         f32 b;

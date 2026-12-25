@@ -293,3 +293,15 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `return (flags & 1) && flags;` gives `sltu` and `movz` without a branch (`Comet_IsReady`).
 - When a constant is loaded anew in one branch and taken from a saved register after it, the statement that uses it stands once behind the branch, not in it (`part->move[3] = 1.0f` in `Comet_AddParts`).
 - A counted loop with a call that goes upwards with `slti` where ours counts down: the counter had one more reader that left no code, such as `if (i > last) last = i;` with a `last` nobody reads (`ShotSweep_UpdateMarks`, `ShotOrbit_UpdateBursts`).
+- A call at the very end that is a `jal` with the usual epilogue instead of a jump (`j`) had something behind it, for example `task = NULL;` on a parameter (`ShotHit_Update`).
+- `ld` of two neighbouring words before `beqz` is `if (a || b)` over two `s32` members, joined by the compiler (`ShotHit_Update`).
+- Two structures of 16 bytes copied into neighbouring places with the addresses computed first are two `memcpy` calls; assignments compute them in another order (`Trail_SetTex`).
+- `(a + b) + (c + d)` from left to right: `a + b + c + d` with four loads comes out as two pairs in the original too; write the plain sum first (`Trail_DrawStraight`).
+- Only the numbers of the registers for reloads differ over a whole large function: one stack slot is read from another variable than in the original. Look which argument register is stored there at the beginning (`Trail_DrawBent`: `param`, not the first argument).
+- Fields of a structure read again in one arm of a `switch` while the other arms reuse them: that arm works on its own copy of the pointer (`particle.c`).
+- An address computed anew in every turn where ours moves it out of the loop: a macro, not an inline function (`REMOVE_TRACK` in `particle.c`).
+- `beq 1; slti 2; bnez` with only two real cases: a third `case` stands with the `default` (`particle.c`).
+- All registers of a packet's fields shifted by one: another order of the first stores, `tex0` before `prim` (`particle.c`).
+- `slt` instead of `sltu` against the number of entries of a table: the quotient of the two `sizeof` is cast to `s32` (`EftSets_Init`).
+- Pointers to the current and the last element, set at the top of the loop's body, fix the steps of its addresses (`Ribbon_Move`, `Ribbon_Draw`).
+- A constant that is loaded before the address of its target, together with the next call's argument, was a local variable like the ones beside it (`numI` in `StageFx_Init`).

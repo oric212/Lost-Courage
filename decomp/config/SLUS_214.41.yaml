@@ -106,6 +106,13 @@ options:
     - config/symbols/soft_puff.txt
     - config/symbols/swarm.txt
     - config/symbols/comet.txt
+    - config/symbols/shot_hit.txt
+    - config/symbols/particle.txt
+    - config/symbols/trail.txt
+    - config/symbols/drift_fx.txt
+    - config/symbols/ribbon.txt
+    - config/symbols/eft_sets.txt
+    - config/symbols/stage_fx.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -271,7 +278,15 @@ segments:
       - [0x0B77B8, c, battle/soft_puff]
       - [0x0B8AA0, c, battle/swarm]
       - [0x0BCB48, c, battle/comet]
-      - [0x0C0D18, asm, cod/0C0D18]
+      - [0x0C0D18, c, battle/shot_hit]
+      - [0x0C14A0, c, battle/particle]
+      - [0x0C4E08, c, battle/trail]
+      - [0x0C7548, c, battle/drift_fx]
+      - [0x0C7760, c, battle/ribbon]
+      - [0x0C8758, c, battle/eft_sets]
+      - [0x0C88E8, asm, cod/0C88E8]
+      - [0x0D28A8, c, battle/stage_fx]
+      - [0x0D3088, asm, cod/0D3088]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -385,7 +400,15 @@ segments:
       - [0x242878, .data, battle/soft_puff]
       - [0x2428D8, .data, battle/swarm]
       - [0x242908, .data, battle/comet]
-      - [0x242938, data, cod/242938]
+      - [0x242938, .data, battle/shot_hit]
+      - [0x242968, .data, battle/particle]
+      - [0x242998, .data, battle/trail]
+      - [0x2429C8, .data, battle/drift_fx]
+      - [0x2429F8, .data, battle/ribbon]
+      - [0x242A28, .data, battle/eft_sets]
+      - [0x242C18, data, cod/242C18]
+      - [0x242FB0, .data, battle/stage_fx]
+      - [0x242FC8, data, cod/242FC8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -506,6 +529,10 @@ segments:
       - [0x26EC20, .rodata, battle/body_spark]
       - [0x26EF10, .rodata, battle/soft_puff]
       - [0x26EF20, rodata, cod/26EF20]
+      - [0x26EF40, .rodata, battle/particle]
+      - [0x26EF60, .rodata, battle/trail]
+      - [0x26F060, .rodata, battle/ribbon]
+      - [0x26F07C, rodata, cod/26F07C]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -621,7 +648,10 @@ segments:
       - [0x285038, .lit4, battle/soft_puff]
       - [0x285074, .lit4, battle/swarm]
       - [0x285104, .lit4, battle/comet]
-      - [0x285148, lit4, cod/285148]
+      - [0x285148, .lit4, battle/particle]
+      - [0x28516C, .lit4, battle/trail]
+      - [0x285184, .lit4, battle/ribbon]
+      - [0x2851A0, lit4, cod/2851A0]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -691,7 +721,13 @@ segments:
       - [0x287880, .sdata, battle/soft_puff]
       - [0x287884, .sdata, battle/swarm]
       - [0x28788C, .sdata, battle/comet]
-      - [0x287894, sdata, cod/287894]
+      - [0x287894, .sdata, battle/shot_hit]
+      - [0x287898, .sdata, battle/particle]
+      - [0x28789C, .sdata, battle/trail]
+      - [0x2878A4, .sdata, battle/drift_fx]
+      - [0x2878A8, .sdata, battle/ribbon]
+      - [0x2878B0, .sdata, battle/eft_sets]
+      - [0x2878B4, sdata, cod/2878B4]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

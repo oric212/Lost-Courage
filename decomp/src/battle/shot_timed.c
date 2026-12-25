@@ -97,8 +97,8 @@ void Struggle_End(void);
 void Struggle_SetPos(f32 *pos);
 void Swarm_SetClips(void *task, s32 isOn);
 void Comet_SetClips(void *task, s32 isOn);
-void func_001C7290(void *task, f32 *pos);
-void func_001C72E8(void *task, f32 *from, s32 isJump);
+void Trail_SetStart(void *task, f32 *pos);
+void Trail_SetPos(void *task, f32 *from, s32 isJump);
 void func_001D4678(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
@@ -195,8 +195,8 @@ void ShotTimed_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
             set = &work->fx.set[0];
             if (i == 2) {
                 if (set->fx2 != NULL && (work->flags & FLAG_THIN)) {
-                    func_001C7290(set->fx2, below);
-                    func_001C72E8(set->fx2, below, 0);
+                    Trail_SetStart(set->fx2, below);
+                    Trail_SetPos(set->fx2, below, 0);
                 }
             }
             if (i == 4) {

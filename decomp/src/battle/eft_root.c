@@ -37,7 +37,7 @@ void func_001EBF50(s32 heap, void *ptr);
 void func_001EBF90(s32 heap);
 void func_001EBFC8(s32 heap);
 s32 func_001EBFD8(void);
-void func_001D2900(void);
+void StageFx_LoadColor(void);
 void func_001F3258(EftTask *parent);
 f32 func_00272F60(void);
 f32 func_00273000(void);
@@ -57,7 +57,7 @@ StageEft *gStageEft = NULL;
 void StageEft_Restart(void) {
     BtlScene_FreeLayer0();
     BtlScene_CreateLayer0();
-    func_001D2900();
+    StageFx_LoadColor();
 }
 
 void StageEft_Clear(void) {

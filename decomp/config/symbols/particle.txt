@@ -1,0 +1,75 @@
+// The particle system that hit_spark.c uses; names after what the code does.
+// a track for a particle: what it changes, from when to when, how
+Track_Add = 0x001C14A0; // type:func // guess
+// adds a number in each picture
+Track_AddStep = 0x001C1560; // type:func // guess
+// adds a vector in each picture
+Track_AddStepVec = 0x001C15A0; // type:func // guess
+// a byte goes from one value to another
+Track_AddBlendByte = 0x001C15F8; // type:func // guess
+// adds a value that goes from one to another
+Track_AddBlend = 0x001C1650; // type:func // guess
+// the same for a vector
+Track_AddBlendVec = 0x001C16A0; // type:func // guess
+// adds a height times the sine of an angle, both blended
+Track_AddSine = 0x001C1720; // type:func // guess
+// adds the entries of a table, one every few pictures
+Track_AddFlip = 0x001C1790; // type:func // guess
+// moves with a fighter (func_00208860)
+Track_AddFollow = 0x001C17F8; // type:func // guess
+// one picture of a track; 1 when its time is over
+Track_Update = 0x001C1898; // type:func // guess
+// init of the class at 0x342968
+Particle_InitSet = 0x001C1CB0; // type:func // guess
+// its term
+Particle_TermSet = 0x001C1D30; // type:func // guess
+// its update: empty
+Particle_UpdateSet = 0x001C1D60; // type:func // guess
+// takes a file of pictures
+Particle_AddFile = 0x001C1D68; // type:func // guess
+// lets it go
+Particle_RemoveFile = 0x001C1F58; // type:func // guess
+// a new particle out of the pool
+Particle_New = 0x001C1FC0; // type:func // guess
+// gives it and its tracks back
+Particle_Free = 0x001C1FE8; // type:func // guess
+// by its number
+Particle_Find = 0x001C20D8; // type:func // guess
+// the first values of all kinds
+Particle_Setup = 0x001C2158; // type:func // guess
+// kind 0
+Particle_InitFlat = 0x001C2228; // type:func // guess
+// kind 1
+Particle_InitTurned = 0x001C2260; // type:func // guess
+// kind 2, shifted sideways by a second vector
+Particle_InitSlanted = 0x001C2298; // type:func // guess
+// kind 3, a card in the world
+Particle_InitCard = 0x001C22D8; // type:func // guess
+// init of the class at 0x342980
+Particle_TaskInit = 0x001C2310; // type:func // guess
+// its term
+Particle_TaskTerm = 0x001C2438; // type:func // guess
+// its reset
+Particle_TaskReset = 0x001C2470; // type:func // guess
+// its update: the pictures' registers, ages and tracks
+Particle_TaskUpdate = 0x001C24A8; // type:func // guess
+// a point on the screen is outside of what the GS takes
+Particle_IsOffScreen = 0x001C2848; // type:func // guess
+// the colour of a packet from the direction of the light
+Particle_SetLight = 0x001C2878; // type:func // guess
+// kind 0
+Particle_DrawFlat = 0x001C2C98; // type:func // guess
+// kind 1
+Particle_DrawTurned = 0x001C3208; // type:func // guess
+// draws kind 2
+Particle_DrawSlanted = 0x001C3BE8; // type:func // guess
+// draws kind 3, turned to the camera and around a point
+Particle_DrawCard = 0x001C4750; // type:func // guess
+// its draw
+Particle_TaskDraw = 0x001C4D00; // type:func // guess
+// the class of the set
+gParticleSetClass = 0x00342968; // guess
+// the class of its task
+gParticleClass = 0x00342980; // guess
+// the group, the task and the files of pictures
+gParticleSet = 0x00387898; // guess

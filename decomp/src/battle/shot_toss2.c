@@ -42,12 +42,12 @@ s32 KiDisc_IsAlive(void *thing); /* 0: it has ended */
 void KiDisc_SetPosOut(void *thing, u8 *mtx); /* follows it (guess) */
 void KiDisc_Stop(void *thing);
 void KiDisc_SetLast(void *thing);
-void *func_001C1048(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
-s32 func_001C1210(void *hit); /* 0: it has ended */
-void func_001C1258(void *hit, s32 event);
-u8 *func_001C1420(void *hit);
-void func_001C1460(void *hit, s32 arg1);
-void func_001C1480(void *hit, s32 isOver);
+void *ShotHit_Create(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
+s32 ShotHit_IsAlive(void *hit); /* 0: it has ended */
+void ShotHit_SetEvents(void *hit, s32 event);
+u8 *ShotHit_GetPlace(void *hit);
+void ShotHit_SetOver(void *hit, s32 arg1);
+void ShotHit_SetEnded(void *hit, s32 isOver);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
 void ShotToss2_Init(EftTask *task, void *param);
@@ -112,7 +112,7 @@ void ShotToss2_Init(EftTask *task, void *param) {
     ShotFx_Init(&group->fx, &work->fx);
     owned = work->slot;
     for (i = 0; i < work->num; i++) {
-        work->hit[i] = func_001C1048(work->slot, &group->fx, work->hold, work->dir, state->size, owned->req.side);
+        work->hit[i] = ShotHit_Create(work->slot, &group->fx, work->hold, work->dir, state->size, owned->req.side);
     }
 }
 
@@ -141,7 +141,7 @@ void ShotToss2_Update(EftTask *task) {
         i = 1;
     }
     for (; i < work->num; i++) {
-        func_001C1258(work->hit[i], 0);
+        ShotHit_SetEvents(work->hit[i], 0);
     }
     if (func_001264F0(slot->req.side)) {
         return;
@@ -164,8 +164,8 @@ void ShotToss2_Update(EftTask *task) {
                 if (work->cur == work->num - 1) {
                     KiDisc_SetLast(work->thing[work->cur]);
                 }
-                func_001C1258(work->hit[work->cur], 2);
-                KiDisc_SetPosOut(work->thing[work->cur], func_001C1420(work->hit[work->cur]) + 0x10);
+                ShotHit_SetEvents(work->hit[work->cur], 2);
+                KiDisc_SetPosOut(work->thing[work->cur], ShotHit_GetPlace(work->hit[work->cur]) + 0x10);
                 work->cur++;
                 if (work->cur == work->num) {
                     task->state = 1;
@@ -184,7 +184,7 @@ void ShotToss2_Update(EftTask *task) {
                 EftAim_GetDirOnce(slot, work->dir, pos, slot->req.side);
                 KiDisc_Throw(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
                               (f32)work->slot->state->time / 30.0f);
-                func_001C1258(work->hit[work->cur], 4);
+                ShotHit_SetEvents(work->hit[work->cur], 4);
                 work->cur++;
                 if (work->cur == work->num) {
                     task->state = 3;
@@ -205,8 +205,8 @@ void ShotToss2_Update(EftTask *task) {
             if (num == work->num) {
                 num = 0;
                 for (i = 0; i < work->num; i++) {
-                    func_001C1460(work->hit[i], 1);
-                    if (!func_001C1210(work->hit[i])) {
+                    ShotHit_SetOver(work->hit[i], 1);
+                    if (!ShotHit_IsAlive(work->hit[i])) {
                         num++;
                     }
                 }
@@ -225,7 +225,7 @@ void ShotToss2_Update(EftTask *task) {
         work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
     }
     for (i = 0; i < work->num; i++) {
-        func_001C1480(work->hit[i], work->flags & SHOT_FLAG_ENDED);
+        ShotHit_SetEnded(work->hit[i], work->flags & SHOT_FLAG_ENDED);
         if (work->flags & SHOT_FLAG_ENDED) {
             KiDisc_Stop(work->thing[i]);
         }
