@@ -187,6 +187,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1DC148 | 0x1DD1E8 | `src/battle/node_swarm.c` (swarms at nine places of a fighter's body) |
 | 0x1DD1E8 | 0x1DDEA0 | `src/battle/flat_beam.c` (a flat beam that turns its flat side to the camera) |
 | 0x1DDEA0 | 0x1DF458 | `src/battle/blade_trail.c` (the trail a blade draws) |
+| 0x1DF458 | 0x1DF810 | `src/battle/view_veil.c` (a veil over each side's view) |
+| 0x1DF810 | 0x1E4C08 | `src/battle/pic_anim.c` (pictures whose size, colour and angle run through three values) |
 
 ## Landmarks in the game's code
 

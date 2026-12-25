@@ -330,3 +330,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - A value on the stack in one loop and in a register in the next: two variables (`stage_hit.c`).
 - `mul.s` by a scale only after the next `rand()`: `speed *= scale;` is a statement behind the next value's (`stage_hit.c`).
 - Only the registers of a function's float arguments and one spill differ: the order of parameters in the prototype. Two files can match only with different orders (`StageFx_DrawSprite` in `stage_dust.c` and `stage_hit.c`).
+- A float stored in an unused element of a local that is passed by value is dropped together with the copy in front of it; written as `*(s32 *)&v[3] = 0` both stay (`pic_anim.c`).
+- `x + (t = -(f32)w)` keeps `neg.s` and `add.s`, `x + -(f32)w` becomes `sub.s` (`pic_anim.c`).
+- The return type in a prototype changes registers behind the call even if the result is not used: `void *memcpy` against `void memcpy` (`pic_anim.c`).
+- `tex0 = tex[i].tex0` in two arms with the operands of `addu` exchanged: a local `entry = &tex[i]` in each arm (`pic_anim.c`).

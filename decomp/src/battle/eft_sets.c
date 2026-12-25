@@ -95,7 +95,7 @@ extern EftClass D_00343580;
 extern EftClass D_00343550;
 extern EftClass gLightFxSetClass;
 extern EftClass gFocusSetClass;
-extern EftClass D_00343240;
+extern EftClass gViewVeilClass;
 extern EftClass gScreenFlashSetClass;
 extern EftClass gSeRepeatMainClass;
 
@@ -158,7 +158,7 @@ EftSetEntry gEftSetTable[] = {
     { &D_00343550, SET_IN_SPLIT },
     { &gLightFxSetClass, SET_IN_SPLIT },
     { &gFocusSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00343240, SET_IN_SPLIT },
+    { &gViewVeilClass, SET_IN_SPLIT },
     { &gScreenFlashSetClass, SET_IN_SPLIT },
     { &gSeRepeatMainClass, SET_IN_SPLIT },
 };

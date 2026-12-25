@@ -125,6 +125,8 @@ options:
     - config/symbols/node_swarm.txt
     - config/symbols/flat_beam.txt
     - config/symbols/blade_trail.txt
+    - config/symbols/view_veil.txt
+    - config/symbols/pic_anim.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -309,7 +311,9 @@ segments:
       - [0x0DC148, c, battle/node_swarm]
       - [0x0DD1E8, c, battle/flat_beam]
       - [0x0DDEA0, c, battle/blade_trail]
-      - [0x0DF458, asm, cod/0DF458]
+      - [0x0DF458, c, battle/view_veil]
+      - [0x0DF810, c, battle/pic_anim]
+      - [0x0E4C08, asm, cod/0E4C08]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -440,7 +444,9 @@ segments:
       - [0x243000, .data, battle/node_swarm]
       - [0x2431C0, .data, battle/flat_beam]
       - [0x2431F0, .data, battle/blade_trail]
-      - [0x243240, data, cod/243240]
+      - [0x243240, .data, battle/view_veil]
+      - [0x243258, .data, battle/pic_anim]
+      - [0x2434A8, data, cod/2434A8]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -701,7 +707,8 @@ segments:
       - [0x285540, .lit4, battle/stage_hit]
       - [0x285628, .lit4, battle/flat_beam]
       - [0x285638, .lit4, battle/blade_trail]
-      - [0x285660, lit4, cod/285660]
+      - [0x285660, .lit4, battle/pic_anim]
+      - [0x285698, lit4, cod/285698]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -785,7 +792,8 @@ segments:
       - [0x2878D0, .sdata, battle/node_swarm]
       - [0x2878D4, .sdata, battle/flat_beam]
       - [0x2878DC, .sdata, battle/blade_trail]
-      - [0x2878E0, sdata, cod/2878E0]
+      - [0x2878E0, .sdata, battle/view_veil]
+      - [0x2878E4, sdata, cod/2878E4]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

@@ -126,6 +126,8 @@ options:
     - config/symbols/node_swarm.txt
     - config/symbols/flat_beam.txt
     - config/symbols/blade_trail.txt
+    - config/symbols/view_veil.txt
+    - config/symbols/pic_anim.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
