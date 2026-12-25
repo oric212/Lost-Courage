@@ -3,7 +3,7 @@
 
 Usage: python scripts/extract.py [folder holding SLUS_214.41 and BIN/DBZP.BIN]
 
-Without a folder it looks in port/rom/ and then in ../BT2-Recomp/rom/. Nothing under disc/ is ever committed.
+Without a folder it looks in ../BT2-Recomp/rom/. Nothing under disc/ is ever committed.
 Writes disc/SLUS_214.41.rom: the loaded bytes from 0x100000 on, so that file offset = address - 0x100000.
 """
 
@@ -17,7 +17,7 @@ DISC = ROOT / "disc"
 BASE = 0x100000
 PAD_TO = 0x387E80  # end of .sdata (0x387E1C) rounded up to the 128-byte alignment of .sbss
 
-# The ELF hash is the one BT2-Recomp pins in port/config/retail_revision.json.
+# The ELF hash is the one BT2-Recomp pins in its config/retail_revision.json.
 FILES = {
     "SLUS_214.41": "f7e5ba8e74657b8533c3a0fedff45de0d052be3a23fe4c475059ef888a81f03e",
     "BIN/DBZP.BIN": None,
@@ -39,7 +39,7 @@ def load_image(elf):
 
 
 def main():
-    places = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT / "port" / "rom", ROOT.parent / "BT2-Recomp" / "rom"]
+    places = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT.parent / "BT2-Recomp" / "rom"]
     source = next((p for p in places if (p / "SLUS_214.41").is_file()), None)
     if source is None:
         sys.exit("SLUS_214.41 not found in: " + ", ".join(map(str, places)))

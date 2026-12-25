@@ -44,11 +44,10 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The native version: [native_plan.md](native_plan.md). It waits for the user's decisions, then starts with step 1, the trial.
+1. The native PC version, in its own repository `../BT2-Native`.
 2. The 8 functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
 3. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
 
-Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.
 
 ## Decided by the user
 
@@ -58,4 +57,6 @@ Not checked: the native build of `port/` has not been run from its new place. It
 - Helper agents work in parallel, each on one block with a short brief; more than three at a time are allowed (2026-12-25).
 - Bugs of the original game are documented (2026-12-25).
 - Documents are structured and not dense (2026-12-25).
-- The matching work is finished first; then the native version is planned together (2026-12-25).
+- The matching work is finished first; then the native version (2026-12-25).
+- The native version is a repository of its own, BT2-Native; this one holds no files of BT2-Recomp (2026-12-25).
+- The user is the only author, in both repositories (2026-12-25).
