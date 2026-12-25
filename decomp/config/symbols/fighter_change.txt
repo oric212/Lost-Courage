@@ -32,3 +32,4 @@ func_0023BC28 = 0x0023BC28; // type:func
 func_0023BC30 = 0x0023BC30; // type:func
 func_0023BC60 = 0x0023BC60; // type:func
 func_0023BCF8 = 0x0023BCF8; // type:func
+func_0023BD28 = 0x0023BD28; // type:func

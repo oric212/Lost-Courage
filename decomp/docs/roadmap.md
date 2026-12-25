@@ -1,10 +1,12 @@
 # Roadmap
 
-1. **Boot and system layer,** 0x100258 onward: display lists, files and archives, pads, sound, memory.
-2. **Names from BT3.** Recognise functions that both games share by their structure, and carry the names over as guesses.
-3. **Battle code,** the largest part of the 1.78 MB of game code: fighter, actions, hits, effects, stage, CPU opponent.
-4. **Menus:** the screens around 0x244708 and the overlay `DBZP.BIN`.
+1. **Rest of the main executable,** from 0x244708: the menu screens, then memory card, loading screen, drawing and sound.
+2. **The menu overlay** `DBZP.BIN`, about 500 functions.
+3. **Better names.** Functions still called `func_...`, and names marked `// guess`; BT3's names help where both games share code.
+4. **Open functions,** 75 so far, when a new idea or a finished neighbour helps ([open_questions.md](open_questions.md)).
 5. **Use in the port.** Replace recompiled functions in `port/` by decompiled ones where that helps, checked with its state comparison.
+
+Done: start-up and files, the battle with its effects, the fighters ([status.md](status.md)).
 
 Library code (CRI, Sony, C library) is named but not decompiled: it stays assembly and does not count in the progress figures.
 

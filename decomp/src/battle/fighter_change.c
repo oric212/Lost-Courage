@@ -1417,3 +1417,7 @@ s32 func_0023BCF8(Fighter *fighter) {
     func_001F9DF8(fighter, 0.15f);
     return func_0023C710(fighter);
 }
+
+/* States 0xDE and 0xDF end. */
+void func_0023BD28(Fighter *fighter) {
+}

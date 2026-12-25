@@ -1,0 +1,38 @@
+// Bodies in 128 places, moved by the library at 0x296398 against the triangles of the stage.
+SimList_Count = 0x00242878; // type:func // guess
+Sim_Alloc = 0x002428B8; // type:func // guess
+SimList_GetLast = 0x00242948; // type:func // guess
+Sim_Find = 0x00242988; // type:func // guess
+Sim_KeepInStage = 0x002429D8; // type:func // guess
+Sim_Collect = 0x00242AD0; // type:func // guess
+Sim_Begin = 0x00242BE0; // type:func // guess
+Sim_Collide = 0x00242C40; // type:func // guess
+Sim_AddForces = 0x00242DE8; // type:func // guess
+Sim_Move = 0x00242E50; // type:func // guess
+Sim_End = 0x00242EA8; // type:func // guess
+// Proposed name: Sim_Reset. // guess
+func_00242F28 = 0x00242F28; // type:func
+// Proposed name: Sim_Init. // guess
+func_00242F60 = 0x00242F60; // type:func
+// Proposed name: Sim_Term. // guess
+func_00242FC8 = 0x00242FC8; // type:func
+// Proposed name: Sim_Add. // guess
+func_00242FF0 = 0x00242FF0; // type:func
+// Proposed name: Sim_Throw. // guess
+func_002430C8 = 0x002430C8; // type:func
+// Proposed name: Sim_ThrowAt. // guess
+func_00243408 = 0x00243408; // type:func
+// Proposed name: Sim_Remove. // guess
+func_002435E0 = 0x002435E0; // type:func
+// Proposed name: Sim_Update. // guess
+func_00243680 = 0x00243680; // type:func
+// Proposed name: Sim_GetMtx. // guess
+func_00243778 = 0x00243778; // type:func
+// Proposed name: Sim_GetSphere. // guess
+func_002437B8 = 0x002437B8; // type:func
+gSimWork = 0x00387940; // guess
+gSimBounce = 0x00387944; // guess
+gSimFriction = 0x00387948; // guess
+gSimDensity = 0x0038794C; // guess
+gSimStep = 0x00387950; // guess
+gSimTime = 0x00387954; // guess

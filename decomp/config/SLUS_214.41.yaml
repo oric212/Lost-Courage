@@ -176,6 +176,12 @@ options:
     - config/symbols/fighter_blast.txt
     - config/symbols/fighter_throw.txt
     - config/symbols/fighter_change.txt
+    - config/symbols/fighter_wish.txt
+    - config/symbols/fighter_param.txt
+    - config/symbols/drop_item.txt
+    - config/symbols/body_sim.txt
+    - config/symbols/screen_fade.txt
+    - config/symbols/shop.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -411,7 +417,13 @@ segments:
       - [0x130BB0, c, battle/fighter_blast]
       - [0x137088, c, battle/fighter_throw]
       - [0x138200, c, battle/fighter_change]
-      - [0x13BD28, asm, cod/13BD28]
+      - [0x13BD30, c, battle/fighter_wish]
+      - [0x13EAC0, c, battle/fighter_param]
+      - [0x142040, c, battle/drop_item]
+      - [0x142878, c, battle/body_sim]
+      - [0x1437E8, c, battle/screen_fade]
+      - [0x143BD8, c, battle/shop]
+      - [0x144708, asm, cod/144708]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -724,6 +736,11 @@ segments:
       - [0x27175C, rodata, cod/27175C]
       - [0x271760, .rodata, battle/fighter_change]
       - [0x271824, rodata, cod/271824]
+      - [0x271830, .rodata, battle/fighter_wish]
+      - [0x271E80, .rodata, battle/fighter_param]
+      - [0x272040, .rodata, battle/drop_item]
+      - [0x2720A0, .rodata, battle/shop]
+      - [0x272124, rodata, cod/272124]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -889,7 +906,10 @@ segments:
       - [0x286854, .lit4, battle/fighter_blast]
       - [0x286A34, .lit4, battle/fighter_throw]
       - [0x286ABC, .lit4, battle/fighter_change]
-      - [0x286C30, lit4, cod/286C30]
+      - [0x286C30, .lit4, battle/fighter_wish]
+      - [0x286C88, .lit4, battle/fighter_param]
+      - [0x286D34, .lit4, battle/body_sim]
+      - [0x286D64, lit4, cod/286D64]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -986,7 +1006,10 @@ segments:
       - [0x287920, .sdata, battle/eft_demo]
       - [0x287930, sdata, cod/287930]
       - [0x287938, .sdata, battle/fighter_pad]
-      - [0x28793C, sdata, cod/28793C]
+      - [0x28793C, .sdata, battle/drop_item]
+      - [0x287940, .sdata, battle/body_sim]
+      - [0x287958, .sdata, battle/shop]
+      - [0x28795C, sdata, cod/28795C]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

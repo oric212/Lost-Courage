@@ -177,6 +177,12 @@ options:
     - config/symbols/fighter_blast.txt
     - config/symbols/fighter_throw.txt
     - config/symbols/fighter_change.txt
+    - config/symbols/fighter_wish.txt
+    - config/symbols/fighter_param.txt
+    - config/symbols/drop_item.txt
+    - config/symbols/body_sim.txt
+    - config/symbols/screen_fade.txt
+    - config/symbols/shop.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

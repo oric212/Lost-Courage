@@ -1,0 +1,327 @@
+// The values of a character that the fight reads: attacks from near, blasts, techniques, movement (guess).
+// Proposed name: Melee_GetPower (strength when two attacks meet, the larger one wins). // guess
+func_0023EAC0 = 0x0023EAC0; // type:func
+// Proposed name: Melee_GetDamage (damage for each part that hits). // guess
+func_0023EAE0 = 0x0023EAE0; // type:func
+// Proposed name: Melee_GetGuardDamage (damage in the guarded branch of fighter_hit.c). // guess
+func_0023EBD8 = 0x0023EBD8; // type:func
+// Proposed name: Melee_GetKiCost (the ki that it burns). // guess
+func_0023ECD0 = 0x0023ECD0; // type:func
+// Proposed name: Melee_GetKiSteal (the ki that it takes over). // guess
+func_0023ECF0 = 0x0023ECF0; // type:func
+func_0023ED10 = 0x0023ED10; // type:func
+// Proposed name: Melee_GetKiDamage (taken from the other's ki). // guess
+func_0023ED70 = 0x0023ED70; // type:func
+// Proposed name: Melee_GetPowerGain (added to 0x9B4, capped at 100000). // guess
+func_0023EDC8 = 0x0023EDC8; // type:func
+// Proposed name: Melee_GetReact (how the opponent reacts). // guess
+func_0023EE28 = 0x0023EE28; // type:func
+// Proposed name: Melee_GetReact100000 (the same for motions with flag 0x100000). // guess
+func_0023EE48 = 0x0023EE48; // type:func
+// Proposed name: Melee_GetReact800000 (the same for motions with flag 0x800000). // guess
+func_0023EE80 = 0x0023EE80; // type:func
+// Proposed name: Melee_GetReact200000 (the same for motions with flag 0x200000). // guess
+func_0023EEB8 = 0x0023EEB8; // type:func
+// Proposed name: Melee_GetReact400000 (the same for motions with flag 0x400000). // guess
+func_0023EEF0 = 0x0023EEF0; // type:func
+func_0023EF28 = 0x0023EF28; // type:func
+func_0023EF48 = 0x0023EF48; // type:func
+// Proposed name: Melee_GetReact40000 (the same for motions with flag 0x40000). // guess
+func_0023EF80 = 0x0023EF80; // type:func
+// Proposed name: Melee_GetFlags (bits of its attack). // guess
+func_0023EFB8 = 0x0023EFB8; // type:func
+// Proposed name: Melee_GetPush (goes to Fighter_PushYaw of the other). // guess
+func_0023EFD8 = 0x0023EFD8; // type:func
+// Proposed name: Melee_GetPushBack (goes to Fighter_PushYaw in PUSH_AWAY). // guess
+func_0023F010 = 0x0023F010; // type:func
+// Proposed name: Melee_GetStepSpeed (set as the body's speed when the motion begins). // guess
+func_0023F048 = 0x0023F048; // type:func
+func_0023F080 = 0x0023F080; // type:func
+func_0023F0E0 = 0x0023F0E0; // type:func
+func_0023F140 = 0x0023F140; // type:func
+// Proposed name: Melee_GetTurn (an angle, callers keep it as turn). // guess
+func_0023F178 = 0x0023F178; // type:func
+// Proposed name: Melee_GetPitch (an angle, callers keep it as pitch). // guess
+func_0023F1B8 = 0x0023F1B8; // type:func
+// Proposed name: Melee_GetShake (power for Fighter_Shake). // guess
+func_0023F1F8 = 0x0023F1F8; // type:func
+// Proposed name: Melee_GetShakeTime (time for Fighter_Shake). // guess
+func_0023F218 = 0x0023F218; // type:func
+// Proposed name: Melee_GetThrowShake (the same in the other branch). // guess
+func_0023F238 = 0x0023F238; // type:func
+// Proposed name: Melee_GetThrowShakeTime (its time). // guess
+func_0023F258 = 0x0023F258; // type:func
+func_0023F278 = 0x0023F278; // type:func
+func_0023F298 = 0x0023F298; // type:func
+// Proposed name: Melee_GetSound (strength of its sound). // guess
+func_0023F2B8 = 0x0023F2B8; // type:func
+// Proposed name: Melee_GetVoice (goes to Fighter_Say). // guess
+func_0023F2D8 = 0x0023F2D8; // type:func
+func_0023F330 = 0x0023F330; // type:func
+func_0023F350 = 0x0023F350; // type:func
+func_0023F370 = 0x0023F370; // type:func
+func_0023F390 = 0x0023F390; // type:func
+func_0023F3B0 = 0x0023F3B0; // type:func
+func_0023F3D0 = 0x0023F3D0; // type:func
+func_0023F3F0 = 0x0023F3F0; // type:func
+// Proposed name: CharaInfo_GetFlags30 (word at 0x30 of the character's file). // guess
+func_0023F410 = 0x0023F410; // type:func
+// Proposed name: CharaInfo_GetFlags34 (word at 0x34, what the character can do). // guess
+func_0023F420 = 0x0023F420; // type:func
+func_0023F430 = 0x0023F430; // type:func
+func_0023F440 = 0x0023F440; // type:func
+func_0023F450 = 0x0023F450; // type:func
+func_0023F460 = 0x0023F460; // type:func
+func_0023F478 = 0x0023F478; // type:func
+func_0023F498 = 0x0023F498; // type:func
+func_0023F4A8 = 0x0023F4A8; // type:func
+func_0023F4C0 = 0x0023F4C0; // type:func
+func_0023F4D8 = 0x0023F4D8; // type:func
+func_0023F500 = 0x0023F500; // type:func
+func_0023F520 = 0x0023F520; // type:func
+func_0023F530 = 0x0023F530; // type:func
+func_0023F548 = 0x0023F548; // type:func
+// Proposed name: CharaInfo_GetSearchKind (indexes the tables of 23F5E0 to 23F770). // guess
+func_0023F558 = 0x0023F558; // type:func
+// Proposed name: CharaInfo_GetSearchTurn (turn in func_002179A8). // guess
+func_0023F5E0 = 0x0023F5E0; // type:func
+// Proposed name: CharaInfo_GetSearchFar (far in func_002179A8). // guess
+func_0023F6A8 = 0x0023F6A8; // type:func
+// Proposed name: CharaInfo_GetSearchLeast (least part of the distance behind its back). // guess
+func_0023F770 = 0x0023F770; // type:func
+func_0023F7F0 = 0x0023F7F0; // type:func
+// Proposed name: CharaInfo_IsKeen (isKeen in fighter_act.c). // guess
+func_0023F830 = 0x0023F830; // type:func
+func_0023F898 = 0x0023F898; // type:func
+func_0023F8F8 = 0x0023F8F8; // type:func
+// Proposed name: CharaInfo_GetBlastMax (number of blasts it may have). // guess
+func_0023F908 = 0x0023F908; // type:func
+func_0023F918 = 0x0023F918; // type:func
+func_0023F930 = 0x0023F930; // type:func
+func_0023F948 = 0x0023F948; // type:func
+// Proposed name: CharaInfo_GetHealth (start value of the gauge's health). // guess
+func_0023F960 = 0x0023F960; // type:func
+func_0023F970 = 0x0023F970; // type:func
+func_0023F980 = 0x0023F980; // type:func
+func_0023F990 = 0x0023F990; // type:func
+func_0023F9A0 = 0x0023F9A0; // type:func
+// Proposed name: CharaInfo_GetKiBars (multiplied by KI_UNIT for the gauge). // guess
+func_0023F9B0 = 0x0023F9B0; // type:func
+// Proposed name: CharaInfo_GetKiGain (ki in each picture while it charges). // guess
+func_0023F9C0 = 0x0023F9C0; // type:func
+// Proposed name: CharaInfo_GetKiGainFast (the same while bit 0x100 is set). // guess
+func_0023FA18 = 0x0023FA18; // type:func
+// Proposed name: CharaInfo_GetKiRefill (ki that comes back by itself). // guess
+func_0023FA70 = 0x0023FA70; // type:func
+func_0023FAB8 = 0x0023FAB8; // type:func
+func_0023FB20 = 0x0023FB20; // type:func
+func_0023FB58 = 0x0023FB58; // type:func
+// Proposed name: CharaInfo_GetGuardKi (ki in each picture of the strong guard). // guess
+func_0023FB68 = 0x0023FB68; // type:func
+func_0023FB90 = 0x0023FB90; // type:func
+func_0023FBD8 = 0x0023FBD8; // type:func
+func_0023FC18 = 0x0023FC18; // type:func
+// Proposed name: CharaInfo_GetJumpFrame (when its jump leaves the ground). // guess
+func_0023FC58 = 0x0023FC58; // type:func
+func_0023FC68 = 0x0023FC68; // type:func
+func_0023FC78 = 0x0023FC78; // type:func
+func_0023FC88 = 0x0023FC88; // type:func
+func_0023FC98 = 0x0023FC98; // type:func
+func_0023FCA8 = 0x0023FCA8; // type:func
+func_0023FCB8 = 0x0023FCB8; // type:func
+// Proposed name: CharaInfo_GetDamageRate (multiplied with the damage in fighter_member.c). // guess
+func_0023FCC8 = 0x0023FCC8; // type:func
+func_0023FCD8 = 0x0023FCD8; // type:func
+func_0023FCE8 = 0x0023FCE8; // type:func
+func_0023FD38 = 0x0023FD38; // type:func
+func_0023FD58 = 0x0023FD58; // type:func
+func_0023FD78 = 0x0023FD78; // type:func
+func_0023FD98 = 0x0023FD98; // type:func
+// Proposed name: Fighter_GetShotKind (blast.kind when it shoots). // guess
+func_0023FDB8 = 0x0023FDB8; // type:func
+// Proposed name: Fighter_GetShotParam (values of the blast that it shoots). // guess
+func_0023FF38 = 0x0023FF38; // type:func
+// Proposed name: Effect_GetShotParam (values of a blast in flight). // guess
+func_0023FF80 = 0x0023FF80; // type:func
+// Proposed name: Fighter_GetShotParamOf (values of any of its blasts). // guess
+func_0023FFD8 = 0x0023FFD8; // type:func
+// Proposed name: Shot_GetFlags (isTied is its bit 0x20). // guess
+func_0023FFF8 = 0x0023FFF8; // type:func
+// Proposed name: EffectShot_GetFlags (bits of the blast). // guess
+func_00240040 = 0x00240040; // type:func
+func_00240090 = 0x00240090; // type:func
+func_002400D8 = 0x002400D8; // type:func
+// Proposed name: EffectShot_GetDamage (damage in fighter_hit.c). // guess
+func_00240148 = 0x00240148; // type:func
+func_002401C8 = 0x002401C8; // type:func
+func_00240238 = 0x00240238; // type:func
+// Proposed name: EffectShot_GetGuardDamage (damage in the guarded branch). // guess
+func_002402A8 = 0x002402A8; // type:func
+func_00240328 = 0x00240328; // type:func
+// Proposed name: Shot_GetKi (goes to Fighter_TakeKi). // guess
+func_00240398 = 0x00240398; // type:func
+// Proposed name: EffectShot_GetKi (ki of a blast in flight). // guess
+func_002403E0 = 0x002403E0; // type:func
+// Proposed name: ShotKind_GetKi (ki of any of its blasts). // guess
+func_00240438 = 0x00240438; // type:func
+// Proposed name: Shot_GetSpeed (blast.speed). // guess
+func_00240480 = 0x00240480; // type:func
+func_002404B8 = 0x002404B8; // type:func
+func_002404F0 = 0x002404F0; // type:func
+// Proposed name: Shot_GetTurn (blast.turn). // guess
+func_00240528 = 0x00240528; // type:func
+func_00240578 = 0x00240578; // type:func
+func_002405C8 = 0x002405C8; // type:func
+// Proposed name: Shot_GetTime (blast.time). // guess
+func_00240618 = 0x00240618; // type:func
+func_00240648 = 0x00240648; // type:func
+func_00240678 = 0x00240678; // type:func
+// Proposed name: Shot_GetSpread (spread of the shots). // guess
+func_002406A8 = 0x002406A8; // type:func
+func_002406C8 = 0x002406C8; // type:func
+func_002406E8 = 0x002406E8; // type:func
+func_00240708 = 0x00240708; // type:func
+// Proposed name: EffectShot_GetReact (how the one that is hit reacts). // guess
+func_00240728 = 0x00240728; // type:func
+func_00240748 = 0x00240748; // type:func
+func_00240768 = 0x00240768; // type:func
+func_002407A0 = 0x002407A0; // type:func
+func_002407D8 = 0x002407D8; // type:func
+func_00240810 = 0x00240810; // type:func
+func_00240848 = 0x00240848; // type:func
+func_00240880 = 0x00240880; // type:func
+func_002408B8 = 0x002408B8; // type:func
+func_002408F0 = 0x002408F0; // type:func
+func_00240928 = 0x00240928; // type:func
+// Proposed name: Shot_GetLook (blast.look). // guess
+func_00240960 = 0x00240960; // type:func
+func_00240980 = 0x00240980; // type:func
+func_002409A0 = 0x002409A0; // type:func
+// Proposed name: Shot_GetColor (blast.color). // guess
+func_002409C0 = 0x002409C0; // type:func
+func_002409E0 = 0x002409E0; // type:func
+func_00240A00 = 0x00240A00; // type:func
+// Proposed name: Shot_GetNum (num, damage is divided by it). // guess
+func_00240A20 = 0x00240A20; // type:func
+func_00240A40 = 0x00240A40; // type:func
+func_00240A60 = 0x00240A60; // type:func
+// Proposed name: Shot_GetSize (blast.size). // guess
+func_00240A80 = 0x00240A80; // type:func
+func_00240AA0 = 0x00240AA0; // type:func
+func_00240AC0 = 0x00240AC0; // type:func
+// Proposed name: Shot_GetTrailTime (blast.trailTime). // guess
+func_00240AE0 = 0x00240AE0; // type:func
+func_00240B00 = 0x00240B00; // type:func
+func_00240B20 = 0x00240B20; // type:func
+func_00240B40 = 0x00240B40; // type:func
+// Proposed name: EffectShot_GetPush (goes to func_0020E478). // guess
+func_00240B98 = 0x00240B98; // type:func
+func_00240BF0 = 0x00240BF0; // type:func
+func_00240C48 = 0x00240C48; // type:func
+// Proposed name: EffectShot_GetGuardPush (the same in the guarded branch). // guess
+func_00240CA0 = 0x00240CA0; // type:func
+func_00240CF8 = 0x00240CF8; // type:func
+// Proposed name: Move_GetSpeed (a speed, by number). // guess
+func_00240D50 = 0x00240D50; // type:func
+// Proposed name: Move_GetAccel (step of a speed in each picture). // guess
+func_00240DD0 = 0x00240DD0; // type:func
+func_00240E20 = 0x00240E20; // type:func
+// Proposed name: Move_GetTime (a time in pictures). // guess
+func_00240E50 = 0x00240E50; // type:func
+// Proposed name: Move_GetHeight (goes to func_00217630 for the fall). // guess
+func_00240E80 = 0x00240E80; // type:func
+// Proposed name: Move_GetKi (ki in each picture). // guess
+func_00240EA8 = 0x00240EA8; // type:func
+// Proposed name: Move_GetTurn (an angle in each picture). // guess
+func_00240ED8 = 0x00240ED8; // type:func
+// Proposed name: Move_GetAngle (a largest angle). // guess
+func_00240F18 = 0x00240F18; // type:func
+func_00240F50 = 0x00240F50; // type:func
+// Proposed name: Tech_GetId (EffectParam.id). // guess
+func_00240F78 = 0x00240F78; // type:func
+// Proposed name: Tech_GetKind (EffectParam.kind). // guess
+func_00240FA0 = 0x00240FA0; // type:func
+func_00240FC8 = 0x00240FC8; // type:func
+func_00240FF0 = 0x00240FF0; // type:func
+// Proposed name: Tech_GetHits (EffectParam.maxHits + 1). // guess
+func_00241020 = 0x00241020; // type:func
+func_00241050 = 0x00241050; // type:func
+// Proposed name: Tech_GetPlace (place and angle for the stage of the fight). // guess
+func_00241088 = 0x00241088; // type:func
+func_00241170 = 0x00241170; // type:func
+// Proposed name: Tech_GetLargeIdx (2, 3, 4 become 0, 1, 2). // guess
+func_002411A0 = 0x002411A0; // type:func
+// Proposed name: Large_GetFlags (bits of what the attack can do). // guess
+func_002411E0 = 0x002411E0; // type:func
+// Proposed name: Large_GetTime (req.time). // guess
+func_00241218 = 0x00241218; // type:func
+// Proposed name: Large_GetRest (pictures of rest after it). // guess
+func_00241250 = 0x00241250; // type:func
+// Proposed name: Large_GetDamage (the damage of an attack). // guess
+func_002412A0 = 0x002412A0; // type:func
+// Proposed name: Large_GetGuardDamage (the same in the guarded branch). // guess
+func_002413C0 = 0x002413C0; // type:func
+// Proposed name: Large_GetPush (goes to func_0020E478). // guess
+func_002414E0 = 0x002414E0; // type:func
+// Proposed name: Large_GetGuardPush (the same in the guarded branch). // guess
+func_002415A0 = 0x002415A0; // type:func
+// Proposed name: Large_GetSpeed (req.speed). // guess
+func_00241660 = 0x00241660; // type:func
+func_002416B0 = 0x002416B0; // type:func
+// Proposed name: Large_GetKi (goes to Fighter_TakeKi). // guess
+func_00241718 = 0x00241718; // type:func
+func_00241778 = 0x00241778; // type:func
+func_002417B0 = 0x002417B0; // type:func
+// Proposed name: Large_GetReact (how the one that is hit reacts). // guess
+func_002417E8 = 0x002417E8; // type:func
+func_00241820 = 0x00241820; // type:func
+func_00241868 = 0x00241868; // type:func
+func_002418A0 = 0x002418A0; // type:func
+func_002418E8 = 0x002418E8; // type:func
+func_00241920 = 0x00241920; // type:func
+func_00241958 = 0x00241958; // type:func
+func_00241990 = 0x00241990; // type:func
+func_002419C8 = 0x002419C8; // type:func
+func_00241A00 = 0x00241A00; // type:func
+func_00241A58 = 0x00241A58; // type:func
+// Proposed name: Large_GetSize (req.size). // guess
+func_00241AB0 = 0x00241AB0; // type:func
+// Proposed name: Large_GetChargeTime (CHARGE grows by 1 / (30 * it)). // guess
+func_00241AE8 = 0x00241AE8; // type:func
+func_00241B20 = 0x00241B20; // type:func
+// Proposed name: Large_GetKiBurn (the ki that it burns). // guess
+func_00241B58 = 0x00241B58; // type:func
+// Proposed name: Large_GetFlySpeed (the speed of a flight with it). // guess
+func_00241B90 = 0x00241B90; // type:func
+// Proposed name: Large_GetFileA (number of its first file). // guess
+func_00241BE0 = 0x00241BE0; // type:func
+// Proposed name: Large_GetFileB (number of its second file). // guess
+func_00241C18 = 0x00241C18; // type:func
+func_00241C50 = 0x00241C50; // type:func
+func_00241C70 = 0x00241C70; // type:func
+// Proposed name: Small_GetTime (a time in pictures). // guess
+func_00241C98 = 0x00241C98; // type:func
+func_00241CD0 = 0x00241CD0; // type:func
+func_00241CF0 = 0x00241CF0; // type:func
+func_00241D10 = 0x00241D10; // type:func
+func_00241D30 = 0x00241D30; // type:func
+func_00241D50 = 0x00241D50; // type:func
+func_00241DB0 = 0x00241DB0; // type:func
+func_00241DD0 = 0x00241DD0; // type:func
+func_00241E30 = 0x00241E30; // type:func
+func_00241E90 = 0x00241E90; // type:func
+// Proposed name: Small_GetReact (how the one that is hit reacts). // guess
+func_00241EB0 = 0x00241EB0; // type:func
+func_00241ED0 = 0x00241ED0; // type:func
+func_00241F00 = 0x00241F00; // type:func
+// Proposed name: Small_GetPush (goes to func_0020E478). // guess
+func_00241F20 = 0x00241F20; // type:func
+// Proposed name: Small_GetGuardPush (the same in the guarded branch). // guess
+func_00241F50 = 0x00241F50; // type:func
+func_00241F80 = 0x00241F80; // type:func
+// Proposed name: Small_GetSize (req.size). // guess
+func_00241FA0 = 0x00241FA0; // type:func
+// Proposed name: Small_GetSpeed (req.speed). // guess
+func_00241FC0 = 0x00241FC0; // type:func
+func_00241FF0 = 0x00241FF0; // type:func
+func_00242010 = 0x00242010; // type:func

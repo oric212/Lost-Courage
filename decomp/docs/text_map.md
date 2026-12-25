@@ -25,6 +25,8 @@ Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code r
 
 Boundaries proven by matching code and by the data each file emits.
 
+### Start-up and battle frame
+
 | Start | End | File |
 | --- | --- | --- |
 | 0x100258 | 0x1006D8 | `src/main.c` |
@@ -36,6 +38,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1061B8 | 0x1081F0 | `src/battle/battle_menu.c`; the original file goes on behind it |
 | 0x1081F0 | 0x109BC8 | `src/battle/menu_text.c` (skill list, scroll bar, names; the same original file) |
 | 0x109BC8 | 0x10ACE0 | `src/battle/battle_phase.c` (the functions behind the phase tables; both ends are guesses) |
+
+### On-screen display
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x10ACE0 | 0x10B938 | `src/battle/battle_hud.c`; what is drawn over a battle. The drawing of the single parts follows behind it |
 | 0x10B938 | 0x10CD18 | `src/battle/hud_env.c` (settings of the graphics chip for it; perhaps the same original file) |
 | 0x10CD18 | 0x10E268 | `src/battle/hud_gauge.c` (clock, health and energy bars; the original file goes on behind it) |
@@ -44,6 +51,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x112850 | 0x114570 | `src/gfx/sprite.c` (flat pictures: textures, drawing, moving; the vector-unit loop at 0x112818 in front of it is hand-written) |
 | 0x114570 | 0x1174B8 | `src/battle/hud_radar.c` (the radar of each side; the padding of the next tables proves the end) |
 | 0x1174B8 | 0x11A620 | `src/battle/hud_center.c` (large messages in the middle of the screen, warning signs) |
+
+### Hits, stage and computer opponent
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x11A620 | 0x11C6E8 | `src/battle/effect_hit.c` (hit tests: fighters; blasts and beams against fighters, each other, the stage) |
 | 0x11C6E8 | 0x11D978 | `src/battle/stg_col.c` (the stage: ground below a fighter, pushing fighters out) |
 | 0x11D978 | 0x11E688 | `src/battle/stg_trace.c` (sight lines, triangles for shadows; the calls of `StgCol_FirstBit` prove that it is another file) |
@@ -57,6 +69,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x126098 | 0x126D40 | `src/battle/battle_scene.c` (the scene that holds the effects: layers, what stands still or is hidden, change of the stage) |
 | 0x126D40 | 0x127018 | `src/battle/effect_cam.c` (camera cut of an attack; the border is a guess) |
 | 0x127018 | 0x128570 | `src/battle/effect_list.c` (the effects that can hit something in this frame, their shapes, results and impacts) |
+
+### Mathematics and drawing
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x128570 | 0x1286B8 | `src/sys/rand.c` (random numbers) |
 | 0x1286B8 | 0x12A3F8 | `src/sys/vu0.c` (vectors and matrices; its table and constants at 0x36D8E0 to 0x36D990 prove that it is one file) |
 | 0x12A3F8 | 0x12A4B0 | `src/sys/mathf.c` (fast sine and cosine; it has its own copy of the table) |
@@ -65,6 +82,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x12D390 | 0x12D868 | `src/battle/effect_aim.c` (where an effect flies; both ends are guesses) |
 | 0x12D868 | 0x12E888 | `src/gfx/poly_prim.c` (projection of those polygons, single triangles as packets) |
 | 0x12E888 | 0x12F208 | `src/gfx/screen_tex.c` (small copy of the picture as a texture) |
+
+### Effects of the stages
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x12F208 | 0x130CC8 | `src/gfx/bubble.c` (air bubbles under water) |
 | 0x130CC8 | 0x1312A0 | `src/gfx/cloud.c` (a drifting layer around the camera) |
 | 0x1312A0 | 0x132938 | `src/gfx/geyser.c` (columns that shoot up from the ground) |
@@ -78,6 +100,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x144200 | 0x145A30 | `src/gfx/edge_wall.c` (the edge of a stage, lit up near a fighter; the end is a guess) |
 | 0x145A30 | 0x146D78 | `src/gfx/weather.c` (particles that drift around the camera; its two vector helpers are also used by the next module, so both may have been one file) |
 | 0x146D78 | 0x147CB0 | `src/gfx/snow.c` (falling and drifting snow; the name is a guess) |
+
+### Attack kinds
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x147CB0 | 0x148AE0 | `src/battle/shot.c` (the attacks a fighter can fire, one slot each; 375 kinds, whose classes follow in the modules behind it) |
 | 0x148AE0 | 0x1497C8 | `src/battle/shot_link.c` (attack kinds: one that shows nothing; 0xA8 and 0x15D, which connect fighter and opponent) |
 | 0x1497C8 | 0x14A508 | `src/battle/shot_volley.c` (attack kind 0xFA: five clouds one after the other) |
@@ -126,6 +153,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x174010 | 0x174C78 | `src/battle/shot_event.c` (the events of an attack, read from the motion) |
 | 0x174C78 | 0x175A50 | `src/battle/shot_stream.c` (attack kinds 0x4F, 0x75, 0xF5, 0xF6, 0x14A: up to thirty beams in a stream) |
 | 0x175A50 | 0x176858 | `src/battle/shot_drop.c` (attack kind 0xA5: throws five models down, with its own camera) |
+
+### Effects of attacks and fighters
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x176858 | 0x178940 | `src/battle/eft_streak.c` (streaks of light around a fighter that moves fast) |
 | 0x178940 | 0x17D558 | `src/battle/aura.c` (the aura of a fighter: flames and sparks) |
 | 0x17D558 | 0x180398 | `src/battle/lightning.c` (the lightning around a fighter) |
@@ -178,11 +210,21 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1C95C8 | 0x1CB5F0 | `src/battle/flash.c` (streaks of light where a blast begins) |
 | 0x1CB5F0 | 0x1CCD60 | `src/battle/glow.c` (single glowing pictures of the blasts, the charging, the limbs and the shots) |
 | 0x1CCD60 | 0x1CDE48 | `src/battle/limb_swarm.c` (swarms along the limbs; not among the sets that are created) |
+
+### Effects on the ground
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x1CDE48 | 0x1D28A8 | `src/battle/stage_add.c` (creates the ground's dust, stones and rings for the events of a battle) |
 | 0x1D28A8 | 0x1D3088 | `src/battle/stage_fx.c` (set-up of the ground's dust, stones and rings: nine lists of parts in one object; the functions around it, 0x1CDE48 to 0x1DBF28, create, move and draw them) |
 | 0x1D3088 | 0x1D5E30 | `src/battle/stage_dust.c` (the ground's lists A to E: coloured dust, clouds, rings and stones) |
 | 0x1D5E30 | 0x1D8AE8 | `src/battle/stage_rings.c` (its lists E to I, the wake behind a fighter and the dust at the limbs) |
 | 0x1D8AE8 | 0x1DBF28 | `src/battle/stage_hit.c` (its clouds at the limbs and wakes, the drawing its lists share, the reset) |
+
+### Further effects
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x1DBF28 | 0x1DC148 | `src/battle/se_repeat.c` (a sound that is played several times) |
 | 0x1DC148 | 0x1DD1E8 | `src/battle/node_swarm.c` (swarms at nine places of a fighter's body) |
 | 0x1DD1E8 | 0x1DDEA0 | `src/battle/flat_beam.c` (a flat beam that turns its flat side to the camera) |
@@ -195,6 +237,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1E74D8 | 0x1E8C38 | `src/battle/vanish_fx.c` (jets, swarms and light around a fighter) |
 | 0x1E8C38 | 0x1EB0F0 | `src/battle/swirl.c` (bands that turn around an axis or fly in a bend) |
 | 0x1EB0F0 | 0x1EBC70 | `src/battle/swirl_set.c` (makes swirls at intervals) |
+
+### Shared parts of the effects
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x1EBC70 | 0x1EBDC8 | `src/battle/eft_pool.c` (a list of free items) |
 | 0x1EBDC8 | 0x1EC288 | `src/battle/eft_heap.c` (the memory of the effects) |
 | 0x1EC288 | 0x1EDB20 | `src/battle/eft_model.c` (settings and drawing of an effect's model) |
@@ -206,6 +253,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1F3768 | 0x1F4278 | `src/battle/eft_tex.c` (the pictures of the effects on their way to the graphics chip) |
 | 0x1F4278 | 0x1F4AF0 | `src/battle/eft_demo.c` (the effects of the scenes 0x28E to 0x297) |
 | 0x1F4AF0 | 0x1F5958 | `src/battle/demo_shot.c` (the eleven attacks that these scenes show; perhaps a file for each) |
+
+### Fighters
+
+| Start | End | File |
+| --- | --- | --- |
 | 0x1F5958 | 0x1F9138 | `src/battle/fighter.c` (the fighters in play: set-up, update, end of a picture, results) |
 | 0x1F9138 | 0x1F9A20 | `src/battle/fighter_level.c` (the levels of a fighter and what is added to them) |
 | 0x1F9A20 | 0x1FA3D0 | `src/battle/fighter_motion.c` (the motions of a fighter) |
@@ -237,7 +289,20 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x22F0D0 | 0x230BB0 | `src/battle/fighter_land.c` (the states 0x22 to 0x2C, 0xD9, 0xE0 to 0xE4: getting up, landing, blasts that meet, by a guess) |
 | 0x230BB0 | 0x237088 | `src/battle/fighter_blast.c` (the states 0xAC to 0xD8: large attacks with ki, attacks in flight, by a guess) |
 | 0x237088 | 0x238200 | `src/battle/fighter_throw.c` (the states 0x73, 0x7E to 0x85: throws, by a guess) |
-| 0x238200 | 0x23BD28 | `src/battle/fighter_change.c` (the states 0x86, 0x2E to 0x39, 0xDA to 0xDF: changes of shape and place, joining, skills, by a guess) |
+| 0x238200 | 0x23BD30 | `src/battle/fighter_change.c` (the states 0x86, 0x2E to 0x39, 0xDA to 0xDF: changes of shape and place, joining, skills, by a guess) |
+| 0x23BD30 | 0x23EAC0 | `src/battle/fighter_wish.c` (which state the buttons ask for; the eyes; the number of an attack, by a guess) |
+| 0x23EAC0 | 0x242040 | `src/battle/fighter_param.c` (values of the characters: attacks, blasts, movement; no sign of a file border in front) |
+
+### Items, bodies, fades, shop
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x242040 | 0x242878 | `src/battle/drop_item.c` (what a fighter drops when hit hard: a Dragon Ball or a coloured item, by a guess) |
+| 0x242878 | 0x2437E8 | `src/battle/body_sim.c` (bodies that fall, bounce and roll over the stage) |
+| 0x2437E8 | 0x243BD8 | `src/battle/screen_fade.c` (a rectangle over the whole screen; the menu screens use it) |
+| 0x243BD8 | 0x244708 | `src/battle/shop.c` (lists for buying and selling; the original file probably goes on: 0x244708, 0x246860, 0x247638 and 0x247CC0 use `gShop` too) |
+
+The borders between these four are guesses, from their work variables and callers.
 
 ## Landmarks in the game's code
 
