@@ -40,8 +40,8 @@ void StageFx_UpdateListH(void);
 void StageFx_DrawListH(void);
 void StageFx_UpdateListI(void);
 void StageFx_DrawListI(void);
-void func_001DB940(s32 arg0, s32 arg1);
-void func_001DBDF8(void);
+void StageFx_SendTex(s32 arg0, s32 arg1);
+void StageFx_ClearLists(void);
 
 void StageFx_LoadColor(void);
 void StageFx_ClearListA(void);
@@ -163,7 +163,7 @@ void StageFx_PostUpdate(EftTask *task) {
     StageFx_UpdateListG();
     StageFx_UpdateListH();
     StageFx_UpdateListI();
-    func_001DB940(1, 0);
+    StageFx_SendTex(1, 0);
 }
 
 void StageFx_Draw(EftTask *task) {
@@ -183,7 +183,7 @@ void StageFx_Draw(EftTask *task) {
 }
 
 void StageFx_Reset(EftTask *task) {
-    func_001DBDF8();
+    StageFx_ClearLists();
     StageFx_LoadColor();
 }
 

@@ -10,7 +10,7 @@ StageFx_AddStep = 0x001CE818; // type:func // guess
 StageFx_SetWake = 0x001CEB20; // type:func // guess
 // 0x1CEBA8: the same with state 3, in which StageFx_AddLimbDust is called.
 StageFx_SetLimbDust = 0x001CEBA8; // type:func // guess
-// 0x1CEC30: calls func_001D8AE8 with one of three strengths.
+// 0x1CEC30: calls StageFx_AddLimbClouds with one of three strengths.
 StageFx_AddHit = 0x001CEC30; // type:func // guess
 // 0x1CECD0: sixteen parts of listB in a ring across a direction, three stones aside and one along it.
 StageFx_AddCrash = 0x001CECD0; // type:func // guess
@@ -24,7 +24,7 @@ StageFx_AddSwirl = 0x001CF938; // type:func // guess
 StageFx_AddFastSwirl = 0x001CFBC0; // type:func // guess
 // 0x1CFE58: sets the timer of a StageFxSide to 0.15 seconds.
 StageFx_StartTimer = 0x001CFE58; // type:func // guess
-// 0x1CFEB8: calls func_001D9B10 with one of two strengths; what that one does is not known.
+// 0x1CFEB8: calls StageFx_AddColorClouds with one of two strengths.
 StageFx_AddShake = 0x001CFEB8; // type:func // guess
 // 0x1CFF30: four parts of listI, which spread, and eight of listB.
 StageFx_AddRings = 0x001CFF30; // type:func // guess
@@ -46,7 +46,7 @@ StageFx_AddCrashLit = 0x001D1098; // type:func // guess
 StageFx_AddSideSwirlLit = 0x001D1818; // type:func // guess
 // 0x1D1B30: the same code as StageFx_StartTimer, in the row of those with a light.
 StageFx_StartTimerLit = 0x001D1B30; // type:func // guess
-// 0x1D1B90: called when the timer runs out: func_001D9040 at 45 and -45 degrees from the fighter's direction.
+// 0x1D1B90: called when the timer runs out: StageFx_AddWakeAt at 45 and -45 degrees from the fighter's direction.
 StageFx_AddFork = 0x001D1B90; // type:func // guess
 // 0x1D1C78: StageFx_AddRings with a light.
 StageFx_AddRingsLit = 0x001D1C78; // type:func // guess

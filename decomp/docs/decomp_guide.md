@@ -326,3 +326,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `step * i` with the step as the first factor: `step` is a variable, not a constant written in place (`stage_add.c`).
 - A field that is read again after a test: a store through a variable index stood between, `timer[n]` (`stage_add.c`).
 - A `rand()` whose result is not used is a random value that the original drops; the call has to stay (`stage_add.c`).
+- A constant as the first factor, and constants moved out of a loop in other registers: `step = PI;` in front of the loop, before the start value is set, then `step * i` (`stage_hit.c`).
+- A value on the stack in one loop and in a register in the next: two variables (`stage_hit.c`).
+- `mul.s` by a scale only after the next `rand()`: `speed *= scale;` is a statement behind the next value's (`stage_hit.c`).
+- Only the registers of a function's float arguments and one spill differ: the order of parameters in the prototype. Two files can match only with different orders (`StageFx_DrawSprite` in `stage_dust.c` and `stage_hit.c`).

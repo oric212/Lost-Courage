@@ -22,12 +22,13 @@ void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s
 s32 StageFx_AddFork(s32 side, f32 scale);
 void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
 void StageFx_AddLimbDust(s32 side, f32 scale);
-f32 func_001DA640(VuPoint v); /* the length */
-s32 func_001DA8B8(VuMtx out, VuPoint up);
-void func_001DAA60(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, f32 u0,
-                   f32 v0, f32 u1, f32 v1, u8 layer);
-void func_001DAF18(VuPoint pos, EmitMtx turn, EmitMtx mtx, f32 size, f32 arg4, f32 arg5, f32 arg6, u8 r, u8 g, u8 b,
-                   u8 a, TexEntry *tex, u8 layer, f32 u0, f32 v0, f32 u1, f32 v1);
+f32 StageFx_GetLength(VuPoint v); /* the length */
+s32 StageFx_MakeUpMtx(VuMtx out, VuPoint up);
+/* In stage_hit.c `tex` stands behind the four floats, but the two lists here match only like this. */
+void StageFx_DrawSprite(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, f32 u0,
+                        f32 v0, f32 u1, f32 v1, u8 layer);
+void StageFx_DrawTurned(VuPoint pos, EmitMtx turn, EmitMtx mtx, f32 size, f32 arg4, f32 arg5, f32 arg6, u8 r, u8 g,
+                        u8 b, u8 a, TexEntry *tex, u8 layer, f32 u0, f32 v0, f32 u1, f32 v1);
 
 StageFxA *StageFx_AllocA(void);
 void StageFx_AddTrail(VuPoint pos, s32 alpha, s32 delay, s32 colorIdx, f32 size, f32 time, f32 light);
@@ -573,7 +574,7 @@ void StageFx_DrawListB(void) {
                         break;
                 }
                 SET_DRAW_COLOR(color, part->light, part->color[3], 128.0f)
-                func_001DAA60(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
+                StageFx_DrawSprite(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
                               &gStageFx->tex.entry[part->tex], 0.0f, 0.0f, 1.0f, 1.0f, part->layer);
             }
         }
@@ -702,9 +703,9 @@ void StageFx_DrawListC(void) {
                         break;
                 }
                 Mtx_StoreIdentity(turn.m);
-                func_001DA8B8(turn.m, part->up);
+                StageFx_MakeUpMtx(turn.m, part->up);
                 SET_DRAW_COLOR(color, part->light, part->alpha, 255.0f)
-                func_001DAF18(pos, turn, mtx, part->size, 1.0f, 0.0f, 0.6f, color[0], color[1], color[2], color[3],
+                StageFx_DrawTurned(pos, turn, mtx, part->size, 1.0f, 0.0f, 0.6f, color[0], color[1], color[2], color[3],
                               &gStageFx->tex.entry[part->tex], part->layer, 0.0f, 0.0f, 1.0f, 1.0f);
             }
         }
@@ -796,7 +797,7 @@ void StageFx_UpdateD(StageFxD *part) {
             part->move.f[1] += part->accel;
             part->life -= -1.0f;
             part->frame++;
-            if (func_001DA640(part->move) > 1.0f && !(part->frame & 1)) {
+            if (StageFx_GetLength(part->move) > 1.0f && !(part->frame & 1)) {
                 part->leavesDust = 1;
             }
             break;
@@ -821,7 +822,7 @@ void StageFx_DrawListD(void) {
         for (i = 0; i < STAGE_FX_D_NUM; i++, part++) {
             if (part->isUsed && part->isShown) {
                 SET_DRAW_COLOR(color, part->light, part->alpha, 255.0f)
-                func_001DAA60(part->pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
+                StageFx_DrawSprite(part->pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
                               &gStageFx->tex.entry[part->tex], 0.0f, 0.0f, 1.0f, 1.0f, part->layer);
             }
         }

@@ -182,6 +182,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1D28A8 | 0x1D3088 | `src/battle/stage_fx.c` (set-up of the ground's dust, stones and rings: nine lists of parts in one object; the functions around it, 0x1CDE48 to 0x1DBF28, create, move and draw them) |
 | 0x1D3088 | 0x1D5E30 | `src/battle/stage_dust.c` (the ground's lists A to E: coloured dust, clouds, rings and stones) |
 | 0x1D5E30 | 0x1D8AE8 | `src/battle/stage_rings.c` (its lists E to I, the wake behind a fighter and the dust at the limbs) |
+| 0x1D8AE8 | 0x1DBF28 | `src/battle/stage_hit.c` (its clouds at the limbs and wakes, the drawing its lists share, the reset) |
 | 0x1DBF28 | 0x1DC148 | `src/battle/se_repeat.c` (a sound that is played several times) |
 | 0x1DC148 | 0x1DD1E8 | `src/battle/node_swarm.c` (swarms at nine places of a fighter's body) |
 | 0x1DD1E8 | 0x1DDEA0 | `src/battle/flat_beam.c` (a flat beam that turns its flat side to the camera) |

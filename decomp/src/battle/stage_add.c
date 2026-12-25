@@ -19,11 +19,11 @@
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 void func_00208798(s32 side, f32 *pos);
 void func_002088F0(s32 side, f32 *angles);
-void func_001D8AE8(VuPoint pos, VuPoint dir, f32 arg2, f32 light);
-void func_001D9040(VuPoint pos, VuPoint dir, f32 angle, f32 dist, f32 size, f32 light);
-void func_001D9B10(VuPoint pos, s32 arg1, s8 arg2, f32 arg3);
-void func_001DA670(f32 *quat, VuPoint from, VuPoint to); /* the turn from one direction to another */
-void func_001DA788(VuMtx out, VuPoint quat);
+void StageFx_AddLimbClouds(s32 side, VuPoint dir, f32 scale, f32 light);
+void StageFx_AddWakeAt(VuPoint pos, VuPoint dir, f32 angle, f32 dist, f32 size, f32 light);
+void StageFx_AddColorClouds(VuPoint pos, s32 arg1, s8 arg2, f32 arg3);
+void StageFx_MakeQuat(f32 *quat, VuPoint from, VuPoint to); /* the turn from one direction to another */
+void StageFx_QuatToMtx(VuMtx out, VuPoint quat);
 extern VuPoint D_00344BE0; /* zero */
 
 void StageFx_AddA(VuPoint pos, s32 delay, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
@@ -282,17 +282,17 @@ s32 StageFx_SetLimbDust(s32 idx, u8 isOn) {
 }
 
 /* size: 0 to 2. */
-s32 StageFx_AddHit(VuPoint *pos, VuPoint *dir, u8 size) {
+s32 StageFx_AddHit(s32 side, VuPoint *dir, u8 size) {
     CHECK_KIND()
     switch (size) {
         case 0:
-            func_001D8AE8(*pos, *dir, 0.4f, 1.0f);
+            StageFx_AddLimbClouds(side, *dir, 0.4f, 1.0f);
             break;
         case 1:
-            func_001D8AE8(*pos, *dir, 0.65f, 1.0f);
+            StageFx_AddLimbClouds(side, *dir, 0.65f, 1.0f);
             break;
         case 2:
-            func_001D8AE8(*pos, *dir, 1.0f, 1.0f);
+            StageFx_AddLimbClouds(side, *dir, 1.0f, 1.0f);
             break;
     }
     return 1;
@@ -310,8 +310,8 @@ s32 StageFx_AddHit(VuPoint *pos, VuPoint *dir, u8 size) {
     if (dot != 1.0f && dot != -1.0f) { \
         VuPoint quat; \
 \
-        func_001DA670(quat.f, down, *dir); \
-        func_001DA788(mtx, quat); \
+        StageFx_MakeQuat(quat.f, down, *dir); \
+        StageFx_QuatToMtx(mtx, quat); \
     } \
     { \
         f32 start = RAND() * TWO_PI; \
@@ -536,10 +536,10 @@ s32 StageFx_AddShake(VuPoint *pos, s32 arg1, u8 size, s32 arg3) {
     CHECK_KIND()
     switch (size) {
         case 0:
-            func_001D9B10(*pos, arg1, arg3, 1.0f);
+            StageFx_AddColorClouds(*pos, arg1, arg3, 1.0f);
             break;
         case 1:
-            func_001D9B10(*pos, arg1, arg3, 0.4f);
+            StageFx_AddColorClouds(*pos, arg1, arg3, 0.4f);
             break;
     }
     return 1;
@@ -687,20 +687,20 @@ s32 StageFx_SetLimbDustLit(s32 idx, u8 isOn) {
     SET_SIDE_STATE(SIDE_LIMBS)
 }
 
-s32 StageFx_AddHitLit(VuPoint *pos, VuPoint *dir, u8 size, f32 light) {
+s32 StageFx_AddHitLit(s32 side, VuPoint *dir, u8 size, f32 light) {
     VuPoint unit;
 
     CHECK_KIND()
     Vec3_Normalize(unit.f, dir->f);
     switch (size) {
         case 0:
-            func_001D8AE8(*pos, unit, 0.4f, light);
+            StageFx_AddLimbClouds(side, unit, 0.4f, light);
             break;
         case 1:
-            func_001D8AE8(*pos, unit, 0.65f, light);
+            StageFx_AddLimbClouds(side, unit, 0.65f, light);
             break;
         case 2:
-            func_001D8AE8(*pos, unit, 1.0f, light);
+            StageFx_AddLimbClouds(side, unit, 1.0f, light);
             break;
     }
     return 1;
@@ -730,8 +730,8 @@ s32 StageFx_AddFork(s32 side, f32 light) {
     func_002088F0(side, angles.f);
     func_00208798(side, pos.f);
     SET_FLAT_DIR(dir, angles.v.y)
-    func_001D9040(pos, dir, 45.0f, dist, func_00207EE8(side), light);
-    func_001D9040(pos, dir, -45.0f, dist, func_00207EE8(side), light);
+    StageFx_AddWakeAt(pos, dir, 45.0f, dist, func_00207EE8(side), light);
+    StageFx_AddWakeAt(pos, dir, -45.0f, dist, func_00207EE8(side), light);
     return 1;
 }
 

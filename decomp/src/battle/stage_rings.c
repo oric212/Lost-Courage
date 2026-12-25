@@ -40,14 +40,14 @@ extern VuPoint D_00344BE0; /* 0, 0, 0, 1 */
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 void func_002088F0(s32 side, f32 *angles);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
-s32 func_001DA3E8(VuMtx out, VuPoint dir, VuPoint pos);
-f32 func_001DA640(VuPoint v); /* the length */
-void func_001DAA60(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, f32 u0,
-                   f32 v0, f32 u1, f32 v1, u8 layer);
-void func_001DAF18(VuPoint pos, EmitMtx turn, EmitMtx mtx, f32 size, f32 arg4, f32 arg5, f32 arg6, u8 r, u8 g, u8 b,
-                   u8 a, TexEntry *tex, u8 layer, f32 u0, f32 v0, f32 u1, f32 v1);
-void func_001DB4B8(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, u8 layer);
-void func_001DBCB8(void); /* sorts listE by its distance (guess) */
+s32 StageFx_MakeLeanMtx(VuMtx out, VuPoint dir, VuPoint pos);
+f32 StageFx_GetLength(VuPoint v); /* the length */
+void StageFx_DrawSprite(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, f32 u0, f32 v0,
+                        f32 u1, f32 v1, TexEntry *tex, u8 layer);
+void StageFx_DrawTurned(VuPoint pos, EmitMtx turn, EmitMtx mtx, f32 size, f32 arg4, f32 arg5, f32 arg6, u8 r, u8 g,
+                        u8 b, u8 a, TexEntry *tex, u8 layer, f32 u0, f32 v0, f32 u1, f32 v1);
+void StageFx_DrawStanding(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, u8 layer);
+void StageFx_SortListE(void); /* sorts listE by its distance (guess) */
 
 void StageFx_AddB(s32 side, VuPoint pos, VuPoint dir, VuPoint colorFrom, VuPoint colorTo, f32 speed, f32 drag, f32 size,
                   f32 sizeStep, f32 sizeMax, f32 angle, f32 turn, f32 rise, u8 follows, u8 tex, u8 layer, f32 fadeIn,
@@ -192,7 +192,7 @@ void StageFx_DrawListE(void) {
         StageFxE *part;
         s32 i;
 
-        func_001DBCB8();
+        StageFx_SortListE();
         func_0029D920(mtx.m);
         Mtx_InverseRT(camera, (VuVec *)D_00387A34);
         part = gStageFx->listE;
@@ -215,8 +215,8 @@ void StageFx_DrawListE(void) {
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
                 }
-                func_001DAA60(pos, mtx, part->size, part->angle, part->color[0], part->color[1], part->color[2],
-                              part->color[3], &gStageFx->tex.entry[tex], 0.0f, 0.0f, 1.0f, 1.0f, part->unk8F);
+                StageFx_DrawSprite(pos, mtx, part->size, part->angle, part->color[0], part->color[1], part->color[2],
+                                   part->color[3], 0.0f, 0.0f, 1.0f, 1.0f, &gStageFx->tex.entry[tex], part->unk8F);
             }
         }
         if (alpha < 0.0f) {
@@ -354,8 +354,8 @@ void StageFx_DrawListF(void) {
                 Vec4_Scale(dir, dir, 20.0f);
                 Vec4_Add(pos.f, pos.f, dir);
                 SET_DRAW_COLOR(color, part->light, part->alpha, 255.0f, 255)
-                func_001DAA60(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
-                              &gStageFx->tex.entry[part->tex], 0.0f, 0.0f, 1.0f, 1.0f, part->layer);
+                StageFx_DrawSprite(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3], 0.0f,
+                                   0.0f, 1.0f, 1.0f, &gStageFx->tex.entry[part->tex], part->layer);
             }
         }
     }
@@ -462,7 +462,7 @@ void StageFx_DrawListG(void) {
             if (part->isUsed && part->isShown) {
                 Vec4_Add(pos.f, part->pos, part->offset);
                 SET_DRAW_COLOR(color, part->light, part->alpha, 0.0f, 255)
-                func_001DB4B8(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
+                StageFx_DrawStanding(pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
                               &gStageFx->tex.entry[part->tex], part->layer);
             }
         }
@@ -588,9 +588,9 @@ void StageFx_DrawListH(void) {
         for (i = 0; i < gStageFx->maxH; i++, part++) {
             if (part->isUsed && part->isShown) {
                 SET_DRAW_COLOR(color, part->light, part->alpha, 255.0f, 255)
-                func_001DAA60(part->pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
-                              &gStageFx->tex.entry[part->tex], part->uv.f[0], part->uv.f[1], part->uv.f[2],
-                              part->uv.f[3], part->layer);
+                StageFx_DrawSprite(part->pos, mtx, part->size, part->angle, color[0], color[1], color[2], color[3],
+                                   part->uv.f[0], part->uv.f[1], part->uv.f[2], part->uv.f[3],
+                                   &gStageFx->tex.entry[part->tex], part->layer);
             }
         }
     }
@@ -725,9 +725,9 @@ void StageFx_DrawListI(void) {
                     }
                 }
                 Vec3_Lerp(dir.f, down, part->up, part->tilt);
-                func_001DA3E8(turn.m, dir, D_00344BE0);
+                StageFx_MakeLeanMtx(turn.m, dir, D_00344BE0);
                 SET_DRAW_COLOR(color, part->light, part->alpha, 128.0f, 128)
-                func_001DAF18(part->pos, turn, mtx, part->size, part->unk4C, 0.0f, part->unk50, color[0], color[1],
+                StageFx_DrawTurned(part->pos, turn, mtx, part->size, part->unk4C, 0.0f, part->unk50, color[0], color[1],
                               color[2], color[3] * rate, &gStageFx->tex.entry[part->tex], part->layer, 0.0f, 0.0f, 1.0f,
                               1.0f);
             }
@@ -853,7 +853,7 @@ void StageFx_AddLimbDust(s32 side, f32 light) {
 
             func_00208DE8(side, to.f, limb[i].to);
             Vec4_Sub(to.f, to.f, pos.f);
-            len = func_001DA640(to);
+            len = StageFx_GetLength(to);
             if (len > dist) {
                 num = len / dist + 1.0f;
                 Vec3_Scale(step, to.f, 1.0f / num);
