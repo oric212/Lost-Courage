@@ -71,10 +71,10 @@ s32 func_001EBFD8(void);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 void func_001F3FD8(EmitTexSet *tex, void *file);
-EftTask *func_001BC440(BodyFxParam *param);
-s32 func_001BC4B8(EftTask *task);
-s32 func_001BC598(EftTask *task, f32 *pos);
-s32 func_001BCA90(EftTask *task, s32 kind);
+EftTask *Swarm_Create(BodyFxParam *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_SetPos(EftTask *task, f32 *pos);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
 EftTask *Whirl_Create(BodyWhirlParam *param);
 void Whirl_Stop(EftTask *task);
 void Whirl_SetPos(EftTask *task, f32 *pos);
@@ -135,8 +135,8 @@ s32 BodyFx_Begin(s32 side, s32 kind) {
                                    group->fx.fileB, slot->side };
             Vec4_Copy(param.pos, slot->pos);
             Vec4_Copy(param.dir, slot->dir);
-            slot->task = func_001BC440(&param);
-            func_001BCA90(slot->task, 2);
+            slot->task = Swarm_Create(&param);
+            Swarm_SetKind(slot->task, 2);
         }
         {
             BodyWhirlParam whirl;
@@ -159,7 +159,7 @@ s32 BodyFx_End(s32 side) {
 
     slot->flags = 0;
     if (slot->kind == 0) {
-        func_001BC4B8(slot->task);
+        Swarm_Stop(slot->task);
         slot->task = NULL;
         Whirl_Stop(slot->whirl);
         slot->whirl = NULL;
@@ -183,7 +183,7 @@ void BodyFx_Update(void) {
         if (slot->flags != 0) {
             func_00208DE8(slot->side, slot->pos, slot->node);
             if (slot->kind == 0) {
-                func_001BC598(slot->task, slot->pos);
+                Swarm_SetPos(slot->task, slot->pos);
                 Whirl_SetPos(slot->whirl, slot->pos);
             }
         }

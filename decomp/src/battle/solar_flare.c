@@ -115,10 +115,10 @@ void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 void func_001F3FD8(FxTexD *tex, void *file);
 void func_001F3E78(FxTexA *tex, void *file);
-EftTask *func_001BC440(RingParam *param);
-s32 func_001BC4B8(EftTask *task);
-s32 func_001BC8D0(EftTask *task, f32 time);
-s32 func_001BCA90(EftTask *task, s32 kind);
+EftTask *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_SetRest(EftTask *task, f32 time);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
@@ -189,8 +189,8 @@ void SolarFlare_Term(EftTask *task) {
     for (i = 0; i < MODEL_NUM; i++) {
         func_001E7078(&flare->model[i]);
     }
-    func_001BC8D0(flare->ring, 1.0f);
-    func_001BC4B8(flare->ring);
+    Swarm_SetRest(flare->ring, 1.0f);
+    Swarm_Stop(flare->ring);
     flare->ring = NULL;
     EftRayBundle_End(&flare->rays);
     ScreenFlash_SetPaused(flare->white, 0);
@@ -342,8 +342,8 @@ void SolarFlare_UpdateFight(EftTask *task) {
                                  &files->ringColor[tex], flare->side };
             Vec4_Copy(param.pos, flare->pos);
             Vec4_Set(param.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-            flare->ring = func_001BC440(&param);
-            func_001BCA90(flare->ring, 2);
+            flare->ring = Swarm_Create(&param);
+            Swarm_SetKind(flare->ring, 2);
             flare->flags |= FLARE_RING;
         }
         if (!(flare->flags & FLARE_RAYS)) {
@@ -397,8 +397,8 @@ void SolarFlare_UpdateScene(EftTask *task) {
                              &files->ringColor[tex], flare->side };
         Vec4_Copy(param.pos, flare->pos);
         Vec4_Set(param.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-        flare->ring = func_001BC440(&param);
-        func_001BCA90(flare->ring, 2);
+        flare->ring = Swarm_Create(&param);
+        Swarm_SetKind(flare->ring, 2);
         flare->flags |= FLARE_RING;
     }
     if (!(flare->flags & FLARE_RAYS)) {

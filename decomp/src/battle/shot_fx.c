@@ -184,20 +184,20 @@ s32 ArcFx_SetStartDelay(void *task, f32 time);
 s32 ArcFx_SetEndDelay(void *task, f32 time);
 void ArcFx_SetOnTop(void *task);
 void ArcFx_SetKind(void *task, s32 isOn);
-void * func_001BC440(Fx4Param *param);
-void func_001BC4B8(void *task);
-void func_001BC508(void *task);
-s32 func_001BC558(void *task);
-void func_001BC598(void *task, f32 *pos);
-void func_001BC5F0(void *task, f32 *pos);
-void func_001BC778(void *task, f32 *dir);
-void func_001BC840(void *task, f32 size);
-s32 func_001BC888(void *task, f32 time);
-s32 func_001BC8D0(void *task, f32 time);
-void func_001BC970(void *task);
-void func_001BC9C0(void *task, s32 isOn);
-void func_001BCA90(void *task, s32 isOn);
-void func_001BCAE0(void *task, s32 isOn);
+void * Swarm_Create(Fx4Param *param);
+void Swarm_Stop(void *task);
+void Swarm_End(void *task);
+s32 Swarm_IsReady(void *task);
+void Swarm_SetPos(void *task, f32 *pos);
+void Swarm_MoveTo(void *task, f32 *pos);
+void Swarm_SetDir(void *task, f32 *dir);
+void Swarm_SetScale(void *task, f32 size);
+s32 Swarm_SetDelay(void *task, f32 time);
+s32 Swarm_SetRest(void *task, f32 time);
+void Swarm_SetOneView(void *task);
+void Swarm_SetLeaves(void *task, s32 isOn);
+void Swarm_SetKind(void *task, s32 isOn);
+void Swarm_SetClips(void *task, s32 isOn);
 void * func_001C08B8(Fx4Param *param);
 void func_001C0930(void *task);
 void func_001C0980(void *task);
@@ -1062,18 +1062,18 @@ void ShotFx_Update10(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
         Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
         param.pos[3] = 1.0f;
         Vec4_Copy(param.dir, dir);
-        *task = func_001BC440(&param);
-        func_001BC888(*task, part->fadeIn);
-        func_001BC8D0(*task, part->fadeOut);
+        *task = Swarm_Create(&param);
+        Swarm_SetDelay(*task, part->fadeIn);
+        Swarm_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_001BC970(*task);
+            Swarm_SetOneView(*task);
         }
         if (what & 0x80) {
-            func_001BC9C0(*task, 1);
+            Swarm_SetLeaves(*task, 1);
         }
-        func_001BCA90(*task, 1);
+        Swarm_SetKind(*task, 1);
         if (func_001F4588()) {
-            func_001BCAE0(*task, 1);
+            Swarm_SetClips(*task, 1);
         }
     }
     if (*task != NULL) {
@@ -1081,22 +1081,22 @@ void ShotFx_Update10(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
             at[3] = 1.0f;
             if (what & FX_JUMP) {
-                func_001BC5F0(*task, at);
+                Swarm_MoveTo(*task, at);
             } else {
-                func_001BC598(*task, at);
+                Swarm_SetPos(*task, at);
             }
         }
         if (what & FX_SIZE) {
-            func_001BC840(*task, size);
+            Swarm_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_001BC778(*task, dir);
+            Swarm_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_001BC508(*task);
+            Swarm_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001BC4B8(*task);
+            Swarm_Stop(*task);
         }
     }
 }
@@ -1477,12 +1477,12 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 8; i++) {
-            if (!func_001BC558(set->fx10[i])) {
+            if (!Swarm_IsReady(set->fx10[i])) {
                 set->fx10[i] = NULL;
             }
         }
         for (i = 0; i < 8; i++) {
-            if (!func_001BC558(set->fx11[i])) {
+            if (!Swarm_IsReady(set->fx11[i])) {
                 set->fx11[i] = NULL;
             }
         }

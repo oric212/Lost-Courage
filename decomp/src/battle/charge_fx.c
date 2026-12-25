@@ -129,12 +129,12 @@ s32 ArcFx_Stop(void *task);
 s32 ArcFx_SetPos(void *task, f32 *pos);
 s32 ArcFx_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
 s32 ArcFx_SetKind(void *task, s32 kind);
-void *func_001BC440(RingParam *param);
-s32 func_001BC4B8(void *task);
-s32 func_001BC598(void *task, f32 *pos);
-s32 func_001BC778(void *task, f32 *dir);
-s32 func_001BC918(void *task, FxTexD *tex, s32 texIdx, s32 color);
-s32 func_001BCA90(void *task, s32 kind);
+void *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(void *task);
+s32 Swarm_SetPos(void *task, f32 *pos);
+s32 Swarm_SetDir(void *task, f32 *dir);
+s32 Swarm_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
+s32 Swarm_SetKind(void *task, s32 kind);
 void *func_001CC978(GlowParam *param);
 s32 func_001CC9E8(void *task);
 s32 func_001CCAC8(void *task, f32 *pos);
@@ -187,9 +187,9 @@ void ChargeFx_Init(EftTask *task, void *arg) {
                          files->ringDesc[i], &files->ringColor[i][work->color], param->side };
         Vec4_Copy(p.pos, work->pos);
         Vec4_Copy(p.dir, work->dir);
-        work->ring[i] = func_001BC440(&p);
-        func_001BC918(work->ring[i], &files->ringTex[i].tex, 0, work->color);
-        func_001BCA90(work->ring[i], 2);
+        work->ring[i] = Swarm_Create(&p);
+        Swarm_SetTex(work->ring[i], &files->ringTex[i].tex, 0, work->color);
+        Swarm_SetKind(work->ring[i], 2);
     }
     {
         LightParam p;
@@ -231,8 +231,8 @@ void ChargeFx_Update(EftTask *task) {
     if (!func_001264F0(work->param.side)) {
         func_00208DE8(work->param.side, work->pos, work->param.node);
         for (i = 0; i < RING_NUM; i++) {
-            func_001BC598(work->ring[i], work->pos);
-            func_001BC778(work->ring[i], work->dir);
+            Swarm_SetPos(work->ring[i], work->pos);
+            Swarm_SetDir(work->ring[i], work->dir);
         }
         ArcFx_SetPos(work->light, work->pos);
         func_001CCAC8(work->glow, work->pos);
@@ -247,7 +247,7 @@ void ChargeFx_Update(EftTask *task) {
     }
     if (work->flags & CHARGE_ENDS) {
         for (i = 0; i < RING_NUM; i++) {
-            func_001BC4B8(work->ring[i]);
+            Swarm_Stop(work->ring[i]);
             work->ring[i] = NULL;
         }
         ArcFx_Stop(work->light);

@@ -157,12 +157,12 @@ void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
 void func_001F3FD8(RingTex *tex, void *file);
-EftTask *func_001BC440(RingParam *param);
-s32 func_001BC4B8(EftTask *task);
-s32 func_001BC558(EftTask *task);
-s32 func_001BC918(EftTask *task, RingTex *tex, s32 texIdx, s32 colorIdx);
-s32 func_001BC970(EftTask *task);
-s32 func_001BCA90(EftTask *task, s32 kind);
+EftTask *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_IsReady(EftTask *task);
+s32 Swarm_SetTex(EftTask *task, RingTex *tex, s32 texIdx, s32 colorIdx);
+s32 Swarm_SetOneView(EftTask *task);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, TexSet *tex, s32 side);
@@ -454,14 +454,14 @@ s32 CharaBurst_AddRings(CharaBurst *burst) {
         if (burst->isTurned[i]) {
             Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
         }
-        burst->ring[i] = func_001BC440(&param);
+        burst->ring[i] = Swarm_Create(&param);
         if (burst->flags & BURST_GUARD) {
-            func_001BC918(burst->ring[i], burst->ringTex, burst->texIdx[i], burst->colorIdx);
+            Swarm_SetTex(burst->ring[i], burst->ringTex, burst->texIdx[i], burst->colorIdx);
         }
         if (burst->flags & BURST_10) {
-            func_001BC970(burst->ring[i]);
+            Swarm_SetOneView(burst->ring[i]);
         }
-        func_001BCA90(burst->ring[i], 2);
+        Swarm_SetKind(burst->ring[i], 2);
     }
     return 1;
 }
@@ -473,7 +473,7 @@ void CharaBurst_EndRings(CharaBurst *burst) {
         return;
     }
     for (i = 0; i < burst->ringNum; i++) {
-        func_001BC4B8(burst->ring[i]);
+        Swarm_Stop(burst->ring[i]);
     }
 }
 
@@ -494,7 +494,7 @@ s32 CharaBurst_MoveRings(CharaBurst *burst) {
         return 0;
     }
     for (i = 0; i < burst->ringNum; i++) {
-        if (func_001BC558(burst->ring[i])) {
+        if (Swarm_IsReady(burst->ring[i])) {
             isAlive = 1;
         } else {
             burst->ring[i] = NULL;

@@ -219,8 +219,8 @@ void TwinFx_AddRings(EftTask *task) {
             if (!desc->isAhead[i]) {
                 Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
             }
-            work->ring[j][i] = func_001BC440(&param);
-            func_001BC918(work->ring[j][i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);
+            work->ring[j][i] = Swarm_Create(&param);
+            Swarm_SetTex(work->ring[j][i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);
         }
     }
 }
@@ -232,8 +232,8 @@ void TwinFx_MoveRings(EftTask *task) {
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
         for (j = 0; j < TWIN_NUM; j++) {
-            func_001BC598(work->ring[j][i], work->pos[j]);
-            func_001BC778(work->ring[j][i], work->dir[j]);
+            Swarm_SetPos(work->ring[j][i], work->pos[j]);
+            Swarm_SetDir(work->ring[j][i], work->dir[j]);
         }
     }
 }
@@ -246,7 +246,7 @@ s32 TwinFx_HasRings(EftTask *task) {
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
         for (j = 0; j < TWIN_NUM; j++) {
-            if (func_001BC558(work->ring[j][i])) {
+            if (Swarm_IsReady(work->ring[j][i])) {
                 isOn = 1;
             } else {
                 work->ring[j][i] = NULL;
@@ -263,7 +263,7 @@ void TwinFx_StopRings(EftTask *task) {
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
         for (j = 0; j < TWIN_NUM; j++) {
-            func_001BC4B8(work->ring[j][i]);
+            Swarm_Stop(work->ring[j][i]);
         }
     }
 }

@@ -105,13 +105,13 @@ void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 void func_001F3FD8(EmitTexSet *tex, void *file);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
-EftTask *func_001BC440(LimbRingParam *param);
-s32 func_001BC4B8(EftTask *task);
-s32 func_001BC558(EftTask *task); /* still there? */
-s32 func_001BC598(EftTask *task, f32 *pos);
-s32 func_001BC778(EftTask *task, f32 *dir);
-s32 func_001BC918(EftTask *task, void *texSet, s32 tex, s32 texNew);
-s32 func_001BCA90(EftTask *task, s32 kind);
+EftTask *Swarm_Create(LimbRingParam *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_IsReady(EftTask *task); /* still there? */
+s32 Swarm_SetPos(EftTask *task, f32 *pos);
+s32 Swarm_SetDir(EftTask *task, f32 *dir);
+s32 Swarm_SetTex(EftTask *task, void *texSet, s32 tex, s32 texNew);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
 EftTask *func_001CC978(LimbGlowParam *param);
 s32 func_001CC9E8(EftTask *task);
 s32 func_001CCA88(EftTask *task); /* still there? */

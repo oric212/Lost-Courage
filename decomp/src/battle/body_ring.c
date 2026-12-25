@@ -67,11 +67,11 @@ s32 func_001EBFD8(void);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 void func_001F3FD8(FxTexD *tex, void *file);
-EftTask *func_001BC440(RingParam *param);
-s32 func_001BC4B8(EftTask *task);
-s32 func_001BC598(EftTask *task, f32 *pos);
-s32 func_001BC8D0(EftTask *task, f32 time);
-s32 func_001BCA90(EftTask *task, s32 kind);
+EftTask *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_SetPos(EftTask *task, f32 *pos);
+s32 Swarm_SetRest(EftTask *task, f32 time);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 
@@ -111,16 +111,16 @@ void BodyRing_TaskInit(EftTask *task, void *param) {
                                  &files->color[tex], ring->side };
         Vec4_Copy(ringParam.pos, ring->pos);
         Vec4_Set(ringParam.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-        ring->ring = func_001BC440(&ringParam);
-        func_001BCA90(ring->ring, 2);
+        ring->ring = Swarm_Create(&ringParam);
+        Swarm_SetKind(ring->ring, 2);
     }
 }
 
 void BodyRing_TaskTerm(EftTask *task) {
     BodyRing *ring = task->work;
 
-    func_001BC8D0(ring->ring, 1.0f);
-    func_001BC4B8(ring->ring);
+    Swarm_SetRest(ring->ring, 1.0f);
+    Swarm_Stop(ring->ring);
     ring->ring = NULL;
 }
 
@@ -131,7 +131,7 @@ void BodyRing_TaskUpdate(EftTask *task) {
         return;
     }
     func_00208DE8(ring->side, ring->pos, NODE_CENTER);
-    func_001BC598(ring->ring, ring->pos);
+    Swarm_SetPos(ring->ring, ring->pos);
     ring->time -= 1.0f;
     if (ring->time <= 0.0f) {
         ring->flags |= RING_OVER;

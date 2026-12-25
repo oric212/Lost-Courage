@@ -284,3 +284,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - The link says `undefined reference` to a name that is no longer anywhere: a C file with `INCLUDE_ASM` is not assembled again when a symbol is renamed; delete its object under `build/src/`.
 - Float constants of a call loaded straight into `$f12`, `$f14` and copied from there, while ours takes them out of the loop: a parameter behind them has a conversion with a branch (`float` to `u32`). Write the conversion in the call and put the floats in front of it in the parameter list (`SoftPuff_Draw`).
 - `beq x,1; beqzl x; beq x,2` in a switch over 0, 1, 2, where ours has `slti`: the value is unsigned (`SoftPuff_Start`).
+- `slt x,(a register that is known to be 0),y; movz y,1,x` is `if (y < 1) y = 1;` on a whole number read before; as `y ? y : 1` it gives one `movz` (`Swarm_SetEnd`).
+- A pointer into a structure that is computed in the delay slot of the first branch was set above it: `start = &desc->start` among the declarations, not inside the `if` (`Swarm_UpdateSet`).
+- `product + part->x` and `part->x + product` choose different float registers; when only the numbers of the registers differ, swap the two sides (`Swarm_DrawStrips`).

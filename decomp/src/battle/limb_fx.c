@@ -217,9 +217,9 @@ void LimbFx_AddRings(EftTask *task) {
         if (!desc->isAhead[i]) {
             Vec3_Scale(param.dir.f, param.dir.f, -1.0f);
         }
-        work->ring[i] = func_001BC440(&param);
-        func_001BC918(work->ring[i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);
-        func_001BCA90(work->ring[i], 2);
+        work->ring[i] = Swarm_Create(&param);
+        Swarm_SetTex(work->ring[i], work->ringTex, desc->tex[i], desc->tex[i] + work->color);
+        Swarm_SetKind(work->ring[i], 2);
     }
 }
 
@@ -228,8 +228,8 @@ void LimbFx_MoveRings(EftTask *task) {
     s32 i;
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
-        func_001BC598(work->ring[i], work->pos);
-        func_001BC778(work->ring[i], work->dir);
+        Swarm_SetPos(work->ring[i], work->pos);
+        Swarm_SetDir(work->ring[i], work->dir);
     }
 }
 
@@ -239,7 +239,7 @@ s32 LimbFx_HasRings(EftTask *task) {
     s32 i;
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
-        if (func_001BC558(work->ring[i])) {
+        if (Swarm_IsReady(work->ring[i])) {
             isOn = 1;
         } else {
             work->ring[i] = NULL;
@@ -253,7 +253,7 @@ void LimbFx_StopRings(EftTask *task) {
     s32 i;
 
     for (i = 0; i < LIMB_RING_NUM; i++) {
-        func_001BC4B8(work->ring[i]);
+        Swarm_Stop(work->ring[i]);
     }
 }
 

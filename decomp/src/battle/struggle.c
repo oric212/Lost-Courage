@@ -189,10 +189,10 @@ void *Jet_Create(JetParam *param);
 void Jet_Stop(void *task);
 void Jet_SetPos(void *task, f32 *pos);
 void Jet_SetKind(void *task, s32 kind);
-void *func_001BC440(RingParam *param);
-void func_001BC4B8(void *task);
-void func_001BC598(void *task, f32 *pos);
-s32 func_001BCA90(void *task, s32 kind);
+void *Swarm_Create(RingParam *param);
+void Swarm_Stop(void *task);
+void Swarm_SetPos(void *task, f32 *pos);
+s32 Swarm_SetKind(void *task, s32 kind);
 void *ArcFx_Add(LightParam *param);
 void ArcFx_Stop(void *task);
 void ArcFx_SetPos(void *task, f32 *pos);
@@ -626,8 +626,8 @@ void Struggle_AddFx(EftTask *task) {
                              &kind->ringColor[i], effect->side };
         Vec4_Copy(param.pos.f, work->pos);
         Vec4_Set(param.dir.f, 0.0f, -1.0f, 0.0f, 1.0f);
-        work->ring[i] = func_001BC440(&param);
-        func_001BCA90(work->ring[i], 2);
+        work->ring[i] = Swarm_Create(&param);
+        Swarm_SetKind(work->ring[i], 2);
     }
     {
         s32 idx = Struggle_FindModel(task);
@@ -672,7 +672,7 @@ void Struggle_EndFx(EftTask *task) {
     }
     for (i = 0; i < RING_NUM; i++) {
         if (work->ring[i] != NULL) {
-            func_001BC4B8(work->ring[i]);
+            Swarm_Stop(work->ring[i]);
             work->ring[i] = NULL;
         }
     }
@@ -710,7 +710,7 @@ void Struggle_MoveFx(EftTask *task) {
     }
     for (i = 0; i < RING_NUM; i++) {
         Vec4_Copy(pos, work->pos);
-        func_001BC598(work->ring[i], pos);
+        Swarm_SetPos(work->ring[i], pos);
     }
     if (work->time % 10 == 0) {
         s32 idx = Struggle_FindModel(task);
@@ -758,7 +758,7 @@ void Struggle_MoveSceneFx(EftTask *task) {
     }
     for (i = 0; i < RING_NUM; i++) {
         Vec4_Copy(pos, work->pos);
-        func_001BC598(work->ring[i], pos);
+        Swarm_SetPos(work->ring[i], pos);
     }
     if (work->time % 6 == 0) {
         s32 idx = Struggle_FindModel(task);

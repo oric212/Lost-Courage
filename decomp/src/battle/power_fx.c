@@ -180,11 +180,11 @@ void Jet_Stop(void *task);
 void Jet_SetPos(void *task, f32 *pos);
 void Jet_SetRest(void *task, s32 time);
 void Jet_SetKind(void *task, s32 kind);
-void *func_001BC440(RingParam *param);
-s32 func_001BC4B8(void *task);
-s32 func_001BC598(void *task, f32 *pos);
-s32 func_001BC8D0(void *task, f32 time);
-s32 func_001BCA90(void *task, s32 kind);
+void *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(void *task);
+s32 Swarm_SetPos(void *task, f32 *pos);
+s32 Swarm_SetRest(void *task, f32 time);
+s32 Swarm_SetKind(void *task, s32 kind);
 void *ArcFx_Add(LightParam *param);
 void ArcFx_Stop(void *task);
 void ArcFx_SetPos(void *task, f32 *pos);
@@ -251,10 +251,10 @@ void PowerFx_Stop(EftTask *task) {
         Jet_Stop(work->jet[i]);
         work->jet[i] = NULL;
     }
-    func_001BC8D0(work->ring[0], data->ringRest);
-    func_001BC8D0(work->ring[1], data->ringRest2);
+    Swarm_SetRest(work->ring[0], data->ringRest);
+    Swarm_SetRest(work->ring[1], data->ringRest2);
     for (i = 0; i < RING_LOOP_NUM; i++) {
-        func_001BC4B8(work->ring[i]);
+        Swarm_Stop(work->ring[i]);
         work->ring[i] = NULL;
     }
     func_001E71D8(&work->model[0], data->modelTime);
@@ -304,8 +304,8 @@ void PowerFx_Init(EftTask *task, void *arg) {
         Vec4_Copy(p.pos.f, work->pos);
         p.pos.f[1] += data->ringY[i] * work->scale;
         Vec4_Set(p.dir.f, 0.0f, -1.0f, 0.0f, 1.0f);
-        work->ring[i] = func_001BC440(&p);
-        func_001BCA90(work->ring[i], 2);
+        work->ring[i] = Swarm_Create(&p);
+        Swarm_SetKind(work->ring[i], 2);
     }
     {
         f32 size = data->modelSize * work->scale;
@@ -364,7 +364,7 @@ void PowerFx_Update(EftTask *task) {
         for (i = 0; i < RING_LOOP_NUM; i++) {
             Vec4_Copy(pos, work->pos);
             pos[1] += data->ringY[i] * work->scale;
-            func_001BC598(work->ring[i], pos);
+            Swarm_SetPos(work->ring[i], pos);
         }
         Vec4_Copy(pos, work->pos);
         pos[1] += data->modelY * work->scale;
@@ -397,8 +397,8 @@ void PowerFx_Update(EftTask *task) {
                     Vec4_Copy(p.pos.f, work->pos);
                     p.pos.f[1] += data->ringY[3] * work->scale;
                     Vec4_Set(p.dir.f, 0.0f, -1.0f, 0.0f, 1.0f);
-                    work->ring[n] = func_001BC440(&p);
-                    func_001BCA90(work->ring[n], 2);
+                    work->ring[n] = Swarm_Create(&p);
+                    Swarm_SetKind(work->ring[n], 2);
                     work->ring[n] = NULL;
                 }
                 {
@@ -411,8 +411,8 @@ void PowerFx_Update(EftTask *task) {
                     Vec4_Copy(p.pos.f, work->pos);
                     p.pos.f[1] += data->burstRingY2 * work->scale;
                     Vec4_Set(p.dir.f, 0.0f, -1.0f, 0.0f, 1.0f);
-                    work->ring[n] = func_001BC440(&p);
-                    func_001BCA90(work->ring[n], 2);
+                    work->ring[n] = Swarm_Create(&p);
+                    Swarm_SetKind(work->ring[n], 2);
                     work->ring[n] = NULL;
                 }
                 {

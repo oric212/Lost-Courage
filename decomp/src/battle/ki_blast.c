@@ -261,16 +261,16 @@ void Jet_UseTex(void *task, FxTexB *tex, s32 image, s32 clutOffset);
 void Jet_SetStay(void *task, u8 isOn);
 void Jet_SetDelay(void *task, u8 time);
 void Jet_SetKind(void *task, s32 kind);
-void *func_001BC440(RingParam *param);
-s32 func_001BC4B8(void *task);
-s32 func_001BC508(void *task);
-s32 func_001BC558(void *task);
-s32 func_001BC598(void *task, f32 *pos);
-s32 func_001BC778(void *task, f32 *dir);
-s32 func_001BC888(void *task, f32 time);
-s32 func_001BC918(void *task, FxTexD *tex, s32 texIdx, s32 color);
-s32 func_001BC9C0(void *task, s32 isOn);
-s32 func_001BCA90(void *task, s32 kind);
+void *Swarm_Create(RingParam *param);
+s32 Swarm_Stop(void *task);
+s32 Swarm_End(void *task);
+s32 Swarm_IsReady(void *task);
+s32 Swarm_SetPos(void *task, f32 *pos);
+s32 Swarm_SetDir(void *task, f32 *dir);
+s32 Swarm_SetDelay(void *task, f32 time);
+s32 Swarm_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
+s32 Swarm_SetLeaves(void *task, s32 isOn);
+s32 Swarm_SetKind(void *task, s32 kind);
 void *ArcFx_Add(LightParam *param);
 void ArcFx_Stop(void *task);
 void ArcFx_Free(void *task);
@@ -425,7 +425,7 @@ void KiBlast_Stop(EftTask *task) {
         Jet_Stop(work->jet);
     }
     if (work->parts & PART_RING) {
-        func_001BC4B8(work->ring);
+        Swarm_Stop(work->ring);
         work->ring = NULL;
     }
     if (work->flags & BLAST_IS_MODEL) {
@@ -435,7 +435,7 @@ void KiBlast_Stop(EftTask *task) {
     } else {
         func_001C7220(work->trail);
         work->trail = NULL;
-        func_001BC4B8(work->startRing);
+        Swarm_Stop(work->startRing);
         work->startRing = NULL;
         func_001CC9E8(work->glow);
         work->glow = NULL;
@@ -450,7 +450,7 @@ void KiBlast_Free(EftTask *task) {
         work->jet = NULL;
     }
     if (work->parts & PART_RING) {
-        func_001BC508(work->ring);
+        Swarm_End(work->ring);
         work->ring = NULL;
     }
     if (work->flags & BLAST_IS_MODEL) {
@@ -460,7 +460,7 @@ void KiBlast_Free(EftTask *task) {
     } else {
         func_001C71F0(work->trail);
         work->trail = NULL;
-        func_001BC508(work->startRing);
+        Swarm_End(work->startRing);
         work->startRing = NULL;
         func_001CCA38(work->glow);
         work->glow = NULL;
@@ -575,9 +575,9 @@ void KiBlast_Init(EftTask *task, void *arg) {
                              work->blast.side };
             Vec4_Copy(p.pos.f, work->pos);
             Vec4_Copy(p.dir.f, work->dir);
-            work->startRing = func_001BC440(&p);
-            func_001BC918(work->startRing, &files->ring[0].tex, 0, work->color);
-            func_001BCA90(work->startRing, 0);
+            work->startRing = Swarm_Create(&p);
+            Swarm_SetTex(work->startRing, &files->ring[0].tex, 0, work->color);
+            Swarm_SetKind(work->startRing, 0);
         }
         }
         KiBlast_StartTrail(task);
@@ -634,13 +634,13 @@ void KiBlast_Init(EftTask *task, void *arg) {
         Vec3_Scale(back, work->dir, -1.0f);
         back[3] = 1.0f;
         Vec4_Copy(p.dir.f, back);
-        work->ring = func_001BC440(&p);
-        func_001BC918(work->ring, &files->ring[work->ringIdx].tex, 0, work->color);
+        work->ring = Swarm_Create(&p);
+        Swarm_SetTex(work->ring, &files->ring[work->ringIdx].tex, 0, work->color);
         if (!(work->flags & BLAST_IS_MODEL) && work->ringIdx != 3) {
-            func_001BC9C0(work->ring, 1);
+            Swarm_SetLeaves(work->ring, 1);
         }
-        func_001BC888(work->ring, 3.0f);
-        func_001BCA90(work->ring, 0);
+        Swarm_SetDelay(work->ring, 3.0f);
+        Swarm_SetKind(work->ring, 0);
     }
     func_001F3738(task, 0x2000);
 }
@@ -738,19 +738,19 @@ void KiBlast_Update(EftTask *task) {
         if (work->parts & PART_RING) {
             VuVec back;
 
-            func_001BC598(work->ring, work->pos);
+            Swarm_SetPos(work->ring, work->pos);
             Vec3_Scale(back, work->dir, -1.0f);
             back[3] = 1.0f;
-            func_001BC778(work->ring, back);
+            Swarm_SetDir(work->ring, back);
         }
         work->time -= 1.0f;
         if (work->time <= 0) {
             work->flags |= BLAST_ENDS;
         }
-        if (!func_001BC558(work->startRing)) {
+        if (!Swarm_IsReady(work->startRing)) {
             work->startRing = NULL;
         }
-        if (!func_001BC558(work->ring)) {
+        if (!Swarm_IsReady(work->ring)) {
             work->ring = NULL;
         }
         if (!Jet_IsReady(work->jet)) {

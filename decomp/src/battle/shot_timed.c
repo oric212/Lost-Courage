@@ -95,7 +95,7 @@ void HitSpark_Emit2(f32 *pos, s32 arg1);
 f32 Struggle_StartAt(f32 *pos);
 void Struggle_End(void);
 void Struggle_SetPos(f32 *pos);
-void func_001BCAE0(void *task, s32 isOn);
+void Swarm_SetClips(void *task, s32 isOn);
 void func_001C0CB0(void *task, s32 isOn);
 void func_001C7290(void *task, f32 *pos);
 void func_001C72E8(void *task, f32 *from, s32 isJump);
@@ -206,12 +206,12 @@ void ShotTimed_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
             }
             if (i == 11) {
                 if (set->fx11[j] != NULL) {
-                    func_001BCAE0(set->fx11[j], 1);
+                    Swarm_SetClips(set->fx11[j], 1);
                 }
             }
             if (i == 10) {
                 if (set->fx10[j] != NULL) {
-                    func_001BCAE0(set->fx10[j], 1);
+                    Swarm_SetClips(set->fx10[j], 1);
                 }
             }
         }
