@@ -42,10 +42,10 @@ bool EeRuntime::dispatchGuestBranch(std::uint8_t* rdram, R5900Context* context, 
         float value; // Addresses below 32 name a VU0 float register (its x field).
         if(float_watch_address<32)value=_mm_cvtss_f32(context->vu0_vf[float_watch_address]); else std::memcpy(&value,rdram+float_watch_address,4);
         if(!(std::fabs(value)<=float_watch_limit)) {
+            const auto reg=[context](int n) {return static_cast<std::uint32_t>(context->r[n].low);};
             char text[360];std::snprintf(text,sizeof text,"Float watch 0x%X: %g before the call 0x%X -> 0x%X (previous call 0x%X -> 0x%X, thread %u; v0 0x%X v1 0x%X a0 0x%X a1 0x%X s0 0x%X s1 0x%X s2 0x%X ra 0x%X)",
                 float_watch_address,value,source,target,last_branch_source_,last_branch_target_,current_thread_id,
-                unsigned(context->r[2].low),unsigned(context->r[3].low),unsigned(context->r[4].low),unsigned(context->r[5].low),
-                unsigned(context->r[16].low),unsigned(context->r[17].low),unsigned(context->r[18].low),unsigned(context->r[31].low));
+                reg(2),reg(3),reg(4),reg(5),reg(16),reg(17),reg(18),reg(31));
             float_watch_address=0;throw std::runtime_error(text);
         }
     }

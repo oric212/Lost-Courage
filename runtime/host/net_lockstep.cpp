@@ -9,38 +9,12 @@
 #include <iostream>
 #include <random>
 #include <thread>
-#ifdef _WIN32
 #define NOMINMAX
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #pragma comment(lib,"ws2_32.lib")
 #ifndef SIO_UDP_CONNRESET
 #define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR,12)
-#endif
-namespace {
-using SocketLength=int;
-using PollEntry=WSAPOLLFD;
-int pollSockets(std::vector<PollEntry>& entries,int ms) {return WSAPoll(entries.data(),ULONG(entries.size()),ms);}
-std::string socketError() {return "Winsock error "+std::to_string(WSAGetLastError());}
-}
-#else
-// Linux: the same BSD sockets under their own names.
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <netinet/in.h>
-#include <poll.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#include <cerrno>
-namespace {
-using SOCKET=int;
-constexpr SOCKET INVALID_SOCKET=-1;
-int closesocket(SOCKET s) {return ::close(s);}
-using SocketLength=socklen_t;
-using PollEntry=pollfd;
-int pollSockets(std::vector<PollEntry>& entries,int ms) {return ::poll(entries.data(),nfds_t(entries.size()),ms);}
-std::string socketError() {return std::string("error: ")+std::strerror(errno);}
-}
 #endif
 
 // Packets: "BT2L", a kind byte, then little-endian fields.
@@ -418,15 +392,13 @@ public:
     static constexpr unsigned hard_ports=256,probes_per_tick=25; // A tick is 100 ms: 250 probes a second.
     // One IPv6 socket that also carries IPv4 (as ::ffff:a.b.c.d), so both kinds of address work without a second port.
     UdpTransport(bool host,const std::vector<connection_code::Address>& targets,std::uint16_t port,bool stun,bool hard):host_(host),made_(Clock::now()) {
-#ifdef _WIN32
         WSADATA data;
         if(WSAStartup(MAKEWORD(2,2),&data))throw std::runtime_error("Online session: Winsock did not start");
         started_=true;
-#endif
         main_=openSocket(host?port:0);
         if(main_==INVALID_SOCKET)throw error("port "+std::to_string(port)+" cannot be opened (another program may use it)");
         active_=main_;
-        sockaddr_in6 local{};SocketLength size=sizeof local;getsockname(main_,reinterpret_cast<sockaddr*>(&local),&size);
+        sockaddr_in6 local{};int size=sizeof local;getsockname(main_,reinterpret_cast<sockaddr*>(&local),&size);
         port_=ntohs(local.sin6_port);
         for(const auto& t:targets) {
             Target at{};at.hard=t.changes_port;
@@ -450,9 +422,7 @@ public:
     ~UdpTransport() override {
         closeExtras(INVALID_SOCKET);
         if(main_!=INVALID_SOCKET)closesocket(main_);
-#ifdef _WIN32
         if(started_)WSACleanup();
-#endif
     }
     void send(std::span<const std::uint8_t> packet) override {
         if(has_peer_) {sendFrom(active_,peer_,packet);return;}
@@ -482,10 +452,10 @@ public:
             // Waits in short slices, so STUN, punches and probes keep going while a field or the connection waits.
             const auto left=std::chrono::duration_cast<std::chrono::milliseconds>(std::max(std::min(deadline-Clock::now(),
                 Clock::duration(std::chrono::milliseconds(50))),Clock::duration::zero()));
-            std::vector<PollEntry> polled;
+            std::vector<WSAPOLLFD> polled;
             polled.push_back({main_,POLLRDNORM,0});
             for(const SOCKET s:extras_)polled.push_back({s,POLLRDNORM,0});
-            if(pollSockets(polled,int(left.count()))<=0) {
+            if(WSAPoll(polled.data(),ULONG(polled.size()),int(left.count()))<=0) {
                 if(Clock::now()>=deadline)return std::nullopt;
                 continue;
             }
@@ -499,19 +469,14 @@ public:
 private:
     static constexpr std::array<std::uint8_t,4> punch_magic{'B','T','2','P'};
     struct Target {sockaddr_in6 at{};bool hard=false;};
-    std::runtime_error error(const std::string& what) {return std::runtime_error("Online session: "+what+" ("+socketError()+")");}
+    std::runtime_error error(const std::string& what) {return std::runtime_error("Online session: "+what+" (Winsock error "+std::to_string(WSAGetLastError())+")");}
     static SOCKET openSocket(std::uint16_t port) {
         const SOCKET s=::socket(AF_INET6,SOCK_DGRAM,IPPROTO_UDP);
         if(s==INVALID_SOCKET)return s;
-#ifdef _WIN32
         DWORD v6_only=0;setsockopt(s,IPPROTO_IPV6,IPV6_V6ONLY,reinterpret_cast<const char*>(&v6_only),sizeof v6_only);
         // A datagram to a port nobody listens on would make the next receive fail; it is only a lost packet.
         BOOL report=FALSE;DWORD returned=0;
         WSAIoctl(s,SIO_UDP_CONNRESET,&report,sizeof report,nullptr,0,&returned,nullptr,nullptr);
-#else
-        // Linux reports an unreachable port only to connected sockets, which these are not.
-        int v6_only=0;setsockopt(s,IPPROTO_IPV6,IPV6_V6ONLY,&v6_only,sizeof v6_only);
-#endif
         sockaddr_in6 local{};local.sin6_family=AF_INET6;local.sin6_addr=in6addr_any;local.sin6_port=htons(port);
         if(::bind(s,reinterpret_cast<sockaddr*>(&local),sizeof local)) {closesocket(s);return INVALID_SOCKET;}
         return s;
@@ -525,7 +490,7 @@ private:
         if(found->ai_family==AF_INET6)std::memcpy(&out,found->ai_addr,sizeof out);
         else {
             const auto* v4=reinterpret_cast<const sockaddr_in*>(found->ai_addr);
-            out.sin6_addr.s6_addr[10]=0xFF;out.sin6_addr.s6_addr[11]=0xFF;std::memcpy(&out.sin6_addr.s6_addr[12],&v4->sin_addr,4);
+            out.sin6_addr.u.Byte[10]=0xFF;out.sin6_addr.u.Byte[11]=0xFF;std::memcpy(&out.sin6_addr.u.Byte[12],&v4->sin_addr,4);
         }
         freeaddrinfo(found);
         return true;
@@ -535,7 +500,7 @@ private:
     static bool isV4(const sockaddr_in6& a) {return IN6_IS_ADDR_V4MAPPED(&a.sin6_addr);}
     static std::string text(const sockaddr_in6& a) {
         char out[INET6_ADDRSTRLEN]{};
-        if(isV4(a))inet_ntop(AF_INET,&a.sin6_addr.s6_addr[12],out,sizeof out);
+        if(isV4(a))inet_ntop(AF_INET,&a.sin6_addr.u.Byte[12],out,sizeof out);
         else inet_ntop(AF_INET6,&a.sin6_addr,out,sizeof out);
         return std::string(out)+":"+std::to_string(ntohs(a.sin6_port));
     }
@@ -546,9 +511,9 @@ private:
         if(probe==INVALID_SOCKET)return {};
         std::string out;
         sockaddr_in6 to{};to.sin6_family=AF_INET6;to.sin6_port=htons(53);inet_pton(AF_INET6,"2001:4860:4860::8888",&to.sin6_addr);
-        sockaddr_in6 local{};SocketLength size=sizeof local;
+        sockaddr_in6 local{};int size=sizeof local;
         if(!::connect(probe,reinterpret_cast<sockaddr*>(&to),sizeof to) && !getsockname(probe,reinterpret_cast<sockaddr*>(&local),&size)
-           && (local.sin6_addr.s6_addr[0]&0xE0)==0x20) {
+           && (local.sin6_addr.u.Byte[0]&0xE0)==0x20) {
             char found[INET6_ADDRSTRLEN]{};
             if(inet_ntop(AF_INET6,&local.sin6_addr,found,sizeof found))out=found;
         }
@@ -583,7 +548,7 @@ private:
     // returned. The first that gets through decides the address and socket the session uses.
     std::optional<std::vector<std::uint8_t>> take(SOCKET s) {
         std::vector<std::uint8_t> packet(1500);
-        sockaddr_in6 from{};SocketLength from_size=sizeof from;
+        sockaddr_in6 from{};int from_size=sizeof from;
         const int size=::recvfrom(s,reinterpret_cast<char*>(packet.data()),int(packet.size()),0,reinterpret_cast<sockaddr*>(&from),&from_size);
         if(size<0)return std::nullopt;
         packet.resize(std::size_t(size));
@@ -658,10 +623,7 @@ private:
             }
         }
     }
-    bool host_,has_peer_=false;
-#ifdef _WIN32
-    bool started_=false; // Winsock was started (WSAStartup).
-#endif
+    bool host_,started_=false,has_peer_=false;
     Clock::time_point made_;
     SOCKET main_=INVALID_SOCKET,active_=INVALID_SOCKET;std::uint16_t port_=0;
     std::vector<SOCKET> extras_;std::size_t extra_turn_=0; // A hard side's opened ports.

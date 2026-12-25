@@ -11,7 +11,6 @@
 //   given, the same dump, and the code given.
 // The game program explains each of these codes to the player (host/stop_reasons.h).
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -145,6 +144,3 @@ inline void install(const std::filesystem::path& dumps,std::function<std::string
     ULONG guarantee=64*1024;SetThreadStackGuarantee(&guarantee);
 }
 }
-#else
-#include "host/linux/crash_handler.h"
-#endif

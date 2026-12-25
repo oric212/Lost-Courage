@@ -4,7 +4,6 @@
 // it, the number of samples and, for a place in another module, the program's code that called it. `tools/perf/profile_report.py` turns the offsets into function
 // names with the linker's map file. Callers inside the program are not noted.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -139,20 +138,3 @@ private:
     std::vector<Sample> samples_;unsigned unwind_faults_=0;
     std::atomic<bool> stop_{false};std::thread sampler_;
 };
-#else
-#include <atomic>
-#include <cstdlib>
-#include <stdexcept>
-#include <string>
-
-// Linux has no such sampler: the system's profiler covers it (`perf record -g` on the runtime program, then
-// `perf report`). Asking for one stops the run with that advice instead of running without it.
-class SampleProfiler {
-public:
-    static inline std::atomic<bool> window{true};
-    static void sampleThisThreadIfNamed(const std::string&) {if(std::getenv("BT2_SAMPLE_THREAD"))SampleProfiler("");}
-    explicit SampleProfiler(const std::string&,bool=false) {
-        throw std::runtime_error("BT2_SAMPLE_PROFILE is not available on Linux: profile the run with perf record -g instead");
-    }
-};
-#endif

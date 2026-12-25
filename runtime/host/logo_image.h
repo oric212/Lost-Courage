@@ -3,7 +3,6 @@
 // build from assets/launcher/logo.png). Read with the Windows imaging component and scaled with its
 // high-quality filter to the size a screen needs; without the file the screen has no logo.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -49,6 +48,3 @@ struct LogoImage {
         return image;
     }
 };
-#else
-#include "host/linux/logo_image.h"
-#endif

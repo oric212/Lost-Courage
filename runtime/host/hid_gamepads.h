@@ -5,7 +5,6 @@
 // A scanning thread looks for new pads every second; each pad is read on its own thread, because HID
 // reports arrive when the controller sends them. Pads are listed in the order they were found.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -249,4 +248,3 @@ private:
     std::atomic<bool> stop_{false};
     std::thread thread_; // Last member: it starts in the constructor and uses the others.
 };
-#endif

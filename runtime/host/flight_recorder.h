@@ -119,11 +119,7 @@ public:
         std::error_code error;
         fs::create_directories(folder,error);
         std::time_t now=std::time(nullptr);std::tm local{};
-#ifdef _WIN32
         localtime_s(&local,&now);
-#else
-        localtime_r(&now,&local);
-#endif
         char name[64];std::strftime(name,sizeof name,"record-%Y-%m-%d-%H%M%S.txt",&local);
         const fs::path path=folder/name;
         {

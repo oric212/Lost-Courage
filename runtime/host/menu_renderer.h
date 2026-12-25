@@ -11,7 +11,6 @@
 // The in-game menu is shown on the dark haze alone. Everything is drawn by this code with a system
 // font; no artwork of the console's menu is used.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -20,10 +19,6 @@
 #endif
 #include "host/utf8.h"
 #include <windows.h>
-#else
-#include "host/utf8.h"
-#include "host/linux/gdi_drawing.h" // The same drawing calls, in software (FreeType for the text).
-#endif
 #include <algorithm>
 #include <array>
 #include <cmath>

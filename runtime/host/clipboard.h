@@ -8,12 +8,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#ifdef _WIN32
 #include <windows.h>
-#else
-#include "host/linux/sdl_host.h"
-#include "host/utf8.h"
-#endif
 
 namespace clipboard {
 // The first connection code in `text`, as written there: a chat line such as "my code: SC07-3ZKY" gives "SC07-3ZKY".
@@ -69,7 +64,6 @@ inline std::string plainText(std::wstring_view wide) {
     return out;
 }
 
-#ifdef _WIN32
 inline bool open(HWND owner) {
     for(int attempt=0;attempt<25;++attempt) {
         if(OpenClipboard(owner))return true;
@@ -108,13 +102,4 @@ inline std::string text(HWND owner) {
     CloseClipboard();
     return out;
 }
-#else
-// Linux: SDL's clipboard (the desktop's, X11's or Wayland's), which keeps the text while the program runs.
-inline bool copy(SDL_Window*,std::string_view text) {return SDL_SetClipboardText(std::string(text).c_str());}
-inline std::string text(SDL_Window*) {
-    std::string out;
-    if(char* clip=SDL_GetClipboardText()) {out=plainText(wideFromUtf8(clip));SDL_free(clip);}
-    return out;
-}
-#endif
 }

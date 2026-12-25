@@ -1,9 +1,5 @@
-// The running program's own file: its folder holds the assets and the runtime program (runtime/game/game_main.cpp),
-// and an online battle hashes it so two different builds refuse each other (probe/online_session.cpp).
+// Where this program's own file lies: its folder holds `game` (the compiled C), and online battles compare the file.
 #pragma once
-#include <filesystem>
-#include <stdexcept>
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -11,18 +7,16 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <filesystem>
+#include <stdexcept>
+#include <string>
 
 inline std::filesystem::path programPath() {
-    wchar_t path[MAX_PATH];
-    const DWORD length=GetModuleFileNameW(nullptr,path,MAX_PATH);
-    if(!length || length==MAX_PATH)throw std::runtime_error("The program's path is not found");
-    return std::filesystem::path(path);
+    // The length is not told beforehand: the buffer grows until the name fits.
+    for(std::wstring name(256,L'\0');name.size()<=32768;name.resize(name.size()*2)) {
+        const DWORD used=GetModuleFileNameW(nullptr,name.data(),DWORD(name.size()));
+        if(used==0)break;
+        if(used<name.size()) {name.resize(used);return name;}
+    }
+    throw std::runtime_error("Windows does not name this program's file");
 }
-#else
-inline std::filesystem::path programPath() {
-    std::error_code error;
-    auto path=std::filesystem::read_symlink("/proc/self/exe",error);
-    if(error)throw std::runtime_error("The program's path is not found");
-    return path;
-}
-#endif

@@ -16,7 +16,6 @@
 #include <functional>
 #include <optional>
 #include <string>
-#include <thread>
 
 class MenuHost {
 public:
@@ -93,22 +92,18 @@ public:
             auto drawn=renderer_.draw(menu.screen(),width,height,double(ms())/1000.0,menu.depth()==1,prompt_,backdrop);
             if(close_after_ms)last_drawn=drawn;
             window_.present(drawn,title);
-            std::this_thread::sleep_for(std::chrono::milliseconds(15));
+            Sleep(15);
         }
         return !window_.closed();
     }
 
     static std::string keyName(unsigned key) {
         if(!key)return "none";
-#ifdef _WIN32
         char name[64]{};
         UINT scan=MapVirtualKeyA(key,MAPVK_VK_TO_VSC);
         // The arrow and editing keys share scan codes with the number pad: mark them as the extended ones.
         if(key>=0x21 && key<=0x2E)scan|=0x100;
         if(scan && GetKeyNameTextA(LONG(scan<<16),name,sizeof name)>0)return name;
-#else
-        if(const std::string name=virtual_keys::name(key);!name.empty())return name;
-#endif
         return "key "+std::to_string(key);
     }
     // `text` on the clipboard, owned by the window (host/clipboard.h); false when the clipboard stayed busy or the

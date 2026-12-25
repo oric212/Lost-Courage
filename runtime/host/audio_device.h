@@ -4,7 +4,6 @@
 // `queue_frames` are waiting, a write sleeps. A run that is slower than the game lets the device run
 // dry, which is heard as gaps and counted in `dry`.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -78,6 +77,3 @@ private:
     unsigned channels_,queue_frames_,queued_=0;
     std::array<Buffer,32> buffers_;
 };
-#else
-#include "host/linux/audio_device.h"
-#endif

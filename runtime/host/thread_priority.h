@@ -12,7 +12,6 @@
 // 12.6 ms instead of 31 (docs/plans/ee/RESPONSIVENESS_PLAN.md, step 4). With fewer than 6 cores it does nothing:
 // the other threads need them. BT2_GAME_CORE=off leaves the threads where Windows puts them.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -69,24 +68,3 @@ inline std::string reserveCoreForTheGame() {
     game_has_own_core=true;
     return "a core of its own (logical processors "+logical+"); the port's other threads on the other "+std::to_string(cores.size()-1)+" cores";
 }
-#elif defined(__linux__)
-#include <sys/resource.h>
-#include <unistd.h>
-#include <string>
-#include <thread>
-
-// Linux shares the processor by weight rather than by priority: a nice value of 10 gives the thread about a tenth of
-// a game thread's share while both want the processor, and all of it while the game's threads wait.
-inline void giveWayToTheGame() {setpriority(PRIO_PROCESS,id_t(gettid()),10);}
-// Linux: no core is set aside for the game (the scheduler moves threads less). As on Windows the in-between pictures'
-// threads give way only where they compete with it: on processors with fewer than 6 cores (12 logical processors).
-inline bool game_has_own_core=false;
-inline void giveWayToTheGameIfSharing() {if(std::thread::hardware_concurrency()<12)giveWayToTheGame();}
-inline std::string reserveCoreForTheGame() {return {};}
-#else
-#include <string>
-inline void giveWayToTheGame() {}
-inline bool game_has_own_core=false;
-inline void giveWayToTheGameIfSharing() {}
-inline std::string reserveCoreForTheGame() {return {};}
-#endif

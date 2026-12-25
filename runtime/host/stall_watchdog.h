@@ -8,7 +8,6 @@
 // message loop, which Windows keeps while the window is dragged or resized), a debugger attached, and the PC asleep
 // (a check that comes far later than asked restarts the count).
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -85,6 +84,3 @@ inline void start(std::chrono::milliseconds limit) {
     }).detach();
 }
 }
-#else
-#include "host/linux/stall_watchdog.h"
-#endif

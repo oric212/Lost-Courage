@@ -2,7 +2,6 @@
 // clock for a process whose window is not in front or whose threads wake in short bursts, which a
 // paced game's threads do every frame. Games opt out; nothing else changes.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -18,6 +17,3 @@ inline void stopPowerThrottling() {
     state.StateMask=0; // Both off: full speed, and the timer resolution asked for is kept.
     SetProcessInformation(GetCurrentProcess(),ProcessPowerThrottling,&state,sizeof state);
 }
-#else
-inline void stopPowerThrottling() {}
-#endif

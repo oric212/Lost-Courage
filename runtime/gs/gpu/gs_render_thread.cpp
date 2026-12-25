@@ -17,14 +17,12 @@ GsRenderThread::GsRenderThread(Consumer consumer,std::function<void()> on_start)
     filling_.bytes.reserve(chunk_bytes);
     thread_=std::thread([this,on_start=std::move(on_start)] {
         id_=std::this_thread::get_id();
-#ifdef _WIN32
         // BT2_SAMPLE_GS_THREADS=<prefix> (diagnostic): each GS thread samples itself into <prefix>-<n>.txt,
         // n counting the threads in their order of creation (tools/perf/profile_report.py reads them).
         static std::atomic<unsigned> created{0};
         std::unique_ptr<SampleProfiler> profiler;
         if(const char* prefix=std::getenv("BT2_SAMPLE_GS_THREADS"))
             profiler=std::make_unique<SampleProfiler>(std::string(prefix)+"-"+std::to_string(created++)+".txt");
-#endif
         if(on_start)on_start();
         run();
     });

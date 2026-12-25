@@ -1,5 +1,4 @@
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -309,6 +308,3 @@ private:
         }
     }
 };
-#else
-#include "host/linux/viewer_window.h"
-#endif

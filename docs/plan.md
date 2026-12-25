@@ -93,6 +93,7 @@ Each step ends with a playable game and a commit.
 4. **The rest of the game's code:** the 14 functions for the hardware.
    *Done when* no recompiled function of the game's own code runs.
 5. **Extras** connected again, one at a time.
+6. **Linux** (the user, 2026-12-25): support of our own, written from scratch later. Until then the program is for Windows only.
 
 ## How it is checked
 

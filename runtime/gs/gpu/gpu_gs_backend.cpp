@@ -24,7 +24,6 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <span>
-#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -60,6 +59,7 @@ struct GpuGsBackend::State {
     ParallelGS::GSInterface gs;
     std::unique_ptr<NativePasses> native; // After the GS: unhooked first.
     std::shared_ptr<HdTexturePack> pack; // After the GS: destroyed first. Shared with a second renderer on the device.
+    unsigned samples=1; // Per pixel (super-sampling).
     bool high_resolution=false,timestamps=false;unsigned scanouts=0;
     std::atomic<bool> quad_resolution{false};
     Vulkan::ImageHandle picture; // The last scanout.
@@ -131,24 +131,9 @@ void GpuGsBackend::init(unsigned super_sampling) {
     // window presenter's thread (gpu_window_presenter.h); 3: the HD textures' loader (hd_texture_pack.h).
     state->context->set_num_thread_indices(4);
     // The surface extensions let the window presenter make a swapchain on this device.
-#ifdef _WIN32
-    std::vector<const char*> instance_extensions{"VK_KHR_surface","VK_KHR_win32_surface"};
-#else
-    // Linux: the window's desktop is Wayland or X11, whichever SDL3 chose (host/linux/viewer_window.h); every one of
-    // their surface extensions the system has is asked for.
-    std::vector<const char*> instance_extensions{"VK_KHR_surface"};
-    {
-        std::uint32_t count=0;
-        vkEnumerateInstanceExtensionProperties(nullptr,&count,nullptr);
-        std::vector<VkExtensionProperties> available(count);
-        vkEnumerateInstanceExtensionProperties(nullptr,&count,available.data());
-        for(const char* surface:{"VK_KHR_wayland_surface","VK_KHR_xlib_surface","VK_KHR_xcb_surface"})
-            if(std::any_of(available.begin(),available.end(),[surface](const VkExtensionProperties& e){return std::strcmp(e.extensionName,surface)==0;}))
-                instance_extensions.push_back(surface);
-    }
-#endif
+    const char* instance_extensions[]{"VK_KHR_surface","VK_KHR_win32_surface"};
     const char* device_extensions[]{"VK_KHR_swapchain"};
-    if(!state->context->init_instance_and_device(instance_extensions.data(),unsigned(instance_extensions.size()),device_extensions,1,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT))
+    if(!state->context->init_instance_and_device(instance_extensions,2,device_extensions,1,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT))
         throw std::runtime_error("GPU GS: no usable Vulkan device");
     state->device->set_context(*state->context);
     state->device->init_frame_contexts(frame_contexts);
@@ -158,7 +143,7 @@ void GpuGsBackend::init(unsigned super_sampling) {
     // The pipelines BT2 draws with compiled first, with the native passes' programs (pipeline_warmup.h).
     pipeline_warmup::install(*state->device);
     options.before_precompile=[device=state->device.get()] {NativePasses::preparePrograms(*device);pipeline_warmup::compileKnown(*device);};
-    state->high_resolution=super_sampling>=4;
+    state->samples=super_sampling;state->high_resolution=super_sampling>=4;
     if(!state->gs.init(state->device.get(),options))throw std::runtime_error("GPU GS: paraLLEl-GS initialization failed");
     // Its flushes only submit: the device changes its frame at a flip, a readback or a picture shown
     // (flush, readback, the window presenter), never in the middle of a frame on the GS thread, where it
@@ -219,7 +204,7 @@ void GpuGsBackend::initShared(GpuGsBackend& primary,unsigned super_sampling) {
     // BT2_IN_BETWEEN_GRAPHICS_QUEUE=1 keeps it on the graphics queue (for comparisons).
     options.compute_queue=!std::getenv("BT2_IN_BETWEEN_GRAPHICS_QUEUE");
     if(options.compute_queue)state->queue=Vulkan::CommandBuffer::Type::AsyncCompute;
-    state->high_resolution=super_sampling>=4;
+    state->samples=super_sampling;state->high_resolution=super_sampling>=4;
     if(!state->gs.init(state->device.get(),options))throw std::runtime_error("GPU GS: paraLLEl-GS initialization failed (second renderer)");
     // Its flushes only submit: the primary moves the shared device to its next frame context, so this
     // renderer can flush while the primary's frame is open.
@@ -289,13 +274,14 @@ std::span<const std::uint32_t> GpuGsBackend::readVram() {
 }
 
 namespace {
-// The part of paraLLEl-GS's GS memory buffer a kept state holds: its lower half. The buffer holds GS memory in 4 MB
-// slices (single-rate, reference, one per sample) and the same slices again in its upper half, a read-only cache that
-// paraLLEl-GS fills from the lower half right before each read of it (the pages a copy reads, a depth's slices before
-// shading reads them as a texture: gs_renderer.cpp, "Upper half of VRAM is reserved for read-only caching"). So the
-// upper half carries nothing from one batch of work to the next, and a state copy moves half the buffer (72 MB at 16
-// samples instead of 144, twice a flip with 60 fps; adapted from the Linux fork's smooth-motion work, 2026-12-06).
-VkDeviceSize keptVramSize(const Vulkan::Buffer& vram) {return vram.get_create_info().size/2;}
+// What a kept state copies of paraLLEl-GS's buffer. The renderer works in slices of 4 MB from its start: GS memory as it
+// reads, and with super-sampling the value each word had when its samples were written, then one slice per sample. What
+// lies behind them is the renderer's own scratch space (it fills it just before each use), or room for more samples than
+// are drawn now (GpuGsBackend::setSuperSampling): neither belongs to the state.
+VkDeviceSize stateSize(const ParallelGS::GSInterface& gs,unsigned samples) {
+    const VkDeviceSize slice=gs.get_vram_size(),whole=gs.get_vram_buffer().get_create_info().size;
+    return whole>2*slice?slice*(2+(samples>1?samples:0)):slice;
+}
 
 // Copies between buffers on `queue`, each of `to`'s size (`from` at least as large), ordered after all earlier work on
 // it and before all later, and after `wait` (a semaphore of work on another queue; may be empty). Returns a semaphore of
@@ -312,7 +298,7 @@ Vulkan::Semaphore copyBuffers(Vulkan::Device& device,Vulkan::CommandBuffer::Type
     gpu_when_log::mark(device,*cmd,wait && queue==Vulkan::CommandBuffer::Type::AsyncCompute?"take":"keep");
     bool first=true;
     for(const auto& [to,from]:copies) {
-        // The first pair is GS memory: `first_size` of it (keptVramSize); the others whole.
+        // The first pair is GS memory: `first_size` of it (stateSize); the others whole.
         const VkDeviceSize to_size=to->get_create_info().size,from_size=from->get_create_info().size;
         const VkDeviceSize size=first?first_size:to_size;
         if(first?(size>to_size || size>from_size):to_size!=from_size)throw std::runtime_error("GPU GS: state copy between buffers of unfitting sizes");
@@ -336,10 +322,10 @@ void GpuGsBackend::keepState(unsigned slot) {
     if(!k.vram) {
         Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;
         info.usage=VK_BUFFER_USAGE_TRANSFER_SRC_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-        info.size=keptVramSize(vram);k.vram=s.device->create_buffer(info);
+        info.size=stateSize(s.gs,s.samples);k.vram=s.device->create_buffer(info);
         info.size=clut.get_create_info().size;k.clut=s.device->create_buffer(info);
     }
-    k.written=copyBuffers(*s.device,s.queue,std::move(k.read),{{k.vram.get(),&vram},{k.clut.get(),&clut}},keptVramSize(vram),
+    k.written=copyBuffers(*s.device,s.queue,std::move(k.read),{{k.vram.get(),&vram},{k.clut.get(),&clut}},stateSize(s.gs,s.samples),
                            s.timestamps?"state kept (keepState)":nullptr);
 }
 
@@ -364,8 +350,8 @@ void GpuGsBackend::takeState(const GpuGsBackend& primary,unsigned slot) {
         auto& k=p.kept.at(slot);
         if(!k.vram)throw std::runtime_error("GPU GS: no kept state in that slot");
         // A slot taken again waits for nothing new: the queue waited for its copy the first time.
-        // Both renderers' buffers are made alike (the same samples): the kept half fills this one's lower half.
-        if(k.vram->get_create_info().size!=keptVramSize(s.gs.get_vram_buffer()))throw std::runtime_error("GPU GS: kept state of another GS memory size");
+        // Both renderers draw with the same samples, so their states have the same slices.
+        if(k.vram->get_create_info().size!=stateSize(s.gs,s.samples))throw std::runtime_error("GPU GS: kept state of another GS memory size");
         k.read=copyBuffers(*s.device,s.queue,std::move(k.written),{{&s.gs.get_vram_buffer(),k.vram.get()},{&s.gs.get_clut_buffer(),k.clut.get()}},
                            k.vram->get_create_info().size,p.timestamps?"state taken (takeState)":nullptr);
     }

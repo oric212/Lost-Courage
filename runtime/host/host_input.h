@@ -2,7 +2,6 @@
 // the pads read directly over HID: DualSense, DualShock 4 and generic HID gamepads (hid_gamepads.h).
 // `gamepad()` returns the first XInput pad when one is connected, otherwise the first HID pad.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -135,6 +134,3 @@ private:
     const bool timing_=std::getenv("BT2_PAD_TIMING")!=nullptr;
     unsigned reads_=0,old_reads_=0;double age_sum_=0,age_max_=0;
 };
-#else
-#include "host/linux/host_input.h"
-#endif

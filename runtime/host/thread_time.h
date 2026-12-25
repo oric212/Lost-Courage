@@ -5,7 +5,6 @@
 // learnt against the performance counter from the first call on; within the process's first 50 ms the clock ticks are
 // used.
 #pragma once
-#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -36,10 +35,3 @@ inline double threadProcessorSeconds() {
     const auto ticks=[](const FILETIME& t){return (unsigned long long)t.dwHighDateTime<<32|t.dwLowDateTime;};
     return double(ticks(kernel)+ticks(user))*1e-7;
 }
-#else
-#include <ctime>
-inline double threadProcessorSeconds() {
-    timespec t{};clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t);
-    return double(t.tv_sec)+double(t.tv_nsec)*1e-9;
-}
-#endif
