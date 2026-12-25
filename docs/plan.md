@@ -71,7 +71,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 ## Speed (2026-12-25)
 
-The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`; two runs each, which agreed within 2 %:
+The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`; two runs each, which agreed within 3 % (in a window: one run each):
 
 | | With the C | The same program, recompiled | BT2-Recomp |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 | Processor time at the user's settings | 100 s | 112 s | 111 s |
 | In a window at real speed: fields late | 0 of 7,712 | - | 1 of 7,713 |
 
-At the user's settings the graphics card sets the speed. The game's code itself is about 1.6 times as fast.
+At the user's settings the graphics card sets the speed. With plain graphics, where the game's code counts for more, the whole program is about 1.6 times as fast.
 
 ## Steps
 
