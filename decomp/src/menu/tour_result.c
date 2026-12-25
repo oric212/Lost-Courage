@@ -523,6 +523,15 @@ void TourResult_Save(void) {
     }
     switch (gTourResult->state) {
     case SAVE_START:
+#ifdef BT2_PC
+        if (Mc_AutoSave()) {
+            gTourResult->state = SAVE_OVER;
+            gTourResult->flags |= RESULT_OVER;
+            gTourResult->flags |= RESULT_LEAVE;
+            gTourResult->time = 15;
+            return;
+        }
+#endif
         YesNo_Move(0);
         YesNo_SetChoice(1);
         YesNo_SetSmall(1);
@@ -720,6 +729,9 @@ void TourResult_Save(void) {
         YesNo_SetQuestion(0);
         if (--gTourResult->wait >= 0) {
             gTourResult->message = 0x1E;
+#ifdef BT2_PC
+            gGameWork->flags |= GAME_FLAG_ON_CARD;
+#endif
         } else {
             gTourResult->state = SAVE_CLOSE;
         }

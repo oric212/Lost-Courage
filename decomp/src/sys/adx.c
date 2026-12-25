@@ -137,6 +137,12 @@ void AdxSe_Play(s32 side, s32 chara, s32 line, s32 volume, s32 pan) {
     ADXT_SetOutPan(gAdxSe[side], 1, pan);
     ADXT_SetOutVol(gAdxSe[side], Adx_VoiceVolume(volume, 1));
     first = chara * 100;
+#ifdef BT2_PC
+    /* The English disc holds the win lines of Super Saiyan 2 Goku two files early (docs/original_bugs.md). */
+    if ((gSaveData->flags & 1) && chara == 2 && line >= 30 && line <= 37) {
+        line -= 2;
+    }
+#endif
     if (gSaveData->flags & 1) {
         id = first + line + 0x74F3;
     } else {

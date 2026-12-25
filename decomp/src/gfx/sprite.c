@@ -7,6 +7,73 @@
 
 extern SpriteRect gSpriteRect; /* the last sprite drawn, on the screen */
 
+#ifdef BT2_PC
+#include "pc_settings.h"
+
+/*
+ * The fight's display in widescreen. The window shows the 512 pixels of a line 4/3 wider, so every piece is made 3/4 as
+ * wide here, towards its side of the screen: it keeps its shape, and the players' pieces stay at the edges.
+ */
+#define HUD_WIDTH 512
+#define HUD_SLACK 8 /* a hit shakes the display: a piece may reach this far past the middle and stay on its side */
+#define HUD_CLOCK 32 /* half the width of the clock's frame */
+
+s32 gHudIsFight = 0;
+
+/* How wide a piece is made: 1, or 0.75 in a fight in widescreen (what the patch writes for the cameras). */
+f32 Hud_GetNarrow(void) {
+    return gHudIsFight ? WIDE_OR(0.75f, 1.0f) : 1.0f;
+}
+
+/* 0: left, 1: middle, 2: right. The digits of the clock are pieces of their own and belong to the middle. */
+s32 Hud_GetSide(s32 flags, s32 left, s32 right) {
+    s32 middle = HUD_WIDTH / 2;
+
+    if (!(flags & (SPRITE_FLIP_U | SPRITE_CONTEXT2)) && left >= middle - HUD_CLOCK - HUD_SLACK &&
+        right <= middle + HUD_CLOCK + HUD_SLACK) {
+        return 1;
+    }
+    if ((flags & SPRITE_FLIP_U) || left >= middle - HUD_SLACK) {
+        return 2;
+    }
+    /* A health bar's mask reaches across the middle as the bar gets empty. */
+    if (right <= middle + HUD_SLACK || (flags & SPRITE_CONTEXT2)) {
+        return 0;
+    }
+    return 1;
+}
+
+static s32 Hud_PlaceX(s32 x, s32 side, f32 narrow) {
+    f32 anchor = side * (HUD_WIDTH / 2);
+    f32 placed = anchor + (x - anchor) * narrow;
+
+    return placed < 0.0f ? (s32)(placed - 0.5f) : (s32)(placed + 0.5f);
+}
+
+static void Hud_PlaceSprite(Sprite *sprite) {
+    f32 narrow = Hud_GetNarrow();
+    s32 left = sprite->corner[0][0];
+    s32 right = left;
+    s32 side;
+    s32 i;
+
+    if (narrow >= 1.0f) {
+        return;
+    }
+    for (i = 1; i < 4; i++) {
+        left = sprite->corner[i][0] < left ? sprite->corner[i][0] : left;
+        right = sprite->corner[i][0] > right ? sprite->corner[i][0] : right;
+    }
+    if (right - left >= HUD_WIDTH * 9 / 10) {
+        return; /* the whole screen: a fade */
+    }
+    side = Hud_GetSide(sprite->flags, left, right);
+    for (i = 0; i < 4; i++) {
+        sprite->corner[i][0] = Hud_PlaceX(sprite->corner[i][0], side, narrow);
+    }
+}
+#endif
+
 void func_00112818(s32 (*dst)[4], Vec4 *src, s32 num);
 s32 Picture_GetY(s32 y);
 void VifList_Add(void *packet, s32 size);
@@ -349,6 +416,14 @@ void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 cl
 
 void Sprite_GetLastRect(SpriteRect *rect) {
     *rect = gSpriteRect;
+#ifdef BT2_PC
+    if (Hud_GetNarrow() < 1.0f) {
+        s32 side = Hud_GetSide(0, rect->x0, rect->x1);
+
+        rect->x0 = Hud_PlaceX(rect->x0, side, Hud_GetNarrow());
+        rect->x1 = Hud_PlaceX(rect->x1, side, Hud_GetNarrow());
+    }
+#endif
 }
 
 void SpriteMtx_Push(void) {
@@ -423,6 +498,9 @@ void Sprite_Transform(Sprite *sprite, s32 mode) {
         }
     }
     sprite->flags |= SPRITE_CORNERS;
+#ifdef BT2_PC
+    Hud_PlaceSprite(sprite);
+#endif
 }
 
 void Sprite_TransformAll(Sprite *sprite, s32 mode) {

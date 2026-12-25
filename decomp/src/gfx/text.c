@@ -100,6 +100,9 @@ s32 memcmp(const void *a, const void *b, u32 num);
 void Text_AddHere(s32 value, s32 digits, s32 kind);
 void Text_AddAt(s32 x, s32 y, s32 value, s32 digits, s32 kind);
 void TextEntry_Draw(u64 **pkt, TextEntry *entry);
+#ifdef BT2_PC
+static void Text_Place(u64 *from, u64 *to);
+#endif
 s32 TextEntry_DrawChar(u64 **pkt, TextEntry *entry, s32 *x, s32 *y, u16 ch, u32 color, void *text);
 s32 TextEntry_AlignX(TextEntry *entry, s32 x, void *text);
 s32 TextEntry_GetWidth(TextEntry *entry, void *text);
@@ -231,6 +234,9 @@ void Text_DrawFrom(s32 first) {
             head = pkt;
             PUT_TO(pkt, 0x6400000000008000, 0x535316);
             TextEntry_Draw(&pkt, entry);
+#ifdef BT2_PC
+            Text_Place(head + 2, pkt);
+#endif
             *(u16 *)head = ((pkt - head) - 2) / 6;
         }
         PUT_TO(pkt, 0x1000000000008002, 0xE);
@@ -565,6 +571,44 @@ void Text_SetFlags(s32 keep, s32 set) {
 s32 Text_GetFlags(void) {
     return gTextStyle.flags;
 }
+
+#ifdef BT2_PC
+#include "gfx/sprite.h"
+
+#define TEXT_LEFT (1792 * 16) /* the left edge of the screen, in 1/16 pixels */
+#define TEXT_WIDTH (512 * 16)
+
+/* A text over a fight in widescreen (the name of an attack) keeps its shape as the display does, all by its own place. */
+static void Text_Place(u64 *from, u64 *to) {
+    f32 narrow = Hud_GetNarrow();
+    s32 num = to - from;
+    s32 left = 0x7FFFFFFF;
+    s32 right = -0x7FFFFFFF;
+    f32 anchor;
+    s32 i;
+
+    if (narrow >= 1.0f || num <= 0 || num % 6 != 0) {
+        return; /* six numbers for each letter; its corners are the fourth and the sixth */
+    }
+    for (i = 3; i < num; i += 2) {
+        s32 x = *(u16 *)&from[i] - TEXT_LEFT;
+
+        left = x < left ? x : left;
+        right = x > right ? x : right;
+        i += i % 6 == 5 ? 2 : 0;
+    }
+    if (right - left >= 512 * 9 / 10 * 16) {
+        return;
+    }
+    anchor = Hud_GetSide(0, left / 16, (right + 15) / 16) * (TEXT_WIDTH / 2);
+    for (i = 3; i < num; i += 2) {
+        f32 placed = anchor + (*(u16 *)&from[i] - TEXT_LEFT - anchor) * narrow;
+
+        *(u16 *)&from[i] = (placed < 0.0f ? (s32)(placed - 0.5f) : (s32)(placed + 0.5f)) + TEXT_LEFT;
+        i += i % 6 == 5 ? 2 : 0;
+    }
+}
+#endif
 
 void TextEntry_Draw(u64 **pkt, TextEntry *entry) {
     s32 x = entry->x;

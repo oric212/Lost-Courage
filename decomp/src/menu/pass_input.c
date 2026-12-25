@@ -1033,6 +1033,15 @@ void PassInput_Save(void) {
     }
     switch (gPassInput->state) {
     case SAVE_ASK:
+#ifdef BT2_PC
+        if (Mc_AutoSave()) {
+            gPassInput->state = SAVE_OVER;
+            gPassInput->flags |= INPUT_SAVED;
+            gPassInput->flags |= INPUT_LEAVE;
+            gPassInput->time = 15;
+            return;
+        }
+#endif
         YesNo_SetQuestion(1);
         gPassInput->message = 0x1C;
         if (gPassInput->answer > 0) {
@@ -1224,6 +1233,9 @@ void PassInput_Save(void) {
         YesNo_SetQuestion(0);
         gGameWork->flags &= ~1;
         gPassInput->message = 0x1E;
+#ifdef BT2_PC
+        gGameWork->flags |= GAME_FLAG_ON_CARD;
+#endif
         if (gPad[0].pressed & (PAD_CROSS | PAD_START)) {
             PLAY_SE(SE_OK);
             gPassInput->state = SAVE_CLOSE;

@@ -906,3 +906,92 @@ s32 Mc_GetNeeded(s32 port, McSave *save) {
     }
     return 1;
 }
+
+#ifdef BT2_PC
+#include "game/game_work.h"
+#include "game/save_data.h"
+
+#define QUIET_SAVE_SIZE 0x4000
+#define QUIET_ICON_SIZE 0xD74E
+#define QUIET_STEPS 100000 /* a card that does not answer */
+
+/* Does an operation to its end; leaves with 0 at an error. */
+#define MC_FINISH(call)                                 \
+    Mc_ResetStep();                                     \
+    gMcPort[0].result = 0;                              \
+    for (i = 0; !(call); i++) {                         \
+        if (gMcPort[0].result < 0 || i > QUIET_STEPS) { \
+            Mc_ResetStep();                             \
+            return 0;                                   \
+        }                                               \
+    }                                                   \
+    Mc_ResetStep()
+
+static u32 sWrittenHash; /* of the save as the card has it */
+
+static u32 Mc_HashSave(void) {
+    const u32 *word = (const u32 *)gSaveData;
+    u32 hash = 0x811C9DC5;
+    s32 i;
+
+    /* The first two words are the checksum, which the save screens renew. */
+    for (i = 2; i < QUIET_SAVE_SIZE / 4; i++) {
+        hash = (hash ^ word[i]) * 0x01000193;
+    }
+    return hash;
+}
+
+void Mc_SetOnCard(void) {
+    sWrittenHash = Mc_HashSave();
+    gGameWork->flags |= GAME_FLAG_ON_CARD;
+}
+
+s32 Mc_HasSave(McSave *save) {
+    s32 i;
+
+    MC_FINISH(Mc_CheckFiles(0, save));
+    return 1;
+}
+
+s32 Mc_SaveQuietly(McSave *save) {
+    s32 i;
+
+    MC_FINISH(Mc_GetInfo(0));
+    if (gMcPort[0].type != 2 || gMcPort[0].format == 0) {
+        return 0;
+    }
+    if (Mc_HasSave(save)) {
+        MC_FINISH(Mc_GetNeeded(0, save));
+        if (gMcPort[0].size > 0) {
+            return 0;
+        }
+    } else {
+        if (save->icon[0] == NULL) {
+            return 0;
+        }
+        MC_FINISH(Mc_CreateSave(0, save));
+    }
+    Mc_Checksum((u32 *)gSaveData, QUIET_SAVE_SIZE, 1);
+    MC_FINISH(Mc_Write(0, gSaveData, QUIET_SAVE_SIZE, save));
+    Mc_SetOnCard();
+    SaveIcon_Show();
+    gGameWork->flags &= ~1; /* the options have no change to save */
+    return 1;
+}
+
+s32 Mc_AutoSave(void) {
+    McSave save;
+
+    if (!(gGameWork->flags & GAME_FLAG_ON_CARD)) {
+        return 0;
+    }
+    if (sWrittenHash == Mc_HashSave()) {
+        gGameWork->flags &= ~1;
+        return 1;
+    }
+    memset(&save, 0, sizeof(save));
+    save.iconSize[0] = QUIET_ICON_SIZE;
+    Mc_SetNames(&save, "DBZT2", -1, -1, 1);
+    return Mc_SaveQuietly(&save);
+}
+#endif

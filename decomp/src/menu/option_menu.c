@@ -472,6 +472,13 @@ void OptionMenu_StepWindow(void) {
     gOptionMenu->message = -1;
     switch (gOptionMenu->state) {
         case STATE_ASK_UNSAVED:
+#ifdef BT2_PC
+            if (Mc_AutoSave()) {
+                ScreenFade_Out(0, 0, 0);
+                gOptionMenu->state = STATE_OVER;
+                return;
+            }
+#endif
             YesNo_SetQuestion(1);
             YesNo_Move(0);
             gOptionMenu->isReady = 0;
@@ -493,6 +500,14 @@ void OptionMenu_StepWindow(void) {
             YesNo_Move(0);
             gOptionMenu->isReady = 0;
             gOptionMenu->message = 0x1C;
+#ifdef BT2_PC
+            if (Mc_AutoSave()) {
+                YesNo_SetQuestion(0);
+                SET_STATE_WAIT(STATE_WRITTEN, WAIT_CARD);
+                gOptionMenu->message = 0x1E;
+                break;
+            }
+#endif
             if (gOptionMenu->answer > 0) {
                 if (--gOptionMenu->wait < 0) {
                     SET_STATE_WAIT(STATE_SAVE_CHECK, WAIT);
@@ -772,6 +787,9 @@ void OptionMenu_StepWindow(void) {
             YesNo_SetQuestion(0);
             gGameWork->flags &= ~GAME_FLAG_UNSAVED;
             gGameWork->flags |= GAME_FLAG_800;
+#ifdef BT2_PC
+            Mc_SetOnCard();
+#endif
             gOptionMenu->message = 0xA;
             if (IS_BUTTON()) {
                 PLAY_SE(SE_OK);

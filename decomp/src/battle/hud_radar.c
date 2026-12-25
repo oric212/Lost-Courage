@@ -8,6 +8,7 @@
 #include "sys/gs.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
+#include "pc_settings.h"
 
 f32 fabsf(f32 x); /* built in */
 
@@ -951,7 +952,11 @@ void HudRadar_UpdateAll(void) {
             HudRadar_Update(&hud->radar[i], BattleHud_GetUnk91F0(i));
             MtxStack_Push();
             MtxStack_Push();
+#ifdef BT2_PC
+            if (num == 1 || PC_SETTINGS->onlineSide) {
+#else
             if (num == 1) {
+#endif
                 HudRadar_SetSprites(hud, i, BattleHud_GetUnk91F0(i), pos[0].x, pos[0].y);
             } else {
                 HudRadar_SetSprites(hud, i, BattleHud_GetUnk91F0(i), pos[i + 1].x, pos[i + 1].y);
@@ -968,6 +973,9 @@ void HudRadar_DrawAll(void) {
     s32 num = (gBattle->flags & BATTLE_FLAG_SPLIT) ? 2 : 1;
     s32 i;
 
+#ifdef BT2_PC
+    PC_SETTINGS->fightPictures++;
+#endif
     if (Side_IsInHitScene(0) || Side_IsInHitScene(1) || Side_IsInBeamStruggle(0) || Side_IsInBeamStruggle(1) || Side_IsInClash(0) ||
         Side_IsInClash(1) || Side_IsSwitching(0) || Side_IsSwitching(1) || Side_IsInFastCombo(0) || Side_IsInFastCombo(1) ||
         Side_IsThrowing(0) || Side_IsThrowing(1) || Side_IsFrozen(0) || Side_IsFrozen(1) || Side_StopsTime(0) ||
@@ -976,6 +984,11 @@ void HudRadar_DrawAll(void) {
     }
     SpriteTex_Reset((SpriteTex *)files->unk10);
     for (i = 0; i < num; i++) {
+#ifdef BT2_PC
+        if (num != 1 && PC_SETTINGS->onlineSide && i != PC_SETTINGS->onlineSide - 1) {
+            continue;
+        }
+#endif
         HudRadar_DrawMask(i);
         HudEnv_SetTarget(RADAR_SIZE, RADAR_SIZE);
         HudRadar_DrawField(&hud->radar[i], BattleHud_GetUnk91F0(i));

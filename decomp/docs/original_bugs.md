@@ -460,3 +460,10 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** `zoomRate` gets its 1.0 only below a distance of 100.
 - **Probably meant:** 1.0 for every distance.
 - **Effect:** none on the PS2, because the compiler made it 1.0 for every distance; another compiler may not, so a native build has to set it (the shape of the source is inferred from the code).
+
+### The English win lines of Super Saiyan 2 Goku are off by two
+
+- **Where:** the voice files of the English disc, played by `AdxSe_Play`, `src/sys/adx.c`.
+- **What it does:** the eight win lines of fighter 2 lie two files early, at 28 to 35.
+- **Probably meant:** 30 to 37, as for every other fighter and in the Japanese files.
+- **Effect:** after a win it speaks to the wrong opponent: "Sorry, Grandpa" to Gohan. The PC version puts it right.

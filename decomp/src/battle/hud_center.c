@@ -5,6 +5,7 @@
 #include "battle/hud_env.h"
 #include "battle/hud_center.h"
 #include "gfx/sprite.h"
+#include "pc_settings.h"
 #include "sys/lib.h"
 
 #define HUD_TEX_ADDR 0x2A00
@@ -1015,6 +1016,11 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
     if (Side_AsksHoldTriangle(side)) {
         kind = 7;
     }
+#ifdef BT2_PC
+    if (PC_SETTINGS->useStruggleButton && Side_AsksTurnStick(side)) {
+        kind = 2;
+    } else
+#endif
     if (Side_AsksTurnStick(side)) {
         kind = -1;
         isCircle = 1;
@@ -1103,7 +1109,11 @@ void HudWarning_UpdateAll(void) {
             pos[2].x = 428.0f;
         }
         for (i = 0; i < num; i++) {
+#ifdef BT2_PC
+            if (num == 1 || PC_SETTINGS->onlineSide) {
+#else
             if (num == 1) {
+#endif
                 hud->warning[i].pos = pos[0];
             } else {
                 hud->warning[i].pos = pos[i + 1];
@@ -1125,6 +1135,11 @@ void HudWarning_DrawAll(void) {
 
     SpriteTex_Reset((SpriteTex *)files->unkC);
     for (i = 0; i < num; i++) {
+#ifdef BT2_PC
+        if (num != 1 && PC_SETTINGS->onlineSide && i != PC_SETTINGS->onlineSide - 1) {
+            continue;
+        }
+#endif
         if (hud->warning[i].isShown) {
             HudWarning_Draw(i);
         }

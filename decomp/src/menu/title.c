@@ -420,6 +420,10 @@ void Title_Draw(void) {
 }
 
 /* Sets `ret` when the title is over: 0 to the main menu, 1 a demo is set up, 2 the opening film. */
+#ifdef BT2_PC
+void Title_MakeSave(void);
+#endif
+
 void Title_Control(s32 *ret) {
     s32 chara[2];
     s32 form[2];
@@ -450,6 +454,25 @@ void Title_Control(s32 *ret) {
                 gTitle->flags |= TITLE_LEAVE;
                 gTitle->time = 15;
             } else {
+#ifdef BT2_PC
+                /* A new game asks only before it writes over a save. */
+                if (gTitle->cursor == ENTRY_NEW && !Mc_HasSave(&gTitle->save)) {
+                    Title_MakeSave();
+                    if (Mc_SaveQuietly(&gTitle->save)) {
+                        gTitle->flags |= TITLE_DONE;
+                        gTitle->flags |= TITLE_LEAVE;
+                        gTitle->time = 15;
+                        PLAY_SE(SE_OK);
+                        return;
+                    }
+                }
+                if (gTitle->cursor == ENTRY_NEW) {
+                    gTitle->state = TITLE_CHECK;
+                    gTitle->wait = 0;
+                    gTitle->answer = 0;
+                    Mc_ResetStep();
+                } else
+#endif
                 if (gTitle->cursor == ENTRY_NEW) {
                     gTitle->state = gGameWork->flags & 0x808 ? TITLE_ASK_NEW : TITLE_ASK_SAVE;
                 } else {
@@ -642,6 +665,9 @@ void Title_StepCard(void) {
                 SET_STATE(TITLE_START, TITLE_WAIT);
                 gTitle->answer = 0;
                 Title_MakeSave();
+#ifdef BT2_PC
+                gGameWork->flags &= ~GAME_FLAG_ON_CARD; /* the save on the card stays as it is */
+#endif
             }
         } else ASK_REST_CLOSE();
         break;
@@ -737,6 +763,11 @@ void Title_StepCard(void) {
                 SET_STATE(TITLE_WRITE, TITLE_WAIT);
                 gTitle->answer = 0;
                 Title_MakeSave();
+#ifdef BT2_PC
+                if (Mc_SaveQuietly(&gTitle->save)) {
+                    SET_STATE(TITLE_START, TITLE_WAIT);
+                }
+#endif
             }
         } else ASK_REST();
         break;
@@ -803,6 +834,9 @@ void Title_StepCard(void) {
         if (--gTitle->wait <= 0 || IS_BUTTON()) {
             gTitle->state = TITLE_CLOSE;
             gGameWork->flags |= 0x400;
+#ifdef BT2_PC
+            Mc_SetOnCard();
+#endif
             gTitle->flags |= TITLE_LOADED;
         }
         break;
@@ -922,6 +956,9 @@ void Title_StepCard(void) {
     case TITLE_READ_OVER:
         YesNo_SetQuestion(0);
         gTitle->message = 0xA;
+#ifdef BT2_PC
+        Mc_SetOnCard();
+#endif
         if (IS_BUTTON()) {
             PLAY_SE(SE_OK);
         }

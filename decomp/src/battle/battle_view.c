@@ -1,7 +1,7 @@
 #include "common.h"
-#include "patched.h"
 #include "battle/battle_view.h"
 #include "sys/file.h"
+#include "pc_settings.h"
 
 /* The two views of a battle: each follows a fighter and has the whole screen or half of it. */
 
@@ -27,32 +27,42 @@ void FreeCam_SetDist(f32 dist);
 void BattleView_SetProj(BattleView *view, u8 isLeft) {
     VuVec size;
 
-    view->camera.unk220 = PATCHED(0x386DC8, 1.1666667f);
+    view->camera.unk220 = WIDE_OR(1.5555522f, 1.1666667f);
+#ifdef BT2_PC
+    if (!view->isHalf || PC_SETTINGS->onlineSide) {
+#else
     if (!view->isHalf) {
+#endif
         size[0] = 2047.0f;
         size[1] = 2047.0f;
         size[2] = 0.1f;
         size[3] = 16777215.0f;
-        Camera_SetProj(&view->camera, size, PATCHED(0x386DD8, 433.0f), 1.0f, view->camera.unk220, 2048.0f, 2048.0f,
+        Camera_SetProj(&view->camera, size, WIDE_OR(577.33191f, 433.0f), 1.0f, view->camera.unk220, 2048.0f, 2048.0f,
                        1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
         view->camera.left = 0;
         view->camera.right = 511;
         view->camera.top = 0;
         view->camera.bottom = 447;
+#ifdef BT2_PC
+        /* Online both players have the whole screen. The renderer leaves out the other one's view, known by this line. */
+        if (view->isHalf) {
+            view->camera.top = isLeft == 1 ? 1 : 2;
+        }
+#endif
     } else {
         size[0] = 1919.0f;
         size[1] = 2047.0f;
         size[2] = 0.1f;
         size[3] = 16777215.0f;
         if (isLeft == 1) {
-            Camera_SetProj(&view->camera, size, PATCHED(0x386DF4, 433.0f), 1.0f, view->camera.unk220, 1920.0f, 2048.0f,
+            Camera_SetProj(&view->camera, size, WIDE_OR(577.33191f, 433.0f), 1.0f, view->camera.unk220, 1920.0f, 2048.0f,
                            1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
             view->camera.left = 0;
             view->camera.right = 254;
             view->camera.top = 0;
             view->camera.bottom = 447;
         } else {
-            Camera_SetProj(&view->camera, size, PATCHED(0x386E00, 433.0f), 1.0f, view->camera.unk220, 2176.0f, 2048.0f,
+            Camera_SetProj(&view->camera, size, WIDE_OR(577.33191f, 433.0f), 1.0f, view->camera.unk220, 2176.0f, 2048.0f,
                            1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
             view->camera.left = 257;
             view->camera.right = 511;
@@ -122,6 +132,10 @@ void BattleView_Select(s32 side) {
 }
 
 void BattleView_Use(void) {
+#ifdef BT2_PC
+    gBattleView->cur->camera.unk220 = WIDE_OR(1.5555522f, 1.1666667f);
+    Camera_FollowShape(&gBattleView->cur->camera, gBattleView->cur->camera.unk220);
+#endif
     if (gBattleView->cur->isShaken) {
         Camera_SetView(&gBattleView->cur->camera, gBattleView->cur->shakenPos, gBattleView->cur->angle);
         Camera_Use(&gBattleView->cur->camera, gBattleView->cur->shakenPos);
@@ -172,6 +186,10 @@ void BattleView_Update(s32 side) {
     gBattleView->cur->isShaken = Side_IsCameraBlocked(side);
     gBattleView->cur->unk2C4 = Side_GetCameraRate(side);
     gBattleView->cur->order = Side_GetViewOrder(side);
+#ifdef BT2_PC
+    gBattleView->cur->camera.unk220 = WIDE_OR(1.5555522f, 1.1666667f);
+    Camera_FollowShape(&gBattleView->cur->camera, gBattleView->cur->camera.unk220);
+#endif
     if (gBattleView->cur->isShaken) {
         Camera_SetView(&gBattleView->cur->camera, gBattleView->cur->shakenPos, gBattleView->cur->angle);
         Camera_Use(&gBattleView->cur->camera, gBattleView->cur->shakenPos);

@@ -10,6 +10,7 @@
 #include "sys/file.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
+#include "pc_settings.h"
 
 /* The fighters in play: they are set up for a fight and updated here in every picture. */
 
@@ -769,6 +770,12 @@ void Fighter_Update(void) {
         memset(fighter->input.unk44, 0, sizeof(fighter->input.unk44));
         Fighter_SetBit(fighter, 0, 0x100000, 0);
         Fighter_SetBit(fighter, 0, 0x200000, 0);
+#ifdef BT2_PC
+        /* Online each round starts with both locked on: from far away the two players would have to look for each other. */
+        if (PC_SETTINGS->onlineSide && BattleState_GetPhase() == 3 && !Fighter_IsBit(fighter, 0, 0x400000)) {
+            Fighter_SetBit(fighter, 0, 1, 1);
+        }
+#endif
         Fighter_SetBit(fighter, 0, 0x400000, 0);
         switch (BattleState_GetPhase()) {
         case 0:

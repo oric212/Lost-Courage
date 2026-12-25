@@ -6,6 +6,9 @@
 #include "battle/battle_task.h"
 #include "battle/com.h"
 #include "game/game_work.h"
+#ifdef BT2_PC
+#include "gfx/sprite.h"
+#endif
 #include "game/save_data.h"
 #include "sys/adx.h"
 #include "sys/file.h"
@@ -722,6 +725,9 @@ void Battle_Loop(void) {
 
     done = 0;
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
+#ifdef BT2_PC
+    gHudIsFight = 1;
+#endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
             Battle_Retry();
@@ -738,6 +744,9 @@ void Battle_Loop(void) {
         }
         Gfx_WaitFrame();
     } while (!done);
+#ifdef BT2_PC
+    gHudIsFight = 0;
+#endif
 }
 
 void Battle_LoopSplit(void) {
@@ -745,6 +754,9 @@ void Battle_LoopSplit(void) {
 
     done = 0;
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
+#ifdef BT2_PC
+    gHudIsFight = 1;
+#endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
             Battle_Retry();
@@ -766,6 +778,9 @@ void Battle_LoopSplit(void) {
         }
         Gfx_WaitFrame();
     } while (!done);
+#ifdef BT2_PC
+    gHudIsFight = 0;
+#endif
 }
 
 /* One battle from loading to the end; the set-up was filled in before. */

@@ -350,6 +350,15 @@ void PassList_Save(void) {
     }
     switch (gPassList->state) {
     case SAVE_ASK:
+#ifdef BT2_PC
+        if (Mc_AutoSave()) {
+            gPassList->state = SAVE_OVER;
+            gPassList->flags |= LIST_SAVED;
+            gPassList->flags |= LIST_LEAVE;
+            gPassList->time = 15;
+            return;
+        }
+#endif
         YesNo_SetQuestion(1);
         gPassList->message = 0x1C;
         if (gPassList->answer > 0) {
@@ -541,6 +550,9 @@ void PassList_Save(void) {
         YesNo_SetQuestion(0);
         gGameWork->flags &= ~1;
         gPassList->message = 0x1E;
+#ifdef BT2_PC
+        gGameWork->flags |= GAME_FLAG_ON_CARD;
+#endif
         if (gPad[0].pressed & (PAD_CROSS | PAD_START)) {
             PLAY_SE(SE_OK);
             gPassList->state = SAVE_CLOSE;

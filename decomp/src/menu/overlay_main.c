@@ -8,6 +8,7 @@
 #include "screen/film.h"
 #include "sys/adx.h"
 #include "sys/file.h"
+#include "sys/mc.h"
 #include "sys/lib.h"
 #include "sys/sound.h"
 #include "sys/spu_mem.h"
@@ -122,6 +123,9 @@ s32 Overlay_Main(void) {
     SpuMem_Push();
     Sound_LoadBank(BANK_MENU, 0);
     do {
+#ifdef BT2_PC
+        Mc_AutoSave(); /* between two screens, also after a battle: what was won or bought is not lost */
+#endif
         switch (gGameWork->unk1C) {
         case MENU_MODE_OPENING:
             Film_ClearScreen();

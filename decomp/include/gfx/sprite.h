@@ -86,6 +86,11 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
                   s32 clutAddr);
 void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 clutAddr, s32 unused, s32 unused2);
 void Sprite_GetLastRect(SpriteRect *rect);
+#ifdef BT2_PC
+extern s32 gHudIsFight; /* a fight's frames are being made: in widescreen its display keeps its shape */
+f32 Hud_GetNarrow(void);
+s32 Hud_GetSide(s32 flags, s32 left, s32 right);
+#endif
 void SpriteMtx_Push(void);
 void SpriteMtx_SetPos(Vec2 *pos, f32 unused);
 void SpriteMtx_Translate(Vec2 *offset);

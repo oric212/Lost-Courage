@@ -48,6 +48,9 @@ void Camera_Use(Camera *camera, f32 *pos);
 void Camera_Load(Camera *camera);
 void Camera_SetProj(Camera *camera, f32 *size, f32 dist, f32 aspectX, f32 aspectY, f32 centerX, f32 centerY, f32 minZ,
                     f32 maxZ, f32 nearZ, f32 farZ, f32 zoom);
+#ifdef BT2_PC
+void Camera_FollowShape(Camera *camera, f32 aspect); /* after widescreen was turned on or off */
+#endif
 f32 Camera_GetDepth(f32 *pos);
 s32 Camera_IsOnScreen(Camera *camera, f32 *pos);
 

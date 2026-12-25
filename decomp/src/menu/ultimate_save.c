@@ -369,6 +369,9 @@ void UltimateSave_StepWindow(void) {
             YesNo_SetQuestion(0);
             if (--gUltimateSave->wait >= 0) {
                 gUltimateSave->message = 0x1E;
+#ifdef BT2_PC
+                Mc_SetOnCard();
+#endif
             } else {
                 gUltimateSave->state = STATE_CLOSE;
             }
@@ -501,6 +504,12 @@ void UltimateSave_StepWindow(void) {
 
 s32 UltimateSave_Run(s32 part) {
     UltimateSave_Init(part);
+#ifdef BT2_PC
+    if (Mc_AutoSave()) {
+        UltimateSave_Term();
+        return 1;
+    }
+#endif
     ScreenFade_In(0, 0, 0);
     while (1) {
         Gfx_ShowFrame();

@@ -35,3 +35,9 @@ Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`, proven by the first module
 The compiler only writes assembly; the modern assembler encodes some of it differently from Sony's. `scripts/sony_as.py` rewrites those lines. Add a rule only for a proven case, and name the function.
 
 Which C gives which code is collected in [compiler_lessons.md](compiler_lessons.md), sorted by what the comparison shows.
+
+## Code for the PC version
+
+- `#ifdef BT2_PC` holds what only `../BT2-Native` compiles: its extras, and C that the PC needs differently. The PS2 images never see it.
+- `include/pc_settings.h` is the few numbers with which the PC program tells the C its settings.
+- After every change there, both images still have to be byte-identical.

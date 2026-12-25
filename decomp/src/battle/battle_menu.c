@@ -9,6 +9,7 @@
 #include "sys/adx.h"
 #include "sys/file.h"
 #include "sys/pad.h"
+#include "pc_settings.h"
 
 /* The menus of a battle: pause and end. The Menu_ functions know nothing of the battle. */
 
@@ -218,6 +219,12 @@ Menu *BattleMenu_Get(s32 which) {
         }
         break;
     }
+#ifdef BT2_PC
+    /* An online battle is left through the PC version's own menu: no "Return to Main Menu". */
+    if (PC_SETTINGS->onlineSide && menu != NULL && menu->items[menu->itemNum - 1].id == 17) {
+        menu->itemNum--;
+    }
+#endif
     return menu;
 }
 

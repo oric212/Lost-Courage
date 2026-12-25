@@ -2,6 +2,7 @@
 #include "gfx/depth_blur.h"
 #include "gfx/depth_draw.h"
 #include "gfx/tex_file.h"
+#include "pc_settings.h"
 #include "sys/lib.h"
 
 /* Depth of field: a copy of the picture at half its size is laid over it, stronger or weaker by the depth. */
@@ -41,6 +42,10 @@ void DepthBlur_DrawCopy(void) {
     VifList_End(pkt);
 }
 
+#ifdef BT2_PC
+static s32 sIsLight; /* the palette is made for the light blur */
+#endif
+
 void DepthBlur_MakePalette(u8 *color, DepthBlur *blur) {
     f32 table[256];
     s32 i;
@@ -58,7 +63,15 @@ void DepthBlur_MakePalette(u8 *color, DepthBlur *blur) {
             color[idx + 2] = 0;
             color[idx + 3] = table[i] * 128.0f;
         }
+#ifdef BT2_PC
+        if (PC_SETTINGS->isBlurLight) {
+            color[idx + 3] = (color[idx + 3] + 2) / 4;
+        }
+#endif
     }
+#ifdef BT2_PC
+    sIsLight = PC_SETTINGS->isBlurLight;
+#endif
 }
 
 void func_0027C2D8(void) {
@@ -71,6 +84,11 @@ void DepthBlur_Init(DepthBlur *blur, u16 block) {
 
 void DepthBlur_Draw(DepthBlur *blur) {
     if (blur->isOn) {
+#ifdef BT2_PC
+        if (sIsLight != PC_SETTINGS->isBlurLight) {
+            DepthBlur_MakePalette(blur->palette.color, blur);
+        }
+#endif
         VifList_Add(blur->palette.call, 0x10);
         GsReg_FlushTex();
         GsReg_SetFrame(DRAW_BUFFER, 8, 0xFFFFFF);

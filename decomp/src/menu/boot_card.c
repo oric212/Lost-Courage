@@ -257,6 +257,9 @@ void BootCard_Step(void) {
     case CARD_LOADED:
         YesNo_SetQuestion(0);
         gGameWork->flags |= 0x400;
+#ifdef BT2_PC
+        Mc_SetOnCard();
+#endif
         gGameWork->flags |= 0x800;
         gBootCard->message = 0xA;
         if (--gBootCard->wait < 0) {

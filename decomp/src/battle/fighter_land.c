@@ -2,6 +2,7 @@
 #include "battle/battle_work.h"
 #include "battle/chara.h"
 #include "battle/fighter.h"
+#include "pc_settings.h"
 #include "sys/vu0.h"
 
 /*
@@ -26,6 +27,28 @@
 /* How strongly it pushes in the states 0xE0 to 0xE2; its presses of the button in state 0xE4. */
 #define PUSH(fighter) ((fighter)->unkA30[0][2])
 #define PRESSES(fighter) (*(s32 *)&(fighter)->unkA30[0][3])
+
+#ifdef BT2_PC
+/*
+ * Square in place of turning the sticks, which still works as well. BeamStruggle_Update asks in each picture only who
+ * pushes more. So each press of Square adds to a push that fades slowly: the faster the presses, the higher it stays.
+ * The computer pushes 0.2 (level 0), 0.8 (3), 1.2 (5) or 1.5 (7): even at about 2, 4, 6 or 8 presses each second.
+ */
+#define MASH(fighter) ((fighter)->unkA30[1][1])
+#define MASH_ACTION 27 /* Square, whatever the player's buttons are */
+#define MASH_PUSH 0.8f
+#define MASH_FADE 0.88f
+/*
+ * In a clash a press counts as so many moves of the stick, two of them in a picture at most. The computer reaches 32
+ * (level 0), 64 (3) or 80 (5 and 7) in the 2.5 seconds: even at about 2, 4 or 6 presses each second.
+ */
+#define MASH_COUNT 6
+
+static s32 Struggle_IsMashed(Fighter *fighter) {
+    return PC_SETTINGS->useStruggleButton && !gBattle->side[fighter->side].unk1C4 &&
+           FighterPad_IsPressed(fighter, MASH_ACTION);
+}
+#endif
 
 /* Bits of Fighter.stateFlags, in the states 0xD9 and 0xE4. */
 #define BACK_OVER 1
@@ -432,6 +455,9 @@ void FighterBeamStruggle_Begin(Fighter *fighter) {
     }
     Fighter_StartMotion(fighter, motion);
     Fighter_NoteLesson(fighter, 0x400000);
+#ifdef BT2_PC
+    MASH(fighter) = 0.0f;
+#endif
 }
 
 /* States 0xE0 to 0xE2, each picture. The sticks give the strength; more of it with a button that costs ki. */
@@ -495,6 +521,15 @@ void FighterBeamStruggle_Update(Fighter *fighter) {
         }
     }
     PUSH(fighter) = FighterPad_GetStickTurn(fighter);
+#ifdef BT2_PC
+    MASH(fighter) *= MASH_FADE;
+    if (Struggle_IsMashed(fighter)) {
+        MASH(fighter) += MASH_PUSH;
+    }
+    if (PUSH(fighter) < MASH(fighter)) {
+        PUSH(fighter) = MASH(fighter);
+    }
+#endif
     if (Fighter_GetState(fighter) == 0xE2) {
         PUSH(fighter) *= 1.1f;
     }
@@ -578,6 +613,9 @@ void FighterBeamLoss_End(Fighter *fighter) {
 void FighterRushClash_Begin(Fighter *fighter) {
     Fighter_StartMotion(fighter, fighter->side == 0 ? 0x18A : 0x18B);
     PRESSES(fighter) = 0;
+#ifdef BT2_PC
+    MASH(fighter) = 0.0f;
+#endif
     Fighter_NoteLesson(fighter, 0x200000);
     switch (Fighter_GetOldState(fighter)) {
         case 0xB8:
@@ -601,6 +639,17 @@ void FighterRushClash_Update(Fighter *fighter) {
         case 0x18B:
             Fighter_StepMotionLoop(fighter, 0);
             Fighter_SetBit(fighter, 15, 0x10, 1);
+#ifdef BT2_PC
+            if (Struggle_IsMashed(fighter)) {
+                MASH(fighter) += MASH_COUNT;
+            }
+            if (MASH(fighter) >= 1.0f) {
+                s32 num = MASH(fighter) >= 2.0f ? 2 : 1;
+
+                MASH(fighter) -= num;
+                PRESSES(fighter) += num;
+            } else
+#endif
             if (FighterPad_IsPressed(fighter, 0x1E) || FighterPad_IsPressed(fighter, 0x1F)) {
                 PRESSES(fighter)++;
             } else {

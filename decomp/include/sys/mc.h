@@ -60,4 +60,18 @@ s32 Mc_FindSave(s32 port, s32 isBt2);
 s32 Mc_Checksum(u32 *data, s32 size, s32 set);
 s32 Mc_GetNeeded(s32 port, McSave *save);
 
+#ifdef BT2_PC
+/*
+ * Saving without a window. The game's own windows are only for what these cannot settle: no card, no save on it, an
+ * error, or a game the player began without saving it.
+ */
+#define GAME_FLAG_ON_CARD 0x400 /* gGameWork->flags: the save on the card is the one of this game */
+
+s32 Mc_HasSave(McSave *save);
+s32 Mc_SaveQuietly(McSave *save); /* writes gSaveData, and makes the save if there is none and it has an icon */
+s32 Mc_AutoSave(void);            /* 1: the card holds the game as it is now */
+void Mc_SetOnCard(void);          /* the card has the game as it is now: it was just written or loaded */
+void SaveIcon_Show(void);         /* an icon in the corner for two seconds: the game saved */
+#endif
+
 #endif

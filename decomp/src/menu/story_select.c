@@ -412,6 +412,14 @@ void StorySelect_Term(void) {
     Mem_Free(gStorySelect);
 }
 
+#ifdef BT2_PC
+#define ARROW_UP_CLIP (gStorySelect->cursor != 0 ? MOVIE_CLIP_SHOW : MOVIE_CLIP_HIDE)
+#define ARROW_DOWN_CLIP (gStorySelect->cursor != gStorySelect->num - 1 ? MOVIE_CLIP_SHOW : MOVIE_CLIP_HIDE)
+#else
+#define ARROW_UP_CLIP MOVIE_CLIP_SHOW
+#define ARROW_DOWN_CLIP MOVIE_CLIP_SHOW
+#endif
+
 void StorySelect_Draw(void) {
     MovieRef ref;
     MovieRect rect;
@@ -481,9 +489,9 @@ void StorySelect_Draw(void) {
                                                                                                      : MOVIE_CLIP_HIDE);
     } else {
         Movie_FindClip(movie, "mc_da2_yazirusi_t", &ref);
-        Movie_ChangeClip(movie, &ref, MOVIE_CLIP_SHOW);
+        Movie_ChangeClip(movie, &ref, ARROW_UP_CLIP);
         Movie_FindClip(movie, "mc_da2_yazirusi_l", &ref);
-        Movie_ChangeClip(movie, &ref, MOVIE_CLIP_SHOW);
+        Movie_ChangeClip(movie, &ref, ARROW_DOWN_CLIP);
     }
     {
         char storyName[3][32] = { "mc_da_2_text_off_t", "mc_da_2_text_on", "mc_da_2_text_off_l" };
@@ -495,6 +503,11 @@ void StorySelect_Draw(void) {
             Movie_FindClip(movie, storyName[i], &ref);
             if (gStorySelect->num == 1 && (i == 0 || i == 2)) {
                 Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
+#ifdef BT2_PC
+            } else if ((i == 0 && gStorySelect->cursor == 0) ||
+                       (i == 2 && gStorySelect->cursor == gStorySelect->num - 1)) {
+                Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE); /* the list has ends */
+#endif
             } else {
                 s32 story = gStorySelect->story[(gStorySelect->prev + i) % gStorySelect->num];
 
@@ -502,6 +515,9 @@ void StorySelect_Draw(void) {
                 rect.left = story % 2 * 256;
                 rect.right = rect.left + 256;
                 rect.bottom = rect.top + 64;
+#ifdef BT2_PC
+                Movie_ChangeClip(movie, &ref, MOVIE_CLIP_SHOW);
+#endif
                 Movie_SetClipClut(movie, &ref, story / 2 / 4);
                 Movie_SetClipRect(movie, &ref, &rect);
             }
@@ -853,15 +869,60 @@ void StorySelect_Step(void) {
     }
 }
 
+#ifdef BT2_PC
+/*
+ * PC: a held direction moves on by itself, faster the longer it is held, and stops at the ends of the lists. Asked once
+ * for each picture; the button with its first press, or because it is held.
+ */
+#define HOLD_FIRST 14 /* pictures until a held button repeats */
+
+static s32 sHeldButton;
+static s32 sHeldTime;
+static s32 sHeldNum; /* repeats so far */
+
+static s32 StorySelect_GetMove(void) {
+    s32 button = gPad[0].now & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
+
+    if (button == 0 || button != sHeldButton) {
+        sHeldButton = button;
+        sHeldTime = HOLD_FIRST;
+        sHeldNum = 0;
+        return gPad[0].pressed & button;
+    }
+    if (--sHeldTime > 0) {
+        return 0;
+    }
+    sHeldNum++;
+    sHeldTime = sHeldNum < 4 ? 7 : sHeldNum < 10 ? 4 : 2;
+    return button;
+}
+
+#define MOVES(button) (move & (button))
+#define IS_FIRST_STORY() (gStorySelect->cursor == 0)
+#define IS_LAST_STORY() (gStorySelect->cursor == gStorySelect->num - 1)
+#define LEVEL_BEFORE_FIRST 0
+#define LEVEL_AFTER_LAST (LEVELS - 1)
+#else
+#define MOVES(button) (gPad[0].repeat & (button))
+#define IS_FIRST_STORY() 0
+#define IS_LAST_STORY() 0
+#define LEVEL_BEFORE_FIRST (LEVELS - 1)
+#define LEVEL_AFTER_LAST 0
+#endif
+
 void StorySelect_Control(s32 *isOn) {
+#ifdef BT2_PC
+    s32 move = StorySelect_GetMove();
+#endif
+
     if (!Movie_TakesPad(&gStorySelect->movie[1])) {
         return;
     }
     switch (gStorySelect->mode) {
         case MODE_STORY:
-            if (gPad[0].repeat & PAD_UP) {
+            if (MOVES(PAD_UP)) {
                 gStorySelect->idle = 0;
-                if (gStorySelect->num != 1) {
+                if (gStorySelect->num != 1 && !IS_FIRST_STORY()) {
                     gStorySelect->cursor--;
                     if (gStorySelect->cursor < 0) {
                         gStorySelect->cursor = gStorySelect->num - 1;
@@ -869,9 +930,9 @@ void StorySelect_Control(s32 *isOn) {
                     StorySelect_SetPrev();
                     PLAY_SE(SE_MOVE);
                 }
-            } else if (gPad[0].repeat & PAD_DOWN) {
+            } else if (MOVES(PAD_DOWN)) {
                 gStorySelect->idle = 0;
-                if (gStorySelect->num != 1) {
+                if (gStorySelect->num != 1 && !IS_LAST_STORY()) {
                     gStorySelect->cursor++;
                     if (gStorySelect->cursor > gStorySelect->num - 1) {
                         gStorySelect->cursor = 0;
@@ -914,7 +975,7 @@ void StorySelect_Control(s32 *isOn) {
             }
             break;
         case MODE_CHAPTER:
-            if (gPad[0].repeat & PAD_UP) {
+            if (MOVES(PAD_UP)) {
                 gStorySelect->idle = 0;
                 if (gStorySelect->chapter[CUR_STORY] > 0) {
                     gStorySelect->chapter[CUR_STORY]--;
@@ -923,7 +984,7 @@ void StorySelect_Control(s32 *isOn) {
                     }
                     PLAY_SE(SE_MOVE);
                 }
-            } else if (gPad[0].repeat & PAD_DOWN) {
+            } else if (MOVES(PAD_DOWN)) {
                 gStorySelect->idle = 0;
                 if (gStorySelect->chapter[CUR_STORY] < gStorySelect->chapterNum[CUR_STORY] - 1) {
                     gStorySelect->chapter[CUR_STORY]++;
@@ -958,18 +1019,18 @@ void StorySelect_Control(s32 *isOn) {
             }
             break;
         case MODE_LEVEL:
-            if (gPad[0].repeat & PAD_LEFT) {
+            if (MOVES(PAD_LEFT)) {
                 gStorySelect->idle = 0;
                 gStorySelect->level--;
                 if (gStorySelect->level < 0) {
-                    gStorySelect->level = LEVELS - 1;
+                    gStorySelect->level = LEVEL_BEFORE_FIRST;
                 }
                 PLAY_SE(SE_MOVE);
-            } else if (gPad[0].repeat & PAD_RIGHT) {
+            } else if (MOVES(PAD_RIGHT)) {
                 gStorySelect->idle = 0;
                 gStorySelect->level++;
                 if (gStorySelect->level >= LEVELS) {
-                    gStorySelect->level = 0;
+                    gStorySelect->level = LEVEL_AFTER_LAST;
                 }
                 PLAY_SE(SE_MOVE);
             } else if (gPad[0].pressed & PAD_CROSS) {

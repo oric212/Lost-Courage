@@ -1,5 +1,5 @@
 #include "common.h"
-#include "patched.h"
+#include "pc_settings.h"
 #include "gfx/camera.h"
 
 /* The camera's matrices: projection, limits of what it sees, loading them into the vector unit. */
@@ -196,16 +196,35 @@ void Camera_SetProj(Camera *camera, f32 *size, f32 dist, f32 aspectX, f32 aspect
     camera->nearZ = nearZ;
     camera->farZ = farZ;
     camera->zoom = zoom;
-    if (camera->aspectX > PATCHED_LUI(0x25B694, 1.0f)) {
+    if (camera->aspectX > WIDE_OR(0.75f, 1.0f)) {
         camera->aspectY = camera->aspectY / camera->aspectX;
-        camera->aspectX = PATCHED_LUI(0x25B694, 1.0f);
+        camera->aspectX = WIDE_OR(0.75f, 1.0f);
     }
-    if (camera->aspectY > PATCHED_LUI(0x25B694, 1.0f)) {
+    if (camera->aspectY > WIDE_OR(0.75f, 1.0f)) {
         camera->aspectX = camera->aspectX / camera->aspectY;
-        camera->aspectY = PATCHED_LUI(0x25B694, 1.0f);
+        camera->aspectY = WIDE_OR(0.75f, 1.0f);
     }
     Camera_MakeProj(camera);
 }
+
+#ifdef BT2_PC
+/*
+ * The player may turn widescreen on or off in the middle of a fight, but a camera keeps the shape that Camera_SetProj
+ * gave it. This gives it the present one; `aspect` is the number its owner would pass now. The larger of a camera's two
+ * scales is always the one in the `lui` at 0x25B694, so it tells with which shape the camera was made.
+ */
+void Camera_FollowShape(Camera *camera, f32 aspect) {
+    f32 largest = WIDE_OR(0.75f, 1.0f);
+    f32 now = camera->aspectX > camera->aspectY ? camera->aspectX : camera->aspectY;
+    f32 to = WIDE_OR(577.33191f, 433.0f);
+
+    if (now == largest || !(now > 0.0f)) {
+        return;
+    }
+    Camera_SetProj(camera, camera->size, to, 1.0f, aspect, camera->centerX, camera->centerY, camera->minZ, camera->maxZ,
+                   camera->nearZ, camera->farZ, camera->zoom);
+}
+#endif
 
 f32 Camera_GetDepth(f32 *pos) {
     Camera *camera = gCamera;

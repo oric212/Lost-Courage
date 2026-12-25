@@ -360,6 +360,9 @@ void SaveScreen_Step(void) {
         YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0x1E;
+#ifdef BT2_PC
+            Mc_SetOnCard();
+#endif
         } else {
             gSaveScreen->state = SAVE_CLOSE;
         }
@@ -479,6 +482,12 @@ void SaveScreen_Step(void) {
 
 s32 SaveScreen_Run(void) {
     SaveScreen_Init();
+#ifdef BT2_PC
+    if (Mc_AutoSave()) {
+        SaveScreen_Term();
+        return 1;
+    }
+#endif
     ScreenFade_In(0, 0, 0);
     while (1) {
         Gfx_ShowFrame();
