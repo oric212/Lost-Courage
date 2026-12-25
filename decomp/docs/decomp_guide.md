@@ -104,6 +104,7 @@ Learned on BT2:
 - A constant index kept in a register, with `base + index * 4` built from it, though nothing loops: the index is a variable of its own in that block (`s32 n = 4; work->ring[n]`), not a literal and not the counter of the loops before (`PowerFx_Update`).
 - A larger frame than the original, because the parameter structure of one block does not get the place of an earlier one: put another pair of braces around the block with the declaration (`{ { RingParam p; ... } }`), or around all of an `if` body's part that uses it. The compiler gives a place back only when the outer block ends (`KiBlast_Init`).
 - A value between limits as two `slti`, `xori r,r,0`, `movz`, `movn`: `if (n < 3) { n = 3; } else if (n > 16) { n = 16; }`, not `?:` (`KiBlast_StartTrail`).
+- `fdiff.py` does not compare the values in `.lit4`; the image does. The compiler cuts the decimals of a float off instead of rounding: 0x40490FDA is `3.1415926f` (`BlastObj_UpdateStone`).
 - An empty loop that counts down: ours drops every `for` without a body; `loop: i--; if (i >= 0) { goto loop; }` stays (`CharaBurstSet_Update`).
 - The image is shifted by 8 bytes behind new tables: let the next `data` piece begin right behind them, not at the next multiple of 16.
 - A body that jumps into the middle of its loop: the loop is a `for (;; part++)` whose exits are all `break` (`EffectHit_SphereVsChara`).

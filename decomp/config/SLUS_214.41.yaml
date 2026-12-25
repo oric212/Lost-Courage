@@ -96,6 +96,7 @@ options:
     - config/symbols/struggle.txt
     - config/symbols/power_fx.txt
     - config/symbols/ki_blast.txt
+    - config/symbols/blast_obj.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -251,7 +252,8 @@ segments:
       - [0x0A7818, c, battle/struggle]
       - [0x0A9000, c, battle/power_fx]
       - [0x0AA2B0, c, battle/ki_blast]
-      - [0x0ABF78, asm, cod/0ABF78]
+      - [0x0ABF78, c, battle/blast_obj]
+      - [0x0AD848, asm, cod/0AD848]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -355,7 +357,8 @@ segments:
       - [0x2426B0, .data, battle/struggle]
       - [0x2426E0, .data, battle/power_fx]
       - [0x242710, .data, battle/ki_blast]
-      - [0x242740, data, cod/242740]
+      - [0x242740, .data, battle/blast_obj]
+      - [0x242770, data, cod/242770]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -466,6 +469,8 @@ segments:
       - [0x26EA80, .rodata, battle/struggle]
       - [0x26EAB0, .rodata, battle/ki_blast]
       - [0x26EAE8, rodata, cod/26EAE8]
+      - [0x26EAF0, .rodata, battle/blast_obj]
+      - [0x26EB0C, rodata, cod/26EB0C]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -572,7 +577,8 @@ segments:
       - [0x284EBC, .lit4, battle/struggle]
       - [0x284ED4, .lit4, battle/power_fx]
       - [0x284EDC, .lit4, battle/ki_blast]
-      - [0x284EF4, lit4, cod/284EF4]
+      - [0x284EF4, .lit4, battle/blast_obj]
+      - [0x284F24, lit4, cod/284F24]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -633,7 +639,8 @@ segments:
       - [0x28783C, .sdata, battle/struggle]
       - [0x287840, .sdata, battle/power_fx]
       - [0x287848, .sdata, battle/ki_blast]
-      - [0x28784C, sdata, cod/28784C]
+      - [0x28784C, .sdata, battle/blast_obj]
+      - [0x287850, sdata, cod/287850]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

@@ -26,7 +26,7 @@ void ShotEvent_TellHit(s32 side);
 void HitSpark_Emit2(f32 *pos, s32 arg1);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 void HitSpark_EmitByDist(f32 *pos, s32 arg1);
-void func_001AC968(EftTask *task, ColTri *tri);
+void BlastObj_SetStageTri(EftTask *task, ColTri *tri);
 void func_001D1C78(f32 *pos, f32 *dir, s32 side, f32 scale);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
@@ -442,7 +442,7 @@ void EftHit_NotifyBlastTask(u32 idx, ColTri *tri) {
         return;
     }
     if (effect->type == 0) {
-        func_001AC968(effect->task, tri);
+        BlastObj_SetStageTri(effect->task, tri);
     }
 }
 
