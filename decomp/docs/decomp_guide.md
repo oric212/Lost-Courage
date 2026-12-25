@@ -97,6 +97,8 @@ Learned on BT2:
 - Float constants loaded in another order in front of a loop: variables set there, in the order of the loads (`range = RAND_RANGE; round = TWO_PI;`, `Streak_AddParts`).
 - A function is `OK` in `fdiff.py`, but the image differs in it: a delay slot depends on whether a function before it is C or assembly. `INCLUDE_ASM` it until the other one matches (`Streak_Draw`).
 - Packets of register values: a `u64 *reg` and a shared `u64 value;` that is set before each store, both declared in a block of their own for each packet (`ScreenTex_DrawBack`, `ScreenPatch_Draw`). Coordinates: `(i * 32 + 0x700) << 4` and `0x7000 + (x << 4)` give different code.
+- `obj->tex->flags & (1 << obj->idx)` with the two loads swapped: `s32 sent = obj->tex->flags;` declared in front of the mask (`LightTail_SendTex`, `Streak_SendTex`).
+- A float parameter that is multiplied in its argument register, while another one is saved first: the first result goes into a variable of its own, `h = height * scale;` (`LightTail_DrawGlow`).
 - An empty loop that counts down: ours drops every `for` without a body; `loop: i--; if (i >= 0) { goto loop; }` stays (`CharaBurstSet_Update`).
 - The image is shifted by 8 bytes behind new tables: let the next `data` piece begin right behind them, not at the next multiple of 16.
 - A body that jumps into the middle of its loop: the loop is a `for (;; part++)` whose exits are all `break` (`EffectHit_SphereVsChara`).
@@ -172,7 +174,7 @@ Learned on BT2:
 - `movz` on the result of a comparison without `xori`: the inline check returns in an `if`/`else if` chain (`if (y > MAX) { return 0; } else if (y <= 0) { return 0; }`), not joined with `&&` (`Storm_IsOnScreen`).
 - `li $v0,1` again although another register holds 1 already: the first 1 came from an expression that only later turns out constant, `(rand() & 1) / 2 + 1` (`Bolt_Start`). An unused call of `rand` in front points to it.
 - Which constant of a loop gets the saved register depends on whether a packet's register number or its value is stored first (`Bolt_Draw`).
-- An integer in `.sdata` that is read with `lui; addiu; lwc1; cvt.s.w`: no variable of the game. The compiler put the constant there itself, because an `s32` set in front of the loop (`fade = 50`) found no register and is needed in the FPU (`Smoke_TaskDraw`).
+- An integer in `.sdata` that is read with `lui; addiu; lwc1; cvt.s.w`: no variable of the game. The compiler put the constant there itself, because an `s32` set in front of the loop (`fade = 50`) found no register and is needed in the FPU (`Smoke_TaskDraw`, `LightTail_Draw`).
 - `andi 0xF; dsll32; dsra32` for each of two fields of a register where ours shares the mask: an inline function takes the field out (`Tex_GetSize`).
 - A callee that copies 16 or 64 bytes behind each of its pointer arguments onto its stack before it does anything: the parameters are structures passed by value (`EdgeWall_DrawTri`, `EdgeWall_DrawClipped`).
 - A value converted from the same field twice where ours does it once: something was stored through a separate pointer in between (`s16 *num = &wall->quadNum`).

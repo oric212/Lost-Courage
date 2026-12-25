@@ -879,13 +879,12 @@ void Streak_Step(StreakDesc *desc, StreakWork *work, StreakParam *param) {
     }
 }
 
-/* The original loads `texIdx` and `tex` in the other order, twice. */
-#ifdef NON_MATCHING
 void Streak_SendTex(StreakWork *work, StreakParam *param) {
+    s32 sent = param->tex->isSent;
     s32 mask = 1 << param->texIdx;
     s32 i;
 
-    if (!(param->tex->isSent & mask)) {
+    if (!(sent & mask)) {
         for (i = 0; i < work->texNum; i++) {
             work->tex0[i] = func_001F3918(&work->tex[i].image, 1, 0);
             work->tex0[i] |= func_001F39D8(&work->tex[i].clut) << 37;
@@ -898,9 +897,6 @@ void Streak_SendTex(StreakWork *work, StreakParam *param) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/streak", Streak_SendTex);
-#endif
 
 void Streak_Init(EftTask *task, void *param) {
     StreakWork *work = task->work;
