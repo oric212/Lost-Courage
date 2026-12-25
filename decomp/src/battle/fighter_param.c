@@ -98,7 +98,10 @@ typedef struct {
     f32 push[3];
     f32 guardPush[3]; /* 0x78, guess */
     s32 unk84[3];
-    u8 react[4][3]; /* 0x90: 0 in the second and fourth stands for the one in front */
+    u8 react[3]; /* 0x90 */
+    u8 reactB[3]; /* 0: the same as react */
+    u8 react100000[3];
+    u8 react100000B[3]; /* 0: the same as react100000 */
     u8 endReact[3];
     u8 guardReact[3];
     u8 hitSound[3];
@@ -130,7 +133,8 @@ typedef struct {
     s32 damage[2];
     s32 guardDamage[2]; /* 0x50, guess */
     s32 bonusKind[2];
-    s32 react[2][2]; /* 0x60 */
+    s32 react[2]; /* 0x60 */
+    s32 react100000[2]; /* 0: the same as react */
     s32 hitSound[2];
     f32 push[2];
     f32 guardPush[2]; /* 0x80, guess */
@@ -1628,37 +1632,34 @@ s32 func_002417B0(Fighter *fighter, s32 attack) {
 s32 Large_GetReact(Fighter *fighter, s32 attack) {
     s32 idx = Tech_GetLargeIdx(fighter, attack);
 
-    return LARGE(fighter)->react[0][idx];
+    return LARGE(fighter)->react[idx];
 }
 
-/* The original has the address in two registers: move $v1,$a1 behind the branch. */
-#ifdef NON_MATCHING
 s32 Large_GetReactB(Fighter *fighter, s32 attack) {
     s32 idx = Tech_GetLargeIdx(fighter, attack);
-    u8 *react = &LARGE(fighter)->react[0][idx];
+    s32 react = LARGE(fighter)->reactB[idx];
 
-    return react[3] != 0 ? react[3] : react[0];
+    if (react == 0) {
+        react = LARGE(fighter)->react[idx];
+    }
+    return react;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_param", Large_GetReactB);
-#endif
 
 s32 Large_GetReact100000(Fighter *fighter, s32 attack) {
     s32 idx = Tech_GetLargeIdx(fighter, attack);
 
-    return LARGE(fighter)->react[2][idx];
+    return LARGE(fighter)->react100000[idx];
 }
 
-#ifdef NON_MATCHING
 s32 Large_GetReact100000B(Fighter *fighter, s32 attack) {
     s32 idx = Tech_GetLargeIdx(fighter, attack);
-    u8 *react = &LARGE(fighter)->react[0][idx];
+    s32 react = LARGE(fighter)->react100000B[idx];
 
-    return react[9] != 0 ? react[9] : react[6];
+    if (react == 0) {
+        react = LARGE(fighter)->react100000[idx];
+    }
+    return react;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_param", Large_GetReact100000B);
-#endif
 
 s32 Large_GetEndReact(Fighter *fighter, s32 attack) {
     s32 idx = Tech_GetLargeIdx(fighter, attack);
@@ -1835,19 +1836,18 @@ s32 Small_GetBonusKind(Fighter *fighter, s32 attack) {
 s32 Small_GetReact(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
-    return SMALL(fighter)->react[0][idx];
+    return SMALL(fighter)->react[idx];
 }
 
-#ifdef NON_MATCHING
 s32 Small_GetReact100000(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
-    s32 *react = &SMALL(fighter)->react[0][idx];
+    s32 react = SMALL(fighter)->react100000[idx];
 
-    return react[2] != 0 ? react[2] : react[0];
+    if (react == 0) {
+        react = SMALL(fighter)->react[idx];
+    }
+    return react;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_param", Small_GetReact100000);
-#endif
 
 s32 Small_GetHitSound(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;

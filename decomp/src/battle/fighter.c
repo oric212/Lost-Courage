@@ -1140,16 +1140,14 @@ void func_001F86F8(void) {
     }
 }
 
+/* The flags of one side; written out each time, a pointer to them does not match. */
+#define SIDE_FLAGS ((s64 *)sides)[i]
 #define COPY_BIT(from, bit, to) \
     if (Fighter_IsBit(from, 16, bit)) { \
-        *flags |= to; \
+        SIDE_FLAGS |= to; \
     }
 
-/*
- * Notes for each side what its fighter did in the battle, and how much health the team has left.
- * 64 of 580 instructions differ: the original steps a pointer through `flags`, ours adds the offset each time.
- */
-#ifdef NON_MATCHING
+/* Notes for each side what its fighter did in the battle, and how much health the team has left. */
 void Fighter_FillResult(BattleResult *result) {
     ResultSides *sides = (ResultSides *)result->unk8;
     s32 i;
@@ -1162,9 +1160,8 @@ void Fighter_FillResult(BattleResult *result) {
         s32 sum;
         s32 health;
         s32 healthMax;
-        s64 *flags = &sides->flags[i];
 
-        *flags = 0;
+        SIDE_FLAGS = 0;
         COPY_BIT(other, 1, 0x1)
         COPY_BIT(other, 2, 0x2)
         COPY_BIT(other, 4, 0x4)
@@ -1174,7 +1171,7 @@ void Fighter_FillResult(BattleResult *result) {
         if (Fighter_IsBit(fighter, 16, 0x40) && Fighter_IsBit(fighter, 16, 0x80) &&
             Fighter_IsBit(fighter, 16, 0x100) && Fighter_IsBit(fighter, 16, 0x200) &&
             Fighter_IsBit(fighter, 16, 0x400)) {
-            *flags |= 0x800;
+            SIDE_FLAGS |= 0x800;
         }
         COPY_BIT(fighter, 0x800, 0x2000)
         COPY_BIT(fighter, 0x1000, 0x4000)
@@ -1185,10 +1182,10 @@ void Fighter_FillResult(BattleResult *result) {
         COPY_BIT(fighter, 0x20000, 0x800000)
         COPY_BIT(fighter, 0x40000, 0x1000000)
         if (!Fighter_IsBit(fighter, 16, 0x80000) && (gBattle->side + i)->memberNum > 1) {
-            ((s64 *)sides)[i] |= 0x2000000;
+            SIDE_FLAGS |= 0x2000000;
         }
         if (!Fighter_IsBit(fighter, 16, 0x100000)) {
-            *flags |= 0x8000000;
+            SIDE_FLAGS |= 0x8000000;
         }
         COPY_BIT(fighter, 0x200000, 0x20000000)
         COPY_BIT(fighter, 0x400000, 0x40000000)
@@ -1202,10 +1199,10 @@ void Fighter_FillResult(BattleResult *result) {
         COPY_BIT(fighter, 0x40000000, 0x8000000000)
         COPY_BIT(fighter, 0x80000000, 0x10000000000)
         if (Fighter_GetGauge(fighter)->health == 1) {
-            *flags |= 0x40;
+            SIDE_FLAGS |= 0x40;
         }
         if (Fighter_IsBit(fighter, 0, 0x100)) {
-            *flags |= 0x80;
+            SIDE_FLAGS |= 0x80;
         }
         sum = 0;
         for (j = 0; j < fighter->memberNum; j++) {
@@ -1214,45 +1211,45 @@ void Fighter_FillResult(BattleResult *result) {
             }
         }
         if (fighter->unk1438 > 0 && fighter->unk1448 == 0 && fighter->throwTryNum == 0 && sum == 0) {
-            *flags |= 0x100;
+            SIDE_FLAGS |= 0x100;
         }
         if (fighter->landedNum + fighter->stoppedNum >= 150) {
-            *flags |= 0x200;
+            SIDE_FLAGS |= 0x200;
         }
         if (other->stoppedNum >= 30) {
-            *flags |= 0x10000000;
+            SIDE_FLAGS |= 0x10000000;
         }
         if (fighter->unk1444 >= 5) {
-            *flags |= 0x400;
+            SIDE_FLAGS |= 0x400;
         }
         if (fighter->unk1454 > 0) {
-            *flags |= 0x1000;
+            SIDE_FLAGS |= 0x1000;
         }
         if (fighter->unk1438 == 0 && fighter->throwTryNum == 0 && fighter->unk1448 > 0 && sum == 0) {
-            *flags |= 0x40000;
+            SIDE_FLAGS |= 0x40000;
         }
         if (fighter->unk1438 == 0 && fighter->unk1448 == 0 && fighter->throwTryNum == 0 && sum > 0) {
-            *flags |= 0x100000;
+            SIDE_FLAGS |= 0x100000;
         }
         for (j = 0; j < fighter->memberNum; j++) {
             if (Fighter_GetMemberGauge(fighter, j)->techCount[0] > 0 && Fighter_GetMemberGauge(fighter, j)->techCount[1] > 0 &&
                 Fighter_GetMemberGauge(fighter, j)->techCount[2] > 0 && Fighter_GetMemberGauge(fighter, j)->techCount[3] > 0 &&
                 Fighter_GetMemberGauge(fighter, j)->techCount[4] > 0) {
-                *flags |= 0x200000;
+                SIDE_FLAGS |= 0x200000;
                 break;
             }
         }
         if (fighter->unk1438 <= fighter->throwNum && fighter->unk1448 == 0 && sum == 0) {
-            *flags |= 0x400000;
+            SIDE_FLAGS |= 0x400000;
         }
         if (fighter->unk1458 > 0) {
-            *flags |= 0x4000000;
+            SIDE_FLAGS |= 0x4000000;
         }
         if (!fighter->unk1464) {
-            *flags |= 0x4000000000000;
+            SIDE_FLAGS |= 0x4000000000000;
         }
         if (fighter->isLessonDone) {
-            *flags |= 0x8000000000000;
+            SIDE_FLAGS |= 0x8000000000000;
         }
         ((ResultSides *)result->unk8)->unk10[i] = other->mostDamage;
         ((ResultSides *)result->unk8)->unk20[i] = other->mostHits;
@@ -1265,9 +1262,6 @@ void Fighter_FillResult(BattleResult *result) {
         result->unk30[i] = (f32)health / healthMax * 100.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/fighter", Fighter_FillResult);
-#endif
 
 /* Lets the players steer each other's fighter, or their own again (guess). */
 void Fighter_SwapSides(void) {

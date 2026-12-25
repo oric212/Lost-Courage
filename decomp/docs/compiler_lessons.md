@@ -44,6 +44,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - The link says `undefined reference` to a name that is no longer anywhere: a C file with `INCLUDE_ASM` is not assembled again when a symbol is renamed; delete its object under `build/src/`.
 - `fdiff.py` does not see strings either: two exchanged ones print `OK` (`DuelChara_Draw`). Only the image shows them.
 - An operand that seems wrong in the original may be wrong in the source: `x` in place of `y` in `Menu_DrawBoard` cost 1,300 shapes. Read the bytes literally first.
+- `li a0,24` in the slot of a plain `beq` also counts when the branch is taken. In `ShotFx_GetHitAction` that was wrong C, not another order.
 
 ## Branches and conditions
 
@@ -117,6 +118,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `if (!a && !b) { ... } return 0;` and `if (a || b) return 0; ...` share their ends differently (`Battle_CheckEnd`).
 - `xori; bnez` for `x != 1` on a `u8`: the result goes into a variable that was set before (`Fighter_IsTouching`).
 - `beq x,y,L; nop; b M`, the slot not filled from `L`: the condition is written the other way round, with a whole statement in each arm (`ShotRow_Fire`).
+- A comparison of floats whose result nobody uses: an `if` whose arms became equal late.
 
 ## `switch`
 
@@ -141,6 +143,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - Two `case` with the same body leave an unused `li` of the second value (`Lesson_DrawTitle`).
 - `slti n,2` and `bltz n`: `switch (n) { case 0: case 1: ... default: ... }`; the test `n >= 0 && n < 2` gives one `sltiu` (`Title_Control`).
 - A saved register that is set and never used: a `case` with the same body as `default` (`StoryMap_Update`). `case A ... B` puts single values in front of ranges (`StoryItem_IsFound`).
+- A test without a branch, `addiu -1; sltiu 10`: a `switch` whose cases only copy one variable to another (`Gsc_PrintCmd`).
 
 ## Loops
 
@@ -194,6 +197,7 @@ How a loop is entered and left, its counters, lists.
 - Two pointers of a loop stepped in another order: an index made of the counter at the top of the body, `n = 21 + i`, not a second counter (`HudHealth_Update`).
 - The counter and the start of a strip have each other's register: `x` is a variable of its own, stepped by 32 at the end of the body (`GsReg_DrawVeil`, `Sprite_ClearScreenAlpha`).
 - The same store in both arms, not joined, in front of the step of a loop: the step belongs in the `for` header, not at the end of the body (`Flash_Emit`).
+- An address that is stepped through the loop, where ours is calculated each time: `a[i]` is written out at every use, not kept in a pointer (`Fighter_FillResult`).
 
 ## Exchanged registers
 
@@ -235,6 +239,8 @@ The same instructions, but two values have each other's register.
 - `x + (zero << 4)` with a local `zero = 0` is only folded in the last pass and leaves a plain copy of the register (`Glow_DrawSprite` and its kin).
 - The saved registers of a whole function are rotated: look for one store that stands inside an `if` instead of behind it (`Flash_AddPart`).
 - Two float registers: write a product out twice instead of naming it, or split a sum into two statements (`HitSpark_Emit`).
+- Float registers of a whole function: a late `x = f(x)` gets a variable of its own (`Com_CheckHeight`).
+- Words that are built again: into new variables, not in place (`CharaModel_MoveTex`).
 
 ## Constants
 
@@ -325,6 +331,7 @@ Floats, rounding, division, the order of terms.
 - A second `mult` with exchanged operands: the source writes the product twice in different order, `(row + 1) * height` and `height * row` (`Menu_DrawPart`).
 - A 64-bit word of several fields that is put together in steps, `tex0 = a; tex0 |= b; tex0 |= c;`, is scheduled differently from one expression (`Menu_DrawPart`).
 - `mult` where a literal gives shifts: the size is a variable, `bottom * i`. `cond ? right / 2 : 0` with a variable puts the 0 into a register in front of `movn` (`Ripple_DrawNet`).
+- `x * 1.0` that is not left out: the 1.0 is set on one path only (`FighterView_GetBoth`).
 
 ## Addresses, pointers and arrays
 
@@ -385,6 +392,7 @@ Floats, rounding, division, the order of terms.
 - A pointer set to NULL and then set again (`Rope_PlaceModel`).
 - `base + 8` in a register of its own, then the offsets 1792 and 1796 from it: an array `s32 [n][2]`; with a structure the second number gets `base + 12` (`HudBlast_Update`).
 - Values on the stack are read again after a store through a pointer: the pointer is assigned twice, even if the second time is dead, and the compiler no longer knows where it points (`EdgeWall_Build`).
+- Neighbouring arrays of a structure are separate, not one with two dimensions (`Small_GetReact100000`).
 
 ## Bits, bytes and 64-bit values
 
@@ -518,6 +526,7 @@ Alignment, copies, frame size.
 - A local array takes the place of an earlier one only when the block around the earlier one has ended (`DuelMenu_Draw`, `TrainingMenu_Draw`).
 - Values made of one variable, stored in an array in an unexpected order, with `v0` and `v1` exchanged: the array has an initialiser, `u32 key[4] = { a, a * 2, a * 3, a * 4 };`, not four assignments (`Password_MakeItem`).
 - Two float registers exchanged after vectors with start values in braces, or start values of plain variables between the wrong `memset` calls: the vectors are `VuPoint`, not `VuVec` (`FocusLine_DrawClipped`, `Swirl_DrawBand`).
+- `T v[n] = {...}` and a structure around the array store the first element at different places (`FilmTex_BuildStrips`).
 
 ## Order of instructions
 

@@ -266,7 +266,6 @@ void Com_UpdateAim(ComWork *com) {
     move->target[3] = 1.0f;
 }
 
-#ifdef NON_MATCHING
 /* Finds out whether the fighter has to rise or descend for what lies ahead. */
 void Com_CheckHeight(ComWork *com) {
     ComMove *move = &com->move;
@@ -288,6 +287,8 @@ void Com_CheckHeight(ComWork *com) {
     f32 ceil;
     f32 up;
     f32 down;
+    f32 upAngle;
+    f32 downAngle;
     f32 maxUp;
     f32 maxDown;
     f32 rate;
@@ -316,6 +317,8 @@ void Com_CheckHeight(ComWork *com) {
     floorIdx = cur;
     ceilIdx = cur;
     if (move->isBeforeStart) {
+        down = 0.0f;
+        up = 0.0f;
         ceil = path->ceil[cur];
         ceil += Side_GetHeight(com->side);
         floor = path->floor[cur];
@@ -466,11 +469,11 @@ void Com_CheckHeight(ComWork *com) {
         }
     }
 
-    up = asinf(-up);
-    down = asinf(-down);
+    upAngle = asinf(-up);
+    downAngle = asinf(-down);
     maxUp = Com_GetUpAngle(com);
     maxDown = Com_GetDownAngle(com);
-    if (maxUp < up) {
+    if (maxUp < upAngle) {
         move->floor = floor;
         move->flags |= MOVE_UP;
         if (Com_CheckFlag(com, 0, 1) && func_001216A0(com)) {
@@ -498,26 +501,13 @@ void Com_CheckHeight(ComWork *com) {
         if (move->floor < ceil) {
             move->floor = ceil;
         }
-    } else if (down < maxDown) {
+    } else if (downAngle < maxDown) {
         if (!Com_CheckFlag(com, 0, 4)) {
             move->ceil = ceil;
             move->flags |= MOVE_DOWN;
         }
     }
 }
-#else
-/* The constants of the function below. */
-__asm__(".section .lit4\n"
-        ".globl D_003840E8\nD_003840E8: .word 0x46EA6000\n"
-        ".globl D_003840EC\nD_003840EC: .word 0xC6EA6000\n"
-        ".globl D_003840F0\nD_003840F0: .word 0xBFC90FDA\n"
-        ".globl D_003840F4\nD_003840F4: .word 0x3FC90FDA\n"
-        ".globl D_003840F8\nD_003840F8: .word 0xC6EA6000\n"
-        ".globl D_003840FC\nD_003840FC: .word 0x46EA6000\n"
-        ".globl D_00384100\nD_00384100: .word 0x3A83126E\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/com_move", Com_CheckHeight);
-#endif
 
 /* Finds out whether the straight way ahead is long enough for a dash. */
 void Com_CheckDash(ComWork *com) {

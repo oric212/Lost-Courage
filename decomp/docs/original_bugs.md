@@ -425,3 +425,24 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** the corner that the four quarters share is `x, x`.
 - **Probably meant:** `x, y`.
 - **Effect:** none to see: the board is always centred, and both are the same there.
+
+### A computer opponent does not see the nearer edge of a low ceiling
+
+- **Where:** `Com_CheckHeight`, `src/battle/com_move.c`.
+- **What it does:** for a ceiling ahead it takes the direction to the nearer edge and then lowers `up`, if `up > d[1]`. That is never true there: `up` is at most 0 and `d[1]` above 0.
+- **Probably meant:** `if (down < d[1]) down = d[1];`, as for the farther edge.
+- **Effect:** only the farther edge decides how steeply the computer descends.
+
+### An angle stands where a sine is expected
+
+- **Where:** `Com_CheckHeight`, `src/battle/com_move.c`.
+- **What it does:** before the start of a path it sets `up` or `down` to a quarter turn, 1.57, and later calls `asinf` with it, which is only defined up to 1.
+- **Probably meant:** -1.0 and 1.0.
+- **Effect:** not checked; it depends on what `asinf` returns there.
+
+### The zoom of the camera for both fighters is not always set
+
+- **Where:** `FighterView_GetBoth`, `src/battle/fighter_view.c`.
+- **What it does:** `zoomRate` gets its 1.0 only below a distance of 100.
+- **Probably meant:** 1.0 for every distance.
+- **Effect:** none on the PS2, because the compiler made it 1.0 for every distance; another compiler may not, so a native build has to set it (the shape of the source is inferred from the code).

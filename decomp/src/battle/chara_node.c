@@ -253,25 +253,27 @@ s32 CharaModel_IsNodeShown(DrawChara *chara, s32 id) {
             u32 hi = p[6];                              \
             u32 lo2 = p[9];                             \
             u32 hi2 = p[10];                            \
+            u32 newHi, newLo2, newHi2;                  \
+            u32 high;                                   \
             u32 clut;                                   \
                                                         \
             addr = TEX_ADDR(lo) - lowAddr + addrA;      \
             lo &= ~0x3FFF;                              \
             lo |= addr;                                 \
             addr = CLUT_ADDR(hi) - lowClut + clutA;     \
-            hi &= 0xFFF8001F;                           \
-            hi |= addr << 5;                            \
-            lo2 &= ~0x3FFF;                             \
-            lo2 |= addrB;                               \
-            clut = hi2 >> 5;                            \
-            clut &= 0x3FFF;                             \
+            newHi = hi & 0xFFF8001F;                    \
+            newHi |= addr << 5;                         \
+            newLo2 = lo2 & ~0x3FFF;                     \
+            newLo2 |= addrB;                            \
+            high = hi2 >> 5;                            \
+            clut = high & 0x3FFF;                       \
             addr = clut + clutB;                        \
-            hi2 &= 0xFFF8001F;                          \
-            hi2 |= addr << 5;                           \
+            newHi2 = hi2 & 0xFFF8001F;                  \
+            newHi2 |= addr << 5;                        \
             p[5] = lo;                                  \
-            p[6] = hi;                                  \
-            p[9] = lo2;                                 \
-            p[10] = hi2;                                \
+            p[6] = newHi;                               \
+            p[9] = newLo2;                              \
+            p[10] = newHi2;                             \
         }                                               \
         p++;                                            \
     }
@@ -280,8 +282,6 @@ s32 CharaModel_IsNodeShown(DrawChara *chara, s32 id) {
  * Puts the place of the pictures into the packets. `isPacket`: `data` is one packet, else the parts of a model. The
  * pictures move so that the lowest one lies at `addrA`, those of the second layer add theirs (guess).
  */
-#ifdef NON_MATCHING
-/* 10 of 176 instructions differ: only the order of a few loads and masks. */
 void CharaModel_MoveTex(u8 isPacket, void *data, s32 addrA, s32 clutA, s32 addrB, s32 clutB, u32 lowAddr, u32 lowClut) {
     DrawPart *part;
     u32 *p;
@@ -317,10 +317,6 @@ void CharaModel_MoveTex(u8 isPacket, void *data, s32 addrA, s32 clutA, s32 addrB
         }
     }
 }
-#else
-void CharaModel_MoveTex(u8 isPacket, void *data, s32 addrA, s32 clutA, s32 addrB, s32 clutB, u32 lowAddr, u32 lowClut);
-INCLUDE_ASM("asm/nonmatchings/battle/chara_node", CharaModel_MoveTex);
-#endif
 
 /* Groups of parts (guess: which of them move together with the trunk, the head, the arms, the legs). */
 s32 CharaModel_GetNodeKind(s32 id) {

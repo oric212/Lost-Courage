@@ -651,7 +651,6 @@ skip:
 }
 
 /* The same in the picture in which the shot is held up. */
-#ifdef NON_MATCHING
 s32 ShotFx_GetHitAction(ShotFxGroup *group, ShotFx *fx, s32 sort, s32 part) {
     ShotFxSort *s = &group->sort[sort];
     s32 shown = fx->shown[sort][part];
@@ -659,16 +658,15 @@ s32 ShotFx_GetHitAction(ShotFxGroup *group, ShotFx *fx, s32 sort, s32 part) {
 
     if (shown & 2) {
         if (!(shown & 4)) {
-            if (sort != 2) {
-                what = s->part[part].kind == 2 ? FX_MOVE | FX_JUMP : 0;
+            if (sort == 2) {
+                what = FX_MOVE | FX_JUMP;
+            } else if (s->part[part].kind == 2) {
+                what = FX_MOVE | FX_JUMP;
             }
         }
     }
     return what;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_fx", ShotFx_GetHitAction);
-#endif
 
 /* Glowing balls (sort 8). */
 void ShotFx_Update8(ShotSlot *slot, ShotFxPart *part, ShotFxSet *set, s32 idx, s32 what, s32 side, f32 rate, f32 size,

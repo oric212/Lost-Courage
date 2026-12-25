@@ -80,7 +80,7 @@ extern List gGscFreeScripts __attribute__((aligned(16)));
 extern List gGscLoaded __attribute__((aligned(16)));
 extern List gGscFreeThreads __attribute__((aligned(16)));
 
-GscFunc Gsc_FindCmd(s32 id);
+void *Gsc_FindCmd(s32 id);
 s32 Gsc_GetIdGroup(s32 id);
 void *Gsc_FindPart(void *file, s32 id, s32 a);
 s32 Gsc_MakeGroup(s32 group);
@@ -202,8 +202,6 @@ static __inline__ s32 GscThread_Call(GscThread *thread, GscFunc func, s32 call) 
 }
 
 /* All commands up to one that takes longer. */
-#ifdef NON_MATCHING
-/* Not equal yet: a0 and a1 (the command and its kind) are exchanged. */
 void GscThread_Run(GscThread *thread) {
     s32 goesOn = 1;
     GscWord *cmd;
@@ -224,9 +222,11 @@ void GscThread_Run(GscThread *thread) {
                 thread->flags = 0;
                 thread->time = 0;
                 break;
-            case GSC_CALL:
+            case GSC_CALL: {
+                s32 id = cmd->part.id;
+
                 if (!(thread->flags & THREAD_STARTED)) {
-                    thread->child = Gsc_StartHere(cmd->part.id);
+                    thread->child = Gsc_StartHere(id);
                     thread->flags |= THREAD_STARTED;
                 }
                 if (!Gsc_IsRunning(thread->child)) {
@@ -237,6 +237,7 @@ void GscThread_Run(GscThread *thread) {
                     goesOn = 0;
                 }
                 break;
+            }
             case GSC_CMD:
                 isOver = 0;
                 func = Gsc_FindCmd(cmd->h.id);
@@ -257,9 +258,6 @@ void GscThread_Run(GscThread *thread) {
         }
     } while (goesOn);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gsc", GscThread_Run);
-#endif
 
 s32 Gsc_Load(void *file) {
     GscScript *script = Gsc_GetFreeScript();
@@ -408,34 +406,54 @@ void Gsc_PrintCurCmd(void) {
     Gsc_PrintCmd(gGscThread->cmd, (void *)PART_DATA(gGscThread->consts));
 }
 
-#ifdef NON_MATCHING
-/* Not equal yet: the original tests kind - 1 < 10 and does nothing with the result. */
+/*
+ * Of its body only a test of the kind is left, whose result nothing uses. `text` stands for what the ten kinds once
+ * printed (guess): the assignments leave no code, but go late enough to keep the test.
+ */
 void Gsc_PrintCmd(GscWord *cmd, void *consts) {
     char *names[5] = { "int   ", "float ", "string", NULL, NULL };
+    char *name = names[0];
+    char *text = name;
 
     do {
         switch (GSC_KIND(cmd)) {
             case 1:
+                text = name;
+                break;
             case 2:
+                text = name;
+                break;
             case 3:
+                text = name;
+                break;
             case 4:
+                text = name;
+                break;
             case 5:
+                text = name;
+                break;
             case 6:
+                text = name;
+                break;
             case 7:
+                text = name;
+                break;
             case 8:
+                text = name;
+                break;
             case 9:
+                text = name;
+                break;
             case 10:
-                cmd++;
+                text = name;
                 break;
             default:
-                cmd++;
+                text = NULL;
                 break;
         }
+        cmd++;
     } while (cmd->word & GSC_IN_CMD);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gsc", Gsc_PrintCmd);
-#endif
 
 void Gsc_PrintScript(GscScript *script) {
     GscPart *part = (GscPart *)PART_DATA(script->code);

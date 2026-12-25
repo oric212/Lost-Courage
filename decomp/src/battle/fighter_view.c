@@ -487,9 +487,8 @@ void FighterView_GetAlone(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
 
 /*
  * The camera that keeps both fighters in the picture.
- * `zoom` differs: the original multiplies by its 1.0, ours drops that; so do the numbers of some float registers.
+ * It tests the distance twice, for the width of the picture and for the zoom, but nothing comes of either test.
  */
-#ifdef NON_MATCHING
 void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     FighterView *view = VIEW(fighter);
     VuVec center;
@@ -512,6 +511,7 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     f32 width;
     f32 half;
     f32 zoom;
+    f32 zoomRate;
     f32 side;
     f32 swing;
 
@@ -579,11 +579,14 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
             width = 512.0f;
         }
     }
-    zoom = 1.0f;
+    /* Not set from 100 on, but the compiler has made 1 of it for both cases. */
+    if (dist < 100.0f) {
+        zoomRate = 1.0f;
+    }
     half = atanf(width * 0.5f / 433.0f);
     half *= 2.0f;
     half *= 0.7f;
-    zoom = half * zoom;
+    zoom = half * zoomRate;
     half = max - half;
     side = atanf(tanf(zoom) * (wayDist / dist));
     swing = view->swing / max;
@@ -616,20 +619,6 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     angle[3] = 0.0f;
     pos[1] += FighterView_UpdateHeight(fighter);
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_003857E8\nD_003857E8: .word 0x3F333333\n"
-        ".globl D_003857EC\nD_003857EC: .word 0x3E4CCCCC\n"
-        ".globl D_003857F0\nD_003857F0: .word 0x3F4CCCCC\n"
-        ".globl D_003857F4\nD_003857F4: .word 0x3F8CBE4B\n"
-        ".globl D_003857F8\nD_003857F8: .word 0x3ECCCCCC\n"
-        ".globl D_003857FC\nD_003857FC: .word 0x3E999999\n"
-        ".globl D_00385800\nD_00385800: .word 0x43D88000\n"
-        ".globl D_00385804\nD_00385804: .word 0x3F333333\n"
-        ".globl D_00385808\nD_00385808: .word 0x3FC90FDA\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_view", FighterView_GetBoth);
-#endif
 
 /* Moves a place back that lies in front of the fighter, seen along the angles (guess). */
 void FighterView_KeepBehind(Fighter *fighter, f32 *pos, f32 *angle) {

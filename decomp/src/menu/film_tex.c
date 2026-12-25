@@ -491,26 +491,24 @@ void FilmTex_ResetDraw(void) {
 #define TRXPOS(x) ((u64)(x) << 32)
 #define TRXREG(width, height) ((u64)(width) | ((u64)(height) << 32))
 
-#ifdef NON_MATCHING
-/* 3 of 179 instructions: the stores of head.word[0] and [3] stand at other places among the 24. With [3] set behind the
-   initialiser as well only [0] is left: the original stores it first, here it comes behind the values. */
 /* Writes each strip of a picture as a packet of its own; returns the size of one. */
 s32 FilmTex_BuildStrips(u8 *image, s32 width, s32 height) {
     u32 dataSize = height * 64;
     u32 size = dataSize + STRIP_HEAD + STRIP_END;
     StripEnd end = { { 0x8001, 0x10000000, 0xE, 0, 0, 0, 0x3F, 0 } };
-    StripHead head = { { 0, 0, 0, 0x50000000 + size / 16 - 1, 0x8003, 0x10000000, 0xE, 0, 0, 0, 0x51, 0,
-                         LOW(TRXREG(16, height)), HIGH(TRXREG(16, height)), 0x52, 0, 0, 0, 0x53, 0,
-                         0, 0x8000000, 0, 0 } };
+    u32 head[24] = { 0, 0, 0, 0, 0x8003, 0x10000000, 0xE, 0, 0, 0, 0x51, 0,
+                     LOW(TRXREG(16, height)), HIGH(TRXREG(16, height)), 0x52, 0, 0, 0, 0x53, 0,
+                     0, 0x8000000, 0, 0 };
     s32 i;
     s32 from = 0;
     s32 to = 0;
 
-    head.word[20] = 0x8000 | (dataSize / 16);
+    head[3] = 0x50000000 + size / 16 - 1;
+    head[20] = 0x8000 | (dataSize / 16);
     for (i = 0; i < width / 16; i++) {
-        head.word[8] = LOW(TRXPOS(i * 16));
-        head.word[9] = HIGH(TRXPOS(i * 16));
-        *(StripHead *)(D_0038B950 + to) = head;
+        head[8] = LOW(TRXPOS(i * 16));
+        head[9] = HIGH(TRXPOS(i * 16));
+        *(StripHead *)(D_0038B950 + to) = *(StripHead *)head;
         memcpy(D_0038B950 + to + STRIP_HEAD, image + from, dataSize);
         from += dataSize;
         *(StripEnd *)(D_0038B950 + (to + dataSize) + STRIP_HEAD) = end;
@@ -518,12 +516,6 @@ s32 FilmTex_BuildStrips(u8 *image, s32 width, s32 height) {
     }
     return size;
 }
-#else
-__asm__(".section .rodata\n"
-        ".globl D_004217D8\nD_004217D8: .word 0x8001, 0x10000000, 0xE, 0, 0, 0, 0x3F, 0\n"
-        ".text\n");
-INCLUDE_ASM("asm/nonmatchings/menu/film_tex", FilmTex_BuildStrips);
-#endif
 
 void FilmTex_SendStrips(s32 size, s32 width, s32 height, s32 addr) {
     SendHead head = { { 0x10000002, 0, 0, 0x50000002, 0x8001, 0x10000000, 0xE, 0, 0, 0, 0x50, 0 } };

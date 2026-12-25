@@ -6,22 +6,17 @@ These are written in C, but the compiler gives other code than the original; the
 
 How to read an entry: "8 of 270" means that 8 of the function's 270 instructions differ. "Shapes" are variants of the C that were compared; the number says how much was tried.
 
-### Hits, stage and computer opponent
-
-- **`Com_CheckHeight`** (`src/battle/com_move.c`): 46 of 588 instructions differ; the lowest floor and the highest ceiling have the registers of the two angles, and one address is calculated a step earlier. About 1,700 shapes were tried. Its constants stand in front of it as assembly.
-
 ### Mathematics and drawing
 
 - **`Camera_MakeField`** (`src/gfx/camera.c`): 4 of 178 instructions; the first square root is in `$f1`, in the original in `$f2`: the compiler always merges the copy back. Several hundred shapes were tried.
 
 ### Attack kinds
 
-- **`ShotFx_GetHitAction`** (`src/battle/shot_fx.c`): one instruction of 26 stands elsewhere; the part's offset is calculated after the constant 0x18.
 - **`ShotCine_Flash`** (`src/battle/shot_cine.c`): 23 of 52 instructions. The burst struct is built as in `ShotCine_UpdateFlashes`, which matches, but its fields are stored later than ours. About 600 shapes were tried.
 
 ### Effects of attacks and fighters
 
-- **Lightning** (`src/battle/lightning.c`), about 350 shapes in all:
+- **Lightning** (`src/battle/lightning.c`):
   - **`Bolt_SetPoints`**: 305 of 453. The sign is compared but never branched on, and the sideways and upward steps are scheduled as if a loop note stood between them; `do { } while (0)` brings its constants close. About 500 more shapes, with `VuPoint` for each vector, changed nothing. Its constants stay in the piece `cod/284A60`.
   - **`Lightning_Add`**: about 20 of 545. The original makes the address of the bolt's parameters twice, as in `ShotOrbit_AddBurst`, and `$v1` and `$a1` are exchanged in the loops that shuffle. About 10,000 shapes were tried. Its constants stand as words in the C file.
 
@@ -29,19 +24,9 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 - **`Bloom_Draw`** (`src/gfx/bloom.c`): 20 of 1212 instructions; the constants 14, 66 and 1 have each other's register. About 1,250 shapes were tried.
 
-### Rotations and scripts
-
-- **`GscThread_Run`** (`src/game/gsc.c`): 13 of 116; the command and its kind have each other's register. About 60 shapes were tried.
-- **`Gsc_PrintCmd`** (`src/game/gsc.c`): 7 of 25; the original keeps a test `kind - 1 < 10` that has no effect, so its branch vanished only after the registers were given out. About 350 shapes were tried.
-
 ### Overlay
 
-- **`FilmTex_BuildStrips`** (`src/menu/film_tex.c`): 3 of 179; the store of `head.word[0]` comes first in the original. About 700 shapes were tried.
-- **`ItemFusion_BuildList`** (`src/menu/item_fusion.c`): 165 of 176, nearly all of it shift: the original saves `$s6` and never uses it. A test with equal arms on a variable without a value gives that, but exchanges other registers. About 1,000 shapes were tried.
-
-### Shadows, hair and scenes
-
-- **`CharaModel_MoveTex`** (`src/battle/chara_node.c`): 10 of 176; the order of some reads and masks.
+- **`ItemFusion_BuildList`** (`src/menu/item_fusion.c`): 165 of 176, nearly all of it shift: the original saves `$s6` and never uses it. A test with equal arms on a variable without a value gives that, but exchanges other registers. About 2,400 shapes were tried.
 
 ### Further effects
 
@@ -50,12 +35,6 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Shared parts of the effects
 
 - **`Prim_SetBlendList`** (`src/battle/eft_prim.c`): `$t4` and `$t5` are exchanged in two of 53 instructions. About 1,400 shapes were tried.
-
-### Fighters
-
-- **`Fighter_FillResult`** (`src/battle/fighter.c`, fills in the results of a fight): 64 of 580 instructions; the original steps a pointer through `flags`.
-- **`FighterView_GetBoth`** (`src/battle/fighter_view.c`): 17 of 356 instructions; the original multiplies by a 1.0 that ours folds, and float registers differ.
-- **`Large_GetReactB`, `Large_GetReact100000B`, `Small_GetReact100000`** (`src/battle/fighter_param.c`): one cause for all three. They return a value, or another one when it is 0. The original copies the address to a second register behind `bnez`; ours has `beqzl`. About 120 shapes were tried.
 
 ## Prototypes that differ from the definition
 
