@@ -372,3 +372,8 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Comparisons where ours has a jump table: a `case 0: break;` too many or too few changes the choice, and with it the constants in front of the loop (`func_002119D0`).
 - Two calls that differ only in a constant stay apart: an inline getter with a local, `if`/`else` and one `return` (`GetOther` in `fighter_other.c`).
 - `x = 0; if (!f()) x = 1;` and `x = !f();` give different code (`func_00211688`).
+- `beqzl` where the original has `beqz`: the called function must stand in another file, the opposite of the case above (`func_00218C18` in `fighter_act.c`).
+- The order of an inline function's parameters gives the order of its products (`func_002173E8`).
+- A choice between two calls stays a branch around `li` with one shared `jal` when both arms also hold the copy behind it: `speed = f(5); flight = speed;` in each (`func_0021BD30`).
+- `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
+- Quarter pi is `0.78539816f`; `0.7853981f` is one step too low, which only the image check shows.

@@ -1,0 +1,32 @@
+// Helpers of the states, and the states 0x49 to 0x4F.
+func_002175B0 = 0x002175B0; // type:func
+func_00217630 = 0x00217630; // type:func
+func_00217690 = 0x00217690; // type:func
+func_002177A8 = 0x002177A8; // type:func
+func_002179A8 = 0x002179A8; // type:func
+func_00217A78 = 0x00217A78; // type:func
+func_00217BD0 = 0x00217BD0; // type:func
+func_00217CB8 = 0x00217CB8; // type:func
+func_00217DC0 = 0x00217DC0; // type:func
+func_00217E58 = 0x00217E58; // type:func
+func_00218128 = 0x00218128; // type:func
+func_002181F0 = 0x002181F0; // type:func
+func_002182A8 = 0x002182A8; // type:func
+func_00218328 = 0x00218328; // type:func
+func_002183F0 = 0x002183F0; // type:func
+func_00218540 = 0x00218540; // type:func
+func_00218560 = 0x00218560; // type:func
+func_00218580 = 0x00218580; // type:func
+func_00218758 = 0x00218758; // type:func
+func_00218838 = 0x00218838; // type:func
+func_002188C8 = 0x002188C8; // type:func
+// State 0x49: 0x343D70 in the table at 0x3438E0; enter, step, next, leave.
+func_00218948 = 0x00218948; // type:func
+func_00218A38 = 0x00218A38; // type:func
+func_00218C18 = 0x00218C18; // type:func
+func_002190D8 = 0x002190D8; // type:func
+// States 0x4A to 0x4F, the same four functions for all six.
+func_00219128 = 0x00219128; // type:func
+func_00219220 = 0x00219220; // type:func
+func_00219558 = 0x00219558; // type:func
+func_002198A8 = 0x002198A8; // type:func

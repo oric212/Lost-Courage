@@ -1,0 +1,391 @@
+
+#include "common.h"
+#include "battle/battle_work.h"
+#include "battle/chara.h"
+#include "battle/fighter.h"
+#include "sys/vu0.h"
+
+/* How a fighter flies and falls: the borders of the stage, the other fighter; and access to its state. */
+
+#define PI 3.1415926f
+#define FAR_AWAY 1000000.0f
+#define BOX_HALF 185.0f /* the small stage (guess) */
+#define STATE_NONE -1
+#define STATE_HISTORY 256
+#define STEP_TO(value, target, step)     \
+    if (value + step < target) {         \
+        value += step;                   \
+    } else if (target < value - step) {  \
+        value -= step;                   \
+    } else {                             \
+        value = target;                  \
+    }
+
+extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+
+f32 func_00207EE8(s32 side); /* the height of the fighter */
+f32 func_002086B0(s32 side); /* guess: radius of the fighter */
+void func_0020EA40(Fighter *fighter, f32 *out, s32 step);
+void func_0020EB10(Fighter *fighter, f32 *way, s32 from, s32 to);
+void func_00210808(Fighter *fighter, f32 *pos, s32 step); /* where the other fighter was */
+f32 func_00210A48(Fighter *fighter); /* the same without the height */
+f32 func_00210D10(Fighter *fighter); /* guess: radius of the other fighter */
+f32 func_00210D50(Fighter *fighter); /* size of the other fighter */
+f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
+s32 func_002127F8(Fighter *fighter); /* no health left */
+s32 func_00212820(Fighter *fighter);
+s32 func_00212878(void); /* the fight is of mode 4 */
+f32 func_00272FA8(void); /* radius of the stage */
+f32 func_00273000(void); /* its highest place */
+f32 func_00273048(void); /* its lowest */
+f32 func_0029DFD0(f32 *v); /* length */
+
+/* Keeps the fighter inside the stage, and notes which borders it touches. */
+void func_00216990(Fighter *fighter) {
+    f32 x = func_002112C8(fighter)->pos[0];
+    f32 z = func_002112C8(fighter)->pos[2];
+    f32 rate = sqrtf(x * x + z * z);
+    f32 most = func_00272FA8() - fighter->chara->body.sphere->radius;
+    f32 y;
+
+    if (most < rate) {
+        rate = most / rate;
+        func_002112C8(fighter)->pos[0] *= rate;
+        func_002112C8(fighter)->pos[2] *= rate;
+        func_002113C0(fighter, 0, 8, 1);
+    } else {
+        func_002113C0(fighter, 0, 8, 0);
+    }
+    if (!func_00211310(fighter, 1, 0x100000)) {
+        y = func_00273000() + func_00207EE8(fighter->side) * 0.5f;
+        if (func_002112C8(fighter)->pos[1] < y) {
+            func_002112C8(fighter)->pos[1] = y;
+            func_002113C0(fighter, 0, 0x10, 1);
+        } else {
+            func_002113C0(fighter, 0, 0x10, 0);
+        }
+    }
+    if (!func_002127F8(fighter)) {
+        y = func_00273048() + func_00207EE8(fighter->side) * 0.5f;
+        if (y < func_002112C8(fighter)->pos[1]) {
+            func_002112C8(fighter)->pos[1] = y;
+            func_002113C0(fighter, 0, 0x20, 1);
+        } else {
+            func_002113C0(fighter, 0, 0x20, 0);
+        }
+    }
+    func_002113C0(fighter, 0, 0x40, 0);
+    if (func_00212878()) {
+        if (func_00212820(fighter) && !func_00211310(fighter, 1, 0x2000000) && !func_00211310(fighter, 0, 0x8000)) {
+            f32 top = -10.0f;
+
+            if (top < func_002112C8(fighter)->pos[1]) {
+                func_002112C8(fighter)->pos[1] = top;
+                func_002113C0(fighter, 0, 0x40, 1);
+            }
+        }
+        if (func_00211310(fighter, 0, 0x200000)) {
+            f32 half = BOX_HALF;
+
+            if (func_002112C8(fighter)->pos[0] < -half) {
+                func_002112C8(fighter)->pos[0] = -half;
+            }
+            if (func_002112C8(fighter)->pos[2] < -half) {
+                func_002112C8(fighter)->pos[2] = -half;
+            }
+            if (func_002112C8(fighter)->pos[0] > half) {
+                func_002112C8(fighter)->pos[0] = half;
+            }
+            if (func_002112C8(fighter)->pos[2] > half) {
+                func_002112C8(fighter)->pos[2] = half;
+            }
+        }
+    }
+}
+
+/* Pushes the fighter back out of the other one. Returns whether they touch. */
+s32 func_00216CF0(Fighter *fighter) {
+    VuVec near;
+    VuVec rel;
+    VuVec dir;
+    VuVec plane;
+    VuVec oldPos;
+    VuVec otherPos;
+    f32 size[2];
+    s32 isFlat;
+    f32 len;
+    f32 rate;
+
+    func_002113C0(fighter, 4, 0x80, 0);
+    func_002113C0(fighter, 4, 0x100, 0);
+    if (func_00211310(fighter, 3, 0x800)) {
+        return 0;
+    }
+    if (func_00211310(fighter, 10, 8)) {
+        return 0;
+    }
+    isFlat = !func_00211310(fighter, 0, 1);
+    if (func_00211310(fighter, 1, 0x40)) {
+        isFlat = 1;
+    }
+    if (func_00211310(fighter, 10, 4)) {
+        isFlat = 1;
+    }
+    func_0020EA40(fighter, oldPos, 0);
+    func_00210808(fighter, otherPos, 0);
+    sceVu0SubVector(rel, otherPos, oldPos);
+    if (isFlat) {
+        size[0] = func_00207EE8(fighter->side);
+        size[1] = func_00210D50(fighter);
+        if (rel[1] < -size[0] || size[1] < rel[1]) {
+            return 0;
+        }
+    }
+    sceVu0CopyVector(dir, rel);
+    dir[1] = 0.0f;
+    len = dir[0] * dir[0] + dir[2] * dir[2];
+    if (len < 0.0001f) {
+        return 0;
+    }
+    len = sqrtf(len);
+    {
+        f32 scale = 1.0f / len;
+
+        dir[0] *= scale;
+        dir[2] *= scale;
+    }
+    {
+        VuVec move;
+        VuVec from;
+        VuVec to;
+
+        func_00210808(fighter, from, 0);
+        func_00210808(fighter, to, 1);
+        sceVu0SubVector(move, to, from);
+        move[1] = 0.0f;
+        if (sceVu0InnerProduct(move, dir) < 0.0f) {
+            sceVu0CopyVector(near, from);
+        } else {
+            sceVu0CopyVector(near, to);
+        }
+    }
+    plane[0] = -dir[0];
+    plane[1] = 0.0f;
+    plane[2] = -dir[2];
+    plane[3] = -sceVu0InnerProduct(plane, near);
+    plane[3] -= func_002086B0(fighter->side);
+    plane[3] -= func_00210D10(fighter);
+    {
+        VuVec way;
+        VuVec otherWay;
+        VuVec pos;
+        VuVec push;
+        f32 depth;
+        f32 sum;
+
+        func_0020EB10(fighter, way, 0, 1);
+        func_00210808(fighter, pos, 1);
+        sceVu0SubVector(otherWay, pos, near);
+        way[1] = 0.0f;
+        otherWay[1] = 0.0f;
+        size[0] = sceVu0InnerProduct(dir, way);
+        size[1] = -sceVu0InnerProduct(dir, otherWay);
+        if (size[0] < 0.0f) {
+            size[0] = 0.0f;
+        }
+        if (size[1] < 0.0f) {
+            size[1] = 0.0f;
+        }
+        sum = size[0] + size[1];
+        if (sum < 0.001f) {
+            rate = 0.5f;
+        } else {
+            rate = size[0] / sum;
+        }
+        depth = (sceVu0InnerProduct(func_002112C8(fighter)->pos, plane) + plane[3] + size[0]) * rate - size[0];
+        if (depth < 0.0f) {
+            sceVu0ScaleVector(push, dir, depth);
+            sceVu0AddVector(func_002112C8(fighter)->pos, func_002112C8(fighter)->pos, push);
+            func_002113C0(fighter, 4, 0x80, 1);
+            if (isFlat) {
+                func_002113C0(fighter, 4, 0x100, 1);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Moves the fighter by what pushes it, which grows weaker. */
+void func_00217128(Fighter *fighter) {
+    FighterBody *body = func_002112C8(fighter);
+    f32 *push = body->unkA0;
+    f32 len;
+
+    sceVu0AddVector(body->pos, body->pos, push);
+    body->pos[3] = 1.0f;
+    len = func_0029DFD0(push);
+    if (len < 0.6172839f) {
+        sceVu0CopyVector(push, D_00344BE0);
+    } else {
+        sceVu0ScaleVector(push, push, (len - 0.6172839f) / len);
+    }
+}
+
+/* Leans the fighter as the stick is held, by at most `step`. */
+void func_002171C0(Fighter *fighter, f32 step, f32 scale) {
+    f32 x = -fighter->unk0[1] * scale;
+    f32 z = fighter->unk0[0] * scale;
+
+    STEP_TO(fighter->unkA30[1][1], x, step);
+    STEP_TO(fighter->unkA30[1][2], z, step);
+}
+
+/* Turns a fighter that flies against the border along it. */
+void func_00217238(Fighter *fighter, u8 isBack) {
+    FighterBody *body = func_002112C8(fighter);
+    f32 angle;
+
+    if (func_00211310(fighter, 0, 8)) {
+        if (body->pos[0] * body->unk40[0] + body->pos[2] * body->unk40[2] > 0.0f) {
+            if (body->pos[0] * body->unk40[2] - body->pos[2] * body->unk40[0] > 0.0f) {
+                angle = atan2f(body->pos[2], -body->pos[0]);
+            } else {
+                angle = atan2f(-body->pos[2], body->pos[0]);
+            }
+            if (isBack) {
+                body->unkB4 = func_002111E8(angle + PI);
+            } else {
+                body->unkB4 = angle;
+            }
+        }
+    }
+    if (func_00211310(fighter, 0, 0x10)) {
+        body->unkB0 = 0.0f;
+    }
+    if (func_00211310(fighter, 0, 0x20)) {
+        body->unkB0 = 0.0f;
+    }
+}
+
+/* The height above the ground. */
+f32 func_00217330(Fighter *fighter) {
+    f32 ground = fighter->chara->contact.ground.y;
+
+    return ground - func_002112C8(fighter)->pos[1];
+}
+
+/* How many pictures it falls until it is on the ground. */
+f32 func_00217360(Fighter *fighter) {
+    f32 speed;
+    f32 height;
+
+    if (func_00211310(fighter, 0, 4)) {
+        return 0.0f;
+    }
+    speed = func_002112C8(fighter)->unk50[1];
+    if (speed < 0.001f) {
+        return FAR_AWAY;
+    }
+    height = func_00217330(fighter);
+    if (height < 0.0f) {
+        return 0.0f;
+    }
+    return height / speed;
+}
+
+/* Which part of `most` it takes, so that it goes no further than `way`. */
+static __inline__ f32 Fighter_LimitWay(f32 most, f32 way) {
+    f32 rate = 1.0f;
+
+    if (way < most && most > 0.01f) {
+        rate = way / most;
+    }
+    return rate;
+}
+
+/* A speed towards the other fighter that does not go past it (guess). */
+f32 func_002173E8(Fighter *fighter, f32 speed, f32 scale, f32 time) {
+    if (func_00211310(fighter, 0, 1)) {
+        return speed * Fighter_LimitWay(speed * time, scale * func_00210A48(fighter));
+    }
+    return speed;
+}
+
+/* The number of the state. */
+s32 func_00217488(Fighter *fighter) {
+    return fighter->unkC00;
+}
+
+/* The state before this one. */
+s32 func_00217490(Fighter *fighter) {
+    s32 idx = fighter->unk1010 - 1;
+
+    if (idx < 0) {
+        idx = STATE_HISTORY - 1;
+    }
+    return fighter->unkC10[idx];
+}
+
+/* The state that is asked for, or -1. */
+s32 func_002174B8(Fighter *fighter) {
+    if (fighter->unkC0C != STATE_NONE) {
+        return fighter->unkC0C;
+    }
+    return fighter->unkC08;
+}
+
+/* Asks for a state. */
+void func_002174D8(Fighter *fighter, s32 state) {
+    if (state != STATE_NONE) {
+        fighter->unkC08 = state;
+    }
+}
+
+/* Takes two states out of one number. */
+void func_002174F0(u32 both, s32 *first, s32 *second) {
+    *first = both & 0xFFFF;
+    *second = both >> 16;
+    if (*second == 0) {
+        *second = STATE_NONE;
+    }
+}
+
+/* The reverse. */
+s32 func_00217518(s32 first, s32 second) {
+    if (first == STATE_NONE && second == STATE_NONE) {
+        return STATE_NONE;
+    }
+    if (first == second) {
+        return second;
+    }
+    if (first == STATE_NONE) {
+        return second;
+    }
+    if (second == STATE_NONE) {
+        return first;
+    }
+    return (first & 0xFFFF) | (second << 16);
+}
+
+/* Which kind of state it is. */
+s32 func_00217560(s32 state) {
+    s32 kind = 0;
+
+    if (state >= 6 && state < 0x1B) {
+        kind = 1;
+    }
+    if (state >= 0x15 && state < 0x1B) {
+        kind |= 0x800;
+    }
+    if (state >= 0x49 && state < 0x5B) {
+        kind |= 2;
+    }
+    if (state >= 0xAC && state < 0xAF) {
+        kind |= 8;
+    }
+    if (state >= 0x8E && state < 0xAA) {
+        kind |= 4;
+    }
+    return kind;
+}

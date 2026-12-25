@@ -141,7 +141,10 @@ typedef struct {
     VuVec oldPos[8]; /* 0x7B0: the last one is the newest */
     VuVec oldDir[8];
     s32 oldMask; /* 0x8B0: one bit for each that is set */
-    u8 unk8B4[0x2C];
+    u8 unk8B4[0x18];
+    s32 unk8CC; /* pictures since the motion began (guess) */
+    u8 unk8D0[0xC];
+    s32 unk8DC; /* bits of its state (guess) */
     s32 motion; /* 0x8E0 */
     s32 nextMotion;
     s32 oldMotion; /* guess */
@@ -163,7 +166,7 @@ typedef struct {
     s32 unk990;
     s32 unk994;
     s32 unk998; /* the next of the ten hits in a row (guess), see func_00218948 */
-    u8 unk99C[4];
+    s32 unk99C; /* the next of the five kicks in a row (guess), see func_0021A888 */
     s32 unk9A0;
     s32 unk9A4;
     s32 unk9A8;

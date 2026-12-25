@@ -160,6 +160,9 @@ options:
     - config/symbols/fighter_other.txt
     - config/symbols/fighter_work.txt
     - config/symbols/fighter_state.txt
+    - config/symbols/fighter_fly.txt
+    - config/symbols/fighter_act.txt
+    - config/symbols/fighter_attack.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -380,6 +383,10 @@ segments:
       - [0x1111E8, c, battle/fighter_work]
       - [0x112320, c, battle/fighter_state]
       - [0x112AD8, asm, cod/112AD8]
+      - [0x116990, c, battle/fighter_fly]
+      - [0x1175B0, c, battle/fighter_act]
+      - [0x119908, c, battle/fighter_attack]
+      - [0x11CAF0, asm, cod/11CAF0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -671,6 +678,10 @@ segments:
       - [0x26FA64, rodata, cod/26FA64]
       - [0x26FA70, .rodata, battle/fighter_state]
       - [0x26FAA8, rodata, cod/26FAA8]
+      - [0x26FB00, .rodata, battle/fighter_act]
+      - [0x26FEEC, rodata, cod/26FEEC]
+      - [0x26FEF0, .rodata, battle/fighter_attack]
+      - [0x2700FC, rodata, cod/2700FC]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -821,6 +832,10 @@ segments:
       - [0x285A1C, .lit4, battle/fighter_work]
       - [0x285A40, .lit4, battle/fighter_state]
       - [0x285A48, lit4, cod/285A48]
+      - [0x285AD8, .lit4, battle/fighter_fly]
+      - [0x285AF4, .lit4, battle/fighter_act]
+      - [0x285BA8, .lit4, battle/fighter_attack]
+      - [0x285D78, lit4, cod/285D78]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

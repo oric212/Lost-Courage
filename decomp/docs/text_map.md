@@ -222,6 +222,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x2107B0 | 0x2111E8 | `src/battle/fighter_other.c` (questions about the other fighter: way, distance, size, what it does) |
 | 0x2111E8 | 0x212320 | `src/battle/fighter_work.c` (access to the fighters and their bits; where they are put) |
 | 0x212320 | 0x212AD8 | `src/battle/fighter_state.c` (what a motion belongs to, the clock of the fight, random numbers) |
+| 0x216990 | 0x2175B0 | `src/battle/fighter_fly.c` (how the fighters fly and fall; access to their state; the end is a choice) |
+| 0x2175B0 | 0x219908 | `src/battle/fighter_act.c` (helpers of the states, the states 0x49 to 0x4F) |
+| 0x219908 | 0x21CAF0 | `src/battle/fighter_attack.c` (the states 0x50 to 0x65, 0x76 to 0x78, 0x7B to 0x7D: attacks from near and in flight) |
 
 ## Landmarks in the game's code
 

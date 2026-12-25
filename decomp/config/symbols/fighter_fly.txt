@@ -1,0 +1,16 @@
+// How a fighter flies and falls, and access to its state.
+func_00216990 = 0x00216990; // type:func
+func_00216CF0 = 0x00216CF0; // type:func
+func_00217128 = 0x00217128; // type:func
+func_002171C0 = 0x002171C0; // type:func
+func_00217238 = 0x00217238; // type:func
+func_00217330 = 0x00217330; // type:func
+func_00217360 = 0x00217360; // type:func
+func_002173E8 = 0x002173E8; // type:func
+func_00217488 = 0x00217488; // type:func
+func_00217490 = 0x00217490; // type:func
+func_002174B8 = 0x002174B8; // type:func
+func_002174D8 = 0x002174D8; // type:func
+func_002174F0 = 0x002174F0; // type:func
+func_00217518 = 0x00217518; // type:func
+func_00217560 = 0x00217560; // type:func
