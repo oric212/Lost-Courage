@@ -71,17 +71,18 @@ typedef struct {
     s16 node; /* where it begins (guess) */
     s16 unk16;
     s16 kind;
-    u8 unk1A;
-    u8 unk1B;
+    u8 look; /* which pictures it is made of */
+    u8 color;
     s16 time; /* in pictures */
-    f32 unk20;
+    f32 speed;
     f32 turn; /* how much it turns after the opponent */
     f32 size;
-    s32 unk2C;
+    f32 trailTime; /* 0: leaves no trail */
     s32 power;
     u8 unk34;
     u8 hits;
-    u8 unk36[0xA];
+    u8 isTied; /* the trail goes on from the fighter (guess) */
+    u8 unk37[9];
 } EffectBlast; /* 0x40 */
 
 /* A blast, beam or the like of a fighter. */
@@ -96,7 +97,9 @@ typedef struct {
     u8 unk40[0x10];
     s32 flags;
     s32 unk54;
-    u8 unk58[8];
+    u8 unk58[4];
+    u8 isTurnedBack;
+    u8 unk5D[3];
     EftTask *task;
     EffectData *data;
     EffectBlast *blast;

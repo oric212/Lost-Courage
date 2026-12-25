@@ -157,6 +157,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1A6358 | 0x1A7818 | `src/battle/light_tail.c` (a band of light that trails behind something) |
 | 0x1A7818 | 0x1A9000 | `src/battle/struggle.c` (two attacks that push against each other) |
 | 0x1A9000 | 0x1AA2B0 | `src/battle/power_fx.c` (what is seen around a fighter who gathers power) |
+| 0x1AA2B0 | 0x1ABF78 | `src/battle/ki_blast.c` (the small energy blasts of a fighter) |
 
 ## Landmarks in the game's code
 

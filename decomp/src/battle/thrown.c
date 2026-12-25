@@ -502,7 +502,7 @@ void Thrown_CreateBlast(EffectBlast *blast) {
     Vec4_Copy(param.dir, (f32 *)blast->unk0);
     Vec4_Set(param.axis, 0.4f, -0.5f, 0.0f, 1.0f);
     Vec3_Normalize(param.axis, param.axis);
-    param.speed = blast->unk20;
+    param.speed = blast->speed;
     param.size = blast->size;
     param.info.time = blast->time / 30.0f;
     param.side = blast->from;

@@ -1,0 +1,21 @@
+// The small energy blasts of a fighter (src/battle/ki_blast.c). Names from what the code does.
+KiBlast_DrawSprite = 0x001AA2B0; // type:func // guess
+KiBlast_StartTrail = 0x001AA4B0; // type:func // guess
+KiBlast_SendTex = 0x001AA638; // type:func // guess
+KiBlast_AddHit = 0x001AA740; // type:func // guess
+KiBlast_TurnBack = 0x001AA848; // type:func // guess
+KiBlast_Stop = 0x001AA928; // type:func // guess
+KiBlast_Free = 0x001AA9D8; // type:func // guess
+KiBlast_Init = 0x001AAA90; // type:func // guess
+KiBlast_Term = 0x001AB4E0; // type:func // guess
+KiBlast_Update = 0x001AB510; // type:func // guess
+KiBlast_Reset = 0x001AB9D0; // type:func // guess
+KiBlast_PostUpdate = 0x001AB9E8; // type:func // guess
+KiBlast_Draw = 0x001ABAF8; // type:func // guess
+KiBlastSet_Init = 0x001ABB50; // type:func // guess
+KiBlastSet_Term = 0x001ABE50; // type:func // guess
+KiBlastSet_Update = 0x001ABE80; // type:func // guess
+KiBlast_Create = 0x001ABF08; // type:func // guess
+gKiBlastSetClass = 0x00342710; // guess
+gKiBlastClass = 0x00342728; // guess
+gKiBlast = 0x00387848; // guess

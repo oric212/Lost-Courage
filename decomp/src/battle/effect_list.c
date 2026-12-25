@@ -96,8 +96,8 @@ void EftHit_Add(Effect *effect) {
     if (blast != NULL) {
         effect->side = blast->side;
         effect->hit.zone = blast->unk16;
-        effect->hit.unk8 = blast->unk20;
-        effect->unk4 = blast->unk1B;
+        effect->hit.unk8 = blast->speed;
+        effect->unk4 = blast->color;
         effect->power = blast->power;
         effect->type = 0;
         effect->unk54 = 0;
@@ -832,7 +832,7 @@ void EftHit_SpawnBlastImpact(Effect *effect) {
 
     effect->task->pos[3] = 1.0f;
     blast = effect->blast;
-    switch (blast->unk1A) {
+    switch (blast->look) {
     case 0:
         HitSpark_Emit2(effect->task->pos, effect->unk4);
         break;

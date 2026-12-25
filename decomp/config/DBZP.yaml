@@ -96,6 +96,7 @@ options:
     - config/symbols/light_tail.txt
     - config/symbols/struggle.txt
     - config/symbols/power_fx.txt
+    - config/symbols/ki_blast.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
