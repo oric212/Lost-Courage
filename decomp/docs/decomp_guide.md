@@ -379,3 +379,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - The compiler cuts the decimals of a float off instead of rounding: choose digits slightly above the value (quarter pi is `0.78539816f`). Only the image check shows a wrong last bit.
 - A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`func_00216618` in `fighter_steer.c`).
 - `do { } while (0)` around a block moves what stands in the delay slots.
+- Cases with the same body: two labels on one body give `beql` with the shared value in the delay slot, or a range test; bodies written out separately keep two `beq` (`func_0021EF80`, `fighter_react.c`).
+- `c ? 0x2C : 0x2A` as a result can come out with its constants exchanged; two `return`s match then (`fighter_react.c`).

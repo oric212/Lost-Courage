@@ -222,7 +222,7 @@ typedef struct {
     FighterBonus bonus[4]; /* 0xAF8 */
     s32 unkB48;
     s32 unkB4C;
-    u8 unkB50[4];
+    s32 unkB50; /* which of several alike motions comes next */
     u8 unkB54;
     u8 unkB55;
     f32 unkB58;
@@ -236,7 +236,8 @@ typedef struct {
     s32 unkB78;
     s32 unkB7C;
     s32 unkB80;
-    u8 unkB84[8];
+    s32 unkB84;
+    u8 unkB88[4];
     s32 unkB8C;
     s32 unkB90;
     u8 unkB94[0x40];
@@ -252,7 +253,7 @@ typedef struct {
     s32 unkC0C;
     s32 unkC10[256]; /* what it did before; a ring */
     s32 unk1010; /* where the next one goes */
-    s32 unk1014;
+    u8 unk1014; /* the state is not left (guess) */
     s32 unk1018;
     f32 unk101C;
     f32 unk1020;
