@@ -1,0 +1,7 @@
+// A list of free items; used by the particles. Named after what the functions do.
+EftPool_Init = 0x001EBC70; // type:func // guess
+EftPool_Take = 0x001EBC80; // type:func // guess
+EftPool_Find = 0x001EBCC0; // type:func // guess
+EftPool_Free = 0x001EBD08; // type:func // guess
+EftPool_Clear = 0x001EBD88; // type:func // guess
+EftPool_Get = 0x001EBD90; // type:func // guess

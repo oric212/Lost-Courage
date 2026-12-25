@@ -189,6 +189,11 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1DDEA0 | 0x1DF458 | `src/battle/blade_trail.c` (the trail a blade draws) |
 | 0x1DF458 | 0x1DF810 | `src/battle/view_veil.c` (a veil over each side's view) |
 | 0x1DF810 | 0x1E4C08 | `src/battle/pic_anim.c` (pictures whose size, colour and angle run through three values) |
+| 0x1E8C38 | 0x1EB0F0 | `src/battle/swirl.c` (bands that turn around an axis or fly in a bend) |
+| 0x1EB0F0 | 0x1EBC70 | `src/battle/swirl_set.c` (makes swirls at intervals) |
+| 0x1EBC70 | 0x1EBDC8 | `src/battle/eft_pool.c` (a list of free items) |
+| 0x1EBDC8 | 0x1EC288 | `src/battle/eft_heap.c` (the memory of the effects) |
+| 0x1EC288 | 0x1EC4C0 | `src/battle/eft_model.c` (the settings of an effect's model) |
 
 ## Landmarks in the game's code
 

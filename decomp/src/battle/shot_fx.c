@@ -238,16 +238,16 @@ void func_001E7208(s32 *model, s32 isOn);
 void func_001E7238(s32 *model, f32 *pos);
 void func_001E7268(s32 *model, f32 scale);
 void func_001E72F8(s32 *model, f32 *dir);
-void * func_001EB7F0(Fx14Param *param);
-void func_001EB830(void *task);
-void func_001EB880(void *task);
-void func_001EB8D0(void *task, f32 *pos);
-void func_001EB930(void *task, f32 *pos);
-void func_001EB9C0(void *task, f32 *dir);
-void func_001EBA20(void *task, f32 size);
-void func_001EBAB8(void *task, f32 time);
-void func_001EBB00(void *task, f32 time);
-void func_001EBB48(void *task);
+void * SwirlSet_Create(Fx14Param *param);
+void SwirlSet_Stop(void *task);
+void SwirlSet_End(void *task);
+void SwirlSet_SetPos(void *task, f32 *pos);
+void SwirlSet_JumpTo(void *task, f32 *pos);
+void SwirlSet_SetDir(void *task, f32 *dir);
+void SwirlSet_SetScale(void *task, f32 size);
+void SwirlSet_SetDelay(void *task, f32 time);
+void SwirlSet_SetRest(void *task, f32 time);
+void SwirlSet_SetOneView(void *task);
 
 void func_001F3E78(FxTexA *tex, void *file);
 void func_001F3F28(FxTexB *tex, void *file);
@@ -1193,11 +1193,11 @@ void ShotFx_Update14(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
         Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
         param.pos[3] = 1.0f;
         Vec4_Copy(param.dir, dir);
-        *task = func_001EB7F0(&param);
-        func_001EBAB8(*task, part->fadeIn);
-        func_001EBB00(*task, part->fadeOut);
+        *task = SwirlSet_Create(&param);
+        SwirlSet_SetDelay(*task, part->fadeIn);
+        SwirlSet_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_001EBB48(*task);
+            SwirlSet_SetOneView(*task);
         }
     }
     if (*task != NULL) {
@@ -1205,22 +1205,22 @@ void ShotFx_Update14(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
             at[3] = 1.0f;
             if (what & FX_JUMP) {
-                func_001EB930(*task, at);
+                SwirlSet_JumpTo(*task, at);
             } else {
-                func_001EB8D0(*task, at);
+                SwirlSet_SetPos(*task, at);
             }
         }
         if (what & FX_SIZE) {
-            func_001EBA20(*task, size);
+            SwirlSet_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_001EB9C0(*task, dir);
+            SwirlSet_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_001EB880(*task);
+            SwirlSet_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001EB830(*task);
+            SwirlSet_Stop(*task);
         }
     }
 }

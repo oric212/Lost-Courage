@@ -1,0 +1,17 @@
+// The settings of an effect's model, see include/gfx/eft_model.h. Named after what the functions do.
+func_001EC288 = 0x001EC288; // type:func
+func_001EC308 = 0x001EC308; // type:func
+func_001EC310 = 0x001EC310; // type:func
+func_001EC328 = 0x001EC328; // type:func
+func_001EC368 = 0x001EC368; // type:func
+func_001EC370 = 0x001EC370; // type:func
+func_001EC378 = 0x001EC378; // type:func
+func_001EC3A0 = 0x001EC3A0; // type:func
+func_001EC3C8 = 0x001EC3C8; // type:func
+func_001EC3F0 = 0x001EC3F0; // type:func
+func_001EC418 = 0x001EC418; // type:func
+func_001EC420 = 0x001EC420; // type:func
+func_001EC440 = 0x001EC440; // type:func
+func_001EC448 = 0x001EC448; // type:func
+func_001EC460 = 0x001EC460; // type:func
+func_001EC488 = 0x001EC488; // type:func

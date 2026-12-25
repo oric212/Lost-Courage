@@ -183,11 +183,11 @@ typedef struct {
     u16 nextId;
 } ParticleSet; /* 0x128 */
 
-void func_001EBC70(Pool *pool, void *item, void **slot, s16 max);
-void *func_001EBC80(Pool *pool);
-void func_001EBD08(Pool *pool, void *item);
-void func_001EBD88(Pool *pool);
-void *func_001EBD90(Pool *pool, s16 idx);
+void EftPool_Init(Pool *pool, void *item, void **slot, s16 max);
+void *EftPool_Take(Pool *pool);
+void EftPool_Free(Pool *pool, void *item);
+void EftPool_Clear(Pool *pool);
+void *EftPool_Get(Pool *pool, s16 idx);
 void func_001F3FD8(EmitTexSet *tex, void *file);
 u64 func_001F3830(TexEntry *entry, s32 arg1, s32 arg2);
 f32 func_001EEF18(f32 a, f32 b, f32 t);
@@ -223,7 +223,7 @@ Track *Track_Add(Particle *part, void *target, s16 from, s16 to, u8 kind) {
     if (part->trackNum >= PARTICLE_TRACK_MAX) {
         return NULL;
     }
-    track = func_001EBC80(&work->trackPool);
+    track = EftPool_Take(&work->trackPool);
     if (track == NULL) {
         return NULL;
     }
@@ -453,7 +453,7 @@ void Particle_RemoveFile(EmitTexSet *tex) {
 Particle *Particle_New(void) {
     ParticleWork *work = GET_WORK();
 
-    return func_001EBC80(&work->partPool);
+    return EftPool_Take(&work->partPool);
 }
 
 /* Macros: as inline functions they give other code. */
@@ -461,7 +461,7 @@ Particle *Particle_New(void) {
     { \
         s32 next; \
 \
-        func_001EBD08(&(work)->trackPool, item); \
+        EftPool_Free(&(work)->trackPool, item); \
         for (next = idx; next < (part)->trackNum - 1; next++) { \
             (part)->track[next] = (part)->track[next + 1]; \
         } \
@@ -474,7 +474,7 @@ Particle *Particle_New(void) {
         for (i = (part)->trackNum - 1; i >= 0; i--) { \
             REMOVE_TRACK(work, part, i, (part)->track[i]); \
         } \
-        func_001EBD08(&(work)->partPool, part); \
+        EftPool_Free(&(work)->partPool, part); \
     }
 
 void Particle_Free(Particle *part) {
@@ -489,7 +489,7 @@ Particle *Particle_Find(u16 id) {
     s16 i = work->partPool.num;
     Particle *part;
 
-    while ((part = func_001EBD90(&work->partPool, --i)) != NULL) {
+    while ((part = EftPool_Get(&work->partPool, --i)) != NULL) {
         if (part->id == id) {
             return part;
         }
@@ -554,30 +554,30 @@ void Particle_TaskInit(EftTask *task, void *param) {
     s32 i;
 
     memset(work, 0, sizeof(ParticleWork));
-    func_001EBC70(&work->partPool, work->part, work->partSlot, PARTICLE_MAX);
+    EftPool_Init(&work->partPool, work->part, work->partSlot, PARTICLE_MAX);
     for (i = PARTICLE_MAX - 1; i >= 0; i--) {
         work->partSlot[i] = &work->part[i];
     }
-    func_001EBC70(&work->trackPool, work->track, work->trackSlot, TRACK_MAX);
+    EftPool_Init(&work->trackPool, work->track, work->trackSlot, TRACK_MAX);
     for (i = TRACK_MAX - 1; i >= 0; i--) {
         work->trackSlot[i] = &work->track[i];
     }
-    func_001EBC70(&work->partPool, work->part, work->partSlot, PARTICLE_MAX);
-    func_001EBC70(&work->trackPool, work->track, work->trackSlot, TRACK_MAX);
+    EftPool_Init(&work->partPool, work->part, work->partSlot, PARTICLE_MAX);
+    EftPool_Init(&work->trackPool, work->track, work->trackSlot, TRACK_MAX);
 }
 
 void Particle_TaskTerm(EftTask *task) {
     ParticleWork *work = task->work;
 
-    func_001EBD88(&work->partPool);
-    func_001EBD88(&work->trackPool);
+    EftPool_Clear(&work->partPool);
+    EftPool_Clear(&work->trackPool);
 }
 
 void Particle_TaskReset(EftTask *task) {
     ParticleWork *work = task->work;
 
-    func_001EBD88(&work->partPool);
-    func_001EBD88(&work->trackPool);
+    EftPool_Clear(&work->partPool);
+    EftPool_Clear(&work->trackPool);
 }
 
 void Particle_TaskUpdate(EftTask *task) {
@@ -618,7 +618,7 @@ void Particle_TaskUpdate(EftTask *task) {
         return;
     }
     i = work->partPool.num;
-    while ((part = func_001EBD90(&work->partPool, --i)) != NULL) {
+    while ((part = EftPool_Get(&work->partPool, --i)) != NULL) {
         part->age++;
         if (part->age < 0) {
             continue;
@@ -1081,7 +1081,7 @@ void Particle_TaskDraw(EftTask *task) {
     s16 i = work->partPool.num;
     Particle *part;
 
-    while ((part = func_001EBD90(&work->partPool, --i)) != NULL) {
+    while ((part = EftPool_Get(&work->partPool, --i)) != NULL) {
         if (part->age < 0) {
             continue;
         }

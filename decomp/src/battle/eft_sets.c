@@ -91,8 +91,8 @@ extern EftClass gEmitSetClass;
 extern EftClass gWhirlSetClass;
 extern EftClass gCoronaMainClass;
 extern EftClass gGlowMainClass;
-extern EftClass D_00343580;
-extern EftClass D_00343550;
+extern EftClass gSwirlSetMainClass;
+extern EftClass gSwirlMainClass;
 extern EftClass gLightFxSetClass;
 extern EftClass gFocusSetClass;
 extern EftClass gViewVeilClass;
@@ -154,8 +154,8 @@ EftSetEntry gEftSetTable[] = {
     { &gWhirlSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gCoronaMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gGlowMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00343580, SET_IN_SPLIT },
-    { &D_00343550, SET_IN_SPLIT },
+    { &gSwirlSetMainClass, SET_IN_SPLIT },
+    { &gSwirlMainClass, SET_IN_SPLIT },
     { &gLightFxSetClass, SET_IN_SPLIT },
     { &gFocusSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gViewVeilClass, SET_IN_SPLIT },

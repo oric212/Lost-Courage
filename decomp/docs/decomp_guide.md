@@ -334,3 +334,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `x + (t = -(f32)w)` keeps `neg.s` and `add.s`, `x + -(f32)w` becomes `sub.s` (`pic_anim.c`).
 - The return type in a prototype changes registers behind the call even if the result is not used: `void *memcpy` against `void memcpy` (`pic_anim.c`).
 - `tex0 = tex[i].tex0` in two arms with the operands of `addu` exchanged: a local `entry = &tex[i]` in each arm (`pic_anim.c`).
+- `andi 1; andi 0xFFFF` on a flag test: an inline function that returns `u16` (`Swirl_HasFlag`).
+- A function that matches only when the function it calls is in another file: the compiler knows which registers a finished function of the same file leaves alone. A sign of a file border (`SwirlSet_SetOneView`).

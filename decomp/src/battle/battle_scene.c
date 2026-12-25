@@ -53,8 +53,8 @@ void func_001E4C08(void);
 void func_001E4C40(void);
 void func_001E4C70(void);
 void func_001E4ED0(void);
-void func_001EBDC8(s32 arg0);
-void func_001EBE68(void);
+void EftHeap_Init(s32 arg0);
+void EftHeap_Term(void);
 void func_001EBF90(s32 arg0);
 void func_001EBFC8(s32 arg0);
 void func_001EBFE8(s32 arg0);
@@ -109,7 +109,7 @@ void BtlScene_Init(s32 layers) {
     } else {
         BtlScene_SetSingleView(1);
     }
-    func_001EBDC8(0);
+    EftHeap_Init(0);
     Vu0_Init();
     func_001F3768();
     ScreenTex_Init();
@@ -128,7 +128,7 @@ void BtlScene_Term(void) {
     EftCam_Term();
     ScreenTex_Term();
     func_001F37C0();
-    func_001EBE68();
+    EftHeap_Term();
     func_001EBFE8(0);
     if (gBtlScene != NULL) {
         Mem_Free(gBtlScene);
