@@ -8,7 +8,7 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
 | Game code in C | 96.98 % | 99.66 % |
-| Functions that match | 7,002 | 492 |
+| Functions that match | 7,003 | 492 |
 | Written, but not matching yet | 45 | 2 |
 | Not begun | none | none |
 
