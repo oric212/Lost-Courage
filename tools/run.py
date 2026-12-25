@@ -30,8 +30,9 @@ def main():
     p.add_argument("--battle", help="stage and fighters, as BT2_START_BATTLE takes them")
     p.add_argument("--frames", type=int, help="stop after this many pictures")
     p.add_argument("--recompiled", action="store_true", help="run without the C")
-    p.add_argument("--check", type=Path, help="compare every C function with the recompiled one; the report's path")
+    p.add_argument("--check", type=Path, help="compare the C functions that only compute with the recompiled ones; the report's path")
     p.add_argument("--calls", type=int, default=50, help="with --check: calls compared of each function")
+    p.add_argument("--part", help="with --check: K/N, only every Nth function from the Kth on, for N runs at the same time")
     p.add_argument("--selftest", type=int, help="with --check: first compare every function on this many made-up arguments")
     p.add_argument("--hash", type=Path, help="write a hash of the game's memory per field, the main stack left out")
     p.add_argument("--name", default="run", help="name of the run's files in build/runs/; runs at the same time need their own")
@@ -47,6 +48,7 @@ def main():
         env["BT2_GAME_OFF"] = "all"
     if a.check:
         env["BT2_NATIVE_CHECK"] = f"{a.check}:all:{a.calls}"
+        env.setdefault("BT2_NATIVE_CHECK_LIST", str(ROOT / "build/game/pure.txt") + (f"*{a.part}" if a.part else ""))
     if a.selftest:
         env["BT2_GAME_SELFTEST"] = str(a.selftest)
     if a.hash:

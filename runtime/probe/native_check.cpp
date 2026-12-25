@@ -5,6 +5,7 @@
 #include <bit>
 #include <chrono>
 #include <unordered_map>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <memory>
@@ -75,6 +76,7 @@ void checkedCall(std::uint8_t* rdram,R5900Context* ctx,PS2Runtime* base) {
     const std::vector<std::uint8_t> ram(rt.memory().begin(),rt.memory().end()),spr(rt.scratchpad().begin(),rt.scratchpad().end());
     const R5900Context entry=*ctx;
     const IpuDevice ipu=rt.ipu;const auto spr_dma=rt.scratchpad_dma;const auto transfers=rt.scratchpad_transfers;
+    const auto random=rt.vu0_random_;const auto status=rt.vu0_status_flags_;const auto vu0=rt.vu0_memory_;
     const auto started=std::chrono::steady_clock::now();
     checked.native(rdram,ctx,base);
     const auto middle=std::chrono::steady_clock::now();
@@ -83,6 +85,7 @@ void checkedCall(std::uint8_t* rdram,R5900Context* ctx,PS2Runtime* base) {
     const auto native_registers=registerValues(rt);
     std::memcpy(rt.memory().data(),ram.data(),ram.size());std::memcpy(rt.scratchpad().data(),spr.data(),spr.size());
     *ctx=entry;rt.ipu=ipu;rt.scratchpad_dma=spr_dma;rt.scratchpad_transfers=transfers;
+    rt.vu0_random_=random;rt.vu0_status_flags_=status;rt.vu0_memory_=vu0;
     const auto restored=std::chrono::steady_clock::now();
     inside_generated=true;
     checked.generated(rdram,ctx,base);
@@ -179,7 +182,17 @@ void installNativeCheck(EeRuntime& runtime,const std::string& spec,std::span<con
     if(!flip.empty())first_flip=static_cast<unsigned>(std::stoul(flip));
     const bool every=address=="all";
     const auto wanted=every?0u:static_cast<std::uint32_t>(std::stoul(address,nullptr,16));
-    for(const auto& replacement:replacements)if(every || replacement.address==wanted)all_checked[replacement.address]=replacement;
+    // BT2_NATIVE_CHECK_LIST=<file>[*<part>/<parts>]: only the functions named there (game/build.py lists those that only
+    // compute in build/game/pure.txt), or every so-many-th of them, for several runs at the same time.
+    std::unordered_map<std::string,bool> listed;
+    if(const char* list=std::getenv("BT2_NATIVE_CHECK_LIST")) {
+        std::string path=list;unsigned part=0,of=1,line=0;
+        if(const auto star=path.find('*');star!=std::string::npos) {std::sscanf(path.c_str()+star,"*%u/%u",&part,&of);path.resize(star);}
+        std::ifstream names(path);
+        for(std::string name;std::getline(names,name);)if(line++%of==part)listed[name]=true;
+        if(listed.empty())throw std::runtime_error("BT2_NATIVE_CHECK_LIST: no names in "+path);
+    }
+    for(const auto& replacement:replacements)if((every && (listed.empty() || listed.contains(replacement.name))) || replacement.address==wanted)all_checked[replacement.address]=replacement;
     if(all_checked.empty())throw std::runtime_error("BT2_NATIVE_CHECK: no native replacement installed at "+address);
     check_out=std::make_unique<std::ofstream>(file);
     if(!*check_out)throw std::runtime_error("Cannot write "+file);

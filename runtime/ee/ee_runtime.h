@@ -5,6 +5,7 @@
 #include <string>
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <map>
 #include <bit>
 #include <cstdint>
@@ -112,6 +113,7 @@ public:
     static constexpr unsigned main_calls_per_field=100000,main_checkpoints_per_field=500000;
     static constexpr unsigned frame_checkpoint_limit=400000000; // Loop iterations within one field once frames are presented.
     unsigned checkpoint_limit=0; // Diagnostic override of the runaway guard (BT2_EE_LOOP_LIMIT); 0 keeps the default.
+    void countMainCalls(unsigned calls) {if(current_thread_id==1 && !in_interrupt_)main_calls_since_field_+=calls;} // Calls within the game's C.
     unsigned main_calls_since_field_=0,main_checkpoints_since_field_=0,busy_main_vblanks=0;
     R5900Context* main_context_=nullptr; // Main's context as last seen at a guest branch.
     // VU0 data memory (4 KB) and the macro-mode instructions that address it (vu0_macro.cpp).
@@ -157,8 +159,11 @@ public:
         if (found == functions_.end() || !function) throw std::runtime_error("Invalid guest replacement");
         const auto replaced = found->second;
         found->second = function;clearDispatchCache();
+        if (on_replaced) on_replaced(address, function);
         return replaced;
     }
+    std::function<void(std::uint32_t, RecompiledFunction)> on_replaced; // The game's C follows the change (native/game_block.cpp).
+    [[nodiscard]] bool hasFunction(std::uint32_t address) const {return functions_.contains(address);}
 
     // A function generated from a runtime-loaded overlay: dispatchable only while main RAM holds the
     // exact bytes it was generated from (checked on every dispatch; EE_OVERLAY_PLAN.md).

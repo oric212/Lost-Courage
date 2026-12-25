@@ -8,10 +8,11 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 
 | Step | State |
 | --- | --- |
-| 1. Trial: 5 files, 49 functions | done |
-| 2. Vector math: 4 files, 162 functions | done |
-| 3. All other files | next: they all compile, but do not link yet |
-| 4 and 5 | open |
+| 1. Trial | done |
+| 2. Vector math | done |
+| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared in one fight so far. Next: menus, story, other fights |
+| 4. What is left of the game's code | open |
+| 5. Extras | open |
 
 ## How it works
 
@@ -21,8 +22,10 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 4. **Connect both sides with generated stubs:**
    - recompiled code calls C: the port's `replaceFunction` puts a stub at the function's address
    - C calls recompiled code: a stub copies the argument registers into the port's CPU context
+   - C calls C through a slot, a jump that the runtime can turn to another function; so its hooks (fight starter, widescreen) and the switches still work
    - C calls through a pointer: the compiler sends these calls to a lookup by PS2 address (`-mindirect-branch=thunk-extern`)
-5. **Every function has a switch,** C or recompiled. When something breaks, halving the list finds the function.
+5. **Every function has a switch,** C or recompiled: `BT2_GAME_OFF=<names, @file or all>`. When something breaks, halving the list finds the function. Functions that take a whole structure can only be switched all together.
+6. **Unnamed constants** (strings, tables) lie at 0x00190000, over PS2 code that nothing runs any more, where recompiled code and transfers can read them.
 
 The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresses), `game_block` (loads the block, passes arguments and results) and `bridge.asm` (changes stack and float mode). While C runs it uses the game's own stack.
 
@@ -37,30 +40,29 @@ The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresse
 | Constants are cut off, not rounded, also calculated ones (`1.0f / 511.0f`) | written into the preprocessed C as exact numbers; 159 of the 552 constants would be wrong |
 | The compiler must not work out `acosf(1.0f)` itself | its own math functions are off |
 | Assembly for the PS2 inside the C | `game/ps2_asm.py` translates it, instruction by instruction; the vector unit's registers are the runtime's, so recompiled code sees the same ones |
+| Arguments are worked out from left to right (`f(rand(), rand())`) | `game/arguments.py` puts them into variables first. `tools/check/call_order.py` compares the order of all calls with the PS2's code: 4 of 7,518 functions differ, none in a way that matters |
+| A structure as an argument or result travels by its address | small C functions between the two sides, written by the build; also for files that declare it as a pointer |
+| A function's address as a value | the PS2's address, which tables and recompiled code know |
 
 Not handled, and reported by the script: 64-bit floats, and floats converted to 64-bit numbers.
 
 ## What was found (2026-12-25)
 
 - **Float operations:** 20 million random cases give the same bits as the runtime's model of the PS2 (`runtime/ee/ps2_fpu.cpp`).
-- **Single functions:** see the table under "How it is checked".
-- **A whole fight** (`--battle 0,1,0`, 1,000 pictures, 2,385 fields): memory without the main stack is equal but for numbers that the game copies from unused stack:
-  - bytes 8 to 15 of `SwarmParam`, the gap in front of `pos`, never read (fields 1792 to 1849)
-  - the fourth number of a vector in 37 entries of 0xD0 bytes, probably `AuraFlame` (from field 2180); nothing else changes after it
-- **Two runs with the C** agree on every field.
+- **Single functions:** 1,612 were compared on their own calls in a fight. None differs in a way that matters: `Aura_TaskUpdate` (numbers that are never set), `Fighter_ClearBonuses` (a result that is never set), `Mem_Init` and `SceneModel_Create` (the library's own bookkeeping).
+- **A whole fight** (`--battle 0,1,0`, 1,000 pictures): the fighters, the effects and the drawing lists end up equal. What differs is what the game copies from unused stack, and counters of the sound and loading.
+- **One field less while loading:** the runtime tells time by counting calls, and the C makes others. So whole runs are compared by their memory at the end, no longer field by field.
 - **Not played by hand yet,** and only this one fight was compared.
 
 ## Known difficulties
 
-- **Constants.** Recompiled code only reaches the 32 MB. Strings and tables that the C passes on must lie there, or the runtime must learn a second area.
 - **Stack.** The C needs more of the game's stack than the PS2 code did; the small stacks of side threads have to be watched.
 - **Address 0.** The PS2 can read there, Windows cannot: a function that follows an empty pointer crashes.
 - **The scratchpad** (0x70000000) is not at its address yet.
-- **Game time.** The port counts calls and loops of the recompiled code to tell time in busy waits. C does not count; such loops need a hook.
-- **Waiting threads.** The port pauses a thread in the middle of a function; that has to work with C on the stack.
-- **64-bit arguments and prototypes that disagree.** The stubs need the right types; the cases are listed in bt2-decomp's `docs/open_questions.md`.
-- **PS2 assembly that is not translated:** `Dma_WaitVif1`, `Dma_WaitVu1`, `File_VblankCallback`. They wait for or switch the hardware and stay recompiled.
-- **The 8 functions that do not match** stay recompiled until their C is tested.
+- **Game time.** The slots count the calls between C functions; loops in C are not counted.
+- **Prototypes that disagree.** Three needed another C for the PC (`SceneModel_SetDrawA8`, `SpriteMtx_SetPos`, `StageFx_AddB`); the rest are harmless on the PC.
+- **Hardware.** 14 functions wait for or write to the PS2's hardware and stay recompiled: `game/files.txt` names them.
+- **The 8 functions that do not match the PS2's bytes** run from C as well. `Camera_MakeField` and `Bloom_Draw` were equal in 100 calls each; the fight does not use the other six, so they are untested.
 - **Values that the C leaves unset** (bt2-decomp's `docs/original_bugs.md`) need a value on the PC.
 - **The port's extras.** Some patch the game's instructions or hook single functions (widescreen, 60 fps, online). In C they have to be written into the function.
 
@@ -68,22 +70,17 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 Each step ends with a playable game and a commit.
 
-1. **Trial.** Done: `sys/mt19937`, `sys/rand_mt`, `sys/list`, `sys/quat`, `sys/hermite`.
-2. **Vector math.** Done: `sys/vu0`, `sys/mtx_stack`, `sys/rand`, `sys/mathf`.
-3. **All other files,** in groups: shared parts, menus, story, fighters, effects, drawing.
-   *Done when* every group passes its comparison in fights, menus and story.
-4. **The rest of the game's code:** the 8 functions that do not match, and those the bridge cannot call yet.
+1. **Trial.** Done.
+2. **Vector math.** Done.
+3. **All files.**
+   *Done when* fights, menus and story pass their comparison.
+4. **The rest of the game's code:** the 14 functions for the hardware, and tests for the six that do not match and have not run yet.
    *Done when* no recompiled function of the game's own code runs.
 5. **Extras** connected again, one at a time.
 
 ## How it is checked
 
-- **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --selftest 24`. Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. The self-test calls every function with made-up arguments first.
-- **A whole run:** `--hash <file>` with and without `--recompiled`, then `tools/check/compare_state_hash.py`.
+- **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.
+- **A whole run:** the same fight with the C and with `BT2_GAME_OFF=all`; then `tools/check/compare_memory.py`.
 - **By eye and ear:** the user, at the end of steps 3 to 5.
 - **The decompilation:** both images stay byte-identical after every change to the C.
-
-| Functions in C | Result |
-| --- | --- |
-| 209 of 211 | equal in 5 to 9 self-tests each |
-| `List_AddBefore`, `List_AddAfter` | equal but for v0: they are declared to return a number and never set one |

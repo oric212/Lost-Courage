@@ -4,6 +4,7 @@
 #include "native/game_block.h"
 #include "native/low_memory.h"
 #include "ee/ee_runtime.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -14,6 +15,7 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 namespace {
 constexpr std::uint32_t block_base = 0x04000000;
@@ -35,9 +37,10 @@ struct NativeFrame { // Its layout is known to bridge.asm.
     std::uint32_t* vu0_random;
     std::uint16_t* vu0_status;
     std::uint8_t condition[8];
+    std::uint32_t calls; // From C to C since the runtime was last told (the slots count them).
 };
 static_assert(offsetof(NativeFrame, context) == 128 && offsetof(NativeFrame, vu0_memory) == 152 && offsetof(NativeFrame, vu0_random) == 160
-    && offsetof(NativeFrame, vu0_status) == 168 && offsetof(NativeFrame, condition) == 176);
+    && offsetof(NativeFrame, vu0_status) == 168 && offsetof(NativeFrame, condition) == 176 && offsetof(NativeFrame, calls) == 184);
 static_assert(offsetof(R5900Context, r) == 0 && offsetof(R5900Context, f) == 584 && offsetof(R5900Context, vu0_vf) == 720
     && offsetof(R5900Context, vu0_acc) == 1232 && offsetof(R5900Context, vu0_q) == 1248 && offsetof(R5900Context, vi) == 1280
     && offsetof(R5900Context, vu0_clip_flags) == 1312);
@@ -53,10 +56,22 @@ static_assert(offsetof(Callout, guest_rsp) == 0x50 && offsetof(Callout, result) 
 
 struct Function {
     std::uint32_t code = 0; // In the block; 0: only its signature is known.
+    std::uint32_t slot = 0, start = 0; // Calls in the C jump through the slot; the C's own first byte.
+    bool whole = false; // It takes or returns a structure, which the C can only pass to C: its slot stays.
     std::string kinds;      // The return value's kind, then the arguments' (game/build.py, kind()).
 };
 std::unordered_map<std::uint32_t, Function> functions;
 EeRuntime* installed_in = nullptr;
+std::vector<std::pair<std::uint32_t, std::uint32_t>> starts; // Where each function's C begins, and its PS2 address; sorted.
+
+// The runtime gives some functions time when they ask for a file, told by the place of the call (ps2_runtime_dispatch.cpp).
+struct Poll {std::uint32_t caller, target, source;};
+constexpr Poll polls[] = {{0x100708, 0x2EF218, 0x1007F0}, {0x100CB8, 0x2EF218, 0x100D20}, {0x100D58, 0x2EC990, 0x100E38}};
+
+std::uint32_t callerOf(std::uint32_t block_address, std::uint32_t otherwise) {
+    const auto after = std::upper_bound(starts.begin(), starts.end(), std::pair{block_address, ~0u});
+    return after == starts.begin() ? otherwise : std::prev(after)->second;
+}
 
 // A value as the PS2's registers carry it.
 std::uint64_t extended(std::uint64_t value, char kind) {
@@ -101,14 +116,37 @@ void callOut(NativeFrame* frame, Callout* call) {
         }
         std::memcpy(frame->rdram + sp + 8 * to++, &value, 8);
     }
-    const std::uint32_t resume = frame->address + 4;
+    std::uint32_t return_address;
+    std::memcpy(&return_address, reinterpret_cast<const void*>(call->guest_rsp), 4);
+    std::uint32_t source = callerOf(return_address, frame->address);
+    for (const auto& poll : polls) if (poll.caller == source && poll.target == target) source = poll.source;
+    const std::uint32_t resume = source + 4;
+    runtime.countMainCalls(std::exchange(frame->calls, 0));
     context.r[29].low = sp;
     context.r[31].low = resume;
-    runtime.dispatchGuestBranch(frame->rdram, &context, target, frame->address, resume, PS2Runtime::GuestBranchKind::DirectCall, "C");
+    runtime.dispatchGuestBranch(frame->rdram, &context, target, source, resume, PS2Runtime::GuestBranchKind::DirectCall, "C");
     context.r[29].low = saved_sp;
     context.r[31].low = saved_ra;
     call->result = context.r[2].low;
     call->result_float = context.f[0];
+}
+
+void turnSlot(const Function& function, std::uint32_t address, bool to_c) {
+    auto* const slot = reinterpret_cast<std::uint8_t*>(std::uintptr_t(function.slot));
+    DWORD before, unused;
+    if (!VirtualProtect(slot, 16, PAGE_EXECUTE_READWRITE, &before)) throw std::runtime_error("A slot of the C cannot be changed");
+    if (to_c) {
+        const std::uint8_t in[] = {0x41, 0xFF, 0x87, 184, 0, 0, 0, 0xE9}; // inc dword [r15 + calls]; jmp start
+        const std::uint32_t distance = function.start - (function.slot + sizeof in + 4);
+        std::memcpy(slot, in, sizeof in);
+        std::memcpy(slot + sizeof in, &distance, 4);
+    } else {
+        const std::uint8_t out[] = {0x41, 0xBB, 0, 0, 0, 0, 0xFF, 0x24, 0x25, 0, 0, 0, 4}; // mov r11d, address; jmp [block_base]
+        std::memcpy(slot, out, sizeof out);
+        std::memcpy(slot + 2, &address, 4);
+    }
+    VirtualProtect(slot, 16, before, &unused);
+    FlushInstructionCache(GetCurrentProcess(), slot, 16);
 }
 
 // Stands for every installed function: the pc tells which.
@@ -146,6 +184,7 @@ void enter(std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
     if (frame.guest_sp < 0x10000 || frame.guest_sp >= EeRuntime::ram_size) throw std::runtime_error("The C has no stack in main RAM");
     std::memcpy(rdram + frame.guest_sp, stack, 8 * to);
     native_enter(&frame);
+    frame.runtime->countMainCalls(frame.calls);
     const char result = function.kinds[0];
     if (result == 'f') context->f[0] = frame.result_float;
     else if (result != 'v') context->r[2].low = extended(frame.result, result);
@@ -174,31 +213,55 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
 
     std::set<std::string> off;
     if (const char* names = std::getenv("BT2_GAME_OFF")) {
-        std::istringstream in(names);
+        std::string all = names;
+        if (all.starts_with('@')) { // A file with one name per line.
+            std::ifstream file(all.substr(1));
+            all.assign(std::istreambuf_iterator<char>(file), {});
+            std::replace(all.begin(), all.end(), '\n', ',');
+        }
+        std::istringstream in(all);
         for (std::string name; std::getline(in, name, ',');) off.insert(name);
     }
     std::vector<NativeReplacement> replacements;
-    std::size_t data = size;
+    std::uint32_t data = 0;
     std::string line;
     while (std::getline(list, line)) {
         std::istringstream in(line);
         std::string what, kinds, name;
         std::uint32_t address = 0, at = 0;
         in >> what >> std::hex >> address;
-        if (what == "data") {data = address - block_base;continue;}
+        if (what == "data") {data = address;continue;}
         in >> at >> kinds >> name;
         auto& function = functions[address];
         if (function.code) continue;
-        function = {at, kinds};
-        if (what != "function" || off.contains("all") || off.contains(name)) continue;
+        function = {at, 0, 0, false, kinds};
+        if (what != "function") continue;
+        in >> function.slot >> function.start;
+        starts.emplace_back(function.start, address);
+        std::string file, passes;
+        in >> file >> passes;
+        function.whole = !passes.empty();
+        if (off.contains("all") || (off.contains(name) && !function.whole)) {turnSlot(function, address, false);continue;}
+        if (!runtime.hasFunction(address)) {runtime.registerFunction(address, enter);continue;} // Nothing recompiled calls it.
         const auto generated = runtime.replaceFunction(address, enter);
         // Registers the calling convention leaves undefined after a call: at, v1, a0 to t7, t8, t9 (v0 without a result).
         std::uint32_t dead = 0x0300FFFAu;
         if (kinds[0] == 'v' || kinds[0] == 'f') dead |= 1u << 2;
         replacements.push_back({address, enter, generated, dead, 1u << 2, true, kinds[0] == 'f', name, kinds});
     }
+    // The C's own constants, over PS2 code that nothing runs any more (game/build.py).
+    std::ifstream constants(folder / "data.bin", std::ios::binary | std::ios::ate);
+    const auto length = constants ? std::size_t(constants.tellg()) : 0;
+    if (!data || !length || data + length > EeRuntime::ram_size) throw std::runtime_error("The C's constants are missing");
+    constants.seekg(0);
+    constants.read(reinterpret_cast<char*>(runtime.memory().data() + data), std::streamsize(length));
+    std::sort(starts.begin(), starts.end());
+    runtime.on_replaced = [](std::uint32_t address, EeRuntime::RecompiledFunction by) {
+        if (const auto found = functions.find(address); found != functions.end() && found->second.slot && !found->second.whole)
+            turnSlot(found->second, address, by == enter);
+    };
     DWORD before;
-    if (!VirtualProtect(block, data, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");
+    if (!VirtualProtect(block, size, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");
     installed_in = &runtime;
     std::cerr << "The game's C: " << replacements.size() << " functions" << std::endl;
     return replacements;
