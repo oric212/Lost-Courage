@@ -1,0 +1,4 @@
+// movie_draw.c, 0x26E310 to 0x26E7F0: sends the pictures to the graphics chip and draws them. The names say what the code does.
+MoviePic_Send = 0x0026E310; // type:func // guess
+MovieQuad_Write = 0x0026E468; // type:func // guess
+MovieQuad_Draw = 0x0026E6D8; // type:func // guess

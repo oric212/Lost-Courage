@@ -7,14 +7,14 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 72.05 % | 0 % |
-| Functions that match | 5,291 | 0 |
+| Game code in C | 74.38 % | 0 % |
+| Functions that match | 5,425 | 0 |
 | Written, but not matching yet | 75 | 0 |
-| Not begun | about 1,665 | about 494 |
+| Not begun | about 1,530 | about 494 |
 
 ## What is done
 
-Everything from 0x100258 to 0x244708 is written in C, then the shared parts of the menu screens from 0x247E80 to 0x24C148:
+Everything from 0x100258 to 0x244708 is written in C, then the first menu screens from 0x247E80 to 0x250BF0 and the player of their movies from 0x26BB48 to 0x2712B0:
 
 - start-up, files, streamed sound
 - the frame of a battle: set-up, phases, menus, on-screen display
@@ -24,6 +24,8 @@ Everything from 0x100258 to 0x244708 is written in C, then the shared parts of t
 - the fighters: motions, camera, health and ki, controllers, sounds, every state that they can be in, and the values of the characters
 - dropped items, bodies that bounce over the stage, the screen fade, the start of the shop
 - shared parts of the menu screens: the password window, lists of characters, texts and numbers, films
+- the screen where a character gets its items
+- the player of the menus' moving pictures (converted Flash movies), and the change of the two frame buffers
 
 [text_map.md](text_map.md) lists every file with its address range.
 
@@ -31,7 +33,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The menu screens: the rest of the shop, 0x244708 to 0x247E80 (four functions, one of 2,134 instructions; `src/battle/shop.c` probably belongs to the same original file), then on from 0x24C148.
+1. The menu screens: the rest of the shop, 0x244708 to 0x247E80 (four functions, one of 2,134 instructions; `src/battle/shop.c` probably belongs to the same original file), then on from 0x250BF0.
 2. The table of the fighters' states, 0x3438E0 to 0x344730 in `.data`: 229 entries of four functions each (begin, each picture, choose the next state, end). All its functions are in C, so it can be written in C too.
 3. The proposed names in the comments of `config/symbols/` (`fighter_param.txt`, `fighter_wish.txt`, `drop_item.txt`, `body_sim.txt`): check them against the callers and put them in.
 4. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).

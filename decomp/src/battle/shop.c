@@ -2,11 +2,15 @@
 #include "battle/battle_work.h"
 #include "battle/chara.h"
 #include "battle/stg_col.h"
+#include "gfx/movie.h"
+#include "screen/screen_line.h"
 #include "sys/file.h"
 #include "sys/vu0.h"
 #include "common.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
+#include "gfx/movie.h"
+#include "screen/screen_line.h"
 #include "sys/file.h"
 
 /*
@@ -49,17 +53,13 @@ typedef struct {
 } ShopTex;
 
 typedef struct {
-    u8 unk0[0x28];
-} ShopAnim;
-
-typedef struct {
-    ShopAnim anim[SHOP_ANIMS];
+    Movie anim[SHOP_ANIMS];
     void *file; /* 0xA0 */
     u32 *archive;
     u32 *unkA8;
     u32 *unkAC;
     ShopTex *tex[SHOP_TEXTURES]; /* 0xB0 */
-    u8 *picture[46]; /* 0x134 */
+    MoviePic *picture[46]; /* 0x134 */
     u8 unk1EC[0x24];
     s32 list[SHOP_GROUPS][SHOP_LIST_MAX]; /* 0x210 */
     s32 listNum[SHOP_GROUPS]; /* 0x1210 */
@@ -78,18 +78,13 @@ typedef struct {
     s32 wait;
 } ShopWork; /* 0x128C */
 
+#define SHOP_PICTURE(i, clut) ((MoviePic *)(gShop->tex[i]->data + (clut) * 0x40))
+
 ShopWork *gShop = NULL;
 
-void ScreenLine_Init(u32 *data, u8 *picture);
-void ScreenLine_Term(void);
 void func_00250BF0(u32 *data);
 void func_00250D90(void);
 void func_002510E0(void);
-void func_0026E7F0(ShopAnim *anim, u32 *data, u8 **picture);
-void func_0026E908(ShopAnim *anim);
-void func_0026E9E8(ShopAnim *anim);
-void func_0026EAE0(ShopAnim *anim, u32 rate);
-s32 func_0026EB70(ShopAnim *anim);
 void func_00286568(ShopTex **tex, u32 *data, u32 *base);
 void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_00298130(s32 a, s32 b);
@@ -178,61 +173,61 @@ void Shop_Init(void) {
 
         func_00286568(&gShop->tex[i], ARCHIVE_PART(gShop->archive, parts[i]), ARCHIVE_PART(gShop->archive, parts[i]));
     }
-    gShop->picture[0] = gShop->tex[13]->data + 0x40;
-    gShop->picture[1] = gShop->tex[13]->data;
-    gShop->picture[2] = gShop->tex[3]->data + 0x140;
-    gShop->picture[3] = gShop->tex[3]->data;
-    gShop->picture[4] = gShop->tex[3]->data;
-    gShop->picture[5] = gShop->tex[3]->data;
-    gShop->picture[6] = gShop->tex[21]->data + 0x40;
-    gShop->picture[7] = gShop->tex[21]->data;
-    gShop->picture[8] = gShop->tex[31]->data;
-    gShop->picture[9] = gShop->tex[1]->data;
-    gShop->picture[10] = gShop->tex[1]->data;
-    gShop->picture[11] = gShop->tex[1]->data;
-    gShop->picture[12] = gShop->tex[16]->data;
-    gShop->picture[35] = gShop->tex[18]->data;
-    gShop->picture[13] = gShop->tex[17]->data;
-    gShop->picture[14] = gShop->tex[23]->data;
-    gShop->picture[15] = gShop->tex[17]->data + 0x40;
-    gShop->picture[16] = gShop->tex[10]->data;
-    gShop->picture[17] = gShop->tex[15]->data;
-    gShop->picture[18] = gShop->tex[8]->data;
-    gShop->picture[19] = gShop->tex[8]->data + 0x40;
-    gShop->picture[20] = gShop->tex[2]->data;
-    gShop->picture[21] = gShop->tex[2]->data;
-    gShop->picture[22] = gShop->tex[2]->data;
-    gShop->picture[23] = gShop->tex[26]->data;
-    gShop->picture[24] = gShop->tex[20]->data;
-    gShop->picture[26] = gShop->tex[12]->data;
-    gShop->picture[27] = gShop->tex[14]->data;
-    gShop->picture[29] = gShop->tex[4]->data;
-    gShop->picture[30] = gShop->tex[25]->data;
-    gShop->picture[31] = gShop->tex[9]->data;
-    gShop->picture[32] = gShop->tex[27]->data;
-    gShop->picture[33] = gShop->tex[11]->data;
-    gShop->picture[34] = gShop->tex[5]->data;
-    gShop->picture[25] = gShop->tex[32]->data;
-    gShop->picture[36] = gShop->tex[24]->data;
-    gShop->picture[37] = gShop->tex[6]->data;
-    gShop->picture[38] = gShop->tex[6]->data + 0x40;
-    gShop->picture[39] = gShop->tex[6]->data + 0x80;
-    gShop->picture[40] = gShop->tex[28]->data;
-    gShop->picture[41] = gShop->tex[29]->data;
-    gShop->picture[42] = gShop->tex[30]->data;
-    gShop->picture[43] = gShop->tex[19]->data;
-    gShop->picture[44] = gShop->tex[7]->data;
-    gShop->picture[45] = gShop->tex[18]->data;
-    ScreenLine_Init(ARCHIVE_PART(gShop->archive, 46), gShop->tex[22]->data);
+    gShop->picture[0] = SHOP_PICTURE(13, 1);
+    gShop->picture[1] = SHOP_PICTURE(13, 0);
+    gShop->picture[2] = SHOP_PICTURE(3, 5);
+    gShop->picture[3] = SHOP_PICTURE(3, 0);
+    gShop->picture[4] = SHOP_PICTURE(3, 0);
+    gShop->picture[5] = SHOP_PICTURE(3, 0);
+    gShop->picture[6] = SHOP_PICTURE(21, 1);
+    gShop->picture[7] = SHOP_PICTURE(21, 0);
+    gShop->picture[8] = SHOP_PICTURE(31, 0);
+    gShop->picture[9] = SHOP_PICTURE(1, 0);
+    gShop->picture[10] = SHOP_PICTURE(1, 0);
+    gShop->picture[11] = SHOP_PICTURE(1, 0);
+    gShop->picture[12] = SHOP_PICTURE(16, 0);
+    gShop->picture[35] = SHOP_PICTURE(18, 0);
+    gShop->picture[13] = SHOP_PICTURE(17, 0);
+    gShop->picture[14] = SHOP_PICTURE(23, 0);
+    gShop->picture[15] = SHOP_PICTURE(17, 1);
+    gShop->picture[16] = SHOP_PICTURE(10, 0);
+    gShop->picture[17] = SHOP_PICTURE(15, 0);
+    gShop->picture[18] = SHOP_PICTURE(8, 0);
+    gShop->picture[19] = SHOP_PICTURE(8, 1);
+    gShop->picture[20] = SHOP_PICTURE(2, 0);
+    gShop->picture[21] = SHOP_PICTURE(2, 0);
+    gShop->picture[22] = SHOP_PICTURE(2, 0);
+    gShop->picture[23] = SHOP_PICTURE(26, 0);
+    gShop->picture[24] = SHOP_PICTURE(20, 0);
+    gShop->picture[26] = SHOP_PICTURE(12, 0);
+    gShop->picture[27] = SHOP_PICTURE(14, 0);
+    gShop->picture[29] = SHOP_PICTURE(4, 0);
+    gShop->picture[30] = SHOP_PICTURE(25, 0);
+    gShop->picture[31] = SHOP_PICTURE(9, 0);
+    gShop->picture[32] = SHOP_PICTURE(27, 0);
+    gShop->picture[33] = SHOP_PICTURE(11, 0);
+    gShop->picture[34] = SHOP_PICTURE(5, 0);
+    gShop->picture[25] = SHOP_PICTURE(32, 0);
+    gShop->picture[36] = SHOP_PICTURE(24, 0);
+    gShop->picture[37] = SHOP_PICTURE(6, 0);
+    gShop->picture[38] = SHOP_PICTURE(6, 1);
+    gShop->picture[39] = SHOP_PICTURE(6, 2);
+    gShop->picture[40] = SHOP_PICTURE(28, 0);
+    gShop->picture[41] = SHOP_PICTURE(29, 0);
+    gShop->picture[42] = SHOP_PICTURE(30, 0);
+    gShop->picture[43] = SHOP_PICTURE(19, 0);
+    gShop->picture[44] = SHOP_PICTURE(7, 0);
+    gShop->picture[45] = SHOP_PICTURE(18, 0);
+    ScreenLine_Init(ARCHIVE_PART(gShop->archive, 46), SHOP_PICTURE(22, 0));
     gShop->unk1278 = ARCHIVE_PART(gShop->archive, 43);
     gShop->unk127C = ARCHIVE_PART(gShop->archive, 42);
     gShop->unk1280 = ARCHIVE_PART(gShop->archive, 41);
-    func_0026E7F0(&gShop->anim[1], ARCHIVE_PART(gShop->archive, 1), &gShop->picture[0]);
-    func_0026EAE0(&gShop->anim[1], 60);
-    func_0026E7F0(&gShop->anim[0], ARCHIVE_PART(gShop->archive, 6), &gShop->picture[37]);
-    func_0026EAE0(&gShop->anim[0], 60);
-    func_0026E7F0(&gShop->anim[2], ARCHIVE_PART(gShop->archive, 47), &gShop->picture[43]);
-    func_0026E7F0(&gShop->anim[3], ARCHIVE_PART(gShop->archive, 32), &gShop->picture[40]);
+    Movie_Open(&gShop->anim[1], (u8 *)ARCHIVE_PART(gShop->archive, 1), &gShop->picture[0]);
+    Movie_SetRate(&gShop->anim[1], 60);
+    Movie_Open(&gShop->anim[0], (u8 *)ARCHIVE_PART(gShop->archive, 6), &gShop->picture[37]);
+    Movie_SetRate(&gShop->anim[0], 60);
+    Movie_Open(&gShop->anim[2], (u8 *)ARCHIVE_PART(gShop->archive, 47), &gShop->picture[43]);
+    Movie_Open(&gShop->anim[3], (u8 *)ARCHIVE_PART(gShop->archive, 32), &gShop->picture[40]);
     gShop->unkA8 = ARCHIVE_PART(gShop->archive, 36);
     gShop->unkAC = ARCHIVE_PART(gShop->archive, 40);
     gShop->unk1254 = ARCHIVE_PART(gShop->archive, 39);
@@ -260,7 +255,7 @@ void Shop_Term(void) {
 
     ScreenLine_Term();
     for (i = 0; i < SHOP_ANIMS; i++) {
-        func_0026E908(&gShop->anim[i]);
+        Movie_Close(&gShop->anim[i]);
     }
     func_00250D90();
     Mem_Free(gShop->archive);
@@ -272,14 +267,14 @@ void Shop_Term(void) {
 void Shop_StepAnims(void) {
     s32 i;
 
-    if (func_0026EB70(&gShop->anim[1]) & 0x10) {
+    if (Movie_GetFlags(&gShop->anim[1]) & MOVIE_SOUND_N(0)) {
         if (gGameWork->unk1C == 5) {
             func_00297FE0(2, 2, 0x40, 0x40, 1);
         } else {
             func_00297FE0(4, 2, 0x40, 0x40, 1);
         }
     }
-    if (func_0026EB70(&gShop->anim[1]) & 0x20) {
+    if (Movie_GetFlags(&gShop->anim[1]) & MOVIE_SOUND_N(1)) {
         if (gGameWork->unk1C == 5) {
             func_00297FE0(2, 3, 0x40, 0x40, 1);
         } else {
@@ -287,7 +282,7 @@ void Shop_StepAnims(void) {
         }
     }
     for (i = 0; i < SHOP_ANIMS; i++) {
-        func_0026E9E8(&gShop->anim[i]);
+        Movie_Step(&gShop->anim[i]);
     }
     func_002510E0();
 }

@@ -313,8 +313,26 @@ The borders between these four are guesses, from their work variables and caller
 | 0x248708 | 0x24B7F0 | `src/screen/screen_list.c` (list of characters, voices, eyes and mouths, texts, numbers, items; perhaps several original files) |
 | 0x24B7F0 | 0x24BED8 | `src/screen/film.c` (films from the disc, over the whole screen) |
 | 0x24BED8 | 0x24C148 | `src/screen/screen_line.c` (the moving line "mc_line") |
+| 0x24C148 | 0x250BF0 | `src/screen/chara_edit.c` (a character's items, fighting style and password) |
 
-The next borders, from the work pointers: 0x24C148, 0x250BF0, 0x251100, 0x253BE8, 0x256360, 0x256E60, 0x258418, 0x259378.
+The next borders, from the work pointers: 0x250BF0, 0x251100, 0x253BE8, 0x256360, 0x256E60, 0x258418, 0x259378.
+
+### Moving pictures of the menus
+
+Converted Flash movies. The borders between the movie files are guesses.
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x26BB48 | 0x26BD80 | `src/gfx/chara_chain.c` (swinging chains of a model; probably the end of the model file in front) |
+| 0x26BD80 | 0x26C4F8 | `src/gfx/movie_keys.c` (what a movie does when a button is pressed) |
+| 0x26C4F8 | 0x26C9F0 | `src/gfx/movie_layer.c` (what lies on a movie's layers) |
+| 0x26C9F0 | 0x26D090 | `src/gfx/movie_data.c` (reading of the file) |
+| 0x26D090 | 0x26E310 | `src/gfx/movie_sprite.c` (frames, labels and actions) |
+| 0x26E310 | 0x26E7F0 | `src/gfx/movie_draw.c` |
+| 0x26E7F0 | 0x26F180 | `src/gfx/movie.c` (what the screens call) |
+| 0x26F180 | 0x26FBD0 | `src/gfx/movie_shape.c` |
+| 0x26FBD0 | 0x270FF0 | `src/gfx/movie_clip.c` (clips found by their name) |
+| 0x270FF0 | 0x2712B0 | `src/gfx/gfx_frame.c` (start of the graphics chip, change of the two frame buffers) |
 
 ## Landmarks in the game's code
 

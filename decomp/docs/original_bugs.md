@@ -57,6 +57,25 @@ What the code does is certain, since it is seen in matching functions. What was 
 - **Probably meant:** to calculate with the copy.
 - **Effect:** not checked. It is none as long as the vector that is turned has 0 as its fourth value.
 
+## Menu screens
+
+### Look flags miss clips of the same name
+
+- **Where:** `MovieClipList_AddLookFlags`, `src/gfx/movie_clip.c`.
+- **What it does:** when several clips have the name, it sets the flags of the first one again and again.
+- **Probably meant:** the flags of each of them.
+
+### Two buttons of a movie do nothing
+
+- **Where:** `MovieKeys_Add`, `src/gfx/movie_keys.c`.
+- **What it does:** for "btnOther1" and "btnOther2" it stores NULL in place of the actions.
+
+### Actions behind a skipped address are lost
+
+- **Where:** `MovieKeys_Run`, `src/gfx/movie_keys.c`, and `MovieSprite_RunActions`, `src/gfx/movie_sprite.c`.
+- **What it does:** skipping a text stops on its closing 0, which is then read as the end of the actions.
+- **Probably meant:** to go on behind the 0.
+
 ## Possible bugs
 
 Seen in the code, but it is not known whether the game can get there.
@@ -95,3 +114,9 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** the step is 128 divided by the time, in whole numbers. For a time above 128 it is 0.
 - **Probably meant:** a step of at least 1, or shorter times only.
 - **Effect:** the fade would stand still. No caller of these two functions has been found.
+
+### A movie with the rate 0
+
+- **Where:** `Movie_SetRate`, `src/gfx/movie.c`.
+- **What it does:** divides by the rate without a test.
+- **Effect:** none is known; every caller seen so far passes 60.

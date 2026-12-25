@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/save_data.h"
-#include "screen/anim.h"
+#include "screen/screen_list.h"
 #include "sys/file.h"
 
 /* A window that shows a password of 32 characters, for a character or an item that the player gives away (guess). */
@@ -12,11 +12,11 @@
 
 typedef struct {
     u32 *archive;
-    Anim anim[PASS_ANIMS];
-    AnimTex *tex[1]; /* 0x2C */
-    u8 *picture[2];
+    Movie anim[PASS_ANIMS];
+    ScreenTex *tex[1]; /* 0x2C */
+    MoviePic *picture[2];
     s32 flags; /* 0x38 */
-    AnimUv *font;
+    MovieRect *font;
     s8 *text;
 } PassView; /* 0x44 */
 
@@ -60,14 +60,14 @@ void PassView_Init(void *file) {
         func_00286568(&gPassView->tex[i], ARCHIVE_PART(gPassView->archive, parts[i]),
                       ARCHIVE_PART(gPassView->archive, parts[i]));
     }
-    gPassView->picture[0] = gPassView->tex[0]->data + 0x40;
-    gPassView->picture[1] = gPassView->tex[0]->data;
-    func_0026E7F0(&gPassView->anim[0], ARCHIVE_PART(gPassView->archive, 2), gPassView->picture);
-    gPassView->font = (AnimUv *)ARCHIVE_PART(gPassView->archive, 3);
+    gPassView->picture[0] = TEX_PICTURE(gPassView->tex[0], 1);
+    gPassView->picture[1] = TEX_PICTURE(gPassView->tex[0], 0);
+    Movie_Open(&gPassView->anim[0], (u8 *)ARCHIVE_PART(gPassView->archive, 2), gPassView->picture);
+    gPassView->font = (MovieRect *)ARCHIVE_PART(gPassView->archive, 3);
 }
 
 void PassView_Term(void) {
-    func_0026E908(&gPassView->anim[0]);
+    Movie_Close(&gPassView->anim[0]);
     Mem_Free(gPassView->archive);
     Mem_Free(gPassView);
 }
@@ -216,28 +216,28 @@ void PassView_Draw(void) {
     }
     isEnd = 0;
     for (i = 0; i < PASS_LENGTH; i++) {
-        AnimPart part;
+        MovieRef part;
         char name[0x100];
 
         func_00325830(name, "mc_password_font_%02d", i);
-        func_0026EBC0(&gPassView->anim[0], name, &part);
+        Movie_FindClip(&gPassView->anim[0], name, &part);
         if (gPassView->text[i] == 0) {
             isEnd = 1;
         }
         if (isEnd) {
-            func_0026EFC8(&gPassView->anim[0], &part, ANIM_HIDE);
+            Movie_ChangeClip(&gPassView->anim[0], &part, MOVIE_CLIP_HIDE);
         } else {
             s32 code = PassView_GetCode(gPassView->text[i]);
 
             if (code < PASS_CODES) {
-                func_0026EC48(&gPassView->anim[0], &part, &gPassView->font[code]);
-                func_0026EFC8(&gPassView->anim[0], &part, ANIM_SHOW);
+                Movie_SetClipRect(&gPassView->anim[0], &part, &gPassView->font[code]);
+                Movie_ChangeClip(&gPassView->anim[0], &part, MOVIE_CLIP_SHOW);
             } else {
-                func_0026EFC8(&gPassView->anim[0], &part, ANIM_HIDE);
+                Movie_ChangeClip(&gPassView->anim[0], &part, MOVIE_CLIP_HIDE);
             }
         }
     }
-    func_0026EA58(&gPassView->anim[0]);
+    Movie_Draw(&gPassView->anim[0]);
     func_002A0800();
 }
 
@@ -281,8 +281,8 @@ void PassView_SetItem(s32 a, s32 b, s32 c, s32 d) {
 void PassView_Open(void) {
     if (!(gPassView->flags & PASS_OPEN)) {
         gPassView->flags = PASS_OPEN;
-        func_0026EAE0(&gPassView->anim[0], 60);
-        func_0026EA88(&gPassView->anim[0]);
+        Movie_SetRate(&gPassView->anim[0], 60);
+        Movie_Reset(&gPassView->anim[0]);
     }
 }
 
@@ -290,7 +290,7 @@ void PassView_Close(void) {
     if (!(gPassView->flags & PASS_CLOSED)) {
         gPassView->flags |= PASS_CLOSED;
         gPassView->flags &= ~PASS_OPEN;
-        func_0026EB78(&gPassView->anim[0], "fr_out");
+        Movie_GotoLabel(&gPassView->anim[0], "fr_out");
     }
 }
 
@@ -298,6 +298,6 @@ void PassView_Step(void) {
     s32 i;
 
     for (i = 0; i < PASS_ANIMS; i++) {
-        func_0026E9E8(&gPassView->anim[i]);
+        Movie_Step(&gPassView->anim[i]);
     }
 }

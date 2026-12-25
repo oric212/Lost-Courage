@@ -13,7 +13,7 @@ typedef struct {
 extern u8 gOverlayBase[];
 
 void func_0028B290(void);
-void func_00270FF0(void);
+void Gfx_InitQueue(void);
 void func_0028BA70(void);
 void func_0028AFA0(void);
 void func_00298438(void);
@@ -21,8 +21,8 @@ void func_00297908(void);
 void func_0028BCF8(void);
 void func_00288350(void);
 void File_Init(void);
-void func_00271178(void);
-void func_00271078(void);
+void Gfx_InitField(void);
+void Gfx_InitBuffers(void);
 s64 func_00339410(void);
 
 void func_00297A60(s32 a, s32 b);
@@ -72,7 +72,7 @@ s32 Overlay_Load(s32 idx) {
 
 /*
  * One instruction differs: the branch on the clock's first word is `bnez` in the original and `bnezl` here. It matches
- * when func_00271078 is defined earlier in this file, so the original file also holds the code around 0x271078. The
+ * when Gfx_InitBuffers is defined earlier in this file, but the data of the two stand far apart (open_questions.md). The
  * read has to be volatile for the delay slot in front of it to come out right.
  */
 #ifdef NON_MATCHING
@@ -109,7 +109,7 @@ int main(void) {
     func_0028B290();
     sceGsResetPath();
     sceGsResetGraph(0, 1, 2, 1);
-    func_00270FF0();
+    Gfx_InitQueue();
     ChangeThreadPriority(GetThreadId(), 2);
     func_0028BA70();
     func_0028AFA0();
@@ -119,12 +119,12 @@ int main(void) {
     func_00288350();
     File_Init();
     Gfx_InitScreen();
-    func_00271178();
+    Gfx_InitField();
     if (sceCdReadClock(&clock) < 0) {
         return 0;
     }
     if (*(volatile s32 *)&clock.stat == 0) {
-        func_00271078();
+        Gfx_InitBuffers();
         srand((s32)func_00339410());
         Battle_InitWork();
         func_00297A60(0x543, 0);

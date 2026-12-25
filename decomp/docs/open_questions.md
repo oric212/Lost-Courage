@@ -9,7 +9,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Start-up and battle frame
 
 - **`Menu_DrawPart`, `Menu_DrawBoard`** (`src/battle/battle_menu.c`): they do the same, but 46 of 98 and 66 of 108 instructions stand in another order or use other registers. About 200 shapes were tried.
-- **`main`** (`src/main.c`): one of 212 instructions, `bnez` where ours has `bnezl`, in front of the call of `func_00271078`. It matches when that function is defined earlier in the same file. So `main` and `Gfx_InitScreen` belong to the file around 0x271078, and only the linker put them at the start. To settle when that range is decompiled.
+- **`main`** (`src/main.c`): one of 212 instructions, `bnez` where ours has `bnezl`, in front of the call of `Gfx_InitBuffers`. It matches when that function, or an empty one of the same name, is defined earlier in the same file: the compiler then notes that it throws nothing. One shared file is unlikely, since the data of `main` stands at the very start of `.data` and `.rodata` and that of `Gfx_InitBuffers` at 0x376908.
 - **`ModelTest_Load`, `Battle_CheckEnd`** (`src/battle/battle_state.c`). Same instructions, other order. For the first, every order of the assignments was tried; for the second, about 60 shapes of the exits.
 - **`Battle_CheckSwitchMember`** (`src/battle/battle_task.c`). Two neighbouring stores (`task.state`, `task.unkC`) are swapped. Every order of the five assignments, the division at every position, inline helpers and chained assignments were tried.
 

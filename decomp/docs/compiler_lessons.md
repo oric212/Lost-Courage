@@ -144,6 +144,8 @@ How a loop is entered and left, its counters, lists.
 - A counted loop with a call that goes upwards with `slti` where ours counts down: the counter had one more reader that left no code, such as `if (i > last) last = i;` with a `last` nobody reads (`ShotSweep_UpdateMarks`, `ShotOrbit_UpdateBursts`).
 - Taking an entry out of a list with `move a0,v0; move v0,v1`: `next = NULL, prev = NULL` at the top, though only the last branch uses them (`LimbPoint_Remove`).
 - `sw a0,0(sp)` that nothing reads: a list walked with `for (link = &list; *link != NULL; link = &item->next)`, where `list` is the parameter (`SimList_GetLast`).
+- `while (1) { if (i >= n) break; ... i++; }` keeps the test at the top; `for` copies it to the end (`movie_sprite.c`).
+- The outer and the inner counter use each other's registers: declare the inner one for the whole function and share it between the loops (`CharaEdit_Draw`).
 
 ## Exchanged registers
 
@@ -247,6 +249,7 @@ Floats, rounding, division, the order of terms.
 - `x + (t = -(f32)w)` keeps `neg.s` and `add.s`, `x + -(f32)w` becomes `sub.s` (`pic_anim.c`).
 - One division check instead of two when a number is rounded up: `rest = x % 10; if (rest) { x = x - rest + 10; }`.
 - A quotient that is calculated before a call has a local of its own (`fighter_param.c`).
+- A limit written as a macro that repeats its argument, `(x) < 0 ? 0 : ((x) > 0xFF ? 0xFF : (x))`, matches where a variable or an inline function does not (`movie_draw.c`).
 
 ## Addresses, pointers and arrays
 
@@ -291,6 +294,9 @@ Floats, rounding, division, the order of terms.
 - The global pointer is read before both arms that choose an offset: copy it to a local first (`fighter_wish.c`).
 - `sltu; sll` for an index: put the comparison in a local first; `x[a != 0]` gives `movz` (`fighter_param.c`).
 - `addu base,index` with offsets 4 to 12 behind it: an inline function returns the element's address (`Place_Get` in `fighter_param.c`).
+- The offset of an array element's field split into a constant for the address and a remainder of less than 16 in the load (`320` and `4(v0)`): the element's type is aligned to 16 (`Pad`, `CharaEdit_Control`).
+- `i = flags & 1` where the original selects between two constants with `movz`: the flags are unsigned (`GameEdit.flags`).
+- `ids[i * 2]` instead of `*ids; ids += 2` keeps a loop from being counted down (`movie_shape.c`).
 
 ## Bits, bytes and 64-bit values
 
@@ -366,6 +372,7 @@ Order of arguments, prototypes, tail calls.
 - A call whose argument is not prepared: the function has no prototype there (`func_00212878` in `fighter_hit.c`).
 - Two calls that differ only in a constant stay apart: an inline getter with a local, `if`/`else` and one `return` (`GetOther` in `fighter_other.c`).
 - The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).
+- A sum whose result is not used keeps a last call from becoming a jump and changes the order (`Movie_Open`).
 
 ## Structures and the stack
 
@@ -389,6 +396,8 @@ Alignment, copies, frame size.
 - A float stored in an unused element of a local that is passed by value is dropped together with the copy in front of it; written as `*(s32 *)&v[3] = 0` both stay (`pic_anim.c`).
 - `VuPoint` or `VuVec` as the type of a member filled by a struct literal: the wrong one rotates the registers of the whole function (`vanish_fx.c`).
 - `memset` of two bytes as a real call: the size is a variable (`fighter_move.c`).
+- A copied structure whose registers are off by one from the source's address on: `memcpy` in place of the assignment, or the reverse. Both occur in one file (`CharaEdit_Init`, `CharaEdit_TakeNew`).
+- A small array that lands in another slot than in the original: its size is wrong. A block's variables take the first free slot that they fit into (`digit[8]` in `CharaEdit_Draw`).
 
 ## Order of instructions
 

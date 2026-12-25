@@ -1,0 +1,8 @@
+// movie_layer.c, 0x26C4F8 to 0x26C9F0: what stands at one depth. The names say what the code does.
+MovieLayer_SetShape = 0x0026C4F8; // type:func // guess
+MovieLayer_SetButton = 0x0026C578; // type:func // guess
+MovieLayer_SetClip = 0x0026C5F0; // type:func // guess
+MovieLayer_Clear = 0x0026C680; // type:func // guess
+MovieLayer_Move = 0x0026C6F8; // type:func // guess
+MovieLayer_Step = 0x0026C770; // type:func // guess
+MovieLayer_Draw = 0x0026C7A8; // type:func // guess

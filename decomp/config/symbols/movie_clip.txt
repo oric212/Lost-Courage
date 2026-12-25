@@ -1,0 +1,27 @@
+// movie_clip.c, 0x26FBD0 to 0x270FF0: the clips of a movie; they are found by name. The names say what the code does.
+MovieMtx_Init = 0x0026FBD0; // type:func // guess
+MovieColor_Init = 0x0026FBF8; // type:func // guess
+MovieClipList_GetFree = 0x0026FC38; // type:func // guess
+MovieClipList_Init = 0x0026FC88; // type:func // guess
+MovieClipList_Term = 0x0026FDD8; // type:func // guess
+MovieClipList_Step = 0x0026FE60; // type:func // guess
+MovieClipList_Reset = 0x0026FEE0; // type:func // guess
+MovieClipList_CountLayers = 0x0026FFA0; // type:func // guess
+MovieClipList_Add = 0x0026FFE0; // type:func // guess
+MovieClip_Move = 0x00270120; // type:func // guess
+MovieClip_Free = 0x00270198; // type:func // guess
+MovieClipList_FindName = 0x002701F0; // type:func // guess
+MovieClipList_Find = 0x00270270; // type:func // guess
+MovieClipList_SetClut = 0x00270348; // type:func // guess
+MovieClipList_SetRect = 0x00270438; // type:func // guess
+MovieClipList_SetPos = 0x00270568; // type:func // guess
+MovieClipList_SetAlpha = 0x00270678; // type:func // guess
+MovieClipList_SetScale = 0x002707C0; // type:func // guess
+MovieClipList_SetBright = 0x002708C8; // type:func // guess
+MovieClipList_ChangeFlags = 0x00270A10; // type:func // guess
+MovieClipList_AddLookFlags = 0x00270B40; // type:func // guess
+MovieClipList_Play = 0x00270C18; // type:func // guess
+MovieClipList_Stop = 0x00270D00; // type:func // guess
+MovieClipList_GotoLabel = 0x00270DE8; // type:func // guess
+MovieClipList_GetPos = 0x00270EC0; // type:func // guess
+MovieClipList_GetAlpha = 0x00270F40; // type:func // guess

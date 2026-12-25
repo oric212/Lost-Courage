@@ -2,7 +2,7 @@
 #include "battle/battle_work.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
-#include "screen/anim.h"
+#include "screen/screen_list.h"
 #include "screen/voice_text.h"
 
 /* Helpers that the menu screens share: the list of characters, voices, drawing of texts and numbers. */
@@ -11,51 +11,15 @@
 #define CHARA_RANDOM 0x7C /* guess */
 #define CHARA_82 0x82
 #define CHARA_NONE 0x83
-#define CHARA_84 0x84
 #define CHARA_LOCKED 0x85
 
-#define LIST_COLUMNS 7
-#define LIST_MAX 140
 #define LIST_OWN 74 /* the first of the player's own characters */
 #define LIST_OWN_NUM 10
-
-#define DIGIT_BLANK 10
-#define DIGIT_END 0xFF
-
-typedef struct {
-    s32 id;
-    s32 num; /* of its shapes; 0: only the one */
-    s32 list[9];
-} CharaEntry; /* 0x2C */
-
-typedef struct {
-    s32 flags; /* 0x10: grows with experience (guess) */
-    u8 unk4[0x10];
-    s32 unk14; /* one bit of the character's mask, from 1 on */
-    u8 unk18[0x10];
-    s32 param;  /* number of its values, negative: none */
-    s32 expMax; /* until the next one */
-} Item; /* 0x30 */
-
-/* What an item changes in the character's values. */
-typedef struct {
-    u32 flags[2];
-    s32 value[8];
-    s32 unk28;
-} ItemParam; /* 0x2C */
 
 typedef struct {
     u8 unk0[0x1C];
     f32 rate[8]; /* by the number of items */
 } ExpTable;
-
-/* File 0x3C2C, one for each character. */
-typedef struct {
-    u8 unk0[9];
-    u8 unk9;
-    u16 items; /* bits: which it can carry */
-    u8 partner[4]; /* 0xFF: none */
-} CharaInfo; /* 0x10 */
 
 typedef struct {
     s32 kind;
@@ -380,32 +344,32 @@ void ScreenEye_Init(s32 *frame) {
 }
 
 /* Eyes that blink from time to time. */
-void ScreenEye_Update(Anim *anim, AnimPart *part, s32 *frame, s32 first) {
-    if (part->id < 0) {
+void ScreenEye_Update(Movie *anim, MovieRef *part, s32 *frame, s32 first) {
+    if (part->idx < 0) {
         return;
     }
     switch (*frame) {
     case 36:
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first);
         (*frame)++;
         break;
     case 40:
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first + 1);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first + 1);
         (*frame)++;
         break;
     case 44:
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first);
         (*frame)++;
         break;
     case 32:
-        func_0026EFC8(anim, part, ANIM_HIDE);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_HIDE);
         (*frame)++;
         break;
     case 48:
-        func_0026EFC8(anim, part, ANIM_HIDE);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_HIDE);
         (*frame)++;
         break;
     default:
@@ -422,16 +386,16 @@ void ScreenEye_Update(Anim *anim, AnimPart *part, s32 *frame, s32 first) {
     }
 }
 
-void ScreenEye_Reset(Anim *anim, AnimPart *part, s32 first) {
-    if (part->id >= 0) {
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first + 1);
+void ScreenEye_Reset(Movie *anim, MovieRef *part, s32 first) {
+    if (part->idx >= 0) {
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first + 1);
     }
 }
 
 /* A mouth that moves while a voice is heard. */
-void ScreenMouth_Update(Anim *anim, AnimPart *part, s32 *frame, s32 first) {
-    if (part->id < 0) {
+void ScreenMouth_Update(Movie *anim, MovieRef *part, s32 *frame, s32 first) {
+    if (part->idx < 0) {
         return;
     }
     VoiceText_Update();
@@ -440,34 +404,34 @@ void ScreenMouth_Update(Anim *anim, AnimPart *part, s32 *frame, s32 first) {
         if (*frame % 6 == 0) {
             switch (rand() % 3) {
             case 0:
-                func_0026EFC8(anim, part, ANIM_SHOW);
-                func_0026EC18(anim, part, first);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+                Movie_SetClipClut(anim, part, first);
                 break;
             case 1:
-                func_0026EFC8(anim, part, ANIM_SHOW);
-                func_0026EC18(anim, part, first + 1);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+                Movie_SetClipClut(anim, part, first + 1);
                 break;
             case 2:
-                func_0026EFC8(anim, part, ANIM_HIDE);
-                func_0026EC18(anim, part, first);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_HIDE);
+                Movie_SetClipClut(anim, part, first);
                 break;
             }
         }
     } else {
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first + 1);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first + 1);
     }
 }
 
-void ScreenMouth_Reset(Anim *anim, AnimPart *part, s32 first) {
-    if (part->id >= 0) {
-        func_0026EFC8(anim, part, ANIM_SHOW);
-        func_0026EC18(anim, part, first + 1);
+void ScreenMouth_Reset(Movie *anim, MovieRef *part, s32 first) {
+    if (part->idx >= 0) {
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+        Movie_SetClipClut(anim, part, first + 1);
     }
 }
 
-void ScreenMouth_UpdateHidden(Anim *anim, AnimPart *part, s32 *frame, s32 first) {
-    if (part->id < 0) {
+void ScreenMouth_UpdateHidden(Movie *anim, MovieRef *part, s32 *frame, s32 first) {
+    if (part->idx < 0) {
         return;
     }
     VoiceText_Update();
@@ -476,35 +440,35 @@ void ScreenMouth_UpdateHidden(Anim *anim, AnimPart *part, s32 *frame, s32 first)
         if (*frame % 6 == 0) {
             switch (rand() % 3) {
             case 0:
-                func_0026EFC8(anim, part, ANIM_SHOW);
-                func_0026EC18(anim, part, first);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+                Movie_SetClipClut(anim, part, first);
                 break;
             case 1:
-                func_0026EFC8(anim, part, ANIM_SHOW);
-                func_0026EC18(anim, part, first + 1);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_SHOW);
+                Movie_SetClipClut(anim, part, first + 1);
                 break;
             case 2:
-                func_0026EFC8(anim, part, ANIM_HIDE);
-                func_0026EC18(anim, part, first);
+                Movie_ChangeClip(anim, part, MOVIE_CLIP_HIDE);
+                Movie_SetClipClut(anim, part, first);
                 break;
             }
         }
     } else {
-        func_0026EFC8(anim, part, ANIM_HIDE);
+        Movie_ChangeClip(anim, part, MOVIE_CLIP_HIDE);
     }
 }
 
 /* Draws a number at a part of an animation. */
-void ScreenText_DrawNumber(Anim *anim, AnimPart *part, s32 dx, s32 dy, s32 number, s32 align) {
+void ScreenText_DrawNumber(Movie *anim, MovieRef *part, s32 dx, s32 dy, s32 number, s32 align) {
     s32 x;
     s32 y;
     f32 alpha;
 
-    if (part->id < 0) {
+    if (part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     func_002A1340();
     func_002A1590(align);
     func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
@@ -516,7 +480,7 @@ void ScreenText_DrawNumber(Anim *anim, AnimPart *part, s32 dx, s32 dy, s32 numbe
 }
 
 /* Draws a text of an archive at a part of an animation, pressed together if it is too wide. */
-void ScreenText_DrawFit225(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
+void ScreenText_DrawFit225(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
     s32 x;
     s32 y;
     f32 alpha;
@@ -524,11 +488,11 @@ void ScreenText_DrawFit225(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *arch
     s32 width;
     s32 max = 225;
 
-    if (part->id < 0) {
+    if (part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     width = func_002A0D58(ARCHIVE_PART(archive, idx + 1));
     if (width > max) {
         scale = (f32)max / (f32)width;
@@ -551,7 +515,7 @@ void ScreenText_DrawFit225(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *arch
 }
 
 /* The same in yellow, a little smaller. */
-void ScreenText_DrawFit212(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
+void ScreenText_DrawFit212(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
     s32 x;
     s32 y;
     f32 alpha;
@@ -559,11 +523,11 @@ void ScreenText_DrawFit212(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *arch
     s32 width;
     s32 max = 212;
 
-    if (part->id < 0) {
+    if (part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     width = func_002A0D58(ARCHIVE_PART(archive, idx + 1));
     if (width > max) {
         scale = (f32)max / (f32)width;
@@ -586,16 +550,16 @@ void ScreenText_DrawFit212(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *arch
 }
 
 /* Draws a text of up to four lines in the middle of a window. */
-void ScreenText_DrawLines(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 isWide) {
+void ScreenText_DrawLines(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 isWide) {
     s32 x;
     s32 y;
     f32 alpha;
 
-    if (idx < 0 || part->id < 0) {
+    if (idx < 0 || part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     if (isWide == 0) {
         x += 16;
     } else {
@@ -624,18 +588,18 @@ void ScreenText_DrawLines(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archi
     func_002A13E8();
 }
 
-void ScreenText_DrawFit(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max) {
+void ScreenText_DrawFit(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max) {
     s32 x;
     s32 y;
     f32 alpha;
     f32 scale;
     s32 width;
 
-    if (idx < 0 || part->id < 0) {
+    if (idx < 0 || part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     width = func_002A0D58(ARCHIVE_PART(archive, idx));
     if (width > max) {
         scale = (f32)max / (f32)width;
@@ -654,18 +618,18 @@ void ScreenText_DrawFit(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive
 }
 
 /* Colours: red, green, blue, alpha from the highest byte down. */
-void ScreenText_DrawFitColor(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max, u32 color,
+void ScreenText_DrawFitColor(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max, u32 color,
                    u32 shadow) {
     s32 pos[4];
     f32 alpha;
     f32 scale;
     s32 width;
 
-    if (idx < 0 || part->id < 0) {
+    if (idx < 0 || part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &pos[0], &pos[1]);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &pos[0], &pos[1]);
+    alpha = Movie_GetClipAlpha(anim, part);
     width = func_002A0D58(ARCHIVE_PART(archive, idx));
     if (width > max) {
         scale = (f32)max / (f32)width;
@@ -683,16 +647,16 @@ void ScreenText_DrawFitColor(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *ar
     func_002A13E8();
 }
 
-void ScreenText_Draw(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
+void ScreenText_Draw(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
     s32 x;
     s32 y;
     f32 alpha;
 
-    if (idx < 0 || part->id < 0) {
+    if (idx < 0 || part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     func_002A1340();
     func_002A1590(align);
     func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
@@ -703,17 +667,17 @@ void ScreenText_Draw(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s
     func_002A13E8();
 }
 
-void ScreenText_DrawColor(Anim *anim, AnimPart *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, u32 color,
+void ScreenText_DrawColor(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, u32 color,
                    u32 shadow) {
     s32 x;
     s32 y;
     f32 alpha;
 
-    if (idx < 0 || part->id < 0) {
+    if (idx < 0 || part->idx < 0) {
         return;
     }
-    func_0026F118(anim, part, &x, &y);
-    alpha = func_0026F148(anim, part);
+    Movie_GetClipPos(anim, part, &x, &y);
+    alpha = Movie_GetClipAlpha(anim, part);
     func_002A1340();
     func_002A1590(align);
     func_002A1648(color >> 24, color >> 16, color >> 8, (s32)((color & 0xFF) * alpha));
@@ -798,17 +762,17 @@ void Digits_SetZeros(u8 *digit, s32 value, s32 num, s32 isZeros) {
 }
 
 /* Puts digits into parts of an animation. */
-void Digits_Draw(Anim *anim, AnimPart *part, s32 x, s32 y, AnimUv *font, u8 *digit) {
+void Digits_Draw(Movie *anim, MovieRef *part, s32 x, s32 y, MovieRect *font, u8 *digit) {
     s32 i;
 
     for (i = 0; *digit != DIGIT_END; i++) {
         if (*digit != DIGIT_BLANK) {
-            func_0026EC48(anim, &part[i], &font[*digit]);
-            func_0026EFC8(anim, &part[i], ANIM_SHOW);
+            Movie_SetClipRect(anim, &part[i], &font[*digit]);
+            Movie_ChangeClip(anim, &part[i], MOVIE_CLIP_SHOW);
         } else {
-            func_0026EFC8(anim, &part[i], ANIM_HIDE);
+            Movie_ChangeClip(anim, &part[i], MOVIE_CLIP_HIDE);
         }
-        func_0026EEC8(anim, &part[i], x, y);
+        Movie_SetClipPos(anim, &part[i], x, y);
         digit++;
     }
 }

@@ -1,0 +1,11 @@
+// movie_shape.c, 0x26F180 to 0x26FBD0: the shapes that are shown. The names say what the code does.
+Movie_GetPic = 0x0026F180; // type:func // guess
+MovieShapeList_GetFree = 0x0026F198; // type:func // guess
+MovieQuad_Transform = 0x0026F200; // type:func // guess
+MovieShapeList_Init = 0x0026F6C0; // type:func // guess
+MovieShapeList_Term = 0x0026F738; // type:func // guess
+MovieShapeList_Reset = 0x0026F770; // type:func // guess
+MovieShapeList_Add = 0x0026F7A0; // type:func // guess
+MovieShape_Free = 0x0026F888; // type:func // guess
+MovieShape_Move = 0x0026F8B8; // type:func // guess
+MovieShape_Draw = 0x0026F930; // type:func // guess

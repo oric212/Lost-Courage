@@ -187,6 +187,17 @@ options:
     - config/symbols/screen_list.txt
     - config/symbols/film.txt
     - config/symbols/screen_line.txt
+    - config/symbols/chara_chain.txt
+    - config/symbols/movie_keys.txt
+    - config/symbols/movie_layer.txt
+    - config/symbols/movie_data.txt
+    - config/symbols/movie_sprite.txt
+    - config/symbols/movie_draw.txt
+    - config/symbols/movie.txt
+    - config/symbols/movie_shape.txt
+    - config/symbols/movie_clip.txt
+    - config/symbols/gfx_frame.txt
+    - config/symbols/chara_edit.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -434,7 +445,19 @@ segments:
       - [0x148708, c, screen/screen_list]
       - [0x14B7F0, c, screen/film]
       - [0x14BED8, c, screen/screen_line]
-      - [0x14C148, asm, cod/14C148]
+      - [0x14C148, c, screen/chara_edit]
+      - [0x150BF0, asm, cod/150BF0]
+      - [0x16BB48, c, gfx/chara_chain]
+      - [0x16BD80, c, gfx/movie_keys]
+      - [0x16C4F8, c, gfx/movie_layer]
+      - [0x16C9F0, c, gfx/movie_data]
+      - [0x16D090, c, gfx/movie_sprite]
+      - [0x16E310, c, gfx/movie_draw]
+      - [0x16E7F0, c, gfx/movie]
+      - [0x16F180, c, gfx/movie_shape]
+      - [0x16FBD0, c, gfx/movie_clip]
+      - [0x170FF0, c, gfx/gfx_frame]
+      - [0x1712B0, asm, cod/1712B0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -756,7 +779,14 @@ segments:
       - [0x274870, .rodata, screen/screen_list]
       - [0x274A38, .rodata, screen/film]
       - [0x274A58, .rodata, screen/screen_line]
-      - [0x274A68, rodata, cod/274A68]
+      - [0x274A68, .rodata, screen/chara_edit]
+      - [0x275C80, rodata, cod/275C80]
+      - [0x276808, .rodata, gfx/movie_keys]
+      - [0x276838, rodata, cod/276838]
+      - [0x276840, .rodata, gfx/movie_sprite]
+      - [0x2768D8, .rodata, gfx/movie_draw]
+      - [0x276908, .rodata, gfx/gfx_frame]
+      - [0x276948, rodata, cod/276948]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -927,7 +957,8 @@ segments:
       - [0x286D34, .lit4, battle/body_sim]
       - [0x286D64, lit4, cod/286D64]
       - [0x286D6C, .lit4, screen/film]
-      - [0x286D70, lit4, cod/286D70]
+      - [0x286D70, .lit4, screen/chara_edit]
+      - [0x286D78, lit4, cod/286D78]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1031,7 +1062,11 @@ segments:
       - [0x287970, .sdata, screen/voice_text]
       - [0x287978, .sdata, screen/pass_view]
       - [0x287988, .sdata, screen/screen_line]
-      - [0x2879A0, sdata, cod/2879A0]
+      - [0x2879A0, .sdata, screen/chara_edit]
+      - [0x2879B0, sdata, cod/2879B0]
+      - [0x287A48, .sdata, gfx/movie_keys]
+      - [0x287A70, .sdata, gfx/movie_sprite]
+      - [0x287AB0, sdata, cod/287AB0]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

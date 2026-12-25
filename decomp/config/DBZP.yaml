@@ -188,6 +188,17 @@ options:
     - config/symbols/screen_list.txt
     - config/symbols/film.txt
     - config/symbols/screen_line.txt
+    - config/symbols/chara_chain.txt
+    - config/symbols/movie_keys.txt
+    - config/symbols/movie_layer.txt
+    - config/symbols/movie_data.txt
+    - config/symbols/movie_sprite.txt
+    - config/symbols/movie_draw.txt
+    - config/symbols/movie.txt
+    - config/symbols/movie_shape.txt
+    - config/symbols/movie_clip.txt
+    - config/symbols/gfx_frame.txt
+    - config/symbols/chara_edit.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

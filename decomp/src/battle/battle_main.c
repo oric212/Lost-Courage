@@ -75,9 +75,9 @@ void func_00262330(s32 a, s32 b, s32 c);
 void func_00265BC8(void);
 void func_00265D40(s32 side, s32 a, f32 b);
 void func_00265EB8(s32 a);
-void func_0026E7F0(void *dst, u32 *src, s32 a);
-void func_002711A0(void);
-void func_002711E8(void);
+void Movie_Open(void *dst, u32 *src, s32 a);
+void Gfx_ShowFrame(void);
+void Gfx_WaitFrame(void);
 void func_00271560(s32 left, s32 right, s32 top, s32 bottom);
 void func_00271FD8(void);
 void func_00272070(void);
@@ -376,7 +376,7 @@ void Battle_InitWork(void) {
     func_00284B18();
     gGameWork->archive = File_Load(gGameWork->fileBase);
     gGameWork->unkC = Mem_Alloc(0x28);
-    func_0026E7F0(gGameWork->unkC, gGameWork->archive + (gGameWork->archive[2] >> 2), 0);
+    Movie_Open(gGameWork->unkC, gGameWork->archive + (gGameWork->archive[2] >> 2), 0);
     gGameWork->unk1C = 1;
     gGameWork->flags |= GAME_FLAG_40;
     for (i = 0; i < 5; i++) {
@@ -410,7 +410,7 @@ void GameWork_Reset(void) {
         memset(gGameWork->unk88, 0, sizeof(gGameWork->unk88));
         memset(gGameWork->unk390, 0, 0xE8);
         memset(&gGameWork->unk478, 0, sizeof(gGameWork->unk478));
-        memset(gGameWork->unk48C, 0, sizeof(gGameWork->unk48C));
+        memset(&gGameWork->edit, 0, sizeof(gGameWork->edit));
         memset(gGameWork->unk4B4, 0, sizeof(gGameWork->unk4B4));
         gGameWork->unk4C0 = 0;
         gGameWork->unk4C4 = 0;
@@ -726,7 +726,7 @@ void Battle_Loop(void) {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
             Battle_Retry();
         }
-        func_002711A0();
+        Gfx_ShowFrame();
         func_002A8678();
         func_0028B090();
         func_0028BDA0();
@@ -736,7 +736,7 @@ void Battle_Loop(void) {
         if (Battle_Draw()) {
             done = 1;
         }
-        func_002711E8();
+        Gfx_WaitFrame();
     } while (!done);
 }
 
@@ -749,7 +749,7 @@ void Battle_LoopSplit(void) {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
             Battle_Retry();
         }
-        func_002711A0();
+        Gfx_ShowFrame();
         func_002A8678();
         func_0028B090();
         func_0028BDA0();
@@ -764,7 +764,7 @@ void Battle_LoopSplit(void) {
                 done = 1;
             }
         }
-        func_002711E8();
+        Gfx_WaitFrame();
     } while (!done);
 }
 

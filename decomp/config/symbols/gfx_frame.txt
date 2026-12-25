@@ -1,0 +1,9 @@
+// gfx_frame.c, 0x270FF0 to 0x2712B0: start-up of the graphics chip and the change of its two frame buffers. The names say
+// what the code does.
+Gfx_InitQueue = 0x00270FF0; // type:func // guess
+Gfx_InitBuffers = 0x00271078; // type:func // guess
+Gfx_InitField = 0x00271178; // type:func // guess
+Gfx_ShowFrame = 0x002711A0; // type:func // guess
+Gfx_WaitFrame = 0x002711E8; // type:func // guess
+Gfx_WaitVsync = 0x00271240; // type:func // guess
+Gfx_EndFrame = 0x00271288; // type:func // guess
