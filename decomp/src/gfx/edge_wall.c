@@ -133,7 +133,7 @@ s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Stage_GetBottom(void); /* its lowest */
-void Mtx24_Get(f32 (*mtx)[4]);
+void Mtx24_Get(VuMtx out);
 
 extern WallCamera *gCamera;
 

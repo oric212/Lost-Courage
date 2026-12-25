@@ -8,7 +8,7 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
 | Game code in C | 99.38 % | 99.82 % |
-| Functions that match | 7,041 | 493 |
+| Functions that match | 7,040 | 493 |
 | Written, but not matching yet | 7 | 1 |
 | Not begun | none | none |
 
@@ -44,9 +44,9 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
-2. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
-3. Use in the port.
+1. The plan for a native version, with the user ([roadmap.md](roadmap.md), item 4). It waits for the user.
+2. The 8 functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
+3. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
 
 Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.
 
@@ -58,4 +58,4 @@ Not checked: the native build of `port/` has not been run from its new place. It
 - Helper agents work in parallel, each on one block with a short brief; more than three at a time are allowed (2026-12-25).
 - Bugs of the original game are documented (2026-12-25).
 - Documents are structured and not dense (2026-12-25).
-- The present pass goes on through the roadmap until it is finished (2026-12-25).
+- The matching work is finished first; then the native version is planned together (2026-12-25).

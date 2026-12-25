@@ -36,9 +36,9 @@ extern RadarView *gBattleView;
 extern RadarChar **gCharaModels;
 extern s32 gVecZeroPoint[];
 
-s32 VifList_Begin();
+void *VifList_Begin(void);
 void VifList_End(u64 *end);
-s32 Side_GetMotionAngles(s32 side, f32 *rot);
+void Side_GetMotionAngles(s32 side, f32 *angles);
 f32 Side_GetViewTurn(s32 side);
 s32 Side_IsLockedOn(s32 side);
 s32 Side_IsFrozen(s32 side);
