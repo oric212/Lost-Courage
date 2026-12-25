@@ -1,0 +1,6 @@
+# Built or generated; the game itself is never committed.
+/build/
+/disc/
+/user/
+__pycache__/
+*.iso

@@ -1,0 +1,15 @@
+# BT2-Native: working instructions
+
+The PC version of *Dragon Ball Z: Budokai Tenkaichi 2* that runs from the decompiled C of [bt2-decomp](../bt2-decomp). Start with [docs/plan.md](docs/plan.md): it says how it works, what is done and what is next.
+
+## Rules
+
+- **The C is changed only in `../bt2-decomp`,** where both images must stay byte-identical. What the PC needs differently stands there behind `#ifdef BT2_PC`.
+- **A function counts as running from C** only when the check against the recompiled function (`tools/run.py --check`) showed no difference that the plan does not explain. Never report a result that was not seen.
+- **No game content in the repository:** no disc images, executables, assets, recompiled code or compiled C. They stay in `build/`, `disc/` and `../BT2-Recomp`.
+- **`../BT2-Recomp` is only read.** A file is taken from it only when the program uses it; [NOTICE.md](NOTICE.md) says which were changed.
+- **The repository is private.** Making it public or publishing a build needs the user's word (2026-12-25).
+- **The only author is the user:** no other names in commits, no co-author lines, no tool or assistant attribution (2026-12-25).
+- **Commit at every verified checkpoint.** Review the staged files first.
+- **Downloads need the user's yes,** each with its name, source and size.
+- **Rewrite documents, don't append:** one fact in one place, structured, short.

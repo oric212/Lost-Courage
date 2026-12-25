@@ -1,0 +1,7 @@
+# Files of the decompilation that run as C. Everything else runs recompiled.
+# `file` takes all its functions; `file -Name -Name` leaves some of them recompiled.
+sys/mt19937
+sys/rand_mt
+sys/list
+sys/quat
+sys/hermite
