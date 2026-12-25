@@ -17,58 +17,58 @@
 #define FACE_ONCE 6
 #define FACE_KEEP 7
 
-FacePic D_00344750[7] = { { 0, 0 }, { 3, 1 }, { 6, 2 }, { 9, 3 }, { 15, 2 }, { 18, 1 }, { 21, 0 } };
-FacePic D_00344770[5] = { { 0, 0 }, { 5, 1 }, { 9, 2 }, { 17, 1 }, { 21, 0 } };
-FacePic D_00344788[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
+FacePic gFacePicsTalk[7] = { { 0, 0 }, { 3, 1 }, { 6, 2 }, { 9, 3 }, { 15, 2 }, { 18, 1 }, { 21, 0 } };
+FacePic gFacePicsTalkB[5] = { { 0, 0 }, { 5, 1 }, { 9, 2 }, { 17, 1 }, { 21, 0 } };
+FacePic gFacePicsOnce[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
                            { 10, 5 }, { 12, 3 }, { 14, 2 }, { 16, 1 }, { 18, 0 } };
-FacePic D_003447B0[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
+FacePic gFacePicsShout[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
                            { 10, 5 }, { 12, 3 }, { 14, 2 }, { 16, 1 }, { 18, 0 } };
-FacePic D_003447D8[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
+FacePic gFacePicsShoutB[10] = { { 0, 0 },  { 2, 1 },  { 4, 2 },  { 6, 3 },  { 8, 4 },
                            { 10, 5 }, { 12, 3 }, { 14, 2 }, { 16, 1 }, { 18, 0 } };
 
-FaceTurn D_00344800[4] = {
+FaceTurn gJawTurns0[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.17453291f, 0.0f, 0.0f, 16 },
     { 0.17453291f, 0.0f, 0.0f, 18 },
     { 0.08726646f, 0.0f, 0.0f, 29 },
 };
-FaceTurn D_00344840[4] = {
+FaceTurn gJawTurns1[4] = {
     { 0.08726646f, 0.0f, 0.0f, 0 },
     { 0.2094395f, 0.0f, 0.0f, 14 },
     { 0.2094395f, 0.0f, 0.0f, 16 },
     { 0.034906583f, 0.0f, 0.0f, 28 },
 };
-FaceTurn D_00344880[4] = {
+FaceTurn gJawTurns2[4] = {
     { 0.08726646f, 0.0f, 0.0f, 0 },
     { 0.17453291f, 0.0f, 0.0f, 16 },
     { 0.17453291f, 0.0f, 0.0f, 18 },
     { 0.0f, 0.0f, 0.0f, 29 },
 };
-FaceTurn D_003448C0[4] = {
+FaceTurn gJawTurns3[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.17453291f, 0.0f, 0.0f, 14 },
     { 0.17453291f, 0.0f, 0.0f, 18 },
     { 0.08726646f, 0.0f, 0.0f, 28 },
 };
-FaceTurn D_00344900[4] = {
+FaceTurn gJawTurnsWide0[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.34906583f, 0.0f, 0.0f, 16 },
     { 0.34906583f, 0.0f, 0.0f, 16 },
     { 0.0f, 0.0f, 0.0f, 26 },
 };
-FaceTurn D_00344940[4] = {
+FaceTurn gJawTurnsWide1[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.17453291f, 0.0f, 0.0f, 16 },
     { 0.17453291f, 0.0f, 0.0f, 16 },
     { 0.0f, 0.0f, 0.0f, 24 },
 };
-FaceTurn D_00344980[4] = {
+FaceTurn gJawTurnsWide2[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.26179935f, 0.0f, 0.0f, 16 },
     { 0.26179935f, 0.0f, 0.0f, 16 },
     { 0.0f, 0.0f, 0.0f, 24 },
 };
-FaceTurn D_003449C0[4] = {
+FaceTurn gJawTurnsWide3[4] = {
     { 0.0f, 0.0f, 0.0f, 0 },
     { 0.34906583f, 0.0f, 0.0f, 16 },
     { 0.34906583f, 0.0f, 0.0f, 16 },
@@ -88,31 +88,31 @@ void CharaFace_PickTurns(DrawChara *chara, CharaFace *face) {
         if (chara->files.data->flags & DRAW_FILE_FACES_WIDE) {
             switch (rand() % 4) {
                 case 0:
-                    face->turns = D_00344900;
+                    face->turns = gJawTurnsWide0;
                     break;
                 case 1:
-                    face->turns = D_00344940;
+                    face->turns = gJawTurnsWide1;
                     break;
                 case 2:
-                    face->turns = D_00344980;
+                    face->turns = gJawTurnsWide2;
                     break;
                 default:
-                    face->turns = D_003449C0;
+                    face->turns = gJawTurnsWide3;
                     break;
             }
         } else {
             switch (rand() % 4) {
                 case 0:
-                    face->turns = D_00344800;
+                    face->turns = gJawTurns0;
                     break;
                 case 1:
-                    face->turns = D_00344840;
+                    face->turns = gJawTurns1;
                     break;
                 case 2:
-                    face->turns = D_00344880;
+                    face->turns = gJawTurns2;
                     break;
                 default:
-                    face->turns = D_003448C0;
+                    face->turns = gJawTurns3;
                     break;
             }
         }
@@ -230,10 +230,10 @@ void CharaFace_Step(DrawChara *chara, CharaFace *face) {
                 }
             } else if (face->time >= face->end) {
                 if (rand() & 1) {
-                    face->pics = D_00344750;
+                    face->pics = gFacePicsTalk;
                     face->num = 7;
                 } else {
-                    face->pics = D_00344770;
+                    face->pics = gFacePicsTalkB;
                     face->num = 5;
                 }
                 face->time = 0.0f;
@@ -250,10 +250,10 @@ void CharaFace_Step(DrawChara *chara, CharaFace *face) {
                 }
             } else if (face->time >= face->end) {
                 if (rand() & 1) {
-                    face->pics = D_003447B0;
+                    face->pics = gFacePicsShout;
                     face->num = 10;
                 } else {
-                    face->pics = D_003447D8;
+                    face->pics = gFacePicsShoutB;
                     face->num = 10;
                 }
                 face->time = 0.0f;
@@ -440,13 +440,13 @@ void CharaFace_Set(DrawChara *chara, s32 mode, s32 voice) {
             break;
         }
         case FACE_TALK:
-            FACE_START(FACE_TALK, D_00344750, 7);
+            FACE_START(FACE_TALK, gFacePicsTalk, 7);
             break;
         case FACE_SHOUT:
-            FACE_START(FACE_SHOUT, D_00344750, 7);
+            FACE_START(FACE_SHOUT, gFacePicsTalk, 7);
             break;
         case FACE_ONCE:
-            FACE_START(FACE_ONCE, D_00344788, 10);
+            FACE_START(FACE_ONCE, gFacePicsOnce, 10);
             break;
         case FACE_KEEP:
             FACE_FIX(12, 5);

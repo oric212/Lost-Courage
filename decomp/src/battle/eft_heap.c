@@ -42,7 +42,7 @@ u8 *EftHeap_SetBlock(EftBlock *block, s32 size, u8 *buf);
 s32 EftHeap_Align(s32 size);
 
 EftHeap *gEftHeap = NULL;
-s32 D_00387910 = 0; /* nothing reads it */
+s32 gEftHeapUnused = 0; /* nothing reads it */
 
 static __inline__ s32 EftHeap_HasFlag(s32 bit) {
     return gEftHeap->flags & (1 << bit);
@@ -51,7 +51,7 @@ static __inline__ s32 EftHeap_HasFlag(s32 bit) {
 void EftHeap_Init(s32 arg0) {
     s32 size;
 
-    D_00387910 = arg0;
+    gEftHeapUnused = arg0;
     gEftHeap = Mem_Alloc(sizeof(EftHeap));
     memset(gEftHeap, 0, sizeof(EftHeap));
     if (!BtlScene_IsWholeScreen()) {
@@ -118,7 +118,7 @@ s32 EftHeap_GetCur(void) {
 }
 
 void func_001EBFE8(s32 arg0) {
-    D_00387910 = arg0;
+    gEftHeapUnused = arg0;
 }
 
 s32 EftHeap_GetTotal(void) {

@@ -22,7 +22,7 @@ s32 scePad2GetState(s32 socket);
 void PadVib_Init(void); /* asks both controllers for their motors */
 void PadVib_Update(void); /* moves the motors */
 
-s32 D_00387D58 = 1;
+s32 gPadUnused = 1;
 
 #define STATE_READY 1 /* scePad2StateStable */
 #define REPEAT_FIRST 10
@@ -225,5 +225,5 @@ f32 Pad_GetStickScaled(s32 player, s32 axis, s32 dead) {
 }
 
 void func_0028C640(s32 value) {
-    D_00387D58 = value;
+    gPadUnused = value;
 }

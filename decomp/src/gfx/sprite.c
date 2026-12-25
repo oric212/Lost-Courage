@@ -5,7 +5,7 @@
 
 #define GS_BITBLTBUF 0x50
 
-extern SpriteRect D_00387E80; /* the last sprite drawn, on the screen */
+extern SpriteRect gSpriteRect; /* the last sprite drawn, on the screen */
 
 void func_00112818(s32 (*dst)[4], Vec4 *src, s32 num);
 s32 Picture_GetY(s32 y);
@@ -228,10 +228,10 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
                 pos[j][0] = sprite[i].corner[j][0];
                 pos[j][1] = Picture_GetY(sprite[i].corner[j][1]);
             }
-            D_00387E80.x0 = pos[0][0];
-            D_00387E80.y0 = pos[0][1];
-            D_00387E80.x1 = pos[1][0];
-            D_00387E80.y1 = pos[2][1];
+            gSpriteRect.x0 = pos[0][0];
+            gSpriteRect.y0 = pos[0][1];
+            gSpriteRect.x1 = pos[1][0];
+            gSpriteRect.y1 = pos[2][1];
             if ((sprite[i].flags & SPRITE_FLIP_U) && !(sprite->flags & SPRITE_NO_FLIP)) {
                 uv[1].u = uv[3].u = sprite[i].uv.u0;
                 uv[0].u = uv[2].u = sprite[i].uv.u1;
@@ -344,7 +344,7 @@ void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 cl
 }
 
 void Sprite_GetLastRect(SpriteRect *rect) {
-    *rect = D_00387E80;
+    *rect = gSpriteRect;
 }
 
 void SpriteMtx_Push(void) {

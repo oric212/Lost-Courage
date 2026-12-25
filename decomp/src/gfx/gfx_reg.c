@@ -28,7 +28,7 @@ typedef struct {
     s32 offsetY;
 } GfxState;
 
-extern GfxState D_003B0850;
+extern GfxState gGfxState;
 
 typedef struct {
     GS_PACKET_HEAD;
@@ -49,9 +49,9 @@ void GsReg_ShowBuffer(s32 field, s32 isOn) {
     s32 y = gSaveData->screenY * 2 + 0x32;
 
     GS_PMODE = (isOn & 1) ? 0x7F23 : 0xFF23;
-    GS_DISPFB2 = (!(D_003B0850.frame & 1) ? 0x1070 : 0x1000);
+    GS_DISPFB2 = (!(gGfxState.frame & 1) ? 0x1070 : 0x1000);
     GS_DISPLAY2 = (u64)x | ((u64)y << 12) | 0x1BF9FF02000000;
-    GS_DISPFB1 = (!(D_003B0850.frame & 1) ? 0x1070 : 0x1000);
+    GS_DISPFB1 = (!(gGfxState.frame & 1) ? 0x1070 : 0x1000);
     GS_DISPLAY1 = (u64)x | ((u64)(y + 1) << 12) | 0x1BF9FF02000000;
     GS_EXTWRITE = 0;
 }
@@ -94,8 +94,8 @@ void GsReg_SetOffset(s32 x, s32 y) {
 
     packet = (GsPacket2){ GS_HEAD(3), GS_SET64(GS_XYOFFSET_1, OFFSET(x, y)),
                           GS_SET64(GS_XYOFFSET_2, OFFSET(x, y)) };
-    D_003B0850.offsetX = x << 4;
-    D_003B0850.offsetY = y << 4;
+    gGfxState.offsetX = x << 4;
+    gGfxState.offsetY = y << 4;
     VifList_Add(&packet, sizeof(packet));
 }
 
@@ -244,7 +244,7 @@ void GsReg_FillPicture(s32 addr, s32 w, s32 h, s32 mask, u64 alpha, u64 color) {
     pkt[0] = 0x1000000000008006;
     pkt[1] = PKT_AD;
     pkt += 2;
-    pkt[0] = (0x80000 | ((D_003B0850.frame & 1) ? 0 : 0x70));
+    pkt[0] = (0x80000 | ((gGfxState.frame & 1) ? 0 : 0x70));
     pkt[1] = GS_FRAME_1;
     pkt += 2;
     pkt[0] = 0x720000007000;

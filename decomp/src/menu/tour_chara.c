@@ -144,7 +144,7 @@ enum {
 
 TourChara *gTourChara = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 char *strcpy(char *dst, const char *src);
 s64 func_00339410(void);
@@ -986,8 +986,8 @@ void TourChara_Edit(void) {
         File_LoadStep(gGameWork->fileBase + 0xE, 0, 1);
         ScreenFade_Out(0, 0, 0);
     } else if (!(gTourChara->flags & CHARA_EDIT_OPEN)) {
-        D_003876AC = (s32)File_LoadStep(0, 0, 0);
-        if (D_003876AC != 0) {
+        gFileLoadStep = (s32)File_LoadStep(0, 0, 0);
+        if (gFileLoadStep != 0) {
             gTourChara->flags |= CHARA_EDIT_OPEN;
             if (gTourChara->flags & CHARA_EDIT) {
                 if (SIDE != 0) {
@@ -1030,8 +1030,8 @@ void TourChara_Edit(void) {
             gGameWork->edit.flags &= ~GAME_EDIT_PAD_2;
             gGameWork->edit.flags &= ~GAME_EDIT_SIDE_2;
             ScreenFade_In(0, 0, 0);
-            Mem_Free((void *)D_003876AC);
-            D_003876AC = 0;
+            Mem_Free((void *)gFileLoadStep);
+            gFileLoadStep = 0;
             YesNo_Init(ARCHIVE_PART(gTourChara->archive, 22), gTourChara->texts);
         }
     }

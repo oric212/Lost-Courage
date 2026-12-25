@@ -39,7 +39,7 @@ typedef struct {
     u8 unk238[0x18];
 } GfxScreen; /* 0x250 */
 
-extern GfxScreen D_003B0850;
+extern GfxScreen gGfxState;
 
 void Curtain_Step(void);
 void VifList_Reset(void);
@@ -60,35 +60,35 @@ void Gfx_InitQueue(void) {
     };
 
     Dma_SendGifWait(packet, 4);
-    memset(&D_003B0850, 0, sizeof(GfxScreen));
+    memset(&gGfxState, 0, sizeof(GfxScreen));
     LineTimer_Init();
 }
 
 void Gfx_InitBuffers(void) {
     sceGsResetGraph(0, 1, 2, 0);
-    sceGsSetDefDBuff(&D_003B0850.db, 0, 512, 448, 3, 0x31, 1);
-    D_003B0850.db.clear1.xyz2a.value = D_003B0850.db.clear0.xyz2a.value = 0x72007000;
-    D_003B0850.db.clear1.xyz2b.value = D_003B0850.db.clear0.xyz2b.value = 0x8E009000;
-    D_003B0850.db.clear1.rgbaq.value = D_003B0850.db.clear0.rgbaq.value = 0x3F80000000000000;
-    D_003B0850.db.disp[0].dispfb = 0x1000;
-    D_003B0850.db.draw0.frame1.value = 0x80000;
-    D_003B0850.db.disp[1].dispfb = 0x1070;
-    D_003B0850.db.draw1.frame1.value = 0x80070;
-    D_003B0850.db.draw1.xyoffset1.value = D_003B0850.db.draw0.xyoffset1.value = 0x720000007000;
-    D_003B0850.db.draw1.scissor1.value = D_003B0850.db.draw0.scissor1.value = 0x1BF000001FF0000;
-    D_003B0850.db.draw1.zbuf1.value = D_003B0850.db.draw0.zbuf1.value = 0x310000E0;
+    sceGsSetDefDBuff(&gGfxState.db, 0, 512, 448, 3, 0x31, 1);
+    gGfxState.db.clear1.xyz2a.value = gGfxState.db.clear0.xyz2a.value = 0x72007000;
+    gGfxState.db.clear1.xyz2b.value = gGfxState.db.clear0.xyz2b.value = 0x8E009000;
+    gGfxState.db.clear1.rgbaq.value = gGfxState.db.clear0.rgbaq.value = 0x3F80000000000000;
+    gGfxState.db.disp[0].dispfb = 0x1000;
+    gGfxState.db.draw0.frame1.value = 0x80000;
+    gGfxState.db.disp[1].dispfb = 0x1070;
+    gGfxState.db.draw1.frame1.value = 0x80070;
+    gGfxState.db.draw1.xyoffset1.value = gGfxState.db.draw0.xyoffset1.value = 0x720000007000;
+    gGfxState.db.draw1.scissor1.value = gGfxState.db.draw0.scissor1.value = 0x1BF000001FF0000;
+    gGfxState.db.draw1.zbuf1.value = gGfxState.db.draw0.zbuf1.value = 0x310000E0;
     FlushCache(0);
     sceGsSyncVCallback(File_VblankCallback);
 }
 
 void Gfx_InitField(void) {
-    D_003B0850.field = sceGsSyncV(0) == 0;
+    gGfxState.field = sceGsSyncV(0) == 0;
 }
 
 void Gfx_ShowFrame(void) {
     LineTimer_Start();
-    sceGsSwapDBuff(&D_003B0850.db, D_003B0850.frame);
-    GsReg_ShowBuffer(D_003B0850.field, 1);
+    sceGsSwapDBuff(&gGfxState.db, gGfxState.frame);
+    GsReg_ShowBuffer(gGfxState.field, 1);
     sceGsSyncPath(0, 0);
 }
 
@@ -96,14 +96,14 @@ void Gfx_WaitFrame(void) {
     Curtain_Step();
     sceGsSyncPath(0, 0);
     LineTimer_Wait();
-    D_003B0850.field = sceGsSyncV(0) == 0;
-    D_003B0850.frame++;
+    gGfxState.field = sceGsSyncV(0) == 0;
+    gGfxState.frame++;
 }
 
 void Gfx_WaitVsync(void) {
     sceGsSyncPath(0, 0);
-    D_003B0850.field = sceGsSyncV(0) == 0;
-    D_003B0850.frame++;
+    gGfxState.field = sceGsSyncV(0) == 0;
+    gGfxState.frame++;
 }
 
 void Gfx_EndFrame(void) {

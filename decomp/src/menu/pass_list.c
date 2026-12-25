@@ -692,7 +692,7 @@ void PassList_View(void) {
         return;
     }
     if (!(gPassList->flags & LIST_VIEW_READY)) {
-        s32 *file = &D_003876AC;
+        s32 *file = &gFileLoadStep;
 
         if ((*file = File_LoadStep(0, NULL, 0)) != 0) {
             gPassList->flags |= LIST_VIEW_READY;
@@ -712,8 +712,8 @@ void PassList_View(void) {
             gPassList->flags &= ~LIST_VIEW_LOADS;
             gPassList->flags &= ~LIST_VIEW_READY;
             ScreenFade_In(0, 0, 0);
-            Mem_Free((void *)D_003876AC);
-            D_003876AC = 0;
+            Mem_Free((void *)gFileLoadStep);
+            gFileLoadStep = 0;
         }
     }
 }

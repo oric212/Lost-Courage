@@ -20,3 +20,29 @@ CharaFace_IsJawMoving = 0x00267518; // type:func // guess
 // 0x267550(chara, mode, voice): 0 stops, 2 a voice, 3 to 6 moves, from 7 on fixed pictures.
 CharaFace_Set = 0x00267550; // type:func // guess
 CharaFace_SetFixed = 0x002677E0; // type:func // guess
+// Pictures of the mouth and their times.
+gFacePicsTalk = 0x00344750; // guess
+// The same, another one.
+gFacePicsTalkB = 0x00344770; // guess
+// Pictures of the mouth that run once.
+gFacePicsOnce = 0x00344788; // guess
+// Pictures of the mouth while it shouts, one of two by chance.
+gFacePicsShout = 0x003447B0; // guess
+// The same, another one.
+gFacePicsShoutB = 0x003447D8; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance.
+gJawTurns0 = 0x00344800; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance.
+gJawTurns1 = 0x00344840; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance.
+gJawTurns2 = 0x00344880; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance.
+gJawTurns3 = 0x003448C0; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance, for characters with DRAW_FILE_FACES_WIDE.
+gJawTurnsWide0 = 0x00344900; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance, for characters with DRAW_FILE_FACES_WIDE.
+gJawTurnsWide1 = 0x00344940; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance, for characters with DRAW_FILE_FACES_WIDE.
+gJawTurnsWide2 = 0x00344980; // guess
+// Turns of the jaw while it talks or shouts, one of four by chance, for characters with DRAW_FILE_FACES_WIDE.
+gJawTurnsWide3 = 0x003449C0; // guess

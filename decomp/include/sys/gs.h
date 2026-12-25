@@ -52,7 +52,7 @@
 #define GS_ZBUF_2 0x4F
 
 /* The screen is drawn into one of two buffers in turn, 512 pixels wide, at blocks 0 and 0x70. */
-#define GS_FRAME_DRAW (0x80000 | ((D_003B0A80.frame & 1) ? 0 : 0x70))
+#define GS_FRAME_DRAW (0x80000 | ((gGsState.frame & 1) ? 0 : 0x70))
 #define GS_ZBUF_DRAW 0x310000E0
 
 typedef struct {
@@ -61,6 +61,6 @@ typedef struct {
     s32 unk8;
 } GsState;
 
-extern GsState D_003B0A80;
+extern GsState gGsState;
 
 #endif

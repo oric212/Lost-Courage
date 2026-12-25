@@ -111,7 +111,7 @@ void CrossFade_DrawImage(CrossFade *fade, s32 unused, u32 block, u8 alpha) {
 }
 
 void CrossFade_Save(CrossFade *fade) {
-    s32 from = (D_003B0850.frame & 1) ? 0xE00 : 0;
+    s32 from = (gGfxState.frame & 1) ? 0xE00 : 0;
 
     sceGsSyncPath(0, 0);
     CrossFade_SaveHalf(fade, from, 512, 224, 0);

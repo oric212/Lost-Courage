@@ -87,7 +87,7 @@
 
 #define CARD_PS2 2
 
-extern s32 D_003876AC; /* a file of the character screen */
+extern s32 gFileLoadStep; /* a file of the character screen */
 
 char *strcpy(char *dst, const char *src);
 s32 func_00325B74(const char *a, const char *b); /* strcmp */

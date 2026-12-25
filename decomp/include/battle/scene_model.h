@@ -44,7 +44,7 @@ typedef struct {
     s32 unk314[3];
 } LoadWork; /* 0x320 */
 
-extern LoadWork D_00388A48;
+extern LoadWork gSceneLoad;
 
 PoseChara *SceneModel_Get(u16 idx);
 void ModelLoad_FreeDescs(void);

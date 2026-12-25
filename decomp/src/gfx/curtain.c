@@ -9,7 +9,7 @@
 
 #define DEPTH_FRAME 0xE0
 
-extern Fade D_00388F30[CURTAIN_MAX];
+extern Fade gCurtains[CURTAIN_MAX];
 
 void Curtain_StepColor(Fade *fade) {
     sceVu0ScaleVector(fade->color, fade->diff, fade->timer.value);
@@ -48,7 +48,7 @@ void Curtain_Reset(void) {
     s32 i;
 
     for (i = 0; i < CURTAIN_MAX; i++) {
-        Fade *fade = &D_00388F30[i];
+        Fade *fade = &gCurtains[i];
 
         fade->state = 0;
         Timer_Stop(&fade->timer);
@@ -56,7 +56,7 @@ void Curtain_Reset(void) {
 }
 
 void Curtain_Init(void) {
-    memset(D_00388F30, 0, sizeof(D_00388F30));
+    memset(gCurtains, 0, sizeof(gCurtains));
     Curtain_Reset();
 }
 
@@ -67,7 +67,7 @@ void Curtain_Step(void) {
     s32 isOn = 0;
 
     for (i = 0; i < 2; i++) {
-        fade = &D_00388F30[i];
+        fade = &gCurtains[i];
         if (fade->state) {
             isOn = 1;
             break;
@@ -77,7 +77,7 @@ void Curtain_Step(void) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        fade = &D_00388F30[i];
+        fade = &gCurtains[i];
         if (fade->state) {
             if (fade->state & FADE_DONE) {
                 Curtain_StepColor(fade);
@@ -92,7 +92,7 @@ void Curtain_Step(void) {
     }
     GsReg_SetZbuf(DEPTH_FRAME, 1);
     for (i = 0; i < 2; i++) {
-        fade = &D_00388F30[i];
+        fade = &gCurtains[i];
         if (fade->state) {
             Curtain_StepColor(fade);
             Curtain_DrawColor(0x44, fade->color);
@@ -103,7 +103,7 @@ void Curtain_Step(void) {
 
 /* The last one, which stands still with the fight. */
 void Curtain_StepLast(void) {
-    Fade *fade = &D_00388F30[2];
+    Fade *fade = &gCurtains[2];
 
     if (!fade->state) {
         return;
@@ -131,7 +131,7 @@ s32 Curtain_IsOn(u32 idx) {
     if (idx >= CURTAIN_MAX) {
         idx = 0;
     }
-    return D_00388F30[idx].state != 0;
+    return gCurtains[idx].state != 0;
 }
 
 s32 Curtain_IsDone(u32 idx) {
@@ -140,7 +140,7 @@ s32 Curtain_IsDone(u32 idx) {
     if (idx >= CURTAIN_MAX) {
         idx = 0;
     }
-    fade = &D_00388F30[idx];
+    fade = &gCurtains[idx];
     if (Curtain_IsOn(idx)) {
         s32 isDone = fade->state & FADE_DONE;
 
@@ -160,7 +160,7 @@ void Curtain_Start(u32 idx, s32 isClearing, f32 seconds) {
     if (idx >= CURTAIN_MAX) {
         idx = 0;
     }
-    fade = &D_00388F30[idx];
+    fade = &gCurtains[idx];
     fade->state = isClearing == 0 ? FADE_TO_CLEAR : FADE_TO_COLOR;
     sceVu0CopyVector(fade->from, colors[idx][isClearing]);
     sceVu0CopyVector(fade->to, colors[idx][isClearing ^ 1]);

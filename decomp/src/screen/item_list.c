@@ -69,7 +69,7 @@ ItemList *gItemList = NULL;
 #define EDIT_SLOT CharaEdit_GetSave()->chara[gGameWork->edit.idx].item[gGameWork->edit.slot]
 #define EDIT_PAD ((gGameWork->edit.flags & GAME_EDIT_PAD_2) ? 1 : 0)
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
@@ -93,7 +93,7 @@ void ItemList_Init(s32 idx) {
 
     gItemList = Mem_Alloc(sizeof(ItemList));
     memset(gItemList, 0, sizeof(ItemList));
-    gItemList->file = ARCHIVE_PART((u32 *)D_003876AC, idx);
+    gItemList->file = ARCHIVE_PART((u32 *)gFileLoadStep, idx);
     gItemList->archive = func_002B24C8(gItemList->file, NULL, 0);
     LOAD_TEX(14);
     gItemList->tex = tex;

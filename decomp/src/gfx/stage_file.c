@@ -14,10 +14,10 @@ extern u8 gBattleFlagA8;
 
 void PostFx_Reset(void);
 
-s32 D_00387AB8 = 0;
+s32 gStageFileId = 0;
 
 void StageFile_Request(s32 id) {
-    D_00387AB8 = id;
+    gStageFileId = id;
     if (StageFile_Load(gBattleFlagA8, id)) {
         gBattleFlagA8 = 0;
     }
@@ -130,9 +130,9 @@ void StageFile_GetRandomView(f32 *pos, f32 *angle) {
 }
 
 s32 Stage_GetFileId(void) {
-    return D_00387AB8;
+    return gStageFileId;
 }
 
 void Stage_ClearFileId(void) {
-    D_00387AB8 = 0;
+    gStageFileId = 0;
 }

@@ -11,3 +11,5 @@ ShockWave_DrawOne = 0x00283A20; // type:func // guess
 ShockWave_DrawAll = 0x00283D38; // type:func // guess
 ShockWave_CopyScreen = 0x00284058; // type:func // guess
 ShockWave_Draw = 0x00284530; // type:func // guess
+// The shock waves and their texture.
+gShockWave = 0x00388DA0; // guess

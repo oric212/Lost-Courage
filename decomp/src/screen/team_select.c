@@ -93,7 +93,7 @@ enum { LOAD_START = 1, LOAD_WAIT, LOAD_UNPACK, LOAD_DONE, LOAD_AGAIN, LOAD_NEXT 
 
 TeamSelect *gTeamSelect = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 void Bgm_Play(s32 id);
 void Bgm_FadeOut(void);
@@ -734,8 +734,8 @@ void TeamSelect_Edit(void) {
         File_LoadStep(gGameWork->fileBase + 0xE, 0, 1);
         ScreenFade_Out(0, 0, 0);
     } else if (!(gTeamSelect->flags & TEAM_EDIT_OPEN)) {
-        D_003876AC = (s32)File_LoadStep(0, 0, 0);
-        if (D_003876AC != 0) {
+        gFileLoadStep = (s32)File_LoadStep(0, 0, 0);
+        if (gFileLoadStep != 0) {
             gTeamSelect->flags |= TEAM_EDIT_OPEN;
             gGameWork->edit.idx = gTeamSelect->team[0][gTeamSelect->cursor].save;
             kind = gGameWork->unk1C;
@@ -763,8 +763,8 @@ void TeamSelect_Edit(void) {
             gTeamSelect->flags &= ~TEAM_EDIT_LOAD;
             gTeamSelect->flags &= ~TEAM_EDIT_OPEN;
             ScreenFade_In(0, 0, 0);
-            Mem_Free((void *)D_003876AC);
-            D_003876AC = 0;
+            Mem_Free((void *)gFileLoadStep);
+            gFileLoadStep = 0;
         }
     }
 }

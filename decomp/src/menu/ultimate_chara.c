@@ -73,7 +73,7 @@ enum { LOAD_START = 1, LOAD_WAIT, LOAD_UNPACK, LOAD_DONE, LOAD_AGAIN, LOAD_NEXT 
 
 UltimateChara *gUltimateChara = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 s32 CharaList_GetColorNum(s32 chara); /* how many colours the player has for a character */
 
@@ -772,8 +772,8 @@ void UltimateChara_Edit(void) {
         File_LoadStep(gGameWork->fileBase + 0xE, 0, 1);
         ScreenFade_Out(0, 0, 0);
     } else if (!(gUltimateChara->flags & CHARA_EDIT_OPEN)) {
-        D_003876AC = (s32)File_LoadStep(0, 0, 0);
-        if (D_003876AC != 0) {
+        gFileLoadStep = (s32)File_LoadStep(0, 0, 0);
+        if (gFileLoadStep != 0) {
             gUltimateChara->flags |= CHARA_EDIT_OPEN;
             gGameWork->edit.idx = gUltimateChara->column[SIDE] + gUltimateChara->row[SIDE] * LIST_COLUMNS;
             kind = gGameWork->unk1C;
@@ -804,8 +804,8 @@ void UltimateChara_Edit(void) {
             gGameWork->edit.flags &= ~GAME_EDIT_PAD_2;
             gGameWork->edit.flags &= ~GAME_EDIT_SIDE_2;
             ScreenFade_In(0, 0, 0);
-            Mem_Free((void *)D_003876AC);
-            D_003876AC = 0;
+            Mem_Free((void *)gFileLoadStep);
+            gFileLoadStep = 0;
         }
     }
 }

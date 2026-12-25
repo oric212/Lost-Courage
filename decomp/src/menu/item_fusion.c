@@ -113,7 +113,7 @@ typedef struct {
 
 ItemFusion *gItemFusion = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 s32 Bgm_FadeOut(void);
 void Voice_FadeOut(void);
@@ -254,7 +254,7 @@ void ItemFusion_Init(s32 part) {
 
     gItemFusion = Mem_Alloc(sizeof(ItemFusion));
     memset(gItemFusion, 0, sizeof(ItemFusion));
-    gItemFusion->file = ARCHIVE_PART((u32 *)D_003876AC, part);
+    gItemFusion->file = ARCHIVE_PART((u32 *)gFileLoadStep, part);
     gItemFusion->archive = func_002B24C8(gItemFusion->file, NULL, 0);
     for (i = 0; i < FUSION_TEXTURES; i++) {
         s32 parts[FUSION_TEXTURES] = { 1,  3,  4,  5,  6,  7,  8,  9,  10, 11, 34, 13, 14,
@@ -977,9 +977,9 @@ s32 EditMode_Run(void) {
     s32 isDone = 0;
     s32 ret = 1;
 
-    if (D_003876AC == 0) {
+    if (gFileLoadStep == 0) {
         File_LoadStep(gGameWork->fileBase + 9, 0, 1);
-        while ((D_003876AC = File_LoadStep(0, 0, 0)) == 0) {
+        while ((gFileLoadStep = File_LoadStep(0, 0, 0)) == 0) {
         }
     }
     func_00298158(0);
@@ -1019,7 +1019,7 @@ s32 EditMode_Run(void) {
     Adx_StopAll();
     Sound_FreeBank();
     SpuMem_Pop();
-    Mem_Free((void *)D_003876AC);
-    D_003876AC = 0;
+    Mem_Free((void *)gFileLoadStep);
+    gFileLoadStep = 0;
     return ret;
 }

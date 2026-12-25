@@ -21,7 +21,7 @@ typedef struct {
     s32 frame; /* bit 0: the buffer that is drawn to */
 } GfxState;
 
-extern GfxState D_003B0850;
+extern GfxState gGfxState;
 
 typedef struct {
     GS_PACKET_HEAD;
@@ -66,7 +66,7 @@ typedef struct {
     VuMtx unk100;
 } FlatHead;
 
-VuVec D_00344730[2] = { { 128.0f, 128.0f, 128.0f, 128.0f }, { 128.0f, 128.0f, 128.0f, 128.0f } };
+VuVec gCharaWhite[2] = { { 128.0f, 128.0f, 128.0f, 128.0f }, { 128.0f, 128.0f, 128.0f, 128.0f } };
 
 void ColBox_GetCenter(ColBox *box, f32 *out);
 void ColBox_GetHalf(ColBox *box, f32 *out);
@@ -488,7 +488,7 @@ void CharaDraw_UseCamera(s32 view) {
     Camera_Load(camera);
 }
 
-#define FRAME(mask) (((u64)(u32)(mask) << 32) | (!(D_003B0850.frame & 1) ? 0x80070 : 0x80000))
+#define FRAME(mask) (((u64)(u32)(mask) << 32) | (!(gGfxState.frame & 1) ? 0x80070 : 0x80000))
 #define ID_33 0x33
 #define ID_30 0x30
 
@@ -555,7 +555,7 @@ void CharaDraw_DrawParts(DrawChara *chara, DrawView *view, s32 mode, u64 tex0, s
                     COPY_PART(packet);
                     sceVu0NormalLightMatrix(packet->light, view->light, gVecZeroPoint, gVecZeroPoint);
                     CopyVec(packet->color, view->color);
-                    CopyVec(packet->unk180, D_00344730[0]);
+                    CopyVec(packet->unk180, gCharaWhite[0]);
                     Mtx24_Get(packet->unkF0);
                     Mtx20_Get(packet->unk130);
                     if (part->id == ID_33) {
@@ -1040,7 +1040,7 @@ void CharaDraw_SetViews(s32 view, s32 idx, f32 dist) {
     }
 }
 
-#define FRAME_ADDR (!(D_003B0850.frame & 1) ? 0x70 : 0)
+#define FRAME_ADDR (!(gGfxState.frame & 1) ? 0x70 : 0)
 
 /* The alpha of the whole picture becomes 0. */
 static __inline__ void ClearAlpha(void) {

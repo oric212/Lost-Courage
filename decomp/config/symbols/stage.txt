@@ -152,3 +152,21 @@ StageSound_Restart = 0x00277E50; // type:func // guess
 gStoryViews = 0x00344A40; // size:0xA0 // guess
 // Six places and angles of StageFile_GetRandomView.
 gRandomViews = 0x00344AE0; // size:0xC0 // guess
+// The stage that is loaded, NULL without one.
+gStage = 0x00387AB0; // guess
+// Number of the stage whose file is loaded.
+gStageFileId = 0x00387AB8; // guess
+// Radius of the last stage, for when there is none.
+gStageRadius = 0x00387EA0; // guess
+// Its highest place.
+gStageTop = 0x00387EA4; // guess
+// Its lowest place.
+gStageBottom = 0x00387EA8; // guess
+// The sound of the stage.
+gStageSound = 0x00388D68; // guess
+// Last result of Stage_GetVec30, for when there is no stage.
+gLastVec30 = 0x00344BA0; // guess
+// Last result of Stage_GetLightDir, for when there is no stage.
+gLastLightDir = 0x00344BB0; // guess
+// Last result of Stage_GetVec20, for when there is no stage.
+gLastVec20 = 0x00344BC0; // guess

@@ -76,7 +76,7 @@ typedef struct {
 
 EditMenu *gEditMenu = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 void Text_Draw(void);
 void Bgm_FadeOut(void);
@@ -102,7 +102,7 @@ void EditMenu_Init(s32 part) {
 
     gEditMenu = Mem_Alloc(sizeof(EditMenu));
     memset(gEditMenu, 0, sizeof(EditMenu));
-    gEditMenu->file = ARCHIVE_PART((u32 *)D_003876AC, part);
+    gEditMenu->file = ARCHIVE_PART((u32 *)gFileLoadStep, part);
     gEditMenu->archive = func_002B24C8(gEditMenu->file, NULL, 0);
     LOAD_TEX(2);
     gEditMenu->back = (PictureTex *)tex;

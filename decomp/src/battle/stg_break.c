@@ -140,8 +140,8 @@ void func_00312730(f32 *out, s32 *in); /* and back */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max);
 
 extern VuMtx *gCamera;
-extern GsDisplay D_003B0850;
-extern StgBreak D_00388710;
+extern GsDisplay gGfxState;
+extern StgBreak gStgBreakScene;
 
 void StgBreak_Update(EftTask *task);
 void StgBreak_Init(EftTask *task, void *param);
@@ -310,7 +310,7 @@ void StgBreak_InitSpark(Particle *particle, s32 idx) {
     sceVu0Normalize(particle->speed, particle->speed);
     sceVu0ScaleVector(particle->speed, particle->speed, 1.0f);
     particle->speed[2] -= 0.5f;
-    particle->tex = &D_00388710.tex->tex[5];
+    particle->tex = &gStgBreakScene.tex->tex[5];
     particle->size = 17.0f - idx * 0.4f + gStgBreak->wave;
     particle->flags = PARTICLE_AGES | PARTICLE_HAS_COLOR;
     particle->lifeMax = particle->life = 32 - idx;
@@ -328,7 +328,7 @@ void StgBreak_InitRock(Particle *particle) {
 
     StgBreak_InitDust(particle);
     particle->flags = PARTICLE_TURNS | PARTICLE_HAS_COLOR | PARTICLE_SCALE_Y | PARTICLE_SCALE_X | PARTICLE_AGES;
-    particle->tex = &D_00388710.tex->tex[3];
+    particle->tex = &gStgBreakScene.tex->tex[3];
     particle->lifeMax = particle->life = (rand() & 0xF) + 7;
     particle->size = (rand() & 0x1F) * 0.03125f + 2.5f;
     Break_SetVec(particle->turn, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -362,7 +362,7 @@ void StgBreak_InitRock(Particle *particle) {
 
 void StgBreak_InitFlash(Particle *particle) {
     particle->flags = PARTICLE_HAS_COLOR | PARTICLE_SCALE_Y | PARTICLE_SCALE_X | PARTICLE_ADDS | PARTICLE_AGES;
-    particle->tex = &D_00388710.tex->tex[0];
+    particle->tex = &gStgBreakScene.tex->tex[0];
     particle->lifeMax = particle->life = 10;
     particle->size = 10.0f;
     Break_SetVec(particle->pos, 0.0f, 0.0f, -55.0f, 0.0f);
@@ -375,7 +375,7 @@ void StgBreak_InitFlash(Particle *particle) {
 
 void StgBreak_InitRing(Particle *particle) {
     particle->flags = PARTICLE_HAS_COLOR | PARTICLE_ADDS | PARTICLE_AGES;
-    particle->tex = &D_00388710.tex->tex[1];
+    particle->tex = &gStgBreakScene.tex->tex[1];
     particle->lifeMax = particle->life = 8;
     particle->size = 0.1f;
     particle->color = 0x708080;
@@ -390,7 +390,7 @@ void StgBreak_InitRing(Particle *particle) {
 void StgBreak_InitSmoke(Particle *particle) {
     Break_SetVec(particle->pos, 0.0f, 0.0f, -51.0f, 0.0f);
     Break_SetVec(particle->speed, 0.0f, 0.0f, -0.0f, 0.0f);
-    particle->tex = &D_00388710.tex->tex[4];
+    particle->tex = &gStgBreakScene.tex->tex[4];
     particle->size = 40.0f;
     particle->flags = PARTICLE_AGES | 1;
     particle->lifeMax = particle->life = (rand() & 0xF) + 47;
@@ -420,7 +420,7 @@ void StgBreak_InitDust(Particle *particle) {
         sceVu0AddVector(particle->speed, particle->speed, v);
     }
     particle->life = particle->lifeMax = (rand() & 3) + 31;
-    particle->tex = &D_00388710.tex->tex[3];
+    particle->tex = &gStgBreakScene.tex->tex[3];
     particle->update = StgBreak_UpdateDust;
     particle->draw = StgBreak_DrawSprite;
     particle->color = 0x606060;
@@ -684,9 +684,9 @@ void StgBreak_DrawSprite(Particle *particle) {
 }
 
 void StgBreak_Init(EftTask *task, void *param) {
-    D_00388710.group = EftTask_MakeGroup(task, 1, 4);
-    D_00388710.isRequested = 0;
-    D_00388710.isStopped = 0;
+    gStgBreakScene.group = EftTask_MakeGroup(task, 1, 4);
+    gStgBreakScene.isRequested = 0;
+    gStgBreakScene.isStopped = 0;
 }
 
 void StgBreak_Term(EftTask *task) {
@@ -695,23 +695,23 @@ void StgBreak_Term(EftTask *task) {
 void StgBreak_Update(EftTask *task) {
     s32 param;
 
-    if (D_00388710.isRequested) {
+    if (gStgBreakScene.isRequested) {
         param = 0;
-        EftTask_Add(D_00388710.group, &gStgBreakSceneClass, &param);
-        D_00388710.isRequested = 0;
+        EftTask_Add(gStgBreakScene.group, &gStgBreakSceneClass, &param);
+        gStgBreakScene.isRequested = 0;
     }
 }
 
 void StgBreak_Start(void) {
     u32 *file = gBattle->unk2C;
 
-    D_00388710.model = (BreakModel *)(file + (file[1] >> 2));
-    StgBreak_FixModel(D_00388710.model);
-    D_00388710.tex = (BreakTexFile *)(file + (file[3] >> 2));
-    TexFile_Fix(&D_00388710.tex, D_00388710.tex, D_00388710.tex);
-    D_00388710.anim = (s32 *)(file + (file[2] >> 2));
-    D_00388710.isRequested = 1;
-    D_00388710.isStopped = 0;
+    gStgBreakScene.model = (BreakModel *)(file + (file[1] >> 2));
+    StgBreak_FixModel(gStgBreakScene.model);
+    gStgBreakScene.tex = (BreakTexFile *)(file + (file[3] >> 2));
+    TexFile_Fix(&gStgBreakScene.tex, gStgBreakScene.tex, gStgBreakScene.tex);
+    gStgBreakScene.anim = (s32 *)(file + (file[2] >> 2));
+    gStgBreakScene.isRequested = 1;
+    gStgBreakScene.isStopped = 0;
 }
 
 s32 StgBreak_IsRunning(void) {
@@ -722,7 +722,7 @@ s32 StgBreak_IsRunning(void) {
 }
 
 void StgBreak_Stop(void) {
-    D_00388710.isStopped = 1;
+    gStgBreakScene.isStopped = 1;
 }
 
 /* Turns the offsets in the model's file into pointers. */
@@ -757,14 +757,14 @@ u64 *StgBreak_WriteBegin(u64 *packet) {
     WRITE_REG(0x310000E0, GS_ZBUF_1);
     WRITE_REG(0x44, GS_ALPHA_1);
     WRITE_REG(1, GS_COLCLAMP);
-    WRITE_REG(!(D_003B0850.frame & 1) ? 0xFF00000000080070 : 0xFF00000000080000, GS_FRAME_1);
+    WRITE_REG(!(gGfxState.frame & 1) ? 0xFF00000000080070 : 0xFF00000000080000, GS_FRAME_1);
     WRITE_REG(0x1000000000008006, REG_PACKED_AD);
     WRITE_REG(0x60, GS_TEX1_2);
     WRITE_REG(0x5000D, GS_TEST_2);
     WRITE_REG(0x310000E0, GS_ZBUF_2);
     WRITE_REG(0x44, GS_ALPHA_2);
     WRITE_REG(1, GS_COLCLAMP);
-    WRITE_REG(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_2);
+    WRITE_REG(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_2);
     return packet;
 }
 
@@ -774,7 +774,7 @@ u64 *StgBreak_WriteEnd(u64 *packet) {
     WRITE_REG(0x30000, GS_TEST_1);
     WRITE_REG(0x310000E0, GS_ZBUF_1);
     WRITE_REG(1, GS_COLCLAMP);
-    WRITE_REG(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    WRITE_REG(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     return packet;
 }
 
@@ -789,7 +789,7 @@ void StgBreak_ClearTexAlpha(void) {
     WRITE_REG(0x30000, GS_TEST_2);
     WRITE_REG(5, GS_CLAMP_2);
     WRITE_REG(0x1310000E0, GS_ZBUF_2);
-    WRITE_REG(!(D_003B0850.frame & 1) ? 0xFFFFFF00080070 : 0xFFFFFF00080000, GS_FRAME_2);
+    WRITE_REG(!(gGfxState.frame & 1) ? 0xFFFFFF00080070 : 0xFFFFFF00080000, GS_FRAME_2);
     WRITE_REG(0x720000007000, GS_XYOFFSET_2);
     WRITE_REG(0x1BF000001FF0000, GS_SCISSOR_2);
     WRITE_REG(0x4400000000008001, 0x5510);
@@ -805,7 +805,7 @@ void StgBreak_ClearTexAlpha(void) {
 void StgBreak_DrawModel(BreakModel *model, BreakTex *unused) {
     BreakPart *part = model->part;
     BreakTex *texs = model->tex;
-    BreakTex *glowTex = &D_00388710.tex->tex[6];
+    BreakTex *glowTex = &gStgBreakScene.tex->tex[6];
     VuVec middle = { 0.0f, 0.0f, -50.0f, 0.0f };
     f32 rate = gStgBreak->frame * (1.0f / 60.0f);
     s32 num = model->partNum;
@@ -959,7 +959,7 @@ Particle *StgBreak_Alloc(void) {
 #define PHASE_SIN(n) sinf(gStgBreak->phase * (n) % 360 * 3.1415926f / 180.0f)
 
 void StgBreakScene_Update(EftTask *task) {
-    if (D_00388710.isStopped) {
+    if (gStgBreakScene.isStopped) {
         EftTask_End(task);
         EftCam_Stop();
         return;
@@ -1122,7 +1122,7 @@ void StgBreakScene_Init(EftTask *task, void *param) {
 
     gStgBreak = Mem_Alloc(sizeof(StgBreakWork));
     memset(gStgBreak, 0, sizeof(StgBreakWork));
-    D_00388710.isStopped = 0;
+    gStgBreakScene.isStopped = 0;
     for (i = 0; i < PARTICLE_NUM; i++) {
         Particle *particle = &gStgBreak->particle[i];
 
@@ -1132,7 +1132,7 @@ void StgBreakScene_Init(EftTask *task, void *param) {
     gStgBreak->unkC = 20.0f;
     gStgBreak->frame = 0;
     gStgBreak->soundTimer = 60;
-    gStgBreak->cam.anim = (s32)D_00388710.anim;
+    gStgBreak->cam.anim = (s32)gStgBreakScene.anim;
     gStgBreak->cam.side = -1;
     gStgBreak->cam.unk8 = -1;
     EftCam_Start(&gStgBreak->cam);
@@ -1150,8 +1150,8 @@ void StgBreakScene_Draw(EftTask *task) {
     Particle *particle;
     s32 i;
 
-    if (!D_00388710.isStopped) {
-        StgBreak_DrawModel(D_00388710.model, NULL);
+    if (!gStgBreakScene.isStopped) {
+        StgBreak_DrawModel(gStgBreakScene.model, NULL);
         StgBreak_SendTex(NULL, 0, 0);
         particle = gStgBreak->particle;
         for (i = 0; i < PARTICLE_NUM; i++, particle++) {

@@ -19,19 +19,19 @@ typedef struct {
     s32 block2;
 } StageAlways;
 
-extern f32 D_00387EA0; /* the last ones, for when there is no stage */
-extern f32 D_00387EA4;
-extern f32 D_00387EA8;
+extern f32 gStageRadius; /* the last ones, for when there is no stage */
+extern f32 gStageTop;
+extern f32 gStageBottom;
 
 #define IS_OUTSIDE(max, min, pos) \
     ((max)[0] < (pos)[0] || (max)[2] < (pos)[2] || (pos)[0] < (min)[0] || (pos)[2] < (min)[2])
 
 /* The zone of a place; -1: none. */
 s32 StageZone_Find(f32 *pos) {
-    StageZone *zone = STAGE_PART(StageZone, D_00387AB0->zone);
+    StageZone *zone = STAGE_PART(StageZone, gStage->zone);
     u32 i;
 
-    for (i = 0; i < D_00387AB0->zoneNum; i++, zone++) {
+    for (i = 0; i < gStage->zoneNum; i++, zone++) {
         VuVec min;
         VuVec max;
 
@@ -50,10 +50,10 @@ f32 Stage_GetRadius(void) {
     StageBounds *bounds;
 
     if (!Stage_IsUsed()) {
-        return D_00387EA0;
+        return gStageRadius;
     }
-    bounds = STAGE_PART(StageBounds, D_00387AB0->bounds);
-    D_00387EA0 = bounds->radius;
+    bounds = STAGE_PART(StageBounds, gStage->bounds);
+    gStageRadius = bounds->radius;
     return bounds->radius;
 }
 
@@ -61,10 +61,10 @@ f32 Stage_GetInnerRadius(void) {
     StageBounds *bounds;
 
     if (!Stage_IsUsed()) {
-        return D_00387EA0;
+        return gStageRadius;
     }
-    bounds = STAGE_PART(StageBounds, D_00387AB0->bounds);
-    D_00387EA0 = bounds->radius;
+    bounds = STAGE_PART(StageBounds, gStage->bounds);
+    gStageRadius = bounds->radius;
     return bounds->radius - 100.0f;
 }
 
@@ -72,10 +72,10 @@ f32 Stage_GetTop(void) {
     StageBounds *bounds;
 
     if (!Stage_IsUsed()) {
-        return D_00387EA4;
+        return gStageTop;
     }
-    bounds = STAGE_PART(StageBounds, D_00387AB0->bounds);
-    D_00387EA4 = bounds->top;
+    bounds = STAGE_PART(StageBounds, gStage->bounds);
+    gStageTop = bounds->top;
     return bounds->top;
 }
 
@@ -83,21 +83,21 @@ f32 Stage_GetBottom(void) {
     StageBounds *bounds;
 
     if (!Stage_IsUsed()) {
-        return D_00387EA8;
+        return gStageBottom;
     }
-    bounds = STAGE_PART(StageBounds, D_00387AB0->bounds);
-    D_00387EA8 = bounds->bottom;
+    bounds = STAGE_PART(StageBounds, gStage->bounds);
+    gStageBottom = bounds->bottom;
     return bounds->bottom;
 }
 
 /* The zone of a place, looked for first in `zone` and beside it. */
 s32 StageZone_FindNear(s32 zone, f32 *pos) {
-    StageZone *list = STAGE_PART(StageZone, D_00387AB0->zone);
+    StageZone *list = STAGE_PART(StageZone, gStage->zone);
     s32 *next;
     s32 i;
     s32 found;
 
-    if (zone < D_00387AB0->zoneNum && zone >= 0) {
+    if (zone < gStage->zoneNum && zone >= 0) {
         VuVec min;
         VuVec max;
 
@@ -124,16 +124,16 @@ s32 StageZone_FindNear(s32 zone, f32 *pos) {
 }
 
 StageZone *StageZone_Get(s32 zone) {
-    StageZone *list = STAGE_PART(StageZone, D_00387AB0->zone);
+    StageZone *list = STAGE_PART(StageZone, gStage->zone);
 
     return list + zone;
 }
 
 void StageZone_ClearFlags(void) {
-    StageZone *zone = STAGE_PART(StageZone, D_00387AB0->zone);
+    StageZone *zone = STAGE_PART(StageZone, gStage->zone);
     u32 i;
 
-    for (i = 0; i < D_00387AB0->zoneNum; i++) {
+    for (i = 0; i < gStage->zoneNum; i++) {
         zone[i].flags = 0;
     }
 }
@@ -209,7 +209,7 @@ static inline u16 StageBlock_IsShown(StageBlock *block) {
 /* Marks what is seen of a square of the ground. */
 void StageNode_Mark(StageNode *node, f32 size, s32 state) {
     Field *field = (Field *)&gCamera->field;
-    u8 *mark = STAGE_PART(u8, D_00387AB0->mark);
+    u8 *mark = STAGE_PART(u8, gStage->mark);
     s32 *list;
     s32 i;
     s32 j;
@@ -249,12 +249,12 @@ void Stage_MarkSeen(void *view) {
     s32 j;
 
     if (!(gBattle->flags & BATTLE_FLAG_2000)) {
-        mark = STAGE_PART(u8, D_00387AB0->mark);
-        always = STAGE_PART(StageAlways, D_00387AB0->always);
-        node = STAGE_PART(StageNode, D_00387AB0->node);
-        memset(mark, 0, D_00387AB0->markNum);
-        if (!(D_00387AB0->flags & 1)) {
-            StageNode_Mark(node, D_00387AB0->size, 1);
+        mark = STAGE_PART(u8, gStage->mark);
+        always = STAGE_PART(StageAlways, gStage->always);
+        node = STAGE_PART(StageNode, gStage->node);
+        memset(mark, 0, gStage->markNum);
+        if (!(gStage->flags & 1)) {
+            StageNode_Mark(node, gStage->size, 1);
             if (always->num != 0) {
                 block = STAGE_PART(StageBlock, always->block);
                 for (i = 0; i < always->num; i++) {

@@ -45,3 +45,5 @@ gStgBreakClass = 0x003400E0; // size:0x18 // guess
 gStgBreakSceneClass = 0x003400F8; // size:0x18 // guess
 gStgBreak = 0x00387724; // size:0x4 // guess
 gStgBreakAngle = 0x00387728; // size:0x4 // guess
+// The scene of a stage that is destroyed: its model, textures and movement, whether it is asked for or stopped.
+gStgBreakScene = 0x00388710; // guess

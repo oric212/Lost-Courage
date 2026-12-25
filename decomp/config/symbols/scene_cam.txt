@@ -19,3 +19,5 @@ SceneCam_LoadFile = 0x0025BA28; // type:func // guess
 SceneCam_FindAnims = 0x0025BA90; // type:func // guess
 SceneCam_GetAnim = 0x0025BAD8; // type:func // guess
 SceneCam_Free = 0x0025BAF0; // type:func // guess
+// The camera of a scene and its file.
+gSceneCam = 0x00388A00; // guess

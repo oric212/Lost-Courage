@@ -41,7 +41,7 @@ f32 (*CharaModel_GetHitNode(Chara *chara, s32 part))[4];
 s32 rand(void);
 
 extern CharaWork *gCharaModels;
-extern void *D_00387F28; /* mesh that is searched */
+extern void *gStgColMesh; /* mesh that is searched */
 
 s32 BodyHit_Test(Chara *chara, CharaBody *body) {
     CharaPart *part;
@@ -612,12 +612,12 @@ s32 EffectHit_StageCb(ColNode *node, EffectStageCtx *ctx) {
     ColTri tri;
     VuVec point = { 0.0f, 0.0f, 0.0f, 1.0f };
     f32 time;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & POLY_UNK8000000) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (ColSweep_VsTri(&ctx->sweep, &tri, point, &time)) {
         if (time < ctx->time) {

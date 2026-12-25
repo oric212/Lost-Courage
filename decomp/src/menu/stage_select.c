@@ -92,7 +92,7 @@ u64 *StageSelect_WriteSprite(u64 *pkt, PicSprite *sprite, s32 x, s32 y, f32 alph
 /* The window: its form is written to the picture's alpha before. */
 #define WRITE_MASK()                                                                                    \
     PUT(0x1000000000008006, 0xE);                                                                       \
-    PUT(!(D_003B0850.frame & 1) ? 0xFFFFFF00080070 : 0xFFFFFF00080000, GS_FRAME_1);                     \
+    PUT(!(gGfxState.frame & 1) ? 0xFFFFFF00080070 : 0xFFFFFF00080000, GS_FRAME_1);                     \
     PUT(0x50000, GS_TEST_1);                                                                            \
     PUT(0x44, GS_ALPHA_1);                                                                              \
     PUT(0, 0x3F);                                                                                       \
@@ -102,7 +102,7 @@ u64 *StageSelect_WriteSprite(u64 *pkt, PicSprite *sprite, s32 x, s32 y, f32 alph
 
 #define WRITE_PICTURE_BEGIN()                                                                           \
     PUT(0x1000000000008004, 0xE);                                                                       \
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);                                       \
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);                                       \
     PUT(isWindow ? 0x54 : 0x44, GS_ALPHA_1);                                                            \
     PUT(0, 0x3F)
 

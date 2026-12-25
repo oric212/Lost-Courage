@@ -23,7 +23,7 @@ typedef struct {
     StageWind *wind;
 } StageView;
 
-extern StageView *D_00387AB0;
+extern StageView *gStage;
 
 DrawNode *CharaModel_GetNode(DrawChara *chara, s32 id);
 f32 CharaSway_GetRand(DrawChara *chara);
@@ -46,7 +46,7 @@ void Vec_TurnAround(f32 *out, f32 *in, f32 *axis, f32 angle);
 void Vec_TurnX(f32 *out, f32 *in, f32 angle);
 void Vec_TurnY(f32 *out, f32 *in, f32 angle);
 
-extern VuVec D_00344A00; /* the wind where there is no stage */
+extern VuVec gNoStageWind; /* the wind where there is no stage */
 
 f32 Chain_WrapAngle(f32 angle) {
     if (angle < -PI) {
@@ -161,8 +161,8 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     }
     sceVu0SubVector(pos, pos, move);
 
-    if (D_00387AB0 != NULL) {
-        StageWind *stage = D_00387AB0->wind;
+    if (gStage != NULL) {
+        StageWind *stage = gStage->wind;
         f32 length = Vec_Length(stage->dir);
 
         wind[0] = stage->dir[0] / length * stage->speed * drag;
@@ -170,7 +170,7 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
         wind[2] = stage->dir[2] / length * stage->speed * drag;
         wind[3] = 0.0f;
     } else if (chara->draw.flags.all & DRAW_1000000) {
-        sceVu0CopyVector(wind, D_00344A00);
+        sceVu0CopyVector(wind, gNoStageWind);
     }
 
     up = link->parent;

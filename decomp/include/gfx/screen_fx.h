@@ -23,9 +23,9 @@ typedef struct {
     s32 frame; /* bit 0: the buffer that is drawn to */
 } ScreenFxGfx;
 
-extern ScreenFxGfx D_003B0850;
+extern ScreenFxGfx gGfxState;
 
-#define DRAW_BUFFER ((D_003B0850.frame & 1) ? 0 : 0x70)
+#define DRAW_BUFFER ((gGfxState.frame & 1) ? 0 : 0x70)
 
 #define GS_PRIM 0x00
 #define GS_RGBAQ_REG 0x01

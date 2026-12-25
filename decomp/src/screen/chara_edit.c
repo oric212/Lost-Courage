@@ -125,7 +125,7 @@ CharaEdit *gCharaEdit = NULL;
 #define EDIT_SAVE_CHARA CharaEdit_GetSave()->chara[EDIT_IDX]
 #define EDIT_SLOT EDIT_SAVE_CHARA.item[gCharaEdit->slot]
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 void Voice_FadeOut(void);
 void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
@@ -359,7 +359,7 @@ void CharaEdit_Init(s32 idx) {
 
     gCharaEdit = Mem_Alloc(sizeof(CharaEdit));
     memset(gCharaEdit, 0, sizeof(CharaEdit));
-    gCharaEdit->file = ARCHIVE_PART((u32 *)D_003876AC, idx);
+    gCharaEdit->file = ARCHIVE_PART((u32 *)gFileLoadStep, idx);
     gCharaEdit->archive = func_002B24C8(gCharaEdit->file, NULL, 0);
     LOAD_TEX(18);
     gCharaEdit->tex = tex;

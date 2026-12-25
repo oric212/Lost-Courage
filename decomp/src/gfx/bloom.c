@@ -47,7 +47,7 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
     PUT(0x78007800, 0x88008800);
     PUT(0x1000000000000006, PKT_AD);
     PUT(0, GS_TEXFLUSH);
-    PUT(!(D_003B0850.frame & 1) ? 0x2000000664020E00 : 0x2000000664020000, GS_TEX0_1);
+    PUT(!(gGfxState.frame & 1) ? 0x2000000664020E00 : 0x2000000664020000, GS_TEX0_1);
     PUT(0x44, GS_ALPHA_1);
     PUT(0x30000, GS_TEST_1);
     PUT(0x156, GS_PRIM);
@@ -212,7 +212,7 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
     }
     PUT(0x100000000000000A, PKT_AD);
     PUT(0x3F80000080808080, GS_RGBAQ_REG);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT(0x1310000E0, GS_ZBUF_1);
     PUT(0x720000007000, GS_XYOFFSET_1);
     PUT(0x1BF000001FF0000, GS_SCISSOR_1);
@@ -233,7 +233,7 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
         pkt += 2;
     }
     PUT(0x1000000000008006, PKT_AD);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT(0x720000007000, GS_XYOFFSET_1);
     PUT(0x1BF000001FF0000, GS_SCISSOR_1);
     PUT(0x70000, GS_TEST_1);
@@ -261,7 +261,7 @@ void Bloom_ClearTrail(s32 isMain) {
     PUT(0x2400000000000001, PKT_XYZ2_XYZ2);
     PUT(0x7C007C00, 0x84008400);
     PUT(0x1000000000008006, PKT_AD);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT(0x720000007000, GS_XYOFFSET_1);
     PUT(0x1BF000001FF0000, GS_SCISSOR_1);
     PUT(0x70000, GS_TEST_1);

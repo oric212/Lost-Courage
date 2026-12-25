@@ -43,3 +43,5 @@ Sprite_ClearScreenAlpha = 0x00114328; // type:func // guess
 Sprite_SetFlags = 0x00114468; // type:func
 Sprite_SetFlagsAll = 0x00114490; // type:func
 Sprite_SetFlagsNum = 0x00114508; // type:func
+// The last sprite drawn, on the screen.
+gSpriteRect = 0x00387E80; // guess

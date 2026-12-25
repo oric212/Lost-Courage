@@ -6,10 +6,10 @@
 void TexFile_Fix(void *out, void *file, void *base);
 void ColMesh_SetData(s32 *file);
 
-StageWork *D_00387AB0 = NULL;
+StageWork *gStage = NULL;
 
 s32 Stage_IsUsed(void) {
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return 0;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
@@ -20,20 +20,20 @@ s32 Stage_IsUsed(void) {
 
 /* Everything is whole again. */
 void Stage_Reset(void) {
-    D_00387AB0->flags = 0;
-    Stage_FindInfo(D_00387AB0);
+    gStage->flags = 0;
+    Stage_FindInfo(gStage);
     StageObj_ResetAll(0);
     StageItem_ResetTimes();
     StageSound_Start();
 }
 
 void Stage_Init(StageWork *stage, s32 *file) {
-    D_00387AB0 = stage;
-    D_00387AB0->file = file;
-    TexFile_Fix(&D_00387AB0->tex, file, D_00387AB0->file + D_00387AB0->texFile);
-    ColMesh_SetData(D_00387AB0->file);
-    D_00387AB0->flags = 0;
-    Stage_FindInfo(D_00387AB0);
+    gStage = stage;
+    gStage->file = file;
+    TexFile_Fix(&gStage->tex, file, gStage->file + gStage->texFile);
+    ColMesh_SetData(gStage->file);
+    gStage->flags = 0;
+    Stage_FindInfo(gStage);
     StageItem_Init();
     Stage_Reset();
 }
@@ -53,7 +53,7 @@ void Stage_InitFile(void) {
 }
 
 void Stage_Term(void) {
-    D_00387AB0 = NULL;
+    gStage = NULL;
     StageSound_Term();
     StageItem_Term();
 }

@@ -33,8 +33,8 @@ void PoseBody_Place(Chara *chara, s32 kind);
 void CharaPose_MakeMatrix(Chara *chara);
 void CharaPose_MakeNodes(Chara *chara);
 
-extern u8 D_00387E88;    /* 0: zones and objects, 1: unbroken objects */
-extern void *D_00387F28; /* the mesh that is searched */
+extern u8 gStgColMode;    /* 0: zones and objects, 1: unbroken objects */
+extern void *gStgColMesh; /* the mesh that is searched */
 
 void StgGround_ExtendBoxDown(ColBox *box) {
     VuVec center;
@@ -81,13 +81,13 @@ s32 StgGround_TestTri(StgGround *ground, ColTri *tri, u32 flags, f32 top) {
 
 s32 StgGround_Cb(ColNode *node, GroundWork *work) {
     ColTri tri;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
-    if (sceVu0InnerProduct(D_00344C60, poly->normal) < 0.0f) {
-        ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    if (sceVu0InnerProduct(gVecUp, poly->normal) < 0.0f) {
+        ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
         sceVu0CopyVector(tri.normal, poly->normal);
         return StgGround_TestTri(work->ground, &tri, poly->flags, work->top) != 0;
     }
@@ -135,22 +135,22 @@ void StgGround_UpdateFighter(Chara *chara) {
 }
 
 void StgCol_SetModeAll(void) {
-    D_00387E88 = 0;
+    gStgColMode = 0;
 }
 
 void StgCol_SetModeObjects(void) {
-    D_00387E88 = 1;
+    gStgColMode = 1;
 }
 
 s32 StgCol_QueryZone(StgColResult *result, StgZone *zone, ColBox *box, void *work, ColFunc func) {
-    StgObj *obj = (StgObj *)&D_00387AB0->file[D_00387AB0->obj];
-    StgZoneObj *zoneObj = (StgZoneObj *)&D_00387AB0->file[zone->obj];
+    StgObj *obj = (StgObj *)&gStage->file[gStage->obj];
+    StgZoneObj *zoneObj = (StgZoneObj *)&gStage->file[zone->obj];
     s32 i;
 
     memset(result, 0, sizeof(*result));
-    if (D_00387E88 == 0) {
-        D_00387F28 = &D_00387AB0->file[zone->mesh];
-        if (ColTree_Visit(D_00387F28, box, work, func)) {
+    if (gStgColMode == 0) {
+        gStgColMesh = &gStage->file[zone->mesh];
+        if (ColTree_Visit(gStgColMesh, box, work, func)) {
             result->isHit = 1;
             result->isZoneHit = 1;
         }
@@ -160,14 +160,14 @@ s32 StgCol_QueryZone(StgColResult *result, StgZone *zone, ColBox *box, void *wor
             if (!(obj[zoneObj[i].obj].flags & 1)) {
                 continue;
             }
-            if (D_00387E88 == 1) {
+            if (gStgColMode == 1) {
                 continue;
             }
         } else if (obj[zoneObj[i].obj].flags & 1) {
             continue;
         }
-        D_00387F28 = &D_00387AB0->file[zoneObj[i].mesh];
-        if (ColTree_Visit(D_00387F28, box, work, func)) {
+        gStgColMesh = &gStage->file[zoneObj[i].mesh];
+        if (ColTree_Visit(gStgColMesh, box, work, func)) {
             result->isHit = 1;
             result->meshMask |= 1L << i;
             result->isObjHit = 1;
@@ -195,12 +195,12 @@ s32 StgCol_SweepCb(ColNode *node, SweepWork *work) {
     ColTri tri;
     VuVec pos = {0.0f, 0.0f, 0.0f, 1.0f};
     f32 time;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & 0xC000060) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (ColSweep_VsTri(&work->sweep, &tri, pos, &time)) {
         if (time < work->time) {
@@ -302,12 +302,12 @@ void StgCol_PushSphere(ColSphere *sphere, ColBox *box, f32 *point) {
 s32 StgCol_PushCb(ColNode *node, PushWork *work) {
     ColTri tri;
     VuVec point = {0.0f, 0.0f, 0.0f, 1.0f};
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (ColSphere_VsTri(point, &work->sphere, &tri)) {
         StgCol_PushSphere(&work->sphere, &work->box, point);

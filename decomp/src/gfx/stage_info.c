@@ -20,9 +20,9 @@ void StgGround_Probe(s32 zone, ColBox *box, StageGround *ground, f32 top);
 
 extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
-VuVec D_00344BA0 = { 0.0f, 0.0f, 0.0f, 1.0f }; /* the last ones, for when there is no stage */
-VuVec D_00344BB0 = { 0.0f, 0.0f, 0.0f, 1.0f };
-VuVec D_00344BC0 = { 1.0f, 0.0f, 0.0f, 1.0f };
+VuVec gLastVec30 = { 0.0f, 0.0f, 0.0f, 1.0f }; /* the last ones, for when there is no stage */
+VuVec gLastLightDir = { 0.0f, 0.0f, 0.0f, 1.0f };
+VuVec gLastVec20 = { 1.0f, 0.0f, 0.0f, 1.0f };
 
 u8 gStageHasWater = 0;
 f32 gStageWaterHeight = 0.0f;
@@ -80,7 +80,7 @@ s32 Stage_GetWater(f32 *height) {
         *height = gStageWaterHeight;
         return gStageHasWater;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info != NULL) {
         if (info->hasWater) {
             gStageHasWater = 1;
@@ -129,7 +129,7 @@ s32 Stage_GetStart(s32 side, f32 *pos, f32 *angle, u8 isAlone) {
     s32 zone;
 
     Stage_IsUsed();
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (isAlone == 1) {
         GET_START(info->startAlone);
     } else if (side == 0) {
@@ -153,7 +153,7 @@ s32 Stage_GetStartAgain(f32 *pos, f32 *angle) {
     s32 zone;
 
     Stage_IsUsed();
-    info = D_00387AB0->info;
+    info = gStage->info;
     GET_START(info->startAgain);
     angle[0] = 0.0f;
     angle[1] = yaw;
@@ -169,34 +169,34 @@ void Stage_GetVec30(f32 *out) {
     StageInfo *info;
 
     if (!Stage_IsUsed()) {
-        sceVu0CopyVector(out, D_00344BA0);
+        sceVu0CopyVector(out, gLastVec30);
         return;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     out[0] = info->unk30[0];
     out[1] = info->unk30[1];
     out[2] = info->unk30[2];
     out[3] = 1.0f;
-    sceVu0CopyVector(D_00344BA0, out);
+    sceVu0CopyVector(gLastVec30, out);
 }
 
 void Stage_GetLightDir(f32 *dir) {
     StageInfo *info;
 
     if (!Stage_IsUsed()) {
-        sceVu0CopyVector(dir, D_00344BB0);
+        sceVu0CopyVector(dir, gLastLightDir);
         return;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     dir[0] = info->lightDir[0];
     dir[1] = info->lightDir[1];
     dir[2] = info->lightDir[2];
     dir[3] = 1.0f;
-    sceVu0CopyVector(D_00344BB0, dir);
+    sceVu0CopyVector(gLastLightDir, dir);
 }
 
 void StageObj_Reset(StageObj *obj, s32 idx) {
-    StageInfo *info = D_00387AB0->info;
+    StageInfo *info = gStage->info;
     StageItem *list = (StageItem *)((s32 *)info + info->item);
 
     obj->power = list[idx].power;
@@ -209,10 +209,10 @@ void *Stage_GetFx(s32 kind) {
     StageInfo *info;
     StageFxHead *list;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return NULL;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return NULL;
     }
@@ -224,10 +224,10 @@ s32 Stage_HasFx(s32 kind) {
     StageInfo *info;
     StageFxHead *list;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return 0;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return 0;
     }
@@ -258,13 +258,13 @@ void *StageFile_GetPart(s32 idx) {
 void *Stage_GetGeysers(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return NULL;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return NULL;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return NULL;
     }
@@ -274,13 +274,13 @@ void *Stage_GetGeysers(void) {
 void *Stage_GetSmoke(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return NULL;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return NULL;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return NULL;
     }
@@ -290,13 +290,13 @@ void *Stage_GetSmoke(void) {
 void *Stage_GetSprays(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return NULL;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return NULL;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return NULL;
     }
@@ -307,7 +307,7 @@ void *Stage_GetSprays(void) {
 s32 Stage_GetColor(s32 *color) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         color[0] = 0x80;
         color[1] = 0x80;
         color[2] = 0x80;
@@ -321,7 +321,7 @@ s32 Stage_GetColor(s32 *color) {
         color[3] = 0x80;
         return 0;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         color[0] = 0x80;
         color[1] = 0x80;
@@ -339,13 +339,13 @@ s32 Stage_GetColor(s32 *color) {
 s32 Stage_GetKind(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return -1;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return -1;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return -1;
     }
@@ -358,13 +358,13 @@ s32 Stage_GetView(s32 idx, f32 *pos, f32 *angle) {
     f32 z;
     f32 yaw;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return -1;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return -1;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return -1;
     }
@@ -386,21 +386,21 @@ s32 Stage_GetView(s32 idx, f32 *pos, f32 *angle) {
 s32 Stage_GetVec20(f32 *out) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
-        sceVu0CopyVector(out, D_00344BC0);
+    if (gStage == NULL) {
+        sceVu0CopyVector(out, gLastVec20);
         return -1;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
-        sceVu0CopyVector(out, D_00344BC0);
+        sceVu0CopyVector(out, gLastVec20);
         return -1;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
-        sceVu0CopyVector(out, D_00344BC0);
+        sceVu0CopyVector(out, gLastVec20);
         return -1;
     }
     sceVu0CopyVector(out, info->unk20);
-    sceVu0CopyVector(D_00344BC0, info->unk20);
+    sceVu0CopyVector(gLastVec20, info->unk20);
         return 1;
 }
 
@@ -408,7 +408,7 @@ s32 Stage_GetVec20(f32 *out) {
 s32 Stage_GetViewOrOrigin(s32 idx, f32 *pos, f32 *angle) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL || (gBattle->flags & BATTLE_FLAG_2000) || (info = D_00387AB0->info) == NULL) {
+    if (gStage == NULL || (gBattle->flags & BATTLE_FLAG_2000) || (info = gStage->info) == NULL) {
         sceVu0CopyVector(pos, gVecZeroPoint);
         sceVu0CopyVector(angle, gVecZeroPoint);
         return -1;
@@ -423,13 +423,13 @@ s32 Stage_GetViewOrOrigin(s32 idx, f32 *pos, f32 *angle) {
 s32 Stage_HasFlag10(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return 0;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return 0;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return 0;
     }
@@ -439,13 +439,13 @@ s32 Stage_HasFlag10(void) {
 s32 Stage_HasFlag11(void) {
     StageInfo *info;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return 0;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return 0;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return 0;
     }
@@ -465,13 +465,13 @@ s32 Stage_GetFirstStart(f32 *pos, f32 *angle) {
     StageInfo *info;
     f32 yaw;
 
-    if (D_00387AB0 == NULL) {
+    if (gStage == NULL) {
         return 0;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return 0;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info == NULL) {
         return 0;
     }
@@ -495,7 +495,7 @@ s32 Stage_GetNext(void) {
     if (!Stage_IsUsed()) {
         return -1;
     }
-    info = D_00387AB0->info;
+    info = gStage->info;
     if (info->unk13) {
         return 15;
     }
@@ -506,9 +506,9 @@ void Stage_UpdateTexAnims(void) {
     StageTexAnim *anim;
     u32 i;
 
-    if (!(gBattle->flags & BATTLE_FLAG_100) && D_00387AB0->animNum != 0) {
-        anim = STAGE_PART(StageTexAnim, D_00387AB0->anim);
-        for (i = 0; i < D_00387AB0->animNum; i++) {
+    if (!(gBattle->flags & BATTLE_FLAG_100) && gStage->animNum != 0) {
+        anim = STAGE_PART(StageTexAnim, gStage->anim);
+        for (i = 0; i < gStage->animNum; i++) {
             anim[i].time += 0.13333333f;
             anim[i].flags &= ~4;
             if (anim[i].time > anim[i].interval) {

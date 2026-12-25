@@ -286,11 +286,11 @@ void SceneModel_SetDrawA8(u16 idx) {
 }
 
 void ModelLoad_Clear(void) {
-    memset(&D_00388A48, 0, sizeof(LoadWork));
+    memset(&gSceneLoad, 0, sizeof(LoadWork));
 }
 
 void ModelLoad_FreeDescs(void) {
-    LoadDesc *desc = D_00388A48.desc;
+    LoadDesc *desc = gSceneLoad.desc;
     s32 i;
 
     for (i = 0; i < LOAD_DESCS; i++, desc++) {
@@ -313,7 +313,7 @@ void ModelLoad_FreeDescs(void) {
 }
 
 void ModelLoad_FreeSlots(void) {
-    LoadSlots *slots = &D_00388A48.slots;
+    LoadSlots *slots = &gSceneLoad.slots;
     s32 i;
 
     if (slots->num != 0) {
@@ -348,7 +348,7 @@ void ModelLoad_Term(void) {
 
 /* `kind` 0: a battle, 4: with one fighter (guess); 1 to 3: without. */
 void ModelLoad_Init(s32 kind) {
-    LoadSlots *slots = &D_00388A48.slots;
+    LoadSlots *slots = &gSceneLoad.slots;
     s32 num = 0;
     s32 i;
 
@@ -369,7 +369,7 @@ void ModelLoad_Init(s32 kind) {
             num = 1;
             break;
     }
-    memset(&D_00388A48, 0, sizeof(LoadWork));
+    memset(&gSceneLoad, 0, sizeof(LoadWork));
     slots->num = num;
     if (num != 0) {
         slots->buf = Mem_Alloc((slots->num + 1) * sizeof(LoadBuf));
@@ -398,7 +398,7 @@ void ModelLoad_Start(u8 restart, u8 kind, u16 idx, s32 fileId, s32 motionId, s32
     LoadDesc *desc;
 
     if (kind == 1) {
-        desc = &D_00388A48.slots.desc[idx];
+        desc = &gSceneLoad.slots.desc[idx];
         desc->fileId = fileId;
         desc->motionId = motionId;
         desc->extraId = extraId;
@@ -414,7 +414,7 @@ void ModelLoad_Start(u8 restart, u8 kind, u16 idx, s32 fileId, s32 motionId, s32
             desc->extra = File_QueueAdd(desc->extraId, desc->extra, isFirst != 0);
         }
     } else {
-        desc = &D_00388A48.desc[idx];
+        desc = &gSceneLoad.desc[idx];
         if (desc->fileId >= 0 && desc->file != NULL) {
             Mem_Free(desc->file);
             desc->file = NULL;
@@ -448,7 +448,7 @@ void ModelLoad_Start(u8 restart, u8 kind, u16 idx, s32 fileId, s32 motionId, s32
 
 void ModelLoad_Free(u8 kind, u16 idx) {
     if (kind != 1) {
-        LoadDesc *desc = &D_00388A48.desc[idx];
+        LoadDesc *desc = &gSceneLoad.desc[idx];
 
         if (desc->file != NULL) {
             Mem_Free(desc->file);
@@ -465,7 +465,7 @@ void ModelLoad_Free(u8 kind, u16 idx) {
 
 /* The files of another fighter for `side`: the first one into the spare buffer. */
 void ModelLoad_StartChange(u8 restart, u16 side, s32 fileId, s32 motionId, s32 extraId) {
-    LoadSlots *slots = &D_00388A48.slots;
+    LoadSlots *slots = &gSceneLoad.slots;
     LoadDesc *desc = &slots->desc[side];
     LoadBuf *spare = slots->spare;
     s32 isFirst = restart;
@@ -489,7 +489,7 @@ void ModelLoad_StartChange(u8 restart, u16 side, s32 fileId, s32 motionId, s32 e
 
 /* The spare buffer and that of the fighter change places. */
 void ModelLoad_SwapSpare(void) {
-    LoadSlots *slots = &D_00388A48.slots;
+    LoadSlots *slots = &gSceneLoad.slots;
     LoadDesc *desc = &slots->desc[slots->cur];
     void *file = desc->file;
     s32 unk18;
@@ -506,7 +506,7 @@ void ModelLoad_SwapSpare(void) {
 }
 
 s32 ModelLoad_FindFree(void) {
-    LoadDesc *desc = D_00388A48.desc;
+    LoadDesc *desc = gSceneLoad.desc;
     s32 i;
 
     for (i = 0; i < LOAD_DESCS; i++, desc++) {
@@ -521,10 +521,10 @@ s32 ModelLoad_FindFree(void) {
 void SceneModel_Create(u16 kind, u16 idx, u16 desc) {
     switch (kind) {
         case 0:
-            Chara_Create(idx, (CharaModel *)gCharaModels->chara[idx], (ModelDesc *)&D_00388A48.slots.desc[desc]);
+            Chara_Create(idx, (CharaModel *)gCharaModels->chara[idx], (ModelDesc *)&gSceneLoad.slots.desc[desc]);
             break;
         case 1:
-            CharaModel_Load(idx, &gCharaModels->model[idx], (ModelDesc *)&D_00388A48.desc[desc]);
+            CharaModel_Load(idx, &gCharaModels->model[idx], (ModelDesc *)&gSceneLoad.desc[desc]);
             break;
     }
 }
@@ -545,11 +545,11 @@ void ModelLoad_FreeAll(void) {
 }
 
 LoadDesc *ModelLoad_GetSlot(u16 idx) {
-    return &D_00388A48.slots.desc[idx];
+    return &gSceneLoad.slots.desc[idx];
 }
 
 void ModelLoad_FreeDesc(s32 idx) {
-    LoadDesc *desc = &D_00388A48.desc[idx];
+    LoadDesc *desc = &gSceneLoad.desc[idx];
 
     if (desc->flags & 1) {
         if (desc->file != NULL) {
@@ -572,7 +572,7 @@ void ModelLoad_FreeFrom(s32 first) {
     s32 i;
 
     for (i = first; i < LOAD_DESCS; i++) {
-        LoadDesc *desc = &D_00388A48.desc[i];
+        LoadDesc *desc = &gSceneLoad.desc[i];
 
         if (desc->flags & 1) {
             if (desc->file != NULL) {

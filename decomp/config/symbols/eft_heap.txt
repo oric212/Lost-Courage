@@ -12,3 +12,5 @@ EftHeap_Reset = 0x001EBF90; // type:func // guess
 EftHeap_SetCur = 0x001EBFC8; // type:func // guess
 EftHeap_GetCur = 0x001EBFD8; // type:func // guess
 func_001EBFE8 = 0x001EBFE8; // type:func
+// Set and never read.
+gEftHeapUnused = 0x00387910; // guess

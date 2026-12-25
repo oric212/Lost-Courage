@@ -42,3 +42,5 @@ CharaDraw_GetFlash = 0x002668A8; // type:func // guess
 CharaDraw_SetRatioA8 = 0x002668D0; // type:func // guess
 CharaDraw_SetA8 = 0x00266900; // type:func // guess
 CharaDraw_FadeA8 = 0x00266908; // type:func // guess
+// Two colours of 128.
+gCharaWhite = 0x00344730; // guess

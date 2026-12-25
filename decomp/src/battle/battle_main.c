@@ -119,7 +119,7 @@ BattleWork *gBattle = NULL;
 GameWork *gGameWork = NULL;
 u8 gBattleFlagA8 = 0;
 u8 gBattleFilesLoaded = 0;
-s32 D_003876AC = 0; /* only used by the menus, from 0x249E50 on */
+s32 gFileLoadStep = 0; /* only used by the menus, from 0x249E50 on */
 
 /* Clears set-up, sides, result and isReady. */
 void Battle_ClearSetup(void) {

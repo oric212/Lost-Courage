@@ -8,3 +8,5 @@ Curtain_StepLast = 0x00284CD8; // type:func // guess
 Curtain_IsOn = 0x00284DE0; // type:func // guess
 Curtain_IsDone = 0x00284E08; // type:func // guess
 Curtain_Start = 0x00284E68; // type:func // guess
+// The curtains.
+gCurtains = 0x00388F30; // guess

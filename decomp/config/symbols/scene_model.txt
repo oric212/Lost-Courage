@@ -46,3 +46,5 @@ ModelLoad_FreeAll = 0x00262428; // type:func // guess
 ModelLoad_GetSlot = 0x00262440; // type:func // guess
 ModelLoad_FreeDesc = 0x00262460; // type:func // guess
 ModelLoad_FreeFrom = 0x00262500; // type:func // guess
+// What a scene still has to load.
+gSceneLoad = 0x00388A48; // guess

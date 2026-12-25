@@ -15,29 +15,29 @@
 void func_00312518(VuMtx out, VuMtx in);
 void func_00312700(s32 *out, f32 *in); /* to whole numbers with 4 fraction bits (guess) */
 
-extern ShockWaveWork D_00388DA0;
+extern ShockWaveWork gShockWave;
 
 void ShockWave_Init(void) {
     u32 *file;
 
-    memset(&D_00388DA0, 0, sizeof(ShockWaveWork));
+    memset(&gShockWave, 0, sizeof(ShockWaveWork));
     file = gBattle->files.unkC;
-    D_00388DA0.tex = (TexFile *)(file + (file[0x60] >> 2));
-    TexFile_Fix(&D_00388DA0.tex, (u32 *)D_00388DA0.tex, (u32 *)D_00388DA0.tex);
+    gShockWave.tex = (TexFile *)(file + (file[0x60] >> 2));
+    TexFile_Fix(&gShockWave.tex, (u32 *)gShockWave.tex, (u32 *)gShockWave.tex);
 }
 
 void ShockWave_Term(void) {
 }
 
 void ShockWave_Reset(void) {
-    memset(D_00388DA0.wave, 0, sizeof(D_00388DA0.wave));
+    memset(gShockWave.wave, 0, sizeof(gShockWave.wave));
 }
 
 s32 ShockWave_Add(f32 *pos, s32 time, s32 color, f32 size, s32 kind) {
     s32 i;
 
     for (i = 0; i < SHOCK_WAVE_MAX; i++) {
-        ShockWave *wave = &D_00388DA0.wave[i];
+        ShockWave *wave = &gShockWave.wave[i];
 
         if (wave->time == 0) {
             wave->timeMax = time;
@@ -54,19 +54,19 @@ s32 ShockWave_Add(f32 *pos, s32 time, s32 color, f32 size, s32 kind) {
 
 void ShockWave_Remove(u32 idx) {
     if (idx < SHOCK_WAVE_MAX) {
-        D_00388DA0.wave[idx].time = 0;
+        gShockWave.wave[idx].time = 0;
     }
 }
 
 void ShockWave_SetStopped(u32 idx, s32 isStopped) {
     if (idx < SHOCK_WAVE_MAX) {
-        D_00388DA0.wave[idx].isStopped = isStopped;
+        gShockWave.wave[idx].isStopped = isStopped;
     }
 }
 
 void ShockWave_SetPos(u32 idx, f32 *pos) {
     if (idx < SHOCK_WAVE_MAX) {
-        sceVu0CopyVector(D_00388DA0.wave[idx].pos, pos);
+        sceVu0CopyVector(gShockWave.wave[idx].pos, pos);
     }
 }
 
@@ -186,7 +186,7 @@ void ShockWave_DrawAll(Camera *camera, u8 isHalf, s32 side) {
     Mtx24_Get(mtx);
     func_00312518(inverse, camera->view);
     for (i = 0; i < SHOCK_WAVE_MAX; i++) {
-        ShockWave *wave = &D_00388DA0.wave[i];
+        ShockWave *wave = &gShockWave.wave[i];
         f32 size;
         f32 half;
 
@@ -242,7 +242,7 @@ u64 *ShockWave_CopyScreen(u64 *pkt, u8 isHalf, s32 side) {
     PUT(0x3F80000080000000, GS_RGBAQ_REG);
     PUT(0x1000000000008006, PKT_AD);
     PUT(0, GS_TEXFLUSH);
-    PUT(!(D_003B0850.frame & 1) ? 0x2000000664020E00 : 0x2000000664020000, GS_TEX0_1);
+    PUT(!(gGfxState.frame & 1) ? 0x2000000664020E00 : 0x2000000664020000, GS_TEX0_1);
     PUT(0x44, GS_ALPHA_1);
     PUT(0, GS_TEST_1);
     PUT(0x116, GS_PRIM);
@@ -282,7 +282,7 @@ u64 *ShockWave_CopyScreen(u64 *pkt, u8 isHalf, s32 side) {
         }
     }
     PUT(0x1000000000008006, PKT_AD);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT(0x720000007000, GS_XYOFFSET_1);
     if (isHalf) {
         if (side == 0) {
@@ -308,7 +308,7 @@ void ShockWave_Draw(u8 isHalf, s32 side) {
     s32 i;
 
     for (i = 0; i < SHOCK_WAVE_MAX; i++) {
-        wave = &D_00388DA0.wave[i];
+        wave = &gShockWave.wave[i];
         if (wave->time != 0) {
             break;
         }
@@ -316,13 +316,13 @@ void ShockWave_Draw(u8 isHalf, s32 side) {
     if (i == SHOCK_WAVE_MAX) {
         return;
     }
-    TexFile_SendAll(D_00388DA0.tex, IMAGE_BLOCK, CLUT_BLOCK);
+    TexFile_SendAll(gShockWave.tex, IMAGE_BLOCK, CLUT_BLOCK);
     GsReg_FlushTex();
     if (isHalf) {
         BattleView_Select(side);
         BattleView_Load();
     }
-    entry = D_00388DA0.tex->entry;
+    entry = gShockWave.tex->entry;
     pkt = VifList_Begin();
     pkt = ShockWave_CopyScreen(pkt, isHalf, side);
     PUT(0x100000000000800A, PKT_AD);

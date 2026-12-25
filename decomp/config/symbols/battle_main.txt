@@ -46,3 +46,5 @@ gBattle = 0x003876A0; // size:0x4
 gGameWork = 0x003876A4; // size:0x4 // guess
 gBattleFlagA8 = 0x003876A8; // size:0x1
 gBattleFilesLoaded = 0x003876A9; // size:0x1
+// Result of File_LoadStep, only used by the menus.
+gFileLoadStep = 0x003876AC; // guess

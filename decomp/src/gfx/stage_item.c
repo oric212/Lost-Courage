@@ -270,7 +270,7 @@ s32 StageItem_IsOff(ItemNode *node, ItemBound *bound) {
 }
 
 #define ITEM_LIST(info) ((StageItem *)((s32 *)(info) + (info)->item))
-#define ITEM_PLACE(item) ((StagePlace *)((s32 *)D_00387AB0->info + (item)->place / 4))
+#define ITEM_PLACE(item) ((StagePlace *)((s32 *)gStage->info + (item)->place / 4))
 
 /* Every movement starts at a time of its own. */
 void StageItem_ResetTimes(void) {
@@ -282,7 +282,7 @@ void StageItem_ResetTimes(void) {
     s32 model;
 
     if (gStageItemPack != NULL) {
-        info = D_00387AB0->info;
+        info = gStage->info;
         item = ITEM_LIST(info);
         for (i = 0; i < info->itemNum; i++) {
             model = item->model;
@@ -338,7 +338,7 @@ void StageItem_Update(void) {
     s32 model;
 
     if (gStageItemPack != NULL && !(gBattle->flags & BATTLE_FLAG_100)) {
-        info = D_00387AB0->info;
+        info = gStage->info;
         item = ITEM_LIST(info);
         for (i = 0; i < info->itemNum; i++) {
             model = item->model;
@@ -386,7 +386,7 @@ void StageItem_Draw(void) {
         Mtx20_Get(*(VuMtx *)(packet + 0xF0));
         StageDraw_SetItems();
         num = Pack_GetNum(gStageItemPack);
-        info = D_00387AB0->info;
+        info = gStage->info;
         for (i = 0; i < num; i += 3, idx++) {
             isSent = 0;
             tex = Pack_Get(gStageItemPack, i);
@@ -394,7 +394,7 @@ void StageItem_Draw(void) {
             model = (ItemNode *)(file + (file[0] >> 2));
             bound = (ItemBound *)(file + (file[1] >> 2));
             anim = Pack_Get(gStageItemPack, i + 2);
-            item = (StageItem *)((s32 *)D_00387AB0->info + info->item);
+            item = (StageItem *)((s32 *)gStage->info + info->item);
             for (j = 0; j < info->itemNum; j++) {
                 if (item->model != idx) {
                     item++;

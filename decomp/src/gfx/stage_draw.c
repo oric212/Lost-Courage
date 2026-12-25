@@ -62,15 +62,15 @@ void Stage_ChangeToNext(void) {
 
 void StageDraw_SetTex(s32 idx) {
     GsReg_FlushTex();
-    TexFile_SendOne(D_00387AB0->tex, idx, STAGE_BLOCK, STAGE_CLUT_BLOCK);
-    GsReg_SetTex0(D_00387AB0->tex->entry[idx].tex0 | 0x6580400002A00);
+    TexFile_SendOne(gStage->tex, idx, STAGE_BLOCK, STAGE_CLUT_BLOCK);
+    GsReg_SetTex0(gStage->tex->entry[idx].tex0 | 0x6580400002A00);
 }
 
 #define IS_MARKED(mark, mesh) ((mark)[(mesh).idx])
 
 /* The parts that fly off. Returns whether the settings have to be put back. */
 s32 StageDraw_DrawParts(s32 isChanged, u8 *mark) {
-    StageDrawList *list = STAGE_PART(StageDrawList, D_00387AB0->draw);
+    StageDrawList *list = STAGE_PART(StageDrawList, gStage->draw);
     StageDraw *draw;
     StageMesh *mesh;
     void *model;
@@ -129,11 +129,11 @@ void Stage_Draw(BattleView *view) {
     s32 j;
     s32 k;
 
-    if ((gBattle->flags & BATTLE_FLAG_2000) || (D_00387AB0->flags & 1)) {
+    if ((gBattle->flags & BATTLE_FLAG_2000) || (gStage->flags & 1)) {
         return;
     }
-    list = STAGE_PART(StageDrawList, D_00387AB0->draw);
-    mark = STAGE_PART(u8, D_00387AB0->mark);
+    list = STAGE_PART(StageDrawList, gStage->draw);
+    mark = STAGE_PART(u8, gStage->mark);
     StageDraw_SetSolid();
     if (!Stage_HasFlag10()) {
         if (list[0].num != 0) {
@@ -281,15 +281,15 @@ void Stage_Draw(BattleView *view) {
 /* What is far away, around the camera; only in the stages with `unk10` set. */
 void Stage_DrawFar(BattleView *view) {
     VuMtx mtx;
-    StageDrawList *list = STAGE_PART(StageDrawList, D_00387AB0->draw);
-    u8 *mark = STAGE_PART(u8, D_00387AB0->mark);
+    StageDrawList *list = STAGE_PART(StageDrawList, gStage->draw);
+    u8 *mark = STAGE_PART(u8, gStage->mark);
     StageDraw *draw;
     StageMesh *mesh;
     void *model;
     s32 i;
     s32 j;
 
-    if ((gBattle->flags & BATTLE_FLAG_2000) || (D_00387AB0->flags & 1) || !Stage_HasFlag10()) {
+    if ((gBattle->flags & BATTLE_FLAG_2000) || (gStage->flags & 1) || !Stage_HasFlag10()) {
         return;
     }
     StageDraw_SetSolid();

@@ -86,18 +86,18 @@ void DashBlur_Draw(u8 isHalf, s32 side) {
         w = 256;
         texW = 128;
         if (side == 0) {
-            image = !(D_003B0850.frame & 1) ? 0xE00 : 0;
+            image = !(gGfxState.frame & 1) ? 0xE00 : 0;
             left = 0;
             right = 256;
         } else {
-            image = !(D_003B0850.frame & 1) ? 0xE80 : 0x80;
+            image = !(gGfxState.frame & 1) ? 0xE80 : 0x80;
             left = 256;
             right = 512;
         }
     } else {
         w = 512;
         texW = 256;
-        image = !(D_003B0850.frame & 1) ? 0xE00 : 0;
+        image = !(gGfxState.frame & 1) ? 0xE00 : 0;
         left = 0;
         right = 512;
     }
@@ -222,7 +222,7 @@ void DashBlur_Draw(u8 isHalf, s32 side) {
         }
     }
     PUT(0x1000000000000006, PKT_AD);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT((u64)left | ((u64)(right - 1) << 16) | ((u64)(h - 1) << 48), GS_SCISSOR_1);
     PUT((u64)last | 0x20010000 | ((u64)8 << 30), GS_TEX0_1);
     PUT(((u64)(texW - 1) << 14) | ((u64)(texH - 1) << 34) | 0xA, GS_CLAMP_1);

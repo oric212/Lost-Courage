@@ -17,7 +17,7 @@ typedef struct {
     s32 frame; /* bit 0: the buffer that is drawn to */
 } GfxState;
 
-extern GfxState D_003B0850;
+extern GfxState gGfxState;
 
 typedef struct {
     GS_PACKET_HEAD;
@@ -114,7 +114,7 @@ typedef struct {
 #define SCISSOR \
     ((u64)gCamera->left | ((u64)gCamera->right << 16) | ((u64)gCamera->top << 32) | ((u64)gCamera->bottom << 48))
 
-#define FRAME(mask) (((u64)(u32)(mask) << 32) | (!(D_003B0850.frame & 1) ? 0x80070 : 0x80000))
+#define FRAME(mask) (((u64)(u32)(mask) << 32) | (!(gGfxState.frame & 1) ? 0x80070 : 0x80000))
 
 void CharaReg_Begin(void) {
     GsPacket20 packet;

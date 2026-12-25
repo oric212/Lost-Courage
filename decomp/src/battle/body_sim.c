@@ -64,7 +64,7 @@ f32 gSimDensity = 200.0f;
 const f32 gSimStep = 0.016676665f;
 const f32 gSimTime = 0.16666666f; /* passes in each picture */
 
-extern VuMtx D_00344BF0; /* unit */
+extern VuMtx gUnitMtx; /* unit */
 
 s32 Stage_IsUsed(void);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
@@ -320,7 +320,7 @@ s32 Sim_Add(f32 *pos, StgColList *contacts, f32 radius) {
     }
     cur->next = NULL;
     RigidBody_InitSphere(&cur->body, contacts, radius, gSimDensity);
-    RigidBody_SetPlace(&cur->body, pos, D_00344BF0);
+    RigidBody_SetPlace(&cur->body, pos, gUnitMtx);
     RigidBody_UpdateSphere(&cur->body);
     cur->drag = DRAG_AIR;
     return cur->id;

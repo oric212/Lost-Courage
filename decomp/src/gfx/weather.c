@@ -596,7 +596,7 @@ void WeatherPtcl_Draw(EftTask *task) {
             WeatherPtcl_Move(ptcl, &gWeather->view, num);
         }
     }
-    if (D_00387AB0->flags & 1) {
+    if (gStage->flags & 1) {
         return;
     }
     if (!StageEft_IsVisible()) {

@@ -13,3 +13,5 @@ Pad_GetStick = 0x0028C520; // type:func // guess
 Pad_ScaleStick = 0x0028C598; // type:func // guess
 Pad_GetStickScaled = 0x0028C610; // type:func // guess
 func_0028C640 = 0x0028C640; // type:func
+// Set by func_0028C640 and never read.
+gPadUnused = 0x00387D58; // guess

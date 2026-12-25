@@ -14,3 +14,5 @@ FxFade_Start = 0x002822C8; // type:func // guess
 FxFade_GetColor = 0x00282468; // type:func // guess
 FxFade_GetWork = 0x00282498; // type:func // guess
 FxFade_IsOn = 0x002824A0; // type:func // guess
+// The colour of the first fade.
+gFxFadeColor = 0x00388D90; // guess

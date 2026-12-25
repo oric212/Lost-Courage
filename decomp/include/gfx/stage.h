@@ -203,13 +203,13 @@ typedef struct {
     s32 *file;      /* 0x5C */
 } StageWork;
 
-#define STAGE_PART(type, ofs) ((type *)(D_00387AB0->file + (ofs)))
+#define STAGE_PART(type, ofs) ((type *)(gStage->file + (ofs)))
 #define STAGE_BLOCK_LIST(ofs, i) STAGE_PART(StageBlock, STAGE_PART(s32, ofs)[i])
 
 #define BATTLE_FLAG_2000 0x2000 /* no stage */
 #define STAGE_PI 3.14159265f
 
-extern StageWork *D_00387AB0;
+extern StageWork *gStage;
 
 /* 0x271F30: files that hold several parts */
 typedef struct {

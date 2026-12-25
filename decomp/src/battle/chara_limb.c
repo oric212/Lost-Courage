@@ -24,7 +24,7 @@ typedef struct {
     StageWind *wind;
 } StageView;
 
-extern StageView *D_00387AB0;
+extern StageView *gStage;
 
 DrawNode *CharaModel_GetNode(DrawChara *chara, s32 id);
 f32 CharaSway_GetRand(DrawChara *chara);
@@ -46,7 +46,7 @@ void Vec_TurnAround(f32 *out, f32 *in, f32 *axis, f32 angle);
 void Vec_TurnX(f32 *out, f32 *in, f32 angle);
 void Vec_TurnY(f32 *out, f32 *in, f32 angle);
 
-VuVec D_00344A00 = {0.1f, 0.0f, 0.0f, 0.0f}; /* the wind where there is no stage */
+VuVec gNoStageWind = {0.1f, 0.0f, 0.0f, 0.0f}; /* the wind where there is no stage */
 
 /* The next number of a row that looks like chance; stands still while the battle does. */
 f32 CharaSway_GetRand(DrawChara *chara) {
@@ -160,8 +160,8 @@ void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     }
     sceVu0SubVector(pos, pos, move);
 
-    if (D_00387AB0 != NULL) {
-        StageWind *stage = D_00387AB0->wind;
+    if (gStage != NULL) {
+        StageWind *stage = gStage->wind;
         f32 length = Vec_Length(stage->dir);
 
         wind[0] = stage->dir[0] / length * stage->speed * 0.2f;
@@ -169,7 +169,7 @@ void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
         wind[2] = stage->dir[2] / length * stage->speed * 0.2f;
         wind[3] = 0.0f;
     } else if (chara->draw.flags.all & DRAW_1000000) {
-        sceVu0CopyVector(wind, D_00344A00);
+        sceVu0CopyVector(wind, gNoStageWind);
     }
 
     up = link->parent;

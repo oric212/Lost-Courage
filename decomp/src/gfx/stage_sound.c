@@ -22,8 +22,8 @@ void Map_Stop(void);
 void Map_SetVolume(s32 volume);
 s32 rand(void);
 
-extern StageSound D_00388D68;
-#define SOUND (&D_00388D68)
+extern StageSound gStageSound;
+#define SOUND (&gStageSound)
 
 /* 1 up to min, 0 from max on. */
 f32 StageSound_GetFade(f32 value, f32 min, f32 max) {

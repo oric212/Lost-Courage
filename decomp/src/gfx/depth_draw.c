@@ -110,7 +110,7 @@ void DepthDraw_CopyBack(void) {
     PUT(0x8000000044, GS_ALPHA_1);
     PUT(0, GS_TEX1_1);
     PUT(0, GS_TEXFLUSH);
-    PUT(!(D_003B0850.frame & 1) ? 0xE64020E00 : 0xE64020000, GS_TEX0_1);
+    PUT(!(gGfxState.frame & 1) ? 0xE64020E00 : 0xE64020000, GS_TEX0_1);
     PUT(0x156, GS_PRIM);
     PUT(0x3F80000080808080, GS_RGBAQ_REG);
     tag = pkt;
@@ -129,7 +129,7 @@ void DepthDraw_CopyBack(void) {
     tag[0] = 0x4400000000008010;
     tag[1] = PKT_UV_XYZ2;
     PUT(0x1000000000008001, PKT_AD);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     VifList_End(pkt);
 }
 
@@ -151,7 +151,7 @@ void DepthDraw_Clear(s32 frame, s32 *color) {
     PUT(0x2400000000000001, PKT_XYZ2_XYZ2);
     PUT(0x7F007F00, 0x81008100);
     PUT(0x1000000000000006, PKT_AD);
-    PUT(!(D_003B0A80.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGsState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT(0x1310000E0, GS_ZBUF_1);
     PUT(0x720000007000, GS_XYOFFSET_1);
     PUT(0x1BF000001FF0000, GS_SCISSOR_1);

@@ -8,3 +8,5 @@ ScreenFade_OutTime = 0x00243AF8; // type:func // guess
 ScreenFade_IsInOver = 0x00243B90; // type:func // guess
 ScreenFade_IsOutOver = 0x00243BA8; // type:func // guess
 ScreenFade_IsOut = 0x00243BC0; // type:func // guess
+// The fade of the whole screen: colour, strength.
+gScreenFade = 0x003889D0; // guess

@@ -49,7 +49,7 @@ u32 *gGuideFile = NULL;
 u32 *gDataFile = NULL;
 u32 *gStoryFile = NULL;
 
-extern s32 D_003876AC; /* the archive of the mode 0x35, file 9 */
+extern s32 gFileLoadStep; /* the archive of the mode 0x35, file 9 */
 
 void Battle_LoadFiles(void);
 void Film_ClearScreen(void);
@@ -245,8 +245,8 @@ s32 Overlay_Main(void) {
     Sound_StopAll();
     FREE_FILE(gMenuFile);
     FREE_FILE(gUltimateFile);
-    Mem_Free((void *)D_003876AC);
-    D_003876AC = 0;
+    Mem_Free((void *)gFileLoadStep);
+    gFileLoadStep = 0;
     FREE_FILE(gTourFile);
     FREE_FILE(gDuelFile);
     FREE_FILE(gOptionFile);

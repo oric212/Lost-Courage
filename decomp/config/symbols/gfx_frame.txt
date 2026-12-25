@@ -7,3 +7,7 @@ Gfx_ShowFrame = 0x002711A0; // type:func // guess
 Gfx_WaitFrame = 0x002711E8; // type:func // guess
 Gfx_WaitVsync = 0x00271240; // type:func // guess
 Gfx_EndFrame = 0x00271288; // type:func // guess
+// State of the display: number of the picture, buffers and packets.
+gGfxState = 0x003B0850; // guess
+// The same state as the headers of the drawing code see it: the number of the picture chooses the buffer to draw into.
+gGsState = 0x003B0A80; // guess

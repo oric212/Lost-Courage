@@ -15,3 +15,9 @@ Curve_Line = 0x0012B748; // type:func
 Curve_KochanekBartels = 0x0012B788; // type:func
 // The vector 0, 0, 0, 1; given wherever a place or movement is none.
 gVecZeroPoint = 0x00344BE0; // size:0x10 // guess
+// The unit matrix.
+gUnitMtx = 0x00344BF0; // guess
+// The vector 0, -1, 0, 1.
+gVecDown = 0x00344C40; // guess
+// The vector 0, 1, 0, 1.
+gVecUp = 0x00344C60; // guess

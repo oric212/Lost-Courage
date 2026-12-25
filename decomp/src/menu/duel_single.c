@@ -157,7 +157,7 @@ enum {
 
 SingleSelect *gSingleSelect = NULL;
 
-extern s32 D_003876AC;
+extern s32 gFileLoadStep;
 
 s64 func_00339410(void);
 void Text_Draw(void);
@@ -985,8 +985,8 @@ void SingleSelect_Edit(void) {
         File_LoadStep(gGameWork->fileBase + 0xE, 0, 1);
         ScreenFade_Out(0, 0, 0);
     } else if (!(gSingleSelect->flags & CHARA_EDIT_OPEN)) {
-        D_003876AC = (s32)File_LoadStep(0, 0, 0);
-        if (D_003876AC != 0) {
+        gFileLoadStep = (s32)File_LoadStep(0, 0, 0);
+        if (gFileLoadStep != 0) {
             gSingleSelect->flags |= CHARA_EDIT_OPEN;
             if (gSingleSelect->flags & CHARA_EDIT(0)) {
                 if (gSingleSelect->kind == DUEL_WATCH) {
@@ -1033,8 +1033,8 @@ void SingleSelect_Edit(void) {
             gGameWork->edit.flags &= ~GAME_EDIT_SIDE_2;
             gGameWork->edit.flags &= ~GAME_EDIT_LOGIC;
             ScreenFade_In(0, 0, 0);
-            Mem_Free((void *)D_003876AC);
-            D_003876AC = 0;
+            Mem_Free((void *)gFileLoadStep);
+            gFileLoadStep = 0;
             YesNo_Init(ARCHIVE_PART(gSingleSelect->archive, 27), gSingleSelect->texts);
         }
     }

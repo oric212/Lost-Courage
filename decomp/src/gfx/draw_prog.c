@@ -13,16 +13,16 @@
  */
 
 /* The programs with the packets that load them; each ends where the next one begins. */
-extern u8 D_0033B680[];
-extern u8 D_0033BA80[];
-extern u8 D_0033BE70[];
-extern u8 D_0033C190[];
-extern u8 D_0033C4C0[];
-extern u8 D_0033D150[];
-extern u8 D_0033DED0[];
-extern u8 D_0033ED00[];
-extern u8 D_0033F050[];
-extern u8 D_0033F350[];
+extern u8 gProgFighter[];
+extern u8 gProgOver[];
+extern u8 gProgPlainA[];
+extern u8 gProgPlainB[];
+extern u8 gProgStill[];
+extern u8 gProgStillMtx[];
+extern u8 gProgShadow[];
+extern u8 gProgStage[];
+extern u8 gProgMoving[];
+extern u8 gProgEnd[];
 
 #define ADD_PROGRAM(start, end) VifList_AddRef(start, (u32)end - (u32)start)
 
@@ -114,7 +114,7 @@ u32 *DrawProg_CallStage(void *model, f32 alpha) {
 u32 *DrawProg_BeginStage(void) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033ED00, D_0033F050);
+    ADD_PROGRAM(gProgStage, gProgMoving);
     packet = VifList_Alloc(PACKET_SIZE(13));
     Mtx24_Get(VALUES(packet, 4));
     Mtx20_Get(VALUES(packet, 8));
@@ -133,7 +133,7 @@ u32 *DrawProg_CallChara(void *mesh) {
 u32 *DrawProg_BeginChara(void) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033B680, D_0033BA80);
+    ADD_PROGRAM(gProgFighter, gProgOver);
     packet = VifList_Alloc(PACKET_SIZE(34));
     CNT_PACKET(packet, 34, 0x22, 0x1EF);
     return packet;
@@ -150,7 +150,7 @@ u32 *DrawProg_CallLayer(void *part) {
 u32 *DrawProg_BeginLayer(void) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033BA80, D_0033BE70);
+    ADD_PROGRAM(gProgOver, gProgPlainA);
     packet = VifList_Alloc(PACKET_SIZE(34));
     CNT_PACKET(packet, 34, 0x22, 0x1EF);
     return packet;
@@ -168,9 +168,9 @@ u32 *DrawProg_BeginFlat(u8 kind) {
     u32 *packet;
 
     if (kind) {
-        ADD_PROGRAM(D_0033C190, D_0033C4C0);
+        ADD_PROGRAM(gProgPlainB, gProgStill);
     } else {
-        ADD_PROGRAM(D_0033BE70, D_0033C190);
+        ADD_PROGRAM(gProgPlainA, gProgPlainB);
     }
     packet = VifList_Alloc(PACKET_SIZE(19));
     CNT_PACKET(packet, 19, 0x13, 0x1F6);
@@ -188,7 +188,7 @@ void DrawProg_CallStill(void *model) {
 void DrawProg_BeginStill(VuMtx toScreen) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033C4C0, D_0033D150);
+    ADD_PROGRAM(gProgStill, gProgStillMtx);
     packet = VifList_Alloc(PACKET_SIZE(12));
     sceVu0CopyMatrix(VALUES(packet, 8), toScreen);
     Mtx24_Get(VALUES(packet, 0));
@@ -207,7 +207,7 @@ void DrawProg_CallPlaced(void *model, VuMtx mtx) {
 void DrawProg_BeginPlaced(VuMtx toScreen) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033D150, D_0033DED0);
+    ADD_PROGRAM(gProgStillMtx, gProgShadow);
     packet = VifList_Alloc(PACKET_SIZE(16));
     sceVu0UnitMatrix(VALUES(packet, 0));
     Mtx24_Get(VALUES(packet, 4));
@@ -354,7 +354,7 @@ u32 *DrawProg_CallMoving(void *part) {
 u32 *DrawProg_BeginMoving(void) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033F050, D_0033F350);
+    ADD_PROGRAM(gProgMoving, gProgEnd);
     packet = VifList_Alloc(PACKET_SIZE(18));
     CNT_PACKET(packet, 18, 0x12, 0x1F7);
     return packet;
@@ -371,7 +371,7 @@ void DrawProg_CallShadow(void *model) {
 void DrawProg_BeginShadow(Camera *camera, VuMtx mtx, f32 *color) {
     u32 *packet;
 
-    ADD_PROGRAM(D_0033DED0, D_0033ED00);
+    ADD_PROGRAM(gProgShadow, gProgStage);
     packet = VifList_Alloc(PACKET_SIZE(17));
     memset(packet, 0, PACKET_SIZE(17));
     sceVu0CopyMatrix(VALUES(packet, 8), camera->toGs);

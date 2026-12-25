@@ -308,7 +308,7 @@ void Surface_Update(EftTask *task) {
 }
 
 void Surface_Draw(EftTask *task) {
-    if (!(D_00387AB0->flags & 1) && StageEft_IsVisible() && !Stage_HasFlag10()) {
+    if (!(gStage->flags & 1) && StageEft_IsVisible() && !Stage_HasFlag10()) {
         Surface_DrawParts();
     }
 }

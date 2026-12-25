@@ -9,7 +9,7 @@
 
 #define DEPTH_FRAME 0xE0
 
-extern s32 D_00388D90[4]; /* the colour of the first one */
+extern s32 gFxFadeColor[4]; /* the colour of the first one */
 
 FxFadeWork *gFxFade = NULL;
 
@@ -113,15 +113,15 @@ void FxFade_Draw(FxFadeWork *work) {
     if ((u8)(fade->state & FADE_ON)) {
         FxFade_StepColor(fade);
         FxFade_DrawColor(0x44, fade->color);
-        D_00388D90[0] = (u32)fade->color[0];
-        D_00388D90[1] = (u32)fade->color[1];
-        D_00388D90[2] = (u32)fade->color[2];
-        D_00388D90[3] = (u32)fade->color[3];
+        gFxFadeColor[0] = (u32)fade->color[0];
+        gFxFadeColor[1] = (u32)fade->color[1];
+        gFxFadeColor[2] = (u32)fade->color[2];
+        gFxFadeColor[3] = (u32)fade->color[3];
     } else {
-        D_00388D90[0] = 0;
-        D_00388D90[1] = 0;
-        D_00388D90[2] = 0;
-        D_00388D90[3] = 0;
+        gFxFadeColor[0] = 0;
+        gFxFadeColor[1] = 0;
+        gFxFadeColor[2] = 0;
+        gFxFadeColor[3] = 0;
     }
     fade = &gFxFade->fade[1];
     if ((u8)(fade->state & FADE_ON)) {
@@ -187,10 +187,10 @@ void FxFade_Start(u32 idx, s32 isClearing, f32 seconds) {
 }
 
 void FxFade_GetColor(s32 *color) {
-    color[0] = D_00388D90[0];
-    color[1] = D_00388D90[1];
-    color[2] = D_00388D90[2];
-    color[3] = D_00388D90[3];
+    color[0] = gFxFadeColor[0];
+    color[1] = gFxFadeColor[1];
+    color[2] = gFxFadeColor[2];
+    color[3] = gFxFadeColor[3];
 }
 
 FxFadeWork *FxFade_GetWork(void) {

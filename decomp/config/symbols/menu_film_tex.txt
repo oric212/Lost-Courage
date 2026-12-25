@@ -44,3 +44,5 @@ FilmTex_DrawQuad = 0x003B5FF8; // type:func // guess
 FilmTex_DrawScreen = 0x003B62C8; // type:func // guess
 FilmTex_WriteQuad = 0x003B6608; // type:func // guess
 gFilmTex = 0x00421384; // size:0x4 // guess
+// The strips of the picture, as packets.
+gFilmStrips = 0x0038B950; // guess

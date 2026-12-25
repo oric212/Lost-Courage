@@ -83,7 +83,7 @@ typedef struct {
 #define PACKET_GIF_REGS(num) (0x1000000000008000 | (num))
 
 extern PacketLink *gPacketList;
-extern GsDisplay D_003B0850;
+extern GsDisplay gGfxState;
 
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
@@ -200,7 +200,7 @@ void ScreenPatch_Draw(s32 x, s32 y, s32 width, s32 height, IVec4 *offset) {
         patch->tag = PACKET_TAG(7);
         patch->gifTag = 0xC400000000008001;
         patch->gifRegs = 0xF43434343160;
-        patch->tex0 = !(D_003B0850.frame & 1) ? 0xE64020E00 : 0xE64020000;
+        patch->tex0 = !(gGfxState.frame & 1) ? 0xE64020E00 : 0xE64020000;
         patch->r = 0x80;
         patch->g = 0x80;
         patch->b = 0x80;
@@ -291,7 +291,7 @@ void ScreenPatch_Draw(s32 x, s32 y, s32 width, s32 height, IVec4 *offset) {
         reg[0] = PACKET_TAG(8);
         reg[2] = PACKET_GIF_REGS(7);
         reg[3] = 0xE;
-        value = !(D_003B0850.frame & 1) ? 0x80070 : 0x80000;
+        value = !(gGfxState.frame & 1) ? 0x80070 : 0x80000;
         reg[4] = value;
         reg[5] = REG_FRAME;
         value = ZBUF_OFF;

@@ -183,12 +183,12 @@ void WarpRing_CopyScreen(u8 isSplit, s32 side) {
         texW = 256;
         w = 128;
         if (side == 0) {
-            block = !(D_003B0850.frame & 1) ? 0xE00 : 0;
+            block = !(gGfxState.frame & 1) ? 0xE00 : 0;
         } else {
-            block = !(D_003B0850.frame & 1) ? 0xE80 : 0x80;
+            block = !(gGfxState.frame & 1) ? 0xE80 : 0x80;
         }
     } else {
-        block = !(D_003B0850.frame & 1) ? 0xE00 : 0;
+        block = !(gGfxState.frame & 1) ? 0xE00 : 0;
         texW = 512;
         w = 256;
     }

@@ -27,9 +27,9 @@ typedef struct {
 
 f32 CharaShadow_GetFar(f32 dist); /* how dark a shadow is */
 
-extern void *D_00387F28; /* the mesh that is searched */
-extern StgColHit D_003885A0;
-extern TraceWork D_003885F0;
+extern void *gStgColMesh; /* the mesh that is searched */
+extern StgColHit gStgTraceHit;
+extern TraceWork gStgTraceWork;
 
 s32 gStgColMisses = 0;
 s32 gStgColVisits = 0;
@@ -38,12 +38,12 @@ s32 StgCol_SegCb(ColNode *node, TraceWork *work) {
     ColTri tri;
     VuVec pos;
     f32 dist;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (ColSeg_VsTri(&work->seg, &tri, pos, &dist)) {
         if (work->dist > dist) {
@@ -60,12 +60,12 @@ s32 StgCol_SegCb(ColNode *node, TraceWork *work) {
 s32 StgCol_CollectCb(ColNode *node, TraceWork *work) {
     ColTri tri;
     VuVec point;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (ColSphere_VsTri(point, &work->sphere, &tri)) {
         if (work->list != NULL) {
@@ -102,7 +102,7 @@ void StgCol_InitSphereWork(TraceWork *work, ColSphere *sphere, StgColList *list)
 }
 
 void StgCol_GetZoneBox(ColBox *box, s32 idx) {
-    StgZone *zone = (StgZone *)&D_00387AB0->file[D_00387AB0->zone];
+    StgZone *zone = (StgZone *)&gStage->file[gStage->zone];
     VuVec min = {0.0f, -10000.0f, 0.0f, 1.0f};
     VuVec max = {0.0f, 10000.0f, 0.0f, 1.0f};
 
@@ -149,7 +149,7 @@ void StgCol_TraceZone(s32 idx, s32 first, s32 last, TraceWork *work) {
     ColBox box;
     ColBox part;
     VuVec point;
-    StgZone *zone = (StgZone *)&D_00387AB0->file[D_00387AB0->zone];
+    StgZone *zone = (StgZone *)&gStage->file[gStage->zone];
     s32 isLast;
     s32 *next;
     s32 obj;
@@ -171,7 +171,7 @@ void StgCol_TraceZone(s32 idx, s32 first, s32 last, TraceWork *work) {
             } else {
                 gStgColMisses++;
                 if (!isLast) {
-                    next = &D_00387AB0->file[zone[idx].next];
+                    next = &gStage->file[zone[idx].next];
                     for (i = 0; i < zone[idx].nextNum; i++) {
                         StgCol_GetZoneBox(&box, next[i]);
                         if (ColBox_HasPoint(&box, point)) {
@@ -186,7 +186,7 @@ void StgCol_TraceZone(s32 idx, s32 first, s32 last, TraceWork *work) {
 
 void StgCol_CollectZone(s32 idx, TraceWork *work) {
     StgColResult result;
-    StgZone *zone = (StgZone *)&D_00387AB0->file[D_00387AB0->zone];
+    StgZone *zone = (StgZone *)&gStage->file[gStage->zone];
     s32 obj;
 
     StgCol_SetModeAll();
@@ -202,47 +202,47 @@ s32 StgCol_TraceSegment(ColSeg *seg) {
     s32 first;
     s32 last;
 
-    memset(&D_003885A0, 0, sizeof(D_003885A0));
+    memset(&gStgTraceHit, 0, sizeof(gStgTraceHit));
     StageZone_ClearFlags();
     first = StageZone_FindNear(-1, seg->from);
     last = StageZone_FindNear(-1, seg->to);
-    StgCol_InitSegWork(&D_003885F0, seg);
+    StgCol_InitSegWork(&gStgTraceWork, seg);
     gStgColMisses = 0;
     gStgColVisits = 0;
-    StgCol_TraceZone(first, first, last, &D_003885F0);
-    if (D_003885F0.isHit) {
-        D_003885A0.isHit = 1;
-        sceVu0CopyVector(D_003885A0.pos, D_003885F0.pos);
-        memcpy(&D_003885A0.poly, &D_003885F0.poly, sizeof(ColPoly));
-        D_003885A0.obj = D_003885F0.obj;
+    StgCol_TraceZone(first, first, last, &gStgTraceWork);
+    if (gStgTraceWork.isHit) {
+        gStgTraceHit.isHit = 1;
+        sceVu0CopyVector(gStgTraceHit.pos, gStgTraceWork.pos);
+        memcpy(&gStgTraceHit.poly, &gStgTraceWork.poly, sizeof(ColPoly));
+        gStgTraceHit.obj = gStgTraceWork.obj;
         return 1;
     }
     return 0;
 }
 
 s32 StgCol_GetHitPos(f32 *pos) {
-    if (D_003885F0.isHit) {
-        sceVu0CopyVector(pos, D_003885F0.pos);
+    if (gStgTraceWork.isHit) {
+        sceVu0CopyVector(pos, gStgTraceWork.pos);
         return 1;
     }
     return 0;
 }
 
 StgColHit *StgCol_GetHit(void) {
-    return &D_003885A0;
+    return &gStgTraceHit;
 }
 
 s32 StgCol_CollectSphere(ColSphere *sphere, StgColList *list) {
     s32 zone;
 
-    memset(&D_003885A0, 0, sizeof(D_003885A0));
+    memset(&gStgTraceHit, 0, sizeof(gStgTraceHit));
     StageZone_ClearFlags();
     zone = StageZone_FindNear(-1, sphere->pos);
-    StgCol_InitSphereWork(&D_003885F0, sphere, list);
+    StgCol_InitSphereWork(&gStgTraceWork, sphere, list);
     gStgColMisses = 0;
     gStgColVisits = 0;
-    StgCol_CollectZone(zone, &D_003885F0);
-    return D_003885F0.isHit != 0;
+    StgCol_CollectZone(zone, &gStgTraceWork);
+    return gStgTraceWork.isHit != 0;
 }
 
 s32 StgShadow_AddTri(ShadowWork *work, ColTri *tri, u32 flags) {
@@ -264,12 +264,12 @@ s32 StgShadow_AddTri(ShadowWork *work, ColTri *tri, u32 flags) {
 
 s32 StgShadow_Cb(ColNode *node, ShadowWork *work) {
     ColTri tri;
-    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(gStgColMesh, node->poly);
 
-    if (!(sceVu0InnerProduct(D_00344C60, poly->normal) < 0.0f)) {
+    if (!(sceVu0InnerProduct(gVecUp, poly->normal) < 0.0f)) {
         return 0;
     }
-    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(gStgColMesh, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
     if (poly->flags & 0xA000060) {
         return 0;

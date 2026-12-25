@@ -35,3 +35,11 @@ StgShadow_Collect = 0x0011E5B0; // type:func // guess
 // Counters of the segment trace; nothing reads them.
 gStgColMisses = 0x003876F0; // size:0x4 // guess
 gStgColVisits = 0x003876F4; // size:0x4 // guess
+// The collision mesh that is searched.
+gStgColMesh = 0x00387F28; // guess
+// 0: zones and objects, 1: unbroken objects.
+gStgColMode = 0x00387E88; // guess
+// The last result of the search along a line.
+gStgTraceHit = 0x003885A0; // guess
+// Working values of that search.
+gStgTraceWork = 0x003885F0; // guess

@@ -135,7 +135,7 @@ void WaterWarp_Draw(u8 isHalf, s32 side) {
     PUT(0x30000, GS_TEST_1);
     PUT(0, GS_FBA_1);
     PUT(0x60, GS_TEX1_1);
-    PUT(!(D_003B0850.frame & 1) ? 0x264020E00 : 0x264020000, GS_TEX0_1);
+    PUT(!(gGfxState.frame & 1) ? 0x264020E00 : 0x264020000, GS_TEX0_1);
     PUT(0x80150, GS_FRAME_1);
     PUT(0x1310000E0, GS_ZBUF_1);
     PUT(((u64)(texW - 1) << 16) | ((u64)(texH - 1) << 48), GS_SCISSOR_1);
@@ -159,7 +159,7 @@ void WaterWarp_Draw(u8 isHalf, s32 side) {
     }
     PUT(0x1000000000000004, PKT_AD);
     PUT(0x264022A00, GS_TEX0_1);
-    PUT(!(D_003B0850.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+    PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
     PUT((u64)left | ((u64)(right - 1) << 16) | ((u64)(h - 1) << 48), GS_SCISSOR_1);
     PUT(((u64)texW << 14) | ((u64)texH << 34) | 0xA, GS_CLAMP_1);
     for (i = 0; i < ROWS - 1; i++) {

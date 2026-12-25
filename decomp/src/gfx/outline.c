@@ -69,7 +69,7 @@ void Outline_SetFrame(s32 block, s32 mask) {
 void Outline_ResetRegs(void) {
     GsPacket2 packet;
 
-    packet = (GsPacket2){ GS_HEAD(3), GS_SET(GS_FRAME_1, !(D_003B0850.frame & 1) ? 0x80070 : 0x80000, 0),
+    packet = (GsPacket2){ GS_HEAD(3), GS_SET(GS_FRAME_1, !(gGfxState.frame & 1) ? 0x80070 : 0x80000, 0),
                           GS_SET(GS_XYOFFSET_1, 0x7000, 0x7200) };
     VifList_Add(&packet, sizeof(packet));
 }

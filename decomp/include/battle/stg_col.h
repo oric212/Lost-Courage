@@ -100,6 +100,6 @@ s32 StageObj_IsBroken(s32 obj); /* is broken */
 s32 StageObj_Hit(s32 obj, s32 damage); /* returns whether that breaks it */
 s32 StageObj_GetKind(s32 obj); /* its kind */
 
-extern StgWork *D_00387AB0;
+extern StgWork *gStage;
 
 #endif

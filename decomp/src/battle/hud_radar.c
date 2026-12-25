@@ -129,7 +129,7 @@ u64 *HudRadar_WriteBack(u64 *pkt) {
     pkt[0] = 0x44;
     pkt[1] = GS_ALPHA_1;
     pkt += 2;
-    pkt[0] = !(D_003B0A80.frame & 1) ? 0xA64020E00 : 0xA64020000;
+    pkt[0] = !(gGsState.frame & 1) ? 0xA64020E00 : 0xA64020000;
     pkt[1] = GS_TEX0_1;
     pkt += 2;
     pkt[0] = 0;

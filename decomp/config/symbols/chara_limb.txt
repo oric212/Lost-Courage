@@ -5,3 +5,5 @@ Limb_WrapAngle = 0x0026A440; // type:func // guess
 Limb_StepLink = 0x0026A478; // type:func // guess
 Limb_Init = 0x0026AD80; // type:func // guess
 Limb_Step = 0x0026AF60; // type:func // guess
+// The wind where there is no stage.
+gNoStageWind = 0x00344A00; // guess

@@ -60,8 +60,8 @@ typedef struct {
 
 FilmTex *gFilmTex = NULL;
 
-extern u8 *D_0038B950; /* the strips of the picture, as packets */
-extern FilmScreen D_003B0850;
+extern u8 *gFilmStrips; /* the strips of the picture, as packets */
+extern FilmScreen gGfxState;
 
 void mwPlyInitSfdFx(MWS_PLY_INIT_SFD *init);
 void mwPlyFinishSfdFx(void);
@@ -110,8 +110,8 @@ void FilmTex_WriteQuad(s32 *posA, s32 *posB, s32 *posC, s32 *posD, f32 *colorA, 
 #define INIT_FILM()                                    \
     gFilmTex = Mem_Alloc(sizeof(FilmTex));             \
     memset(gFilmTex, 0, sizeof(FilmTex));              \
-    D_0038B950 = Mem_Alloc(FILM_STRIPS_SIZE);          \
-    memset(D_0038B950, 0, FILM_STRIPS_SIZE);           \
+    gFilmStrips = Mem_Alloc(FILM_STRIPS_SIZE);          \
+    memset(gFilmStrips, 0, FILM_STRIPS_SIZE);           \
     memset(&gFilmTex->init, 0, sizeof(gFilmTex->init)); \
     gFilmTex->init.vhz = 59.94f;                       \
     gFilmTex->init.disp_cycle = 1;                     \
@@ -145,7 +145,7 @@ void FilmTex_Term(void) {
     }
     mwPlyFinishSfdFx();
     EACH_PLAYER(FilmTex_Destroy)
-    FREE(D_0038B950)
+    FREE(gFilmStrips)
     FREE(gFilmTex)
 }
 
@@ -166,7 +166,7 @@ void FilmTex_TermB(void) {
     func_002B26C0(1);
     mwPlyFinishSfdFx();
     EACH_PLAYER(FilmTex_Destroy)
-    FREE(D_0038B950)
+    FREE(gFilmStrips)
     FREE(gFilmTex)
 }
 
@@ -180,15 +180,15 @@ void FilmTex_Update(void) {
 /* The same as Gfx_ShowFrame. */
 void FilmTex_ShowFrame(void) {
     LineTimer_Start();
-    sceGsSwapDBuff(&D_003B0850.db, D_003B0850.frame);
-    GsReg_ShowBuffer(D_003B0850.field, 1);
+    sceGsSwapDBuff(&gGfxState.db, gGfxState.frame);
+    GsReg_ShowBuffer(gGfxState.field, 1);
     sceGsSyncPath(0, 0);
 }
 
 void FilmTex_WaitVsync(void) {
     sceGsSyncPath(0, 0);
     func_002EF360();
-    D_003B0850.frame++;
+    gGfxState.frame++;
 }
 
 void FilmTex_Draw(void) {
@@ -508,10 +508,10 @@ s32 FilmTex_BuildStrips(u8 *image, s32 width, s32 height) {
     for (i = 0; i < width / 16; i++) {
         head[8] = LOW(TRXPOS(i * 16));
         head[9] = HIGH(TRXPOS(i * 16));
-        *(StripHead *)(D_0038B950 + to) = *(StripHead *)head;
-        memcpy(D_0038B950 + to + STRIP_HEAD, image + from, dataSize);
+        *(StripHead *)(gFilmStrips + to) = *(StripHead *)head;
+        memcpy(gFilmStrips + to + STRIP_HEAD, image + from, dataSize);
         from += dataSize;
-        *(StripEnd *)(D_0038B950 + (to + dataSize) + STRIP_HEAD) = end;
+        *(StripEnd *)(gFilmStrips + (to + dataSize) + STRIP_HEAD) = end;
         to += size;
     }
     return size;
@@ -536,7 +536,7 @@ void FilmTex_SendStrips(s32 size, s32 width, s32 height, s32 addr) {
         head.word[8] = LOW(value);
         head.word[9] = HIGH(value);
         VifList_Add(&head, sizeof(head));
-        VifList_AddRef(D_0038B950 + offset, size);
+        VifList_AddRef(gFilmStrips + offset, size);
         offset += size;
     }
 }

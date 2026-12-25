@@ -81,6 +81,6 @@ void DepthAlpha_Draw(DepthPalette *palette) {
     DepthAlpha_CopyScreen(DRAW_BUFFER, DEPTH_BLOCK, 0x380);
     GsReg_SetFrame(DEPTH_FRAME, 8, 0xFFFFFF);
     GsReg_FillRect(0x700, 0x720, 512, 448, 1, 0x3F80000000000000);
-    DepthDraw_Palette(1, (D_003B0850.frame & 1) ? 0 : 0xE00, palette->block, 0x44);
+    DepthDraw_Palette(1, (gGfxState.frame & 1) ? 0 : 0xE00, palette->block, 0x44);
     GsReg_SetFrame(DRAW_BUFFER, 8, 0);
 }

@@ -83,7 +83,7 @@ typedef struct {
     GS_REG(bitbltbuf);
 } TexPacket;
 
-extern VuVec D_00344C40; /* 0, -1, 0, 1 */
+extern VuVec gVecDown; /* 0, -1, 0, 1 */
 
 DrawPart *CharaModel_FindPart(DrawChara *chara, s32 id);
 DrawNode *CharaModel_GetNode(DrawChara *chara, s32 id);
@@ -259,7 +259,7 @@ void Mtx_MakePlaneShadow(VuMtx out, f32 *plane, f32 *light, f32 offset) {
     f32 ax, by, cz;
 
     sceVu0CopyVector(dir, light);
-    sceVu0AddVector(dir, dir, D_00344C40);
+    sceVu0AddVector(dir, dir, gVecDown);
     sceVu0ScaleVectorXYZ(dir, dir, 0.5f);
     x = -dir[0];
     y = -dir[1];

@@ -24,7 +24,7 @@ void Cur_MoveTurnOrder(f32 *pos, f32 *angle, s32 order);
 void Cur_Store(VuMtx mtx);
 
 #define OBJ_FALLS 0x200 /* kind */
-#define OBJ_LIST() STAGE_PART(StageObj, D_00387AB0->obj)
+#define OBJ_LIST() STAGE_PART(StageObj, gStage->obj)
 #define BODY_PLACE(body) ((body)->mtx[3])
 
 /* The axes of something that points along `dir`. */
@@ -180,7 +180,7 @@ s32 StageObj_GetDropPos(f32 *pos, StageObj *obj, s32 idx) {
         return 0;
     }
     {
-        StageInfo *info = D_00387AB0->info;
+        StageInfo *info = gStage->info;
         StageItem *list = (StageItem *)((s32 *)info + info->item);
 
         sceVu0CopyVector(pos, (f32 *)((s32 *)info + list[idx].place / 4));
@@ -207,7 +207,7 @@ void StageObj_ResetAll(s32 flags) {
     u32 i;
 
     if (flags == STAGE_OBJ_BROKEN) {
-        for (i = 0; i < D_00387AB0->objNum; i++) {
+        for (i = 0; i < gStage->objNum; i++) {
             BLOCK_HIDE(obj[i].whole);
             BLOCK_HIDE(obj[i].whole2);
             BLOCK_HIDE(obj[i].whole3);
@@ -219,7 +219,7 @@ void StageObj_ResetAll(s32 flags) {
             obj[i].power = 0;
         }
     } else {
-        for (i = 0; i < D_00387AB0->objNum; i++) {
+        for (i = 0; i < gStage->objNum; i++) {
             BLOCK_SHOW(obj[i].whole);
             BLOCK_SHOW(obj[i].whole2);
             BLOCK_SHOW(obj[i].whole3);
@@ -373,7 +373,7 @@ void StageObj_MarkParts(u8 *mark) {
     u32 j;
     s32 n;
 
-    for (i = 0; i < D_00387AB0->objNum; i++) {
+    for (i = 0; i < gStage->objNum; i++) {
         if (obj[i].flags & STAGE_OBJ_FLYING) {
             f32 fade = StageObj_GetFade((f32)obj[i].time, (f32)obj[i].end);
             s32 *list = STAGE_PART(s32, obj[i].part);
@@ -423,7 +423,7 @@ void StageObj_Update(void) {
     if (gBattle->flags & BATTLE_FLAG_100) {
         return;
     }
-    for (i = 0; i < D_00387AB0->objNum; i++) {
+    for (i = 0; i < gStage->objNum; i++) {
         if (obj[i].flags & STAGE_OBJ_FLYING) {
             s32 isFirst;
             if ((f32)obj[i].time == 0.0f) {
