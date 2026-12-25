@@ -167,15 +167,15 @@ void Jet_SetDelay(void *task, u8 time);
 void Jet_SetRest(void *task, u8 time);
 s32 Jet_IsReady(void *task);
 void Jet_SetKind(void *task, s32 isOn);
-void * func_00190510(Fx6Param *param);
-void func_00190570(void *task);
-void func_00190680(void *task, f32 *pos);
-void func_001907D0(void *task, f32 *dir);
-void func_00190828(void *task, f32 size);
-void func_00190958(void *task, u8 time);
-void func_001909A0(void *task, u8 time);
-void func_00190A30(void *task, s32 isOn);
-s32 func_00190A70(void *task);
+void * Spiral_Create(Fx6Param *param);
+void Spiral_Stop(void *task);
+void Spiral_SetPos(void *task, f32 *pos);
+void Spiral_SetDir(void *task, f32 *dir);
+void Spiral_SetScale(void *task, f32 size);
+void Spiral_SetDelay(void *task, u8 time);
+void Spiral_SetRest(void *task, u8 time);
+void Spiral_SetKind(void *task, s32 isOn);
+s32 Spiral_IsReady(void *task);
 void * func_00194D18(Fx4Param *param);
 void func_00194D90(void *task);
 void func_00194DE0(void *task);
@@ -1022,23 +1022,23 @@ void ShotFx_Update9(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
 
         Vec4_Copy(param.dir, dir);
         Vec4_Copy(param.pos, pos);
-        *task = func_00190510(&param);
-        func_00190958(*task, part->fadeIn);
-        func_001909A0(*task, part->fadeOut);
-        func_00190A30(*task, 1);
+        *task = Spiral_Create(&param);
+        Spiral_SetDelay(*task, part->fadeIn);
+        Spiral_SetRest(*task, part->fadeOut);
+        Spiral_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
-            func_00190680(*task, pos);
+            Spiral_SetPos(*task, pos);
         }
         if (what & FX_SIZE) {
-            func_00190828(*task, size);
+            Spiral_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_001907D0(*task, dir);
+            Spiral_SetDir(*task, dir);
         }
         if (what & FX_END) {
-            func_00190570(*task);
+            Spiral_Stop(*task);
         }
     }
 }
@@ -1507,7 +1507,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 5; i++) {
-            if (!func_00190A70(set->fx9[i])) {
+            if (!Spiral_IsReady(set->fx9[i])) {
                 set->fx9[i] = NULL;
             }
         }
