@@ -387,3 +387,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `bnezl` around a choice: `if (!(x & bit)) { n = c ? A : B; } else { n = B; }`; the other order loads B in front (`func_00227A90`).
 - Two float zeros exchanged: another declaration stands between them (`func_0022B3A8`).
 - The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).
+- `slti` twice for a range, where `if (a < x || a > y)` gives `sltiu`: a `switch` that lists every value (`func_002306F8`).
+- `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`func_002314F8`).
+- `beqz` for `beqzl` in several functions of a block at once: the small helpers that they call stand in front of them in the same original file. That finds file borders: `fighter_blast.c` begins with the helpers at 0x230BB0.
