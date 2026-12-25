@@ -11,34 +11,38 @@ typedef struct {
     void (*update)(EftTask *task);
     void (*init)(EftTask *task, void *param);
     void (*term)(EftTask *task);
-    void *unkC;
+    void (*unkC)(EftTask *task);
     void (*unk10)(EftTask *task);
     void (*draw)(EftTask *task);
 } EftClass; /* 0x18 */
 
 typedef struct {
-    s32 unk0;
+    EftTask *owner;
     EftTask *first;
-} EftGroup;
+    EftTask *last;
+    EftTask *free; /* 0xC */
+    EftTask *tasks; /* 0x10: all of them */
+    u8 *work;
+} EftGroup; /* 0x18 */
 
 struct EftTask {
-    u8 flags; /* bit 0: is about to be freed (guess) */
+    u8 flags; /* bit 0: is about to be freed */
     u8 state;
-    u8 unk2[2];
+    u16 idx;
     s32 hit; /* 0x3F: what it hit, 0x200: that is shown already, 0x4000: hits several times */
-    s16 result;
+    s16 result; /* 0x8 */
     s8 countA;
     s8 hitCount;
     s32 unkC;
     VuVec pos;
-    s32 unk20;
-    EftGroup *group; /* 0x24 */
+    EftGroup *home; /* 0x20: the group in which it is */
+    EftGroup *group; /* its own */
     EftClass *cls;
-    u8 unk2C[4];
+    EftTask *prev;
     EftTask *next; /* 0x30 */
-    u8 unk34[4];
+    EftTask *nextFree;
     void *work; /* 0x38 */
-};
+}; /* 0x40 */
 
 EftGroup *func_001F3048(EftTask *parent, s32 max, s32 workSize);
 EftTask *func_001F3398(EftGroup *group, EftClass *cls, void *param); /* creates a task */

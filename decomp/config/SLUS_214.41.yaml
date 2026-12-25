@@ -140,6 +140,8 @@ options:
     - config/symbols/eft_model_tri.txt
     - config/symbols/eft_math.txt
     - config/symbols/eft_prim.txt
+    - config/symbols/eft_task.txt
+    - config/symbols/eft_tex.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -339,7 +341,9 @@ segments:
       - [0x0EDD98, c, battle/eft_model_tri]
       - [0x0EEDB8, c, battle/eft_math]
       - [0x0EEF28, c, battle/eft_prim]
-      - [0x0F0418, asm, cod/0F0418]
+      - [0x0F2D18, c, battle/eft_task]
+      - [0x0F3768, c, battle/eft_tex]
+      - [0x0F4278, asm, cod/0F4278]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -479,7 +483,7 @@ segments:
       - [0x243550, .data, battle/swirl]
       - [0x243580, .data, battle/swirl_set]
       - [0x2435B0, .data, battle/eft_prim]
-      - [0x2435C0, data, cod/2435C0]
+      - [0x243600, data, cod/243600]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -613,7 +617,8 @@ segments:
       - [0x26F1F0, .rodata, battle/blade_trail]
       - [0x26F240, .rodata, battle/pic_fx]
       - [0x26F260, .rodata, battle/swirl]
-      - [0x26F2A0, rodata, cod/26F2A0]
+      - [0x26F2A0, .rodata, battle/eft_tex]
+      - [0x26F2D0, rodata, cod/26F2D0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -748,7 +753,7 @@ segments:
       - [0x2856C4, .lit4, battle/swirl]
       - [0x2856E0, .lit4, battle/eft_model_tri]
       - [0x2856E8, .lit4, battle/eft_prim]
-      - [0x2856F8, lit4, cod/2856F8]
+      - [0x285758, lit4, cod/285758]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -840,7 +845,9 @@ segments:
       - [0x2878F8, .sdata, battle/swirl]
       - [0x287908, .sdata, battle/swirl_set]
       - [0x28790C, .sdata, battle/eft_heap]
-      - [0x287914, sdata, cod/287914]
+      - [0x287914, .sdata, battle/eft_task]
+      - [0x28791C, .sdata, battle/eft_tex]
+      - [0x287920, sdata, cod/287920]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

@@ -201,7 +201,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1EDB20 | 0x1EDD98 | `src/battle/eft_obj.c` (objects of the effects among the scene's characters) |
 | 0x1EDD98 | 0x1EEDB8 | `src/battle/eft_model_tri.c` (a model's triangles as packets) |
 | 0x1EEDB8 | 0x1EEF28 | `src/battle/eft_math.c` (small calculations) |
-| 0x1EEF28 | 0x1F0418 | `src/battle/eft_prim.c` (register writes, lines and rectangles as packets; probably goes on) |
+| 0x1EEF28 | 0x1F2D18 | `src/battle/eft_prim.c` (register writes, lines, rectangles and pictures in the scene as packets) |
+| 0x1F2D18 | 0x1F3768 | `src/battle/eft_task.c` (the tasks of the effects and their groups) |
+| 0x1F3768 | 0x1F4278 | `src/battle/eft_tex.c` (the pictures of the effects on their way to the graphics chip) |
 
 ## Landmarks in the game's code
 

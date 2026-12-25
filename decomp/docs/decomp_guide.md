@@ -343,3 +343,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `daddu` with a constant like 0xF4343160: the constant is cast to `u64` (`eft_prim.c`).
 - A field that is loaded in front of all stores of a packet is assigned first, one loaded at the very end last (`Prim_DrawRect`).
 - A file that matches as a whole and not after it is cut: a prototype stayed behind in the other part, and the function is now called undeclared (`Prim_DrawRectTurned`).
+- Values kept in registers across a call to an empty function: the function is declared `__attribute__((const))` (`EftTex_CheckNum`; only this form matched).
+- Zeros stored from a float register: `v[3] = 1.0f; v[0] = v[1] = v[2] = 0.0f;` (`EftTask_Init`).
+- A parameter that is calculated again has a variable of its own (`rate` in `eft_prim.c`).

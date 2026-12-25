@@ -141,6 +141,8 @@ options:
     - config/symbols/eft_model_tri.txt
     - config/symbols/eft_math.txt
     - config/symbols/eft_prim.txt
+    - config/symbols/eft_task.txt
+    - config/symbols/eft_tex.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

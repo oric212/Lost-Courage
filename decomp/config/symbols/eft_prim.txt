@@ -15,3 +15,19 @@ Prim_DrawSceneLine = 0x001EFE28; // type:func // guess
 Prim_DrawSceneRect = 0x001F00A8; // type:func // guess
 // The height is stretched by 7 / 6, for pixels that are not square.
 gPrimAspect = 0x003435B0; // size:0x10 // guess
+func_001F0418 = 0x001F0418; // type:func
+// A picture in the scene, turned on the screen, in the place of the order that the caller gives.
+Prim_DrawTurnedOrder = 0x001F0958; // type:func // guess
+func_001F0EE8 = 0x001F0EE8; // type:func
+// Prim_DrawSceneRect, but TEX0 gets another palette.
+Prim_DrawSceneRectClut = 0x001F14D8; // type:func // guess
+// Prim_DrawTurnedOrder with another palette, sorted by its own depth.
+Prim_DrawTurnedClut = 0x001F1868; // type:func // guess
+// Prim_DrawTurnedOrder with another palette.
+Prim_DrawTurnedClutOrder = 0x001F1E10; // type:func // guess
+func_001F23B8 = 0x001F23B8; // type:func
+func_001F2A18 = 0x001F2A18; // type:func
+// Builds three axes from a direction and turns around it, with libvu0.
+Prim_MakeFacingMtxSce = 0x001F2A48; // type:func // guess
+// The same with the game's own functions.
+Prim_MakeFacingMtx = 0x001F2BB0; // type:func // guess

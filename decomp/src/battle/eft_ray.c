@@ -160,7 +160,7 @@ void EftRaySet_Add(RaySet *set, RayParam *param) {
     param->tex = set->tex;
     task = func_001F3398(gEftRay->group, &gEftRayClass, param);
     if (task != NULL) {
-        set->ray[*(u16 *)task->unk2] = task;
+        set->ray[task->idx] = task;
     }
 }
 
