@@ -44,14 +44,14 @@ typedef struct {
 #define CHARA_MOVES(fighter) ((CharaMoves *)(fighter)->chara)
 
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
-void func_0025F130(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_0025F210(void *arg0);
-void func_0025F990(Chara *chara, s32 motion, s32 arg2);
-void func_0025FA60(Chara *chara, s32 motion);
-void func_0025FAF0(Chara *chara, Chara *other, s32 motion);
-void func_0025FBA8(Chara *chara);
-void func_00267550(Chara *chara, s32 arg1, s32 arg2);
-CharaNode *func_00269A40(Chara *chara, s32 idx);
+void MotionFile_ClearMove(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void MotionFile_MoveToStart(void *arg0);
+void CharaMotion_Set(Chara *chara, s32 motion, s32 arg2);
+void CharaMotion_SetMix(Chara *chara, s32 motion);
+void CharaMotion_Borrow(Chara *chara, Chara *other, s32 motion);
+void CharaMotion_UseMix(Chara *chara);
+void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2);
+CharaNode *CharaModel_GetNode(Chara *chara, s32 idx);
 
 /* Settings that a motion's flags ask for. */
 void func_001F9A20(void *arg0, s32 motion) {
@@ -59,11 +59,11 @@ void func_001F9A20(void *arg0, s32 motion) {
         return;
     }
     if (Motion_GetFlags(motion) & 0x100) {
-        func_0025F130(arg0, 1, 1, 1);
+        MotionFile_ClearMove(arg0, 1, 1, 1);
     } else if (Motion_GetFlags(motion) & 0x200) {
-        func_0025F210(arg0);
+        MotionFile_MoveToStart(arg0);
         if (Motion_GetFlags(motion) & 2) {
-            func_0025F130(arg0, 1, 0, 0);
+            MotionFile_ClearMove(arg0, 1, 0, 0);
         }
     }
 }
@@ -71,14 +71,14 @@ void func_001F9A20(void *arg0, s32 motion) {
 /* Starts a motion. */
 void Fighter_StartMotion(Fighter *fighter, s32 motion) {
     if (Motion_GetFlags(motion) & 0x80) {
-        func_0025FAF0(fighter->baseChara, Fighter_Get(Fighter_GetOtherSide(fighter))->baseChara, motion);
+        CharaMotion_Borrow(fighter->baseChara, Fighter_Get(Fighter_GetOtherSide(fighter))->baseChara, motion);
     } else {
-        func_0025F990(fighter->baseChara, motion, 1);
+        CharaMotion_Set(fighter->baseChara, motion, 1);
     }
     CHARA_MOVES(fighter)->flags &= ~0x20;
     CHARA_MOVES(fighter)->flags &= ~0x40;
     if (Fighter_IsBit(fighter, 2, 0x600000)) {
-        func_00267550(fighter->chara, 0, 0);
+        CharaFace_Set(fighter->chara, 0, 0);
     }
     Fighter_SetBit(fighter, 2, 0x200000, 0);
     Fighter_SetBit(fighter, 2, 0x400000, 0);
@@ -91,7 +91,7 @@ void Fighter_StartMotion(Fighter *fighter, s32 motion) {
 }
 
 void func_001F9C10(Fighter *fighter, s32 motion) {
-    func_0025F990(fighter->baseChara, motion, 0);
+    CharaMotion_Set(fighter->baseChara, motion, 0);
     func_001F9A20(CHARA_MOVES(fighter)->motion.unk28, motion);
     Fighter_SetBit(fighter, 2, 0x71, 0);
     Fighter_SetBit(fighter, 2, 4, 1);
@@ -101,7 +101,7 @@ void func_001F9C10(Fighter *fighter, s32 motion) {
 
 /* Changes to the motion that func_001F9D10 set. */
 void func_001F9C90(Fighter *fighter) {
-    func_0025FBA8(fighter->baseChara);
+    CharaMotion_UseMix(fighter->baseChara);
     fighter->motion = fighter->unk8EC;
     CHARA_MOVES(fighter)->flags &= ~0x20;
     CHARA_MOVES(fighter)->flags &= ~0x40;
@@ -111,7 +111,7 @@ void func_001F9C90(Fighter *fighter) {
 
 void func_001F9D10(Fighter *fighter, s32 motion) {
     if (fighter->unk8EC != motion) {
-        func_0025FA60(fighter->baseChara, motion);
+        CharaMotion_SetMix(fighter->baseChara, motion);
         func_001F9A20(CHARA_MOVES(fighter)->motion.unk2C, motion);
     }
     fighter->unk8EC = motion;
@@ -156,7 +156,7 @@ void func_001F9E90(Fighter *fighter) {
         }
         for (bit = 0; bit < 8; bit++) {
             if ((fighter->unk8F4[i] >> bit) & 1) {
-                CharaNode *node = func_00269A40(fighter->chara, i * 8 + bit);
+                CharaNode *node = CharaModel_GetNode(fighter->chara, i * 8 + bit);
 
                 if (node != NULL) {
                     node->old[0] = node->now[0];

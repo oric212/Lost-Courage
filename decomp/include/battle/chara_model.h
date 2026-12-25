@@ -3,7 +3,7 @@
 
 #include "sys/vu0.h"
 
-/* A picture of a set, see func_00286568. */
+/* A picture of a set, see TexFile_Fix. */
 typedef struct {
     u8 unk0[0x38];
     u8 *pixels;

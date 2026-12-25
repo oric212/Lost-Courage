@@ -1,0 +1,24 @@
+// tex_file.c, 0x285E78 to 0x287110: files with pictures.
+// 0x285E78(parts), 0x285FA0(file), 0x286120(file, unused, block), 0x286188(file, idx), 0x286378(out, file, block, num),
+// 0x286420(parts, block): build DMA lists ("ref" tags 0x3, "end" tag 0x7) for a file of packets with pictures and add to the
+// place in each packet; nothing outside calls them.
+TexParts_MakeList = 0x00285E78; // type:func // guess
+TexParts_Read = 0x00285FA0; // type:func // guess
+TexParts_ReadTo = 0x00286120; // type:func // guess
+TexParts_ReadPair = 0x00286188; // type:func // guess
+TexParts_ReadPairs = 0x00286378; // type:func // guess
+TexParts_Move = 0x00286420; // type:func // guess
+// 0x286490(size): the callers put it into the fields of TEX0 for the logarithm of width and height
+TexSize_GetLog2 = 0x00286490; // type:func // guess
+// 0x286568(out, file, base): makes addresses of the offsets, called for each file with pictures
+TexFile_Fix = 0x00286568; // type:func // guess
+// 0x2865F0 to 0x286FD0: send pictures and palettes with a packet that sets BITBLTBUF (register 0x50)
+TexFile_SendAll = 0x002865F0; // type:func // guess
+TexFile_SendOne = 0x00286768; // type:func // guess
+TexEntry_Send = 0x002868A8; // type:func // guess
+TexFile_SendSome = 0x002869B0; // type:func // guess
+TexFile_PlaceSome = 0x00286B60; // type:func // guess
+TexFile_PlaceAll = 0x00286D08; // type:func // guess
+TexFile_PlaceOne = 0x00286E88; // type:func // guess
+// 0x286FD0(palette, block): writes the packet that sends a palette of 16 by 16 colours to `block`
+DepthPalette_Init = 0x00286FD0; // type:func // guess

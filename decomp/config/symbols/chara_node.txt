@@ -1,0 +1,12 @@
+// Parts of the models (src/battle/chara_node.c).
+CharaModel_CountUsed = 0x002699C0; // type:func // guess
+// 0x269A08(chara, id): the part in the file; 0x269A40: the part in play.
+CharaModel_FindPart = 0x00269A08; // type:func // guess
+CharaModel_GetNode = 0x00269A40; // type:func // guess
+// 0x269B80(chara, idx): 18 parts by a number of their own; used by the hit tests.
+CharaModel_GetHitNode = 0x00269B80; // type:func // guess
+// 0x269CD8(chara, id): bits 1, 5, 6, 7 of the flags hide some parts.
+CharaModel_IsNodeShown = 0x00269CD8; // type:func // guess
+// 0x269F00(mode, data, blocks, lowest block, lowest palette): puts the place in the chip's memory into the TEX0 values of the file's packets.
+CharaModel_MoveTex = 0x00269F00; // type:func // guess
+CharaModel_GetNodeKind = 0x0026A1C0; // type:func // guess

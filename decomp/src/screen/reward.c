@@ -98,7 +98,7 @@ void Reward_SetFaces(void) {
 
 #define LOAD_TEX(part)                                       \
     tex = (ScreenTex *)ARCHIVE_PART(gReward->archive, part); \
-    func_00286568(&tex, (u32 *)tex, (u32 *)tex)
+    TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex)
 
 void Reward_Init(s32 *isWon, s32 kind) {
     s32 value[EDIT_VALUES];
@@ -214,7 +214,7 @@ void Reward_Init(s32 *isWon, s32 kind) {
     gReward->faces = func_002B24C8(ARCHIVE_PART(gReward->archive, 15), NULL, 0);
     for (i = 0; i < FACES; i++) {
         tex = (ScreenTex *)ARCHIVE_PART(gReward->faces, i + 1);
-        func_00286568(&tex, (u32 *)tex, (u32 *)tex);
+        TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex);
     }
     gReward->names = ARCHIVE_PART(gReward->archive, 18);
     gReward->forms = ARCHIVE_PART(gReward->archive, 19);

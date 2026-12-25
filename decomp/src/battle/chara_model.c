@@ -18,12 +18,12 @@ CharaModelWork *gCharaModels = NULL;
 
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
-void func_002604A8(CharaModel *model);
-void func_002673C0(CharaModel *model);
-ModelExtra *func_002696C0(void); /* a free one */
-void func_00269F00(u8 mode, void *data, s32 vramA, s32 vramB, s32 vramC, s32 vramD, u32 a, u32 b);
-void func_0026A378(CharaModel *model);
-void func_00286568(ModelTex **out, void *file, void *base); /* turns a file's offsets into addresses */
+void PoseBody_Init(CharaModel *model);
+void CharaFace_Reset(CharaModel *model);
+ModelExtra *CharaShadow_Alloc(void); /* a free one */
+void CharaModel_MoveTex(u8 mode, void *data, s32 vramA, s32 vramB, s32 vramC, s32 vramD, u32 a, u32 b);
+void CharaSway_Init(CharaModel *model);
+void TexFile_Fix(ModelTex **out, void *file, void *base); /* turns a file's offsets into addresses */
 
 s32 CharaModel_FindView(CharaModel *model) {
     s32 i;
@@ -391,30 +391,30 @@ void CharaModel_Setup(CharaModel *model) {
     draw->unkB0 = files->data->unk34 == 0.0f ? 120.0f : files->data->unk34;
     draw->unkB4 = files->data->unk38 == 0.0f ? 40.0f : files->data->unk38;
     draw->unkB8 = files->data->unk3C == 0.0f ? 120.0f : files->data->unk3C;
-    func_00286568(&files->tex, files->texFile, files->texFile);
+    TexFile_Fix(&files->tex, files->texFile, files->texFile);
     if (HAS_PART(desc->file, 5)) {
         files->texB = (ModelTex *)GET_PART(desc->file, 5);
-        func_00286568(&files->texB, files->texB, files->texB);
+        TexFile_Fix(&files->texB, files->texB, files->texB);
     } else {
         files->texB = NULL;
     }
     if (HAS_PART(desc->file, 6)) {
         files->texC = (ModelTex *)GET_PART(desc->file, 6);
-        func_00286568(&files->texC, files->texC, files->texC);
+        TexFile_Fix(&files->texC, files->texC, files->texC);
     } else {
         files->texC = NULL;
     }
     if (HAS_PART(desc->file, 1)) {
         files->texD = (ModelTex *)GET_PART(desc->file, 1);
-        func_00286568(&files->texD, files->texD, files->texD);
+        TexFile_Fix(&files->texD, files->texD, files->texD);
     } else {
         files->texD = NULL;
     }
     if (!(files->data->flags & MODEL_FLAG_READY)) {
-        func_00269F00(0, files->mesh, draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0x7FFFFFFF, 0x7FFFFFFF);
+        CharaModel_MoveTex(0, files->mesh, draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0x7FFFFFFF, 0x7FFFFFFF);
         for (i = 0; i < 11; i++) {
             if (files->unk738[i] != NULL) {
-                func_00269F00(1, files->unk738[i], draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0, 0);
+                CharaModel_MoveTex(1, files->unk738[i], draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0, 0);
             }
         }
         draw->slot = ModelSlot_Alloc();
@@ -438,7 +438,7 @@ void CharaModel_Setup(CharaModel *model) {
     CharaModel_LoadColors(model, draw->slot);
     CharaModel_MakeNodes(model);
     if (HAS_PART(desc->file, 23)) {
-        func_0026A378(model);
+        CharaSway_Init(model);
     }
     CharaModel_SetDraw(model, 0);
     sceVu0CopyVector(coord->pos, D_00344BE0);
@@ -451,8 +451,8 @@ void CharaModel_Setup(CharaModel *model) {
     coord->unk54 = 1.0f;
     *(f32 *)&unkD60[0x24] = 1.0f;
     model->unkBE8 = 2.0f;
-    func_002604A8(model);
-    func_002673C0(model);
+    PoseBody_Init(model);
+    CharaFace_Reset(model);
 }
 
 /* The voices again, from a file of the battle. */
@@ -493,7 +493,7 @@ void CharaModel_Create(s32 idx, CharaModel *model, ModelDesc *desc, u8 hasExtra)
     model->desc = desc;
     CharaModel_Setup(model);
     if (hasExtra) {
-        *extra = func_002696C0();
+        *extra = CharaShadow_Alloc();
     }
 }
 
@@ -508,7 +508,7 @@ void CharaModel_Change(CharaModel *model, ModelData *data, ModelTex *tex) {
         files->model = data;
         files->data = data;
         files->mesh = (u8 *)data + data->mesh;
-        func_00269F00(0, files->mesh, draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0x7FFFFFFF, 0x7FFFFFFF);
+        CharaModel_MoveTex(0, files->mesh, draw->vramA, draw->vramB, 0x3D40, draw->vramE, 0x7FFFFFFF, 0x7FFFFFFF);
         if (files->data->flags & MODEL_FLAG_1000000) {
             draw->flags = 0x2001E;
         } else {
@@ -524,7 +524,7 @@ void CharaModel_Change(CharaModel *model, ModelData *data, ModelTex *tex) {
         ModelSlot_Free(draw->slot);
         draw->slot = ModelSlot_Alloc();
         files->texFile = tex;
-        func_00286568(&files->tex, files->texFile, files->texFile);
+        TexFile_Fix(&files->tex, files->texFile, files->texFile);
         CharaModel_NumberColors(model, draw->slot);
         CharaModel_LoadColors(model, draw->slot);
     }

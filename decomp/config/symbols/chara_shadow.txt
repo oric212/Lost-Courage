@@ -1,0 +1,27 @@
+// Shadows on the stage (src/battle/chara_shadow.c). Work: gCharaShadow, seven shadows of 0x20C0 bytes, then the light.
+// 0x2684D0: clears the edge of the shadow's picture (guess).
+CharaShadow_DrawFrame = 0x002684D0; // type:func // guess
+CharaShadow_BeginDraw = 0x00268710; // type:func // guess
+CharaShadow_BeginPicture = 0x00268900; // type:func // guess
+// 0x268B28: words that a packet for so many triangles needs.
+CharaShadow_GetSize = 0x00268B28; // type:func // guess
+CharaShadow_GetZoom = 0x00268BC8; // type:func // guess
+CharaShadow_SetSize = 0x00268C98; // type:func // guess
+CharaShadow_SetView = 0x00268D50; // type:func // guess
+CharaShadow_SetProj = 0x00268E30; // type:func // guess
+CharaShadow_DrawChara = 0x00268F60; // type:func // guess
+// 0x2690C0(packet, num, tri): the triangles that 0x269400 collected.
+CharaShadow_MakePacket = 0x002690C0; // type:func // guess
+CharaShadow_GetFar = 0x002693A0; // type:func // guess
+// 0x269400: the triangles of the stage under a model (StgShadow_Collect).
+CharaShadow_Collect = 0x00269400; // type:func // guess
+// 0x2695E8: called by CharaWork_Init and CharaWork_Term.
+CharaShadow_Init = 0x002695E8; // type:func // guess
+CharaShadow_Alloc = 0x002696C0; // type:func // guess
+CharaShadow_Term = 0x00269708; // type:func // guess
+CharaShadow_Stub = 0x00269778; // type:func // guess
+CharaShadow_Paint = 0x00269798; // type:func // guess
+CharaShadow_Draw = 0x00269848; // type:func // guess
+CharaShadow_EndFrame = 0x00269948; // type:func // guess
+// The memory of 0xE560 bytes that CharaShadow_Init takes.
+gCharaShadow = 0x00387A44; // size:0x4 // guess

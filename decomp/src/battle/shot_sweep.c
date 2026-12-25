@@ -64,7 +64,7 @@ typedef struct {
 
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
+void ColSeg_Set(ColSeg *seg, f32 *from, f32 *to);
 f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
@@ -217,8 +217,8 @@ void ShotSweep_AddHit(EftTask *task) {
     effect->flags |= 0x40;
     cur = EftHitArena_AllocBeam();
     prev = EftHitArena_AllocBeam();
-    func_00295988(cur, work->from, work->pos, radius);
-    func_00295988(prev, work->from, work->prevPos, radius);
+    ColCapsule_Set(cur, work->from, work->pos, radius);
+    ColCapsule_Set(prev, work->from, work->prevPos, radius);
     EftHit_SetShapeBeams(effect, cur, prev);
     EftHit_Add(effect);
 }
@@ -333,7 +333,7 @@ void ShotSweep_Update(EftTask *task) {
 
             Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             ShotSweep_UpdateAim(task);
-            func_00295CC0(&seg, work->from, work->pos);
+            ColSeg_Set(&seg, work->from, work->pos);
             if (StgCol_TraceSegment(&seg)) {
                 ShotSweep_AddMark(task);
             }

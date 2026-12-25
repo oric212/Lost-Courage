@@ -313,7 +313,7 @@ void CharaEdit_Load(void) {
     case 3:
         func_002B24C8(gCharaEdit->packed, gCharaEdit->portrait, 0);
         tex = (ScreenTex *)gCharaEdit->portrait;
-        func_00286568(&tex, (u32 *)tex, (u32 *)tex);
+        TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex);
         gCharaEdit->picture1[4] = TEX_PICTURE(tex, 0);
         gCharaEdit->flags |= EDIT_PICTURE;
         gCharaEdit->loadState = 4;
@@ -350,7 +350,7 @@ static inline void CharaEdit_SetValues(void) {
 
 #define LOAD_TEX(part)                                             \
     tex = (ScreenTex *)ARCHIVE_PART(gCharaEdit->archive, part);    \
-    func_00286568(&tex, (u32 *)tex, (u32 *)tex)
+    TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex)
 
 void CharaEdit_Init(s32 idx) {
     ScreenTex *tex = NULL;
@@ -456,7 +456,7 @@ void CharaEdit_Init(s32 idx) {
         gCharaEdit->faces = func_002B24C8(ARCHIVE_PART(gCharaEdit->archive, 41), NULL, 0);
         for (i = 0; i < EDIT_FACES; i++) {
             tex = (ScreenTex *)ARCHIVE_PART(gCharaEdit->faces, i + 1);
-            func_00286568(&tex, (u32 *)tex, (u32 *)tex);
+            TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex);
         }
     }
     gCharaEdit->list[0] = (CharaEntry *)(ARCHIVE_PART(gCharaEdit->archive, 21) + 1);

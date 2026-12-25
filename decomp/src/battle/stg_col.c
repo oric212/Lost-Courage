@@ -29,9 +29,9 @@ typedef struct {
 
 s32 func_0020AA78(s32 idx);
 s32 func_0020AB00(s32 idx);
-void func_002605A0(Chara *chara, s32 kind);
-void func_00260A50(Chara *chara);
-void func_00260D48(Chara *chara);
+void PoseBody_Place(Chara *chara, s32 kind);
+void CharaPose_MakeMatrix(Chara *chara);
+void CharaPose_MakeNodes(Chara *chara);
 
 extern u8 D_00387E88;    /* 0: zones and objects, 1: unbroken objects */
 extern void *D_00387F28; /* the mesh that is searched */
@@ -40,11 +40,11 @@ void StgGround_ExtendBoxDown(ColBox *box) {
     VuVec center;
     VuVec half;
 
-    func_0028D0A0(box, center);
-    func_0028D0F8(box, half);
+    ColBox_GetCenter(box, center);
+    ColBox_GetHalf(box, half);
     half[1] = (half[1] * 2.0f + 8000.0f) * 0.5f;
     center[1] = box->min[1] + half[1];
-    func_0028CF10(box, center, half);
+    ColBox_Set(box, center, half);
 }
 
 s32 StgGround_TestTri(StgGround *ground, ColTri *tri, u32 flags, f32 top) {
@@ -81,13 +81,13 @@ s32 StgGround_TestTri(StgGround *ground, ColTri *tri, u32 flags, f32 top) {
 
 s32 StgGround_Cb(ColNode *node, GroundWork *work) {
     ColTri tri;
-    ColPoly *poly = func_0028D320(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
     if (sceVu0InnerProduct(D_00344C60, poly->normal) < 0.0f) {
-        func_0028D298(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+        ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
         sceVu0CopyVector(tri.normal, poly->normal);
         return StgGround_TestTri(work->ground, &tri, poly->flags, work->top) != 0;
     }
@@ -104,7 +104,7 @@ void StgGround_Probe(s32 zone, ColBox *box, StgGround *ground, f32 top) {
     if (ground != NULL) {
         ground->y = FAR;
     }
-    func_0028D0A0(box, center);
+    ColBox_GetCenter(box, center);
     area = *box;
     StgGround_ExtendBoxDown(&area);
     memset(&work, 0, sizeof(work));
@@ -126,7 +126,7 @@ void StgGround_UpdateFighter(Chara *chara) {
     if (sphere != NULL) {
         sceVu0CopyVector(center, coord->unk20);
         center[1] = sphere->pos[1];
-        func_0028CF10(&box, center, half);
+        ColBox_Set(&box, center, half);
         contact->ground.x = coord->unk20[0];
         contact->ground.y = coord->unk20[1];
         contact->ground.z = coord->unk20[2];
@@ -150,7 +150,7 @@ s32 StgCol_QueryZone(StgColResult *result, StgZone *zone, ColBox *box, void *wor
     memset(result, 0, sizeof(*result));
     if (D_00387E88 == 0) {
         D_00387F28 = &D_00387AB0->file[zone->mesh];
-        if (func_0028DB40(D_00387F28, box, work, func)) {
+        if (ColTree_Visit(D_00387F28, box, work, func)) {
             result->isHit = 1;
             result->isZoneHit = 1;
         }
@@ -167,7 +167,7 @@ s32 StgCol_QueryZone(StgColResult *result, StgZone *zone, ColBox *box, void *wor
             continue;
         }
         D_00387F28 = &D_00387AB0->file[zoneObj[i].mesh];
-        if (func_0028DB40(D_00387F28, box, work, func)) {
+        if (ColTree_Visit(D_00387F28, box, work, func)) {
             result->isHit = 1;
             result->meshMask |= 1L << i;
             result->isObjHit = 1;
@@ -195,14 +195,14 @@ s32 StgCol_SweepCb(ColNode *node, SweepWork *work) {
     ColTri tri;
     VuVec pos = {0.0f, 0.0f, 0.0f, 1.0f};
     f32 time;
-    ColPoly *poly = func_0028D320(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
 
     if (poly->flags & 0xC000060) {
         return 0;
     }
-    func_0028D298(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
-    if (func_002927E8(&work->sweep, &tri, pos, &time)) {
+    if (ColSweep_VsTri(&work->sweep, &tri, pos, &time)) {
         if (time < work->time) {
             work->time = time;
             work->isHit = 1;
@@ -222,10 +222,10 @@ s32 StgCol_TraceSphere(s32 zone, ColCapsule *path, f32 *pos, f32 *time, ColTri *
     ColSeg longer;
     StgZone *z = StageZone_Get(zone);
 
-    func_00294788(&box, path);
+    ColBox_FromCapsule(&box, path);
     memset(&work, 0, sizeof(work));
     work.sweep.path = *path;
-    func_00294BE0(&longer, dir, &work.sweep.path);
+    ColSeg_FromCapsuleDir(&longer, dir, &work.sweep.path);
     work.sweep.path.from[0] -= dir[0] * path->radius * 2.0f;
     work.sweep.path.from[1] -= dir[1] * path->radius * 2.0f;
     work.sweep.path.from[2] -= dir[2] * path->radius * 2.0f;
@@ -282,7 +282,7 @@ void StgCol_StepSphere(ColSphere *sphere, ColBox *box, f32 *step) {
 
     sceVu0AddVector(sphere->pos, sphere->pos, step);
     half[2] = half[1] = half[0] = sphere->radius + 0.1f;
-    func_0028CF10(box, sphere->pos, half);
+    ColBox_Set(box, sphere->pos, half);
 }
 
 void StgCol_PushSphere(ColSphere *sphere, ColBox *box, f32 *point) {
@@ -296,20 +296,20 @@ void StgCol_PushSphere(ColSphere *sphere, ColBox *box, f32 *point) {
     sceVu0ScaleVector(push, diff, (sphere->radius - dist) / dist);
     sceVu0AddVector(sphere->pos, sphere->pos, push);
     half[2] = half[1] = half[0] = sphere->radius + 1.1f;
-    func_0028CF10(box, sphere->pos, half);
+    ColBox_Set(box, sphere->pos, half);
 }
 
 s32 StgCol_PushCb(ColNode *node, PushWork *work) {
     ColTri tri;
     VuVec point = {0.0f, 0.0f, 0.0f, 1.0f};
-    ColPoly *poly = func_0028D320(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
 
     if (poly->flags & 0x8000000) {
         return 0;
     }
-    func_0028D298(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
-    if (func_002946D8(point, &work->sphere, &tri)) {
+    if (ColSphere_VsTri(point, &work->sphere, &tri)) {
         StgCol_PushSphere(&work->sphere, &work->box, point);
         work->poly = *poly;
         work->isHit = 1;
@@ -391,10 +391,10 @@ s32 StgCol_MoveFighter(Chara *chara, PushWork *work, s32 zone, s32 num, f32 *ste
         coord->pos[1] -= body->push[1];
         coord->pos[2] -= body->push[2];
         coord->pos[3] = 1.0f;
-        func_00260A50(chara);
-        func_00260D48(chara);
+        CharaPose_MakeMatrix(chara);
+        CharaPose_MakeNodes(chara);
         if (isReset) {
-            func_002605A0(chara, 0);
+            PoseBody_Place(chara, 0);
         } else {
             sceVu0CopyVector(sphere->pos, ball->pos);
         }
@@ -429,7 +429,7 @@ void StgCol_UpdateFighter(Chara *chara, u8 isReset) {
     contact->flags &= ~0x20;
     contact->flags &= ~0x40;
     if (isReset) {
-        func_002605A0(chara, 0);
+        PoseBody_Place(chara, 0);
     } else if (chara->stageSize != NULL) {
         f32 radius = chara->stageSize->radius;
 

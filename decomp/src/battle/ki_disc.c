@@ -1324,14 +1324,14 @@ void KiDisc_AddHit(EftTask *task) {
     radius = effect->blast->size;
     cur = EftHitArena_AllocBeam();
     prev = EftHitArena_AllocBeam();
-    func_00295988(cur, work->prevPos, work->pos, radius);
-    func_00295988(prev, work->prevPos2, work->prevPos, radius);
+    ColCapsule_Set(cur, work->prevPos, work->pos, radius);
+    ColCapsule_Set(prev, work->prevPos2, work->prevPos, radius);
     EftHit_SetShapeBeams(effect, cur, prev);
     EftHit_Add(effect);
 }
 
 static __inline__ void KiDisc_SetBeam(ColCapsule *beam, f32 *from, f32 *to) {
-    func_00295988(beam, from, to, 1.0f);
+    ColCapsule_Set(beam, from, to, 1.0f);
 }
 
 void KiDisc_AddShotHit(EftTask *task) {

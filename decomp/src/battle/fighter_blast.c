@@ -121,7 +121,7 @@ s32 Large_GetKi(Fighter *fighter, s32 attack); /* its ki */
 s32 func_00241778(Fighter *fighter, s32 attack);
 f32 Large_GetChargeTime(Fighter *fighter, s32 attack); /* seconds to charge it (guess) */
 f32 Large_GetFlySpeed(Fighter *fighter, s32 attack); /* the speed of a flight with it (guess) */
-s32 func_0025FD60(Chara *chara, s64 marks, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, s64 marks, s32 arg2, s32 arg3);
 f32 Vec_Length(f32 *v); /* length */
 void Fighter_StartMotion(Fighter *fighter, s32 motion); /* starts a motion */
 void func_001F9D10(Fighter *fighter, s32 motion); /* mixes a second motion in (guess) */
@@ -132,8 +132,8 @@ void func_0020D048(f32 *pos, f32 near, f32 far, f32 power, f32 time);
 void func_0020D240(f32 *pos, f32 near, f32 far, f32 power, f32 time);
 s32 Tech_GetKind(Fighter *fighter, s32 attack); /* values of its attacks */
 s32 func_00241050(Fighter *fighter, s32 attack);
-s32 func_0025FBE8(Chara *chara, s64 mark);
-void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
+s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 void FighterView_StartFlight(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lookWay, f32 *aim, f32 *aimWay,
                              s32 fromNode, s32 fromNodeEnd, s32 aimNode, s32 aimNodeEnd, f32 yaw, f32 yawWay,
                              f32 pitch, f32 pitchWay, f32 dist, f32 distWay, s32 time, s32 flags); /* moves the view */
@@ -200,10 +200,10 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
     switch (step) {
         case 0:
             if (Large_GetFlags(fighter, attack) & 0x800000) {
-                s32 num = func_0025FD60(fighter->chara, 0x400, 0, 2);
+                s32 num = CharaMotion_GetMark(fighter->chara, 0x400, 0, 2);
 
                 if (num == 1) {
-                    s32 frame = func_0025FD60(fighter->chara, 0x400, 0, 0) - 4;
+                    s32 frame = CharaMotion_GetMark(fighter->chara, 0x400, 0, 0) - 4;
 
                     if (frame < 0) {
                         frame = 0;
@@ -218,7 +218,7 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
                         }
                     }
                 } else if (num >= 2) {
-                    if (func_0025FBE8(fighter->chara, 0x400)) {
+                    if (CharaMotion_HasMark(fighter->chara, 0x400)) {
                         if (Large_GetFlags(fighter, attack) & 0x4000000) {
                             func_0020D048(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 10.0f, 0.1f);
                             func_0020D240(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 1.0f, 0.2f);
@@ -271,7 +271,7 @@ void func_002310B8(Fighter *fighter, s32 attack, s32 step) {
         dir[1] = 0.0f;
         dir[2] = -cosf(Fighter_GetBody(fighter)->unk10[1]);
         sceVu0ScaleVector(dir, dir, 0.5f);
-        func_0026A2B0(fighter->chara, dir, 4.0f);
+        CharaSway_Push(fighter->chara, dir, 4.0f);
     }
 }
 
@@ -285,14 +285,14 @@ void func_00231188(Fighter *fighter, s32 attack, s32 idx) {
         }
         func_001F9D10(fighter, idx + attack * 34 + 0xEF);
         if (MOTION_DATA(fighter->chara) != NULL) {
-            RUSH(fighter, 0) += func_0025FD60(fighter->chara, 0x200000000, 1, 2);
-            if (func_0025FD60(fighter->chara, 0x20000, 1, 2) > 0) {
-                RUSH(fighter, 6) += func_0025FD60(fighter->chara, 0x20000, 1, 0);
+            RUSH(fighter, 0) += CharaMotion_GetMark(fighter->chara, 0x200000000, 1, 2);
+            if (CharaMotion_GetMark(fighter->chara, 0x20000, 1, 2) > 0) {
+                RUSH(fighter, 6) += CharaMotion_GetMark(fighter->chara, 0x20000, 1, 0);
             } else {
                 RUSH(fighter, 6) += MOTION_DATA(fighter->chara)[1] + 1.0f;
             }
-            if (func_0025FD60(fighter->chara, 0x40000, 1, 2) > 0) {
-                RUSH(fighter, 7) += func_0025FD60(fighter->chara, 0x40000, 1, 1);
+            if (CharaMotion_GetMark(fighter->chara, 0x40000, 1, 2) > 0) {
+                RUSH(fighter, 7) += CharaMotion_GetMark(fighter->chara, 0x40000, 1, 1);
             } else {
                 RUSH(fighter, 7) += MOTION_DATA(fighter->chara)[1] + 1.0f;
             }
@@ -431,7 +431,7 @@ void func_002314F8(Fighter *fighter) {
                 }
             }
             frame = Fighter_GetMotionFrame(fighter);
-            if (frame < func_0025FD60(fighter->chara, 0x400, 0, 0)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 0x400, 0, 0)) {
                 func_00230C60(fighter, 1);
             }
             if (func_001FA2E0(fighter)) {
@@ -639,7 +639,7 @@ void func_00231F40(Fighter *fighter) {
                     Fighter_SetBit(fighter, 6, 4, 1);
                 }
             }
-            if (Fighter_GetMotionFrame(fighter) < func_0025FD60(fighter->chara, 0x400, 0, 0)) {
+            if (Fighter_GetMotionFrame(fighter) < CharaMotion_GetMark(fighter->chara, 0x400, 0, 0)) {
                 isCharging = 1;
             } else {
                 isCharging = func_00241170(fighter, attack) != 0;
@@ -1205,7 +1205,7 @@ void func_00233A90(Fighter *fighter) {
         }
         fighter->unk9C4 = damage;
         fighter->unk9C8 = damage;
-        fighter->unk9D0 = func_0025FD60(fighter->chara, 0x200000000, 0, 2);
+        fighter->unk9D0 = CharaMotion_GetMark(fighter->chara, 0x200000000, 0, 2);
         fighter->unk9CC = fighter->unk9C4 / (fighter->unk9D0 + 5);
         fighter->unk9D4 = 0x8000;
         switch (attack) {

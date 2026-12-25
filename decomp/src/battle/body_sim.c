@@ -177,7 +177,7 @@ void Sim_Collect(SimBody *list) {
         func_002971E8(&cur->body);
         if (!cur->isAtRest) {
             if (cur->body.contacts != NULL && Stage_IsUsed()) {
-                func_00295D70(&sphere, cur->body.sphere.pos, cur->body.sphere.radius + cur->body.fall + 0.1f);
+                ColSphere_Set(&sphere, cur->body.sphere.pos, cur->body.sphere.radius + cur->body.fall + 0.1f);
                 StgCol_CollectSphere(&sphere, cur->body.contacts);
             }
             cur->drag = DRAG_AIR;
@@ -216,7 +216,7 @@ void Sim_Collide(SimBody *list) {
                 VuVec diff;
                 VuVec pos;
 
-                if (func_002946D8(point, &cur->body.sphere, &cur->body.contacts->tri[i])) {
+                if (ColSphere_VsTri(point, &cur->body.sphere, &cur->body.contacts->tri[i])) {
                     f32 dist;
                     f32 depth;
 

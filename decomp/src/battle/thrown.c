@@ -434,8 +434,8 @@ void Thrown_AddBlastHit(EftTask *task) {
     radius = work->size;
     cur = EftHitArena_AllocBeam();
     prev = EftHitArena_AllocBeam();
-    func_00295988(cur, work->prevPos, work->pos, radius);
-    func_00295988(prev, work->prevPos2, work->prevPos, radius);
+    ColCapsule_Set(cur, work->prevPos, work->pos, radius);
+    ColCapsule_Set(prev, work->prevPos2, work->prevPos, radius);
     EftHit_SetShapeBeams(effect, cur, prev);
     EftHit_Add(effect);
 }
@@ -459,8 +459,8 @@ void Thrown_AddHit(EftTask *task) {
     }
     cur = EftHitArena_AllocBeam();
     prev = EftHitArena_AllocBeam();
-    func_00295988(cur, work->prevPos, work->pos, radius);
-    func_00295988(prev, work->prevPos2, work->prevPos, radius);
+    ColCapsule_Set(cur, work->prevPos, work->pos, radius);
+    ColCapsule_Set(prev, work->prevPos2, work->prevPos, radius);
     EftHit_SetShapeBeams(effect, cur, prev);
     EftHit_Add(effect);
 }

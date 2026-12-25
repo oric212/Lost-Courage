@@ -270,7 +270,7 @@ s32 func_00218128(Fighter *fighter, u32 idx);
 s32 Fighter_GetAttackNum(Fighter *fighter); /* number of its attack, or -1 */
 MeleeParam *func_0023EA20(Fighter *fighter); /* the values of its attack */
 MeleeParam *func_0023EA80(Fighter *fighter, s32 idx);
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3); /* how many parts of the body hit (guess) */
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3); /* how many parts of the body hit (guess) */
 
 s32 Melee_GetPower(Fighter *fighter) {
     return func_0023EA20(fighter)->unk2A;
@@ -285,7 +285,7 @@ s32 Melee_GetDamage(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)Fighter_GetAttackNum(fighter) < COMBO_NUM) {
         damage -= damage * 3.0f / 10.0f;
     }
-    hits = func_0025FD60(fighter->chara, 1, 0, 2);
+    hits = CharaMotion_GetMark(fighter->chara, 1, 0, 2);
     if (hits > 0) {
         damage /= hits;
     }
@@ -301,7 +301,7 @@ s32 Melee_GetGuardDamage(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)Fighter_GetAttackNum(fighter) < COMBO_NUM) {
         damage -= damage * 3.0f / 10.0f;
     }
-    hits = func_0025FD60(fighter->chara, 1, 0, 2);
+    hits = CharaMotion_GetMark(fighter->chara, 1, 0, 2);
     if (hits > 0) {
         damage /= hits;
     }
@@ -318,7 +318,7 @@ s32 Melee_GetKiSteal(Fighter *fighter) {
 
 s32 func_0023ED10(Fighter *fighter) {
     s32 value = func_0023EA20(fighter)->unk10;
-    s32 hits = func_0025FD60(fighter->chara, 1, 0, 2);
+    s32 hits = CharaMotion_GetMark(fighter->chara, 1, 0, 2);
 
     if (hits > 0) {
         value /= hits;
@@ -335,7 +335,7 @@ s32 Melee_GetKiDamage(Fighter *fighter) {
 
 s32 Melee_GetPowerGain(Fighter *fighter) {
     s32 value = func_0023EA20(fighter)->unk1C;
-    s32 hits = func_0025FD60(fighter->chara, 1, 0, 2);
+    s32 hits = CharaMotion_GetMark(fighter->chara, 1, 0, 2);
 
     if (hits > 0) {
         value /= hits;

@@ -53,7 +53,7 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_00286568(void *out, void *file, void *base); /* turns a file's offsets into addresses (guess) */
+void TexFile_Fix(void *out, void *file, void *base); /* turns a file's offsets into addresses (guess) */
 void VifList_Add(void *packet, s32 size);
 void VifList_AddRef(void *data, s32 size);
 void EftTex_Send(TexEntry *entry, s32 block, s32 clut);
@@ -238,7 +238,7 @@ void EftTex_CheckNum(s32 num, s32 max) {
         s32 i; \
 \
         memset(set, 0, sizeof(*(set))); \
-        func_00286568(&data, file, file); \
+        TexFile_Fix(&data, file, file); \
         (set)->num = data->num; \
         EftTex_CheckNum((set)->num, max); \
         for (i = 0; i < (set)->num; i++) { \

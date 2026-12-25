@@ -57,7 +57,7 @@ void PassView_Init(void *file) {
     for (i = 0; i < 1; i++) {
         s32 parts[1] = { 1 };
 
-        func_00286568(&gPassView->tex[i], ARCHIVE_PART(gPassView->archive, parts[i]),
+        TexFile_Fix(&gPassView->tex[i], ARCHIVE_PART(gPassView->archive, parts[i]),
                       ARCHIVE_PART(gPassView->archive, parts[i]));
     }
     gPassView->picture[0] = TEX_PICTURE(gPassView->tex[0], 1);

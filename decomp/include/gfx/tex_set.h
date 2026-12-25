@@ -26,6 +26,6 @@ typedef struct {
 void TexSet_Read(TexSet *set, void *file); /* fills the set */
 void func_001F3B10(TexSet *set, s32 arg1, s32 arg2);
 u64 EftTex_Add(TexEntry *entry, s32 arg1, s32 arg2);
-void func_002868A8(TexImage *image, s32 block, s32 clutBlock); /* sends it to the graphics chip */
+void TexEntry_Send(TexImage *image, s32 block, s32 clutBlock); /* sends it to the graphics chip */
 
 #endif

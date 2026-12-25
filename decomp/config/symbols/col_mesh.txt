@@ -1,0 +1,9 @@
+// col_mesh.c, 0x28D260 to 0x28D348: a mesh and the tree of boxes over it.
+// 0x28D260(node): 1 when its second child (0x1C) is -1; the tree walkers then take 0x18 as the number of a triangle.
+ColNode_IsLeaf = 0x0028D260; // type:func // guess
+ColNode_IsEmpty = 0x0028D270; // type:func // guess
+// 0x28D298(mesh, poly, a, b, c): copies the three points that the triangle names.
+ColMesh_GetVerts = 0x0028D298; // type:func // guess
+ColMesh_GetPoly = 0x0028D320; // type:func // guess
+ColMesh_SetData = 0x0028D340; // type:func // guess
+gColMeshData = 0x00387D70; // size:0x4 // guess

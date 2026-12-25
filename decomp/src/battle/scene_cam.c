@@ -15,7 +15,7 @@ typedef struct {
 extern SceneCam D_00388A00;
 extern u8 gBattleFlagA8;
 
-Chara *func_00261060(u16 idx, u16 unused); /* a model of the scene */
+Chara *SceneModel_Get(u16 idx, u16 unused); /* a model of the scene */
 
 void SceneCam_LoadFile(u8 restart, u16 id);
 void SceneCam_FindAnims(void);
@@ -47,7 +47,7 @@ void SceneCam_Stop(void) {
 }
 
 void SceneCam_Follow(u16 idx, u16 unused) {
-    CamAnim_Follow(func_00261060(idx, unused));
+    CamAnim_Follow(SceneModel_Get(idx, unused));
 }
 
 s32 SceneCam_CheckOn(void) {

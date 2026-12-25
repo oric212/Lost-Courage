@@ -1,0 +1,32 @@
+// Turns as quaternions, 0x299A58 to 0x29BAB0. 0x299B50 gets an axis and an angle and writes the axis times the sine and, as the fourth
+// value, the cosine of half the angle; the others follow from their formulas.
+Quat_Acos = 0x00299A58; // type:func // guess
+Quat_Atan2 = 0x00299A98; // type:func // guess
+Quat_IntSqrt = 0x00299AE0; // type:func // guess
+Quat_FromAxisAngle = 0x00299B50; // type:func // guess
+Quat_FromTwoDirs = 0x00299C68; // type:func // guess
+Quat_GetNorm = 0x00299D70; // type:func // guess
+Quat_GetLength = 0x00299DA0; // type:func // guess
+Quat_Scale = 0x00299DE8; // type:func // guess
+Quat_GetAngle = 0x00299EF0; // type:func // guess
+Quat_Conjugate = 0x00299F40; // type:func // guess
+Quat_Invert = 0x00299F70; // type:func // guess
+Quat_Mul = 0x00299FF8; // type:func // guess
+Quat_Slerp = 0x0029A0A8; // type:func // guess
+Quat_MoveInto = 0x0029A278; // type:func // guess
+Quat_LimitAngle = 0x0029A308; // type:func // guess
+Quat_Normalize = 0x0029A3E8; // type:func // guess
+// 0x29A468: ten bits for each of the three smaller values, the number of the largest in the highest two; 0x29A6F8 twenty bits.
+Quat_Pack32 = 0x0029A468; // type:func // guess
+Quat_Unpack32 = 0x0029A5A8; // type:func // guess
+Quat_Pack64 = 0x0029A6F8; // type:func // guess
+Quat_Unpack64 = 0x0029A840; // type:func // guess
+Quat_PackDir32 = 0x0029A9A0; // type:func // guess
+Quat_UnpackDir32 = 0x0029AC88; // type:func // guess
+Quat_PackDir64 = 0x0029AFA8; // type:func // guess
+Quat_UnpackDir64 = 0x0029B298; // type:func // guess
+Quat_ToMtx = 0x0029B550; // type:func // guess
+Quat_FromEuler = 0x0029B648; // type:func // guess
+Mtx_ToEuler = 0x0029B710; // type:func // guess
+Quat_ToEuler = 0x0029B7C0; // type:func // guess
+Quat_FromMtx = 0x0029B7F8; // type:func // guess

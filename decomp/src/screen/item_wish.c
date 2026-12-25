@@ -52,7 +52,7 @@ s32 func_00325830(char *dst, const char *format, ...);
 
 #define LOAD_TEX(part)                              \
     tex = (ScreenTex *)ARCHIVE_PART(archive, part); \
-    func_00286568(&tex, (u32 *)tex, (u32 *)tex)
+    TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex)
 
 #define LOAD_LIST(part, num, list)                    \
     {                                                 \

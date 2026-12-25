@@ -214,7 +214,7 @@ void TeamSelect_Load(void) {
     case LOAD_UNPACK:
         func_002B24C8(gTeamSelect->packed[gTeamSelect->loadSide], gTeamSelect->portrait[gTeamSelect->loadSide], 0);
         tex = (ScreenTex *)gTeamSelect->portrait[gTeamSelect->loadSide];
-        func_00286568(&tex, (u32 *)tex, (u32 *)tex);
+        TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex);
         if (gTeamSelect->loadSide == 0) {
             gTeamSelect->picture0[6] = TEX_PICTURE(tex, 0);
         } else {
@@ -268,7 +268,7 @@ void TeamSelect_SetMember(void) {
 
 #define LOAD_TEX(part)                                           \
     tex = (ScreenTex *)ARCHIVE_PART(gTeamSelect->archive, part); \
-    func_00286568(&tex, (u32 *)tex, (u32 *)tex)
+    TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex)
 
 void TeamSelect_Init(void) {
     ScreenTex *tex = NULL;
@@ -333,7 +333,7 @@ void TeamSelect_Init(void) {
     gTeamSelect->faces = func_002B24C8(ARCHIVE_PART(gTeamSelect->archive, 15), NULL, 0);
     for (i = 0; i < FACES; i++) {
         tex = (ScreenTex *)ARCHIVE_PART(gTeamSelect->faces, i + 1);
-        func_00286568(&tex, (u32 *)tex, (u32 *)tex);
+        TexFile_Fix(&tex, (u32 *)tex, (u32 *)tex);
     }
     gTeamSelect->names = ARCHIVE_PART(gTeamSelect->archive, 19);
     gTeamSelect->forms = ARCHIVE_PART(gTeamSelect->archive, 20);

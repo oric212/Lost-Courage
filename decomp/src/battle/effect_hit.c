@@ -36,8 +36,8 @@ void func_0020D240(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
 void Sound_PlayAt(f32 *pos, s32 id);
 s32 Fighter_Get(s32 side);
 void Fighter_SetBit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_002605A0(Chara *chara, s32 arg1);
-f32 (*func_00269B80(Chara *chara, s32 part))[4];
+void PoseBody_Place(Chara *chara, s32 arg1);
+f32 (*CharaModel_GetHitNode(Chara *chara, s32 part))[4];
 s32 rand(void);
 
 extern CharaWork *gCharaModels;
@@ -53,7 +53,7 @@ s32 BodyHit_Test(Chara *chara, CharaBody *body) {
     for (i = 0; i < chara->attackSphereNum; i++) {
         part = body->part;
         do {
-            if (func_002930D0(&chara->attackSphere[i], &part->obb, normal, point, &depth)) {
+            if (ColSphere_VsObb(&chara->attackSphere[i], &part->obb, normal, point, &depth)) {
                 return 1;
             }
         } while (!(part++->flags & PART_LAST));
@@ -81,14 +81,14 @@ void BodyHit_Prepare(void) {
         chara->attackSphereNum = 0;
         chara->attackObbNum = 0;
         contact->flags &= 0xFFFFFF;
-        func_002605A0(chara, 1);
+        PoseBody_Place(chara, 1);
         if (chara->attack.unk1D >= 0) {
             CharaAttack *attack = &chara->attack;
 
-            func_0028CEE8(&chara->attackBox);
+            ColBox_Clear(&chara->attackBox);
             for (j = 0; j < 19; j++) {
                 if ((1 << j) & attack->nodes) {
-                    f32 (*mtx)[4] = func_00269B80(chara, j);
+                    f32 (*mtx)[4] = CharaModel_GetHitNode(chara, j);
                     ColBox box;
                     VuVec offset;
                     VuVec center;
@@ -100,11 +100,11 @@ void BodyHit_Prepare(void) {
                         offset[2] = attack->offset[2];
                         offset[3] = 1.0f;
                         sceVu0ApplyMatrix(center, mtx, offset);
-                        func_00295D70(&chara->attackSphere[chara->attackSphereNum], center, attack->size[0]);
-                        func_00294890(&box, &chara->attackSphere[chara->attackSphereNum]);
+                        ColSphere_Set(&chara->attackSphere[chara->attackSphereNum], center, attack->size[0]);
+                        ColBox_FromSphere(&box, &chara->attackSphere[chara->attackSphereNum]);
                         chara->attackSphereNum++;
-                        func_0028D010(&chara->attackBox, box.min);
-                        func_0028D010(&chara->attackBox, box.max);
+                        ColBox_AddPoint(&chara->attackBox, box.min);
+                        ColBox_AddPoint(&chara->attackBox, box.max);
                     } else {
                         offset[0] = attack->offset[0];
                         offset[1] = attack->offset[1];
@@ -113,12 +113,12 @@ void BodyHit_Prepare(void) {
                         sceVu0ApplyMatrix(center, mtx, offset);
                         sceVu0CopyMatrix(place, mtx);
                         sceVu0CopyVector(place[3], center);
-                        func_0028D348(&chara->attackObb[chara->attackObbNum], center, attack->size[0], attack->size[1], attack->size[2]);
-                        func_0028D410(&chara->attackObb[chara->attackObbNum], place);
-                        func_00294A38(&box, &chara->attackObb[chara->attackObbNum]);
+                        ColObb_Set(&chara->attackObb[chara->attackObbNum], center, attack->size[0], attack->size[1], attack->size[2]);
+                        ColObb_Place(&chara->attackObb[chara->attackObbNum], place);
+                        ColBox_FromObb(&box, &chara->attackObb[chara->attackObbNum]);
                         chara->attackObbNum++;
-                        func_0028D010(&chara->attackBox, box.min);
-                        func_0028D010(&chara->attackBox, box.max);
+                        ColBox_AddPoint(&chara->attackBox, box.min);
+                        ColBox_AddPoint(&chara->attackBox, box.max);
                     }
                 }
             }
@@ -143,7 +143,7 @@ void BodyHit_Update(void) {
                     CharaContact *otherContact = &other->contact;
                     CharaBody *body = &other->body;
 
-                    if (func_0028D520(&chara->attackBox, &body->box) && BodyHit_Test(chara, body)) {
+                    if (ColBox_VsBox(&chara->attackBox, &body->box) && BodyHit_Test(chara, body)) {
                         contact->flags |= 1 << (j + 24);
                         otherContact->flags |= 1 << (i + 28);
                     }
@@ -158,8 +158,8 @@ s32 EffectHit_PrepareSphere(EffectHit *hit) {
     ColSphere *prev = hit->prev.sphere;
     ColCapsule path;
 
-    func_00295988(&path, prev->pos, cur->pos, cur->radius);
-    func_00294788(&hit->box, &path);
+    ColCapsule_Set(&path, prev->pos, cur->pos, cur->radius);
+    ColBox_FromCapsule(&hit->box, &path);
     sceVu0SubVector(hit->move, cur->pos, prev->pos);
     sceVu0Normalize(hit->dir, hit->move);
     hit->zone = StageZone_FindNear(hit->zone, cur->pos);
@@ -169,7 +169,7 @@ s32 EffectHit_PrepareSphere(EffectHit *hit) {
 s32 EffectHit_PrepareBeam(EffectHit *hit) {
     ColCapsule *beam = hit->cur.beam;
 
-    func_00294788(&hit->box, beam);
+    ColBox_FromCapsule(&hit->box, beam);
     sceVu0SubVector(hit->move, beam->to, beam->from);
     sceVu0Normalize(hit->dir, hit->move);
     hit->zone = StageZone_FindNear(hit->zone, beam->to);
@@ -217,14 +217,14 @@ s32 EffectHit_SphereVsChara(Chara *chara, EffectHit *hit) {
     f32 nearest = 1.0f;
     s32 num = 0;
 
-    if (!func_0028D520(&hit->box, &body->moveBox)) {
+    if (!ColBox_VsBox(&hit->box, &body->moveBox)) {
         return 0;
     }
     part = body->part;
     for (;; part++) {
-        if (func_00293DD8(sphere, &part->sphere, hit->move, D_00344BE0, &time)) {
+        if (ColSphere_VsMovingSphere(sphere, &part->sphere, hit->move, D_00344BE0, &time)) {
             if (time <= 0.000001f || time >= 1.0f) {
-                if (func_00293C00(sphere, &part->sphere)) {
+                if (ColSphere_VsSphere(sphere, &part->sphere)) {
                     sceVu0CopyVector(hit->pos, sphere->pos);
                     sceVu0CopyVector(hit->contact, sphere->pos);
                     num++;
@@ -262,15 +262,15 @@ s32 EffectHit_BeamVsChara(Chara *chara, EffectHit *hit) {
     f32 nearest = 1.0f;
     s32 num = 0;
 
-    if (!func_0028D520(&hit->box, &body->moveBox)) {
+    if (!ColBox_VsBox(&hit->box, &body->moveBox)) {
         return 0;
     }
-    func_00295D70(&start, beam->from, beam->radius);
+    ColSphere_Set(&start, beam->from, beam->radius);
     part = body->part;
     for (;; part++) {
-        if (func_00293DD8(&start, &part->sphere, hit->move, D_00344BE0, &time)) {
+        if (ColSphere_VsMovingSphere(&start, &part->sphere, hit->move, D_00344BE0, &time)) {
             if (time <= 0.000001f || time >= 1.0f) {
-                if (func_00293C00(&start, &part->sphere)) {
+                if (ColSphere_VsSphere(&start, &part->sphere)) {
                     sceVu0CopyVector(hit->pos, start.pos);
                     num++;
                     sceVu0CopyVector(hit->contact, start.pos);
@@ -405,12 +405,12 @@ s32 EffectHit_SphereVsSphere(EffectHit *a, EffectHit *b) {
     VuVec normal;
     f32 time;
 
-    if (!func_0028D520(&a->box, &b->box)) {
+    if (!ColBox_VsBox(&a->box, &b->box)) {
         return 0;
     }
-    if (func_00293DD8(sphereA, sphereB, a->move, b->move, &time)) {
+    if (ColSphere_VsMovingSphere(sphereA, sphereB, a->move, b->move, &time)) {
         if (time <= 0.000001f || time >= 1.0f) {
-            if (func_00293F38(sphereA, sphereB, a->pos, b->pos, normal)) {
+            if (ColSphere_PushApart(sphereA, sphereB, a->pos, b->pos, normal)) {
                 a->contact[0] = a->pos[0] + normal[0] * sphereA->radius;
                 a->contact[1] = a->pos[1] + normal[1] * sphereA->radius;
                 a->contact[2] = a->pos[2] + normal[2] * sphereA->radius;
@@ -449,14 +449,14 @@ s32 EffectHit_BeamVsBeam(EffectHit *a, EffectHit *b) {
     VuVec normal;
     f32 time;
 
-    func_00295D70(&startA, beamA->from, beamA->radius);
-    func_00295D70(&startB, beamB->from, beamB->radius);
-    if (!func_0028D520(&a->box, &b->box)) {
+    ColSphere_Set(&startA, beamA->from, beamA->radius);
+    ColSphere_Set(&startB, beamB->from, beamB->radius);
+    if (!ColBox_VsBox(&a->box, &b->box)) {
         return 0;
     }
-    if (func_00293DD8(&startA, &startB, a->move, b->move, &time)) {
+    if (ColSphere_VsMovingSphere(&startA, &startB, a->move, b->move, &time)) {
         if (time <= 0.000001f || time >= 1.0f) {
-            if (func_00293F38(&startA, &startB, a->pos, b->pos, normal)) {
+            if (ColSphere_PushApart(&startA, &startB, a->pos, b->pos, normal)) {
                 a->contact[0] = a->pos[0] + normal[0] * startA.radius;
                 a->contact[1] = a->pos[1] + normal[1] * startA.radius;
                 a->contact[2] = a->pos[2] + normal[2] * startA.radius;
@@ -494,13 +494,13 @@ s32 EffectHit_BeamVsSphere(EffectHit *a, EffectHit *b) {
     VuVec normal;
     f32 time;
 
-    func_00295D70(&start, beam->from, beam->radius);
-    if (!func_0028D520(&a->box, &b->box)) {
+    ColSphere_Set(&start, beam->from, beam->radius);
+    if (!ColBox_VsBox(&a->box, &b->box)) {
         return 0;
     }
-    if (func_00293DD8(&start, sphere, a->move, b->move, &time)) {
+    if (ColSphere_VsMovingSphere(&start, sphere, a->move, b->move, &time)) {
         if (time <= 0.000001f || time >= 1.0f) {
-            if (func_00293F38(&start, sphere, a->pos, b->pos, normal)) {
+            if (ColSphere_PushApart(&start, sphere, a->pos, b->pos, normal)) {
                 a->contact[0] = a->pos[0] + normal[0] * start.radius;
                 a->contact[1] = a->pos[1] + normal[1] * start.radius;
                 a->contact[2] = a->pos[2] + normal[2] * start.radius;
@@ -612,14 +612,14 @@ s32 EffectHit_StageCb(ColNode *node, EffectStageCtx *ctx) {
     ColTri tri;
     VuVec point = { 0.0f, 0.0f, 0.0f, 1.0f };
     f32 time;
-    ColPoly *poly = func_0028D320(D_00387F28, node->poly);
+    ColPoly *poly = ColMesh_GetPoly(D_00387F28, node->poly);
 
     if (poly->flags & POLY_UNK8000000) {
         return 0;
     }
-    func_0028D298(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
+    ColMesh_GetVerts(D_00387F28, poly, tri.vert[0], tri.vert[1], tri.vert[2]);
     sceVu0CopyVector(tri.normal, poly->normal);
-    if (func_002927E8(&ctx->sweep, &tri, point, &time)) {
+    if (ColSweep_VsTri(&ctx->sweep, &tri, point, &time)) {
         if (time < ctx->time) {
             ctx->time = time;
             ctx->isFound = 1;
@@ -653,12 +653,12 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
     ctx.hit = hit;
     switch (hit->shape) {
     case 0:
-        func_00295988(&path, hit->prev.sphere->pos, hit->cur.sphere->pos, hit->cur.sphere->radius);
+        ColCapsule_Set(&path, hit->prev.sphere->pos, hit->cur.sphere->pos, hit->cur.sphere->radius);
         if (!isBig) {
             path.radius *= hit->scale;
         }
-        func_00295A20(&ctx.sweep, &path);
-        func_00294788(&box, &path);
+        ColSweep_Set(&ctx.sweep, &path);
+        ColBox_FromCapsule(&box, &path);
         if (ctx.sweep.length > path.radius) {
             ctx.time = ctx.sweep.length + 0.001f;
         } else {
@@ -666,10 +666,10 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
         }
         break;
     case 1:
-        func_00295988(&path, hit->prev.beam->to, hit->cur.beam->to, hit->cur.beam->radius);
+        ColCapsule_Set(&path, hit->prev.beam->to, hit->cur.beam->to, hit->cur.beam->radius);
         path.radius *= hit->scale;
-        func_00295A20(&ctx.sweep, &path);
-        func_00294788(&box, &path);
+        ColSweep_Set(&ctx.sweep, &path);
+        ColBox_FromCapsule(&box, &path);
         ctx.time = ctx.sweep.length + 0.001f;
         break;
     case 2:

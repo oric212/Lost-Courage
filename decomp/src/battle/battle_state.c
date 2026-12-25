@@ -85,16 +85,16 @@ void FreeCam_Update(s32 a);
 void FreeCam_ResetAngle(void);
 void CharaModel_Load(s32 a, ModelTestChar *chara, ModelTestDesc *desc);
 void CharaModel_Free(ModelTestChar *chara, s32 a);
-void func_0025E2D0(s32 a);
-void func_0025E5D8(void);
-void func_0025FED8(ModelTestChar *chara, s32 a, s32 b, s32 c, s32 d);
-void func_00260100(ModelTestChar *chara, f32 a);
-void func_00260F80(void);
-void func_00261B18(void);
-void func_00261D10(void);
-void func_00265BC8(void);
-void func_00265D40(s32 side, s32 a, f32 b);
-void func_00265EB8(s32 a);
+void CharaWork_Init(s32 a);
+void CharaWork_Term(void);
+void CharaMotion_Play(ModelTestChar *chara, s32 a, s32 b, s32 c, s32 d);
+void CharaMotion_SetSpeed(ModelTestChar *chara, f32 a);
+void SceneModel_UpdateAll(void);
+void ModelLoad_Clear(void);
+void ModelLoad_Term(void);
+void CharaDraw_Update(void);
+void CharaDraw_SetViews(s32 side, s32 a, f32 b);
+void CharaDraw_Draw(s32 a);
 void func_0027D7B8(s32 a);
 void func_00280CD8(void);
 void func_00280DE8(void);
@@ -194,11 +194,11 @@ INCLUDE_ASM("asm/nonmatchings/battle/battle_state", ModelTest_Load);
 
 s32 ModelTest_Step(void) {
     ModelTest_SetView();
-    func_00260F80();
+    SceneModel_UpdateAll();
     FreeCam_Update(0);
-    func_00265BC8();
-    func_00265D40(0, -1, 0.0f);
-    func_00265EB8(0);
+    CharaDraw_Update();
+    CharaDraw_SetViews(0, -1, 0.0f);
+    CharaDraw_Draw(0);
     if (gPad[0].pressed & 1) {
         FreeCam_ResetAngle();
     }
@@ -221,9 +221,9 @@ void ModelTest_Init(void) {
     gBattle->flags &= ~2;
     func_002A85D0();
     func_002A85B0();
-    func_00261B18();
+    ModelLoad_Clear();
     CamAnim_Init();
-    func_0025E2D0(2);
+    CharaWork_Init(2);
     func_00280CD8();
     FreeCam_Init();
     gModelTest = Mem_Alloc(sizeof(ModelTest));
@@ -240,8 +240,8 @@ void ModelTest_Exit(void) {
     gModelTest = NULL;
     CamAnim_Term();
     func_00280DE8();
-    func_0025E5D8();
-    func_00261D10();
+    CharaWork_Term();
+    ModelLoad_Term();
     func_002A8648();
     FreeCam_Term();
 }
@@ -274,10 +274,10 @@ s32 ModelTest_Show(s32 idx) {
         gModelTest->desc.fileId = 0xACD6;
         gModelTest->desc.data = gModelTest->data;
         CharaModel_Load(0, gCharaModels->chara, &gModelTest->desc);
-        func_0025FED8(gCharaModels->chara, 7, 2, 1, 1);
+        CharaMotion_Play(gCharaModels->chara, 7, 2, 1, 1);
         gCharaModels->chara->unkAF0 |= 0x20000000;
         gCharaModels->chara->unkAF0 |= 0x1000000;
-        func_00260100(gCharaModels->chara, 1.0f);
+        CharaMotion_SetSpeed(gCharaModels->chara, 1.0f);
         FreeCam_Reset();
         FreeCam_SetTarget(0.0f, gModelTest->camera[idx].unk4, 0.0f);
         FreeCam_SetAngle(0.0f, 0.0f, 0.0f);

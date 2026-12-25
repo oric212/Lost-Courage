@@ -89,8 +89,8 @@ void ShotBurst_AddHit(EftTask *task) {
         ColCapsule *cur = EftHitArena_AllocBeam();
         ColCapsule *prev = EftHitArena_AllocBeam();
 
-        func_00295988(cur, work->from, work->pos, radius);
-        func_00295988(prev, work->from, work->prevPos, radius);
+        ColCapsule_Set(cur, work->from, work->pos, radius);
+        ColCapsule_Set(prev, work->from, work->prevPos, radius);
         EftHit_SetShapeBeams(effect, cur, prev);
         break;
     }
@@ -98,8 +98,8 @@ void ShotBurst_AddHit(EftTask *task) {
         ColSphere *cur = EftHitArena_AllocSphere();
         ColSphere *prev = EftHitArena_AllocSphere();
 
-        func_00295D70(cur, work->pos, radius);
-        func_00295D70(prev, work->prevPos, radius);
+        ColSphere_Set(cur, work->pos, radius);
+        ColSphere_Set(prev, work->prevPos, radius);
         EftHit_SetShapeSpheres(effect, cur, prev);
         break;
     }
@@ -107,8 +107,8 @@ void ShotBurst_AddHit(EftTask *task) {
         ColCapsule *cur = EftHitArena_AllocBeam();
         ColCapsule *prev = EftHitArena_AllocBeam();
 
-        func_00295988(cur, work->from, work->pos, radius);
-        func_00295988(prev, work->from, work->prevPos, radius);
+        ColCapsule_Set(cur, work->from, work->pos, radius);
+        ColCapsule_Set(prev, work->from, work->prevPos, radius);
         EftHit_SetShapeBeams(effect, cur, prev);
         break;
     }

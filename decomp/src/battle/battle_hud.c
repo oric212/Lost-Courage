@@ -36,7 +36,7 @@ typedef struct {
 s32 HudParts_Run(void);
 void HudPause_Draw(void);
 s32 HudCombo_Run(void);
-void func_00286568(void *a, void *b, void *c);
+void TexFile_Fix(void *a, void *b, void *c);
 void VifList_Add(void *packet, s32 size);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
 
@@ -65,25 +65,25 @@ void BattleHud_Init(void) {
     files = &hud->files;
     if (gBattle->setup.mode == 6) {
         files->unk14 = &archive[archive[1] / 4];
-        func_00286568(&hud->files.unk14, files->unk14, files->unk14);
+        TexFile_Fix(&hud->files.unk14, files->unk14, files->unk14);
     } else {
         files->unk0 = &archive[archive[4] / 4];
-        func_00286568(&hud->files.unk0, files->unk0, files->unk0);
+        TexFile_Fix(&hud->files.unk0, files->unk0, files->unk0);
         files->unk4 = &archive[archive[5] / 4];
-        func_00286568(&hud->files.unk4, files->unk4, files->unk4);
+        TexFile_Fix(&hud->files.unk4, files->unk4, files->unk4);
         files->unk8 = &archive[archive[1] / 4];
-        func_00286568(&hud->files.unk8, files->unk8, files->unk8);
+        TexFile_Fix(&hud->files.unk8, files->unk8, files->unk8);
         files->unkC = &archive[archive[2] / 4];
-        func_00286568(&hud->files.unkC, files->unkC, files->unkC);
+        TexFile_Fix(&hud->files.unkC, files->unkC, files->unkC);
         files->unk10 = &archive[archive[3] / 4];
-        func_00286568(&hud->files.unk10, files->unk10, files->unk10);
+        TexFile_Fix(&hud->files.unk10, files->unk10, files->unk10);
     }
     for (i = 0; i < BATTLE_SIDES; i++) {
         side = Battle_GetSide(i);
         if (side->memberNum >= 2) {
             for (j = 0; j < side->memberNum; j++) {
                 face = side->member[j].faceFile;
-                func_00286568(&face, face, face);
+                TexFile_Fix(&face, face, face);
             }
         }
     }

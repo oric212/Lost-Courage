@@ -83,7 +83,7 @@ s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 s32 Large_GetFlags(Fighter *fighter, s32 attack);
-s32 func_0025FBE8(Chara *chara, s64 mark);
+s32 CharaMotion_HasMark(Chara *chara, s64 mark);
 f32 Vec_Length(f32 *v); /* length */
 
 /* Volume and side of a sound at a place. */
@@ -334,10 +334,10 @@ void func_00210410(Fighter *fighter) {
         }
         kind = side + PLAY_VOICE;
         Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
-        if (func_0025FBE8(fighter->chara, 0x10000)) {
+        if (CharaMotion_HasMark(fighter->chara, 0x10000)) {
             func_00297FE0(kind, voice, volume, pan, 0);
         }
-        if (func_0025FBE8(fighter->chara, 0x20000)) {
+        if (CharaMotion_HasMark(fighter->chara, 0x20000)) {
             if (Large_GetFlags(fighter, attack) & 0x100) {
                 if (!(func_00210D98(fighter) & 0x80)) {
                     func_00297FE0(kind, voice + 1, volume, pan, 0);
@@ -346,7 +346,7 @@ void func_00210410(Fighter *fighter) {
                 func_00297FE0(kind, voice + 1, volume, pan, 0);
             }
         }
-        if (func_0025FBE8(fighter->chara, 0x40000)) {
+        if (CharaMotion_HasMark(fighter->chara, 0x40000)) {
             if (Large_GetFlags(fighter, attack) & 0x200) {
                 if (!(func_00210D98(fighter) & 0x80)) {
                     func_00297FE0(kind, voice + 2, volume, pan, 0);
@@ -355,7 +355,7 @@ void func_00210410(Fighter *fighter) {
                 func_00297FE0(kind, voice + 2, volume, pan, 0);
             }
         }
-        if (func_0025FBE8(fighter->chara, 0x80000)) {
+        if (CharaMotion_HasMark(fighter->chara, 0x80000)) {
             func_00297FE0(kind, voice + 3, volume, pan, 0);
         }
     }

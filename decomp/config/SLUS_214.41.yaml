@@ -221,6 +221,27 @@ options:
     - config/symbols/spu_mem.txt
     - config/symbols/pad.txt
     - config/symbols/picture.txt
+    - config/symbols/chara_pose.txt
+    - config/symbols/scene_model.txt
+    - config/symbols/chara_glow.txt
+    - config/symbols/chara_chain_link.txt
+    - config/symbols/chara_draw.txt
+    - config/symbols/chara_face.txt
+    - config/symbols/chara_limb.txt
+    - config/symbols/chara_node.txt
+    - config/symbols/chara_reg.txt
+    - config/symbols/chara_shadow.txt
+    - config/symbols/chara_sway.txt
+    - config/symbols/tex_file.txt
+    - config/symbols/col_box.txt
+    - config/symbols/col_box_test.txt
+    - config/symbols/col_mesh.txt
+    - config/symbols/col_obb.txt
+    - config/symbols/col_shape.txt
+    - config/symbols/col_sphere.txt
+    - config/symbols/col_sweep.txt
+    - config/symbols/col_tree.txt
+    - config/symbols/quat.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -482,7 +503,10 @@ segments:
       - [0x15C228, c, battle/cam_shake]
       - [0x15C618, c, battle/free_cam]
       - [0x15CC80, c, battle/chara_model]
-      - [0x15E2D0, asm, cod/15E2D0]
+      - [0x15E2D0, c, battle/chara_pose]
+      - [0x161060, c, battle/scene_model]
+      - [0x1625D0, c, battle/chara_glow]
+      - [0x1634F0, asm, cod/1634F0]
       - [0x16BB48, c, gfx/chara_chain]
       - [0x16BD80, c, gfx/movie_keys]
       - [0x16C4F8, c, gfx/movie_layer]
@@ -848,6 +872,12 @@ segments:
       - [0x276410, .rodata, screen/map_info]
       - [0x276490, .rodata, battle/cam_anim]
       - [0x2764A0, rodata, cod/2764A0]
+      - [0x2764B0, .rodata, battle/chara_pose]
+      - [0x2764E4, rodata, cod/2764E4]
+      - [0x2764F0, .rodata, battle/scene_model]
+      - [0x276534, rodata, cod/276534]
+      - [0x276540, .rodata, battle/chara_glow]
+      - [0x276590, rodata, cod/276590]
       - [0x276808, .rodata, gfx/movie_keys]
       - [0x276838, rodata, cod/276838]
       - [0x276840, .rodata, gfx/movie_sprite]
@@ -1041,7 +1071,9 @@ segments:
       - [0x286DC8, .lit4, battle/battle_view]
       - [0x286E10, .lit4, battle/cam_shake]
       - [0x286E1C, .lit4, battle/free_cam]
-      - [0x286E74, lit4, cod/286E74]
+      - [0x286E74, .lit4, battle/chara_pose]
+      - [0x286E98, .lit4, battle/scene_model]
+      - [0x286E9C, lit4, cod/286E9C]
       - [0x286FC0, .lit4, gfx/stage_item]
       - [0x286FC8, .lit4, gfx/stage_file]
       - [0x286FCC, .lit4, gfx/stage_obj]

@@ -333,6 +333,9 @@ The borders between these four are guesses, from their work variables and caller
 | 0x25C228 | 0x25C618 | `src/battle/cam_shake.c` (shaking; its borders are a guess) |
 | 0x25C618 | 0x25CC80 | `src/battle/free_cam.c` (a camera moved with the pad) |
 | 0x25CC80 | 0x25E2D0 | `src/battle/chara_model.c` (takes a fighter's model file apart; the original file goes on) |
+| 0x25E2D0 | 0x261060 | `src/battle/chara_pose.c` (motions, marks, matrices of the parts, hit shapes) |
+| 0x261060 | 0x2625D0 | `src/battle/scene_model.c` (the models of the scenes; both ends are guesses) |
+| 0x2625D0 | 0x2634F0 | `src/battle/chara_glow.c` (glow and pictures of a model; its original file probably goes on) |
 
 ### Moving pictures of the menus
 

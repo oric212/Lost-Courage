@@ -222,6 +222,27 @@ options:
     - config/symbols/spu_mem.txt
     - config/symbols/pad.txt
     - config/symbols/picture.txt
+    - config/symbols/chara_pose.txt
+    - config/symbols/scene_model.txt
+    - config/symbols/chara_glow.txt
+    - config/symbols/chara_chain_link.txt
+    - config/symbols/chara_draw.txt
+    - config/symbols/chara_face.txt
+    - config/symbols/chara_limb.txt
+    - config/symbols/chara_node.txt
+    - config/symbols/chara_reg.txt
+    - config/symbols/chara_shadow.txt
+    - config/symbols/chara_sway.txt
+    - config/symbols/tex_file.txt
+    - config/symbols/col_box.txt
+    - config/symbols/col_box_test.txt
+    - config/symbols/col_mesh.txt
+    - config/symbols/col_obb.txt
+    - config/symbols/col_shape.txt
+    - config/symbols/col_sphere.txt
+    - config/symbols/col_sweep.txt
+    - config/symbols/col_tree.txt
+    - config/symbols/quat.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

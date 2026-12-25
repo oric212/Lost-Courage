@@ -40,7 +40,7 @@ typedef struct {
     GS_REG(colclamp);
 } GsPacket8;
 
-void func_00286768(void *tex, s32 idx, s32 block, s32 clutBlock);
+void TexFile_SendOne(void *tex, s32 idx, s32 block, s32 clutBlock);
 void VifList_Add(void *packet, s32 size);
 void func_0029D5C8(VuMtx mtx);
 void func_0029E318(void *model, f32 alpha);
@@ -62,7 +62,7 @@ void Stage_ChangeToNext(void) {
 
 void StageDraw_SetTex(s32 idx) {
     GsReg_FlushTex();
-    func_00286768(D_00387AB0->tex, idx, STAGE_BLOCK, STAGE_CLUT_BLOCK);
+    TexFile_SendOne(D_00387AB0->tex, idx, STAGE_BLOCK, STAGE_CLUT_BLOCK);
     GsReg_SetTex0(D_00387AB0->tex->entry[idx].tex0 | 0x6580400002A00);
 }
 

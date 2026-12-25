@@ -109,10 +109,10 @@ s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void CharaModel_Load(s32 idx, OrbModel *model, OrbModelDesc *desc);
 void CharaModel_Free(OrbModel *model, s32 a);
-void func_002614E0(u16 idx, s32 anim, s32 mode);
-void func_00261558(u16 idx, s32 a);
-s32 func_002615B0(u16 idx); /* is the motion still going? */
-s32 func_002623D8(void); /* a free model */
+void SceneModel_PlayB(u16 idx, s32 anim, s32 mode);
+void SceneModel_SetMotionMode(u16 idx, s32 a);
+s32 SceneModel_IsMoving(u16 idx); /* is the motion still going? */
+s32 SceneModel_FindFree(void); /* a free model */
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 side);
 
 void Orb_Init(EftTask *task, void *param);
@@ -435,12 +435,12 @@ void Orb_AddHit(EftTask *task) {
     pos[1] = work->pos[1] - work->height;
     pos[2] = work->pos[2];
     pos[3] = 1.0f;
-    func_00295D70(cur, pos, radius);
+    ColSphere_Set(cur, pos, radius);
     pos[0] = work->prevPos[0];
     pos[1] = work->prevPos[1] - work->height;
     pos[2] = work->prevPos[2];
     pos[3] = 1.0f;
-    func_00295D70(prev, pos, radius);
+    ColSphere_Set(prev, pos, radius);
     EftHit_SetShapeSpheres(effect, cur, prev);
     EftHit_Add(effect);
 }
@@ -491,11 +491,11 @@ void Orb_LoadModel(OrbWork *work) {
 
     memset(slot, 0, sizeof(OrbModelDesc));
     slot->desc.data = param->file;
-    idx = func_002623D8();
+    idx = SceneModel_FindFree();
     CharaModel_Load(idx, &gCharaModels->model[idx], &slot->desc);
     slot->idx = idx;
     Orb_ShowModel(work, 0);
-    func_00261558(idx, 0);
+    SceneModel_SetMotionMode(idx, 0);
     Orb_SetModelFlag10(work, 0);
 }
 
@@ -526,13 +526,13 @@ void Orb_SetModelFlag10(OrbWork *work, u8 isOn) {
 void Orb_SetAnim(OrbWork *work, s32 anim, s32 mode) {
     u16 idx = work->model.idx;
 
-    func_00261558(idx, 0);
-    func_002614E0(idx, anim, mode);
+    SceneModel_SetMotionMode(idx, 0);
+    SceneModel_PlayB(idx, anim, mode);
     work->anim = anim;
 }
 
 void Orb_UpdateAnim(OrbWork *work) {
-    if (!func_002615B0(work->model.idx)) {
+    if (!SceneModel_IsMoving(work->model.idx)) {
         switch (work->anim) {
         case ANIM_APPEAR:
             Orb_SetAnim(work, ANIM_FLOAT, 2);

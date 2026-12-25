@@ -36,12 +36,12 @@ typedef struct {
 
 extern ObjScene *gCharaModels;
 
-s32 func_002623D8(void); /* a free place, or -1 */
+s32 SceneModel_FindFree(void); /* a free place, or -1 */
 void CharaModel_Load(s32 idx, Obj *obj, ObjDesc *desc);
 void CharaModel_Free(Obj *obj, s32 arg1);
-void func_00260A50(Obj *obj);
-void func_00261558(u16 idx, s32 arg1);
-void func_002614E0(u16 idx, s32 anim, s32 arg2);
+void CharaPose_MakeMatrix(Obj *obj);
+void SceneModel_SetMotionMode(u16 idx, s32 arg1);
+void SceneModel_PlayB(u16 idx, s32 anim, s32 arg2);
 
 void EftObj_SetFlag10(s32 idx, u8 isOn);
 
@@ -51,12 +51,12 @@ s32 EftObj_Create(ObjDesc *desc, void *file) {
 
     memset(desc, 0, sizeof(ObjDesc));
     desc->file = file;
-    idx = func_002623D8();
+    idx = SceneModel_FindFree();
     if (idx < 0) {
         return -1;
     }
     CharaModel_Load(idx, &gCharaModels->obj[idx], desc);
-    func_00261558(idx, 0);
+    SceneModel_SetMotionMode(idx, 0);
     EftObj_SetFlag10(idx, 0);
     return idx;
 }
@@ -86,8 +86,8 @@ void EftObj_SetFlag10(s32 idx, u8 isOn) {
 }
 
 void EftObj_SetAnim(s32 idx, s32 anim, s32 arg2) {
-    func_00261558(idx, 0);
-    func_002614E0(idx, anim, arg2);
+    SceneModel_SetMotionMode(idx, 0);
+    SceneModel_PlayB(idx, anim, arg2);
 }
 
 void EftObj_SetPos(s32 idx, f32 *pos) {
@@ -95,7 +95,7 @@ void EftObj_SetPos(s32 idx, f32 *pos) {
 }
 
 void EftObj_Update(s32 idx) {
-    func_00260A50(&gCharaModels->obj[idx]);
+    CharaPose_MakeMatrix(&gCharaModels->obj[idx]);
 }
 
 void EftObj_SetAngles(s32 idx, f32 *angles) {

@@ -83,7 +83,7 @@ f32 func_00240E20(Fighter *fighter);          /* an angle */
 s32 Move_GetKi(Fighter *fighter, s32 idx); /* ki in each picture (guess) */
 f32 Move_GetTurn(Fighter *fighter, s32 idx); /* an angle in each picture (guess) */
 f32 Move_GetAngle(Fighter *fighter, s32 idx); /* an angle */
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
 
 /* States 0x50 to 0x55: a charged attack with its own view. Begins one of the six. */
 void func_00219908(Fighter *fighter) {
@@ -180,7 +180,7 @@ void func_00219B38(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -296,7 +296,7 @@ void func_00219FC8(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -396,7 +396,7 @@ void func_0021A450(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -897,7 +897,7 @@ void func_0021B6A0(Fighter *fighter) {
                 }
             }
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -1040,7 +1040,7 @@ void func_0021BD30(Fighter *fighter) {
                 FighterFx_SetBits(fighter, 0x1000);
             }
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -1231,7 +1231,7 @@ void func_0021C5F8(Fighter *fighter) {
                 }
             }
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;

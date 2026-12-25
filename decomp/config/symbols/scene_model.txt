@@ -1,0 +1,48 @@
+// Models of the scenes (src/battle/scene_model.c): each takes the number of a model in gCharaModels and calls the function for a model.
+// They do nothing while D_003B2654.flags & 0x100.
+SceneModel_Get = 0x00261060; // type:func // guess
+SceneModel_LoadFile = 0x00261080; // type:func // guess
+SceneModel_FreeFiles = 0x002610D0; // type:func // guess
+SceneModel_Start = 0x00261108; // type:func // guess
+SceneModel_SetDraw2 = 0x00261180; // type:func // guess
+SceneModel_SetDraw2B = 0x002611E8; // type:func // guess
+SceneModel_SetDraw10 = 0x00261250; // type:func // guess
+SceneModel_SetLightKind = 0x002612B8; // type:func // guess
+SceneModel_SetDraw10000000 = 0x00261310; // type:func // guess
+SceneModel_SetPos = 0x00261378; // type:func // guess
+SceneModel_SetAngle = 0x002613F8; // type:func // guess
+SceneModel_Play = 0x00261468; // type:func // guess
+// 0x261468, 0x2614E0(idx, motion, mode): CharaMotion_Play with 0 and 1 as the last argument.
+SceneModel_PlayB = 0x002614E0; // type:func // guess
+SceneModel_SetMotionMode = 0x00261558; // type:func // guess
+// 0x2615B0(idx): orb.c asks it whether the motion goes on.
+SceneModel_IsMoving = 0x002615B0; // type:func // guess
+SceneModel_SetFace = 0x002615F0; // type:func // guess
+// 0x2616B8: puts the models at a view of the stage, 15 to the right and 30 to the left, and the camera on them.
+SceneModel_LineUp = 0x002616B8; // type:func // guess
+SceneModel_SetFace2 = 0x00261970; // type:func // guess
+SceneModel_SetDraw80 = 0x002619C8; // type:func // guess
+SceneModel_SetDraw4000000 = 0x00261A08; // type:func // guess
+SceneModel_SetFixedFace = 0x00261A48; // type:func // guess
+SceneModel_GetMotion = 0x00261A98; // type:func // guess
+SceneModel_SetDrawA8 = 0x00261AE8; // type:func // guess
+// D_00388A48: files of 16 models, and those of the fighters behind them.
+ModelLoad_Clear = 0x00261B18; // type:func // guess
+ModelLoad_FreeDescs = 0x00261B40; // type:func // guess
+ModelLoad_FreeSlots = 0x00261BF0; // type:func // guess
+ModelLoad_Term = 0x00261D10; // type:func // guess
+ModelLoad_Init = 0x00261D30; // type:func // guess
+// 0x261F38(restart, kind, idx, file, motions, extra): File_QueueAdd for each number that is not negative.
+ModelLoad_Start = 0x00261F38; // type:func // guess
+ModelLoad_Free = 0x00262118; // type:func // guess
+// 0x2621B8, 0x262280: battle_task.c loads a changed fighter with the first and calls the second when it is there.
+ModelLoad_StartChange = 0x002621B8; // type:func // guess
+ModelLoad_SwapSpare = 0x00262280; // type:func // guess
+ModelLoad_FindFree = 0x002622F0; // type:func // guess
+// 0x262330(kind, idx, desc): Chara_Create or CharaModel_Load.
+SceneModel_Create = 0x00262330; // type:func // guess
+SceneModel_FindFree = 0x002623D8; // type:func // guess
+ModelLoad_FreeAll = 0x00262428; // type:func // guess
+ModelLoad_GetSlot = 0x00262440; // type:func // guess
+ModelLoad_FreeDesc = 0x00262460; // type:func // guess
+ModelLoad_FreeFrom = 0x00262500; // type:func // guess

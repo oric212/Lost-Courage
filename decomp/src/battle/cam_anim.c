@@ -42,7 +42,7 @@ void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle);
 s32 func_0020B328(s32 side);
 void func_00209BC8(s32 side, f32 *pos);
 void func_0029D5C8(VuMtx mtx);
-f32 (*func_00269A40(Chara *chara, s32 node))[4];
+f32 (*CharaModel_GetNode(Chara *chara, s32 node))[4];
 CamAnim *StageFile_GetPart(s32 idx); /* one of the stage's recordings (guess) */
 
 void CamAnim_InitCamera(Camera *camera) {
@@ -211,7 +211,7 @@ s32 CamAnim_Update(void) {
             }
         }
         if (gCamAnim->chara != NULL) {
-            CamAnim_SetParent(func_00269A40(gCamAnim->chara, 0));
+            CamAnim_SetParent(CharaModel_GetNode(gCamAnim->chara, 0));
         } else if (gCamAnim->charaRoot != NULL) {
             CamAnim_SetParent((f32(*)[4])CHARA_ROOT(gCamAnim->charaRoot));
         }

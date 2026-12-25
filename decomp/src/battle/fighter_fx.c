@@ -21,7 +21,7 @@
 #define FX_BIT(n) (1LL << (n))
 
 /* The motion gives a mark at this time. */
-#define HAS_MARK(chara, mark) func_0025FBE8(chara, mark)
+#define HAS_MARK(chara, mark) CharaMotion_HasMark(chara, mark)
 
 /* Bits of a motion, Motion_GetFlags. */
 #define MOTION_8 0x8
@@ -167,18 +167,18 @@ f32 Large_GetSize(Fighter *fighter, s32 slot);
 s32 func_00241C50(Fighter *fighter, s32 arg1);
 f32 Small_GetSize(Fighter *fighter, s32 slot);
 f32 Small_GetSpeed(Fighter *fighter, s32 slot);
-s32 func_0025FBE8(Chara *chara, s64 mark);
-s32 func_0025FC20(Chara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
-s32 func_0025FC68(s32 bit); /* from a part's bit to its number */
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
-void func_00260CB8(Chara *chara, f32 *pos, s32 node);
-void func_002667E8(Chara *chara);
-void func_002668D0(Chara *chara, s32 value, s32 max);
-void func_00267550(Chara *chara, s32 arg1, s32 arg2);
-FxNode *func_00269A40(Chara *chara, s32 node);
-s32 func_0026A1C0(s32 node); /* on which side of the body it is */
-f32 func_0026A220(Chara *chara);
-void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
+s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+s32 CharaMotion_GetMarkNodes(Chara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
+s32 NodeMask_GetNode(s32 bit); /* from a part's bit to its number */
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+void CharaPose_GetMove(Chara *chara, f32 *pos, s32 node);
+void CharaDraw_StartWhite(Chara *chara);
+void CharaDraw_SetRatioA8(Chara *chara, s32 value, s32 max);
+void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2);
+FxNode *CharaModel_GetNode(Chara *chara, s32 node);
+s32 CharaModel_GetNodeKind(s32 node); /* on which side of the body it is */
+f32 CharaModel_GetLightRate(Chara *chara);
+void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 s32 Stage_GetWater(f32 *height); /* of the water */
 void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
 void func_00283770(s32 idx, f32 *dir, s32 arg2);
@@ -323,16 +323,16 @@ void FighterFx_UpdateBodyStreaks(Fighter *fighter) {
 void FighterFx_UpdateBurstStreaks(Fighter *fighter) {
     if (HAS_MARK(fighter->chara, 8)) {
         s32 i;
-        s32 nodes = func_0025FC20(fighter->chara, 8);
+        s32 nodes = CharaMotion_GetMarkNodes(fighter->chara, 8);
 
         for (i = 0; i < 0x13; i++) {
             s32 bit = nodes & (1 << i);
 
             if (bit) {
                 VuVec dir;
-                s32 node = func_0025FC68(bit);
+                s32 node = NodeMask_GetNode(bit);
 
-                func_00260CB8(fighter->chara, dir, node);
+                CharaPose_GetMove(fighter->chara, dir, node);
                 dir[3] = 0.0f;
                 sceVu0ApplyMatrix(dir, FX_CHARA(fighter)->mtx, dir);
                 EftStreak_AddBurst(fighter->side, dir, node);
@@ -398,7 +398,7 @@ void FighterFx_StartCharge(Fighter *fighter) {
         }
         if (look == LOOK_THROWN) {
         } else if (look == LOOK_DISC) {
-            s32 isRight = func_0026A1C0(fighter->unkA20) != 0;
+            s32 isRight = CharaModel_GetNodeKind(fighter->unkA20) != 0;
 
             KiDisc_CreateHeld(fighter->side, fighter->unkA20, Shot_GetColor(fighter) != 1, isRight);
         } else if (look == LOOK_OBJ_A) {
@@ -429,7 +429,7 @@ void FighterFx_FireBlasts(Fighter *fighter) {
         VuVec pos;
         VuVec dir;
         s32 spread = Shot_GetSpread(fighter);
-        s32 node = func_0025FC68(func_0025FC20(fighter->chara, 4));
+        s32 node = NodeMask_GetNode(CharaMotion_GetMarkNodes(fighter->chara, 4));
         s32 num;
         s32 i;
 
@@ -541,7 +541,7 @@ void FighterFx_FireBlasts(Fighter *fighter) {
                         case 5:
                             break;
                         case 6:
-                            isBack = func_0026A1C0(node) == 0;
+                            isBack = CharaModel_GetNodeKind(node) == 0;
                             break;
                         }
                         if (isBack) {
@@ -587,7 +587,7 @@ void FighterFx_FireBlasts(Fighter *fighter) {
         }
         func_00212A70(fighter, 0.1f);
         sceVu0ScaleVector(dir, pos, -1.0f);
-        func_0026A2B0(fighter->chara, dir, 3.0f);
+        CharaSway_Push(fighter->chara, dir, 3.0f);
     }
 }
 
@@ -663,7 +663,7 @@ void FighterFx_AddFocusLines(Fighter *fighter) {
 
 /* Dust of the ground and splashes. */
 void FighterFx_UpdateDust(Fighter *fighter) {
-    f32 light = func_0026A220(fighter->chara);
+    f32 light = CharaModel_GetLightRate(fighter->chara);
     s64 now;
     s64 prev;
     s64 begun;
@@ -886,7 +886,7 @@ void FighterFx_AddHitBurst(Fighter *fighter) {
                 VuVec move;
                 f32 dist;
 
-                Side_GetNodePos(fighter->side, at, func_0025FC68(bit));
+                Side_GetNodePos(fighter->side, at, NodeMask_GetNode(bit));
                 plane[0] = sinf(Fighter_GetBody(fighter)->unk10[1]);
                 plane[1] = 0.0f;
                 plane[2] = cosf(Fighter_GetBody(fighter)->unk10[1]);
@@ -995,7 +995,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
         if (FX_CHARA(fighter)->flags & CHARA_FLAG_2) {
             VuVec pos;
 
-            Side_GetNodePos(fighter->side, pos, func_0025FC68(func_0025FC20(fighter->chara, 0x100)));
+            Side_GetNodePos(fighter->side, pos, NodeMask_GetNode(CharaMotion_GetMarkNodes(fighter->chara, 0x100)));
             CharaBurst_Start(0, pos, fighter->side);
             FighterView_Shake(fighter, 5.0f, 0.1f);
             if ((CharaInfo_GetFlags30(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
@@ -1037,7 +1037,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
         if (FX_CHARA(fighter)->flags & CHARA_FLAG_2) {
             VuVec pos;
 
-            Side_GetNodePos(fighter->side, pos, func_0025FC68(func_0025FC20(fighter->chara, 0x80)));
+            Side_GetNodePos(fighter->side, pos, NodeMask_GetNode(CharaMotion_GetMarkNodes(fighter->chara, 0x80)));
             CharaBurst_Start(6, pos, fighter->side);
             FighterView_Shake(fighter, 10.0f, 0.2f);
         }
@@ -1179,19 +1179,19 @@ void FighterFx_ShakePad(Fighter *fighter) {
 
 void func_002062F0(Fighter *fighter) {
     if (HAS_MARK(fighter->chara, FX_BIT(56))) {
-        func_00267550(fighter->chara, 0, 0);
-        func_00267550(fighter->chara, 0xE, 0);
+        CharaFace_Set(fighter->chara, 0, 0);
+        CharaFace_Set(fighter->chara, 0xE, 0);
         Fighter_SetBit(fighter, 2, 0x200000, 1);
         Fighter_SetBit(fighter, 2, 0x400000, 0);
     }
     if (HAS_MARK(fighter->chara, FX_BIT(57))) {
-        func_00267550(fighter->chara, 0, 0);
-        func_00267550(fighter->chara, 0xC, 0);
+        CharaFace_Set(fighter->chara, 0, 0);
+        CharaFace_Set(fighter->chara, 0xC, 0);
         Fighter_SetBit(fighter, 2, 0x200000, 0);
         Fighter_SetBit(fighter, 2, 0x400000, 1);
     }
     if (HAS_MARK(fighter->chara, FX_BIT(58))) {
-        func_00267550(fighter->chara, 0, 0);
+        CharaFace_Set(fighter->chara, 0, 0);
         Fighter_SetBit(fighter, 2, 0x200000, 0);
         Fighter_SetBit(fighter, 2, 0x400000, 0);
     }
@@ -1199,7 +1199,7 @@ void func_002062F0(Fighter *fighter) {
 
 void func_00206420(Fighter *fighter) {
     if (fighter->input.unk88 & 0x800000) {
-        func_002667E8(fighter->chara);
+        CharaDraw_StartWhite(fighter->chara);
     }
 }
 
@@ -1224,7 +1224,7 @@ void func_00206450(Fighter *fighter) {
         }
     }
     if (value > 0) {
-        func_002668D0(fighter->chara, value, 30000);
+        CharaDraw_SetRatioA8(fighter->chara, value, 30000);
     }
 }
 
@@ -1303,7 +1303,7 @@ void FighterFx_UpdateLimbFx(Fighter *fighter) {
         return;
     }
     if (HAS_MARK(fighter->chara, 0x20000)) {
-        FxNode *node = func_00269A40(fighter->chara, func_0025FC68(func_0025FC20(fighter->chara, 0x20000)));
+        FxNode *node = CharaModel_GetNode(fighter->chara, NodeMask_GetNode(CharaMotion_GetMarkNodes(fighter->chara, 0x20000)));
         s32 color;
 
         if (func_0023F430(fighter) & 0x80) {
@@ -1313,8 +1313,8 @@ void FighterFx_UpdateLimbFx(Fighter *fighter) {
         }
         LimbFx_Start(node->pos, Fighter_GetBody(fighter)->unk20, color, fighter->side);
     }
-    if (Fighter_GetMotionFrame(fighter) > func_0025FD60(fighter->chara, 0x20000, 0, 0) &&
-        Fighter_GetMotionFrame(fighter) < func_0025FD60(fighter->chara, 0x40000, 0, 1)) {
+    if (Fighter_GetMotionFrame(fighter) > CharaMotion_GetMark(fighter->chara, 0x20000, 0, 0) &&
+        Fighter_GetMotionFrame(fighter) < CharaMotion_GetMark(fighter->chara, 0x40000, 0, 1)) {
         Fighter_AskSound(fighter, 0x51);
     }
     if (HAS_MARK(fighter->chara, 0x40000)) {
@@ -1456,7 +1456,7 @@ void FighterFx_UpdateChara(Chara *chara, Fighter *fighter) {
         }
         if (line >= 0) {
             AdxSe_Play(fighter->side, ((FxChara *)chara)->num, line, 0, 0);
-            func_00267550(chara, 2, line);
+            CharaFace_Set(chara, 2, line);
         }
     }
 }

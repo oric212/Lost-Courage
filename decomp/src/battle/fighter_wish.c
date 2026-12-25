@@ -128,11 +128,11 @@ s32 Large_GetKi(Fighter *fighter, s32 attack); /* its ki */
 s32 func_00241C50(Fighter *fighter, s32 arg1);
 s32 func_00241C70(Fighter *fighter, s32 arg1); /* its ki */
 s32 func_00241F80(Fighter *fighter, s32 attack);
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
-WishNode *func_00269A40(Chara *chara, s32 node);
-void func_00299B50(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
-void func_00299C68(f32 *out, f32 *from, f32 *to, f32 rate); /* a turn from one direction to another (guess) */
-void func_00299FF8(f32 *out, f32 *a, f32 *b); /* two turns one after the other (guess) */
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+WishNode *CharaModel_GetNode(Chara *chara, s32 node);
+void Quat_FromAxisAngle(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
+void Quat_FromTwoDirs(f32 *out, f32 *from, f32 *to, f32 rate); /* a turn from one direction to another (guess) */
+void Quat_Mul(f32 *out, f32 *a, f32 *b); /* two turns one after the other (guess) */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 
@@ -1136,8 +1136,8 @@ void Fighter_TurnEyes(Fighter *fighter) {
         isOn = 0;
     }
     rate = 0.0f;
-    left = func_00269A40(fighter->chara, 0x2E);
-    right = func_00269A40(fighter->chara, 0x2F);
+    left = CharaModel_GetNode(fighter->chara, 0x2E);
+    right = CharaModel_GetNode(fighter->chara, 0x2F);
     sceVu0CopyVector(leftPos, left->pos);
     sceVu0CopyVector(rightPos, right->pos);
     sceVu0CopyMatrix(mtx, left->mtx);
@@ -1228,11 +1228,11 @@ void Fighter_TurnEyes(Fighter *fighter) {
                     func_0029E038(dir, dir, axis[i], side - yaw);
                 }
             }
-            func_00299C68(quat, front, dir, 0.5f);
-            func_00299B50(up, 1.0f, 0.0f, 0.0f, pitchB * 0.5f);
-            func_00299FF8(quat, quat, up);
-            func_00299B50(up, 1.0f, 0.0f, 0.0f, pitchA * 0.5f);
-            func_00299FF8(quat, up, quat);
+            Quat_FromTwoDirs(quat, front, dir, 0.5f);
+            Quat_FromAxisAngle(up, 1.0f, 0.0f, 0.0f, pitchB * 0.5f);
+            Quat_Mul(quat, quat, up);
+            Quat_FromAxisAngle(up, 1.0f, 0.0f, 0.0f, pitchA * 0.5f);
+            Quat_Mul(quat, up, quat);
             sceVu0CopyVector(CHARA(fighter)->eyeTurn[0], quat);
             sceVu0CopyVector(CHARA(fighter)->eyeTurn[1], quat);
             left->flags &= ~1;
@@ -1392,7 +1392,7 @@ s32 Fighter_GetAttackNum(Fighter *fighter) {
             return 9;
         case 0x9F:
             rate = Fighter_GetMotionFrame(fighter);
-            if (rate < func_0025FD60(fighter->chara, 1, 0, 1)) {
+            if (rate < CharaMotion_GetMark(fighter->chara, 1, 0, 1)) {
                 return 0x10;
             }
             return 0x69;

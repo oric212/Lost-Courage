@@ -82,7 +82,7 @@ ComBody *Fighter_GetBody(ComChara *chara);
 u8 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
 s32 Fighter_GetState(ComChara *chara); /* what it does */
 s32 Tech_GetKind(ComChara *chara, s32 arg1);
-s32 func_0025FD60(ComModel *model, s32 arg1, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(ComModel *model, s32 arg1, s32 arg2, s32 arg3);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* its highest place */
 f32 Stage_GetBottom(void); /* its lowest */
@@ -439,7 +439,7 @@ void Com_UpdateTargetAttack(ComWork *com) {
         target->isBlast = 1;
     }
     if (target->isAttack) {
-        time = func_0025FD60(other->model, 1, 0, 0);
+        time = CharaMotion_GetMark(other->model, 1, 0, 0);
         time -= Fighter_GetMotionFrame(other);
         time *= 0.5f;
         target->hitTime = time;

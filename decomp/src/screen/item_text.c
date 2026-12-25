@@ -40,7 +40,7 @@ void ItemText_Init(u32 *file) {
     for (i = 0; i < 1; i++) {
         s32 parts[1] = { 1 };
 
-        func_00286568(&gItemText->tex[i], ARCHIVE_PART(gItemText->archive, parts[i]),
+        TexFile_Fix(&gItemText->tex[i], ARCHIVE_PART(gItemText->archive, parts[i]),
                       ARCHIVE_PART(gItemText->archive, parts[i]));
     }
     gItemText->picture[0] = TEX_PICTURE(gItemText->tex[0], 0);

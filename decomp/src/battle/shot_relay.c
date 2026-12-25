@@ -239,8 +239,8 @@ void ShotRelay_AddHit(EftTask *task) {
     effect->data = (EffectData *)work->slot;
     cur = EftHitArena_AllocSphere();
     prev = EftHitArena_AllocSphere();
-    func_00295D70(cur, path->pos, radius);
-    func_00295D70(prev, path->prevPos, radius);
+    ColSphere_Set(cur, path->pos, radius);
+    ColSphere_Set(prev, path->prevPos, radius);
     EftHit_SetShapeSpheres(effect, cur, prev);
     EftHit_Add(effect);
 }

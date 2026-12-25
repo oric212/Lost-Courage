@@ -21,11 +21,11 @@ typedef struct {
 extern MenuChar **gCharaModels;
 
 s32 Menu_GetScrollMax(void);
-void func_00286568(void *a, void *b, void *c);
+void TexFile_Fix(void *a, void *b, void *c);
 s32 func_0028C648(void);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 func_002A0C40(void);
-void func_00286D08(void *archive, s32 addr, s32 clutAddr);
+void TexFile_PlaceAll(void *archive, s32 addr, s32 clutAddr);
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
 void func_002A0818(s32 value);
@@ -832,7 +832,7 @@ void Menu_Init(void) {
     Menu_SetDirty();
     archive = gBattle->unk24;
     gMenuWork->archive = archive + (archive[6] >> 2);
-    func_00286568(gMenuWork, gMenuWork->archive, gMenuWork->archive);
+    TexFile_Fix(gMenuWork, gMenuWork->archive, gMenuWork->archive);
 }
 
 void Menu_Exit(void) {
@@ -845,7 +845,7 @@ void Menu_Draw(void) {
     u64 *pkt;
 
     if (gMenuWork->isDirty && gMenuWork->menu != NULL) {
-        func_00286D08(gMenuWork->archive, 0x2A40, 0x2A00);
+        TexFile_PlaceAll(gMenuWork->archive, 0x2A40, 0x2A00);
         old = func_002A0C10();
         pkt = VifList_Begin();
         pkt[0] = 0x1000000000008005;

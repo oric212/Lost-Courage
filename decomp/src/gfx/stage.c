@@ -3,8 +3,8 @@
 
 /* The stage of the battle: begin and end. */
 
-void func_00286568(void *out, void *file, void *base);
-void func_0028D340(s32 *file);
+void TexFile_Fix(void *out, void *file, void *base);
+void ColMesh_SetData(s32 *file);
 
 StageWork *D_00387AB0 = NULL;
 
@@ -30,8 +30,8 @@ void Stage_Reset(void) {
 void Stage_Init(StageWork *stage, s32 *file) {
     D_00387AB0 = stage;
     D_00387AB0->file = file;
-    func_00286568(&D_00387AB0->tex, file, D_00387AB0->file + D_00387AB0->texFile);
-    func_0028D340(D_00387AB0->file);
+    TexFile_Fix(&D_00387AB0->tex, file, D_00387AB0->file + D_00387AB0->texFile);
+    ColMesh_SetData(D_00387AB0->file);
     D_00387AB0->flags = 0;
     Stage_FindInfo(D_00387AB0);
     StageItem_Init();

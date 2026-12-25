@@ -38,14 +38,14 @@ s32 Fighter_GetOtherSide(Fighter *fighter);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time);
 void Tech_GetPlace(Fighter *fighter, s32 arg1, s32 arg2, f32 *pos, f32 *angles);
 s32 Large_GetFlags(Fighter *fighter, s32 attack);
-s32 func_0025FBE8(Chara *chara, s64 mark);
-void func_002608E8(Chara *chara);
-void func_00260A50(Chara *chara);
-VuVec *func_00269A40(Chara *chara, s32 node); /* the vectors of a part of the model */
+s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+void PoseChara_ResetSphere(Chara *chara);
+void CharaPose_MakeMatrix(Chara *chara);
+VuVec *CharaModel_GetNode(Chara *chara, s32 node); /* the vectors of a part of the model */
 s32 StageZone_FindNear(s32 zone, f32 *pos); /* the zone of a place */
 s32 Stage_GetStart(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
 s32 Stage_GetStartAgain(f32 *pos, f32 *angles);
-void func_0029B7C0(f32 *angle, f32 *in);
+void Quat_ToEuler(f32 *angle, f32 *in);
 f32 Vec_Length(f32 *v); /* length */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 
@@ -167,10 +167,10 @@ void func_002115D0(Fighter *fighter) {
 
     sceVu0SubVector(Fighter_GetBody(fighter)->pos, fighter->chara->coord.unk20, BODY_60(Fighter_GetBody(fighter)));
     sceVu0CopyVector(Fighter_GetBody(fighter)->unk10, (f32 *)fighter->chara->coord.unk10);
-    node = func_00269A40(fighter->chara, NODE_ROOT);
+    node = CharaModel_GetNode(fighter->chara, NODE_ROOT);
     sceVu0CopyVector(BODY_70(Fighter_GetBody(fighter)), node[8]);
     sceVu0CopyVector(BODY_80(Fighter_GetBody(fighter)), node[9]);
-    func_0029B7C0(BODY_90(Fighter_GetBody(fighter)), BODY_80(Fighter_GetBody(fighter)));
+    Quat_ToEuler(BODY_90(Fighter_GetBody(fighter)), BODY_80(Fighter_GetBody(fighter)));
 }
 
 /* Gives them to the model. */
@@ -213,7 +213,7 @@ void func_00211688(Fighter *fighter, u8 isMoved) {
             sceVu0CopyVector(fighter->chara->coord.pos, old);
         }
     }
-    func_00260A50(fighter->chara);
+    CharaPose_MakeMatrix(fighter->chara);
 }
 
 /* Keeps the place, to come back to it. */
@@ -242,7 +242,7 @@ void func_00211908(Fighter *fighter) {
     if (!(gBattle->flags & 0x3800)) {
         VuVec move;
         VuVec way;
-        VuVec *node = func_00269A40(fighter->chara, NODE_BODY);
+        VuVec *node = CharaModel_GetNode(fighter->chara, NODE_BODY);
 
         LOOK_HEIGHT(fighter) += (fighter->chara->coord.unk20[1] - node[NODE_POS][1] - LOOK_HEIGHT(fighter)) * 0.2f;
         sceVu0SubVector(way, fighter->chara->coord.unk20, node[NODE_POS]);
@@ -267,7 +267,7 @@ void func_002119D0(void) {
         }
         fighter = Fighter_Get(i);
         other = Fighter_Get(Fighter_GetOtherSide(fighter));
-        if (func_0025FBE8(fighter->chara, 0x200000000)) {
+        if (CharaMotion_HasMark(fighter->chara, 0x200000000)) {
             s32 attack = -1;
 
             switch (Fighter_GetState(fighter)) {
@@ -401,7 +401,7 @@ void func_00211D80(Fighter *fighter, s32 kind) {
     fighter->unk180[1] = pos[1] - Side_GetHeight(fighter->side);
     fighter->unk180[2] = pos[2];
     fighter->unk150 = angles[1];
-    func_002608E8(fighter->chara);
+    PoseChara_ResetSphere(fighter->chara);
 }
 
 /* Asks for a place from the file of an attack: of the fighter's own or of the other one's. */
@@ -427,8 +427,8 @@ void func_00211F08(Fighter *fighter, s32 arg1, s32 arg2, u8 isOwn) {
     Fighter_GetBody(fighter)->unkB4 = angles[1]; \
     Fighter_GetBody(fighter)->unkB0 = 0.0f; \
     fighter->unk150 = angles[1]; \
-    func_002608E8(fighter->chara); \
-    func_00260A50(fighter->chara);
+    PoseChara_ResetSphere(fighter->chara); \
+    CharaPose_MakeMatrix(fighter->chara);
 
 /* To the place that was asked for. */
 void func_00211FC8(Fighter *fighter) {

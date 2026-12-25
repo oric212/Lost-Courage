@@ -92,11 +92,11 @@ s32 Melee_GetKiSteal(Fighter *fighter); /* the ki that it takes over (guess) */
 s32 Melee_GetFlags(Fighter *fighter); /* bits of its attack */
 f32 Melee_GetTurn(Fighter *fighter);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
-s32 func_0025FD60(Chara *chara, s64 mark, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, s64 mark, s32 arg2, s32 arg3);
 f32 Stage_GetInnerRadius(void);        /* radius of the stage */
 s32 Stage_GetWater(f32 *height); /* of the water */
-void func_0029A840(f32 *quat, u64 packed);
-void func_0029B7C0(f32 *angle, f32 *in);
+void Quat_Unpack64(f32 *quat, u64 packed);
+void Quat_ToEuler(f32 *angle, f32 *in);
 
 /* Turns it the way in which the throw sends it (guess). */
 void func_00237088(Fighter *fighter) {
@@ -221,7 +221,7 @@ void func_002374E0(Fighter *fighter) {
     Fighter_SetBit(fighter, 16, 0x20000, 1);
     fighter->unk1450++;
     fighter->unk9C8 = fighter->unk9C4 = Melee_GetDamage(fighter);
-    fighter->unk9D0 = func_0025FD60(fighter->chara, 0x200000000, 0, 2);
+    fighter->unk9D0 = CharaMotion_GetMark(fighter->chara, 0x200000000, 0, 2);
     fighter->unk9CC = fighter->unk9C4 / (fighter->unk9D0 + 5);
     fighter->unk9D4 = 0x4000;
     rest = fighter->unk9CC % 10;
@@ -234,8 +234,8 @@ void func_002374E0(Fighter *fighter) {
         s32 ki2 = Melee_GetKiSteal(fighter);
 
         if (ki > 0 || ki2 > 0) {
-            s32 from = func_0025FD60(fighter->chara, 0x20000, 0, 0);
-            s32 to = func_0025FD60(fighter->chara, 0x40000, 0, 1);
+            s32 from = CharaMotion_GetMark(fighter->chara, 0x20000, 0, 0);
+            s32 to = CharaMotion_GetMark(fighter->chara, 0x40000, 0, 1);
             s32 num = (to - from) / 2;
 
             if (num < 1) {
@@ -354,8 +354,8 @@ void func_00237A48(Fighter *fighter) {
 
                 packed = data[4] + ((u64)data[5] << 32);
             }
-            func_0029A840(quat, packed);
-            func_0029B7C0(angles, quat);
+            Quat_Unpack64(quat, packed);
+            Quat_ToEuler(angles, quat);
             yaw = angles[1];
         }
         Fighter_SetAngles(fighter, Angle_Wrap(Fighter_GetBody(fighter)->unkB4 - yaw), 0.0f);

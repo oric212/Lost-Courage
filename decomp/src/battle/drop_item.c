@@ -83,9 +83,9 @@ s32 Battle_GetSetup18(void);
 s32 CharaModel_FindFree(void); /* a free model */
 void CharaModel_Load(s32 idx, DropModel *model, DropModelDesc *desc);
 void CharaModel_Free(DropModel *model, s32 arg1);
-void func_00260B58(DropModel *model, VuMtx mtx); /* places it */
-void func_00265AC8(DropModel *model, s32 kind);
-void func_0026A240(DropModel *model, f32 *color);
+void CharaPose_SetMatrix(DropModel *model, VuMtx mtx); /* places it */
+void CharaDraw_SetLightKind(DropModel *model, s32 kind);
+void CharaModel_SetColor(DropModel *model, f32 *color);
 s32 Stage_IsUsed(void);
 f32 Stage_GetBottom(void); /* the lowest place of the stage */
 void *memset(void *dst, s32 value, u32 size);
@@ -111,21 +111,21 @@ s32 DropItem_FindTaker(DropItem *item) {
         return 0; /* not SIDE_NONE */
     }
     sphere = *body;
-    func_00294890(&box, &sphere);
+    ColBox_FromSphere(&box, &sphere);
     for (i = 0; i < BATTLE_SIDES; i++) {
         DropChara *chara = &gCharaModels->chara[i];
         CharaBody *hit = &chara->body;
 
-        if (func_0028D520(&box, &chara->body.box)) {
+        if (ColBox_VsBox(&box, &chara->body.box)) {
             CharaPart *part;
 
-            func_00295D70(&near, chara->pos, ITEM_RADIUS);
-            if (func_00293C00(&sphere, &near)) {
+            ColSphere_Set(&near, chara->pos, ITEM_RADIUS);
+            if (ColSphere_VsSphere(&sphere, &near)) {
                 return i;
             }
             part = hit->part;
             do {
-                if (func_002930D0(&sphere, &part->obb, normal, point, &depth)) {
+                if (ColSphere_VsObb(&sphere, &part->obb, normal, point, &depth)) {
                     return i;
                 }
             } while (!(part++->flags & 1));
@@ -204,7 +204,7 @@ void DropItem_Update(void) {
         }
         Sim_GetMtx(gDropWork->item.mtx, gDropWork->item.body);
         if (gDropWork->item.model < ITEM_MODELS) {
-            func_00260B58(&gCharaModels->model[gDropWork->item.model], gDropWork->item.mtx);
+            CharaPose_SetMatrix(&gCharaModels->model[gDropWork->item.model], gDropWork->item.mtx);
             if (gDropWork->item.mtx[3][1] > Stage_GetBottom() + 20.0f) {
                 DropItem_Lose(&gDropWork->item);
                 return;
@@ -266,7 +266,7 @@ void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin) {
             Sim_ThrowAt(item->body, speed, spin);
             Sim_GetMtx(item->mtx, item->body);
             model = &gCharaModels->model[item->model];
-            func_00260B58(model, item->mtx);
+            CharaPose_SetMatrix(model, item->mtx);
             switch (item->kind) {
             case 1:
             case 2:
@@ -281,32 +281,32 @@ void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin) {
                 color[1] = 255.0f;
                 color[2] = 78.0f;
                 color[3] = 70.0f;
-                func_00265AC8(model, 6);
-                func_0026A240(model, color);
+                CharaDraw_SetLightKind(model, 6);
+                CharaModel_SetColor(model, color);
                 break;
             case 9:
                 color[0] = 0.0f;
                 color[1] = 255.0f;
                 color[2] = 246.0f;
                 color[3] = 70.0f;
-                func_00265AC8(model, 6);
-                func_0026A240(model, color);
+                CharaDraw_SetLightKind(model, 6);
+                CharaModel_SetColor(model, color);
                 break;
             case 10:
                 color[0] = 255.0f;
                 color[1] = 246.0f;
                 color[2] = 0.0f;
                 color[3] = 70.0f;
-                func_00265AC8(model, 6);
-                func_0026A240(model, color);
+                CharaDraw_SetLightKind(model, 6);
+                CharaModel_SetColor(model, color);
                 break;
             case 11:
                 color[0] = 179.0f;
                 color[1] = 0.0f;
                 color[2] = 1.0f;
                 color[3] = 70.0f;
-                func_00265AC8(model, 6);
-                func_0026A240(model, color);
+                CharaDraw_SetLightKind(model, 6);
+                CharaModel_SetColor(model, color);
                 break;
             }
             item->state = ITEM_LIES;

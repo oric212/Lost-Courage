@@ -12,7 +12,7 @@
 #define GS_RGBAQ_REG 0x01
 #define GS_REG_LIST 0x535306E1 /* colour, nothing, texture, form, and two corners */
 
-void func_00286768(PictureTex *tex, s32 idx, s32 block, s32 clutBlock); /* sends one to the chip */
+void TexFile_SendOne(PictureTex *tex, s32 idx, s32 block, s32 clutBlock); /* sends one to the chip */
 
 s32 Picture_GetY(s32 y) {
     return y;
@@ -41,7 +41,7 @@ s32 Picture_GetY(s32 y) {
         for (col = 0; col < PIC_COL_NUM; col++) {                                                 \
             s32 idx = col + row * PIC_COL_NUM;                                                    \
                                                                                                   \
-            func_00286768(tex, idx, PIC_BLOCK, tex->entry[idx].blocks + PIC_BLOCK);               \
+            TexFile_SendOne(tex, idx, PIC_BLOCK, tex->entry[idx].blocks + PIC_BLOCK);               \
             GsReg_FlushTex();                                                                     \
             pkt = VifList_Begin();                                                                \
             PUT(0x6400000000008001, 0x535306);                                                    \
@@ -182,7 +182,7 @@ void PicSprite_DrawTex(PictureTex *tex, PicSprite *list) {
     VifList_End(pkt);
     for (i = 0; !(list[i].flags & PIC_SPRITE_END); i++) {
         if (list[i].flags & PIC_SPRITE_USED) {
-            func_00286768(tex, list[i].tex, PIC_BLOCK,
+            TexFile_SendOne(tex, list[i].tex, PIC_BLOCK,
                           tex->entry[list[i].tex].blocks + PIC_BLOCK + 0x40);
             GsReg_FlushTex();
             pkt = VifList_Begin();

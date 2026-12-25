@@ -41,7 +41,7 @@ void CamAnim_Stop(void);
 void CamAnim_SetScaled(s32 a);
 void CamAnim_PlayChara(s32 side, s32 a);
 s32 CamAnim_PlayStage(s32 scene);
-void func_00267550(PhaseChar *chara, s32 a, s32 line);
+void CharaFace_Set(PhaseChar *chara, s32 a, s32 line);
 void func_0027ABE8(f32 a);
 void func_00284E68(s32 a, s32 b, f32 c);
 void Pad_InitChoice(s32 player);
@@ -164,7 +164,7 @@ s32 BattlePhaseTalk_Update(BattlePhaseArg *arg) {
             func_0029BAC0(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
             CamAnim_PlayChara(arg->work.talk.side[0], 0);
             AdxSe_Play(arg->work.talk.side[0], arg->work.talk.chara[0], arg->work.talk.line[0], 0, 0);
-            func_00267550(&(*gCharaModels)[arg->work.talk.side[0]], 2, arg->work.talk.line[0]);
+            CharaFace_Set(&(*gCharaModels)[arg->work.talk.side[0]], 2, arg->work.talk.line[0]);
             arg->work.step++;
             break;
         case 2:
@@ -172,7 +172,7 @@ s32 BattlePhaseTalk_Update(BattlePhaseArg *arg) {
             func_0029BAC0(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
             CamAnim_PlayChara(arg->work.talk.side[1], 0);
             AdxSe_Play(arg->work.talk.side[1], arg->work.talk.chara[1], arg->work.talk.line[1], 0, 0);
-            func_00267550(&(*gCharaModels)[arg->work.talk.side[1]], 2, arg->work.talk.line[1]);
+            CharaFace_Set(&(*gCharaModels)[arg->work.talk.side[1]], 2, arg->work.talk.line[1]);
             arg->work.step++;
             break;
         case 1:
@@ -214,8 +214,8 @@ s32 BattlePhaseTalk_Next(BattlePhaseArg *arg) {
     if (arg->check != NULL && arg->check(arg->players)) {
         AdxSe_Stop(0);
         AdxSe_Stop(1);
-        func_00267550(&(*gCharaModels)[0], 0, 0);
-        func_00267550(&(*gCharaModels)[1], 0, 0);
+        CharaFace_Set(&(*gCharaModels)[0], 0, 0);
+        CharaFace_Set(&(*gCharaModels)[1], 0, 0);
         return 2;
     }
     return 1;
@@ -296,7 +296,7 @@ s32 BattlePhaseWin_Update(BattlePhaseArg *arg) {
             }
             func_0029BAC0(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
             AdxSe_Play(arg->work.talk.side[0], arg->work.talk.chara[0], arg->work.talk.line[0], 0, 0);
-            func_00267550(&(*gCharaModels)[arg->work.talk.side[0]], 2, arg->work.talk.line[0]);
+            CharaFace_Set(&(*gCharaModels)[arg->work.talk.side[0]], 2, arg->work.talk.line[0]);
             arg->work.step++;
             break;
         case 2:
@@ -338,8 +338,8 @@ s32 BattlePhaseWin_Next(BattlePhaseArg *arg) {
 s32 BattlePhaseWin_End(BattlePhaseArg *arg) {
     AdxSe_Stop(0);
     AdxSe_Stop(1);
-    func_00267550(&(*gCharaModels)[0], 0, 0);
-    func_00267550(&(*gCharaModels)[1], 0, 0);
+    CharaFace_Set(&(*gCharaModels)[0], 0, 0);
+    CharaFace_Set(&(*gCharaModels)[1], 0, 0);
     return 1;
 }
 

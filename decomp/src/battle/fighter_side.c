@@ -176,15 +176,15 @@ s32 func_0023F4C0(Fighter *fighter, s32 idx);
 s32 Large_GetFileA(Fighter *fighter, s32 arg1);
 s32 Large_GetFileB(Fighter *fighter, s32 arg1);
 s32 CamAnim_CheckOn(void);
-u8 func_0025FBE8(SideChara *chara, s64 mark);
-s32 func_0025FC20(SideChara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
-s32 func_0025FC68(s32 bit);                    /* from a part's bit to its number */
-s32 func_0025FD60(SideChara *chara, s32 arg1, s32 arg2, s32 arg3);
-void func_00260260(SideChara *chara, CharaBody *body);
-void func_00260CB8(SideChara *chara, f32 *pos, s32 node);
-SideNodeLook *func_00269A08(SideChara *chara, s32 node);
-SideNode *func_00269A40(SideChara *chara, s32 node);
-f32 func_0026A220(SideChara *chara);
+u8 CharaMotion_HasMark(SideChara *chara, s64 mark);
+s32 CharaMotion_GetMarkNodes(SideChara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
+s32 NodeMask_GetNode(s32 bit);                    /* from a part's bit to its number */
+s32 CharaMotion_GetMark(SideChara *chara, s32 arg1, s32 arg2, s32 arg3);
+void PoseBody_PlaceSphere(SideChara *chara, CharaBody *body);
+void CharaPose_GetMove(SideChara *chara, f32 *pos, s32 node);
+SideNodeLook *CharaModel_FindPart(SideChara *chara, s32 node);
+SideNode *CharaModel_GetNode(SideChara *chara, s32 node);
+f32 CharaModel_GetLightRate(SideChara *chara);
 f32 Vec_Length(f32 *v); /* length */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_0029E208(f32 *out, f32 *in, f32 angle);             /* turns it sideways (guess) */
@@ -203,8 +203,8 @@ void func_00212A70(Fighter *fighter, f32 time);
 s32 Fighter_CanBlast(Fighter *fighter, s32 kind);
 s32 Fighter_CanUseSkill(Fighter *fighter, s32 kind);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
-void func_00265AC8(SideChara *chara, s32 kind);
-void func_0026A2B0(SideChara *chara, f32 *dir, f32 max);
+void CharaDraw_SetLightKind(SideChara *chara, s32 kind);
+void CharaSway_Push(SideChara *chara, f32 *dir, f32 max);
 s32 func_002B1DF8(SideExtra *entry);
 s32 func_002B20B0(void);
 
@@ -472,7 +472,7 @@ f32 func_00208670(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        return func_0026A220(chara);
+        return CharaModel_GetLightRate(chara);
     }
     return 1.0f;
 }
@@ -669,7 +669,7 @@ void Side_GetNodePos(s32 side, f32 *pos, s32 node) {
         sceVu0CopyVector(pos, D_00344BE0);
         return;
     }
-    part = func_00269A40(chara, node);
+    part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
         sceVu0CopyVector(pos, chara->pos);
         return;
@@ -685,7 +685,7 @@ void func_00208E88(s32 side, f32 *out, s32 node) {
         sceVu0CopyVector(out, D_00344BE0);
         return;
     }
-    part = func_00269A40(chara, node);
+    part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
         sceVu0CopyVector(out, D_00344BE0);
         return;
@@ -701,7 +701,7 @@ void func_00208F18(s32 side, VuMtx out, s32 node) {
         sceVu0UnitMatrix(out);
         return;
     }
-    part = func_00269A40(chara, node);
+    part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
         sceVu0UnitMatrix(out);
         return;
@@ -717,7 +717,7 @@ void func_00208F98(s32 side, VuMtx out, s32 node) {
         sceVu0UnitMatrix(out);
         return;
     }
-    part = func_00269A40(chara, node);
+    part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
         sceVu0UnitMatrix(out);
         return;
@@ -732,7 +732,7 @@ void func_00209018(s32 side, f32 *pos, s32 node) {
         sceVu0CopyVector(pos, D_00344BE0);
         return;
     }
-    func_00260CB8(chara, pos, node);
+    CharaPose_GetMove(chara, pos, node);
 }
 
 void func_00209080(s32 side, f32 *out, s32 node) {
@@ -743,7 +743,7 @@ void func_00209080(s32 side, f32 *out, s32 node) {
         sceVu0CopyVector(out, D_00344BE0);
         return;
     }
-    part = func_00269A40(chara, node);
+    part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
         sceVu0CopyVector(out, D_00344BE0);
         return;
@@ -756,7 +756,7 @@ f32 func_00209110(s32 side, s32 node) {
     f32 value = 0.0f;
 
     if (chara != NULL) {
-        SideNodeLook *part = func_00269A08(chara, node);
+        SideNodeLook *part = CharaModel_FindPart(chara, node);
 
         value = 1.0f;
         if (part != NULL) {
@@ -777,7 +777,7 @@ void func_00209160(s32 side, f32 *out, s32 node) {
         out[3] = 0.0f;
         return;
     }
-    part = func_00269A08(chara, node);
+    part = CharaModel_FindPart(chara, node);
     if (part == NULL) {
         out[0] = 0.0f;
         out[1] = 0.0f;
@@ -795,7 +795,7 @@ void func_002091F8(s32 side, f32 *out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNodeLook *part;
 
-    if (chara == NULL || (part = func_00269A08(chara, node)) == NULL) {
+    if (chara == NULL || (part = CharaModel_FindPart(chara, node)) == NULL) {
         out[0] = 0.0f;
         out[1] = 0.0f;
         out[2] = 0.0f;
@@ -894,7 +894,7 @@ f32 func_00209730(s32 side, f32 *pos) {
     }
     body.sphere = (ColSphere *)&body.unk4[0xC];
     body.radius = chara->radius;
-    func_00260260(chara, &body);
+    PoseBody_PlaceSphere(chara, &body);
     sceVu0CopyVector(pos, body.sphere->pos);
     return body.sphere->radius;
 }
@@ -1185,7 +1185,7 @@ s32 func_0020A218(s32 side, u64 mark) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        return func_0025FBE8(chara, mark);
+        return CharaMotion_HasMark(chara, mark);
     }
     return 0;
 }
@@ -1195,7 +1195,7 @@ s32 func_0020A258(s32 side, u64 mark) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        return func_0025FC20(chara, mark);
+        return CharaMotion_GetMarkNodes(chara, mark);
     }
     return 0;
 }
@@ -1206,10 +1206,10 @@ s32 func_0020A2A0(s32 side, u64 mark) {
 
     if (chara != NULL) {
         s32 node = 0;
-        s32 bit = func_0025FC20(chara, mark);
+        s32 bit = CharaMotion_GetMarkNodes(chara, mark);
 
         if (bit) {
-            node = func_0025FC68(bit);
+            node = NodeMask_GetNode(bit);
         }
         return node;
     }
@@ -1252,7 +1252,7 @@ s32 func_0020A3E0(s32 side, s32 arg1, s32 arg2) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        return func_0025FD60(chara, arg1, 0, arg2);
+        return CharaMotion_GetMark(chara, arg1, 0, arg2);
     }
     return 0;
 }
@@ -2300,7 +2300,7 @@ void func_0020C9B0(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        func_00265AC8(chara, isOn ? 1 : 7);
+        CharaDraw_SetLightKind(chara, isOn ? 1 : 7);
     }
 }
 
@@ -2308,7 +2308,7 @@ void func_0020C9F8(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        func_00265AC8(chara, isOn ? 0 : 7);
+        CharaDraw_SetLightKind(chara, isOn ? 0 : 7);
     }
 }
 
@@ -2518,7 +2518,7 @@ void func_0020D3B0(s32 side, f32 *dir, f32 max) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
-        func_0026A2B0(chara, dir, max);
+        CharaSway_Push(chara, dir, max);
     }
 }
 

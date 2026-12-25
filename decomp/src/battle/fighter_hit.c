@@ -128,8 +128,8 @@ f32 Melee_GetShakeTime(Fighter *fighter);
 f32 func_0023F278(Fighter *fighter);
 s32 func_0023F298(Fighter *fighter);
 f32 func_0023FC68(Fighter *fighter);
-s32 func_0025FD60(Chara *chara, s32 arg1, s32 arg2, s32 arg3);
-void func_0029B7C0(f32 *angle, f32 *in);
+s32 CharaMotion_GetMark(Chara *chara, s32 arg1, s32 arg2, s32 arg3);
+void Quat_ToEuler(f32 *angle, f32 *in);
 f32 fabsf(f32 x); /* built in */
 
 #define COUNT_ATTACK(count, num) \
@@ -1218,7 +1218,7 @@ void func_001FF9F0(Fighter *fighter) {
     if (fabsf(diff[0]) > 0.001f || fabsf(diff[2]) > 0.001f) {
         yaw = atan2f(diff[0], diff[2]);
     }
-    func_0029B7C0(angle, (f32 *)&Fighter_GetBody(other)->unk60[0x20]);
+    Quat_ToEuler(angle, (f32 *)&Fighter_GetBody(other)->unk60[0x20]);
     if (fabsf(Angle_Wrap(Angle_Wrap(Fighter_GetBody(other)->unk10[1] + angle[1]) - yaw)) < HALF_PI) {
         isBehind = 1;
     }
@@ -1261,7 +1261,7 @@ void func_001FF9F0(Fighter *fighter) {
             kind = Melee_GetReact100000(fighter);
         } else if (flags & 0x20000) {
             if (isBehind ||
-                (func_0025FD60(other->chara, 1, 0, 2) && CHARA_AIM(other)->unkD7D == ~CHARA_AIM(other)->unkD7C)) {
+                (CharaMotion_GetMark(other->chara, 1, 0, 2) && CHARA_AIM(other)->unkD7D == ~CHARA_AIM(other)->unkD7C)) {
                 kind = Melee_GetReact(fighter);
             } else {
                 kind = func_0023EF48(fighter);
@@ -1904,7 +1904,7 @@ s32 func_00200EF8(Fighter *fighter, Effect *effect) {
         if (level > 0 && (EffectShot_GetFlags(effect) & 0x10)) {
             kind = 2;
         } else if ((flags & 0x20000) && (EffectShot_GetFlags(effect) & 0x10)) {
-            if (func_0025FD60(fighter->chara, 1, 0, 2) &&
+            if (CharaMotion_GetMark(fighter->chara, 1, 0, 2) &&
                 CHARA_AIM(fighter)->unkD7D == ~CHARA_AIM(fighter)->unkD7C) {
                 kind = EffectShot_GetReact(effect);
             } else {

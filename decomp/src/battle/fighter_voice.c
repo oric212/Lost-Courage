@@ -24,7 +24,7 @@
 
 #define NO_LIPS 0x600000 /* word 2: the mouth does not move (guess) */
 
-/* Marks of a motion, func_0025FBE8. */
+/* Marks of a motion, CharaMotion_HasMark. */
 #define MARK_VOICE 0x8000
 #define MARK_VOICE2 0x8000000000
 #define MARK_20000 0x20000
@@ -63,8 +63,8 @@ s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 void func_00207208(Fighter *fighter, s32 arg1);
 s32 func_00210D98(Fighter *fighter);
 s32 Large_GetKiBurn(Fighter *fighter, s32 attack);
-s32 func_0025FBE8(Chara *chara, s64 mark);
-void func_00267550(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
+s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
 void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 void AdxSe_Play(s32 side, s32 chara, s32 line, s32 volume, s32 pan);
 void AdxSe_Stop(s32 side);
@@ -178,7 +178,7 @@ void Fighter_UpdateVoice(Fighter *fighter) {
     if (num < VOICES_SHORT) {
         func_00297FE0(fighter->side + PLAY_VOICE, line, volume, pan, 0);
         if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
-            func_00267550(fighter->chara, 6, 0);
+            CharaFace_Set(fighter->chara, 6, 0);
         }
     } else {
         s32 adxVolume;
@@ -192,7 +192,7 @@ void Fighter_UpdateVoice(Fighter *fighter) {
         }
         AdxSe_Play(fighter->side, id, line, adxVolume, adxPan);
         if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
-            func_00267550(fighter->chara, 2, line);
+            CharaFace_Set(fighter->chara, 2, line);
         }
     }
     VOICE(fighter)->last[num] = line;
@@ -241,13 +241,13 @@ void Fighter_UpdateAttackVoice(Fighter *fighter) {
     }
     FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
     GET_ADX(adxVolume, adxPan, volume, pan)
-    if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
+    if (CharaMotion_HasMark(fighter->chara, MARK_VOICE)) {
         AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
         if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
-            func_00267550(fighter->chara, 2, line);
+            CharaFace_Set(fighter->chara, 2, line);
         }
     }
-    if (func_0025FBE8(fighter->chara, MARK_VOICE2)) {
+    if (CharaMotion_HasMark(fighter->chara, MARK_VOICE2)) {
         s32 isOn = 1;
 
         switch (attack) {
@@ -267,7 +267,7 @@ void Fighter_UpdateAttackVoice(Fighter *fighter) {
             line++;
             AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
             if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
-                func_00267550(fighter->chara, 2, line);
+                CharaFace_Set(fighter->chara, 2, line);
             }
         }
     }
@@ -287,23 +287,23 @@ void func_00213310(Fighter *fighter) {
         if (Fighter_GetMotion(fighter) == 0x1B5) {
             FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
             GET_ADX(adxVolume, adxPan, volume, pan)
-            if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_VOICE)) {
                 line = 0x5F;
             }
-            if (func_0025FBE8(fighter->chara, MARK_VOICE2)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_VOICE2)) {
                 line = 0x60;
             }
-            if (func_0025FBE8(fighter->chara, MARK_20000)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_20000)) {
                 line = 0x61;
             }
             if (line >= 0) {
                 AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
-                func_00267550(fighter->chara, 2, line);
+                CharaFace_Set(fighter->chara, 2, line);
                 if (fighter->unk1434) {
                     func_00207208(fighter, line);
                 }
             }
-            if (func_0025FBE8(fighter->chara, MARK_40000)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_40000)) {
                 Voice_Play(0x3C20, adxVolume);
             }
         }
@@ -325,17 +325,17 @@ void func_002134D0(Fighter *fighter) {
         if (Fighter_GetMotion(fighter) == 0x1B6) {
             FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
             GET_ADX(adxVolume, adxPan, volume, pan)
-            if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_VOICE)) {
                 line = 0x62;
             }
-            if (func_0025FBE8(fighter->chara, MARK_VOICE2)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_VOICE2)) {
                 line = 0x63;
             }
             if (line >= 0) {
                 AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
-                func_00267550(fighter->chara, 2, line);
+                CharaFace_Set(fighter->chara, 2, line);
             }
-            if (func_0025FBE8(fighter->chara, MARK_40000)) {
+            if (CharaMotion_HasMark(fighter->chara, MARK_40000)) {
                 Voice_Play(0x3C22, adxVolume);
             }
         }

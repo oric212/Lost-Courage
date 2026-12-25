@@ -73,13 +73,13 @@ s32 func_00212878(void); /* the fight is of mode 4 */
 s32 CharaInfo_GetFlags34(Fighter *fighter);
 s32 func_0023F430(Fighter *fighter);
 s32 func_0023F898(Fighter *fighter);
-void func_00260D48(Chara *chara);
+void CharaPose_MakeNodes(Chara *chara);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* its highest place */
 f32 Stage_GetBottom(void); /* its lowest */
 s32 Stage_GetWater(f32 *height); /* of the water */
-void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
-void func_00299B50(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
+void ColSeg_Set(ColSeg *seg, f32 *from, f32 *to);
+void Quat_FromAxisAngle(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
 f32 Vec_Length(f32 *v); /* length */
 void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 
@@ -312,7 +312,7 @@ void func_0020DE38(Fighter *fighter) {
 
     memset(axis, 0, sizeof(axis));
     axis[0] = 1.0f;
-    func_00299B50(CHARA(fighter)->unkD20, axis[0], axis[1], axis[2], -BODY(fighter)->unkD4);
+    Quat_FromAxisAngle(CHARA(fighter)->unkD20, axis[0], axis[1], axis[2], -BODY(fighter)->unkD4);
 }
 
 /* Brings the one that holds and the one that is held together at the hand. */
@@ -351,7 +351,7 @@ void func_0020DEA0(void) {
             }
             sceVu0AddVector(BODY(holder)->pos, BODY(holder)->pos, move);
             func_00211688(holder, 0);
-            func_00260D48(holder->chara);
+            CharaPose_MakeNodes(holder->chara);
             func_002115D0(holder);
         } else {
             sceVu0SubVector(move, hand, at);
@@ -360,7 +360,7 @@ void func_0020DEA0(void) {
             }
             sceVu0AddVector(BODY(held)->pos, BODY(held)->pos, move);
             func_00211688(held, 0);
-            func_00260D48(held->chara);
+            CharaPose_MakeNodes(held->chara);
             func_002115D0(held);
             Fighter_SetBit(held, 1, 0x200, 1);
         }
@@ -379,7 +379,7 @@ void func_0020E0E8(void) {
     Fighter_SetBit(b, 0, 0x400, 0);
     Side_GetNodePos(a->side, from, 0x2F);
     Side_GetNodePos(b->side, to, 0x2F);
-    func_00295CC0(&seg, from, to);
+    ColSeg_Set(&seg, from, to);
     if (StgCol_TraceSegment(&seg)) {
         Fighter_SetBit(a, 0, 0x400, 1);
         Fighter_SetBit(b, 0, 0x400, 1);

@@ -84,7 +84,7 @@ s32 func_0023FBD8(Fighter *fighter);
 f32 Move_GetSpeed(Fighter *fighter, s32 idx); /* a speed */
 f32 Move_GetTurn(Fighter *fighter, s32 idx); /* an angle in each picture (guess) */
 f32 Move_GetAngle(Fighter *fighter, s32 idx); /* an angle */
-void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
+void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 f32 Vec_Length(f32 *v); /* length */
 
 /* State 0x2D: it gathers ki. Begins. */
@@ -133,7 +133,7 @@ void func_00223AA8(Fighter *fighter) {
                 way[1] = -1.0f;
                 way[2] = -cosf(Fighter_GetBody(fighter)->unk10[1]);
                 sceVu0ScaleVector(way, way, 0.1f);
-                func_0026A2B0(fighter->chara, way, 3.0f);
+                CharaSway_Push(fighter->chara, way, 3.0f);
             }
             if (Fighter_IsBit(fighter, 0, 4)) {
                 FighterFx_SetBits(fighter, 0x8000000000);

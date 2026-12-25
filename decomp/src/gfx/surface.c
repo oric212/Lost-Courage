@@ -185,7 +185,7 @@ void TexSet_Read34(SurfaceTexSet *set, void *file);
 void Stage_GetWater(f32 *height);
 StageSurface *Stage_GetFx(s32 kind);
 s32 Stage_HasFlag10(void);
-void func_00286FD0(SurfacePalette *palette, s32 block);
+void DepthPalette_Init(SurfacePalette *palette, s32 block);
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
 void func_0029D920(VuMtx mtx);
@@ -260,9 +260,9 @@ void Surface_Init(EftTask *task, void *param) {
     for (i = 0; i < partNum; i++, part++) {
         if ((part->flags & PART_LIT) && !(light->flags & SURFACE_IS_USED)) {
             TexSet_Read34(&light->set, file + (file[0xA] >> 2));
-            func_00286FD0(&light->normal, 0x3E80);
-            func_00286FD0(&light->diffuse, 0x3E84);
-            func_00286FD0(&light->specular, 0x3E88);
+            DepthPalette_Init(&light->normal, 0x3E80);
+            DepthPalette_Init(&light->diffuse, 0x3E84);
+            DepthPalette_Init(&light->specular, 0x3E88);
             light->frameNum = light->set.num - 4;
             light->diffuseTex = light->set.num - 4;
             light->specularTex = light->set.num - 2;
@@ -1018,7 +1018,7 @@ void Surface_SendTextures(s64 hasAlpha, s64 function) {
         tex0 |= function << 35;
         tex->tex0File = tex0;
         tex->tex0 = tex0;
-        func_002868A8((TexImage *)tex, block, clutBlock);
+        TexEntry_Send((TexImage *)tex, block, clutBlock);
         block += tex->blocks;
         clutBlock += tex->clutBlocks;
     }

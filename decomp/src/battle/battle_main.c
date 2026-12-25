@@ -67,14 +67,14 @@ void BattleView_SetHalf(s32 side);
 void BattleView_Load(void);
 void BattleView_Update(s32 a);
 s32 BattleView_GetFirst(void);
-void func_0025E2D0(s32 a);
-void func_0025E5D8(void);
-void func_00260F80(void);
-void func_00261D10(void);
-void func_00262330(s32 a, s32 b, s32 c);
-void func_00265BC8(void);
-void func_00265D40(s32 side, s32 a, f32 b);
-void func_00265EB8(s32 a);
+void CharaWork_Init(s32 a);
+void CharaWork_Term(void);
+void SceneModel_UpdateAll(void);
+void ModelLoad_Term(void);
+void SceneModel_Create(s32 a, s32 b, s32 c);
+void CharaDraw_Update(void);
+void CharaDraw_SetViews(s32 side, s32 a, f32 b);
+void CharaDraw_Draw(s32 a);
 void Movie_Open(void *dst, u32 *src, s32 a);
 void Gfx_ShowFrame(void);
 void Gfx_WaitFrame(void);
@@ -455,15 +455,15 @@ void Battle_FreeWork(void) {
         Mem_Free(work->unk2C);
         work->unk2C = NULL;
     }
-    func_00261D10();
+    ModelLoad_Term();
     Battle_FreeFaces();
 }
 
 void Battle_InitScene(void) {
     Stage_InitFile();
-    func_0025E2D0(0);
-    func_00262330(0, 0, 0);
-    func_00262330(0, 1, 1);
+    CharaWork_Init(0);
+    SceneModel_Create(0, 0, 0);
+    SceneModel_Create(0, 1, 1);
     Fighter_Init(2);
     Com_Init(2);
     BattleView_Init();
@@ -519,8 +519,8 @@ void Battle_Restart(void) {
     if (!(loaded & 1)) {
         Stage_Reset();
     }
-    func_00262330(0, 0, 0);
-    func_00262330(0, 1, 1);
+    SceneModel_Create(0, 0, 0);
+    SceneModel_Create(0, 1, 1);
     Fighter_InitAll();
     Com_ResetAll();
     BattleView_Reset();
@@ -545,7 +545,7 @@ void Battle_ExitScene(void) {
     BtlScene_Term();
     Com_Term();
     Fighter_Term();
-    func_0025E5D8();
+    CharaWork_Term();
     func_00278D40();
     BattleState_Exit();
     func_00284AC8();
@@ -601,7 +601,7 @@ s32 Battle_Update(void) {
     Fighter_Update();
     Fighter_PostUpdate();
     BtlScene_Update();
-    func_00260F80();
+    SceneModel_UpdateAll();
     EffectHit_Update();
     BtlScene_PostUpdate();
     func_001F7FE0();
@@ -658,13 +658,13 @@ s32 Battle_Draw(void) {
     Stage_MarkSeen(gBattleView->view);
     Stage_Draw(gBattleView->view);
     func_00280F18();
-    func_00265BC8();
+    CharaDraw_Update();
     if (func_0020A830(0) || func_0020A830(1)) {
-        func_00265D40(0, -1, 0.0f);
+        CharaDraw_SetViews(0, -1, 0.0f);
     } else {
-        func_00265D40(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
+        CharaDraw_SetViews(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
     }
-    func_00265EB8(0);
+    CharaDraw_Draw(0);
     func_002810B0();
     BtlScene_Draw(1);
     func_00278F00();
@@ -689,14 +689,14 @@ s32 Battle_DrawSplit(void) {
     Stage_MarkSeen(gBattleView->view);
     Stage_Draw(gBattleView->view);
     func_00280F18();
-    func_00265BC8();
+    CharaDraw_Update();
     BattleView_Select(0);
     BattleView_Load();
-    func_00265D40(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
+    CharaDraw_SetViews(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
     BattleView_Select(1);
     BattleView_Load();
-    func_00265D40(1, gBattleView->view->unk254, gBattleView->view->unk2C4);
-    func_00265EB8(1);
+    CharaDraw_SetViews(1, gBattleView->view->unk254, gBattleView->view->unk2C4);
+    CharaDraw_Draw(1);
     func_002810B0();
     BattleView_Select(0);
     BattleView_Load();

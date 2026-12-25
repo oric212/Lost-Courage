@@ -393,8 +393,8 @@ void KiBlast_AddHit(EftTask *task) {
     radius = work->size * files->data->spriteSize;
     cur = EftHitArena_AllocSphere();
     prev = EftHitArena_AllocSphere();
-    func_00295D70(cur, work->pos, radius);
-    func_00295D70(prev, work->prevPos, radius);
+    ColSphere_Set(cur, work->pos, radius);
+    ColSphere_Set(prev, work->prevPos, radius);
     EftHit_SetShapeSpheres(effect, cur, prev);
     EftHit_Add(effect);
 }

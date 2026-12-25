@@ -131,8 +131,8 @@ typedef struct {
 
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
-void func_00286568(void *out, void *file, void *base);
-void func_002868A8(BreakTex *tex, s32 block, s32 clutBlock);
+void TexFile_Fix(void *out, void *file, void *base);
+void TexEntry_Send(BreakTex *tex, s32 block, s32 clutBlock);
 void func_00297FE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* plays a sound */
 void func_00312518(VuMtx out, VuMtx in);
 void func_00312710(s32 *out, f32 *in); /* to whole numbers */
@@ -708,7 +708,7 @@ void StgBreak_Start(void) {
     D_00388710.model = (BreakModel *)(file + (file[1] >> 2));
     StgBreak_FixModel(D_00388710.model);
     D_00388710.tex = (BreakTexFile *)(file + (file[3] >> 2));
-    func_00286568(&D_00388710.tex, D_00388710.tex, D_00388710.tex);
+    TexFile_Fix(&D_00388710.tex, D_00388710.tex, D_00388710.tex);
     D_00388710.anim = (s32 *)(file + (file[2] >> 2));
     D_00388710.isRequested = 1;
     D_00388710.isStopped = 0;
@@ -939,7 +939,7 @@ void StgBreak_SendTex(BreakTex *tex, s32 block, s32 clutBlock) {
     if (gStgBreak->lastTex != tex) {
         gStgBreak->lastTex = tex;
         if (tex != NULL) {
-            func_002868A8(tex, block, clutBlock);
+            TexEntry_Send(tex, block, clutBlock);
         }
     }
 }

@@ -1,0 +1,22 @@
+// Mouths and eyes of the models (src/battle/chara_face.c): the structure at 0xDF0.
+// 0x266938: the model's file says that part 0x31 is turned (0x260928 applies the turn), others show pictures (0x262FB8).
+CharaFace_HasJaw = 0x00266938; // type:func // guess
+CharaFace_PickTurns = 0x00266950; // type:func // guess
+CharaFace_ResetMove = 0x00266AA0; // type:func // guess
+CharaFace_ResetVoice = 0x00266AD0; // type:func // guess
+// 0x266AF0: a random picture 3 to 5 for some time, then a wait of 90 to 179 pictures (guess: eyes).
+CharaFace_Blink = 0x00266AF0; // type:func // guess
+// 0x266C20: walks through the marks of a voice.
+CharaFace_StepVoice = 0x00266C20; // type:func // guess
+CharaFace_Step = 0x00266DB8; // type:func // guess
+CharaFace_Reset = 0x002673C0; // type:func // guess
+CharaFace_Update = 0x002673F0; // type:func // guess
+// 0x267488: the picture for 0x262FB8, -1: the usual one.
+CharaFace_GetPic = 0x00267488; // type:func // guess
+// 0x2674A8: the mesh for part 0x30, -1: the usual one.
+CharaFace_GetMesh = 0x002674A8; // type:func // guess
+CharaFace_IsMoving = 0x00267508; // type:func // guess
+CharaFace_IsJawMoving = 0x00267518; // type:func // guess
+// 0x267550(chara, mode, voice): 0 stops, 2 a voice, 3 to 6 moves, from 7 on fixed pictures.
+CharaFace_Set = 0x00267550; // type:func // guess
+CharaFace_SetFixed = 0x002677E0; // type:func // guess

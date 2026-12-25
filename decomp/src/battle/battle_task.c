@@ -32,13 +32,13 @@ s32 func_002085C8(s32 side);
 s32 func_0020C5E8(s32 side);
 s32 func_0020C6D0(s32 side);
 s32 CharaModel_FindFree(void);
-void func_00261B18(void);
-void func_00261D30(s32 a);
-void func_00261F38(s32 a, s32 b, u16 side, s32 model, s32 d, s32 e);
-void func_002621B8(s32 a, u16 side, s32 c, s32 d, s32 e);
-void func_00262280(void);
-s32 func_002622F0(void);
-void func_00262330(s32 a, u16 b, u16 c);
+void ModelLoad_Clear(void);
+void ModelLoad_Init(s32 a);
+void ModelLoad_Start(s32 a, s32 b, u16 side, s32 model, s32 d, s32 e);
+void ModelLoad_StartChange(s32 a, u16 side, s32 c, s32 d, s32 e);
+void ModelLoad_SwapSpare(void);
+s32 ModelLoad_FindFree(void);
+void SceneModel_Create(s32 a, u16 b, u16 c);
 void Stage_InitFile(void);
 void Stage_Term(void);
 void StageSound_Stop(void);
@@ -47,7 +47,7 @@ void func_00280BB0(s32 a);
 void func_00280BC0(void);
 s32 func_00284E08(s32 a);
 void func_00284E68(s32 a, s32 b, f32 c);
-void func_00286568(FaceImage *image, void *a, void *b);
+void TexFile_Fix(FaceImage *image, void *a, void *b);
 void SpuMem_Push(void);
 void func_00297A78(s32 a, void *data, s32 b);
 s32 func_00297D50(void);
@@ -80,7 +80,7 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
     case 0:
         StageSound_Stop();
         work = gBattle;
-        func_002621B8(1, task->side, task->unk4, task->unk8, task->unkC);
+        ModelLoad_StartChange(1, task->side, task->unk4, task->unk8, task->unkC);
         if (task->voiceFile >= 0) {
             work->unkC = File_QueueAdd(task->voiceFile, work->unkC, 0);
         }
@@ -111,8 +111,8 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
             return 0;
         }
         work = gBattle;
-        func_00262280();
-        func_00262330(0, task->side, task->side);
+        ModelLoad_SwapSpare();
+        SceneModel_Create(0, task->side, task->side);
         Fighter_InitChanged(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
@@ -133,7 +133,7 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
             if (member != NULL) {
                 data = member->faceWork;
                 image.data = data;
-                func_00286568(&image, data, data);
+                TexFile_Fix(&image, data, data);
                 member->face = member->faceWork;
             }
         }
@@ -156,11 +156,11 @@ s32 BattleTask_LoadItem(BattleTask *task) {
     switch (task->state) {
     case 0:
         StageSound_Stop();
-        task->unk4 = func_002622F0();
+        task->unk4 = ModelLoad_FindFree();
         if (task->unk4 == -1) {
             return 1;
         }
-        func_00261F38(1, 0, (u16)task->unk4, task->unkC, -1, -1);
+        ModelLoad_Start(1, 0, (u16)task->unk4, task->unkC, -1, -1);
         File_QueueStep(1);
         gBattle->flags |= 0x1000;
         task->state++;
@@ -180,7 +180,7 @@ s32 BattleTask_LoadItem(BattleTask *task) {
             return 0;
         }
         slot = CharaModel_FindFree();
-        func_00262330(1, slot, task->unk4);
+        SceneModel_Create(1, slot, task->unk4);
         func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         StageSound_Restart();
@@ -208,7 +208,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
             return 0;
         }
         work = gBattle;
-        func_002621B8(1, task->side, task->unk4, task->unk8, task->unkC);
+        ModelLoad_StartChange(1, task->side, task->unk4, task->unk8, task->unkC);
         work->unkC = File_QueueAdd(task->voiceFile, work->unkC, 0);
         if (task->faceFile >= 0) {
             member = Battle_GetCurrentMember(task->side);
@@ -237,8 +237,8 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
             return 0;
         }
         work = gBattle;
-        func_00262280();
-        func_00262330(0, task->side, task->side);
+        ModelLoad_SwapSpare();
+        SceneModel_Create(0, task->side, task->side);
         Fighter_InitFused(task->side);
         Com_RebindSide(task->side);
         ShotChar_Start(task->side);
@@ -255,7 +255,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
             if (member != NULL) {
                 data = member->faceWork;
                 image.data = data;
-                func_00286568(&image, data, data);
+                TexFile_Fix(&image, data, data);
                 member->face = member->faceWork;
             }
         }
@@ -277,11 +277,11 @@ s32 BattleTask_LoadItemBoth(BattleTask *task) {
 
     switch (task->state) {
     case 0:
-        task->unk4 = func_002622F0();
+        task->unk4 = ModelLoad_FindFree();
         if (task->unk4 == -1) {
             return 1;
         }
-        func_00261F38(1, 0, (u16)task->unk4, task->unkC, -1, -1);
+        ModelLoad_Start(1, 0, (u16)task->unk4, task->unkC, -1, -1);
         File_QueueStep(1);
         gBattle->flags |= 0x1000;
         task->state++;
@@ -302,7 +302,7 @@ s32 BattleTask_LoadItemBoth(BattleTask *task) {
             return 0;
         }
         slot = CharaModel_FindFree();
-        func_00262330(1, slot, task->unk4);
+        SceneModel_Create(1, slot, task->unk4);
         func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         return 1;
@@ -317,7 +317,7 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
     switch (task->state) {
     case 0:
         work = gBattle;
-        func_002621B8(1, task->side, task->unk4, task->unk8, task->unkC);
+        ModelLoad_StartChange(1, task->side, task->unk4, task->unk8, task->unkC);
         if (task->voiceFile >= 0) {
             work->unkC = File_QueueAdd(task->voiceFile, work->unkC, 0);
         }
@@ -340,8 +340,8 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
             return 0;
         }
         work = gBattle;
-        func_00262280();
-        func_00262330(0, task->side, task->side);
+        ModelLoad_SwapSpare();
+        SceneModel_Create(0, task->side, task->side);
         Fighter_InitRestored(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
@@ -722,7 +722,7 @@ s32 BattleTask_RestoreFighter(BattleTask *task) {
     switch (task->state) {
     case 0:
         work = gBattle;
-        func_00261F38(1, 1, task->side, task->unk4, task->unk8, task->unkC);
+        ModelLoad_Start(1, 1, task->side, task->unk4, task->unk8, task->unkC);
         work->unkC = File_QueueAdd(task->voiceFile, work->unkC, 0);
         File_QueueStep(1);
         task->state++;
@@ -735,7 +735,7 @@ s32 BattleTask_RestoreFighter(BattleTask *task) {
         /* fallthrough */
     case 2:
         work2 = gBattle;
-        func_00262330(0, task->side, task->side);
+        SceneModel_Create(0, task->side, task->side);
         if (task->side == 0) {
             gBattle->unkA0 = 0;
             func_00298240(work2->unkC, &gBattle->unkA0);
@@ -899,13 +899,13 @@ s32 BattleTask_LoadAll(BattleTask *task) {
     work = gBattle;
     switch (task->state) {
     case 0:
-        func_00261B18();
-        func_00261D30(0);
+        ModelLoad_Clear();
+        ModelLoad_Init(0);
         work->unkC = Mem_Alloc(0x74800);
         work->archive = File_QueueAdd(0x3C2B, NULL, 1);
         for (i = 0; i < BATTLE_SIDES; i++) {
             chara = (gBattle->side + i)->charaLoaded;
-            func_00261F38(0, 1, i, chara + FILE_MODEL, chara / 9 * 9 + FILE_MODEL_B, chara / 9 * 9 + FILE_MODEL_C);
+            ModelLoad_Start(0, 1, i, chara + FILE_MODEL, chara / 9 * 9 + FILE_MODEL_B, chara / 9 * 9 + FILE_MODEL_C);
         }
         work->unk4 = Mem_Alloc(0x6DC800);
         if (gBattle->flags & BATTLE_FLAG_SPLIT) {

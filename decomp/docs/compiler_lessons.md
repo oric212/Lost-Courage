@@ -99,6 +99,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `move a0,v0; lb; bnez; move v1,v0` on the result of a call: `return p->a != 0 ? p->a : p->b;` (`fighter_param.c`).
 - `sltu v0,zero,v0` at the end of a yes-or-no function: `if (flags & 4) { return 1; } return 0;` together with early `return 0;` for each test in front (`ItemWish_IsOver`). `(flags & 4) != 0` gives a shift.
 - `sw` in the delay slot and a test of the register: `if (--x < 0)`. With `x--; if (x < 0)` the field is read again.
+- `srav; andi 1` instead of `sllv; and` for `a & (1 << n)`: the mask is unsigned (`chara_pose.c`).
 
 ## `switch`
 
@@ -155,6 +156,7 @@ How a loop is entered and left, its counters, lists.
 - `while ((x = f()) == NULL) { }` tests the result, `do { x = f(); } while (x == NULL)` reads `x` again (`TeamSelect_Init`).
 - A loop over 16 steps that counts up instead of down: the store goes through a structure (`out[j].a`), not `out[j * 4 + 3]`.
 - Constants calculated behind the loop's first branch: write the whole index inside the loop, without a running variable (`CharaModel_NumberColors`).
+- The saved registers are stored in another order in a function that is one loop: `for (;; p++)` instead of `while (1) { ...; p++; }`, or `while (1)` instead of `for (;;)` (`chara_pose.c`).
 
 ## Exchanged registers
 
@@ -315,6 +317,7 @@ Floats, rounding, division, the order of terms.
 - `base + offset` where ours adds `offset + base`: keep the address in a local variable before reading a field through it (`TeamSelect_SetFaces`).
 - An index with one part behind `?:`: write the common part outside of it, `item[top + (isChoice ? line - 1 : line)]` (`ItemList_Draw`).
 - `beqz; move $a0,$v0` before a pointer is used: test the global itself, then read it into the local variable.
+- A field is read again at each use: write some of the reads through an inline getter or as `b[-1].x`, the others directly (`chara_pose.c`).
 
 ## Bits, bytes and 64-bit values
 
@@ -352,6 +355,7 @@ Floats, rounding, division, the order of terms.
 - `sllv` and `and` in front of a call: `s32 bit = 1 << n;` as a statement of its own before it.
 - `li; xor; movn` or `xori v0,v0,0` where ours has a plain `xori`: the arm sets its bits in several statements `mask |= bit;` (`func_00229240`, `func_00228118`).
 - Two `andi` of one word stay apart when each test has its own `continue`.
+- Two halves joined with `daddu` instead of `or`: `lo + ((u64)hi << 32)` (`scene_model.c`).
 
 ## Calls, parameters and results
 
@@ -423,6 +427,7 @@ Alignment, copies, frame size.
 - Arrays in sibling blocks keep their places until the block around them ends; another pair of braces around a group gives them back (`Shop_Draw`).
 - `sw zero` for a `u8 digit[4]`: `memset(digit, 0, 4)`; `= { 0 }` gives a real call.
 - Variables of sibling blocks share their place on the stack only if each block is its own `{ }` inside the branch (`StageSound_Update10`).
+- A constant array copied with `ld` needs `aligned(16)` in its type (`chara_glow.c`).
 
 ## Order of instructions
 
@@ -497,3 +502,4 @@ Which file a function belongs to, and what the linked image shows.
 - The order of an inline function's parameters gives the order of its products (`func_002173E8`).
 - A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`Fighter_Stop` in `fighter_steer.c`).
 - `beqz` for `beqzl` in several functions of a block at once: the small helpers that they call stand in front of them in the same original file. That finds file borders: `fighter_blast.c` begins with the helpers at 0x230BB0.
+- VU0 code by hand whose last instruction stands in the slot of `jr`: `.set reorder` a few instructions before the end of the `__asm__` (`Glow_SetPoint`).

@@ -181,3 +181,10 @@ Seen in the code, but it is not known whether the game can get there.
 - **Where:** `StageSound_Update10`, `src/gfx/stage_sound.c`.
 - **What it does:** it tests bit 2 of the flags a second time, after it has already returned for it.
 - **Effect:** the part behind the second test never runs.
+
+### The same pictures sent many times
+
+- **Where:** `CharaDraw_SendTex`, `src/battle/chara_glow.c`.
+- **What it does:** it sends all palettes of the model, and repeats that once for each palette.
+- **Probably meant:** to send each one once.
+- **Effect:** only lost time.

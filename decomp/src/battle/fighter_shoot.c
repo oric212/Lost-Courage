@@ -75,8 +75,8 @@ s32 Shot_GetKi(Fighter *fighter);          /* the ki of one shot (guess) */
 f32 Move_GetSpeed(Fighter *fighter, s32 idx); /* a speed */
 f32 Move_GetTurn(Fighter *fighter, s32 idx); /* an angle in each picture (guess) */
 f32 Move_GetAngle(Fighter *fighter, s32 idx); /* an angle */
-s32 func_0025FC68(s32 bit);                   /* from a part's bit to its number */
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+s32 NodeMask_GetNode(s32 bit);                   /* from a part's bit to its number */
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
 f32 Vec_Length(f32 *v); /* length */
 
 /* State 0x87 begins: a hit in a row; two motions take turns (guess). */
@@ -190,7 +190,7 @@ void func_00226488(Fighter *fighter) {
     COUNT(fighter, 1) = 45;
     func_00211418(fighter, 0x10000);
     func_001F9D10(fighter, 0x89);
-    fighter->unkA20 = func_0025FC68(func_0025FD60(fighter->chara, 4, 1, 3));
+    fighter->unkA20 = NodeMask_GetNode(CharaMotion_GetMark(fighter->chara, 4, 1, 3));
     FighterFx_SetBits(fighter, 0x80000);
 }
 
@@ -306,7 +306,7 @@ void func_00226A28(Fighter *fighter) {
     Fighter_AskSound(fighter, 0x2E);
     func_00211418(fighter, 0x10000);
     func_001F9D10(fighter, 0x9B);
-    fighter->unkA20 = func_0025FC68(func_0025FD60(fighter->chara, 4, 1, 3));
+    fighter->unkA20 = NodeMask_GetNode(CharaMotion_GetMark(fighter->chara, 4, 1, 3));
     FighterFx_SetBits(fighter, 0x80000);
 }
 
@@ -529,7 +529,7 @@ void func_00227318(Fighter *fighter) {
         Fighter_SetBit(fighter, 0, 2, 1);
     }
     func_001F9D10(fighter, motion + 2);
-    fighter->unkA20 = func_0025FC68(func_0025FD60(fighter->chara, 4, 1, 3));
+    fighter->unkA20 = NodeMask_GetNode(CharaMotion_GetMark(fighter->chara, 4, 1, 3));
     FighterFx_SetBits(fighter, 0x80000);
 }
 

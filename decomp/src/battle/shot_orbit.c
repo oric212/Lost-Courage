@@ -65,7 +65,7 @@ typedef struct {
 void ShotEvent_TellKeep(s32 side);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
+void ColSeg_Set(ColSeg *seg, f32 *from, f32 *to);
 f32 asinf(f32 x); /* arc sine (guess) */
 
 void ShotOrbit_AddBurst(EftTask *task);
@@ -374,7 +374,7 @@ void ShotOrbit_Update(EftTask *task) {
         if (Shot_TestBits(slot->req.side, 4)) {
             ColSeg seg;
 
-            func_00295CC0(&seg, work->from, work->pos);
+            ColSeg_Set(&seg, work->from, work->pos);
             if (StgCol_TraceSegment(&seg)) {
                 ShotOrbit_AddBurst(task);
             }

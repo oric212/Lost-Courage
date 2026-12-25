@@ -245,7 +245,7 @@ void Shop_Init(s32 unused) {
         s32 parts[SHOP_TEXTURES] = { 3,  14, 13, 15, 2,  4,  5,  7,  8,  9,  10, 28, 11, 12, 16, 17, 18,
                                      19, 21, 23, 26, 29, 31, 27, 24, 20, 22, 25, 33, 34, 35, 44, 45 };
 
-        func_00286568(&gShop->tex[i], ARCHIVE_PART(gShop->archive, parts[i]), ARCHIVE_PART(gShop->archive, parts[i]));
+        TexFile_Fix(&gShop->tex[i], ARCHIVE_PART(gShop->archive, parts[i]), ARCHIVE_PART(gShop->archive, parts[i]));
     }
     gShop->picture[0] = SHOP_PICTURE(13, 1);
     gShop->picture[1] = SHOP_PICTURE(13, 0);

@@ -80,6 +80,10 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
   - **`FocusLine_DrawTris`**: 9 of 98. The original walks a pointer from the corner before the current one, ours from the current one. Adding the depths from last to first gives the right pointer, but exchanges the loads.
 - **`Rope_PlaceModel`, `Rope_PlaceModelHeld`** (`src/battle/rope.c`): the three lines that scale the matrix, the same in both. The original copies the scale it has read into a second register and reads it from memory again for the third line; ours keeps the first one, and the saved registers follow from that. About 100 shapes were tried.
 
+### Models
+
+- **`CharaMotion_UpdateMarks`** (`src/battle/chara_pose.c`): 2 of 230 instructions; the loads of `isSphere` and `to` are exchanged. Orders, types, bit tests and inline helpers were tried.
+
 ### Drawing of the stage
 
 - **`GsReg_DrawVeil`** (`src/gfx/gfx_reg.c`): 6 of 74 instructions; the counter and the right edge have each other's register. About 2,300 shapes were tried.

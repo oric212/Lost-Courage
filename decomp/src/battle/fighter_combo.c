@@ -91,8 +91,8 @@ s32 Fighter_GetAttackNum(Fighter *fighter); /* number of its attack, or -1 */
 s32 Melee_GetVoice(Fighter *fighter);
 s32 CharaInfo_GetFlags34(Fighter *fighter);          /* bits of what the character can do (guess) */
 f32 Move_GetSpeed(Fighter *fighter, s32 idx); /* a speed */
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
-void func_002608E8(Chara *chara);
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+void PoseChara_ResetSphere(Chara *chara);
 f32 floorf(f32 x); /* floorf */
 
 /* States 0x66 to 0x68: it waits for the other fighter (guess) while one of four buttons is held and ki is left. */
@@ -228,7 +228,7 @@ void func_0021CEE8(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -334,7 +334,7 @@ void func_0021D3A8(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -511,7 +511,7 @@ void func_0021DA88(Fighter *fighter) {
                 }
             }
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;
@@ -787,8 +787,8 @@ void func_0021E718(Fighter *fighter) {
                 s32 num;
 
                 func_001F9D10(fighter, *motion + 2);
-                num = func_0025FD60(fighter->chara, 1, 1, 0);
-                num += func_0025FD60(fighter->chara, 2, 1, 0);
+                num = CharaMotion_GetMark(fighter->chara, 1, 1, 0);
+                num += CharaMotion_GetMark(fighter->chara, 2, 1, 0);
                 *frame += num * 0.5f * 30.0f / 60.0f;
             }
             if (*time >= 4) {
@@ -808,7 +808,7 @@ void func_0021E718(Fighter *fighter) {
             func_00210FD0(fighter, otherPos);
             sceVu0SubVector(way, otherPos, pos);
             sceVu0AddVector(Fighter_GetBody(fighter)->pos, Fighter_GetBody(fighter)->pos, way);
-            func_002608E8(fighter->chara);
+            PoseChara_ResetSphere(fighter->chara);
             Fighter_SetBit(fighter, 3, 0x800, 1);
             Fighter_SetBit(fighter, 9, 0x4000, 1);
             Fighter_SetBit(fighter, 14, 0x20, 1);
@@ -1175,7 +1175,7 @@ void func_0021F618(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;

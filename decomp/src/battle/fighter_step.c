@@ -405,8 +405,8 @@ s32 func_0023FAB8(Fighter *fighter);
 s32 func_0023FB90(Fighter *fighter);
 s32 func_0023FC18(Fighter *fighter);
 f32 func_0023FCD8(Fighter *fighter);
-void func_0025F058(Chara *chara, f32 time);
-void func_0025F5F8(Chara *chara);
+void CharaMotion_StartBlend(Chara *chara, f32 time);
+void CharaMotion_UpdateMarks(Chara *chara);
 
 /* Takes over the turn of a motion that has ended. */
 void Fighter_TakeMotionTurn(Fighter *fighter) {
@@ -921,7 +921,7 @@ void Fighter_UpdateState(Fighter *fighter) {
         Fighter_SetBit(fighter, 0, 0x80, 0);
     }
     if (Fighter_IsBit(fighter, 2, 8)) {
-        func_0025F058(fighter->chara, fighter->unk8F0);
+        CharaMotion_StartBlend(fighter->chara, fighter->unk8F0);
         Fighter_SetBit(fighter, 2, 8, 0);
         fighter->unk8F0 = 0.0f;
         CHARA(fighter)->motionTime -= CHARA(fighter)->motionStep;
@@ -978,7 +978,7 @@ void Fighter_UpdateState(Fighter *fighter) {
         STATE(fighter)->unk9C0 = -1;
     }
     func_00213738(fighter);
-    func_0025F5F8(fighter->chara);
+    CharaMotion_UpdateMarks(fighter->chara);
     if (!(gBattle->setup.flags & 1) && !Fighter_IsBit(fighter, 9, 0x8000000) && func_00203118(fighter) >= 3) {
         if (FighterPad_IsHeld(fighter, 7) && FighterPad_IsPressed(fighter, 14)) {
             func_00203280(fighter);

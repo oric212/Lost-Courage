@@ -47,10 +47,10 @@ extern FighterModelWork *gCharaModels;
 void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles);
 void FighterFx_UpdateChara(FighterModel *model, Fighter *fighter);
 void CharaModel_Free(FighterModel *model, s32 arg1);
-void func_0025FE58(FighterModel *model, s32 motion);
-void func_00260A50(FighterModel *model);
-void func_00262118(u8 arg0, u16 arg1);
-void func_00267550(FighterModel *model, s32 arg1, s32 arg2);
+void CharaMotion_SetLoaded(FighterModel *model, s32 motion);
+void CharaPose_MakeMatrix(FighterModel *model);
+void ModelLoad_Free(u8 arg0, u16 arg1);
+void CharaFace_Set(FighterModel *model, s32 arg1, s32 arg2);
 
 #define HAS_MODEL(fighter) ((fighter)->unk142C >= 0 && (fighter)->unk142C < gCharaModels->modelNum)
 #define MODEL(fighter) (&gCharaModels->model[(fighter)->unk142C])
@@ -67,7 +67,7 @@ void func_00206E60(Fighter *fighter, s32 idx, s32 arg2) {
 void func_00206EA0(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
         CharaModel_Free(MODEL(fighter), 0);
-        func_00262118(0, fighter->unk1424[1]);
+        ModelLoad_Free(0, fighter->unk1424[1]);
         fighter->unk142C = -1;
         fighter->unk1424[1] = 0;
         fighter->unk1430 = 0;
@@ -78,7 +78,7 @@ void func_00206EA0(Fighter *fighter) {
 void func_00206F18(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
         func_002070D8(fighter, fighter->chara->coord.pos, (f32 *)fighter->chara->coord.unk10);
-        func_00260A50(MODEL(fighter));
+        CharaPose_MakeMatrix(MODEL(fighter));
     }
 }
 
@@ -93,7 +93,7 @@ void func_00206FE0(Fighter *fighter, s32 motion) {
         if (motion >= MOTION_NUM) {
             FighterModel *model = MODEL(fighter);
 
-            func_0025FE58(model, motion);
+            CharaMotion_SetLoaded(model, motion);
             if (model->anim.unk28 == NULL || model->anim.unk28[1] == 0) {
                 model->flags &= ~MODEL_FLAG_2;
             }
@@ -157,6 +157,6 @@ void func_002071B0(Fighter *fighter, u8 isOn) {
 
 void func_00207208(Fighter *fighter, s32 arg1) {
     if (HAS_MODEL(fighter)) {
-        func_00267550(MODEL(fighter), 2, arg1);
+        CharaFace_Set(MODEL(fighter), 2, arg1);
     }
 }

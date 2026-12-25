@@ -1,10 +1,10 @@
-// A rectangle over the whole screen; the menu screens wait for the bits 4 and 8.
-ScreenFade_Draw = 0x002437E8; // type:func // guess
-ScreenFade_Update = 0x002438E8; // type:func // guess
-ScreenFade_In = 0x00243968; // type:func // guess
-ScreenFade_InTime = 0x002439E8; // type:func // guess
-ScreenFade_Out = 0x00243A80; // type:func // guess
-ScreenFade_OutTime = 0x00243AF8; // type:func // guess
-ScreenFade_IsInOver = 0x00243B90; // type:func // guess
-ScreenFade_IsOutOver = 0x00243BA8; // type:func // guess
-ScreenFade_IsOut = 0x00243BC0; // type:func // guess
+// screen_fade.c, 0x284888 to 0x284F88: three colours over the screen; started by the loading screen and the battle's tasks.
+ScreenFade_StepColor = 0x00284888; // type:func // guess
+ScreenFade_DrawColor = 0x002848C0; // type:func // guess
+ScreenFade_Reset = 0x00284AC8; // type:func // guess
+ScreenFade_Init = 0x00284B18; // type:func // guess
+ScreenFade_Step = 0x00284B40; // type:func // guess
+ScreenFade_StepLast = 0x00284CD8; // type:func // guess
+ScreenFade_IsOn = 0x00284DE0; // type:func // guess
+ScreenFade_IsDone = 0x00284E08; // type:func // guess
+ScreenFade_Start = 0x00284E68; // type:func // guess

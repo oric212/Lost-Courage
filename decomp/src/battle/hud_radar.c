@@ -57,7 +57,7 @@ f32 func_0020C288(s32 side);
 s32 func_0020C6D0(s32 side);
 u32 DropItem_GetPos(f32 *pos, s32 side);
 f32 Stage_GetInnerRadius(void);
-u64 func_00286490(s32 size);
+u64 TexSize_GetLog2(s32 size);
 void func_0029C8A8(void);
 void func_0029C8C0(f32 *offset);
 void func_0029D2D8(void *order, f32 *angle);
@@ -883,7 +883,7 @@ void HudRadar_DrawMask(s32 side) {
 void HudRadar_DrawTexture(s32 side) {
     BattleHudSide *sprites = BattleHud_GetSide(side);
 
-    HudEnv_SetTexture((func_00286490(RADAR_SIZE) << 26) | (func_00286490(RADAR_SIZE) << 30) | 0x800009C00);
+    HudEnv_SetTexture((TexSize_GetLog2(RADAR_SIZE) << 26) | (TexSize_GetLog2(RADAR_SIZE) << 30) | 0x800009C00);
     Sprite_WriteCopy(&sprites->radar[4], 1);
     HudEnv_ResetBlend();
 }

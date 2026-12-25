@@ -109,7 +109,7 @@ s32 Stage_FindGround(s32 zone, f32 *pos, StageGround *ground) {
     ground->pos[0] = pos[0];
     ground->pos[1] = pos[1];
     ground->pos[2] = pos[2];
-    func_0028CF10(&box, pos, h);
+    ColBox_Set(&box, pos, h);
     StgGround_Probe(found, &box, ground, box.min[1]);
     return found;
 }

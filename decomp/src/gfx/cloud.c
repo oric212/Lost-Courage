@@ -151,7 +151,7 @@ void Cloud_SendTextures(s32 hasAlpha, s32 func) {
 
     for (i = 0; i < set->num; i++) {
         set->entry[i].tex0 = (set->entry[i].tex0 & 0xFFF80003FFFFC000) | (u64)(u32)block | ((u64)hasAlpha << 34) | ((u64)func << 35) | ((u64)clut << 37);
-        func_002868A8(set->entry[i].image, block, clut);
+        TexEntry_Send(set->entry[i].image, block, clut);
         block += set->entry[i].image->blocks;
         clut += set->entry[i].image->clutBlocks;
     }

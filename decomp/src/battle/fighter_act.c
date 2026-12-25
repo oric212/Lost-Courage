@@ -85,7 +85,7 @@ s32 CharaInfo_GetBlastMax(Fighter *fighter); /* how many blasts it may have (gue
 s32 func_0023F918(Fighter *fighter, s32 idx);
 f32 func_0023FCA8(Fighter *fighter);
 f32 func_0023FCB8(Fighter *fighter);
-s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
 f32 Vec_Length(f32 *v); /* length */
 f32 asinf(f32 x); /* arc sine */
 s32 Fighter_GetNextState(Fighter *fighter); /* the state that is asked for, or -1 */
@@ -685,7 +685,7 @@ void func_00218A38(Fighter *fighter) {
         case 0x4C:
             Fighter_StepMotion(fighter, 0);
             frame = Fighter_GetMotionFrame(fighter);
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 Fighter_SetBit(fighter, 3, 0x40000, 1);
             }
             break;
@@ -925,7 +925,7 @@ void func_00219220(Fighter *fighter) {
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
-            if (frame < func_0025FD60(fighter->chara, 2, 0, 1)) {
+            if (frame < CharaMotion_GetMark(fighter->chara, 2, 0, 1)) {
                 FighterFx_SetBits(fighter, 0x40000);
             }
             break;

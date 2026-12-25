@@ -1,0 +1,9 @@
+// Settings of the graphics chip for the models (src/battle/chara_reg.c): packets of registers.
+CharaReg_Begin = 0x00267818; // type:func // guess
+CharaReg_SetPaint = 0x00267B88; // type:func // guess
+CharaReg_SetParts = 0x00267C58; // type:func // guess
+CharaReg_SetPicture = 0x00267DB8; // type:func // guess
+CharaReg_BeginLayer = 0x00267F18; // type:func // guess
+CharaReg_SetLayer = 0x002682A0; // type:func // guess
+CharaReg_BeginShadow = 0x00268368; // type:func // guess
+CharaReg_SetZbuf = 0x00268438; // type:func // guess

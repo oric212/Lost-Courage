@@ -28,7 +28,7 @@ void ScreenLine_Init(void *file, MoviePic *sheet) {
     for (i = 0; i < 3; i++) {
         s32 parts[3] = { 4, 2, 3 };
 
-        func_00286568(&gScreenLine->tex[i], ARCHIVE_PART(gScreenLine->archive, parts[i]),
+        TexFile_Fix(&gScreenLine->tex[i], ARCHIVE_PART(gScreenLine->archive, parts[i]),
                       ARCHIVE_PART(gScreenLine->archive, parts[i]));
     }
     gScreenLine->picture[0] = TEX_PICTURE(gScreenLine->tex[0], 0);

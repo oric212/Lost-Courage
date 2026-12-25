@@ -78,8 +78,8 @@ s32 Fighter_GetNextWish(Fighter *fighter);           /* what it does without a w
 s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
 s32 Tech_GetKind(Fighter *fighter, s32 attack); /* values of its attacks */
 s32 Large_GetFlags(Fighter *fighter, s32 attack);
-void func_002608E8(Chara *chara);
-void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
+void PoseChara_ResetSphere(Chara *chara);
+void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* its highest place */
 f32 Vec_Length(f32 *v);  /* length */
@@ -356,7 +356,7 @@ void func_0022FA88(Fighter *fighter) {
                     sceVu0CopyVector(Fighter_GetBody(fighter)->pos, pos);
                     func_001F9DF8(fighter, 0.15f);
                     Fighter_Turn(fighter, 1, 13, TWO_PI, 1.0f);
-                    func_002608E8(fighter->chara);
+                    PoseChara_ResetSphere(fighter->chara);
                     Fighter_SetBit(fighter, 3, 0x800, 1);
                     Fighter_SetBit(fighter, 14, 0x40, 1);
                     Fighter_SetBit(fighter, 15, 0x20, 1);
@@ -482,7 +482,7 @@ void func_0022FFC8(Fighter *fighter) {
     dir[1] = 0.0f;
     dir[2] = -cosf(Fighter_GetBody(fighter)->unk10[1]);
     sceVu0ScaleVector(dir, dir, 0.5f);
-    func_0026A2B0(fighter->chara, dir, 4.0f);
+    CharaSway_Push(fighter->chara, dir, 4.0f);
     if (!Fighter_IsBit(fighter, 7, 0x40000)) {
         if (!Fighter_IsBit(fighter, 0, 0x4000) && FighterPad_IsPressed(fighter, 7)) {
             Fighter_SetBit(fighter, 7, 0x40000, 1);

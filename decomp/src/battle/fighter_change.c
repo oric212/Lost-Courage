@@ -97,8 +97,8 @@ void func_00216970(Fighter *fighter);
 s32 Fighter_GetNextWish(Fighter *fighter); /* what it does without a wish (guess) */
 s32 CharaInfo_GetFlags30(Fighter *fighter);
 f32 Stage_GetInnerRadius(void);        /* radius of the stage */
-void func_0029A840(f32 *quat, u64 packed);
-void func_0029B7C0(f32 *angle, f32 *in);
+void Quat_Unpack64(f32 *quat, u64 packed);
+void Quat_ToEuler(f32 *angle, f32 *in);
 void func_001F9D10(Fighter *fighter, s32 motion); /* mixes a second motion in (guess) */
 void func_001F9F90(Fighter *fighter);
 s32 Fighter_IsMotionAtRate(Fighter *fighter, f32 rate);
@@ -160,7 +160,7 @@ s32 func_00241E90(Fighter *fighter, s32 attack); /* how long that stays: one of 
 s32 func_00241F80(Fighter *fighter, s32 attack); /* bits of what it does */
 s32 func_00241FF0(Fighter *fighter, s32 attack);
 s32 func_00242010(Fighter *fighter, s32 attack);
-void func_002608E8(Chara *chara);
+void PoseChara_ResetSphere(Chara *chara);
 f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Stage_GetBottom(void); /* the lowest place of the stage */
 s32 Stage_GetStart(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
@@ -204,8 +204,8 @@ void func_00238200(Fighter *fighter) {
 
                 packed = data[4] + ((u64)data[5] << 32);
             }
-            func_0029A840(quat, packed);
-            func_0029B7C0(angles, quat);
+            Quat_Unpack64(quat, packed);
+            Quat_ToEuler(angles, quat);
             yaw = angles[1];
         }
         Fighter_SetAngles(fighter, Angle_Wrap(Fighter_GetBody(fighter)->unkB4 - yaw), 0.0f);
@@ -1334,7 +1334,7 @@ void func_0023B7E8(Fighter *fighter) {
                     func_00210FD0(fighter, to);
                     sceVu0SubVector(move, to, from);
                     sceVu0AddVector(Fighter_GetBody(fighter)->pos, Fighter_GetBody(fighter)->pos, move);
-                    func_002608E8(fighter->chara);
+                    PoseChara_ResetSphere(fighter->chara);
                     Fighter_SetBit(fighter, 3, 0x800, 1);
                     Fighter_SetBit(fighter, 14, 0x20, 1);
                     Fighter_SetBit(fighter, 15, 0x20, 1);

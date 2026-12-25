@@ -1,0 +1,11 @@
+// What the drawing of the models needs (src/battle/chara_glow.c); chara_draw.c calls it and may be the same original file.
+// 0x2625D0(point, work, mtx, center): written for the vector unit by hand. The point is mixed out of two parts, w is the share.
+Glow_SetPoint = 0x002625D0; // type:func // guess
+Mtx_FromDir = 0x002627D0; // type:func // guess
+// 0x2628A8(out, plane, light, offset): the matrix of a shadow on a plane.
+Mtx_MakePlaneShadow = 0x002628A8; // type:func // guess
+// 0x2629D0(chara, view), 0x262AA8(chara, draw, view): triangles of the model's file that are turned and drawn without VU1.
+CharaDraw_SetGlow = 0x002629D0; // type:func // guess
+CharaDraw_DrawGlow = 0x00262AA8; // type:func // guess
+// 0x262FB8(chara): sends pictures and palettes with BITBLTBUF, the mouth by CharaFace_GetPic.
+CharaDraw_SendTex = 0x00262FB8; // type:func // guess

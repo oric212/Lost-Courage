@@ -42,8 +42,8 @@ typedef struct {
     u16 length;
 } ItemAnim;
 
-void func_00286568(void *out, void *file, void *base);
-void func_00286D08(void *tex, s32 block, s32 clutBlock);
+void TexFile_Fix(void *out, void *file, void *base);
+void TexFile_PlaceAll(void *tex, s32 block, s32 clutBlock);
 void func_0029C8A8(void);
 void func_0029D2D8(f32 *pos, f32 *angle);
 void func_0029D5B0(VuMtx mtx);
@@ -142,8 +142,8 @@ s32 StageItem_IsBoxOff(ColBox *box) {
     s32 last;
 
     memset(out, 0, sizeof(out));
-    func_0028D0A0(box, center);
-    func_0028D0F8(box, half);
+    ColBox_GetCenter(box, center);
+    ColBox_GetHalf(box, half);
     corner[0][0] = half[0];
     corner[0][1] = half[1];
     corner[0][2] = half[2];
@@ -233,7 +233,7 @@ s32 StageItem_IsOff(ItemNode *node, ItemBound *bound) {
     s32 idx = 0;
     s32 i;
 
-    func_0028CEE8(&box);
+    ColBox_Clear(&box);
     while (1) {
         if (bound->node == idx) {
             VuVec pos;
@@ -253,7 +253,7 @@ s32 StageItem_IsOff(ItemNode *node, ItemBound *bound) {
             ItemBox_Set(&space, bound->half[0], bound->half[1], bound->half[2]);
             ItemBox_Turn(&space, mtx);
             for (i = 0; i < 8; i++) {
-                func_0028D010(&box, space.turned[i]);
+                ColBox_AddPoint(&box, space.turned[i]);
             }
             if (bound->isLast) {
                 break;
@@ -317,7 +317,7 @@ void StageItem_Init(void) {
         num = Pack_GetNum(gStageItemPack);
         for (i = 0; i < num; i += 3) {
             tex = Pack_Get(gStageItemPack, i);
-            func_00286568(&tex, tex, tex);
+            TexFile_Fix(&tex, tex, tex);
             model = Pack_Get(gStageItemPack, i + 1);
             func_0029E9F0(model + (model[0] >> 2), ITEM_BLOCK, ITEM_CLUT_BLOCK);
         }
@@ -415,7 +415,7 @@ void StageItem_Draw(void) {
                 func_0029EA78(model, anim, mtx, place->time);
                 if (!StageItem_IsOff(model, bound)) {
                     if (!isSent) {
-                        func_00286D08(tex, ITEM_BLOCK, ITEM_CLUT_BLOCK);
+                        TexFile_PlaceAll(tex, ITEM_BLOCK, ITEM_CLUT_BLOCK);
                         isSent = 1;
                     }
                     func_0029ED88(model);

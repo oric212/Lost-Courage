@@ -27,7 +27,7 @@ f32 Angle_Wrap(f32 angle);
 s32 Fighter_IsDown(Fighter *fighter);
 s32 func_0023F430(Fighter *fighter);
 s32 func_0023F440(Fighter *fighter);
-VuVec *func_00269A40(Chara *chara, s32 node); /* the vectors of a part of the model */
+VuVec *CharaModel_GetNode(Chara *chara, s32 node); /* the vectors of a part of the model */
 f32 Vec_Length(f32 *v); /* length */
 f32 asinf(f32 x); /* arc sine (guess) */
 
@@ -184,7 +184,7 @@ void func_00210EE0(Fighter *fighter, f32 *pos) {
 
 /* Where a part of its body is. */
 void func_00210F30(Fighter *fighter, f32 *pos, s32 idx) {
-    VuVec *node = func_00269A40(GetOther(fighter)->chara, idx);
+    VuVec *node = CharaModel_GetNode(GetOther(fighter)->chara, idx);
 
     if (node == NULL) {
         sceVu0CopyVector(pos, D_00344BE0);

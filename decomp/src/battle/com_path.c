@@ -7,7 +7,7 @@
 
 f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Stage_GetBottom(void); /* its lowest */
-void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
+void ColSeg_Set(ColSeg *seg, f32 *from, f32 *to);
 
 #define COL_OBJ 0x40000000
 
@@ -382,7 +382,7 @@ void Com_UpdateFind(ComWork *com) {
 
         for (i = 0; i < 4; i++, find->near++) {
             near = find->nearNode[find->near];
-            func_00295CC0(&seg, find->from, nodes->point[near]);
+            ColSeg_Set(&seg, find->from, nodes->point[near]);
             if (!StgCol_TraceSegment(&seg)) {
                 find->first = near;
                 break;
@@ -406,7 +406,7 @@ void Com_UpdateFind(ComWork *com) {
 
         for (i = 0; i < 4; i++, find->near++) {
             near = find->nearNode[find->near];
-            func_00295CC0(&seg, find->to, nodes->point[near]);
+            ColSeg_Set(&seg, find->to, nodes->point[near]);
             if (!StgCol_TraceSegment(&seg)) {
                 find->last = near;
                 break;
@@ -507,7 +507,7 @@ void Com_MeasurePath(ComWork *com) {
     for (i = 0; i < path->num; i++) {
         old = path->flags[i];
         if (old & 1) {
-            func_00295CC0(&seg, path->point[i], path->point[i]);
+            ColSeg_Set(&seg, path->point[i], path->point[i]);
             seg.to[1] = bottom;
             if (StgCol_TraceSegment(&seg)) {
                 path->floor[i] = StgCol_GetHit()->pos[1];
@@ -546,7 +546,7 @@ void Com_MeasurePath(ComWork *com) {
             path->isChecked = 0;
             break;
         } else if (path->flags[i] & 2) {
-            func_00295CC0(&seg, path->point[i], path->point[i]);
+            ColSeg_Set(&seg, path->point[i], path->point[i]);
             seg.to[1] = top;
             if (StgCol_TraceSegment(&seg)) {
                 path->ceil[i] = StgCol_GetHit()->pos[1];
@@ -604,7 +604,7 @@ void Com_CutPath(ComWork *com) {
         path->isDone = 1;
         return;
     }
-    func_00295CC0(&seg, path->point[path->cutFrom], path->point[path->cutTo]);
+    ColSeg_Set(&seg, path->point[path->cutFrom], path->point[path->cutTo]);
     if (StgCol_TraceSegment(&seg)) {
         path->cutTo++;
         if (path->cutTo + path->step[path->cutFrom] >= path->cutFrom) {

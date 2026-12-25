@@ -130,12 +130,12 @@ s32 CharaInfo_GetKiBars(Fighter *fighter);
 s32 func_0023FC78(Fighter *fighter);
 s32 func_0023FC88(Fighter *fighter);
 void CharaModel_SetVoices(Chara *chara);
-void func_0025F2A0(Chara *chara);
-void func_00260910(Chara *chara, f32 *arg1);
-void func_00260BF8(Chara *chara, s32 arg1);
-void func_00260D48(Chara *chara);
-void func_0026A360(Chara *chara, f32 *arg1);
-void func_0026A3B0(Chara *chara);
+void CharaPose_Update(Chara *chara);
+void PoseChara_SetSpherePos(Chara *chara, f32 *arg1);
+void CharaPose_KeepRest(Chara *chara, s32 arg1);
+void CharaPose_MakeNodes(Chara *chara);
+void CharaSway_SetMove(Chara *chara, f32 *arg1);
+void CharaSway_Update(Chara *chara);
 void BodyHit_Update(void);
 void Fighter_UpdateShown(void);
 void Fighter_ClearBonusA(Fighter *fighter);
@@ -561,8 +561,8 @@ void Fighter_ResetAll(void) {
         }
         fighter->unkB48 = 1;
         Fighter_StartMotion(fighter, 0);
-        func_0025F2A0(fighter->chara);
-        func_00260D48(fighter->chara);
+        CharaPose_Update(fighter->chara);
+        CharaPose_MakeNodes(fighter->chara);
     }
 }
 
@@ -894,19 +894,19 @@ void Fighter_PostUpdate(void) {
             fighter = Fighter_Get(i);
             Fighter_SetBit(fighter, 1, 0x100, 0);
             if (Fighter_IsBit(fighter, 2, 2)) {
-                func_00260BF8(fighter->chara, 1);
+                CharaPose_KeepRest(fighter->chara, 1);
             } else {
-                func_00260BF8(fighter->chara, 0);
+                CharaPose_KeepRest(fighter->chara, 0);
             }
             func_00211688(fighter, 1);
             func_00211FC8(fighter);
             func_002120A8(fighter);
             func_00212170(fighter);
             func_00212240(fighter);
-            func_0025F2A0(fighter->chara);
+            CharaPose_Update(fighter->chara);
             func_001F9E90(fighter);
             func_0020DE38(fighter);
-            func_00260D48(fighter->chara);
+            CharaPose_MakeNodes(fighter->chara);
             func_002115D0(fighter);
             func_00211908(fighter);
             func_00206F18(fighter);
@@ -924,7 +924,7 @@ void Fighter_PostUpdate(void) {
             func_0020D860(fighter);
             func_00216990(fighter);
             func_00211688(fighter, 0);
-            func_00260D48(fighter->chara);
+            CharaPose_MakeNodes(fighter->chara);
             func_002115D0(fighter);
         }
     }
@@ -939,7 +939,7 @@ void Fighter_PostUpdate(void) {
             Fighter_SetBit(fighter, 7, 0x1FC00, 0);
             if (Fighter_IsBit(fighter, 3, 0x1000)) {
                 isReset = 0;
-                func_00260910(fighter->chara, fighter->unk970);
+                PoseChara_SetSpherePos(fighter->chara, fighter->unk970);
                 Fighter_SetBit(fighter, 3, 0x1000, 0);
             }
             StgCol_UpdateFighter(fighter->chara, isReset);
@@ -958,7 +958,7 @@ void Fighter_PostUpdate(void) {
         if (!func_0020A658(i)) {
             fighter = Fighter_Get(i);
             func_00211688(fighter, 0);
-            func_00260D48(fighter->chara);
+            CharaPose_MakeNodes(fighter->chara);
             func_002115D0(fighter);
         }
     }
@@ -966,10 +966,10 @@ void Fighter_PostUpdate(void) {
     for (i = 0; i < Fighter_GetNum(); i++) {
         if (!func_0020A658(i)) {
             fighter = Fighter_Get(i);
-            func_0026A360(fighter->chara, (f32 *)((u8 *)Fighter_GetBody(fighter) + 0x40));
-            func_0026A3B0(fighter->chara);
+            CharaSway_SetMove(fighter->chara, (f32 *)((u8 *)Fighter_GetBody(fighter) + 0x40));
+            CharaSway_Update(fighter->chara);
             Fighter_TurnEyes(fighter);
-            func_00260D48(fighter->chara);
+            CharaPose_MakeNodes(fighter->chara);
             func_001FB830(fighter);
             FighterFx_Update(fighter);
         }

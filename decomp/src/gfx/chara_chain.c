@@ -2,7 +2,7 @@
 
 /*
  * The chains of a character model: parts that hang down and swing, such as hair and tails. Each chain is a row of nodes
- * of the model, each node following the one above it. Where the row starts, func_0026B068 takes the model's own matrix.
+ * of the model, each node following the one above it. Where the row starts, Chain_StepLink takes the model's own matrix.
  */
 
 #define CHAIN_LINKS 12
@@ -52,8 +52,8 @@ typedef struct {
     Chain chain; /* 0xFD0 */
 } CharaModel;
 
-NodeWork *func_00269A40(CharaModel *model, s32 node);
-void func_0026B068(CharaModel *model, ChainLink *link, Matrix parent, Matrix out);
+NodeWork *CharaModel_GetNode(CharaModel *model, s32 node);
+void Chain_StepLink(CharaModel *model, ChainLink *link, Matrix parent, Matrix out);
 
 void Chain_Init(CharaModel *model) {
     ChainLink *parent[CHAIN_LINKS];
@@ -72,7 +72,7 @@ void Chain_Init(CharaModel *model) {
         chain->link[i].vec[3] = 1.0f;
     }
     for (;;) {
-        func_00269A40(model, node->id);
+        CharaModel_GetNode(model, node->id);
         part = -1;
         if (node->id >= NODE_FIRST) {
             for (i = 0; i < CHAIN_LINKS; i++) {
@@ -124,12 +124,12 @@ void Chain_Step(CharaModel *model) {
             continue;
         }
         if (depth <= 0) {
-            root = func_00269A40(model, node);
+            root = CharaModel_GetNode(model, node);
             if (root != NULL) {
-                func_0026B068(model, &model->chain.link[i], root->mtx, mtx[0]);
+                Chain_StepLink(model, &model->chain.link[i], root->mtx, mtx[0]);
             }
         } else {
-            func_0026B068(model, &model->chain.link[i], mtx[depth - 1], mtx[depth]);
+            Chain_StepLink(model, &model->chain.link[i], mtx[depth - 1], mtx[depth]);
         }
     }
 }
