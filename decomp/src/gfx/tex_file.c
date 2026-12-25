@@ -40,9 +40,6 @@ void TexParts_MakeList(TexParts parts) {
 TexParts TexParts_Read(u8 *file);
 TexParts TexParts_ReadPair(u8 *file, s32 idx);
 
-#ifdef NON_MATCHING
-/* 3 of 96 instructions differ: the first turn of the loop adds lastSize to 16 (`addiu`), the original to `pos` (`addu`),
-   and the first test for 64 uses v0 where the original has v1. */
 /* The lists are written behind the file. */
 TexParts TexParts_Read(u8 *file) {
     TexParts parts;
@@ -61,12 +58,12 @@ TexParts TexParts_Read(u8 *file) {
         n = head->size;
         if (n == 0) {
             pos += head->lastSize;
+            ALIGN_64(pos);
             break;
         }
         pos += n;
         num++;
     }
-    ALIGN_64(pos);
     memset(&parts, 0, sizeof(parts));
     parts.file = file;
     parts.part = (TexPart *)(file + pos);
@@ -93,9 +90,6 @@ TexParts TexParts_Read(u8 *file) {
     TexParts_MakeList(parts);
     return parts;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/tex_file", TexParts_Read);
-#endif
 
 /* All parts go to `block`. */
 void TexParts_Move(TexParts parts, s32 block);
@@ -107,9 +101,6 @@ TexParts TexParts_ReadTo(u8 *file, s32 unused, s32 block) {
     return parts;
 }
 
-#ifdef NON_MATCHING
-/* 16 of 124 instructions differ: the three of TexParts_Read, and at the end the constant 2 comes before the address of
-   `parts`, with it the registers of the copy that is returned. */
 /* Only the two parts of picture `idx`. */
 TexParts TexParts_ReadPair(u8 *file, s32 idx) {
     TexParts parts;
@@ -118,6 +109,7 @@ TexParts TexParts_ReadPair(u8 *file, s32 idx) {
     s32 num;
     s32 size;
     s32 i;
+    s32 partNum = 2;
 
     pos = 0;
     num = 1;
@@ -129,12 +121,12 @@ TexParts TexParts_ReadPair(u8 *file, s32 idx) {
         n = head->size;
         if (n == 0) {
             pos += head->lastSize;
+            ALIGN_64(pos);
             break;
         }
         pos += n;
         num++;
     }
-    ALIGN_64(pos);
     memset(&parts, 0, sizeof(parts));
     parts.file = file;
     parts.part = (TexPart *)(file + pos + idx * 0x20);
@@ -151,7 +143,7 @@ TexParts TexParts_ReadPair(u8 *file, s32 idx) {
         }
         pos += head->size;
     }
-    for (i = 0; i < 2;) {
+    for (i = 0; i < partNum;) {
         head = (TexPartHead *)(file + pos);
         pos += 0x10;
         parts.part[i].vif = head->vif;
@@ -167,13 +159,10 @@ TexParts TexParts_ReadPair(u8 *file, s32 idx) {
         }
         pos += head->size;
     }
-    parts.num = 2;
+    parts.num = partNum;
     TexParts_MakeList(parts);
     return parts;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/tex_file", TexParts_ReadPair);
-#endif
 
 void TexParts_ReadPairs(TexParts *out, u8 *file, s32 block, s32 num) {
     s32 i;

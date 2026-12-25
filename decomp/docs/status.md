@@ -7,9 +7,9 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 96.39 % | 99.66 % |
-| Functions that match | 6,984 | 492 |
-| Written, but not matching yet | 63 | 2 |
+| Game code in C | 96.81 % | 99.66 % |
+| Functions that match | 6,999 | 492 |
+| Written, but not matching yet | 48 | 2 |
 | Not begun | none | none |
 
 ## What is done

@@ -106,7 +106,7 @@ void TaskQueue_Clear(void);
 void TaskQueue_Init(void);
 void TaskQueue_Term(void);
 void TaskQueue_Update(void);
-void TaskQueue_Add(BattleTask *task, s32 (*func)(BattleTask *task), s32 a);
+s32 TaskQueue_Add(BattleTask *task, s32 (*func)(BattleTask *task), s32 a);
 
 ModelTest *gModelTest = NULL;
 BattleState *gBattleState = NULL;
@@ -176,8 +176,6 @@ s32 ModelTestTask_Load(BattleTask *task) {
     }
 }
 
-#ifdef NON_MATCHING
-/* The same instructions in another order: the constant -1 is loaded too early. */
 s32 ModelTest_Load(s32 fileId) {
     BattleTask task;
 
@@ -188,9 +186,6 @@ s32 ModelTest_Load(s32 fileId) {
     TaskQueue_Add(&task, ModelTestTask_Load, 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/battle_state", ModelTest_Load);
-#endif
 
 s32 ModelTest_Step(void) {
     ModelTest_SetView();
@@ -508,8 +503,6 @@ void Battle_SetWinner(s32 flags, s32 flags2) {
 }
 
 /* Whether the battle has ended; fills in the result when it just did. */
-#ifdef NON_MATCHING
-/* Only which of the equal endings are shared differs. */
 s32 Battle_CheckEnd(void) {
     BattleResult *result;
 
@@ -525,56 +518,52 @@ s32 Battle_CheckEnd(void) {
         if (gBattle->setup.unk10 == 1) {
             result->flags = 1;
             result->flags2 = 4;
-        } else {
-            Battle_DecideWinner(result);
-            result->flags2 = 4;
+            return 1;
         }
-        return 1;
-    }
-    if (func_0020A758(0) || func_0020A758(1)) {
-        return 0;
-    }
-    if (func_0020B218(0) && Side_IsTeamOut(1)) {
-        Fighter_FillResult(result);
         Battle_DecideWinner(result);
-        result->flags2 = 8;
+        result->flags2 = 4;
         return 1;
     }
-    if (func_0020B218(1)) {
-        Fighter_FillResult(result);
-        result->flags = 1;
-        result->flags2 = 8;
-        return 1;
-    }
-    if (func_0020B218(0)) {
-        Fighter_FillResult(result);
-        result->flags = 2;
-        result->flags2 = 8;
-        return 1;
-    }
-    if (Side_IsTeamOut(0) && Side_IsTeamOut(1)) {
-        Fighter_FillResult(result);
-        Battle_DecideWinner(result);
-        result->flags2 = 1;
-        return 1;
-    }
-    if (Side_IsTeamOut(1)) {
-        Fighter_FillResult(result);
-        result->flags = 1;
-        result->flags2 = 1;
-        return 1;
-    }
-    if (Side_IsTeamOut(0)) {
-        Fighter_FillResult(result);
-        result->flags = 2;
-        result->flags2 = 1;
-        return 1;
+    if (!func_0020A758(0) && !func_0020A758(1)) {
+        if (func_0020B218(0) && Side_IsTeamOut(1)) {
+            Fighter_FillResult(result);
+            Battle_DecideWinner(result);
+            result->flags2 = 8;
+            return 1;
+        }
+        if (func_0020B218(1)) {
+            Fighter_FillResult(result);
+            result->flags = 1;
+            result->flags2 = 8;
+            return 1;
+        }
+        if (func_0020B218(0)) {
+            Fighter_FillResult(result);
+            result->flags = 2;
+            result->flags2 = 8;
+            return 1;
+        }
+        if (Side_IsTeamOut(0) && Side_IsTeamOut(1)) {
+            Fighter_FillResult(result);
+            Battle_DecideWinner(result);
+            result->flags2 = 1;
+            return 1;
+        }
+        if (Side_IsTeamOut(1)) {
+            Fighter_FillResult(result);
+            result->flags = 1;
+            result->flags2 = 1;
+            return 1;
+        }
+        if (Side_IsTeamOut(0)) {
+            Fighter_FillResult(result);
+            result->flags = 2;
+            result->flags2 = 1;
+            return 1;
+        }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/battle_state", Battle_CheckEnd);
-#endif
 
 s32 BattleResult_IsQuit(void) {
     if (Battle_GetResult()->flags & 8) {

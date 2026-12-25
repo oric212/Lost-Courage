@@ -110,6 +110,8 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `r & (c ? A : B)` loads `r` once, `c ? r & A : r & B` twice (`DuelRule_Control`).
 - `xori r,r,0` in front of `movz`: `if (b) x = A; else if (a) x = B;`, not two `if`s (`TourTable_Draw`).
 - Two flag tests that ours merges into one `andi 3`: nest the `if`s instead of `&&` (`UltimateRating_Init`).
+- The same assignment written in both arms is not the same as one behind the `if` (`Stage_Draw`).
+- `if (i >= 7) { break; }` and `if (i >= 7) break;` can give different code (`HudHealth_Update`).
 
 ## `switch`
 
@@ -178,6 +180,8 @@ How a loop is entered and left, its counters, lists.
 - A walk `for (i = 0; i < work->cursor; i++) p = p->next;` gives `blez`, `addiu -1`, `bnez`.
 - `while (1) { n = ...; if (n < a) { id = n; break; } }` differs from `do { } while (n >= a); id = n;` (`DuelChara_Control`, `Title_Control`, `tour_chara.c`).
 - A plain `break` out of the main loop moved the whole loop; `if (a != DONE) { continue; } goto end;` did not (`DuelChara_Run`).
+- `for (i = 0; i < 1; i++)` leaves no code but separates the blocks: it turns `bnezl` into `bnez`, changes registers and what is moved out of loops (`main`, `GreetingMode_Run`, `ClipPoly_DrawCur`; inferred from the bytes).
+- Offsets -4 and 0 from a pointer in a loop: the source has a pointer to the second field, `s32 *y = &pos[i - 1].y` (`HudFrame_Update`).
 
 ## Exchanged registers
 
@@ -210,6 +214,8 @@ The same instructions, but two values have each other's register.
 - Buffers in blocks of their own share one place on the stack. If the original has a place for each, they belong to the function, or to one block that goes on to its end (`StorySelect_Draw`).
 - `x &= m; x |= y;` differs from `x = (x & m) | y`, and `mark--` before its uses from `mark - 1` in each.
 - A variable at the top that several blocks or cases share gets one register, a variable in each block others.
+- One variable used again for an unrelated value shifts the registers: the flags in the counter `n` (`HudFrame_SetFlames`), one variable for length, cosine, quotient and root (`Quat_PackDir32`), the parameter `up` as target of the last step (`Mtx_MakeFromDirDown`).
+- A value used in both arms, calculated again in each by an inline function (`Quat_Slerp`).
 
 ## Constants
 

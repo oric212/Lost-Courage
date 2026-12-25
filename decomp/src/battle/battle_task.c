@@ -54,7 +54,7 @@ s32 Sound_IsSending(void);
 void Sound_RequestSwap(s32 a, void *data);
 s32 Sound_IsSwapOver(void);
 void SndBank_SetLoopBits(void *data, s64 *a);
-void TaskQueue_Add(BattleTask *task, s32 (*step)(BattleTask *), s32 a);
+s32 TaskQueue_Add(BattleTask *task, s32 (*step)(BattleTask *), s32 a);
 
 /* The team entry of the fighter in play, or NULL. */
 BattleMember *Battle_GetCurrentMember(s32 idx) {
@@ -609,8 +609,6 @@ void Battle_CheckChangeFighter(s32 side) {
     }
 }
 
-#ifdef NON_MATCHING
-/* The stores of task.state and task.unkC come out swapped; the rest is identical. */
 void Battle_CheckSwitchMember(s32 side) {
     BattleTask task;
     BattleSide *work;
@@ -626,9 +624,8 @@ void Battle_CheckSwitchMember(s32 side) {
         idx = chara / 9;
         item = func_00208508(side);
         unused = item / 9;
-        task.faceFile = -1;
         task.state = 0;
-        task.voiceFile = -1;
+        task.faceFile = task.voiceFile = -1;
         task.unkC = item + FILE_MODEL;
         task.side = side;
         TaskQueue_Add(&task, BattleTask_LoadItem, 0);
@@ -653,9 +650,6 @@ void Battle_CheckSwitchMember(s32 side) {
         Fighter_SetBit(Fighter_Get(side), 0xC, 0x20, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/battle_task", Battle_CheckSwitchMember);
-#endif
 
 void Battle_CheckLoadItem(s32 side) {
     BattleTask task;

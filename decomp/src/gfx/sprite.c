@@ -380,8 +380,10 @@ void SpriteMtx_Scale(f32 x, f32 y) {
     Cur_Scale(x, y, 1.0f);
 }
 
-#ifdef NON_MATCHING
-/* Applies the matrix to the corners; mode 1: around the middle of the sprite. */
+/*
+ * Applies the matrix to the corners; mode 1: around the middle of the sprite. The empty tests leave no code, but decide
+ * the registers of `width` and `height`; what stood there is not known.
+ */
 void Sprite_Transform(Sprite *sprite, s32 mode) {
     Vec4 vec[4];
     f32 width;
@@ -403,6 +405,8 @@ void Sprite_Transform(Sprite *sprite, s32 mode) {
     vec[2].y = height;
     vec[2].w = 1.0f;
     vec[3].x = width;
+    if ((u32)width) {
+    }
     vec[3].y = height;
     vec[3].w = 1.0f;
     func_00112818(sprite->corner, vec, 4);
@@ -411,12 +415,13 @@ void Sprite_Transform(Sprite *sprite, s32 mode) {
             sprite->corner[i][0] += sprite->rect.x0 + (s32)width;
             sprite->corner[i][1] += sprite->rect.y0 + (s32)height;
         }
+        if (height) {
+            if (height) {
+            }
+        }
     }
     sprite->flags |= SPRITE_CORNERS;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/sprite", Sprite_Transform);
-#endif
 
 void Sprite_TransformAll(Sprite *sprite, s32 mode) {
     s32 i;

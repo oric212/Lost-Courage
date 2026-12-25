@@ -149,7 +149,7 @@ void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020AC48(s32 side); /* still in the state that prepares the attack */
 
 void ChargeFx_Update(EftTask *task);
-void ChargeFx_Init(EftTask *task, void *param);
+void ChargeFx_Init(EftTask *task, s32 arg);
 void ChargeFx_Term(EftTask *task);
 void ChargeFx_PostUpdate(EftTask *task);
 void ChargeFx_Reset(EftTask *task);
@@ -160,17 +160,16 @@ void ChargeFxSet_Term(EftTask *task);
 
 EftClass gChargeFxSetClass = { ChargeFxSet_Update, ChargeFxSet_Init, ChargeFxSet_Term };
 EftClass gChargeFxClass = {
-    ChargeFx_Update, ChargeFx_Init, ChargeFx_Term, ChargeFx_PostUpdate, ChargeFx_Reset, ChargeFx_Draw,
+    ChargeFx_Update, (void (*)(EftTask *, void *))ChargeFx_Init, ChargeFx_Term, ChargeFx_PostUpdate, ChargeFx_Reset, ChargeFx_Draw,
 };
 
 ChargeFxFiles *gChargeFx = NULL;
 EftGroup *gChargeFxGroup = NULL;
 
 /* Registers in the parameter of a ring. */
-#ifdef NON_MATCHING
-void ChargeFx_Init(EftTask *task, void *arg) {
+void ChargeFx_Init(EftTask *task, s32 arg) {
     ChargeFxFiles *files = gChargeFx;
-    ChargeFxParam *param = arg;
+    ChargeFxParam *param = (ChargeFxParam *)arg;
     ChargeFxWork *work = task->work;
     s32 i;
 
@@ -214,9 +213,6 @@ void ChargeFx_Init(EftTask *task, void *arg) {
         Glow_SetKind(work->glow, 2);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/charge_fx", ChargeFx_Init);
-#endif
 
 void ChargeFx_Term(EftTask *task) {
     ChargeFxWork *work = task->work;

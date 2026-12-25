@@ -507,8 +507,7 @@ void Fighter_InitFused(s32 side) {
     }
 }
 
-/* Puts the fighter back to its start, after a scene. Not matching yet: unkC0C is stored in front of unkC00. */
-#ifdef NON_MATCHING
+/* Puts the fighter back to its start, after a scene. */
 void Fighter_Restart(Fighter *fighter) {
     FighterBody *body;
 
@@ -526,18 +525,14 @@ void Fighter_Restart(Fighter *fighter) {
     fighter->body[1] = fighter->body[0];
     fighter->body[2] = fighter->body[0];
     fighter->unkC00 = 2;
+    fighter->unkC0C = fighter->unkC08 = -1;
     fighter->unkB48 = 1;
     fighter->unk101C = 0.5f;
     fighter->unk1020 = 500.0f;
-    fighter->delay = 0;
-    fighter->unkC08 = -1;
     fighter->nextDelay = 0;
     fighter->unk98C = 0;
-    fighter->unkC0C = -1;
+    fighter->delay = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/fighter", Fighter_Restart);
-#endif
 
 /* Puts all fighters into the pose at the start of a round. */
 void Fighter_ResetAll(void) {

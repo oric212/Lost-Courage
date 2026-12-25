@@ -197,13 +197,13 @@ s32 Mtx_MakeFromDir(VuMtx out, f32 *dir, f32 roll) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* The same with the y axis the other way round. */
 s32 Mtx_MakeFromDirDown(VuMtx out, f32 *dir, f32 roll) {
     VuVec up = {0.0f, -1.0f, 0.0f, 0.0f};
     VuVec side;
     VuVec front;
     VuMtx turn;
+    f32 *axis = up;
 
     Vec3_Normalize(front, dir);
     if (front[0] == 0.0f && front[1] == 0.0f && front[2] == 0.0f) {
@@ -212,7 +212,7 @@ s32 Mtx_MakeFromDirDown(VuMtx out, f32 *dir, f32 roll) {
     Vec3_Cross(side, up, front);
     Vec3_Normalize(side, side);
     Vec3_Cross(up, side, front);
-    Vec3_Normalize(up, up);
+    Vec3_Normalize(axis, up);
     Mtx_StoreIdentity(out);
     out[0][0] = side[0];
     out[0][1] = side[1];
@@ -230,9 +230,6 @@ s32 Mtx_MakeFromDirDown(VuMtx out, f32 *dir, f32 roll) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sys/math3d", Mtx_MakeFromDirDown);
-#endif
 
 /* Brings an angle into the range from -pi to pi. */
 f32 Mathf_WrapAngle(f32 angle) {

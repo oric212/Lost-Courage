@@ -259,6 +259,7 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
     s32 idx;
     s32 flags;
     s32 i;
+    s32 n;
     Sprite *lamp;
 
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 29);
@@ -346,16 +347,16 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
         Sprite_FitUv(lamp, 0);
         Sprite_Move(lamp, 71 + i * 9, 6);
     }
-    lamp = &sprite[21];
+    n = 21;
     i = 0;
     while (1) {
         if (state->lampAlpha[i] > 0) {
-            *lamp = sprite[14 + i];
-            lamp->flags |= 0x10000;
-            lamp->color.a = state->lampAlpha[i];
+            sprite[n] = sprite[14 + i];
+            sprite[n].flags |= 0x10000;
+            sprite[n].color.a = state->lampAlpha[i];
         }
-        lamp++;
         i++;
+        n++;
         if (i >= 7) {
             break;
         }

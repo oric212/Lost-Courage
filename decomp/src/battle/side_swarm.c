@@ -395,7 +395,6 @@ void SideSlot_Add(SideSlot **first, SideSlot **last, SideSlot *slot) {
     }
 }
 
-/* Not matching yet: the next slot sits in $a0 in the original, here in $a2. */
 void SideSlot_Remove(SideSlot **first, SideSlot **last, SideSlot *slot) {
     SideSlot *next = NULL;
     SideSlot *prev = NULL;

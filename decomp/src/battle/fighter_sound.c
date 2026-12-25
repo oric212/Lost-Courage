@@ -373,8 +373,6 @@ void func_00210618(Fighter *fighter, s32 id) {
     }
 }
 
-/* Not matching yet: the original steps through the older marks, here one pointer serves both tests. */
-#ifdef NON_MATCHING
 static __inline__ s32 IsMarked(Fighter *fighter, s32 byte, s32 bit) {
     return LINES(fighter->input)->line[byte] & (1 << bit);
 }
@@ -396,18 +394,14 @@ void func_00210670(Fighter *fighter) {
         level = VOLUME_MIN;
     }
     for (i = 0; i < LINE_BYTES; i++) {
-        if (((u8 *)&fighter->input.unkB4)[i] || ((u8 *)&fighter->oldInput.unkB4)[i]) {
+        s64 idx = i; /* the original steps a pointer of its own through the lines */
+
+        if (((u8 *)&fighter->input.unkB4)[i] || LINES(fighter->oldInput)->line[i]) {
             for (j = 0; j < 8; j++) {
-                if (IsMarked(fighter, i, j)) {
+                if (IsMarked(fighter, (s32)idx, j)) {
                     Voice_Play(i * 8 + LINE_FIRST + j, level);
                 }
             }
         }
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00385A0C\nD_00385A0C: .word 0x44BB8000\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_sound", func_00210670);
-#endif

@@ -1102,7 +1102,6 @@ __asm__(".section .lit4\n"
         ".section .text\n");
 #endif
 
-/* The original reads `tex0` back one instruction later. */
 void Lightning_SendTex(Lightning *work) {
     LightningTex *tex = &gLightning->tex[0];
     TexSet *set = &gLightning->tex[0].set;
@@ -1270,7 +1269,6 @@ void LightningSet_Update(EftTask *task) {
 void LightningSet_Reset(EftTask *task) {
 }
 
-/* The original sets the result before it loads the saved register. */
 s32 Lightning_Start(s32 side) {
     LightningTaskParam param;
     EftTask *task;

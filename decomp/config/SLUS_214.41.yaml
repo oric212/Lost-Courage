@@ -1064,7 +1064,6 @@ segments:
       - [0x283EFC, lit4, cod/283EFC] # of HudRadar_WriteField, in assembly until it matches
       - [0x283F10, .lit4, battle/hud_radar]
       - [0x283F48, .lit4, battle/hud_center]
-      - [0x284030, lit4, cod/284030] # of HudWarning_Update, in assembly until it matches
       - [0x284044, .lit4, battle/effect_hit]
       - [0x284070, .lit4, battle/stg_col]
       - [0x28407C, .lit4, battle/stg_trace]

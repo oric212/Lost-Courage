@@ -472,7 +472,6 @@ void HudShake_Hit(HudShake *shake, s32 fighter) {
     HudShake_Update(shake);
 }
 
-#ifdef NON_MATCHING
 void HudFrame_SetFlames(Sprite *dst, Sprite *frame, f32 alpha, f32 alpha2) {
     SpriteUv uv[8] = {
         { 0, 0, 64, 64, 6 },   { 64, 0, 128, 64, 6 },   { 128, 0, 192, 64, 6 },   { 192, 0, 256, 64, 6 },
@@ -494,7 +493,7 @@ void HudFrame_SetFlames(Sprite *dst, Sprite *frame, f32 alpha, f32 alpha2) {
         memset(&shake, 0, sizeof(shake));
         HudShake_Start(&shake, 0.15f);
         HudShake_Update(&shake);
-        dst[i].flags = SPRITE_USED | SPRITE_CONTEXT2;
+n = SPRITE_USED | SPRITE_CONTEXT2; dst[i].flags = n;
         if (i < 6) {
             dst[i].rect.x0 = (frame->rect.x0 + 4) + shake.x + (i % 6) * 32;
             dst[i].rect.x1 = (frame->rect.x0 + 68) + shake.x + (i % 6) * 32;
@@ -521,15 +520,6 @@ void HudFrame_SetFlames(Sprite *dst, Sprite *frame, f32 alpha, f32 alpha2) {
     dst[9].color.b = 255;
     dst[9].color.a = (u32)(alpha * 44.0f * alpha2);
 }
-#else
-/* its table and its 0.15f, in their places between the data of the other functions */
-const SpriteUv D_0036C798[8] = {
-    { 0, 0, 64, 64, 6 },   { 64, 0, 128, 64, 6 },   { 128, 0, 192, 64, 6 },   { 192, 0, 256, 64, 6 },
-    { 0, 64, 64, 128, 6 }, { 64, 64, 128, 128, 6 }, { 128, 64, 192, 128, 6 }, { 192, 64, 256, 128, 6 },
-};
-__asm__(".section .lit4\n.globl D_00383E68\nD_00383E68: .word 0x3E199999\n.section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudFrame_SetFlames);
-#endif
 
 void HudFrame_Draw(s32 side) {
     BattleHudFiles *files = BattleHud_GetFiles();
@@ -547,7 +537,6 @@ void HudFrame_Draw(s32 side) {
     HudEnv_EndMarked();
 }
 
-#ifdef NON_MATCHING
 void HudFrame_Update(BattleHud *hud, s32 side, s32 fighter) {
     BattleHudFiles *files = BattleHud_GetFiles();
     BattleHudState *state = &hud->state[side];
@@ -584,12 +573,14 @@ void HudFrame_Update(BattleHud *hud, s32 side, s32 fighter) {
                 sprite[1 + i].uv = uv[1];
                 Sprite_FitUv(&sprite[1 + i], 0);
                 Sprite_Move(&sprite[1 + i], x, 38);
-                (&state->signPos[i - 1])->x = x;
-                (&state->signPos[i - 1])->y = 38;
+                state->signPos[i - 1].x = x;
+                state->signPos[i - 1].y = 38;
                 x += 28;
             } else {
-                (&state->signPos[i - 1])->y = -1;
-                (&state->signPos[i - 1])->x = -1;
+                s32 *y = &state->signPos[i - 1].y;
+
+                y[-1] = -1;
+                y[0] = -1;
                 sprite[1 + i].flags = 0;
             }
         }
@@ -613,10 +604,6 @@ void HudFrame_Update(BattleHud *hud, s32 side, s32 fighter) {
     }
     Sprite_TransformNum(sprite, 1, 20);
 }
-#else
-const SpriteUv D_0036C7E8[2] = { { 0, 0, 38, 32, 5 }, { 48, 0, 94, 32, 5 } };
-INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudFrame_Update);
-#endif
 
 void HudPortrait_Draw(s32 side, s32 fighter) {
     BattleHudSide *sprites = BattleHud_GetSide(side);

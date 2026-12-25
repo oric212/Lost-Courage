@@ -258,25 +258,13 @@ s32 Password_ReadItem(PassItem *out, char *text) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-/* 11 of 109 instructions differ: `move s0,v0` behind the second rand() is `andi s0,v0,0xFFFF` here, and param and j have
-   each other's register. With `rand() << 16` the shift comes too early and the registers of the keys change. */
 s32 Password_MakeChara(PassChara *param) {
-    u32 key[4];
-    u16 hi;
-    u16 lo;
-    u32 seed;
+    u32 seed = (rand() << 16) | (rand() & 0xFFFF);
+    u32 key[4] = { seed, seed * 2, seed * 3, seed * 4 };
     s32 i;
     s32 j;
     s32 sum;
 
-    hi = rand();
-    lo = rand();
-    seed = (hi << 16) | lo;
-    key[0] = seed;
-    key[1] = seed * 2;
-    key[2] = seed * 3;
-    key[3] = seed * 4;
     PassRand_InitArray(key, 4);
     PassBits_Clear();
     PassBits_Set(seed, 0, SEED_BITS);
@@ -302,27 +290,13 @@ s32 Password_MakeChara(PassChara *param) {
     PassBits_ToText(CHARA_CHARS * CHAR_BITS);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sys/password", Password_MakeChara);
-#endif
 
-#ifdef NON_MATCHING
-/* 1 of 108 instructions differs, as in Password_MakeChara: `andi s0,v0,0xFFFF` instead of `move s0,v0`. */
 s32 Password_MakeItem(PassItem *param) {
-    u32 key[4];
-    u16 hi;
-    u16 lo;
-    u32 seed;
+    u32 seed = (rand() << 16) | (rand() & 0xFFFF);
+    u32 key[4] = { seed, seed * 2, seed * 3, seed * 4 };
     s32 i;
     s32 sum;
 
-    hi = rand();
-    lo = rand();
-    seed = (hi << 16) | lo;
-    key[0] = seed;
-    key[1] = seed * 2;
-    key[2] = seed * 3;
-    key[3] = seed * 4;
     PassRand_InitArray(key, 4);
     PassBits_Clear();
     PassBits_Set(seed, 0, SEED_BITS);
@@ -349,9 +323,6 @@ s32 Password_MakeItem(PassItem *param) {
     PassBits_ToText(ITEM_CHARS * CHAR_BITS);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sys/password", Password_MakeItem);
-#endif
 
 char *Password_GetText(void) {
     return gPassText;

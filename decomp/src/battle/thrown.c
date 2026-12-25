@@ -164,7 +164,6 @@ void ThrownSet_Term(EftTask *task) {
     gThrown = NULL;
 }
 
-/* The original keeps a second copy of the address of `param->info`. */
 void Thrown_Init(EftTask *task, void *arg) {
     ThrownParam *param = arg;
     ThrownParam *rest;

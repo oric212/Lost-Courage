@@ -503,7 +503,6 @@ s32 CharaBurst_MoveRings(CharaBurst *burst) {
     return isAlive;
 }
 
-/* The original has the 0 and the angle in registers earlier. */
 EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
     BurstParam param;
     VuVec angles;

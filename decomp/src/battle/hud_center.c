@@ -980,7 +980,6 @@ void HudWarning_Draw(s32 idx) {
     Sprite_Draw((SpriteTex *)files->unkC, &sprite[3], 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
 }
 
-#ifdef NON_MATCHING
 /* Returns whether there is something to draw. */
 s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
     s32 kind = -1;
@@ -1023,13 +1022,13 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
         wait = 1;
         warning->kind = kind;
     } else if (kind >= 0) {
+        wait = 1;
         isCircle = 0;
         warning->isCircle = 0;
-        wait = 1;
         warning->kind = kind;
     } else {
-        kind = -1;
         isCircle = 0;
+        kind = -1;
     }
     if (isCircle || kind >= 0) {
         warning->alpha += 15;
@@ -1092,12 +1091,6 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
     HudWarning_SetSprites(sprite, warning, pic, isFlipped, kind >= 4);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/hud_center", HudWarning_Update);
-/* `circle` and `pics` of the function above; after it, as INCLUDE_ASM leaves the section behind the compiler's back. */
-const s32 D_0036CB18[8][2] = { { 3, 0 }, { 4, 0 }, { 5, 0 }, { 6, 0 }, { 7, 0 }, { 6, 1 }, { 5, 1 }, { 4, 1 } };
-const s32 D_0036CB58[8][2] = { { 8, 9 }, { 10, 11 }, { 12, 13 }, { 14, 15 }, { 9, 9 }, { 11, 11 }, { 13, 13 }, { 15, 15 } };
-#endif
 
 void HudWarning_UpdateAll(void) {
     BattleHud *hud = BattleHud_GetWork();

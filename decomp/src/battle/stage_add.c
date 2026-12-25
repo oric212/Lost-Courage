@@ -90,7 +90,6 @@ s32 StageFx_AddBurst(VuPoint *pos) {
 }
 
 /* The same in one of the colours, larger for two of the attacks. */
-/* Not matching yet: the last call takes 1.0 from the register of the loop, where the original loads it again. */
 s32 StageFx_AddColorBurst(VuPoint *pos, s32 colorIdx, s32 attack) {
     f32 size0 = 2.5f;
     f32 sizeMax = 3.0f;
