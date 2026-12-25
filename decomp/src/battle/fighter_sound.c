@@ -13,6 +13,14 @@
 #define VOLUME_MAX 127
 #define PAN_MIDDLE 64
 
+/* The voice lines that both players hear (guess): one bit for each. */
+#define LINE_FIRST 0x3C1B
+#define LINE_NUM 32
+#define LINE_BYTES (LINE_NUM / 8)
+#define LINE_NEAR 200.0f
+#define LINE_FAR 1500.0f
+#define VOLUME_MIN -960
+
 #define SOUND_BYTES 16
 #define CRY_BYTES 4
 
@@ -56,9 +64,18 @@ typedef struct {
 
 #define HAS_BIT(bits, num) (((bits)[(num) / 8] >> ((num) % 8)) & 1)
 
+/* Another view of FighterInput. */
+typedef struct {
+    u8 unk0[0xB4];
+    u8 line[LINE_BYTES];
+} LineInput;
+
+#define LINES(input) ((LineInput *)&(input))
+
 /* Matrix of the camera. */
 extern VuMtx *D_00387A34;
 
+void Voice_Play(s32 id, s32 volume);
 void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 s32 func_002127C0(Fighter *fighter); /* the camera is that of the fighter (guess) */
 s32 func_00210D98(Fighter *fighter);
@@ -343,3 +360,54 @@ void func_00210410(Fighter *fighter) {
         }
     }
 }
+
+/* Marks a line. */
+void func_00210618(Fighter *fighter, s32 id) {
+    s32 idx = id - LINE_FIRST;
+
+    if (idx < 0) {
+        idx = 0;
+    }
+    if (idx >= 0 && idx < LINE_NUM) {
+        LINES(fighter->input)->line[idx / 8] |= 1 << (idx % 8);
+    }
+}
+
+/* Not matching yet: the original steps through the older marks, here one pointer serves both tests. */
+#ifdef NON_MATCHING
+static __inline__ s32 IsMarked(Fighter *fighter, s32 byte, s32 bit) {
+    return LINES(fighter->input)->line[byte] & (1 << bit);
+}
+
+/* Plays the marked ones, as loud as the fighter is near. */
+void func_00210670(Fighter *fighter) {
+    s32 volume;
+    s32 pan;
+    s32 level;
+    u32 i;
+    s32 j;
+
+    func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, LINE_NEAR, LINE_FAR);
+    level = (volume / 127.0f - 1.0f) * 200.0f;
+    if (level > 0) {
+        level = 0;
+    }
+    if (level < VOLUME_MIN) {
+        level = VOLUME_MIN;
+    }
+    for (i = 0; i < LINE_BYTES; i++) {
+        if (((u8 *)&fighter->input.unkB4)[i] || ((u8 *)&fighter->oldInput.unkB4)[i]) {
+            for (j = 0; j < 8; j++) {
+                if (IsMarked(fighter, i, j)) {
+                    Voice_Play(i * 8 + LINE_FIRST + j, level);
+                }
+            }
+        }
+    }
+}
+#else
+__asm__(".section .lit4\n"
+        ".globl D_00385A0C\nD_00385A0C: .word 0x44BB8000\n"
+        ".section .text");
+INCLUDE_ASM("asm/nonmatchings/battle/fighter_sound", func_00210670);
+#endif

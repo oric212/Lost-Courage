@@ -369,3 +369,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Jump tables are aligned to 16: zeros between two of them are no border of a file.
 - `memset` of two bytes as a real call: the size is a variable (`fighter_move.c`).
 - `sllv` and `and` in front of a call: `s32 bit = 1 << n;` as a statement of its own before it.
+- Comparisons where ours has a jump table: a `case 0: break;` too many or too few changes the choice, and with it the constants in front of the loop (`func_002119D0`).
+- Two calls that differ only in a constant stay apart: an inline getter with a local, `if`/`else` and one `return` (`GetOther` in `fighter_other.c`).
+- `x = 0; if (!f()) x = 1;` and `x = !f();` give different code (`func_00211688`).

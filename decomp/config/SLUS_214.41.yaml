@@ -157,6 +157,9 @@ options:
     - config/symbols/fighter_move.txt
     - config/symbols/struggle_scene.txt
     - config/symbols/fighter_sound.txt
+    - config/symbols/fighter_other.txt
+    - config/symbols/fighter_work.txt
+    - config/symbols/fighter_state.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -373,7 +376,10 @@ segments:
       - [0x10D450, c, battle/fighter_move]
       - [0x10EBD0, c, battle/struggle_scene]
       - [0x10FAD0, c, battle/fighter_sound]
-      - [0x110618, asm, cod/110618]
+      - [0x1107B0, c, battle/fighter_other]
+      - [0x1111E8, c, battle/fighter_work]
+      - [0x112320, c, battle/fighter_state]
+      - [0x112AD8, asm, cod/112AD8]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -661,6 +667,10 @@ segments:
       - [0x26F9B8, rodata, cod/26F9B8]
       - [0x26F9C0, .rodata, battle/struggle_scene]
       - [0x26FA04, rodata, cod/26FA04]
+      - [0x26FA10, .rodata, battle/fighter_work]
+      - [0x26FA64, rodata, cod/26FA64]
+      - [0x26FA70, .rodata, battle/fighter_state]
+      - [0x26FAA8, rodata, cod/26FAA8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -807,7 +817,10 @@ segments:
       - [0x2859B4, .lit4, battle/fighter_move]
       - [0x2859BC, .lit4, battle/struggle_scene]
       - [0x2859F8, .lit4, battle/fighter_sound]
-      - [0x285A0C, lit4, cod/285A0C]
+      - [0x285A10, .lit4, battle/fighter_other]
+      - [0x285A1C, .lit4, battle/fighter_work]
+      - [0x285A40, .lit4, battle/fighter_state]
+      - [0x285A48, lit4, cod/285A48]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]

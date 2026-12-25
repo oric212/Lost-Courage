@@ -158,6 +158,9 @@ options:
     - config/symbols/fighter_move.txt
     - config/symbols/struggle_scene.txt
     - config/symbols/fighter_sound.txt
+    - config/symbols/fighter_other.txt
+    - config/symbols/fighter_work.txt
+    - config/symbols/fighter_state.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

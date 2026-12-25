@@ -218,7 +218,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x207EA0 | 0x20D450 | `src/battle/fighter_side.c` (questions about the fighter of a side, asked by its number) |
 | 0x20D450 | 0x20EBD0 | `src/battle/fighter_move.c` (how the fighters move: ground, water, borders of the stage, places of before) |
 | 0x20EBD0 | 0x20FAD0 | `src/battle/struggle_scene.c` (the camera and the winner when two fighters press against each other) |
-| 0x20FAD0 | 0x210618 | `src/battle/fighter_sound.c` (sounds and voices of the fighters; probably goes on) |
+| 0x20FAD0 | 0x2107B0 | `src/battle/fighter_sound.c` (sounds and voices of the fighters) |
+| 0x2107B0 | 0x2111E8 | `src/battle/fighter_other.c` (questions about the other fighter: way, distance, size, what it does) |
+| 0x2111E8 | 0x212320 | `src/battle/fighter_work.c` (access to the fighters and their bits; where they are put) |
+| 0x212320 | 0x212AD8 | `src/battle/fighter_state.c` (what a motion belongs to, the clock of the fight, random numbers) |
 
 ## Landmarks in the game's code
 

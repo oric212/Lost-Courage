@@ -1,0 +1,21 @@
+// What a motion belongs to, the clock of the fight, random numbers, shaking of the controller.
+func_00212320 = 0x00212320; // type:func
+func_00212408 = 0x00212408; // type:func
+func_00212560 = 0x00212560; // type:func
+func_002125D8 = 0x002125D8; // type:func
+func_00212638 = 0x00212638; // type:func
+func_00212690 = 0x00212690; // type:func
+func_002127C0 = 0x002127C0; // type:func
+func_002127F8 = 0x002127F8; // type:func
+func_00212820 = 0x00212820; // type:func
+func_00212878 = 0x00212878; // type:func
+func_00212890 = 0x00212890; // type:func
+func_002128D8 = 0x002128D8; // type:func
+func_002128F0 = 0x002128F0; // type:func
+func_00212900 = 0x00212900; // type:func
+func_00212970 = 0x00212970; // type:func
+func_002129E0 = 0x002129E0; // type:func
+func_002129F0 = 0x002129F0; // type:func
+func_00212A18 = 0x00212A18; // type:func
+func_00212A70 = 0x00212A70; // type:func
+func_00212AA0 = 0x00212AA0; // type:func

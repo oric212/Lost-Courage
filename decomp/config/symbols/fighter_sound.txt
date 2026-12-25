@@ -10,3 +10,6 @@ func_00210110 = 0x00210110; // type:func
 func_002102B0 = 0x002102B0; // type:func
 func_00210360 = 0x00210360; // type:func
 func_00210410 = 0x00210410; // type:func
+// The voice lines that both players hear (guess).
+func_00210618 = 0x00210618; // type:func
+func_00210670 = 0x00210670; // type:func
