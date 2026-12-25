@@ -22,8 +22,8 @@ extern MenuChar **gCharaModels;
 
 s32 Menu_GetScrollMax(void);
 void TexFile_Fix(void *a, void *b, void *c);
-s32 func_0028C648(void);
-void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
+s32 Pad_GetMissing(void);
+void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 func_002A0C40(void);
 void TexFile_PlaceAll(void *archive, s32 addr, s32 clutAddr);
 u64 *VifList_Begin(void);
@@ -249,7 +249,7 @@ s32 BattleMenu_ScrollSkills(MenuCall *call) {
         max = Menu_GetScrollMax();
         pad = gPad[work->player].repeat;
         pos = work->scroll[work->player];
-        if (func_0028C648()) {
+        if (Pad_GetMissing()) {
             pad = 0;
         }
         if (pad & 0x10) {
@@ -279,10 +279,10 @@ s32 BattleMenu_ScrollSkills(MenuCall *call) {
         if (move != 0) {
             if (move < 0) {
                 if (pos != 0) {
-                    func_00297FE0(0, 0, 0x40, 0x40, 1);
+                    Sound_Play(0, 0, 0x40, 0x40, 1);
                 }
             } else if (pos != max) {
-                func_00297FE0(0, 0, 0x40, 0x40, 1);
+                Sound_Play(0, 0, 0x40, 0x40, 1);
             }
             pos += move;
         }
@@ -385,7 +385,7 @@ s32 BattleMenu_Update(s32 player, s32 which) {
     Menu_SetMenu(menu);
     item = Menu_FindChosen(NULL, menu);
     if (item != NULL) {
-        func_00297FE0(0, 1, 0x40, 0x40, 1);
+        Sound_Play(0, 1, 0x40, 0x40, 1);
         switch (item->id) {
         case 13:
         case 23:
@@ -908,7 +908,7 @@ s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player) {
     }
     if (menu->items[menu->cursor].func == NULL || !menu->items[menu->cursor].isRunning) {
         pad = gPad[player].pressed;
-        if (func_0028C648()) {
+        if (Pad_GetMissing()) {
             pad = 0;
         }
         if (Menu_IsSkills(menu) || Menu_IsKind4(menu) || Menu_IsKind5(menu)) {
@@ -918,7 +918,7 @@ s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player) {
         }
         switch (menu->state) {
         case MENU_STATE_OPEN:
-            func_00297FE0(0, 4, 0x40, 0x40, 1);
+            Sound_Play(0, 4, 0x40, 0x40, 1);
             menu->state = MENU_STATE_OPENING;
             w0 = Menu_GetWidth(parent);
             h0 = Menu_GetHeight(parent);
@@ -941,7 +941,7 @@ s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player) {
             }
             break;
         case MENU_STATE_CLOSE:
-            func_00297FE0(0, 5, 0x40, 0x40, 1);
+            Sound_Play(0, 5, 0x40, 0x40, 1);
             menu->state = MENU_STATE_CLOSING;
             w0 = Menu_GetWidth(parent);
             h0 = Menu_GetHeight(parent);
@@ -981,13 +981,13 @@ s32 Menu_Update(s32 which, Menu *parent, Menu *menu, s32 player) {
             if (player >= 0) {
                 if (pad & 0x10) {
                     if (hasSound) {
-                        func_00297FE0(0, 0, 0x40, 0x40, 1);
+                        Sound_Play(0, 0, 0x40, 0x40, 1);
                     }
                     move = -1;
                 }
                 if (pad & 0x40) {
                     if (hasSound) {
-                        func_00297FE0(0, 0, 0x40, 0x40, 1);
+                        Sound_Play(0, 0, 0x40, 0x40, 1);
                     }
                     move = 1;
                 }

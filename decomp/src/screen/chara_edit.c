@@ -132,22 +132,22 @@ void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void Sound_Update(void);
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 /* The window with a question (0x29BB88). */
-void func_0029BB88(u32 *archive, u32 *text);
-void func_0029BD28(void);
-void func_0029C1E8(s32 a);
-void func_0029C550(s32 a);
-s32 func_0029C640(s32 a);
-void func_0029C7C0(s32 a);
-void func_0029C7D0(s32 a);
-void func_0029C800(s32 question);
-void func_0029C820(s32 a);
-s32 func_0029C830(void);
+void YesNo_Init(u32 *archive, u32 *text);
+void YesNo_Term(void);
+void YesNo_Draw(s32 a);
+void YesNo_Move(s32 a);
+s32 YesNo_Control(s32 a);
+void YesNo_SetQuestion(s32 a);
+void YesNo_SetPad(s32 a);
+void YesNo_SetMessage(s32 question);
+void YesNo_SetChoice(s32 a);
+s32 YesNo_IsClosed(void);
 
 SaveData *CharaEdit_GetSave(void) {
     if (gGameWork->save[0] != NULL && gGameWork->save[1] != NULL) {
@@ -478,7 +478,7 @@ void CharaEdit_Init(s32 idx) {
     gCharaEdit->info = gBattle->files.unk4;
     ItemText_Init(ARCHIVE_PART(gCharaEdit->archive, 29));
     if (gGameWork->unk1C != SCREEN_KIND_29) {
-        func_0029BB88(ARCHIVE_PART(gCharaEdit->archive, 26), gCharaEdit->unk20);
+        YesNo_Init(ARCHIVE_PART(gCharaEdit->archive, 26), gCharaEdit->unk20);
     }
     if (gGameWork->unk1C != SCREEN_KIND_37) {
         PassView_Init(ARCHIVE_PART(gCharaEdit->archive, 39));
@@ -544,7 +544,7 @@ void CharaEdit_Term(void) {
         PassView_Term();
     }
     if (gGameWork->unk1C != SCREEN_KIND_29) {
-        func_0029BD28();
+        YesNo_Term();
     }
     ItemText_Term();
     for (i = 0; i < EDIT_MOVIES; i++) {
@@ -926,7 +926,7 @@ void CharaEdit_FadeOut(void) {
 #define SE_BACK 2
 #define SE_NO 7
 #define SE_TURN 8
-#define EDIT_SOUND(a, se) func_00297FE0(a, se, 0x40, 0x40, 1)
+#define EDIT_SOUND(a, se) Sound_Play(a, se, 0x40, 0x40, 1)
 
 void CharaEdit_Control(s32 *isEnd) {
     if (!Movie_TakesPad(&gCharaEdit->movie[1])) {
@@ -1245,68 +1245,68 @@ void CharaEdit_Ask(void) {
     }
     switch (gCharaEdit->ask) {
     case 1:
-        func_0029C550(0);
-        func_0029C820(1);
+        YesNo_Move(0);
+        YesNo_SetChoice(1);
         gCharaEdit->ask = 2;
         /* fallthrough */
     case 2:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         if (gCharaEdit->answer > 0) {
             gCharaEdit->ask = 3;
             gCharaEdit->answer = 0;
-            func_0029C550(1);
+            YesNo_Move(1);
         } else if (gCharaEdit->answer < 0) {
             gCharaEdit->ask = 4;
             gCharaEdit->answer = 0;
-            func_0029C550(1);
+            YesNo_Move(1);
         } else {
-            gCharaEdit->answer = func_0029C640(0);
+            gCharaEdit->answer = YesNo_Control(0);
         }
         break;
     case 3:
-        func_0029C640(0);
-        if (func_0029C830()) {
+        YesNo_Control(0);
+        if (YesNo_IsClosed()) {
             CharaEdit_RemoveItem();
             CharaEdit_Update();
             gCharaEdit->ask = 0;
         }
         break;
     case 4:
-        func_0029C640(0);
-        if (func_0029C830()) {
+        YesNo_Control(0);
+        if (YesNo_IsClosed()) {
             gCharaEdit->ask = 0;
         }
         break;
     case 5:
-        func_0029C550(0);
-        func_0029C820(1);
+        YesNo_Move(0);
+        YesNo_SetChoice(1);
         gCharaEdit->ask = 6;
         /* fallthrough */
     case 6:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         if (gCharaEdit->answer > 0) {
             gCharaEdit->ask = 7;
             gCharaEdit->answer = 0;
-            func_0029C550(1);
+            YesNo_Move(1);
         } else if (gCharaEdit->answer < 0) {
             gCharaEdit->ask = 8;
             gCharaEdit->answer = 0;
-            func_0029C550(1);
+            YesNo_Move(1);
         } else {
-            gCharaEdit->answer = func_0029C640(0);
+            gCharaEdit->answer = YesNo_Control(0);
         }
         break;
     case 7:
-        func_0029C640(0);
-        if (func_0029C830()) {
+        YesNo_Control(0);
+        if (YesNo_IsClosed()) {
             CharaEdit_TakeNew();
             gCharaEdit->mode = EDIT_ITEMS;
             gCharaEdit->ask = 0;
         }
         break;
     case 8:
-        func_0029C640(0);
-        if (func_0029C830()) {
+        YesNo_Control(0);
+        if (YesNo_IsClosed()) {
             gCharaEdit->flags |= EDIT_NO_CURSOR;
             gCharaEdit->flags |= EDIT_LEAVE;
             gCharaEdit->time = 15;
@@ -1315,9 +1315,9 @@ void CharaEdit_Ask(void) {
         }
         break;
     }
-    func_0029C7D0(gGameWork->edit.flags & GAME_EDIT_PAD_2);
-    func_0029C800(gCharaEdit->question);
-    func_0029C1E8(1);
+    YesNo_SetPad(gGameWork->edit.flags & GAME_EDIT_PAD_2);
+    YesNo_SetMessage(gCharaEdit->question);
+    YesNo_Draw(1);
 }
 
 /* idx: the part of the menus' file. 0: the player goes back; else an item is to be chosen for the place gGameWork->edit.slot. */
@@ -1331,7 +1331,7 @@ s32 CharaEdit_Run(s32 idx) {
         CharaEdit_Load();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         ScreenFade_Update();
         CharaEdit_Step();
         CharaEdit_Draw();

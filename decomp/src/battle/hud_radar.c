@@ -58,13 +58,13 @@ s32 func_0020C6D0(s32 side);
 u32 DropItem_GetPos(f32 *pos, s32 side);
 f32 Stage_GetInnerRadius(void);
 u64 TexSize_GetLog2(s32 size);
-void func_0029C8A8(void);
-void func_0029C8C0(f32 *offset);
-void func_0029D2D8(void *order, f32 *angle);
-void func_0029D548(void);
-void func_0029D580(s32 num);
-void func_0029D5B0(VuMtx out);
-void func_0029D680(VuMtx mtx);
+void Cur_SetUnit(void);
+void Cur_Move(f32 *offset);
+void Cur_MoveTurn(void *order, f32 *angle);
+void MtxStack_Push(void);
+void MtxStack_Pop(s32 num);
+void Cur_Store(VuMtx out);
+void Cur_Mul(VuMtx mtx);
 u64 *HudRadar_WriteField(u64 *pkt, HudRadar *radar, f32 scale, f32 *eyePos);
 
 f32 Vec_GetDistanceSq(f32 *a, f32 *b) {
@@ -770,17 +770,17 @@ void HudRadar_MakeMtx(VuMtx out, VuMtx view, f32 *pos, f32 scale, f32 radius, f3
     VuVec offset;
     VuVec angle;
 
-    func_0029C8A8();
+    Cur_SetUnit();
     offset[0] = x;
     offset[1] = y;
     offset[2] = 0.0f;
     offset[3] = 1.0f;
-    func_0029C8C0(offset);
+    Cur_Move(offset);
     sceVu0UnitMatrix(mtx);
     mtx[0][0] = scale * radius;
     mtx[1][1] = scale * radius;
     mtx[2][2] = scale * radius;
-    func_0029D680(mtx);
+    Cur_Mul(mtx);
     mtx[0][0] = 1.0f;
     mtx[0][1] = 0.0f;
     mtx[0][2] = 0.0f;
@@ -797,18 +797,18 @@ void HudRadar_MakeMtx(VuMtx out, VuMtx view, f32 *pos, f32 scale, f32 radius, f3
     mtx[3][1] = 0.0f;
     mtx[3][2] = 0.0f;
     mtx[3][3] = 1.0f;
-    func_0029D680(mtx);
+    Cur_Mul(mtx);
     angle[0] = 0.0f;
     angle[1] = atan2f(view[2][0], view[0][0]);
     angle[2] = 0.0f;
     angle[3] = 0.0f;
-    func_0029D2D8(D_00344BE0, angle);
+    Cur_MoveTurn(D_00344BE0, angle);
     offset[0] = -pos[0];
     offset[1] = -pos[1];
     offset[2] = -pos[2];
     offset[3] = 1.0f;
-    func_0029C8C0(offset);
-    func_0029D5B0(out);
+    Cur_Move(offset);
+    Cur_Store(out);
 }
 
 void HudRadar_Update(HudRadar *radar, s32 side) {
@@ -832,9 +832,9 @@ void HudRadar_Update(HudRadar *radar, s32 side) {
         dist = radar->range;
     }
     radar->scale = HudRadar_UpdateScale(radar, dist);
-    func_0029D548();
+    MtxStack_Push();
     HudRadar_MakeMtx(radar->mtx, radar->view, radar->pos, radar->scale, RADAR_RADIUS, 2048.0f, 2048.0f);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     HudRadar_UpdateEnemyRing(radar, side, other);
     HudRadar_UpdateOwnRing(radar, side, other);
     HudRadar_UpdateItemRing(radar, side);
@@ -952,15 +952,15 @@ void HudRadar_UpdateAll(void) {
     if (!(gBattle->flags & 0x100)) {
         for (i = 0; i < num; i++) {
             HudRadar_Update(&hud->radar[i], BattleHud_GetUnk91F0(i));
-            func_0029D548();
-            func_0029D548();
+            MtxStack_Push();
+            MtxStack_Push();
             if (num == 1) {
                 HudRadar_SetSprites(hud, i, BattleHud_GetUnk91F0(i), pos[0].x, pos[0].y);
             } else {
                 HudRadar_SetSprites(hud, i, BattleHud_GetUnk91F0(i), pos[i + 1].x, pos[i + 1].y);
             }
-            func_0029D580(1);
-            func_0029D580(1);
+            MtxStack_Pop(1);
+            MtxStack_Pop(1);
         }
     }
 }

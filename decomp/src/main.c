@@ -16,8 +16,8 @@ void Dma_Init(void);
 void Gfx_InitQueue(void);
 void Mem_Init(void);
 void VifList_Init(void);
-void func_00298438(void);
-void func_00297908(void);
+void SaveData_Init(void);
+void Sound_Init(void);
 void Pad_Init(void);
 void Mc_Init(void);
 void File_Init(void);
@@ -25,7 +25,7 @@ void Gfx_InitField(void);
 void Gfx_InitBuffers(void);
 s64 func_00339410(void);
 
-void func_00297A60(s32 a, s32 b);
+void Sound_LoadBank(s32 a, s32 b);
 void Overlay_Main(s32 a);
 void func_002A8A38(s32 a);
 
@@ -113,8 +113,8 @@ int main(void) {
     ChangeThreadPriority(GetThreadId(), 2);
     Mem_Init();
     VifList_Init();
-    func_00298438();
-    func_00297908();
+    SaveData_Init();
+    Sound_Init();
     Pad_Init();
     Mc_Init();
     File_Init();
@@ -127,7 +127,7 @@ int main(void) {
         Gfx_InitBuffers();
         srand((s32)func_00339410());
         Battle_InitWork();
-        func_00297A60(0x543, 0);
+        Sound_LoadBank(0x543, 0);
         for (;;) {
             Overlay_Load(0);
             Overlay_Main(0);

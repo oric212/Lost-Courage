@@ -19,9 +19,9 @@ s32 Sim_Add(f32 *pos, f32 radius, void *contacts);
 void Sim_Throw(s32 id, f32 *dir, s32 kind);
 void Sim_Remove(s32 id);
 s32 Sim_GetMtx(VuMtx mtx, s32 id);
-void func_0029C8A8(void);
-void func_0029C980(f32 *pos, f32 *angle, s32 order);
-void func_0029D5B0(VuMtx mtx);
+void Cur_SetUnit(void);
+void Cur_MoveTurnOrder(f32 *pos, f32 *angle, s32 order);
+void Cur_Store(VuMtx mtx);
 
 #define OBJ_FALLS 0x200 /* kind */
 #define OBJ_LIST() STAGE_PART(StageObj, D_00387AB0->obj)
@@ -97,9 +97,9 @@ void StageObj_GetPartPos(StageBlock *part, f32 *pos) {
     ((((key[i].angle[k] + 3600.0f) - (key[i - 1].angle[k] + 3600.0f)) * ratio + key[i - 1].angle[k]) / 180.0f * STAGE_PI)
 
 static inline void StageBody_Place(StageBody *body, f32 *pos, f32 *angle, f32 *out) {
-    func_0029C8A8();
-    func_0029C980(pos, angle, 2);
-    func_0029D5B0(body->mtx);
+    Cur_SetUnit();
+    Cur_MoveTurnOrder(pos, angle, 2);
+    Cur_Store(body->mtx);
     sceVu0CopyVector(out, BODY_PLACE(body));
 }
 

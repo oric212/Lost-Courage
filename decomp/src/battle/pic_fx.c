@@ -438,7 +438,7 @@ void PicFx_Draw(EftTask *task) {
 
     if (!BtlScene_IsEffectHidden(work->info.side, work->stopKind)) {
         Vu0Cur_Push();
-        func_0029D920(mtx);
+        Mtx24_Get(mtx);
         Vu0Cur_LoadMtx(mtx);
         PicFx_DrawPic(work);
         Vu0Cur_Pop();

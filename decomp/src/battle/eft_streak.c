@@ -77,7 +77,7 @@ void func_00208B40(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *move);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 f32 func_00209110(s32 side, s32 node);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 
 void EftStreak_Init(EftTask *task, void *param);
 void EftStreak_Term(EftTask *task);
@@ -449,7 +449,7 @@ void EftStreak_DrawAll(void) {
     VuVec quad[4];
     Streak *streak;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (streak = gEftStreak->streakHead; streak != NULL; streak = streak->next) {
         if (streak->flags & 1) {
             EftStreak_GetQuad(quad, streak);
@@ -537,7 +537,7 @@ void EftStreak_DrawLines(void) {
     if (!gEftStreak->isTexSent) {
         return;
     }
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (line = gEftStreak->lineHead; line != NULL; line = line->next) {
         if (line->flags & 1) {
             EftStreak_GetLineQuad(quad, line);
@@ -653,7 +653,7 @@ void EftStreak_DrawPoly(PolyVtx *poly, VuMtx unused, TexEntry *tex, u8 layer) {
     if (num == 0) {
         return;
     }
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     Mtx_ProjectPointsStq((s32 *)pos, st, mtx, poly->pos, poly->st, num);
     for (i = 2; i < num; i++) {
         EftStreak_DrawTri(pos[0], pos[i - 1], pos[i], st[0], st[i - 1], st[i], poly->color[0], poly->color[i - 1],

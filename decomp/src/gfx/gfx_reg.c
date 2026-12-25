@@ -41,7 +41,7 @@ typedef struct {
     GS_REG(b);
 } GsPacket2;
 
-s32 func_0028C648(void);
+s32 Pad_GetMissing(void);
 
 /* Shows the finished buffer. */
 void GsReg_ShowBuffer(s32 field, s32 isOn) {
@@ -273,7 +273,7 @@ void GsReg_DrawVeil(void) {
     u64 *tag;
     s32 i;
 
-    if (func_0028C648()) {
+    if (Pad_GetMissing()) {
         pkt = VifList_Begin();
         pkt[0] = 0x1000000000000005;
         pkt[1] = PKT_AD;

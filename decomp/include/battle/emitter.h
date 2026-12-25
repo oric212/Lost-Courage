@@ -209,7 +209,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 u64 EftTex_AddImage(TexEntry *entry, s32 a, s32 b);
 u64 EftTex_AddClut(TexEntry *entry);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 f32 asinf(f32 x); /* arc sine */
 void PolyVtx_DrawFixedZ(PolyVtx *poly, VuMtx mtx, TexEntry *tex, s32 layer, u32 depth);
 

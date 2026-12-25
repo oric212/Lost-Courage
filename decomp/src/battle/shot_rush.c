@@ -96,8 +96,8 @@ s32 func_0020A440(s32 side);
 void *Fighter_Get(s32 side); /* the fighter in play */
 f32 Fighter_GetGroundDist(void *chara); /* height above the ground */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
-void func_0029E208(f32 *out, f32 *in, f32 angle);
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnY(f32 *out, f32 *in, f32 angle);
 f32 func_0030D658(f32 x, f32 y); /* power */
 
 void ShotRush_Init(EftTask *task, void *param);
@@ -488,9 +488,9 @@ void ShotRush_Fire(EftTask *task) {
             pitch *= 0.4f;
         }
     }
-    func_0029E208(side, param.ball.dir, HALF_PI);
-    func_0029E208(param.ball.dir, param.ball.dir, yaw);
-    func_0029E038(param.ball.dir, param.ball.dir, side, pitch);
+    Vec_TurnY(side, param.ball.dir, HALF_PI);
+    Vec_TurnY(param.ball.dir, param.ball.dir, yaw);
+    Vec_TurnAround(param.ball.dir, param.ball.dir, side, pitch);
     param.ball.speed = param.ball.curSpeed = slot->state->speed;
     param.ball.turn = param.ball.curTurn = slot->def->unk18;
     if (slot->def->kind == KIND_SINGLE_FAN) {

@@ -30,7 +30,7 @@ Functions are `Module_VerbNoun`, globals `gName`; names are unique over all file
 
 ## Compiler
 
-Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`, proven by the first modules. `-G0` for the overlay is expected, since its code never uses `$gp`.
+Sony ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`, proven by the first modules. The overlay (`src/menu/`) is compiled with `-G0`, proven by its first two screens.
 
 The compiler only writes assembly; the modern assembler encodes some of it differently from Sony's. `scripts/sony_as.py` rewrites those lines. Add a rule only for a proven case, and name the function.
 

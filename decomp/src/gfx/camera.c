@@ -10,12 +10,12 @@
 
 Camera *gCamera = NULL;
 
-void func_0029C848(VuMtx mtx); /* loads the matrix to the screen */
-void func_0029C860(VuMtx mtx); /* loads the matrix to the clipping cube */
-void func_0029D8B8(VuMtx a, VuMtx b);
-void func_0029D920(VuMtx mtx);
-void func_0029D938(VuMtx a, VuMtx b);
-void func_0029D9A0(VuMtx mtx);
+void Mtx24_Set(VuMtx mtx); /* loads the matrix to the screen */
+void Mtx20_Set(VuMtx mtx); /* loads the matrix to the clipping cube */
+void Mtx24_SetProduct(VuMtx a, VuMtx b);
+void Mtx24_Get(VuMtx mtx);
+void Mtx20_SetProduct(VuMtx a, VuMtx b);
+void Mtx20_Get(VuMtx mtx);
 
 void Camera_MakeProj(Camera *camera) {
     VuMtx mtx;
@@ -163,25 +163,25 @@ INCLUDE_ASM("asm/nonmatchings/gfx/camera", Camera_MakeField);
 #endif
 
 void Camera_UseView(Camera *camera) {
-    func_0029D8B8(camera->proj, camera->view);
-    func_0029D920(camera->toScreen);
-    func_0029D938(camera->clip, camera->view);
-    func_0029D9A0(camera->toClip);
+    Mtx24_SetProduct(camera->proj, camera->view);
+    Mtx24_Get(camera->toScreen);
+    Mtx20_SetProduct(camera->clip, camera->view);
+    Mtx20_Get(camera->toClip);
     gCamera = camera;
 }
 
 void Camera_Use(Camera *camera, f32 *pos) {
-    func_0029D8B8(camera->proj, camera->view);
-    func_0029D920(camera->toScreen);
-    func_0029D938(camera->clip, camera->view);
-    func_0029D9A0(camera->toClip);
+    Mtx24_SetProduct(camera->proj, camera->view);
+    Mtx24_Get(camera->toScreen);
+    Mtx20_SetProduct(camera->clip, camera->view);
+    Mtx20_Get(camera->toClip);
     Camera_MakeField(camera, pos);
     gCamera = camera;
 }
 
 void Camera_Load(Camera *camera) {
-    func_0029C848(camera->toScreen);
-    func_0029C860(camera->toClip);
+    Mtx24_Set(camera->toScreen);
+    Mtx20_Set(camera->toClip);
     gCamera = camera;
 }
 

@@ -32,7 +32,7 @@ typedef struct {
 } SeRepeatWork; /* 0x40 */
 
 s32 func_001264F0(s32 side);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 
 void SeRepeat_Add(SeRepeatParam *param);
 void SeRepeatMain_Init(EftTask *task, void *param);
@@ -90,7 +90,7 @@ void SeRepeat_Update(EftTask *task) {
     work->param.delay = 0;
     if (work->num < work->param.num) {
         if (work->time % work->param.pause == 0) {
-            func_00297FE0(1, work->param.se, 0x7F, 0x40, 0);
+            Sound_Play(1, work->param.se, 0x7F, 0x40, 0);
             work->num++;
             work->time = 0;
         }

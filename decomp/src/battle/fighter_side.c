@@ -186,8 +186,8 @@ SideNodeLook *CharaModel_FindPart(SideChara *chara, s32 node);
 SideNode *CharaModel_GetNode(SideChara *chara, s32 node);
 f32 CharaModel_GetLightRate(SideChara *chara);
 f32 Vec_Length(f32 *v); /* length */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
-void func_0029E208(f32 *out, f32 *in, f32 angle);             /* turns it sideways (guess) */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnY(f32 *out, f32 *in, f32 angle);             /* turns it sideways (guess) */
 s32 func_002ADFC8(SideExtra *extra);
 SideExtra *func_002B1DD0(s32 side);
 s32 Fighter_GetBonus(Fighter *fighter, s32 kind); /* the bonus on one of its levels (guess) */
@@ -853,8 +853,8 @@ void func_00209268(s32 side, f32 *dir, f32 *pos, s32 node, f32 low, f32 high) {
         axis[2] = -dir[0];
         axis[3] = 0.0f;
         sceVu0Normalize(axis, axis);
-        func_0029E038(dir, dir, axis, fighter->unkA30[1][1]);
-        func_0029E208(dir, dir, fighter->unkA30[1][2]);
+        Vec_TurnAround(dir, dir, axis, fighter->unkA30[1][1]);
+        Vec_TurnY(dir, dir, fighter->unkA30[1][2]);
     }
     if (dir[0] * way[0] + dir[2] * way[2] < 0.0f) {
         dir[0] = -dir[0];
@@ -1093,21 +1093,21 @@ void func_00209D78(s32 side, f32 *dir) {
         sceVu0CopyVector(dir, front);
         switch (Fighter_GetMotion(fighter)) {
             case 0x10F:
-                func_0029E038(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
-                func_0029E038(dir, dir, front, -RAND_RANGE(0.5f, 1.3f));
+                Vec_TurnAround(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
+                Vec_TurnAround(dir, dir, front, -RAND_RANGE(0.5f, 1.3f));
                 break;
             case 0x110:
-                func_0029E038(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
-                func_0029E038(dir, dir, front, RAND_RANGE(0.5f, 1.3f));
+                Vec_TurnAround(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
+                Vec_TurnAround(dir, dir, front, RAND_RANGE(0.5f, 1.3f));
                 break;
             case 0x24:
             case 0x111:
-                func_0029E038(dir, dir, right, RAND_RANGE(2.5f, 3.0f));
-                func_0029E038(dir, dir, front, RAND_AROUND(0.9f));
+                Vec_TurnAround(dir, dir, right, RAND_RANGE(2.5f, 3.0f));
+                Vec_TurnAround(dir, dir, front, RAND_AROUND(0.9f));
                 break;
             case 0x112:
-                func_0029E038(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
-                func_0029E038(dir, dir, front, RAND_AROUND(0.6f));
+                Vec_TurnAround(dir, dir, right, RAND_RANGE(0.3f, 0.6f));
+                Vec_TurnAround(dir, dir, front, RAND_AROUND(0.6f));
                 break;
             default:
                 Fighter_GetWayToOther(fighter, front);
@@ -1118,8 +1118,8 @@ void func_00209D78(s32 side, f32 *dir) {
                 right[3] = 0.0f;
                 sceVu0Normalize(right, right);
                 sceVu0CopyVector(dir, front);
-                func_0029E038(dir, dir, right, RAND_AROUND(0.3f));
-                func_0029E038(dir, dir, front, RAND_AROUND(3.1415926f));
+                Vec_TurnAround(dir, dir, right, RAND_AROUND(0.3f));
+                Vec_TurnAround(dir, dir, front, RAND_AROUND(3.1415926f));
                 break;
         }
     }

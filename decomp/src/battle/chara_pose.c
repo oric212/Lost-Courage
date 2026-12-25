@@ -24,18 +24,18 @@ void ColBox_AddSphere(ColBox *box, ColSphere *sphere); /* adds a sphere */
 void Quat_Unpack64(f32 *turn, u64 packed);
 void Quat_Slerp(f32 *out, f32 *a, f32 *b, f32 rate); /* between two turns */
 void func_002B24C8(void *file, void *out, s32 *size);   /* unpacks */
-void func_0029DEB8(f32 *out, VuMtx mtx, f32 *in);       /* turns a vector */
+void Mtx_ApplyPoint(f32 *out, VuMtx mtx, f32 *in);       /* turns a vector */
 void Quat_Mul(f32 *out, f32 *a, f32 *b); /* two turns one after the other (guess) */
 void Quat_ToMtx(VuMtx out, f32 *turn);
 void Quat_FromEuler(f32 *out, f32 *angle); /* the turn from an angle */
-void func_0029C8A8(void);                 /* the current matrix becomes the unit matrix */
-void func_0029D2D8(f32 *pos, f32 *angle);
-void func_0029D540(void);
-void func_0029D548(void); /* keeps the matrix */
-void func_0029D580(s32 num);
-void func_0029D5B0(VuMtx mtx); /* stores it */
-void func_0029D5C8(VuMtx mtx);
-void func_0029D5E0(f32 x, f32 y, f32 z);
+void Cur_SetUnit(void);                 /* the current matrix becomes the unit matrix */
+void Cur_MoveTurn(f32 *pos, f32 *angle);
+void MtxStack_Reset(void);
+void MtxStack_Push(void); /* keeps the matrix */
+void MtxStack_Pop(s32 num);
+void Cur_Store(VuMtx mtx); /* stores it */
+void Cur_Set(VuMtx mtx);
+void Cur_Scale(f32 x, f32 y, f32 z);
 s32 func_002ADF38(PoseChara *chara);
 s32 CharaFace_IsJawMoving(PoseChara *chara);
 void CharaSway_Update(PoseChara *chara);
@@ -1069,7 +1069,7 @@ void PoseBody_PlaceShapes(PoseBody *body) {
         VuMtx mtx;
 
         sceVu0SubVector(offset, shape->center, shape->part->boxPos);
-        func_0029DEB8(pos, shape->node->mtx, offset);
+        Mtx_ApplyPoint(pos, shape->node->mtx, offset);
         sceVu0CopyMatrix(mtx, shape->node->mtx);
         sceVu0CopyVector(mtx[3], pos);
         PoseObb_Place(&shape->obb, mtx);
@@ -1166,7 +1166,7 @@ void CharaPose_MakeDrawBox(PoseChara *chara) {
             PoseObb obb;
 
             sceVu0SubVector(offset, part->unk40, part->boxPos);
-            func_0029DEB8(pos, node->mtx, offset);
+            Mtx_ApplyPoint(pos, node->mtx, offset);
             sceVu0CopyMatrix(mtx, node->mtx);
             sceVu0CopyVector(mtx[3], pos);
             obb.half[0] = part->half[0];
@@ -1291,10 +1291,10 @@ void CharaPose_MakeMatrix(PoseChara *chara) {
     if (coord->oldAngle[1] > POSE_PI) {
         coord->oldAngle[1] -= 2.0f * POSE_PI;
     }
-    func_0029C8A8();
-    func_0029D2D8(chara->coord.oldPos, chara->coord.oldAngle);
-    func_0029D5E0(scale, scale, scale);
-    func_0029D5B0(chara->coord.mtx);
+    Cur_SetUnit();
+    Cur_MoveTurn(chara->coord.oldPos, chara->coord.oldAngle);
+    Cur_Scale(scale, scale, scale);
+    Cur_Store(chara->coord.mtx);
     sceVu0InversMatrix(chara->coord.inverse, chara->coord.mtx);
     chara->coord.old.isOn = ~isTurned;
 }
@@ -1366,22 +1366,22 @@ void CharaPose_MakeNodes(PoseChara *chara) {
     VuMtx mtx;
 
     sceVu0SubVector(move, chara->coord.oldPos, chara->coord.old.pos);
-    func_0029D540();
-    func_0029C8A8();
-    func_0029D5C8(chara->coord.mtx);
+    MtxStack_Reset();
+    Cur_SetUnit();
+    Cur_Set(chara->coord.mtx);
     mask = chara->coord.old.isOn != 0;
     while (1) {
         PoseNode *node = CharaModel_GetNode(chara, part->id);
         s32 isKept = 0;
 
         depth++;
-        func_0029D548();
+        MtxStack_Push();
         mask &= ~(1 << depth);
         if ((node->flags & 1) && (mask & (1 << (depth - 1)))) {
             mask |= 1 << depth;
             isKept = 1;
         }
-        func_0029D5B0(node->unk40);
+        Cur_Store(node->unk40);
         if (isKept) {
             node->mtx[3][0] += move[0];
             node->mtx[3][1] += move[1];
@@ -1393,10 +1393,10 @@ void CharaPose_MakeNodes(PoseChara *chara) {
             mtx[3][2] = node->pos[2];
             sceVu0MulMatrix(node->mtx, node->unk40, mtx);
         }
-        func_0029D5C8(node->mtx);
+        Cur_Set(node->mtx);
         node->flags |= 1;
         if (part->popNum) {
-            func_0029D580(part->popNum);
+            MtxStack_Pop(part->popNum);
             depth -= part->popNum;
         }
         if (part->isLast) {

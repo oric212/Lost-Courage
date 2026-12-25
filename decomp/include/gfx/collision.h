@@ -76,7 +76,7 @@ void ColObb_Set(ColObb *obb, f32 *center, f32 x, f32 y, f32 z);
 void ColObb_Place(ColObb *obb, VuMtx mtx);
 s32 ColBox_VsBox(ColBox *a, ColBox *b); /* they touch */
 s32 ColBox_VsRay(ColBox *box, ColRay *ray, f32 *point);
-s32 func_0028DD28(ColObb *a, ColObb *b);
+s32 ColObb_VsObb(ColObb *a, ColObb *b);
 s32 ColSeg_VsTri(ColSeg *seg, ColTri *tri, f32 *point, f32 *time);
 s32 ColSphere_VsObb(ColSphere *sphere, ColObb *obb, f32 *normal, f32 *point, f32 *depth);
 s32 ColSphere_VsSphere(ColSphere *a, ColSphere *b);
@@ -93,7 +93,7 @@ void ColSeg_FromCapsuleDir(ColSeg *out, f32 *dir, ColCapsule *in); /* longer by 
 void ColCapsule_Set(ColCapsule *capsule, f32 *from, f32 *to, f32 radius);
 void ColSweep_Set(ColSweep *sweep, ColCapsule *path);
 void ColSphere_Set(ColSphere *sphere, f32 *pos, f32 radius);
-f32 func_0029E000(f32 *a, f32 *b); /* distance */
+f32 Vec_GetDistance(f32 *a, f32 *b); /* distance */
 
 
 /* Returns not 0 when a triangle of the mesh is hit. */

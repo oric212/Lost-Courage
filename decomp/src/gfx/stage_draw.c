@@ -42,13 +42,13 @@ typedef struct {
 
 void TexFile_SendOne(void *tex, s32 idx, s32 block, s32 clutBlock);
 void VifList_Add(void *packet, s32 size);
-void func_0029D5C8(VuMtx mtx);
-void func_0029E318(void *model, f32 alpha);
-void func_0029E3C8(void);
-void func_0029E770(void *model);
-void func_0029E7E8(VuMtx mtx);
-void func_0029E898(void *model, VuMtx mtx);
-void func_0029E938(VuMtx mtx);
+void Cur_Set(VuMtx mtx);
+void DrawProg_CallStage(void *model, f32 alpha);
+void DrawProg_BeginStage(void);
+void DrawProg_CallStill(void *model);
+void DrawProg_BeginStill(VuMtx mtx);
+void DrawProg_CallPlaced(void *model, VuMtx mtx);
+void DrawProg_BeginPlaced(VuMtx mtx);
 
 void StageDraw_SetBlend(void);
 void StageDraw_SetSolid(void);
@@ -78,7 +78,7 @@ s32 StageDraw_DrawParts(s32 isChanged, u8 *mark) {
     s32 j;
 
     if (list[6].num != 0) {
-        func_0029E3C8();
+        DrawProg_BeginStage();
         isChanged = 0;
         StageDraw_SetSolid();
         StageDraw_BeginParts();
@@ -92,8 +92,8 @@ s32 StageDraw_DrawParts(s32 isChanged, u8 *mark) {
                         StageDraw_SetTex(draw[i].tex);
                     }
                     model = STAGE_PART(void, mesh[j].model);
-                    func_0029D5C8(*STAGE_PART(VuMtx, mesh[j].mtx));
-                    func_0029E318(model, (f32)mesh[j].alpha);
+                    Cur_Set(*STAGE_PART(VuMtx, mesh[j].mtx));
+                    DrawProg_CallStage(model, (f32)mesh[j].alpha);
                 }
             }
         }
@@ -112,7 +112,7 @@ s32 StageDraw_DrawParts(s32 isChanged, u8 *mark) {
                     StageDraw_SetTex(draw[i].tex);               \
                 }                                                \
                 model = STAGE_PART(void, mesh[j].model);         \
-                func_0029E770(model);                            \
+                DrawProg_CallStill(model);                            \
             }                                                    \
         }                                                        \
     }
@@ -140,7 +140,7 @@ void Stage_Draw(BattleView *view) {
     if (!Stage_HasFlag10()) {
         if (list[0].num != 0) {
             kind = 0;
-            func_0029E7E8(view->camera.toGs);
+            DrawProg_BeginStill(view->camera.toGs);
             draw = STAGE_PART(StageDraw, list[0].draw);
             GsReg_SetZbuf(ZBUF, 1);
             DRAW_LIST(0);
@@ -155,7 +155,7 @@ void Stage_Draw(BattleView *view) {
     if (list[1].num != 0) {
         if (kind != 0) {
             kind = 0;
-            func_0029E7E8(view->camera.toGs);
+            DrawProg_BeginStill(view->camera.toGs);
         }
         draw = STAGE_PART(StageDraw, list[1].draw);
         GsReg_SetZbuf(ZBUF, 0);
@@ -163,7 +163,7 @@ void Stage_Draw(BattleView *view) {
     }
     if (Stage_HasFlag10() == 1 && list[3].num != 0) {
         isChanged = 1;
-        func_0029E7E8(view->camera.toGs);
+        DrawProg_BeginStill(view->camera.toGs);
         GsReg_SetZbuf(ZBUF, 1);
         GsReg_FillRect(0x700, 0x720, 0x200, 0x1C0, 1, 0x3F80000000000000);
         draw = STAGE_PART(StageDraw, list[3].draw);
@@ -177,7 +177,7 @@ void Stage_Draw(BattleView *view) {
     }
     StageDraw_SetGlow();
     if (list[2].num != 0) {
-        func_0029E7E8(view->camera.toGs);
+        DrawProg_BeginStill(view->camera.toGs);
         draw = STAGE_PART(StageDraw, list[2].draw);
         for (i = 0; i < list[2].num; i++) {
             StageMesh *mesh = STAGE_PART(StageMesh, draw[i].mesh);
@@ -222,12 +222,12 @@ void Stage_Draw(BattleView *view) {
                     model = STAGE_PART(void, mesh[j].model);
                     if (mesh[j].kind != kind) {
                         if (mesh[j].kind == 0) {
-                            func_0029E7E8(view->camera.toGs);
+                            DrawProg_BeginStill(view->camera.toGs);
                         }
                         kind = mesh[j].kind;
                     }
                     if (mesh[j].kind == 0) {
-                        func_0029E770(model);
+                        DrawProg_CallStill(model);
                     }
                 }
             }
@@ -239,7 +239,7 @@ void Stage_Draw(BattleView *view) {
     }
     if (!Stage_HasFlag10() && Stage_GetKind() != 5 && list[3].num != 0) {
         isChanged = 1;
-        func_0029E7E8(view->camera.toGs);
+        DrawProg_BeginStill(view->camera.toGs);
         GsReg_SetZbuf(ZBUF, 1);
         GsReg_FillRect(0x700, 0x720, 0x200, 0x1C0, 1, 0x3F80000000000000);
         draw = STAGE_PART(StageDraw, list[3].draw);
@@ -250,7 +250,7 @@ void Stage_Draw(BattleView *view) {
     }
     if (list[4].num != 0) {
         isChanged = 1;
-        func_0029E7E8(view->camera.toGs);
+        DrawProg_BeginStill(view->camera.toGs);
         GsReg_SetZbuf(ZBUF, 1);
         GsReg_FillRect(0x700, 0x720, 0x200, 0x1C0, 1, 0x3F80000000000000);
         draw = STAGE_PART(StageDraw, list[4].draw);
@@ -261,7 +261,7 @@ void Stage_Draw(BattleView *view) {
     }
     if (list[5].num != 0) {
         isChanged = 1;
-        func_0029E7E8(view->camera.toGs);
+        DrawProg_BeginStill(view->camera.toGs);
         GsReg_SetZbuf(ZBUF, 1);
         GsReg_FillRect(0x700, 0x720, 0x200, 0x1C0, 1, 0x3F80000000000000);
         draw = STAGE_PART(StageDraw, list[5].draw);
@@ -301,7 +301,7 @@ void Stage_DrawFar(BattleView *view) {
         mtx[3][0] = view->camera.pos[0];
         mtx[3][1] = 0;
         mtx[3][2] = view->camera.pos[2];
-        func_0029E938(view->camera.toGs);
+        DrawProg_BeginPlaced(view->camera.toGs);
         draw = STAGE_PART(StageDraw, list[0].draw);
         GsReg_SetZbuf(ZBUF, 1);
         for (i = 0; i < list[0].num; i++) {
@@ -313,7 +313,7 @@ void Stage_DrawFar(BattleView *view) {
                         StageDraw_SetTex(draw[i].tex);
                     }
                     model = STAGE_PART(void, mesh[j].model);
-                    func_0029E898(model, mtx);
+                    DrawProg_CallPlaced(model, mtx);
                 }
             }
         }

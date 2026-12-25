@@ -222,7 +222,7 @@ f32 Side_GetHeight(s32 side); /* the height of the fighter */
 void func_0020C9B0(s32 side, s32 isHidden); /* guess */
 void func_0020CA90(s32 side);
 void func_0020CB20(void);
-void func_0027BCC0(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
+void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002822C8(s32 a, f32 b, s32 c);
 
 /* pic_fx.c */
@@ -388,8 +388,8 @@ void VanishFx_Term(EftTask *task) {
     func_0020CB20();
     StageEft_SetVisible(1);
     Side_GetNodePos(param->side, pos, 3);
-    func_0027BCC0(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
-    func_0027BCC0(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
+    WarpRing_Add(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
+    WarpRing_Add(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
     for (i = 0; i < VANISH_PIC_NUM; i++) {
         PicRef_Free(&work->pic[i]);
     }

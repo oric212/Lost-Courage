@@ -1,0 +1,44 @@
+// The interpreter of the story's scripts, 0x29F080 to 0x29FC58; gsc_arg.txt has its other half.
+gGscIsReady = 0x00387DB4; // size:0x1 // guess
+gGscCmds = 0x00387DB8; // size:0x4 // guess
+gGscLoadNum = 0x00387DBC; // size:0x4 // guess
+gGscScriptMax = 0x00387DC0; // size:0x4 // guess
+gGscScripts = 0x00387DC4; // size:0x4 // guess
+gGscThread = 0x00387DC8; // size:0x4 // guess
+gGscThreadMax = 0x00387DCC; // size:0x4 // guess
+gGscThreads = 0x00387DD0; // size:0x4 // guess
+// Four lists: 0x29F080 puts all scripts into 0x3B0F10 and all threads into 0x3B0F30, 0x2A0410 and 0x2A0508 take them from there.
+gGscRunning = 0x003B0F00; // size:0xC // guess
+gGscFreeScripts = 0x003B0F10; // size:0xC // guess
+gGscLoaded = 0x003B0F20; // size:0xC // guess
+gGscFreeThreads = 0x003B0F30; // size:0xC // guess
+Gsc_InitNum = 0x0029F080; // type:func // guess
+Gsc_Init = 0x0029F1C0; // type:func // guess
+Gsc_Term = 0x0029F1E0; // type:func // guess
+func_0029F240 = 0x0029F240; // type:func
+Gsc_SetCmds = 0x0029F248; // type:func // guess
+Gsc_Step = 0x0029F250; // type:func // guess
+Gsc_Draw = 0x0029F2B0; // type:func // guess
+GscThread_Run = 0x0029F348; // type:func // guess
+Gsc_Load = 0x0029F518; // type:func // guess
+Gsc_Unload = 0x0029F5B0; // type:func // guess
+Gsc_FindScript = 0x0029F5E8; // type:func // guess
+Gsc_IsLoaded = 0x0029F650; // type:func // guess
+Gsc_GetScriptNum = 0x0029F670; // type:func // guess
+Gsc_FindThread = 0x0029F690; // type:func // guess
+Gsc_IsRunning = 0x0029F6F8; // type:func // guess
+Gsc_GetThreadNum = 0x0029F718; // type:func // guess
+Gsc_GetTime = 0x0029F738; // type:func // guess
+Gsc_StartFirst = 0x0029F768; // type:func // guess
+Gsc_Start = 0x0029F780; // type:func // guess
+Gsc_Stop = 0x0029F828; // type:func // guess
+Gsc_HasPart = 0x0029F860; // type:func // guess
+Gsc_GetThread = 0x0029F898; // type:func // guess
+Gsc_StartHere = 0x0029F8A0; // type:func // guess
+Gsc_GetCurTime = 0x0029F900; // type:func // guess
+// 0x29F968 copies a table with "int   ", "float ", "string" and steps over the words of a command without using it: a print that is switched off.
+Gsc_PrintLoaded = 0x0029F920; // type:func // guess
+Gsc_PrintCurCmd = 0x0029F940; // type:func // guess
+Gsc_PrintCmd = 0x0029F968; // type:func // guess
+Gsc_PrintScript = 0x0029F9D0; // type:func // guess
+Gsc_PrintCmds = 0x0029FB00; // type:func // guess

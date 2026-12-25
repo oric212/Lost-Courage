@@ -85,9 +85,9 @@ void Stage_Term(void);
 void Stage_MarkSeen(BattleView *view);
 void Stage_Draw(BattleView *view);
 void Stage_Update(void);
-void func_00278C80(void);
-void func_00278D40(void);
-void func_00278F00(void);
+void Packet_Init(void);
+void Packet_Term(void);
+void Packet_Send(void);
 void func_00280BC0(void);
 void func_00280CD8(void);
 void func_00280DE8(void);
@@ -96,17 +96,17 @@ void func_00280F18(void);
 void func_002810B0(void);
 void func_002810E8(void);
 void func_00281360(void);
-void func_00284AC8(void);
-void func_00284B18(void);
+void Curtain_Reset(void);
+void Curtain_Init(void);
 void VifList_Send(void);
 void VifList_Reset(void);
 void SpuMem_Pop(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297A30(void);
-void func_00297EC8(void);
+void Sound_Update(void);
+void Sound_StopAll(void);
+void Sound_FreeBank(void);
 void func_00298158(s32 a);
-void func_002998D8(void);
+void Loading_RunSequence(void);
 void func_002A0618(s32 a);
 void func_002A0800(void);
 void func_002A2AF0(void);
@@ -373,7 +373,7 @@ void Battle_InitWork(void) {
     gGameWork->unk14 = File_Load(gGameWork->fileBase + 0x16);
     Battle_InitFiles();
     func_002A0618(1);
-    func_00284B18();
+    Curtain_Init();
     gGameWork->archive = File_Load(gGameWork->fileBase);
     gGameWork->unkC = Mem_Alloc(0x28);
     Movie_Open(gGameWork->unkC, gGameWork->archive + (gGameWork->archive[2] >> 2), 0);
@@ -469,7 +469,7 @@ void Battle_InitScene(void) {
     BattleView_Init();
     CamAnim_Init();
     func_00280CD8();
-    func_00278C80();
+    Packet_Init();
     BattleState_Init();
     Sim_Init();
     DropItem_Init();
@@ -514,7 +514,7 @@ void Battle_Restart(void) {
         gBattle->setup.stageLoaded = gBattle->setup.stage;
     }
     if (loaded) {
-        func_002998D8();
+        Loading_RunSequence();
     }
     if (!(loaded & 1)) {
         Stage_Reset();
@@ -531,7 +531,7 @@ void Battle_Restart(void) {
     DropItem_Reset();
     Sim_Reset();
     func_002A85B0();
-    func_00284AC8();
+    Curtain_Reset();
     Battle_ResetFaces();
 }
 
@@ -546,32 +546,32 @@ void Battle_ExitScene(void) {
     Com_Term();
     Fighter_Term();
     CharaWork_Term();
-    func_00278D40();
+    Packet_Term();
     BattleState_Exit();
-    func_00284AC8();
+    Curtain_Reset();
 }
 
 void Battle_Begin(void) {
     memset(gBattle, 0, 0x70);
     Battle_FinishSetup();
-    func_00297A30();
+    Sound_StopAll();
     func_002A85B0();
     Battle_LoadSounds(gBattle->setup.stageLoaded, gBattle->side[0].charaLoaded, gBattle->side[1].charaLoaded);
     Battle_LoadAll();
-    func_002998D8();
+    Loading_RunSequence();
     Battle_InitScene();
 }
 
 void Battle_End(void) {
     Adx_StopAll();
-    func_00297EC8();
-    func_00297EC8();
-    func_00297EC8();
-    func_00297EC8();
+    Sound_FreeBank();
+    Sound_FreeBank();
+    Sound_FreeBank();
+    Sound_FreeBank();
     SpuMem_Pop();
     Battle_ExitScene();
     Battle_FreeWork();
-    func_00297A30();
+    Sound_StopAll();
     func_00298158(0);
     VifList_Reset();
 }
@@ -579,7 +579,7 @@ void Battle_End(void) {
 void Battle_Retry(void) {
     VifList_Reset();
     Adx_StopAll();
-    func_00297A30();
+    Sound_StopAll();
     Battle_Restart();
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
     gBattle->flags &= ~0x8000;
@@ -667,7 +667,7 @@ s32 Battle_Draw(void) {
     CharaDraw_Draw(0);
     func_002810B0();
     BtlScene_Draw(1);
-    func_00278F00();
+    Packet_Send();
     func_002810E8();
     if (BattleState_Next()) {
         return 1;
@@ -701,11 +701,11 @@ s32 Battle_DrawSplit(void) {
     BattleView_Select(0);
     BattleView_Load();
     BtlScene_Draw(1);
-    func_00278F00();
+    Packet_Send();
     BattleView_Select(1);
     BattleView_Load();
     BtlScene_Draw(0);
-    func_00278F00();
+    Packet_Send();
     func_002810E8();
     GsReg_SetScissor(0, 0x1FF, 0, 0x1BF);
     if (BattleState_Next()) {
@@ -730,7 +730,7 @@ void Battle_Loop(void) {
         func_002A8678();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         BattleState_Update();
         Battle_Update();
         if (Battle_Draw()) {
@@ -753,7 +753,7 @@ void Battle_LoopSplit(void) {
         func_002A8678();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         BattleState_Update();
         if (Battle_Update()) {
             if (Battle_Draw()) {

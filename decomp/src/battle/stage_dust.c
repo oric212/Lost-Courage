@@ -560,7 +560,7 @@ void StageFx_DrawListB(void) {
         StageFxB *part;
         u32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         part = gStageFx->listB;
         for (i = 0; i < gStageFx->maxB; i++, part++) {
             if (part->isUsed && part->isShown) {
@@ -689,7 +689,7 @@ void StageFx_DrawListC(void) {
         StageFxC *part;
         s32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         part = gStageFx->listC;
         for (i = 0; i < STAGE_FX_C_NUM; i++, part++) {
             if (part->isUsed && part->isShown) {
@@ -817,7 +817,7 @@ void StageFx_DrawListD(void) {
         StageFxD *part;
         s32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         part = gStageFx->listD;
         for (i = 0; i < STAGE_FX_D_NUM; i++, part++) {
             if (part->isUsed && part->isShown) {

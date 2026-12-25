@@ -13,13 +13,13 @@ void VifList_Add(void *packet, s32 size);
 void VifList_AddRef(void *data, s32 size);
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
-void func_0029C8A8(void);
-void func_0029C8C0(Vec4 *offset);
-void func_0029C8E0(f32 angle);
-void func_0029D488(Vec4 *pos);
-void func_0029D540(void);
-void func_0029D5B0(void *mtx);
-void func_0029D5E0(f32 x, f32 y, f32 z);
+void Cur_SetUnit(void);
+void Cur_Move(Vec4 *offset);
+void Cur_TurnZ(f32 angle);
+void Cur_MoveTurnZ(Vec4 *pos);
+void MtxStack_Reset(void);
+void Cur_Store(void *mtx);
+void Cur_Scale(f32 x, f32 y, f32 z);
 
 /* Sends a picture and up to six palettes that follow it without pictures of their own. */
 void Sprite_LoadTexture(SpriteTex *tex, s32 idx, s32 addr, s32 clutAddr) {
@@ -354,30 +354,30 @@ void Sprite_GetLastRect(SpriteRect *rect) {
 }
 
 void SpriteMtx_Push(void) {
-    func_0029D540();
-    func_0029C8A8();
+    MtxStack_Reset();
+    Cur_SetUnit();
 }
 
 void SpriteMtx_SetPos(Vec2 *pos, f32 unused) {
     Vec4 vec;
 
     vec = (Vec4){ pos->x, pos->y, 0.0f, 1.0f };
-    func_0029D488(&vec);
+    Cur_MoveTurnZ(&vec);
 }
 
 void SpriteMtx_Translate(Vec2 *offset) {
     Vec4 vec;
 
     vec = (Vec4){ offset->x, offset->y, 0.0f, 1.0f };
-    func_0029C8C0(&vec);
+    Cur_Move(&vec);
 }
 
 void SpriteMtx_RotateZ(f32 angle) {
-    func_0029C8E0(angle);
+    Cur_TurnZ(angle);
 }
 
 void SpriteMtx_Scale(f32 x, f32 y) {
-    func_0029D5E0(x, y, 1.0f);
+    Cur_Scale(x, y, 1.0f);
 }
 
 #ifdef NON_MATCHING
@@ -439,7 +439,7 @@ void Sprite_TransformNum(Sprite *sprite, s32 mode, s32 num) {
 }
 
 void SpriteMtx_Get(void *mtx) {
-    func_0029D5B0(mtx);
+    Cur_Store(mtx);
 }
 
 void SpriteRect_Set(SpriteRect *rect, s16 x0, s16 y0, s16 x1, s16 y1) {

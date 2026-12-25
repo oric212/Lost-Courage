@@ -242,6 +242,38 @@ options:
     - config/symbols/col_sweep.txt
     - config/symbols/col_tree.txt
     - config/symbols/quat.txt
+    - config/symbols/curtain.txt
+    - config/symbols/pad_ready.txt
+    - config/symbols/rand_mt.txt
+    - config/symbols/line_timer.txt
+    - config/symbols/pad_vib.txt
+    - config/symbols/mt19937.txt
+    - config/symbols/col_obb_test.txt
+    - config/symbols/rigid_body.txt
+    - config/symbols/hermite.txt
+    - config/symbols/snd_rpc.txt
+    - config/symbols/sound.txt
+    - config/symbols/save_data.txt
+    - config/symbols/loading.txt
+    - config/symbols/timer.txt
+    - config/symbols/yes_no.txt
+    - config/symbols/mtx_stack.txt
+    - config/symbols/draw_prog.txt
+    - config/symbols/gsc.txt
+    - config/symbols/list.txt
+    - config/symbols/packet.txt
+    - config/symbols/motion_blur.txt
+    - config/symbols/cross_fade.txt
+    - config/symbols/warp_ring.txt
+    - config/symbols/depth_blur.txt
+    - config/symbols/bloom.txt
+    - config/symbols/outline.txt
+    - config/symbols/sun_glare.txt
+    - config/symbols/tone_curve.txt
+    - config/symbols/part_glow.txt
+    - config/symbols/ripple.txt
+    - config/symbols/gsc_arg.txt
+    - config/symbols/depth_draw.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -529,14 +561,52 @@ segments:
       - [0x1762F0, c, gfx/stage_info]
       - [0x176F80, c, gfx/stage_sound]
       - [0x177E68, c, gfx/picture]
-      - [0x178C80, asm, cod/178C80]
+      - [0x178C80, c, gfx/packet]
+      - [0x1793F0, c, gfx/motion_blur]
+      - [0x17A448, c, gfx/cross_fade]
+      - [0x17AC38, c, gfx/warp_ring]
+      - [0x17BE68, c, gfx/depth_blur]
+      - [0x17C4C8, c, gfx/bloom]
+      - [0x17DC10, c, gfx/outline]
+      - [0x17E968, c, gfx/sun_glare]
+      - [0x17EDD0, c, gfx/tone_curve]
+      - [0x17F2C8, c, gfx/part_glow]
+      - [0x17F7B0, c, gfx/ripple]
+      - [0x1806E0, asm, cod/1806E0]
       - [0x188340, c, sys/mc]
       - [0x18AFA0, c, sys/vif_list]
       - [0x18B290, c, sys/dma]
       - [0x18BA70, c, sys/mem]
       - [0x18BC08, c, sys/spu_mem]
       - [0x18BCF8, c, sys/pad]
-      - [0x18C648, asm, cod/18C648]
+      - [0x18C648, c, sys/pad_ready]
+      - [0x18C718, c, sys/rand_mt]
+      - [0x18C760, c, sys/line_timer]
+      - [0x18C7D8, c, sys/pad_vib]
+      - [0x18C948, c, sys/mt19937]
+      - [0x18CEE8, c, gfx/col_box]
+      - [0x18D260, c, gfx/col_mesh]
+      - [0x18D348, c, gfx/col_obb]
+      - [0x18D520, c, gfx/col_box_test]
+      - [0x18D968, c, gfx/col_tree]
+      - [0x18DB98, c, gfx/col_obb_test]
+      - [0x192750, c, gfx/col_sweep]
+      - [0x193BE0, c, gfx/col_sphere]
+      - [0x194788, c, gfx/col_shape]
+      - [0x195F80, c, gfx/rigid_body]
+      - [0x197348, c, sys/hermite]
+      - [0x197420, c, sys/snd_rpc]
+      - [0x197908, c, sys/sound]
+      - [0x1982E8, c, game/save_data]
+      - [0x198548, c, screen/loading]
+      - [0x199A58, c, sys/quat]
+      - [0x19BAB0, c, sys/timer]
+      - [0x19BB88, c, screen/yes_no]
+      - [0x19C848, c, sys/mtx_stack]
+      - [0x19E318, c, gfx/draw_prog]
+      - [0x19F080, c, game/gsc]
+      - [0x19FC58, c, sys/list]
+      - [0x19FEB0, asm, cod/19FEB0]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -683,7 +753,8 @@ segments:
       - [0x244A10, .data, gfx/gfx_reg]
       - [0x244A40, .data, gfx/stage_file]
       - [0x244BA0, .data, gfx/stage_info]
-      - [0x244BD0, data, cod/244BD0]
+      - [0x244BD0, .data, screen/loading]
+      - [0x244BE0, data, cod/244BE0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -890,9 +961,17 @@ segments:
       - [0x276A70, .rodata, gfx/stage_draw]
       - [0x276B50, .rodata, gfx/stage_info]
       - [0x276B60, .rodata, gfx/stage_sound]
-      - [0x276CA0, rodata, cod/276CA0]
+      - [0x276CA0, .rodata, gfx/packet]
+      - [0x276DB0, rodata, cod/276DB0]
       - [0x277420, .rodata, sys/mc]
-      - [0x2776F0, rodata, cod/2776F0]
+      - [0x2776F0, .rodata, gfx/col_obb_test]
+      - [0x277714, rodata, cod/277714]
+      - [0x277718, .rodata, screen/loading]
+      - [0x277798, rodata, cod/277798]
+      - [0x2777A0, .rodata, screen/yes_no]
+      - [0x27789B, rodata, cod/27789B]
+      - [0x2778A0, .rodata, sys/mtx_stack]
+      - [0x2778B8, rodata, cod/2778B8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -1079,7 +1158,22 @@ segments:
       - [0x286FCC, .lit4, gfx/stage_obj]
       - [0x287008, .lit4, gfx/stage_info]
       - [0x28701C, .lit4, gfx/stage_sound]
-      - [0x287080, lit4, cod/287080]
+      - [0x287080, .lit4, gfx/motion_blur]
+      - [0x287090, .lit4, gfx/warp_ring]
+      - [0x2870C0, .lit4, gfx/ripple]
+      - [0x2870C4, lit4, cod/2870C4]
+      - [0x2870EC, .lit4, gfx/col_box]
+      - [0x2870F4, .lit4, gfx/col_box_test]
+      - [0x2870FC, .lit4, gfx/col_obb_test]
+      - [0x287188, .lit4, gfx/col_sweep]
+      - [0x287190, .lit4, gfx/col_sphere]
+      - [0x2871A0, .lit4, gfx/col_shape]
+      - [0x2871B4, .lit4, gfx/rigid_body]
+      - [0x28720C, .lit4, screen/loading]
+      - [0x287224, .lit4, sys/quat]
+      - [0x2872B4, .lit4, sys/timer]
+      - [0x2872B8, .lit4, sys/mtx_stack]
+      - [0x2872BC, lit4, cod/2872BC]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1205,12 +1299,30 @@ segments:
       - [0x287ABE, sdata, cod/287ABE]
       - [0x287AC0, .sdata, gfx/stage_info]
       - [0x287AC8, .sdata, gfx/stage_sound]
-      - [0x287ACC, sdata, cod/287ACC]
+      - [0x287ACC, .sdata, gfx/packet]
+      - [0x287AE8, .sdata, gfx/cross_fade]
+      - [0x287AEC, .sdata, gfx/warp_ring]
+      - [0x287AF0, .sdata, gfx/part_glow]
+      - [0x287AF8, .sdata, gfx/ripple]
+      - [0x287AFC, sdata, cod/287AFC]
       - [0x287D20, .sdata, sys/mc]
       - [0x287D44, .sdata, sys/dma]
       - [0x287D48, .sdata, sys/mem]
       - [0x287D58, .sdata, sys/pad]
       - [0x287D5C, sdata, cod/287D5C]
+      - [0x287D60, .sdata, sys/mt19937]
+      - [0x287D70, .sdata, gfx/col_mesh]
+      - [0x287D74, .sdata, gfx/col_tree]
+      - [0x287D88, .sdata, gfx/col_obb_test]
+      - [0x287D8C, .sdata, gfx/col_sweep]
+      - [0x287D90, .sdata, screen/loading]
+      - [0x287D9F, sdata, cod/287D9F]
+      - [0x287DA0, .sdata, screen/yes_no]
+      - [0x287DAF, sdata, cod/287DAF]
+      - [0x287DB0, .sdata, sys/mtx_stack]
+      - [0x287DB4, sdata, cod/287DB4]
+      - [0x287DB8, .sdata, game/gsc]
+      - [0x287DD8, sdata, cod/287DD8]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

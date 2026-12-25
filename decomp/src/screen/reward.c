@@ -73,15 +73,15 @@ void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
-void func_00298460(s32 id, s32 max, s32 num);                  /* gives the player an item */
-void func_002984E0(s32 zeni);                                  /* and money */
+void Sound_Update(void);
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
+void SaveData_AddZeni(s32 zeni);                                  /* and money */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define SE_OK 1
-#define PLAY_SE(se) func_00297FE0(0, se, 0x40, 0x40, 1)
+#define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
 void Reward_SetFaces(void) {
     s32 place[TEAM_MAX] = { 17, 20, 21, 22, 23 };
@@ -237,10 +237,10 @@ void Reward_Init(s32 *isWon, s32 kind) {
     }
     for (i = 0; i < REWARD_ITEMS; i++) {
         if (i < gReward->itemNum) {
-            func_00298460(gReward->item[i], gReward->items[gReward->item[i]].max, 1);
+            SaveData_AddItem(gReward->item[i], gReward->items[gReward->item[i]].max, 1);
         }
     }
-    func_002984E0(gReward->zeni);
+    SaveData_AddZeni(gReward->zeni);
     Bgm_Play(0x3E21);
 }
 
@@ -457,7 +457,7 @@ s32 Reward_Run(s32 kind) {
         Gfx_ShowFrame();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         ScreenFade_Update();
         Reward_Step();
         Reward_Draw();

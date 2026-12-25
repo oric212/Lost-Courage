@@ -157,6 +157,8 @@ How a loop is entered and left, its counters, lists.
 - A loop over 16 steps that counts up instead of down: the store goes through a structure (`out[j].a`), not `out[j * 4 + 3]`.
 - Constants calculated behind the loop's first branch: write the whole index inside the loop, without a running variable (`CharaModel_NumberColors`).
 - The saved registers are stored in another order in a function that is one loop: `for (;; p++)` instead of `while (1) { ...; p++; }`, or `while (1)` instead of `for (;;)` (`chara_pose.c`).
+- Edges of strips as `((base + (i + 1) * 16) << 4)`, not `base + i * 256`: only the first becomes a counter of its own (`motion_blur.c`).
+- `s32 w = 32, step = 32; num = 512 / step;` keeps the check for a division by zero (`warp_ring.c`).
 
 ## Exchanged registers
 
@@ -185,6 +187,7 @@ The same instructions, but two values have each other's register.
 - Two constants or addresses with the same number of uses and the same length of life get their registers in the order of the compiler's hash table, which depends on names and numbers: a tie. Look for a form that changes a length by one instruction. In `Reward_Draw` it was the position 0, 0 of the digits, kept in two variables `x` and `y`. The dump `.lreg` shows uses and lengths.
 - Such a tie also turns when the file's constants (`LC0`, `LC1` ...) get other numbers. Extra texts in front to reach this are no solution: they land in the image. A test over all open functions found none that depends on it.
 - A result stays apart from the parameter it is made of: a store that is overwritten, `alpha = 0; alpha = x * fade;` (`StageObj_GetAlpha`).
+- `sum = a + b; if (x > sum)`: a sum with a variable of its own changes the registers behind it, and so does one variable for the whole function instead of one for each block (`ColObb_VsObb`).
 
 ## Constants
 
@@ -234,6 +237,8 @@ Where a constant is loaded, and how often.
 - `x = v == 0.0f ? usual : v` instead of `if` / `else`: constant and value share a register, and 0 is loaded again for each test (`CharaModel_Setup`).
 - `fdiff.py` does not compare constants. The compiler cuts floats off: π as 0x40490FDA is `3.14159265f`, `3.1415925f` gives ...FD9; 2π is `6.2831853f`.
 - A constant is loaded anew behind a call: its first use overwrote its own variable, `max = 1500; max = radius + max` (`StageObj_Break`).
+- A constant that the original calculated must be written as its product, `9.8f * 15.0f` or `1e-6f * 1e-6f`, since the compiler cuts decimals off (`rigid_body.c`).
+- Without small data (`-G0`, the overlay) a float is built from two halves in `$1`; `sony_as.py` does that when it gets `-G0`.
 
 ## Arithmetic
 
@@ -398,6 +403,9 @@ Order of arguments, prototypes, tail calls.
 - `slti $v1` where the original has `slti $v0`, just behind a call: the called function has no prototype in ours, so its unused result keeps `$v0`. `-Wimplicit` lists such calls (`TeamSelect_Draw`).
 - With ints and floats mixed, the order of the parameters in the prototype decides what lands in the delay slot (`Sim_Add`).
 - Values are not read again behind the call of a small function in the same file that touches no memory: it is `static` (`StageObj_GetFade`).
+- Values stay in registers over a call, and are only read again behind the path of `sqrtf`: the function is declared `__attribute__((const))` (0x28DBB8, used by `ColObb_VsObb`).
+- `jal` and `b` at the end instead of a jump: the function is not `void` but has no `return` (`list.c`).
+- A test register `$v1` instead of `$v0` behind a call: the called function had no prototype (`SceneIntro_Init`).
 
 ## Structures and the stack
 
@@ -466,6 +474,7 @@ Stores, loads and delay slots that stand elsewhere.
 - `move $v1,$v0; addiu $v0,$v0,0x40` for a new packet: a cursor variable is read, copied to the packet pointer, moved on and stored back (`ShotTimed_Draw`).
 - All registers of a packet's fields shifted by one: another order of the first stores, `tex0` before `prim` (`particle.c`).
 - A field that is loaded in front of all stores of a packet is assigned first, one loaded at the very end last (`Prim_DrawRect`).
+- The order in which the fields are joined with `|` follows from the macro: `GS_RGBAQ(r, g, b, a, q)` with `q` last. The sizes of clamps and scissors come from variables, not from constants.
 
 ## Files, inline functions and data sections
 

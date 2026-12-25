@@ -76,7 +76,7 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 s32 PolyVtx_DrawTex(PolyVtx *poly, VuMtx mtx, TexEntry *tex, s32 layer, s32 z, s32 clut);
 
 void RibbonSet_Update(EftTask *task);
@@ -217,7 +217,7 @@ void Ribbon_Draw(RibbonWork *work) {
     Ribbon_GetColor(color, param->color);
     color.w = work->alpha;
     Vec4_Set(&color.x, 128.0f, 128.0f, 128.0f, work->alpha);
-    func_0029D920(mtx.m);
+    Mtx24_Get(mtx.m);
     for (i = 0; i < work->drawNum - 1; i++) {
         RibbonNode *node = &work->node[i];
         RibbonNode *next = &work->node[i + 1];

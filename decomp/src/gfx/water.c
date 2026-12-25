@@ -269,7 +269,7 @@ s32 func_0020A700(s32 side);
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void Stage_GetWater(f32 *height);
 s32 Stage_GetKind(void);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 void func_00312F80(f32 *out, f32 *a, f32 *b, f32 rate);
 
 extern WaterWork *gWater;
@@ -719,7 +719,7 @@ void Water_Draw(EftTask *task) {
     if (!StageEft_IsVisible()) {
         return;
     }
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     Vu0Cur_Push();
     Vu0Cur_LoadMtx(mtx);
     Mtx_InverseRT(gWater->facing, gCamera->mtx);
@@ -1390,7 +1390,7 @@ void WaterDrop_Draw(WaterDrop *first, f32 *offset) {
     VuVec pos;
     WaterDrop *drop;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (drop = first; drop != NULL; drop = drop->next) {
         if (drop->flags & PART_MOVES) {
             sceVu0AddVector(pos, drop->pos, offset);
@@ -1546,7 +1546,7 @@ void WaterRing_Draw(WaterRing *first) {
     VuMtx mtx;
     WaterRing *ring;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (ring = first; ring != NULL; ring = ring->next) {
         if (ring->flags & PART_MOVES) {
             Water_DrawRing(ring->pos, mtx, ring->size, ring->angle, ring->color[0], ring->color[1], ring->color[2],
@@ -1712,7 +1712,7 @@ void WaterSheet_Draw(WaterSheet *first, f32 *offset) {
     VuVec dir;
     WaterSheet *sheet;
 
-    func_0029D920(view);
+    Mtx24_Get(view);
     for (sheet = first; sheet != NULL; sheet = sheet->next) {
         if (sheet->flags & PART_MOVES) {
             func_00312F80(dir, up, sheet->dir, sheet->tilt);
@@ -1914,7 +1914,7 @@ void WaterSpiral_Draw(WaterSpiral *first) {
     VuVec dir;
     WaterSpiral *spiral;
 
-    func_0029D920(view);
+    Mtx24_Get(view);
     for (spiral = first; spiral != NULL; spiral = spiral->next) {
         if (spiral->isVisible) {
             func_00312F80(dir, up, spiral->dir, spiral->tilt);

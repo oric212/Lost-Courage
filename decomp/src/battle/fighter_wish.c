@@ -133,7 +133,7 @@ WishNode *CharaModel_GetNode(Chara *chara, s32 node);
 void Quat_FromAxisAngle(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
 void Quat_FromTwoDirs(f32 *out, f32 *from, f32 *to, f32 rate); /* a turn from one direction to another (guess) */
 void Quat_Mul(f32 *out, f32 *a, f32 *b); /* two turns one after the other (guess) */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 
 /* What the player owns, in the save data at 0x25E8 (guess); the numbers 0x61 and 0x62 share an entry. */
@@ -1209,10 +1209,10 @@ void Fighter_TurnEyes(Fighter *fighter) {
             pitch = -asinf(dir[1]);
             pitch -= fabsf(atan2f(-dir[0], -dir[2])) * dir[1] * 0.2f;
             if (pitch > pitchMax) {
-                func_0029E038(dir, dir, quat, pitch - pitchMax);
+                Vec_TurnAround(dir, dir, quat, pitch - pitchMax);
             }
             if (pitch < pitchMin) {
-                func_0029E038(dir, dir, quat, pitch - pitchMin);
+                Vec_TurnAround(dir, dir, quat, pitch - pitchMin);
             }
             sceVu0CopyVector(axis[0], inverse[1]);
             axis[1][0] = 0.0f;
@@ -1222,10 +1222,10 @@ void Fighter_TurnEyes(Fighter *fighter) {
             for (i = 0; i < 2; i++) {
                 yaw = atan2f(-dir[0], -dir[2]);
                 if (yaw < -side) {
-                    func_0029E038(dir, dir, axis[i], -side - yaw);
+                    Vec_TurnAround(dir, dir, axis[i], -side - yaw);
                 }
                 if (yaw > side) {
-                    func_0029E038(dir, dir, axis[i], side - yaw);
+                    Vec_TurnAround(dir, dir, axis[i], side - yaw);
                 }
             }
             Quat_FromTwoDirs(quat, front, dir, 0.5f);

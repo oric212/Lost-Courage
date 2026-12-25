@@ -100,7 +100,7 @@ typedef struct {
 } SwirlWork; /* 0x190 */
 
 void TexSet_Read16(EmitTexSet *tex, void *file);
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void SwirlMain_Init(EftTask *task, void *param);
 void SwirlMain_Update(EftTask *task);
@@ -719,7 +719,7 @@ void Swirl_TurnTo(f32 *out, f32 *pos, f32 *dir, EmitVec target, f32 speed, f32 t
         }
         Vec3_Cross(axis, front, diff);
         Vec3_Normalize(axis, axis);
-        func_0029E038(turned, front, axis, turn);
+        Vec_TurnAround(turned, front, axis, turn);
         Vec3_Normalize(turned, turned);
     }
     Vec4_Copy(out, turned);

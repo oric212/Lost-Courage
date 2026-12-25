@@ -41,7 +41,7 @@ CamAnimWork *gCamAnim = NULL;
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle);
 s32 func_0020B328(s32 side);
 void func_00209BC8(s32 side, f32 *pos);
-void func_0029D5C8(VuMtx mtx);
+void Cur_Set(VuMtx mtx);
 f32 (*CharaModel_GetNode(Chara *chara, s32 node))[4];
 CamAnim *StageFile_GetPart(s32 idx); /* one of the stage's recordings (guess) */
 
@@ -272,7 +272,7 @@ s32 CamAnim_Update(void) {
         }
         sceVu0MulMatrix(gCamAnim->camera.view, gCamAnim->parent, gCamAnim->camera.view);
         sceVu0InversMatrix(gCamAnim->camera.view, gCamAnim->camera.view);
-        func_0029D5C8(gCamAnim->camera.view);
+        Cur_Set(gCamAnim->camera.view);
         sceVu0InversMatrix(inverse, gCamAnim->camera.view);
         if ((gCamAnim->chara != NULL || gCamAnim->charaRoot != NULL) && !(gBattle->flags & 0x2000) &&
             (gBattle->flags & 3)) {
@@ -292,7 +292,7 @@ s32 CamAnim_Update(void) {
                 gBattleView->view[1].unk2C4 = 1.0f;
                 sceVu0CopyVector(inverse[3], hit);
                 sceVu0InversMatrix(gCamAnim->camera.view, inverse);
-                func_0029D5C8(gCamAnim->camera.view);
+                Cur_Set(gCamAnim->camera.view);
             } else {
                 gBattleView->view[0].unk2C4 = 1.0f;
                 gBattleView->view[1].unk2C4 = 1.0f;

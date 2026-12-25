@@ -193,7 +193,7 @@ void StageFx_DrawListE(void) {
         s32 i;
 
         StageFx_SortListE();
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         Mtx_InverseRT(camera, (VuVec *)gCamera);
         part = gStageFx->listE;
         for (i = 0; i < STAGE_FX_E_NUM; i++, part++) {
@@ -342,7 +342,7 @@ void StageFx_DrawListF(void) {
         StageFxF *part;
         s32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         Mtx_InverseRT(camera, (VuVec *)gCamera);
         part = gStageFx->listF;
         for (i = 0; i < STAGE_FX_F_NUM; i++, part++) {
@@ -456,7 +456,7 @@ void StageFx_DrawListG(void) {
         StageFxG *part;
         s32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         part = gStageFx->listG;
         for (i = 0; i < STAGE_FX_G_NUM; i++, part++) {
             if (part->isUsed && part->isShown) {
@@ -583,7 +583,7 @@ void StageFx_DrawListH(void) {
         StageFxH *part;
         u32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         part = gStageFx->listH;
         for (i = 0; i < gStageFx->maxH; i++, part++) {
             if (part->isUsed && part->isShown) {
@@ -703,7 +703,7 @@ void StageFx_DrawListI(void) {
         StageFxI *part;
         u32 i;
 
-        func_0029D920(mtx.m);
+        Mtx24_Get(mtx.m);
         Mtx_InverseRT(camera, (VuVec *)gCamera);
         part = gStageFx->listI;
         for (i = 0; i < gStageFx->maxI; i++, part++) {

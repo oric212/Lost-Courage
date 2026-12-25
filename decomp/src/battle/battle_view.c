@@ -13,9 +13,9 @@ s32 func_00209848(s32 side);
 f32 func_00209AC0(s32 side);
 s32 func_00209B08(s32 side);
 void GsReg_SetScissor(s32 left, s32 right, s32 top, s32 bottom);
-void func_0029C8A8(void); /* the current matrix becomes the unit matrix */
-void func_0029D5B0(VuMtx mtx); /* stores it */
-void func_0029D6E8(f32 *pos, f32 *angle);
+void Cur_SetUnit(void); /* the current matrix becomes the unit matrix */
+void Cur_Store(VuMtx mtx); /* stores it */
+void Cur_SetView(f32 *pos, f32 *angle);
 void FreeCam_Reset(void);
 void FreeCam_Init(void);
 void FreeCam_Term(void);
@@ -89,9 +89,9 @@ void Camera_SetView(Camera *camera, f32 *pos, f32 *angle) {
     move[2] = -pos[2];
     move[3] = 1.0f;
     angle[3] = 1.0f;
-    func_0029C8A8();
-    func_0029D6E8(move, angle);
-    func_0029D5B0(camera->view);
+    Cur_SetUnit();
+    Cur_SetView(move, angle);
+    Cur_Store(camera->view);
 }
 
 void BattleView_Reset(void) {

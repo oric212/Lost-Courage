@@ -444,7 +444,7 @@ void BladeTrail_Draw(EftTask *task) {
                 alpha[2] = ring->alpha[next];
                 alpha[1] = 0;
             }
-            func_0029D920(mtx);
+            Mtx24_Get(mtx);
             Mtx_ProjectPointsStq(screen[0], stq, mtx, pos, st, 3);
             if (Blade_IsOff(screen[0])) {
                 continue;

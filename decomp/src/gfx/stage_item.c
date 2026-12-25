@@ -44,16 +44,16 @@ typedef struct {
 
 void TexFile_Fix(void *out, void *file, void *base);
 void TexFile_PlaceAll(void *tex, s32 block, s32 clutBlock);
-void func_0029C8A8(void);
-void func_0029D2D8(f32 *pos, f32 *angle);
-void func_0029D5B0(VuMtx mtx);
-void func_0029D920(VuMtx mtx);
-void func_0029D9A0(VuMtx mtx);
-void func_0029DEB8(f32 *out, VuMtx mtx, f32 *in);
-void func_0029E9F0(void *model, s32 block, s32 clutBlock);
-void func_0029EA78(void *model, void *anim, VuMtx mtx, f32 time);
-void func_0029ED88(void *model);
-u8 *func_0029EE90(void);
+void Cur_SetUnit(void);
+void Cur_MoveTurn(f32 *pos, f32 *angle);
+void Cur_Store(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
+void Mtx20_Get(VuMtx mtx);
+void Mtx_ApplyPoint(f32 *out, VuMtx mtx, f32 *in);
+void MovePart_SetTex(void *model, s32 block, s32 clutBlock);
+void MovePart_Pose(void *model, void *anim, VuMtx mtx, f32 time);
+void MovePart_Draw(void *model);
+u8 *DrawProg_BeginMoving(void);
 void StageDraw_SetItems(void);
 
 Pack *gStageItemPack = NULL;
@@ -176,7 +176,7 @@ s32 StageItem_IsBoxOff(ColBox *box) {
     corner[7][1] = -half[1];
     corner[7][2] = -half[2];
     corner[7][3] = 1.0f;
-    func_0029D920(toScreen);
+    Mtx24_Get(toScreen);
     for (i = 0; i < 8; i++) {
         sceVu0AddVector(corner[i], corner[i], center);
         StageItem_Project(pos, toScreen, corner[i]);
@@ -247,7 +247,7 @@ s32 StageItem_IsOff(ItemNode *node, ItemBound *bound) {
             pos[2] = bound->pos[2];
             pos[3] = 1.0f;
             sceVu0SubVector(rel, pos, node->origin);
-            func_0029DEB8(turned, node->mtx, rel);
+            Mtx_ApplyPoint(turned, node->mtx, rel);
             sceVu0CopyMatrix(mtx, node->mtx);
             sceVu0CopyVector(mtx[3], turned);
             ItemBox_Set(&space, bound->half[0], bound->half[1], bound->half[2]);
@@ -319,7 +319,7 @@ void StageItem_Init(void) {
             tex = Pack_Get(gStageItemPack, i);
             TexFile_Fix(&tex, tex, tex);
             model = Pack_Get(gStageItemPack, i + 1);
-            func_0029E9F0(model + (model[0] >> 2), ITEM_BLOCK, ITEM_CLUT_BLOCK);
+            MovePart_SetTex(model + (model[0] >> 2), ITEM_BLOCK, ITEM_CLUT_BLOCK);
         }
         StageItem_ResetTimes();
     }
@@ -380,10 +380,10 @@ void StageItem_Draw(void) {
     ItemBound *bound;
 
     if (gStageItemPack != NULL) {
-        packet = func_0029EE90();
+        packet = DrawProg_BeginMoving();
         idx = 1;
-        func_0029D920(*(VuMtx *)(packet + 0xB0));
-        func_0029D9A0(*(VuMtx *)(packet + 0xF0));
+        Mtx24_Get(*(VuMtx *)(packet + 0xB0));
+        Mtx20_Get(*(VuMtx *)(packet + 0xF0));
         StageDraw_SetItems();
         num = Pack_GetNum(gStageItemPack);
         info = D_00387AB0->info;
@@ -409,16 +409,16 @@ void StageItem_Draw(void) {
                 angle[1] = place->angle[1] / 180.0f * STAGE_PI;
                 angle[2] = place->angle[2] / 180.0f * STAGE_PI;
                 angle[3] = 1.0f;
-                func_0029C8A8();
-                func_0029D2D8(place->pos, angle);
-                func_0029D5B0(mtx);
-                func_0029EA78(model, anim, mtx, place->time);
+                Cur_SetUnit();
+                Cur_MoveTurn(place->pos, angle);
+                Cur_Store(mtx);
+                MovePart_Pose(model, anim, mtx, place->time);
                 if (!StageItem_IsOff(model, bound)) {
                     if (!isSent) {
                         TexFile_PlaceAll(tex, ITEM_BLOCK, ITEM_CLUT_BLOCK);
                         isSent = 1;
                     }
-                    func_0029ED88(model);
+                    MovePart_Draw(model);
                 }
                 item++;
             }

@@ -1,0 +1,9 @@
+// 0x298438: allocates gSaveData, 0x4000 bytes, at start-up; 0x2982E8 fills in the volumes (9) and the numbers of the characters.
+SaveData_Reset = 0x002982E8; // type:func // guess
+SaveData_Init = 0x00298438; // type:func // guess
+// 0x298460(id, max, num): raises an item's number up to max and marks it as new.
+SaveData_AddItem = 0x00298460; // type:func // guess
+// 0x2984E0(zeni): money, never above 9999999 or below 0.
+SaveData_AddZeni = 0x002984E0; // type:func // guess
+// 0x298528: clears 0x22 bytes, the size of SaveChara.
+SaveChara_Clear = 0x00298528; // type:func // guess

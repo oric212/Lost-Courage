@@ -45,7 +45,7 @@ typedef struct {
 extern StateViewWork *gBattleView;
 
 s32 Fighter_IsDown(Fighter *fighter);
-void func_0028C810(s32 port, s32 large, s32 small); /* sets the motors */
+void PadVib_Add(s32 port, s32 large, s32 small); /* sets the motors */
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
 s32 func_0023F4D8(Fighter *fighter, s32 arg1, s32 idx);
@@ -335,7 +335,7 @@ void Fighter_UpdateShake(Fighter *fighter) {
     } else {
         shake->smallCount = 0;
     }
-    func_0028C810(port, large, small);
+    PadVib_Add(port, large, small);
     time = shake->time - 1;
     if (time < 0) {
         time = 0;

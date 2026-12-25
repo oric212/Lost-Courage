@@ -188,7 +188,7 @@ s32 Stage_HasFlag10(void);
 void DepthPalette_Init(SurfacePalette *palette, s32 block);
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 void Break_ApplyMtx(f32 *out, VuMtx mtx, f32 *in);
 f32 sinf(f32 angle);
 
@@ -535,7 +535,7 @@ void Surface_DrawParts(void) {
         litTex0[1] = LIT_TEX0(light, light->specularTex);
     }
     Vu0Cur_Push();
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     Vu0Cur_LoadMtx(mtx);
     for (i = 0; i < partNum; i++, part++) {
         u64 tex0 = tex[part->tex].tex0;
@@ -664,7 +664,7 @@ void Surface_DrawEffectView(void) {
     }
     ViewClip_Init();
     gSurface->planes = ViewClip_GetPlanes();
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     Vu0Cur_Push();
     Vu0Cur_LoadMtx(mtx);
     Surface_SendTextures(1, 0);

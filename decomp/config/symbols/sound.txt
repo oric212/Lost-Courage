@@ -1,0 +1,24 @@
+// Banks of sounds in the sound chip's memory: 0x297A78 sends the first part of a file there (libsdr's sceSdVoiceTrans, number 0x80D0)
+// and two more to the second processor. 0x297978 is called once per picture, 0x297FE0 plays a sound.
+gSound = 0x00387ED0; // size:0x4 // guess
+Sound_Init = 0x00297908; // type:func // guess
+Sound_Update = 0x00297978; // type:func // guess
+// 0x2979F0: gives ADXT_SetOutputMono 0 when its argument is set.
+Sound_SetStereo = 0x002979F0; // type:func // guess
+Sound_StopAll = 0x00297A30; // type:func // guess
+Sound_LoadBank = 0x00297A60; // type:func // guess
+Sound_LoadBankStep = 0x00297A78; // type:func // guess
+Sound_IsSending = 0x00297D50; // type:func // guess
+Sound_SwapBank = 0x00297D78; // type:func // guess
+Sound_FreeBank = 0x00297EC8; // type:func // guess
+Sound_ScaleVolume = 0x00297F58; // type:func // guess
+Sound_Play = 0x00297FE0; // type:func // guess
+Sound_RequestSwap = 0x002980A8; // type:func // guess
+Sound_IsSwapOver = 0x002980C0; // type:func // guess
+func_00298130 = 0x00298130; // type:func
+func_00298158 = 0x00298158; // type:func
+// 0x298170: offset 0x30 of the header is Sony's list VagInfo; its entries have 8 bytes with the attribute "loop" in the 7th.
+SndBank_GetVagInfo = 0x00298170; // type:func // guess
+SndBank_GetLastVag = 0x00298188; // type:func // guess
+SndBank_GetLoops = 0x002981B8; // type:func // guess
+SndBank_SetLoopBits = 0x00298240; // type:func // guess

@@ -41,8 +41,8 @@ typedef struct {
 
 MapInfo *gMapInfo = NULL;
 
-void func_00298460(s32 id, s32 max, s32 num); /* gives the player an item */
-void func_002984E0(s32 zeni);                 /* and money */
+void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
+void SaveData_AddZeni(s32 zeni);                 /* and money */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
@@ -282,9 +282,9 @@ void MapInfo_OpenGift(s32 item, s32 zeni) {
     Movie_SetRate(&gMapInfo->movie[MAP_GIFT], 30);
     Movie_Reset(&gMapInfo->movie[MAP_GIFT]);
     if (item == GIFT_ZENI) {
-        func_002984E0(zeni);
+        SaveData_AddZeni(zeni);
     } else {
-        func_00298460(item, gMapInfo->item[item].max, 1);
+        SaveData_AddItem(item, gMapInfo->item[item].max, 1);
     }
 }
 

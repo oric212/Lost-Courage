@@ -84,6 +84,21 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 - **`CharaMotion_UpdateMarks`** (`src/battle/chara_pose.c`): 2 of 230 instructions; the loads of `isSphere` and `to` are exchanged. Orders, types, bit tests and inline helpers were tried.
 
+### Drawing over the whole screen
+
+- **`Bloom_Draw`** (`src/gfx/bloom.c`): 31 of 1212 instructions; three constants have each other's register. About 700 shapes were tried.
+- **`Ripple_DrawNet`** (`src/gfx/ripple.c`): 306 of 469. The packet's address is in `$t1` instead of `$t2`, and all else follows. About 270 shapes were tried.
+
+### Rotations and scripts
+
+- **`Quat_Slerp`, `Quat_PackDir32`, `Quat_PackDir64`** (`src/sys/quat.c`): 9 instructions each; the clamped cosine is in `$f12` instead of `$f0`. Inline helpers, ternaries, shared variables and orders were tried.
+- **`GscThread_Run`** (`src/game/gsc.c`): 13 of 116; the command and its kind have each other's register. About 60 shapes were tried.
+- **`Gsc_PrintCmd`** (`src/game/gsc.c`): 7 of 25; the original keeps a test `kind - 1 < 10` that has no effect. About 45 shapes were tried.
+
+### Overlay
+
+- **`GreetingMode_Run`** (`src/menu/greeting.c`): the place of `gGameWork` is read through a second register for the table of the music. `do { } while (0)` around the last statements gives the original's registers except for that one use. About 400 shapes were tried.
+
 ### Drawing of the stage
 
 - **`GsReg_DrawVeil`** (`src/gfx/gfx_reg.c`): 6 of 74 instructions; the counter and the right edge have each other's register. About 2,300 shapes were tried.
@@ -117,8 +132,6 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ## The executables
 
-- **`-G0` for the overlay.** Follows from its code never using `$gp`; no overlay function has been matched yet.
 - **End of the game's code.** Between 0x2B2388 and 0x2B30E0.
 - **Data of `DBZP.BIN`.** Its first non-zero byte is at 0x4213C8; where its data section starts and whether read-only data lies apart is open.
-- **Overlay functions.** 494 are known, from call targets and analysis; functions reached only through pointers may be missing.
 - **Names marked `// guess`** in `config/symbols/boot.txt`.

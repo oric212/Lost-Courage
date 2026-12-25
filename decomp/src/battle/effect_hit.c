@@ -61,7 +61,7 @@ s32 BodyHit_Test(Chara *chara, CharaBody *body) {
     for (i = 0; i < chara->attackObbNum; i++) {
         part = body->part;
         do {
-            if (func_0028DD28(&chara->attackObb[i], &part->obb)) {
+            if (ColObb_VsObb(&chara->attackObb[i], &part->obb)) {
                 return 1;
             }
         } while (!(part++->flags & PART_LAST));
@@ -247,7 +247,7 @@ s32 EffectHit_SphereVsChara(Chara *chara, EffectHit *hit) {
         }
     }
     if (num) {
-        hit->dist = func_0029E000(sphere->pos, hit->pos);
+        hit->dist = Vec_GetDistance(sphere->pos, hit->pos);
         return 1;
     }
     return 0;
@@ -294,7 +294,7 @@ s32 EffectHit_BeamVsChara(Chara *chara, EffectHit *hit) {
         }
     }
     if (num) {
-        hit->dist = func_0029E000(beam->from, hit->pos);
+        hit->dist = Vec_GetDistance(beam->from, hit->pos);
         return 1;
     }
     return 0;
@@ -694,10 +694,10 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
         hit->flags |= 1;
         switch (hit->shape) {
         case 0:
-            hit->stageDist = func_0029E000(hit->prev.sphere->pos, hit->pos);
+            hit->stageDist = Vec_GetDistance(hit->prev.sphere->pos, hit->pos);
             break;
         case 1:
-            hit->stageDist = func_0029E000(hit->cur.beam->from, hit->pos);
+            hit->stageDist = Vec_GetDistance(hit->cur.beam->from, hit->pos);
             break;
         case 2:
             break;

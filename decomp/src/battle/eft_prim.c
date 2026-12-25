@@ -137,7 +137,7 @@ typedef struct {
     f32 w;
 } PrimCorner;
 
-extern PacketLink *D_00387ADC;
+extern PacketLink *gPacketFront;
 extern PacketLink (*gPacketList)[2];
 extern PrimCamera *gCamera;
 
@@ -167,7 +167,7 @@ static __inline__ void Prim_AddList(void *packet, s32 list, s32 layer) {
 }
 
 static __inline__ void Prim_AddFirst(void *packet) {
-    PacketLink *link = D_00387ADC;
+    PacketLink *link = gPacketFront;
 
     PRIM_ADD(link, packet);
 }

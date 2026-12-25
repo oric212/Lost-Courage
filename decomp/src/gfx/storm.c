@@ -84,7 +84,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void *VifList_Begin(void);
 void VifList_End(void *packet);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 void func_00312518(VuMtx out, VuMtx in);
 
 extern VuMtx *gCamera;
@@ -229,7 +229,7 @@ void Bolt_Draw(Bolt *bolt) {
     if (gCamera != NULL) {
         func_00312518(facing, *gCamera);
     }
-    func_0029D920(view);
+    Mtx24_Get(view);
     sceVu0ApplyMatrix(corner[0], facing, corner[0]);
     sceVu0ApplyMatrix(corner[1], facing, corner[1]);
     sceVu0ApplyMatrix(corner[2], facing, corner[2]);
@@ -463,7 +463,7 @@ void Rain_Draw(void) {
     sceVu0Normalize(move, move);
     sceVu0ScaleVector(move, move, 20.0f);
     sceVu0CopyVector(gStorm->eye[side], inverse[3]);
-    func_0029D920(view);
+    Mtx24_Get(view);
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
         Rain_Wrap(eye, gStorm->drop, DROP_NUM);
         packet = Rain_Write(packet, view, gStorm->drop, DROP_NUM, move);

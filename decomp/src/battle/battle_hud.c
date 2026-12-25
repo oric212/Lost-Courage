@@ -38,7 +38,7 @@ void HudPause_Draw(void);
 s32 HudCombo_Run(void);
 void TexFile_Fix(void *a, void *b, void *c);
 void VifList_Add(void *packet, s32 size);
-void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
+void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
 
 void BattleHud_SetDrawEnv(void);
 
@@ -245,7 +245,7 @@ void BattleHud_ShowUnk119630(void) {
     hud = BattleHud_GetWork();
     if (gBattle->setup.mode != 6) {
         memset(&hud->unk78, 0, sizeof(hud->unk78));
-        func_00297FE0(1, 0x2C, 0x7F, 0x40, 1);
+        Sound_Play(1, 0x2C, 0x7F, 0x40, 1);
         hud->centerFunc = HudCenter_Unk119630;
     }
 }

@@ -1,0 +1,9 @@
+// part_glow.c, 0x27F2C8 to 0x27F7B0: a brightness for each of the 20 palettes of each model, then the bloom.
+PartGlow_MakePalette = 0x0027F2C8; // type:func // guess
+PartGlow_SetModel = 0x0027F368; // type:func // guess
+PartGlow_Update = 0x0027F538; // type:func // guess
+PartGlow_Init = 0x0027F628; // type:func // guess
+PartGlow_ResetRegs = 0x0027F6D0; // type:func // guess
+PartGlow_Draw = 0x0027F6E8; // type:func // guess
+gPartGlowLevel = 0x00387AF0; // size:0x4 // guess
+gPartGlowAlpha = 0x00387AF4; // size:0x4 // guess

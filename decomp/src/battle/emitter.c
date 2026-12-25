@@ -592,7 +592,7 @@ void Emit_DrawPointQuads(EmitWork *work, s32 layer, u8 isOutward, u8 isMirrored,
         }
         isFront = 1;
     }
-    func_0029D920(view.m);
+    Mtx24_Get(view.m);
     tex = &work->tex->entry[work->texIdx];
     Mtx_StoreIdentity(mtx.m);
     for (part = work->first; part != NULL; part = part->next) {
@@ -656,7 +656,7 @@ void Emit_DrawLineQuads(EmitWork *work, s32 layer, u8 isMirrored) {
             st[1].z = work->st[part->frame][0];
             st[1].w = work->st[part->frame][3];
         }
-        func_0029D920(view.m);
+        Mtx24_Get(view.m);
         Emit_DrawQuad(part->quad, view, st[0], st[1], *(EmitVec *)part->color, layer, isFront, tex);
     }
 }

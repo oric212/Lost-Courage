@@ -87,7 +87,7 @@ s32 Rope_IsShown(Rope *rope);
 void func_00208798(s32 side, f32 *pos);
 void func_00208F98(s32 side, VuMtx out, s32 node);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
 static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 bit) {
@@ -407,7 +407,7 @@ void ShotRope_AddRope(EftTask *task) {
         Mtx_StoreIdentity(m);
         Mtx_StoreIdentity(nodeMtx);
         func_00208F98(slot->req.side, nodeMtx, 0x30);
-        func_0029E038(param.dir.f, param.dir.f, nodeMtx[0], Mathf_WrapAngle(dist * -0.34906584f));
+        Vec_TurnAround(param.dir.f, param.dir.f, nodeMtx[0], Mathf_WrapAngle(dist * -0.34906584f));
         Mtx_MulVec4(param.dir.f, m, param.dir.f);
         param.unk40 = 0.3f;
     }

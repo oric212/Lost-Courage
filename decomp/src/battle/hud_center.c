@@ -22,10 +22,10 @@ s32 func_0020BB08(s32 side);
 s32 func_0020BB90(s32 side);
 s32 func_0020BC18(s32 side);
 s32 func_0020BCA0(s32 side);
-void func_0029BAC0(HudTimer *timer, f32 seconds, f32 from, f32 to);
-s32 func_0029BAF8(HudTimer *timer); /* returns 1 when the time is over */
-void func_0029D548(void);
-void func_0029D580(s32 num);
+void Timer_Start(HudTimer *timer, f32 seconds, f32 from, f32 to);
+s32 Timer_Step(HudTimer *timer); /* returns 1 when the time is over */
+void MtxStack_Push(void);
+void MtxStack_Pop(s32 num);
 
 /* Turns in, stays and fades out. */
 s32 HudCenter_Ready(void) {
@@ -42,20 +42,20 @@ s32 HudCenter_Ready(void) {
     Sprite_Clear(&sprite[2], 1);
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 0.0f, 1.0f);
         anim->pos.x = 0.0f;
         anim->pos.y = 0.0f;
         anim->step++;
         /* fallthrough */
     case 1:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 128;
         } else {
             sprite[0].color.a = 128;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer2, 0.3f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer2, 0.3f, 0.0f, 1.0f);
             anim->step++;
         } else {
             rest = 1.0f - anim->timer2.value;
@@ -64,13 +64,13 @@ s32 HudCenter_Ready(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -91,12 +91,12 @@ s32 HudCenter_Ready(void) {
         offset.x = anim->timer2.value;
         Sprite_ScrollUv(&sprite[1], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, angle);
     SpriteMtx_Scale(scaleX, scaleY);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     HudEnv_BeginDestAlpha();
     SpriteTex_Reset((SpriteTex *)files->unk0);
     Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -123,13 +123,13 @@ s32 HudCenter_Fight(void) {
     anim->pos.y = 0.0f;
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.2f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.4f, 1.0f, 0.0f);
+        Timer_Start(&anim->timer, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.4f, 1.0f, 0.0f);
         anim->step++;
         /* fallthrough */
     case 1:
         hasEcho = 1;
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.r = 128;
             sprite[0].color.g = 128;
             sprite[0].color.b = 128;
@@ -148,8 +148,8 @@ s32 HudCenter_Fight(void) {
             sprite[1].color.g = 255 - alpha;
             sprite[1].color.b = 255 - alpha;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 0.0f, 1.0f);
             anim->step++;
             sprite[1].color.a = 0;
         } else {
@@ -158,21 +158,21 @@ s32 HudCenter_Fight(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.4f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.4f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.2f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.2f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -198,16 +198,16 @@ s32 HudCenter_Fight(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[2], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, 0.0f);
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Scale(echoX, echoY);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteMtx_Scale(scale, scale);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[2], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -237,13 +237,13 @@ s32 HudCenter_Ko(void) {
     anim->pos.y = 0.0f;
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.2f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.4f, 1.0f, 0.0f);
+        Timer_Start(&anim->timer, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.4f, 1.0f, 0.0f);
         anim->step++;
         /* fallthrough */
     case 1:
         hasEcho = 1;
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.r = 128;
             sprite[0].color.g = 128;
             sprite[0].color.b = 128;
@@ -262,8 +262,8 @@ s32 HudCenter_Ko(void) {
             sprite[1].color.g = 255 - alpha;
             sprite[1].color.b = 255 - alpha;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 0.0f, 1.0f);
             anim->step++;
             sprite[1].color.a = 0;
         } else {
@@ -272,21 +272,21 @@ s32 HudCenter_Ko(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.5f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.5f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.4f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.4f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -312,16 +312,16 @@ s32 HudCenter_Ko(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[2], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, 0.0f);
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Scale(echoX, echoY);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteMtx_Scale(scale, scale);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[2], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -351,13 +351,13 @@ s32 HudCenter_Ko2(void) {
     anim->pos.y = 0.0f;
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.2f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.4f, 1.0f, 0.0f);
+        Timer_Start(&anim->timer, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.4f, 1.0f, 0.0f);
         anim->step++;
         /* fallthrough */
     case 1:
         hasEcho = 1;
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.r = 128;
             sprite[0].color.g = 128;
             sprite[0].color.b = 128;
@@ -376,8 +376,8 @@ s32 HudCenter_Ko2(void) {
             sprite[1].color.g = 255 - alpha;
             sprite[1].color.b = 255 - alpha;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 0.0f, 1.0f);
             anim->step++;
             sprite[1].color.a = 0;
         } else {
@@ -386,21 +386,21 @@ s32 HudCenter_Ko2(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.5f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.5f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.4f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.4f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -426,16 +426,16 @@ s32 HudCenter_Ko2(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[2], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, 0.0f);
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Scale(echoX, echoY);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteMtx_Scale(scale, scale);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[2], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -464,20 +464,20 @@ s32 HudCenter_TimeUp(void) {
     Sprite_Clear(&sprite[2], 1);
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 0.0f, 1.0f);
         anim->pos.x = 0.0f;
         anim->pos.y = 0.0f;
         anim->step++;
         /* fallthrough */
     case 1:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 128;
         } else {
             sprite[0].color.a = 128;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer2, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer2, 0.45f, 0.0f, 1.0f);
             anim->step++;
         } else {
             rest = 1.0f - anim->timer2.value;
@@ -486,19 +486,19 @@ s32 HudCenter_TimeUp(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer2, 0.69999995f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer2, 0.69999995f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -521,12 +521,12 @@ s32 HudCenter_TimeUp(void) {
         offset.x = anim->timer2.value;
         Sprite_ScrollUv(&sprite[1], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, angle);
     SpriteMtx_Scale(scaleX, scaleY);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     HudEnv_BeginDestAlpha();
     SpriteTex_Reset((SpriteTex *)files->unk0);
     Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -551,20 +551,20 @@ s32 HudCenter_RingOut(void) {
     Sprite_Clear(&sprite[2], 1);
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 0.0f, 1.0f);
         anim->pos.x = 0.0f;
         anim->pos.y = 0.0f;
         anim->step++;
         /* fallthrough */
     case 1:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 128;
         } else {
             sprite[0].color.a = 128;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer2, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer2, 0.45f, 0.0f, 1.0f);
             anim->step++;
         } else {
             rest = 1.0f - anim->timer2.value;
@@ -573,19 +573,19 @@ s32 HudCenter_RingOut(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer2, 0.69999995f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer2, 0.69999995f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -608,12 +608,12 @@ s32 HudCenter_RingOut(void) {
         offset.x = anim->timer2.value;
         Sprite_ScrollUv(&sprite[1], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, angle);
     SpriteMtx_Scale(scaleX, scaleY);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     HudEnv_BeginDestAlpha();
     SpriteTex_Reset((SpriteTex *)files->unk0);
     Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -636,20 +636,20 @@ s32 HudCenter_Win(void) {
     Sprite_Clear(&sprite[2], 1);
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 0.0f, 1.0f);
         anim->pos.x = 0.0f;
         anim->pos.y = 144.0f;
         anim->step++;
         /* fallthrough */
     case 1:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 128;
         } else {
             sprite[0].color.a = 128;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 0.0f, 1.0f);
             anim->step++;
         } else {
             rest = 1.0f - anim->timer2.value;
@@ -658,21 +658,21 @@ s32 HudCenter_Win(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer2, 2.3f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer2, 2.3f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -695,12 +695,12 @@ s32 HudCenter_Win(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[1], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, angle);
     SpriteMtx_Scale(scaleX, scaleY);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -727,20 +727,20 @@ s32 HudCenter_Lose(void) {
     Sprite_Clear(&sprite[2], 1);
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 0.0f, 1.0f);
         anim->pos.x = 0.0f;
         anim->pos.y = 144.0f;
         anim->step++;
         /* fallthrough */
     case 1:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 128;
         } else {
             sprite[0].color.a = 128;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 0.0f, 1.0f);
             anim->step++;
         } else {
             rest = 1.0f - anim->timer2.value;
@@ -749,21 +749,21 @@ s32 HudCenter_Lose(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer2, 2.3f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer2, 2.3f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.45f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.45f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -786,12 +786,12 @@ s32 HudCenter_Lose(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[1], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, angle);
     SpriteMtx_Scale(scaleX, scaleY);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -824,13 +824,13 @@ s32 HudCenter_Unk119630(void) {
     anim->pos.y = 0.0f;
     switch (anim->step) {
     case 0:
-        func_0029BAC0(&anim->timer, 0.1f, 0.0f, 1.0f);
-        func_0029BAC0(&anim->timer2, 0.2f, 1.0f, 0.0f);
+        Timer_Start(&anim->timer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&anim->timer2, 0.2f, 1.0f, 0.0f);
         anim->step++;
         /* fallthrough */
     case 1:
         hasEcho = 1;
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.r = 128;
             sprite[0].color.g = 128;
             sprite[0].color.b = 128;
@@ -849,8 +849,8 @@ s32 HudCenter_Unk119630(void) {
             sprite[1].color.g = 255 - alpha;
             sprite[1].color.b = 255 - alpha;
         }
-        if (func_0029BAF8(&anim->timer2)) {
-            func_0029BAC0(&anim->timer, 0.25f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer2)) {
+            Timer_Start(&anim->timer, 0.25f, 0.0f, 1.0f);
             anim->step++;
             sprite[1].color.a = 0;
         } else {
@@ -859,21 +859,21 @@ s32 HudCenter_Unk119630(void) {
         }
         break;
     case 2:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.3f, 0.0f, 1.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.3f, 0.0f, 1.0f);
             anim->step++;
         } else {
             isShining = 1;
         }
         break;
     case 3:
-        if (func_0029BAF8(&anim->timer)) {
-            func_0029BAC0(&anim->timer, 0.25f, 1.0f, 0.0f);
+        if (Timer_Step(&anim->timer)) {
+            Timer_Start(&anim->timer, 0.25f, 1.0f, 0.0f);
             anim->step++;
         }
         break;
     case 4:
-        if (func_0029BAF8(&anim->timer)) {
+        if (Timer_Step(&anim->timer)) {
             sprite[0].color.a = 0;
             anim->step++;
         } else {
@@ -903,16 +903,16 @@ s32 HudCenter_Unk119630(void) {
         offset.x = anim->timer.value;
         Sprite_ScrollUv(&sprite[2], &offset);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_SetPos(&anim->pos, 0.0f);
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Scale(echoX, echoY);
     Sprite_Transform(&sprite[1], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteMtx_Scale(scale, scale);
     Sprite_Transform(&sprite[0], 1);
     Sprite_Transform(&sprite[2], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     SpriteTex_Reset((SpriteTex *)files->unk0);
     if (!isShining) {
         Sprite_Draw((SpriteTex *)files->unk0, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
@@ -957,15 +957,15 @@ void HudWarning_SetSprites(Sprite *sprite, HudWarning *warning, s32 pic, u8 isFl
         scale = 1.0f;
     }
     SpriteMtx_Translate(&warning->pos);
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Scale(size, size);
     Sprite_TransformNum(sprite, 1, 4);
-    func_0029D580(1);
-    func_0029D548();
+    MtxStack_Pop(1);
+    MtxStack_Push();
     SpriteMtx_Scale(scale, scale);
     Sprite_Transform(&sprite[4], 1);
     Sprite_Transform(&sprite[5], 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     Sprite_SetColorNum(sprite, 128, 128, 128, warning->alpha, 7);
 }
 
@@ -1037,11 +1037,11 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
             warning->alpha = 128;
         }
         if (warning->alpha == 128) {
-            if (func_0029BAF8(&warning->timer)) {
+            if (Timer_Step(&warning->timer)) {
                 if (warning->timer.value == 1.0f) {
-                    func_0029BAC0(&warning->timer, 0.1f, 1.0f, 0.0f);
+                    Timer_Start(&warning->timer, 0.1f, 1.0f, 0.0f);
                 } else {
-                    func_0029BAC0(&warning->timer, 0.1f, 0.0f, 1.0f);
+                    Timer_Start(&warning->timer, 0.1f, 0.0f, 1.0f);
                 }
             }
             if (isCircle) {
@@ -1067,12 +1067,12 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
             } else if (kind >= 0) {
                 pic = pics[kind][0];
             }
-            func_0029BAC0(&warning->timer, 0.1f, 0.0f, 1.0f);
+            Timer_Start(&warning->timer, 0.1f, 0.0f, 1.0f);
         }
     } else {
         warning->alpha -= 15;
         if (warning->alpha < 0) {
-            func_0029BAC0(&warning->timer, 0.1f, 0.0f, 1.0f);
+            Timer_Start(&warning->timer, 0.1f, 0.0f, 1.0f);
             warning->alpha = 0;
             warning->count = 0;
             warning->num = 0;
@@ -1083,9 +1083,9 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
         } else if (warning->kind >= 0) {
             pic = pics[warning->kind][0];
         }
-        if (func_0029BAF8(&warning->timer)) {
+        if (Timer_Step(&warning->timer)) {
             if (warning->timer.value == 1.0f) {
-                func_0029BAC0(&warning->timer, 0.1f, 1.0f, 0.0f);
+                Timer_Start(&warning->timer, 0.1f, 1.0f, 0.0f);
             }
         }
     }
@@ -1115,11 +1115,11 @@ void HudWarning_UpdateAll(void) {
             } else {
                 hud->warning[i].pos = pos[i + 1];
             }
-            func_0029D548();
-            func_0029D548();
+            MtxStack_Push();
+            MtxStack_Push();
             hud->warning[i].isShown = HudWarning_Update(&hud->warning[i], i, BattleHud_GetUnk91F0(i));
-            func_0029D580(1);
-            func_0029D580(1);
+            MtxStack_Pop(1);
+            MtxStack_Pop(1);
         }
     }
 }

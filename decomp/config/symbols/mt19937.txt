@@ -1,0 +1,13 @@
+// mt19937.c, 0x28C948 to 0x28CEE8: the public Mersenne Twister. Its constants 0x6C078965, 5489, 19650218, 1664525,
+// 1566083941, 0x9908B0DF, 0x9D2C5680 and 0xEFC60000 and its order of functions show it; the names are its own.
+init_genrand = 0x0028C948; // type:func
+init_by_array = 0x0028C9C8; // type:func
+genrand_int32 = 0x0028CB60; // type:func
+genrand_int31 = 0x0028CD08; // type:func
+genrand_real1 = 0x0028CD28; // type:func
+genrand_real2 = 0x0028CD88; // type:func
+genrand_real3 = 0x0028CDE0; // type:func
+genrand_res53 = 0x0028CE48; // type:func
+mti = 0x00387D60; // size:0x4
+mag01 = 0x00387D68; // size:0x8
+mt = 0x0038A698; // size:0x9C0

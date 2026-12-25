@@ -21,6 +21,8 @@ options:
   find_file_boundaries: False
   o_as_suffix: True
 
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  auto_link_sections: []
   symbol_addrs_path:
     - config/symbols/boot.txt
     - config/symbols/lib_strings.txt
@@ -243,7 +245,41 @@ options:
     - config/symbols/col_sweep.txt
     - config/symbols/col_tree.txt
     - config/symbols/quat.txt
+    - config/symbols/curtain.txt
+    - config/symbols/pad_ready.txt
+    - config/symbols/rand_mt.txt
+    - config/symbols/line_timer.txt
+    - config/symbols/pad_vib.txt
+    - config/symbols/mt19937.txt
+    - config/symbols/col_obb_test.txt
+    - config/symbols/rigid_body.txt
+    - config/symbols/hermite.txt
+    - config/symbols/snd_rpc.txt
+    - config/symbols/sound.txt
+    - config/symbols/save_data.txt
+    - config/symbols/loading.txt
+    - config/symbols/timer.txt
+    - config/symbols/yes_no.txt
+    - config/symbols/mtx_stack.txt
+    - config/symbols/draw_prog.txt
+    - config/symbols/gsc.txt
+    - config/symbols/list.txt
+    - config/symbols/packet.txt
+    - config/symbols/motion_blur.txt
+    - config/symbols/cross_fade.txt
+    - config/symbols/warp_ring.txt
+    - config/symbols/depth_blur.txt
+    - config/symbols/bloom.txt
+    - config/symbols/outline.txt
+    - config/symbols/sun_glare.txt
+    - config/symbols/tone_curve.txt
+    - config/symbols/part_glow.txt
+    - config/symbols/ripple.txt
+    - config/symbols/gsc_arg.txt
+    - config/symbols/depth_draw.txt
     - config/symbols/lib_math.txt
+    - config/symbols/menu_greeting.txt
+    - config/symbols/menu_scene_intro.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
@@ -258,6 +294,122 @@ segments:
     align: 4
     subsegments:
       - [0x000000, asm, "000000"]
-      - [0x06E200, data, "06E200"] # behind the last function's return at 0x4212F8
-      - [0x07D48C, databin, "07D48C"] # the last 3 bytes: the file ends inside a word
+      - [0x068E08, c, menu/greeting]
+      - [0x0697D8, asm, "0697D8"]
+      - [0x06C9D8, c, menu/scene_intro]
+      - [0x06E200, data, "06E200"] # 0x421300, behind the last function's return at 0x4212F8
+
+  # The overlay was linked from 12 source files, each with its .data in front of its .rodata: one segment for each.
+  - name: mode_main_data
+    type: code
+    start: 0x06E280
+    vram: 0x00421380
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06E280, data, "06E280"]
+      - [0x06E2C0, rodata, "06E2C0"]
+  - name: mode_title_data
+    type: code
+    start: 0x06EB00
+    vram: 0x00421C00
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06EB00, data, "06EB00"]
+      - [0x06EB10, rodata, "06EB10"]
+  - name: mode_3_data
+    type: code
+    start: 0x06EB94
+    vram: 0x00421C94
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06EB94, data, "06EB94"]
+      - [0x06EBF8, rodata, "06EBF8"]
+  - name: mode_4_data
+    type: code
+    start: 0x070014
+    vram: 0x00423114
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x070014, data, "070014"]
+      - [0x070030, rodata, "070030"]
+  - name: mode_5_data
+    type: code
+    start: 0x071E20
+    vram: 0x00424F20
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x071E20, rodata, "071E20"]
+  - name: mode_6_data
+    type: code
+    start: 0x0732E8
+    vram: 0x004263E8
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x0732E8, data, "0732E8"]
+      - [0x0732F0, rodata, "0732F0"]
+  - name: mode_7_data
+    type: code
+    start: 0x07422C
+    vram: 0x0042732C
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x07422C, data, "07422C"]
+      - [0x074240, rodata, "074240"]
+  - name: mode_8_data
+    type: code
+    start: 0x0748C8
+    vram: 0x004279C8
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x0748C8, data, "0748C8"]
+      - [0x0748E0, rodata, "0748E0"]
+  - name: mode_9_data
+    type: code
+    start: 0x075E48
+    vram: 0x00428F48
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x075E48, data, "075E48"]
+      - [0x075E50, rodata, "075E50"]
+  - name: mode_10_data
+    type: code
+    start: 0x077470
+    vram: 0x0042A570
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x077470, data, "077470"]
+      - [0x0774A0, rodata, "0774A0"]
+  - name: mode_11_data
+    type: code
+    start: 0x078A70
+    vram: 0x0042BB70
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x078A70, data, "078A70"]
+      - [0x078A90, rodata, "078A90"]
+  - name: mode_12_data
+    type: code
+    start: 0x07CC70
+    vram: 0x0042FD70
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x07CC70, .data, menu/greeting]
+      - [0x07CC74, data, "07CC74"]
+      - [0x07CC78, .data, menu/scene_intro]
+      - [0x07CC80, rodata, "07CC80"] # table of GreetingMode_Run
+      - [0x07CCF0, .rodata, menu/greeting]
+      - [0x07CD68, rodata, "07CD68"]
+      - [0x07D3C0, .rodata, menu/scene_intro]
   - [0x07D48F]

@@ -84,7 +84,7 @@ void StgCol_InitSegWork(TraceWork *work, ColSeg *seg) {
     memset(work, 0, sizeof(*work));
     work->seg = *seg;
     ColBox_FromSeg(&work->box, seg);
-    work->dist = func_0029E000(seg->from, seg->to);
+    work->dist = Vec_GetDistance(seg->from, seg->to);
     ColRay_FromSeg(&work->ray, seg);
     work->dist = FAR;
     work->obj = -1;

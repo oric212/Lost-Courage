@@ -120,7 +120,7 @@ void func_00208AA0(s32 side, f32 *speed);
 void func_00208BE0(s32 side, f32 *dir);
 void Side_GetNodePos(s32 side, f32 *pos, s32 bone);
 s32 func_0020B268(s32 side);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 f32 Vec_Length(f32 *v); /* the length */
 
 extern VuMtx *gCamera; /* the camera: from the world to the view */
@@ -564,7 +564,7 @@ void BubbleList_Draw(Bubble *first) {
     VuVec pos;
     Bubble *bubble;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (bubble = first; bubble != NULL; bubble = bubble->next) {
         if (bubble->isUsed) {
             sceVu0CopyVector(pos, bubble->pos);

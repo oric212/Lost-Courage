@@ -55,7 +55,7 @@ typedef struct {
 f32 func_0020A068(s32 side);
 void func_00208B40(s32 side, f32 *move);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0029E038(f32 *out, f32 *v, f32 *axis, f32 angle);
+void Vec_TurnAround(f32 *out, f32 *v, f32 *axis, f32 angle);
 f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
@@ -126,7 +126,7 @@ f32 ShotShake_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 s
         turn = angle > maxTurn ? maxTurn : angle;
         Vec3_Cross(axis, front, diff);
         Vec3_Normalize(axis, axis);
-        func_0029E038(turned, front, axis, turn);
+        Vec_TurnAround(turned, front, axis, turn);
         Vec3_Normalize(turned, turned);
     } else {
         dist = 0.0f;

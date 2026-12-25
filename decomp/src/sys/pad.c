@@ -25,8 +25,8 @@ s32 scePad2Read(s32 socket, void *data);
 s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
 s32 scePad2GetState(s32 socket);
 
-void func_0028C7D8(void); /* asks both controllers for their motors */
-void func_0028C890(void); /* moves the motors */
+void PadVib_Init(void); /* asks both controllers for their motors */
+void PadVib_Update(void); /* moves the motors */
 
 
 s32 D_00387D58 = 1;
@@ -81,7 +81,7 @@ void Pad_Init(void) {
         if (gPad[i].state == STATE_READY) { \
             switch (gPad[i].step) { \
             case 0: \
-                func_0028C7D8(); \
+                PadVib_Init(); \
                 /* fallthrough */ \
             case 1: \
                 gPad[i].ret = scePad2GetButtonProfile(gPad[i].socket, gPad[i].profile); \
@@ -127,7 +127,7 @@ void Pad_Init(void) {
             PAD_CLEAR_DATA(i); \
         } \
     } \
-    func_0028C890()
+    PadVib_Update()
 
 void Pad_Update(void) {
     PAD_UPDATE(REPEAT_FIRST);

@@ -17,7 +17,7 @@
 #define MODEL_CLIPS 0x8 /* cuts what crosses the edge of the view */
 #define SCREEN_MAX 0xFFEF
 
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 void func_00312668(f32 *out, f32 *a, f32 *b); /* product of each part (guess) */
 
 s32 ModelPoly_ClipPlane(f32 *plane, s32 num, PolyVtx *poly);
@@ -182,7 +182,7 @@ void EftModel_DrawClipped(EftModel *model) {
     layer = model->layer;
     offset = model->offset;
     range = model->range;
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (i = 0; i < meshNum; i++, mesh++) {
         ModelTri *tri = &tris[mesh->first];
 
@@ -242,7 +242,7 @@ void EftModel_WriteClipped(EftModel *model, u8 isBlended) {
     vtx = model->vtx;
     tex = model->tex;
     range = model->range;
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (i = 0; i < meshNum; i++, mesh++) {
         ModelTri *tri = &tris[mesh->first];
 
@@ -314,7 +314,7 @@ void EftModel_DrawWhole(EftModel *model) {
     layer = model->layer;
     offset = model->offset;
     range = model->range;
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (i = 0; i < meshNum; i++, mesh++) {
         ModelTri *tri = &tris[mesh->first];
 
@@ -391,7 +391,7 @@ void EftModel_WriteWhole(EftModel *model, u8 isBlended) {
     vtx = model->vtx;
     tex = model->tex;
     range = model->range;
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (i = 0; i < meshNum; i++, mesh++) {
         ModelTri *tri = &tris[mesh->first];
 

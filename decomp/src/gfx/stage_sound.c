@@ -15,7 +15,7 @@ typedef struct {
     void (*update)(void);
 } StageSound; /* 0x20 */
 
-void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch);
+void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch);
 f32 func_0020B4E8(void);
 void Map_Play(s32 id);
 void Map_Stop(void);
@@ -99,7 +99,7 @@ void StageSound_Update2(void) {
     if (SOUND->timer <= 0) {                                                                      \
         SOUND->timer = rand() % 90 + 90;                                                          \
         volume = (s32)(rand() / 2147483647.0f * (range)) + (low);                                 \
-        func_00297FE0(2, 10, volume shift, rand() % 127, 0);                                      \
+        Sound_Play(2, 10, volume shift, rand() % 127, 0);                                      \
     }
 
 void StageSound_Update3(void) {
@@ -171,7 +171,7 @@ void StageSound_Update9(void) {
         getPos;                                                                                   \
         pos[1] = 0.0f;                                                                            \
         for (i = 0; i < COAST_POINT_NUM; i++) {                                                   \
-            dist = func_0029E000(point[i], pos);                                                  \
+            dist = Vec_GetDistance(point[i], pos);                                                  \
             if (dist < min) {                                                                     \
                 min = dist;                                                                       \
             }                                                                                     \

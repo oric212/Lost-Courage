@@ -40,15 +40,15 @@ typedef struct {
 
 ItemWish *gItemWish = NULL;
 
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
-void func_00298460(s32 id, s32 max, s32 num);                  /* gives the player an item */
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define SE_MOVE 0
 #define SE_OK 1
 #define SE_BACK 2
-#define PLAY_SE(se) func_00297FE0(0, se, 0x40, 0x40, 1)
+#define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
 #define LOAD_TEX(part)                              \
     tex = (ScreenTex *)ARCHIVE_PART(archive, part); \
@@ -191,7 +191,7 @@ void ItemWish_Control(void) {
                 }
                 for (i = 0; i < WISH_ITEMS; i++) {
                     if (gItemWish->chosen & (1 << i)) {
-                        func_00298460(gItemWish->id[i], gItemWish->item[gItemWish->id[i]].max, 1);
+                        SaveData_AddItem(gItemWish->id[i], gItemWish->item[gItemWish->id[i]].max, 1);
                     }
                 }
                 for (i = 0; i < DRAGON_BALLS; i++) {

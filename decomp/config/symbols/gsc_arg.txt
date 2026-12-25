@@ -1,0 +1,40 @@
+// Reading the values of the story's scripts. "GSC" is a guess from the head of the parts of a file, "GSAC" (0x2A0588).
+// 0x29FEB0, 0x29FED8, 0x29FF00: the next value of the command as a whole number, a decimal number or an address.
+// Kinds 0, 1, 2 are handed on; the kinds' names "int", "float", "string" stand in the data in front of them.
+Gsc_GetInt = 0x0029FEB0; // type:func // guess
+Gsc_GetFloat = 0x0029FED8; // type:func // guess
+Gsc_GetText = 0x0029FF00; // type:func // guess
+// 0x29FF20, 0x29FF60, 0x29FF98: the same; the argument comes back if there is no value.
+Gsc_GetIntOr = 0x0029FF20; // type:func // guess
+Gsc_GetFloatOr = 0x0029FF60; // type:func // guess
+Gsc_GetTextOr = 0x0029FF98; // type:func // guess
+// 0x29FFC8: goes on by one word if it is a value. 0x29FFF8: back to the word behind the command.
+Gsc_SkipConst = 0x0029FFC8; // type:func // guess
+Gsc_Rewind = 0x0029FFF8; // type:func // guess
+// 0x2A0010, 0x2A0038(letter, n): looks for a word of kind 8 with that letter, the n-th one, and goes on behind it.
+Gsc_HasOption = 0x002A0010; // type:func // guess
+Gsc_FindOption = 0x002A0038; // type:func // guess
+// 0x2A0218(letter): counts them.
+Gsc_CountOption = 0x002A0218; // type:func // guess
+// 0x2A0298: the next word is of kind 0xA, the number of a constant.
+Gsc_IsConst = 0x002A0298; // type:func // guess
+// 0x2A02D0(id): the high half only. 0x2A0450 compares it for all entries of a list.
+Gsc_GetIdGroup = 0x002A02D0; // type:func // guess
+// 0x2A0350, 0x2A0388(state): the address of the constant that the next word names; the second one goes on.
+Gsc_GetConst = 0x002A0350; // type:func // guess
+Gsc_ReadConst = 0x002A0388; // type:func // guess
+// 0x2A03C0(id): looks the function up in the table of commands.
+Gsc_FindCmd = 0x002A03C0; // type:func // guess
+// 0x2A0588(file, id): steps over parts with the head "GSAC" to the one with that number.
+Gsc_FindPart = 0x002A0588; // type:func // guess
+func_002A0100 = 0x002A0100; // type:func
+func_002A01A8 = 0x002A01A8; // type:func
+func_002A02B8 = 0x002A02B8; // type:func
+func_002A02C0 = 0x002A02C0; // type:func
+func_002A02E0 = 0x002A02E0; // type:func
+func_002A03F0 = 0x002A03F0; // type:func
+func_002A0410 = 0x002A0410; // type:func
+func_002A0450 = 0x002A0450; // type:func
+func_002A04E8 = 0x002A04E8; // type:func
+func_002A0508 = 0x002A0508; // type:func
+func_002A0548 = 0x002A0548; // type:func

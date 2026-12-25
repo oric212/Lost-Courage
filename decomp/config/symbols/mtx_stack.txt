@@ -1,0 +1,37 @@
+// The current matrix in vf28 to vf31 and the stack for it, 0x29C848 to 0x29E318: 0x29D548 keeps it at 0x38B100 + 0x40 * the number, 0x29D580 takes it back.
+// Vec_Length (0x29DFD0) stands in lib_math.txt.
+gMtxDepth = 0x00387DB0; // size:0x4 // guess
+gMtxStack = 0x0038B100; // guess
+Mtx24_Set = 0x0029C848; // type:func // guess
+Mtx20_Set = 0x0029C860; // type:func // guess
+Mtx24_Store = 0x0029C878; // type:func // guess
+Mtx20_Store = 0x0029C890; // type:func // guess
+Cur_SetUnit = 0x0029C8A8; // type:func // guess
+Cur_Move = 0x0029C8C0; // type:func // guess
+Cur_TurnZ = 0x0029C8E0; // type:func // guess
+Cur_MoveTurnOrder = 0x0029C980; // type:func // guess
+Cur_MoveTurn = 0x0029D2D8; // type:func // guess
+Cur_MoveTurnZ = 0x0029D488; // type:func // guess
+MtxStack_Reset = 0x0029D540; // type:func // guess
+MtxStack_Push = 0x0029D548; // type:func // guess
+MtxStack_Pop = 0x0029D580; // type:func // guess
+Cur_Store = 0x0029D5B0; // type:func // guess
+Cur_Set = 0x0029D5C8; // type:func // guess
+Cur_Scale = 0x0029D5E0; // type:func // guess
+Cur_Mul = 0x0029D680; // type:func // guess
+Cur_SetView = 0x0029D6E8; // type:func // guess
+Mtx24_SetProduct = 0x0029D8B8; // type:func // guess
+Mtx24_Get = 0x0029D920; // type:func // guess
+Mtx20_SetProduct = 0x0029D938; // type:func // guess
+Mtx20_Get = 0x0029D9A0; // type:func // guess
+Cur_MoveTurnZXY = 0x0029D9B8; // type:func // guess
+Turn_FromAxisAngle = 0x0029DB68; // type:func // guess
+Turn_Mul = 0x0029DC78; // type:func // guess
+Turn_ToMtx3 = 0x0029DD78; // type:func // guess
+Mtx3_Apply = 0x0029DE18; // type:func // guess
+Mtx_ApplyPoint = 0x0029DEB8; // type:func // guess
+Vec_GetDistance = 0x0029E000; // type:func // guess
+Vec_TurnAround = 0x0029E038; // type:func // guess
+Vec_TurnX = 0x0029E130; // type:func // guess
+Vec_TurnY = 0x0029E208; // type:func // guess
+Mtx_ProjectVec = 0x0029E2E0; // type:func // guess

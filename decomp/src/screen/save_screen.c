@@ -69,23 +69,23 @@ typedef struct {
 SaveScreen *gSaveScreen = NULL;
 
 /* The window with a text and, if wanted, yes and no. */
-void func_0029BB88(void *file, void *texts);
-void func_0029BD28(void);
-void func_0029C1E8(s32 isShown);
-void func_0029C550(s32 isClosing);
-s32 func_0029C640(s32 canGoBack); /* the answer; 0: none yet */
-void func_0029C7C0(s32 isQuestion);
-void func_0029C7E0(s32 a);
-void func_0029C800(s32 message);
-void func_0029C810(s32 a);
-void func_0029C820(s32 choice);
-s32 func_0029C830(void); /* it is closed */
+void YesNo_Init(void *file, void *texts);
+void YesNo_Term(void);
+void YesNo_Draw(s32 isShown);
+void YesNo_Move(s32 isClosing);
+s32 YesNo_Control(s32 canGoBack); /* the answer; 0: none yet */
+void YesNo_SetQuestion(s32 isQuestion);
+void YesNo_SetSmall(s32 a);
+void YesNo_SetMessage(s32 message);
+void YesNo_SetTitle(s32 a);
+void YesNo_SetChoice(s32 choice);
+s32 YesNo_IsClosed(void); /* it is closed */
 
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void Sound_Update(void);
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
 s32 func_0024B468(s32 story); /* the number of chapters in front of a story */
 
@@ -94,7 +94,7 @@ char *strcpy(char *dst, const char *src);
 extern SaveStory D_003B2600; /* the story as it goes on (guess) */
 
 #define SE_OK 1
-#define PLAY_SE(se) func_00297FE0(0, se, 0x40, 0x40, 1)
+#define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
 void SaveScreen_Init(void) {
     s32 i;
@@ -108,7 +108,7 @@ void SaveScreen_Init(void) {
     }
     gSaveScreen->archive = func_002B24C8(gSaveScreen->file, NULL, 0);
     gSaveScreen->texts = ARCHIVE_PART(gSaveScreen->archive, 2);
-    func_0029BB88(ARCHIVE_PART(gSaveScreen->archive, 1), gSaveScreen->texts);
+    YesNo_Init(ARCHIVE_PART(gSaveScreen->archive, 1), gSaveScreen->texts);
     gSaveScreen->state = SAVE_START;
     gSaveScreen->message = -1;
     gSaveData->story.story = D_003B2600.story;
@@ -129,7 +129,7 @@ void SaveScreen_Init(void) {
 }
 
 void SaveScreen_Term(void) {
-    func_0029BD28();
+    YesNo_Term();
     Mem_Free(gSaveScreen->archive);
     Mem_Free(gSaveScreen->file);
     Mem_Free(gSaveScreen);
@@ -142,18 +142,18 @@ void SaveScreen_Term(void) {
 /* Waits for the answer; after "no" the player is asked whether to leave without saving. */
 #define ASK_REST()                                \
     if (gSaveScreen->answer < 0) {                \
-        func_0029C820(1);                         \
+        YesNo_SetChoice(1);                         \
         gSaveScreen->state = SAVE_ASK_LEAVE;      \
         gSaveScreen->answer = 0;                  \
     } else {                                      \
-        gSaveScreen->answer = func_0029C640(0);   \
+        gSaveScreen->answer = YesNo_Control(0);   \
         gSaveScreen->wait = SAVE_WAIT_ANSWER;     \
     }
 
 #define WAIT_BUTTON()                                       \
     if (gPad[0].pressed & (PAD_CROSS | PAD_START)) {        \
         PLAY_SE(SE_OK);                                     \
-        func_0029C820(1);                                   \
+        YesNo_SetChoice(1);                                   \
         gSaveScreen->state = SAVE_ASK_LEAVE;                \
     }
 
@@ -163,15 +163,15 @@ void SaveScreen_Step(void) {
     }
     switch (gSaveScreen->state) {
     case SAVE_START:
-        func_0029C550(0);
-        func_0029C820(1);
-        func_0029C7E0(1);
-        func_0029C810(0);
+        YesNo_Move(0);
+        YesNo_SetChoice(1);
+        YesNo_SetSmall(1);
+        YesNo_SetTitle(0);
         gSaveScreen->answer = 0;
         gSaveScreen->state = SAVE_ASK;
         break;
     case SAVE_ASK:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0x1C;
         if (gSaveScreen->answer > 0) {
             if (--gSaveScreen->wait < 0) {
@@ -182,7 +182,7 @@ void SaveScreen_Step(void) {
         } else ASK_REST();
         break;
     case SAVE_CHECK:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0x22;
             if (Mc_GetInfo(0) && gSaveScreen->wait <= 0) {
@@ -199,12 +199,12 @@ void SaveScreen_Step(void) {
                             SET_STATE_WAIT(SAVE_NO_CARD);
                         } else {
                             gSaveScreen->state = SAVE_CHANGED;
-                            func_0029C820(1);
+                            YesNo_SetChoice(1);
                         }
                     }
                 } else if (gMcPort[0].format == 0) {
                     gSaveScreen->state = SAVE_ASK_FORMAT;
-                    func_0029C820(1);
+                    YesNo_SetChoice(1);
                 }
             }
         } else {
@@ -214,7 +214,7 @@ void SaveScreen_Step(void) {
                     SET_STATE_WAIT(SAVE_NO_CARD);
                 } else if (gMcPort[0].format == 0) {
                     gSaveScreen->state = SAVE_ASK_FORMAT;
-                    func_0029C820(1);
+                    YesNo_SetChoice(1);
                 } else if (Mc_IsError(gMcPort[0].result)) {
                     SET_STATE_WAIT(SAVE_NO_CARD);
                 } else if (gMcPort[0].result < 0) {
@@ -231,7 +231,7 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_CHANGED:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0x18;
         if (gSaveScreen->answer > 0) {
             if (--gSaveScreen->wait < 0) {
@@ -240,20 +240,20 @@ void SaveScreen_Step(void) {
                 Mc_CheckWait(0);
             }
         } else if (gSaveScreen->answer < -1) {
-            func_0029C820(1);
+            YesNo_SetChoice(1);
             gSaveScreen->state = SAVE_ASK_LEAVE;
             gSaveScreen->answer = 0;
         } else {
-            gSaveScreen->answer = func_0029C640(0);
+            gSaveScreen->answer = YesNo_Control(0);
             gSaveScreen->wait = SAVE_WAIT_ANSWER;
         }
         break;
     case SAVE_ASK_FORMAT:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0xD;
         Mc_CheckWait(0);
         if (Mc_IsError(gMcPort[0].result)) {
-            func_0029C7C0(0);
+            YesNo_SetQuestion(0);
             gSaveScreen->message = 5;
             SET_STATE_WAIT(SAVE_NO_CARD);
             gSaveScreen->answer = 0;
@@ -265,7 +265,7 @@ void SaveScreen_Step(void) {
         } else ASK_REST();
         break;
     case SAVE_FORMAT:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0xC;
             if (Mc_GetInfo(0) && gSaveScreen->wait <= 0) {
@@ -285,7 +285,7 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_ASK_OVERWRITE:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0x15;
         Mc_CheckWait(0);
         if (Mc_IsError(gMcPort[0].result)) {
@@ -299,7 +299,7 @@ void SaveScreen_Step(void) {
         } else ASK_REST();
         break;
     case SAVE_CREATE:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0x1D;
             if (Mc_GetInfo(0) && gSaveScreen->wait <= 0) {
@@ -319,7 +319,7 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_WRITE:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0x1D;
             if (Mc_GetInfo(0) && gSaveScreen->wait <= 0) {
@@ -339,7 +339,7 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_FIND:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 0x22;
         if (!Mc_FindSave(0, 1)) {
             if (Mc_IsError(gMcPort[0].result)) {
@@ -352,12 +352,12 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_NO_SPACE:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 0x10;
         WAIT_BUTTON();
         break;
     case SAVE_WRITTEN:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         if (--gSaveScreen->wait >= 0) {
             gSaveScreen->message = 0x1E;
         } else {
@@ -365,12 +365,12 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_FAILED:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 0x1F;
         WAIT_BUTTON();
         break;
     case SAVE_FORMATTED:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         Mc_CheckWait(0);
         if (Mc_IsError(gMcPort[0].result)) {
             SET_STATE_WAIT(SAVE_NO_CARD);
@@ -382,34 +382,34 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_NOT_FORMATTED:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 0xF;
         WAIT_BUTTON();
         break;
     case SAVE_NO_CARD:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 5;
         if (gPad[0].pressed & (PAD_CROSS | PAD_START)) {
             PLAY_SE(SE_OK);
             gSaveScreen->state = SAVE_ASK_LEAVE;
-            func_0029C820(1);
+            YesNo_SetChoice(1);
             gSaveScreen->answer = 0;
         }
         break;
     case SAVE_STATE_2:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 7;
         WAIT_BUTTON();
         break;
     case SAVE_CLOSE:
-        func_0029C7C0(0);
-        func_0029C550(1);
+        YesNo_SetQuestion(0);
+        YesNo_Move(1);
         gSaveScreen->state = SAVE_CLOSING;
         break;
     case SAVE_CLOSING:
-        func_0029C7C0(0);
-        func_0029C640(0);
-        if (func_0029C830()) {
+        YesNo_SetQuestion(0);
+        YesNo_Control(0);
+        if (YesNo_IsClosed()) {
             gSaveScreen->state = SAVE_OVER;
             gSaveScreen->flags |= SAVE_DONE;
             gSaveScreen->flags |= SAVE_LEAVE;
@@ -417,32 +417,32 @@ void SaveScreen_Step(void) {
         }
         break;
     case SAVE_ASK_LEAVE:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0x2F;
         if (gSaveScreen->answer > 0) {
             gSaveScreen->state = SAVE_CLOSE;
             gSaveScreen->answer = 0;
         } else if (gSaveScreen->answer < 0) {
             if (--gSaveScreen->wait < 0) {
-                func_0029C820(1);
+                YesNo_SetChoice(1);
                 SET_STATE_WAIT(SAVE_ASK);
                 gSaveScreen->answer = 0;
                 Mc_ResetStep();
             }
         } else {
-            gSaveScreen->answer = func_0029C640(0);
+            gSaveScreen->answer = YesNo_Control(0);
             gSaveScreen->wait = SAVE_WAIT_ANSWER;
         }
         break;
     case SAVE_NEEDED:
-        func_0029C7C0(0);
+        YesNo_SetQuestion(0);
         gSaveScreen->message = 0x22;
         if (!Mc_GetNeeded(0, &gSaveScreen->save)) {
             if (gMcPort[0].type != CARD_PS2) {
                 SET_STATE_WAIT(SAVE_NO_CARD);
             } else if (gMcPort[0].format == 0) {
                 gSaveScreen->state = SAVE_ASK_FORMAT;
-                func_0029C820(1);
+                YesNo_SetChoice(1);
             } else if (Mc_IsError(gMcPort[0].result)) {
                 SET_STATE_WAIT(SAVE_NO_CARD);
             }
@@ -451,15 +451,15 @@ void SaveScreen_Step(void) {
                 SET_STATE_WAIT(SAVE_NO_SPACE);
             } else {
                 SET_STATE_WAIT(SAVE_ASK_REPAIR);
-                func_0029C820(1);
+                YesNo_SetChoice(1);
             }
         } else {
             SET_STATE_WAIT(SAVE_ASK_OVERWRITE);
-            func_0029C820(1);
+            YesNo_SetChoice(1);
         }
         break;
     case SAVE_ASK_REPAIR:
-        func_0029C7C0(1);
+        YesNo_SetQuestion(1);
         gSaveScreen->message = 0x15;
         Mc_CheckWait(0);
         if (Mc_IsError(gMcPort[0].result)) {
@@ -473,8 +473,8 @@ void SaveScreen_Step(void) {
         } else ASK_REST();
         break;
     }
-    func_0029C800(gSaveScreen->message);
-    func_0029C1E8(1);
+    YesNo_SetMessage(gSaveScreen->message);
+    YesNo_Draw(1);
 }
 
 s32 SaveScreen_Run(void) {
@@ -484,7 +484,7 @@ s32 SaveScreen_Run(void) {
         Gfx_ShowFrame();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         ScreenFade_Update();
         func_002A0800();
         SaveScreen_Step();

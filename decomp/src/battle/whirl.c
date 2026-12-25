@@ -722,7 +722,7 @@ void Whirl_DrawPointQuads(WhirlWork *work, s32 layer, u8 isOutward, u8 isMirrore
             st[1].z = work->st[part->frame][0];
             st[1].w = work->st[part->frame][3];
         }
-        func_0029D920(view.m);
+        Mtx24_Get(view.m);
         Whirl_DrawQuad(part->quad, view, st[0], st[1], *(EmitVec *)part->color, layer, isFront, tex);
     }
 }
@@ -761,7 +761,7 @@ void Whirl_DrawLineQuads(WhirlWork *work, s32 layer, u8 isMirrored, f32 offsetX,
             st[1].z = work->st[part->frame][0];
             st[1].w = work->st[part->frame][3];
         }
-        func_0029D920(view.m);
+        Mtx24_Get(view.m);
         Whirl_DrawQuad(part->quad, view, st[0], st[1], *(EmitVec *)part->color, layer, isFront, tex);
     }
 }

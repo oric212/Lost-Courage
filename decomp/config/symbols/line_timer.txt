@@ -1,0 +1,5 @@
+// line_timer.c, 0x28C760 to 0x28C7D8: timer 1 (0x10000800 count, 0x10000810 mode), set to count horizontal blanks.
+// Gfx_InitQueue sets it up, Gfx_ShowFrame starts it, Gfx_WaitFrame waits for 400 lines before sceGsSyncV.
+LineTimer_Init = 0x0028C760; // type:func // guess
+LineTimer_Start = 0x0028C778; // type:func // guess
+LineTimer_Wait = 0x0028C790; // type:func // guess

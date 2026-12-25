@@ -1,0 +1,3 @@
+// rand_mt.c, 0x28C718 to 0x28C760: hands a seed to init_genrand, and gives the result of genrand_int32.
+RandMt_Seed = 0x0028C718; // type:func // guess
+RandMt_Get = 0x0028C738; // type:func // guess

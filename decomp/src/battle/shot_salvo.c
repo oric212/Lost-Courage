@@ -61,7 +61,7 @@ typedef struct {
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
-void func_0027BCC0(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+void WarpRing_Add(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
 void ShotSalvo_Init(EftTask *task, void *param);
 void ShotSalvo_Term(EftTask *task);
@@ -280,8 +280,8 @@ void ShotSalvo_Update(EftTask *task) {
         }
         ShotEvent_TellKeep(slot->req.side);
         if (work->flags & FLAG_TINT) {
-            func_0027BCC0(slot->req.side, work->path, 0.6f, 10.0f, 50.0f, 15.0f, 0.3f);
-            func_0027BCC0(slot->req.side, work->path, 0.3f, 10.0f, 30.0f, 20.0f, 0.4f);
+            WarpRing_Add(slot->req.side, work->path, 0.6f, 10.0f, 50.0f, 15.0f, 0.3f);
+            WarpRing_Add(slot->req.side, work->path, 0.3f, 10.0f, 30.0f, 20.0f, 0.4f);
             work->tint = 1.0f;
             work->tintTime = 15.0f;
         }

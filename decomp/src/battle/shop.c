@@ -132,14 +132,14 @@ void VifList_Reset(void);
 void SpuMem_Push(void);
 void SpuMem_Pop(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297A60(s32 a, s32 b);
-void func_00297EC8(void);
-void func_00298460(s32 id, s32 max, s32 num); /* gives the player an item */
-void func_002984E0(s32 zeni);                 /* and money */
+void Sound_Update(void);
+void Sound_LoadBank(s32 a, s32 b);
+void Sound_FreeBank(void);
+void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
+void SaveData_AddZeni(s32 zeni);                 /* and money */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_00298130(s32 a, s32 b);
 void func_00298158(s32 a);
 
@@ -147,7 +147,7 @@ void func_00298158(s32 a);
 #define SE_OK 1
 #define SE_BACK 2
 #define SE_NO 7
-#define PLAY_SE(se) func_00297FE0(0, se, 0x40, 0x40, 1)
+#define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
 /* The guide says a text. */
 #define SHOP_SAY() ScreenVoice_Play(gShop->voiceTexts, 0x36CE, 0x3AE7, 0, gShop->text)
@@ -343,16 +343,16 @@ void Shop_StepAnims(void) {
 
     if (Movie_GetFlags(&gShop->anim[1]) & MOVIE_SOUND_N(0)) {
         if (gGameWork->unk1C == 5) {
-            func_00297FE0(2, 2, 0x40, 0x40, 1);
+            Sound_Play(2, 2, 0x40, 0x40, 1);
         } else {
-            func_00297FE0(4, 2, 0x40, 0x40, 1);
+            Sound_Play(4, 2, 0x40, 0x40, 1);
         }
     }
     if (Movie_GetFlags(&gShop->anim[1]) & MOVIE_SOUND_N(1)) {
         if (gGameWork->unk1C == 5) {
-            func_00297FE0(2, 3, 0x40, 0x40, 1);
+            Sound_Play(2, 3, 0x40, 0x40, 1);
         } else {
-            func_00297FE0(4, 3, 0x40, 0x40, 1);
+            Sound_Play(4, 3, 0x40, 0x40, 1);
         }
     }
     for (i = 0; i < SHOP_ANIMS; i++) {
@@ -1102,7 +1102,7 @@ void Shop_Control(s32 *isOpen) {
                 if (gShop->answer == 0) {
                     if (gShop->flags & SHOP_SELL) {
                         SAVE_ITEM(id).unk2 -= gShop->count;
-                        func_002984E0(gShop->count * gShop->item[id].sellPrice);
+                        SaveData_AddZeni(gShop->count * gShop->item[id].sellPrice);
                         if (SAVE_ITEM(id).unk0 & SAVE_ITEM_NEW) {
                             SAVE_ITEM(id).unk0 &= ~SAVE_ITEM_NEW;
                         }
@@ -1113,15 +1113,15 @@ void Shop_Control(s32 *isOpen) {
                         }
                         Shop_ListSell();
                     } else {
-                        func_00298460(id, gShop->item[id].max, gShop->count);
+                        SaveData_AddItem(id, gShop->item[id].max, gShop->count);
                         gSaveData->zeni -= gShop->count * PRICE(id);
                     }
                     gShop->flags |= SHOP_DONE;
                     gShop->scene = SCENE_ASKED;
                     if (gGameWork->unk1C == 5) {
-                        func_00297FE0(2, 1, 0x40, 0x40, 1);
+                        Sound_Play(2, 1, 0x40, 0x40, 1);
                     } else {
-                        func_00297FE0(4, 1, 0x40, 0x40, 1);
+                        Sound_Play(4, 1, 0x40, 0x40, 1);
                     }
                 } else {
                     PLAY_SE(SE_BACK);
@@ -1194,7 +1194,7 @@ void Shop_StepScene(s32 *isOpen) {
         if ((gPad[0].pressed & PAD_CROSS) && Movie_TakesPad(&gShop->anim[1])) {
             gShop->text = 3;
             SHOP_SAY();
-            func_00298460(SHOP_RANK_CARD, gShop->item[SHOP_RANK_CARD].max, 1);
+            SaveData_AddItem(SHOP_RANK_CARD, gShop->item[SHOP_RANK_CARD].max, 1);
             PLAY_SE(SE_OK);
             gShop->scene++;
         }
@@ -1300,7 +1300,7 @@ s32 Shop_Run(void) {
     s32 isOpen = 1;
 
     SpuMem_Push();
-    func_00297A60(0x33E8, 0);
+    Sound_LoadBank(0x33E8, 0);
     Shop_Init(0);
     VifList_Reset();
     ScreenFade_In(0, 0, 0);
@@ -1308,7 +1308,7 @@ s32 Shop_Run(void) {
         Gfx_ShowFrame();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         ScreenFade_Update();
         Shop_StepAnims();
         if (gShop->scene != SCENE_NONE) {
@@ -1340,7 +1340,7 @@ s32 Shop_Run(void) {
     }
     Shop_Term();
     VifList_Reset();
-    func_00297EC8();
+    Sound_FreeBank();
     SpuMem_Pop();
     if (gGameWork->unk1C != 5) {
         func_00298158(1);

@@ -95,13 +95,13 @@ void ModelLoad_Term(void);
 void CharaDraw_Update(void);
 void CharaDraw_SetViews(s32 side, s32 a, f32 b);
 void CharaDraw_Draw(s32 a);
-void func_0027D7B8(s32 a);
+void Bloom_ClearTrail(s32 a);
 void func_00280CD8(void);
 void func_00280DE8(void);
-void func_00284CD8(void);
-void func_00284E68(s32 a, s32 b, f32 c);
-u32 func_0028C648(void);
-void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
+void Curtain_StepLast(void);
+void Curtain_Start(s32 a, s32 b, f32 c);
+u32 Pad_GetMissing(void);
+void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_002A85B0(void);
 void func_002A85D0(void);
 void func_002A8648(void);
@@ -203,7 +203,7 @@ s32 ModelTest_Step(void) {
         FreeCam_ResetAngle();
     }
     if (gPad[0].pressed & 0x3000) {
-        func_00297FE0(0, 2, 0x40, 0x40, 1);
+        Sound_Play(0, 2, 0x40, 0x40, 1);
         return 1;
     }
     return 0;
@@ -261,7 +261,7 @@ s32 ModelTest_Show(s32 idx) {
     switch (gModelTest->state) {
     case 0:
         gBattle->flags &= ~0x100;
-        func_0027D7B8(1);
+        Bloom_ClearTrail(1);
         ModelTest_Load(idx * 9 + 0xACBB);
         gModelTest->fade = 0;
         gModelTest->state++;
@@ -375,7 +375,7 @@ void BattleState_Exit(void) {
 
 /* Pauses the battle when a player asks for it. */
 s32 BattleState_CheckPause(void) {
-    switch (func_0028C648()) {
+    switch (Pad_GetMissing()) {
     case 1:
         if (!(gBattle->flags & 0x100)) {
             gBattleState->players.pausedBy = 0;
@@ -415,7 +415,7 @@ s32 BattleState_Next(void) {
     s32 next;
 
     if (!gBattleState->unk110) {
-        func_00284E68(0, 1, 1.0f);
+        Curtain_Start(0, 1, 1.0f);
         gBattleState->unk110 = 1;
     }
     next = BattleState_Call(gBattleState->table[gBattleState->phase].next, gBattleState->phase);
@@ -445,7 +445,7 @@ s32 BattleState_Next(void) {
     if (!(gBattle->flags & 0x2000)) {
         BattleHud_Draw();
     }
-    func_00284CD8();
+    Curtain_StepLast();
     if (Menu_IsDirty()) {
         Menu_Draw();
     }

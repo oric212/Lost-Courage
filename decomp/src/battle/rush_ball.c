@@ -49,7 +49,7 @@ s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 side); /* events of the fighter's motion */
 s32 Side_GetOther(s32 side); /* the other side */
 void func_00208B40(s32 side, f32 *move);
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void RushBall_Init(EftTask *task, void *param);
 void RushBall_Term(EftTask *task);
@@ -103,7 +103,7 @@ void RushBall_Move(RushBall *ball, s32 side, f32 *offset, u8 homing) {
         }
         Vec3_Cross(axis, ball->dir, diff);
         Vec3_Normalize(axis, axis);
-        func_0029E038(ball->dir, ball->dir, axis, angle);
+        Vec_TurnAround(ball->dir, ball->dir, axis, angle);
         Vec3_Normalize(ball->dir, ball->dir);
     }
     Vec4_Copy(ball->prevPos, ball->pos);

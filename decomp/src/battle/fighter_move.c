@@ -81,7 +81,7 @@ s32 Stage_GetWater(f32 *height); /* of the water */
 void ColSeg_Set(ColSeg *seg, f32 *from, f32 *to);
 void Quat_FromAxisAngle(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
 f32 Vec_Length(f32 *v); /* length */
-void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
+void Vec_TurnY(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 
 void Fighter_GetOldPos(Fighter *fighter, f32 *out, s32 step);
 void func_0020EB10(Fighter *fighter, f32 *way, s32 from, s32 to);
@@ -227,8 +227,8 @@ void func_0020D860(Fighter *fighter) {
         if (oldWay[2] * now[0] - oldWay[0] * now[2] < 0.0f) {
             angle = -angle;
         }
-        func_0029E208(body->unk20, body->unk20, angle);
-        func_0029E208(body->unk30, body->unk30, angle);
+        Vec_TurnY(body->unk20, body->unk20, angle);
+        Vec_TurnY(body->unk30, body->unk30, angle);
         body->angle[1] = Angle_Wrap(body->angle[1] + angle);
         body->yaw = Angle_Wrap(body->yaw + angle);
     }

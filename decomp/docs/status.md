@@ -7,14 +7,24 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 81.90 % | 0 % |
-| Functions that match | 5,895 | 0 |
-| Written, but not matching yet | 80 | 0 |
-| Not begun | about 1,060 | about 494 |
+| Game code in C | 87.64 % | 1.78 % |
+| Functions that match | 6,293 | 15 |
+| Written, but not matching yet | 87 | 1 |
+| Not begun | about 755 | 460 |
 
 ## What is done
 
-Everything from 0x100258 to 0x2634F0 is written in C, then the player of the menus' movies and the drawing of the stage from 0x26BB48 to 0x278C80, and memory card, memory and controllers from 0x288340 to 0x28C648:
+In C are:
+
+| From | To | |
+| --- | --- | --- |
+| 0x100258 | 0x2634F0 | start-up, battle, effects, fighters, menu screens, models |
+| 0x26BB48 | 0x2806E0 | moving pictures of the menus, stage, effects over the screen |
+| 0x288340 | 0x29FEB0 | memory card, memory, controllers, collisions, sound, loading, scripts |
+| 0x41BF08 | 0x41C8D8 | overlay: greeting |
+| 0x41FAD8 | 0x421300 | overlay: introduction to a scene |
+
+In more detail:
 
 - start-up, files, streamed sound
 - the frame of a battle: set-up, phases, menus, on-screen display
@@ -29,6 +39,8 @@ Everything from 0x100258 to 0x2634F0 is written in C, then the player of the men
 - the memory card, allocation, transfers and controllers
 - the cameras: recorded, shaken, moved with the pad, one or two views; the fighters' models with their motions, marks and glow, and the models of the scenes
 - the drawing of the stage: its file, zones, things that move or break, light and sounds; pictures on the screen
+- effects over the whole screen: motion blur, bloom, outlines, ripples and others
+- shapes for collisions, bodies that push each other, rotations, matrices, the calls to the sound processor, the loading screen, the player of the scripts
 - the player of the menus' moving pictures (converted Flash movies), and the change of the two frame buffers
 
 [text_map.md](text_map.md) lists every file with its address range.
@@ -37,8 +49,9 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The rest of the main executable: 0x2634F0 to 0x26BB48 (models), 0x278C80 to 0x288340 (drawing), 0x28C648 to 0x2B2388. Helpers are at work on all of it; their files that are not linked yet are not in the repository.
-2. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
+1. The rest of the main executable: 0x2634F0 to 0x26BB48 (models), 0x2806E0 to 0x288340 (drawing), 0x29FEB0 to 0x2B2388 (texts, story). Helpers are at work on all of it; their files that are not linked yet are not in the repository.
+2. The overlay, one block for each original file ([text_map.md](text_map.md)). Its files are in `src/menu/`; `greeting.c` and `scene_intro.c` are the models.
+3. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
 
 Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.
 

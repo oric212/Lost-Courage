@@ -26,7 +26,7 @@ void Map_Stop(void);
 void Map_SetVolume(s32 volume);
 void Bgm_UpdateVolume(void);
 s32 rand(void);
-void func_002979F0(s32 isStereo);
+void Sound_SetStereo(s32 isStereo);
 
 s32 func_002A0D58(u32 *text);                      /* its width */
 s32 func_002A0EA8(u32 *text);                      /* its lines */
@@ -1094,7 +1094,7 @@ s32 func_0024B468(s32 num) {
 
 void ScreenOption_Apply(void) {
     Bgm_UpdateVolume();
-    func_002979F0(gSaveData->mono ^ 1);
+    Sound_SetStereo(gSaveData->mono ^ 1);
 }
 
 /* Whether a character can carry an item. */

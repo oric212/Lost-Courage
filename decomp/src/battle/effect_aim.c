@@ -35,7 +35,7 @@ s32 func_0020A440(s32 side); /* sees the other side */
 s32 Side_GetOther(s32 side); /* the other side */
 void func_002096C0(s32 side, f32 *dir, f32 *pos);
 void func_002088F0(s32 side, f32 *angle);
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void *BtlView_Get(void) {
     return gBattleView->view;
@@ -143,7 +143,7 @@ void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTur
         turn = angle > maxTurn ? maxTurn : angle;
         Vec3_Cross(axis, front, diff);
         Vec3_Normalize(axis, axis);
-        func_0029E038(turned, front, axis, turn);
+        Vec_TurnAround(turned, front, axis, turn);
         Vec3_Normalize(turned, turned);
     } else {
         Vec4_Copy(turned, front);

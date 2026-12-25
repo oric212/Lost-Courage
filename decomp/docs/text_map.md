@@ -19,7 +19,24 @@ Inside the game's code, 0x26BB48 to 0x2712B0 is the only run of more than 0x3000
 
 ## Menu overlay (`BIN/DBZP.BIN`)
 
-Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (at least 494 functions, none using `$gp`), data to 0x43058F.
+Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (476 functions, none using `$gp`), data to 0x43058F.
+
+It was linked from 12 source files. Each has its variables and behind them its constants, so `config/DBZP.yaml` has one data segment for each:
+
+| Code | Variables | Constants |
+| --- | --- | --- |
+| 0x3B3100 to 0x3BB2A8 | 0x421380 | 0x4213C0 |
+| 0x3BB2A8 to 0x3BC6A0 | 0x421C00 | 0x421C10 |
+| 0x3BC6A0 to 0x3C6408 | 0x421C94 | 0x421CF8 |
+| 0x3C6408 to 0x3D1928 | 0x423114 | 0x423130 |
+| 0x3D1928 to 0x3D84C8 | none | 0x424F20 |
+| 0x3D84C8 to 0x3DC7A8 | 0x4263E8 | 0x4263F0 |
+| 0x3DC7A8 to 0x3E1AE0 | 0x42732C | 0x427340 |
+| 0x3E1AE0 to 0x3EA1C8 | 0x4279C8 | 0x4279E0 |
+| 0x3EA1C8 to 0x3F0748 | 0x428F48 | 0x428F50 |
+| 0x3F0748 to 0x402E58 | 0x42A570 | 0x42A5A0 |
+| 0x402E58 to 0x41BF08 | 0x42BB70 | 0x42BB90 |
+| 0x41BF08 to 0x421300 | 0x42FD70 | 0x42FD80 |
 
 ## Source files
 
@@ -337,6 +354,22 @@ The borders between these four are guesses, from their work variables and caller
 | 0x261060 | 0x2625D0 | `src/battle/scene_model.c` (the models of the scenes; both ends are guesses) |
 | 0x2625D0 | 0x2634F0 | `src/battle/chara_glow.c` (glow and pictures of a model; its original file probably goes on) |
 
+### Drawing over the whole screen
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x278C80 | 0x2793F0 | `src/gfx/packet.c` (building packets for the graphics chip) |
+| 0x2793F0 | 0x27A448 | `src/gfx/motion_blur.c` |
+| 0x27A448 | 0x27AC38 | `src/gfx/cross_fade.c` |
+| 0x27AC38 | 0x27BE68 | `src/gfx/warp_ring.c` |
+| 0x27BE68 | 0x27C4C8 | `src/gfx/depth_blur.c` |
+| 0x27C4C8 | 0x27DC10 | `src/gfx/bloom.c` |
+| 0x27DC10 | 0x27E968 | `src/gfx/outline.c` |
+| 0x27E968 | 0x27EDD0 | `src/gfx/sun_glare.c` |
+| 0x27EDD0 | 0x27F2C8 | `src/gfx/tone_curve.c` |
+| 0x27F2C8 | 0x27F7B0 | `src/gfx/part_glow.c` |
+| 0x27F7B0 | 0x2806E0 | `src/gfx/ripple.c` |
+
 ### Moving pictures of the menus
 
 Converted Flash movies. The borders between the movie files are guesses.
@@ -381,6 +414,50 @@ Converted Flash movies. The borders between the movie files are guesses.
 | 0x28BA70 | 0x28BC08 | `src/sys/mem.c` (allocation) |
 | 0x28BC08 | 0x28BCF8 | `src/sys/spu_mem.c` (places in the sound chip's memory) |
 | 0x28BCF8 | 0x28C648 | `src/sys/pad.c` (controllers) |
+
+### Collision shapes and random numbers
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x28C648 | 0x28C718 | `src/sys/pad_ready.c` (probably the last function of `pad.c`) |
+| 0x28C718 | 0x28C760 | `src/sys/rand_mt.c` |
+| 0x28C760 | 0x28C7D8 | `src/sys/line_timer.c` |
+| 0x28C7D8 | 0x28C948 | `src/sys/pad_vib.c` |
+| 0x28C948 | 0x28CEE8 | `src/sys/mt19937.c` (the public random number generator of that name) |
+| 0x28CEE8 | 0x28D260 | `src/gfx/col_box.c` |
+| 0x28D260 | 0x28D348 | `src/gfx/col_mesh.c` |
+| 0x28D348 | 0x28D520 | `src/gfx/col_obb.c` |
+| 0x28D520 | 0x28D968 | `src/gfx/col_box_test.c` |
+| 0x28D968 | 0x28DB98 | `src/gfx/col_tree.c` |
+| 0x28DB98 | 0x292750 | `src/gfx/col_obb_test.c` |
+| 0x292750 | 0x293BE0 | `src/gfx/col_sweep.c` |
+| 0x293BE0 | 0x294788 | `src/gfx/col_sphere.c` |
+| 0x294788 | 0x295F80 | `src/gfx/col_shape.c` |
+| 0x295F80 | 0x297348 | `src/gfx/rigid_body.c` |
+| 0x297348 | 0x297420 | `src/sys/hermite.c` |
+
+### Sound, loading, matrices, scripts
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x297420 | 0x297908 | `src/sys/snd_rpc.c` (calls to the second processor) |
+| 0x297908 | 0x2982E8 | `src/sys/sound.c` |
+| 0x2982E8 | 0x298548 | `src/game/save_data.c` |
+| 0x298548 | 0x299A58 | `src/screen/loading.c` |
+| 0x299A58 | 0x29BAB0 | `src/sys/quat.c` |
+| 0x29BAB0 | 0x29BB88 | `src/sys/timer.c` |
+| 0x29BB88 | 0x29C848 | `src/screen/yes_no.c` |
+| 0x29C848 | 0x29E318 | `src/sys/mtx_stack.c` |
+| 0x29E318 | 0x29F080 | `src/gfx/draw_prog.c` (the programs of the vector unit) |
+| 0x29F080 | 0x29FC58 | `src/game/gsc.c` (the player of the scripts) |
+| 0x29FC58 | 0x29FEB0 | `src/sys/list.c` |
+
+### Screens of the overlay
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x41BF08 | 0x41C8D8 | `src/menu/greeting.c` (five spoken lines, and the function that runs this mode) |
+| 0x41FAD8 | 0x421300 | `src/menu/scene_intro.c` (introduction to one of 25 scenes) |
 
 ## Landmarks in the game's code
 

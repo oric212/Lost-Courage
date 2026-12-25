@@ -100,7 +100,7 @@ StageWeather *Stage_GetFx(s32 kind);
 s32 Stage_GetKind(void);
 s32 Stage_HasFlag10(void);
 void func_00282468(s32 *color);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 
 extern VuMtx *gCamera;
 
@@ -542,7 +542,7 @@ void WeatherPtcl_DrawAll(WeatherPtcl *ptcl, s32 num) {
     if (gCamera != NULL) {
         Mtx_Transpose(facing, *gCamera);
     }
-    func_0029D920(view);
+    Mtx24_Get(view);
     Mtx_MulVec4(cornerA, facing, cornerA);
     Mtx_MulVec4(cornerB, facing, cornerB);
     tex = gWeather->tex.entry;

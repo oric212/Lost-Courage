@@ -24,7 +24,7 @@
 #define SOUND_BYTES 16
 #define CRY_BYTES 4
 
-/* First argument of func_00297FE0: where it plays, and how. */
+/* First argument of Sound_Play: where it plays, and how. */
 #define PLAY_SOUND 1
 #define PLAY_CRY 2 /* guess */
 #define PLAY_VOICE 3 /* and 4: one for each fighter */
@@ -76,7 +76,7 @@ typedef struct {
 extern VuMtx *gCamera;
 
 void Voice_Play(s32 id, s32 volume);
-void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
+void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 s32 func_002127C0(Fighter *fighter); /* the camera is that of the fighter (guess) */
 s32 func_00210D98(Fighter *fighter);
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
@@ -134,7 +134,7 @@ void Fighter_AskSound(Fighter *fighter, s32 num) {
 }
 
 void func_0020FC88(s32 id) {
-    func_00297FE0(PLAY_SOUND | PLAY_STOP, id, 0, 0, 0);
+    Sound_Play(PLAY_SOUND | PLAY_STOP, id, 0, 0, 0);
 }
 
 /* Plays the sounds asked for and stops the lasting ones that are no longer asked for. */
@@ -169,16 +169,16 @@ void func_0020FCB0(Fighter *fighter) {
                     pitch = entry->pitchMin + range;
                     if (HAS_BIT(((SoundWork *)gBattle)->lasting, id)) {
                         if (!((SOUND(fighter)->playing[i] >> j) & 1)) {
-                            func_00297FE0(PLAY_SOUND | PLAY_LOOP, id, volume, pan, pitch);
+                            Sound_Play(PLAY_SOUND | PLAY_LOOP, id, volume, pan, pitch);
                             SOUND(fighter)->playing[i] |= bit;
                         }
                     } else if (entry->flags & 4) {
-                        func_00297FE0(PLAY_SOUND | PLAY_LOOP, id, volume, pan, pitch);
+                        Sound_Play(PLAY_SOUND | PLAY_LOOP, id, volume, pan, pitch);
                     } else {
-                        func_00297FE0(PLAY_SOUND, id, volume, pan, pitch);
+                        Sound_Play(PLAY_SOUND, id, volume, pan, pitch);
                     }
                 } else if ((SOUND(fighter)->playing[i] >> j) & 1) {
-                    func_00297FE0(PLAY_SOUND | PLAY_STOP, id, 0, 0, 0);
+                    Sound_Play(PLAY_SOUND | PLAY_STOP, id, 0, 0, 0);
                     SOUND(fighter)->playing[i] &= ~bit;
                 }
             }
@@ -198,7 +198,7 @@ void func_0020FF28(Fighter *fighter) {
                 s32 bit = 1 << j;
 
                 if (*playing & bit) {
-                    func_00297FE0(PLAY_SOUND | PLAY_STOP, i * 8 + j, 0, 0, 0);
+                    Sound_Play(PLAY_SOUND | PLAY_STOP, i * 8 + j, 0, 0, 0);
                     *playing &= ~bit;
                 }
             }
@@ -220,7 +220,7 @@ void Sound_PlayAt(f32 *pos, s32 id) {
         steps = 1;
     }
     range = entry->pitchMax - entry->pitchMin;
-    func_00297FE0(PLAY_SOUND, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
+    Sound_Play(PLAY_SOUND, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
 }
 
 /* Asks for a sound of the second kind. */
@@ -256,7 +256,7 @@ void func_00210110(Fighter *fighter) {
                         steps = 1;
                     }
                     range = entry->pitchMax - entry->pitchMin;
-                    func_00297FE0(PLAY_CRY, id, volume, pan,
+                    Sound_Play(PLAY_CRY, id, volume, pan,
                                   entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
                 }
             }
@@ -278,7 +278,7 @@ void func_002102B0(f32 *pos, s32 id, f32 near, f32 far) {
         steps = 1;
     }
     range = entry->pitchMax - entry->pitchMin;
-    func_00297FE0(PLAY_CRY, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
+    Sound_Play(PLAY_CRY, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
 }
 
 /* The voice at the start of a special attack (guess). */
@@ -301,7 +301,7 @@ void func_00210360(Fighter *fighter) {
         Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
         kind = side + PLAY_VOICE;
         if (fighter->input.unkBC >= 0) {
-            func_00297FE0(kind, voice + fighter->input.unkBC, volume, pan, 0);
+            Sound_Play(kind, voice + fighter->input.unkBC, volume, pan, 0);
         }
     }
 }
@@ -335,28 +335,28 @@ void func_00210410(Fighter *fighter) {
         kind = side + PLAY_VOICE;
         Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
         if (CharaMotion_HasMark(fighter->chara, 0x10000)) {
-            func_00297FE0(kind, voice, volume, pan, 0);
+            Sound_Play(kind, voice, volume, pan, 0);
         }
         if (CharaMotion_HasMark(fighter->chara, 0x20000)) {
             if (Large_GetFlags(fighter, attack) & 0x100) {
                 if (!(func_00210D98(fighter) & 0x80)) {
-                    func_00297FE0(kind, voice + 1, volume, pan, 0);
+                    Sound_Play(kind, voice + 1, volume, pan, 0);
                 }
             } else {
-                func_00297FE0(kind, voice + 1, volume, pan, 0);
+                Sound_Play(kind, voice + 1, volume, pan, 0);
             }
         }
         if (CharaMotion_HasMark(fighter->chara, 0x40000)) {
             if (Large_GetFlags(fighter, attack) & 0x200) {
                 if (!(func_00210D98(fighter) & 0x80)) {
-                    func_00297FE0(kind, voice + 2, volume, pan, 0);
+                    Sound_Play(kind, voice + 2, volume, pan, 0);
                 }
             } else {
-                func_00297FE0(kind, voice + 2, volume, pan, 0);
+                Sound_Play(kind, voice + 2, volume, pan, 0);
             }
         }
         if (CharaMotion_HasMark(fighter->chara, 0x80000)) {
-            func_00297FE0(kind, voice + 3, volume, pan, 0);
+            Sound_Play(kind, voice + 3, volume, pan, 0);
         }
     }
 }

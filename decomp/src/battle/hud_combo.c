@@ -17,8 +17,8 @@ typedef struct {
 
 extern ComboChar **gCharaModels;
 
-void func_0029BAC0(HudTimer *timer, f32 seconds, f32 start, f32 end);
-s32 func_0029BAF8(HudTimer *timer); /* 1: is over */
+void Timer_Start(HudTimer *timer, f32 seconds, f32 start, f32 end);
+s32 Timer_Step(HudTimer *timer); /* 1: is over */
 void Menu_DrawName(s32 x, s32 y, s32 idx, f32 part, s32 isRight);
 s32 func_0020A168(s32 fighter);
 s32 func_0020B6A0(s32 fighter);
@@ -31,8 +31,8 @@ s32 func_0020BDB0(s32 fighter);
 s32 func_0020BE00(s32 fighter);
 s32 func_0020BE80(s32 fighter);
 s32 func_0020C038(s32 fighter);
-void func_0029D548(void); /* keeps the matrix */
-void func_0029D580(s32 num);
+void MtxStack_Push(void); /* keeps the matrix */
+void MtxStack_Pop(s32 num);
 
 s32 HudNumber_Set(Sprite *dst, u32 value, s32 digits) {
     u32 unit[8] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000 };
@@ -143,11 +143,11 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
         Menu_SetUnk1C((*gCharaModels)[msg->fighter].unk5C);
         switch (msg->step) {
         case 0:
-            func_0029BAC0(&msg->timer, 0.1f, 0.0f, 1.0f);
+            Timer_Start(&msg->timer, 0.1f, 0.0f, 1.0f);
             msg->step++;
         case 1:
-            if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
-                func_0029BAC0(&msg->timer, 1.2f, 0.0f, 1.0f);
+            if (!(gBattle->flags & 0x100) && Timer_Step(&msg->timer)) {
+                Timer_Start(&msg->timer, 1.2f, 0.0f, 1.0f);
                 Menu_DrawName(x, y, msg->kind - 4, 1.0f, msg->side);
                 msg->step++;
             } else {
@@ -155,14 +155,14 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
             }
             break;
         case 2:
-            if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
-                func_0029BAC0(&msg->timer, 0.1f, 1.0f, 0.0f);
+            if (!(gBattle->flags & 0x100) && Timer_Step(&msg->timer)) {
+                Timer_Start(&msg->timer, 0.1f, 1.0f, 0.0f);
                 msg->step++;
             }
             Menu_DrawName(x, y, msg->kind - 4, 1.0f, msg->side);
             break;
         case 3:
-            if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
+            if (!(gBattle->flags & 0x100) && Timer_Step(&msg->timer)) {
                 return 1;
             }
             Menu_DrawName(x, y, msg->kind - 4, msg->timer.value, msg->side);
@@ -175,12 +175,12 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
         slide = -(f32)width;
         switch (msg->step) {
         case 0:
-            func_0029BAC0(&msg->timer, 0.1f, 1.0f, 0.0f);
+            Timer_Start(&msg->timer, 0.1f, 1.0f, 0.0f);
             msg->step++;
         case 1:
             if (!(gBattle->flags & 0x100)) {
-                if (func_0029BAF8(&msg->timer)) {
-                    func_0029BAC0(&msg->timer, 1.2f, 0.0f, 1.0f);
+                if (Timer_Step(&msg->timer)) {
+                    Timer_Start(&msg->timer, 1.2f, 0.0f, 1.0f);
                     msg->step++;
                     msg->pos.x = 0.0f;
                 } else {
@@ -189,24 +189,24 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
             }
             break;
         case 2:
-            if (!(gBattle->flags & 0x100) && func_0029BAF8(&msg->timer)) {
-                func_0029BAC0(&msg->timer, 0.1f, 0.0f, 1.0f);
+            if (!(gBattle->flags & 0x100) && Timer_Step(&msg->timer)) {
+                Timer_Start(&msg->timer, 0.1f, 0.0f, 1.0f);
                 msg->step++;
             }
             break;
         case 3:
             if (!(gBattle->flags & 0x100)) {
-                if (func_0029BAF8(&msg->timer)) {
+                if (Timer_Step(&msg->timer)) {
                     return 1;
                 }
                 msg->pos.x = slide * msg->timer.value;
             }
             break;
         }
-        func_0029D548();
+        MtxStack_Push();
         SpriteMtx_Translate(&msg->pos);
         Sprite_TransformNum(dst, 1, 2);
-        func_0029D580(1);
+        MtxStack_Pop(1);
     }
     return 0;
 }
@@ -305,10 +305,10 @@ f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter) {
         }
     }
     if (func_0020B7E0(fighter)) {
-        func_0029BAC0(&combo->damageTimer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&combo->damageTimer, 0.1f, 0.0f, 1.0f);
     }
-    if (func_0029BAF8(&combo->damageTimer) && combo->damageTimer.value == 1.0f) {
-        func_0029BAC0(&combo->damageTimer, 0.1f, 1.0f, 0.0f);
+    if (Timer_Step(&combo->damageTimer) && combo->damageTimer.value == 1.0f) {
+        Timer_Start(&combo->damageTimer, 0.1f, 1.0f, 0.0f);
     }
     Sprite_Clear(&sprite[6], 1);
     SpriteUv_Set(&sprite[0].uv, 0, height >> 1, width, height, 2);
@@ -327,10 +327,10 @@ f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter) {
         pos.y = 0.0f;
         pos.x = x - (combo->damagePos.x + combo->damageTimer.value * 10.0f);
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Translate(&pos);
     Sprite_TransformAll(sprite, 1);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     Sprite_Draw((SpriteTex *)files->unk4, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
     return 32.0f;
 }
@@ -376,10 +376,10 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
     }
     combo->hits = num;
     if (func_0020B7E0(fighter)) {
-        func_0029BAC0(&combo->hitsTimer, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&combo->hitsTimer, 0.1f, 0.0f, 1.0f);
     }
-    if (func_0029BAF8(&combo->hitsTimer) && combo->hitsTimer.value == 1.0f) {
-        func_0029BAC0(&combo->hitsTimer, 0.1f, 1.0f, 0.0f);
+    if (Timer_Step(&combo->hitsTimer) && combo->hitsTimer.value == 1.0f) {
+        Timer_Start(&combo->hitsTimer, 0.1f, 1.0f, 0.0f);
     }
     Sprite_Clear(&sprite[3], 1);
     SpriteUv_Set(&sprite[0].uv, 0, 0, width, height >> 1, 2);
@@ -398,14 +398,14 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
         pos.y = 0.0f;
         pos.x = x - combo->hitsPos.x;
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Translate(&pos);
     Sprite_Transform(&sprite[0], 1);
     SpriteMtx_Scale(1.0f, combo->hitsTimer.value + 1.0f);
     Sprite_Transform(&sprite[1], 1);
     Sprite_Transform(&sprite[2], 1);
     Sprite_SetCornersAll(&sprite[1], -1, -1, -1, ((s16 *)&sprite[0])[0x22]);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     Sprite_Draw((SpriteTex *)files->unk4, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
     return 32.0f;
 }
@@ -448,11 +448,11 @@ f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter) {
         }
     }
     if (combo->unk8 != num) {
-        func_0029BAC0(&combo->unk44, 0.1f, 0.0f, 1.0f);
+        Timer_Start(&combo->unk44, 0.1f, 0.0f, 1.0f);
     }
     combo->unk8 = num;
-    if (func_0029BAF8(&combo->unk44) && combo->unk44.value == 1.0f) {
-        func_0029BAC0(&combo->unk44, 0.1f, 1.0f, 0.0f);
+    if (Timer_Step(&combo->unk44) && combo->unk44.value == 1.0f) {
+        Timer_Start(&combo->unk44, 0.1f, 1.0f, 0.0f);
     }
     Sprite_Clear(&sprite[3], 1);
     SpriteUv_Set(&sprite[0].uv, 0, 0, width, height >> 1, 2);
@@ -471,14 +471,14 @@ f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter) {
         pos.y = 0.0f;
         pos.x = x - combo->unk24.x;
     }
-    func_0029D548();
+    MtxStack_Push();
     SpriteMtx_Translate(&pos);
     Sprite_Transform(&sprite[0], 1);
     SpriteMtx_Scale(1.0f, combo->unk44.value + 1.0f);
     Sprite_Transform(&sprite[1], 1);
     Sprite_Transform(&sprite[2], 1);
     Sprite_SetCornersAll(&sprite[1], -1, -1, -1, ((s16 *)&sprite[0])[0x22]);
-    func_0029D580(1);
+    MtxStack_Pop(1);
     Sprite_Draw((SpriteTex *)files->unk4, sprite, 1, HUD_TEX_ADDR, HUD_CLUT_ADDR, 0, 0);
     return 32.0f;
 }
@@ -504,7 +504,7 @@ s32 HudCombo_Run(void) {
     }
     for (i = 0; i < 2; i++) {
         combo = &hud->combo[i];
-        func_0029D548();
+        MtxStack_Push();
         pos.y = 78.0f;
         SpriteMtx_Translate(&pos);
         if (HudMessage_Run(sprite, combo, BattleHud_GetUnk91F0(i), i)) {
@@ -513,29 +513,29 @@ s32 HudCombo_Run(void) {
             }
             HudMessage_Draw(sprite);
         }
-        func_0029D580(1);
+        MtxStack_Pop(1);
     }
     for (i = 0; i < 2; i++) {
         combo = &hud->combo[i];
-        func_0029D548();
+        MtxStack_Push();
         SpriteMtx_Translate(&combo->pos);
         combo->pos.y += HudCombo_DrawHits(i == 0, combo, BattleHud_GetUnk91F0(i) == 0);
-        func_0029D580(1);
+        MtxStack_Pop(1);
     }
     for (i = 0; i < 2; i++) {
         combo = &hud->combo[i];
-        func_0029D548();
+        MtxStack_Push();
         SpriteMtx_Translate(&combo->pos);
         combo->pos.y += HudCombo_DrawDamage(i == 0, combo, BattleHud_GetUnk91F0(i) == 0);
-        func_0029D580(1);
+        MtxStack_Pop(1);
     }
     for (i = 0; i < 2; i++) {
         combo = &hud->combo[i];
         combo->pos.y += 32.0f;
-        func_0029D548();
+        MtxStack_Push();
         SpriteMtx_Translate(&combo->pos);
         combo->pos.y += HudCombo_DrawUnk8(i == 0, combo, BattleHud_GetUnk91F0(i));
-        func_0029D580(1);
+        MtxStack_Pop(1);
     }
     return 0;
 }

@@ -1,0 +1,11 @@
+// outline.c, 0x27DC10 to 0x27E968: draws the depth three times into one buffer, moved by a point, and lays the differences over the picture.
+Outline_MakePalette = 0x0027DC10; // type:func // guess
+Outline_SetFrame = 0x0027DCB8; // type:func // guess
+Outline_ResetRegs = 0x0027DD40; // type:func // guess
+Outline_DrawDepth = 0x0027DE68; // type:func // guess
+Outline_DrawEdges = 0x0027E110; // type:func // guess
+Outline_FillPicture = 0x0027E368; // type:func // guess
+Outline_ClearFrame = 0x0027E480; // type:func // guess
+Outline_SetOffset = 0x0027E630; // type:func // guess
+Outline_Init = 0x0027E6B0; // type:func // guess
+Outline_Draw = 0x0027E6E0; // type:func // guess

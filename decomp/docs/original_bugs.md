@@ -188,3 +188,63 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** it sends all palettes of the model, and repeats that once for each palette.
 - **Probably meant:** to send each one once.
 - **Effect:** only lost time.
+
+### The length of the wrong rotation
+
+- **Where:** `Quat_Normalize`, `src/sys/quat.c`.
+- **What it does:** it divides by the length of the result's old content, not of the rotation that it was given.
+- **Probably meant:** the length of `in`.
+- **Effect:** wrong unless both are the same variable.
+
+### A product with the wrong part
+
+- **Where:** `Turn_Mul`, `src/sys/mtx_stack.c`.
+- **What it does:** one of its products is `a[0] * b[0]`.
+- **Probably meant:** `a[0] * b[3]`.
+- **Effect:** not known.
+
+### A shift that is added twice
+
+- **Where:** `Mtx_ApplyPoint`, `src/sys/mtx_stack.c`.
+- **What it does:** it adds the last row of the matrix twice when `w` is 1.
+- **Probably meant:** to add it once.
+- **Effect:** the point is moved twice as far.
+
+### Sides of a box with the wrong normal
+
+- **Where:** `ColSphere_VsObb`, `src/gfx/col_sweep.c`.
+- **What it does:** for the sides y and z all three parts of the normal come from the first column, and side y takes its sign from z.
+- **Effect:** the direction in which a ball leaves such a side is wrong.
+
+### Edges of boxes are not tested
+
+- **Where:** `ColObb_GetContact`, `src/gfx/col_obb_test.c`.
+- **What it does:** it skips the nine axes made from two edges when two equal calculations agree, which is nearly always, and uses exchanged parts of the matrix.
+- **Effect:** none is known; no caller was found.
+
+### A smallest number that is a hundred times too large
+
+- **Where:** `ColBox_VsSeg`, `ColSphere_VsMovingSphere`.
+- **What it does:** they compare with 1.1754944e-36.
+- **Probably meant:** 1.1754944e-38, the smallest float.
+- **Effect:** none is known.
+
+### The volume of a ball
+
+- **Where:** `RigidBody_InitSphere`, `src/gfx/rigid_body.c`.
+- **What it does:** it calculates with 3/4 of π.
+- **Probably meant:** 4/3 of π.
+- **Effect:** balls are too light.
+
+### Friction is always the same
+
+- **Where:** `RigidBody_AddContact`, `src/gfx/rigid_body.c`.
+- **What it does:** it only tests whether the friction is above 0 and then uses 0.9.
+- **Effect:** the given value has no effect.
+
+### A test with the wrong number
+
+- **Where:** `PartGlow_MakePalette`, `src/gfx/part_glow.c`.
+- **What it does:** it compares the place of a colour, already multiplied by 4, with 255.
+- **Probably meant:** to compare the number of the colour.
+- **Effect:** the branch never runs.

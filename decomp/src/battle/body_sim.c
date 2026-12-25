@@ -69,18 +69,18 @@ extern VuMtx D_00344BF0; /* unit */
 s32 Stage_IsUsed(void);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 s32 Stage_GetWater(f32 *height); /* of the water */
-void func_00296768(VuMtx mtx, RigidBody *body);
-void func_002967F8(RigidBody *body); /* gravity */
-void func_00296838(RigidBody *body, f32 drag);
-void func_002968A0(RigidBody *body);
-void func_00296910(RigidBody *body, f32 *point, f32 *normal, f32 bounce, f32 friction, f32 depth);
-void func_00296C10(RigidBody *body, f32 step);
-void func_00296D18(RigidBody *body, f32 *pos, VuMtx mtx);
-void func_00296E00(RigidBody *body);
-void func_00296E50(RigidBody *body, f32 *speed, f32 *offset);
-s32 func_00296F70(RigidBody *body); /* it does not move any more (guess) */
-void func_002971E8(RigidBody *body);
-void func_00297228(RigidBody *body, StgColList *contacts, f32 radius, f32 density);
+void RigidBody_GetMtx(VuMtx mtx, RigidBody *body);
+void RigidBody_AddGravity(RigidBody *body); /* gravity */
+void RigidBody_Slow(RigidBody *body, f32 drag);
+void RigidBody_UpdateCenter(RigidBody *body);
+void RigidBody_AddContact(RigidBody *body, f32 *point, f32 *normal, f32 bounce, f32 friction, f32 depth);
+void RigidBody_Step(RigidBody *body, f32 step);
+void RigidBody_SetPlace(RigidBody *body, f32 *pos, VuMtx mtx);
+void RigidBody_KeepPlace(RigidBody *body);
+void RigidBody_Throw(RigidBody *body, f32 *speed, f32 *offset);
+s32 RigidBody_Rest(RigidBody *body); /* it does not move any more (guess) */
+void RigidBody_UpdateSphere(RigidBody *body);
+void RigidBody_InitSphere(RigidBody *body, StgColList *contacts, f32 radius, f32 density);
 void *memset(void *dst, s32 value, u32 size);
 
 s32 SimList_Count(SimBody *list) {
@@ -158,7 +158,7 @@ void Sim_KeepInStage(RigidBody *body) {
         body->spin[0] *= 0.5f;
         body->spin[1] *= 0.5f;
         body->spin[2] *= 0.5f;
-        func_002971E8(body);
+        RigidBody_UpdateSphere(body);
     }
 }
 
@@ -173,8 +173,8 @@ void Sim_Collect(SimBody *list) {
     for (link = &list; *link != NULL; link = &cur->next) {
         cur = *link;
 
-        func_00296E00(&cur->body);
-        func_002971E8(&cur->body);
+        RigidBody_KeepPlace(&cur->body);
+        RigidBody_UpdateSphere(&cur->body);
         if (!cur->isAtRest) {
             if (cur->body.contacts != NULL && Stage_IsUsed()) {
                 ColSphere_Set(&sphere, cur->body.sphere.pos, cur->body.sphere.radius + cur->body.fall + 0.1f);
@@ -196,8 +196,8 @@ void Sim_Begin(SimBody *list) {
         cur = *link;
 
         if (!cur->isAtRest) {
-            func_002968A0(&cur->body);
-            func_002971E8(&cur->body);
+            RigidBody_UpdateCenter(&cur->body);
+            RigidBody_UpdateSphere(&cur->body);
         }
     }
 }
@@ -227,7 +227,7 @@ void Sim_Collide(SimBody *list) {
                     pos[1] = cur->body.sphere.pos[1] + -cur->body.contacts->tri[i].normal[1] * cur->body.sphere.radius;
                     pos[2] = cur->body.sphere.pos[2] + -cur->body.contacts->tri[i].normal[2] * cur->body.sphere.radius;
                     pos[3] = 1.0f;
-                    func_00296910(&cur->body, pos, cur->body.contacts->tri[i].normal, gSimBounce, gSimFriction,
+                    RigidBody_AddContact(&cur->body, pos, cur->body.contacts->tri[i].normal, gSimBounce, gSimFriction,
                                   depth);
                 }
             }
@@ -243,8 +243,8 @@ void Sim_AddForces(SimBody *list) {
         cur = *link;
 
         if (!cur->isAtRest) {
-            func_002967F8(&cur->body);
-            func_00296838(&cur->body, cur->drag);
+            RigidBody_AddGravity(&cur->body);
+            RigidBody_Slow(&cur->body, cur->drag);
         }
     }
 }
@@ -257,7 +257,7 @@ void Sim_Move(SimBody *list) {
         cur = *link;
 
         if (!cur->isAtRest) {
-            func_00296C10(&cur->body, gSimStep);
+            RigidBody_Step(&cur->body, gSimStep);
         }
     }
 }
@@ -272,7 +272,7 @@ void Sim_End(SimBody *list) {
         if (!cur->isAtRest) {
             Sim_KeepInStage(&cur->body);
             if (cur->body.contacts != NULL) {
-                cur->isAtRest = func_00296F70(&cur->body);
+                cur->isAtRest = RigidBody_Rest(&cur->body);
             } else {
                 cur->isAtRest = 0;
             }
@@ -319,9 +319,9 @@ s32 Sim_Add(f32 *pos, StgColList *contacts, f32 radius) {
         cur->prev = last;
     }
     cur->next = NULL;
-    func_00297228(&cur->body, contacts, radius, gSimDensity);
-    func_00296D18(&cur->body, pos, D_00344BF0);
-    func_002971E8(&cur->body);
+    RigidBody_InitSphere(&cur->body, contacts, radius, gSimDensity);
+    RigidBody_SetPlace(&cur->body, pos, D_00344BF0);
+    RigidBody_UpdateSphere(&cur->body);
     cur->drag = DRAG_AIR;
     return cur->id;
 }
@@ -391,7 +391,7 @@ void Sim_Throw(s32 id, f32 *dir, s32 kind) {
     if (rand() & 1) {
         speed.f[2] += speed.f[2] * RAND_FLOAT();
     }
-    func_00296E50(&cur->body, speed.f, offset.f);
+    RigidBody_Throw(&cur->body, speed.f, offset.f);
 }
 
 /* The same with a given place at which it is pushed. */
@@ -425,7 +425,7 @@ void Sim_ThrowAt(s32 id, f32 *dir, f32 *offset) {
     if (rand() & 1) {
         speed.f[2] += speed.f[2] * RAND_FLOAT();
     }
-    func_00296E50(&cur->body, speed.f, offset);
+    RigidBody_Throw(&cur->body, speed.f, offset);
 }
 
 void Sim_Remove(s32 id) {
@@ -472,7 +472,7 @@ s32 Sim_GetMtx(VuMtx mtx, s32 id) {
     if (cur == NULL) {
         return 0;
     }
-    func_00296768(mtx, &cur->body);
+    RigidBody_GetMtx(mtx, &cur->body);
     return 1;
 }
 

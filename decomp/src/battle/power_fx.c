@@ -174,7 +174,7 @@ f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020AC98(s32 side);
 s32 func_0020AD28(s32 side);
-void func_0027BCC0(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+void WarpRing_Add(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 void *Jet_Create(JetParam *param);
 void Jet_Stop(void *task);
 void Jet_SetPos(void *task, f32 *pos);
@@ -425,7 +425,7 @@ void PowerFx_Update(EftTask *task) {
                                   &kind->model[MODEL_BURST].tex, work->side);
                     PicRef_SetStopKind(&work->model[MODEL_BURST], 2);
                 }
-                func_0027BCC0(work->side, work->pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
+                WarpRing_Add(work->side, work->pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
                 PowerFx_Stop(task);
             }
             work->flags |= POWER_BURST;

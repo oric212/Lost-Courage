@@ -40,7 +40,7 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void Vec4_Copy(f32 *out, f32 *in);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_0027BCC0(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
+void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_00283770(s32 a, f32 *dir, s32 b);
 void func_002837C0(s32 a, s32 r, s32 g, s32 b, s32 alpha);
 void func_00283800(s32 a, s32 r, s32 g, s32 b, s32 alpha);
@@ -157,7 +157,7 @@ void EftDemo_AddShock(s32 side) {
     VuVec pos = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     Side_GetNodePos(side, pos, 3);
-    func_0027BCC0(side, pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
+    WarpRing_Add(side, pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
 }
 
 /* Swirls between the fighter's feet (guess). */

@@ -37,8 +37,8 @@ void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max); /* sceVu0ClampVector (guess) */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void func_00312EC0(IVec4 *out, VuMtx mtx, VuVec *in, s32 num, s32 mode); /* sceVu0RotTransPersN (guess) */
-void func_0029C8A8(void);
-void func_0029D5B0(VuMtx out);
+void Cur_SetUnit(void);
+void Cur_Store(VuMtx out);
 s32 PicAnim_StretchPart(PicAnim *anim, PicPart *part); /* stretches a part's times, 0: it is over */
 void PicTex_GetSize(f32 *out, TexEntry *tex, u8 idx); /* gets the size of a picture */
 void Pic_DrawQuad(VuVec *pos, f32 *stA, f32 *stB, u8 r, u8 g, u8 b, u8 a, s32 blend, s32 unused, u64 tex0, s32 z,
@@ -1204,13 +1204,13 @@ void PicState_DrawDir(PicState state, PicKeys keys, f32 *pos, f32 *size, f32 *di
     for (i = 0; i < 4; i++) {
         Pic_Rotate(quad[i], front, state.angle * PIC_DEGREE);
     }
-    func_0029C8A8();
-    func_0029D5B0(mtx);
+    Cur_SetUnit();
+    Cur_Store(mtx);
     func_00312698(mtx, mtx, state.pos);
     for (j = 0; j < 4; j++) {
         sceVu0ApplyMatrix(quad[j], mtx, quad[j]);
     }
-    func_0029D920(toScreen);
+    Mtx24_Get(toScreen);
     func_00312EC0(screen, toScreen, quad, 4, 1);
     if (isFront) {
         for (k = 3; k >= 0; k--) {

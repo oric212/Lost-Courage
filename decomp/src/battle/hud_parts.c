@@ -32,8 +32,8 @@ typedef struct {
 
 extern HudChar **gCharaModels;
 
-void func_0029BAC0(HudTimer *timer, f32 seconds, f32 start, f32 end);
-s32 func_0029BAF8(HudTimer *timer); /* 1: is over */
+void Timer_Start(HudTimer *timer, f32 seconds, f32 start, f32 end);
+s32 Timer_Step(HudTimer *timer); /* 1: is over */
 s32 func_0020B108(s32 fighter);
 s32 func_00208700(s32 fighter);
 s32 func_0020BFE8(s32 fighter);
@@ -51,8 +51,8 @@ HudPart *func_00203D08(s32 fighter);
 s32 func_0020C5A8(s32 fighter);
 s32 func_0020A5C0(s32 fighter);
 f32 sinf(f32 angle); /* sine */
-void func_0029D548(void); /* keeps the matrix */
-void func_0029D580(s32 num);
+void MtxStack_Push(void); /* keeps the matrix */
+void MtxStack_Pop(s32 num);
 s32 HudWarning_Run(void);
 s32 HudRadar_Run(void);
 s32 func_0020B6E0(s32 fighter);
@@ -141,15 +141,15 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
         }
     }
     if (isAll) {
-        if (func_0029BAF8(&state->kiTimer)) {
+        if (Timer_Step(&state->kiTimer)) {
             if (state->kiTimer.value == 1.0f) {
-                func_0029BAC0(&state->kiTimer, 0.7f, 1.0f, 0.5f);
+                Timer_Start(&state->kiTimer, 0.7f, 1.0f, 0.5f);
             } else {
-                func_0029BAC0(&state->kiTimer, 0.7f, 0.5f, 1.0f);
+                Timer_Start(&state->kiTimer, 0.7f, 0.5f, 1.0f);
             }
         }
     } else {
-        func_0029BAC0(&state->kiTimer, 0.7f, 0.01f, 1.0f);
+        Timer_Start(&state->kiTimer, 0.7f, 0.01f, 1.0f);
         state->kiTimer.value = 0.0f;
     }
     for (i = 0; i < 5; i++) {
@@ -320,18 +320,18 @@ void HudBlast_Update(BattleHud *hud, s32 side, s32 fighter) {
     state->blastNum = num;
     state->blastAlpha = MAX(state->blastAlpha - 16, 0);
     if (stats->blast == stats->blastMax) {
-        if (func_0029BAF8(&state->blastTimer)) {
+        if (Timer_Step(&state->blastTimer)) {
             if (state->blastTimer.value == 1.0f) {
-                func_0029BAC0(&state->blastTimer, 1.5f, 1.0f, 0.0f);
+                Timer_Start(&state->blastTimer, 1.5f, 1.0f, 0.0f);
             } else {
-                func_0029BAC0(&state->blastTimer, 1.5f, 0.0f, 1.0f);
+                Timer_Start(&state->blastTimer, 1.5f, 0.0f, 1.0f);
             }
         }
         sprite[6] = sprite[0];
         sprite[6].uv.tex = 19;
         sprite[6].color.a = (s32)(state->blastTimer.value * 127.0f);
     } else {
-        func_0029BAC0(&state->blastTimer, 1.5f, 0.0f, 1.0f);
+        Timer_Start(&state->blastTimer, 1.5f, 0.0f, 1.0f);
     }
     if (state->blastAlpha > 0) {
         sprite[8] = sprite[0];
@@ -432,21 +432,21 @@ void HudState_WarnHealth(BattleHudState *state, s32 fighter) {
 
     if (stats->health < 10000) {
         if (state->healthTimer.value == 0.0f) {
-            func_0029BAC0(&state->healthTimer, 0.5f, 0.2f, 1.0f);
+            Timer_Start(&state->healthTimer, 0.5f, 0.2f, 1.0f);
         }
-        if (func_0029BAF8(&state->healthTimer)) {
+        if (Timer_Step(&state->healthTimer)) {
             if (state->healthTimer.value == 1.0f) {
-                func_0029BAC0(&state->healthTimer, 0.5f, 1.0f, 0.2f);
+                Timer_Start(&state->healthTimer, 0.5f, 1.0f, 0.2f);
             } else {
-                func_0029BAC0(&state->healthTimer, 0.5f, 0.2f, 1.0f);
+                Timer_Start(&state->healthTimer, 0.5f, 0.2f, 1.0f);
             }
         }
     } else if (state->healthTimer.value != 0.0f) {
-        if (func_0029BAF8(&state->healthTimer)) {
+        if (Timer_Step(&state->healthTimer)) {
             if (state->healthTimer.value == 1.0f) {
-                func_0029BAC0(&state->healthTimer, 0.5f, 1.0f, 0.0f);
+                Timer_Start(&state->healthTimer, 0.5f, 1.0f, 0.0f);
             } else if (state->healthTimer.value != 0.0f) {
-                func_0029BAC0(&state->healthTimer, 0.5f, 0.2f, 1.0f);
+                Timer_Start(&state->healthTimer, 0.5f, 0.2f, 1.0f);
             }
         }
     }
@@ -823,13 +823,13 @@ void HudSign_Update(BattleHud *hud, s32 side, s32 fighter) {
     HudSign_SetBar(&sprite[5], 1, 52, 74, func_0020C5A8(fighter) / 100000.0f);
     if (func_0020C5A8(fighter) == 100000) {
         if (state->signStep == 0) {
-            func_0029BAC0(&state->signTimer, 0.7f, 1.0f, 0.2f);
+            Timer_Start(&state->signTimer, 0.7f, 1.0f, 0.2f);
             state->signStep++;
-        } else if (func_0029BAF8(&state->signTimer)) {
+        } else if (Timer_Step(&state->signTimer)) {
             if (state->signTimer.value == 1.0f) {
-                func_0029BAC0(&state->signTimer, 0.7f, 1.0f, 0.2f);
+                Timer_Start(&state->signTimer, 0.7f, 1.0f, 0.2f);
             } else {
-                func_0029BAC0(&state->signTimer, 0.7f, 0.2f, 1.0f);
+                Timer_Start(&state->signTimer, 0.7f, 0.2f, 1.0f);
             }
         }
         SpriteUv_Set(&sprite[10].uv, 0, 44, 64, 64, 18);
@@ -897,9 +897,9 @@ s32 HudParts_Update(void) {
     for (i = 0; i < 2; i++) {
         HudState_Update(&hud->state[i], BattleHud_GetUnk91F0(i));
     }
-    func_0029D548();
+    MtxStack_Push();
     HudClock_Update();
-    func_0029D580(1);
+    MtxStack_Pop(1);
     for (i = 0; i < 2; i++) {
         state = &hud->state[i];
         if (state->slideX >= -255) {
@@ -909,16 +909,16 @@ s32 HudParts_Update(void) {
                 pos.x = state->slideX;
             }
             pos.y = 0.0f;
-            func_0029D548();
+            MtxStack_Push();
             SpriteMtx_Translate(&pos);
-            func_0029D548();
+            MtxStack_Push();
             HudFrame_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudPortrait_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudHealth_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudKi_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudBlast_Update(hud, i, BattleHud_GetUnk91F0(i));
-            func_0029D580(1);
-            func_0029D580(1);
+            MtxStack_Pop(1);
+            MtxStack_Pop(1);
         }
     }
     for (i = 0; i < 2; i++) {
@@ -930,7 +930,7 @@ s32 HudParts_Update(void) {
                 pos.x = state->teamX;
             }
             pos.y = 0.0f;
-            func_0029D548();
+            MtxStack_Push();
             if (i == 0) {
                 if (state->unk73C > 0) {
                     pos.x += sinf(state->faceAngle) * 10.0f;
@@ -945,13 +945,13 @@ s32 HudParts_Update(void) {
                 }
             }
             SpriteMtx_Translate(&pos);
-            func_0029D548();
+            MtxStack_Push();
             HudTeam_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudFace_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudSign_Update(hud, i, BattleHud_GetUnk91F0(i));
             HudArrow_Update(hud, i, BattleHud_GetUnk91F0(i));
-            func_0029D580(1);
-            func_0029D580(1);
+            MtxStack_Pop(1);
+            MtxStack_Pop(1);
         }
     }
     return 0;
@@ -1005,13 +1005,13 @@ s32 HudPause_Draw(void) {
     Sprite sprite[3];
 
     if (pulse->step == 0) {
-        func_0029BAC0(&pulse->timer, 0.7f, 1.0f, 0.2f);
+        Timer_Start(&pulse->timer, 0.7f, 1.0f, 0.2f);
         pulse->step++;
-    } else if (func_0029BAF8(&pulse->timer)) {
+    } else if (Timer_Step(&pulse->timer)) {
         if (pulse->timer.value == 1.0f) {
-            func_0029BAC0(&pulse->timer, 0.7f, 1.0f, 0.2f);
+            Timer_Start(&pulse->timer, 0.7f, 1.0f, 0.2f);
         } else {
-            func_0029BAC0(&pulse->timer, 0.7f, 0.2f, 1.0f);
+            Timer_Start(&pulse->timer, 0.7f, 0.2f, 1.0f);
         }
     }
     memset(sprite, 0, sizeof(sprite));

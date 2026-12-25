@@ -1,0 +1,3 @@
+// hermite.c, 0x297348 to 0x297420.
+// 0x297348(out, a, b, slopeA, slopeB, time): the four products of the cubic curve through two points with given slopes.
+Vec3_Hermite = 0x00297348; // type:func // guess

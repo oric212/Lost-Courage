@@ -133,7 +133,7 @@ u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
 void TexFile_Fix(void *out, void *file, void *base);
 void TexEntry_Send(BreakTex *tex, s32 block, s32 clutBlock);
-void func_00297FE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* plays a sound */
+void Sound_Play(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* plays a sound */
 void func_00312518(VuMtx out, VuMtx in);
 void func_00312710(s32 *out, f32 *in); /* to whole numbers */
 void func_00312730(f32 *out, s32 *in); /* and back */
@@ -1100,18 +1100,18 @@ void StgBreakScene_Update(EftTask *task) {
         }
     }
     if (gStgBreak->frame == 7) {
-        func_00297FE0(1, 0x4A, 0x7F, 0x40, -850);
+        Sound_Play(1, 0x4A, 0x7F, 0x40, -850);
     }
     if (gStgBreak->frame == 30) {
-        func_00297FE0(1, 0x4A, 0x7F, 0x40, -850);
+        Sound_Play(1, 0x4A, 0x7F, 0x40, -850);
     }
     if (gStgBreak->frame > 30) {
         if (gStgBreak->frame % 60 == 0 && rand() % 100 < 20) {
-            func_00297FE0(1, 0x47, 0x7F, 0x40, -500);
+            Sound_Play(1, 0x47, 0x7F, 0x40, -500);
         }
         gStgBreak->soundTimer--;
         if (gStgBreak->soundTimer <= 0) {
-            func_00297FE0(1, 0x4A, 0x7F, 0x40, -850);
+            Sound_Play(1, 0x4A, 0x7F, 0x40, -850);
             gStgBreak->soundTimer = rand() % 80 + 60;
         }
     }

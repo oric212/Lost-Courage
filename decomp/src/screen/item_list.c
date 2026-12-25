@@ -75,8 +75,8 @@ void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
-void func_00297978(void);
-void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
+void Sound_Update(void);
+void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
@@ -482,7 +482,7 @@ void ItemList_Step(void) {
 #define SE_OK 1
 #define SE_BACK 2
 #define SE_NO 7
-#define PLAY_SE(se) func_00297FE0(0, se, 0x40, 0x40, 1)
+#define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
 void ItemList_Control(s32 *isItem) {
     switch (gItemList->state) {
@@ -613,7 +613,7 @@ s32 ItemList_Run(s32 idx) {
         Gfx_ShowFrame();
         VifList_Send();
         Pad_Update();
-        func_00297978();
+        Sound_Update();
         ScreenFade_Update();
         ItemList_Step();
         ItemList_Draw();

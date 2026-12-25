@@ -573,7 +573,7 @@ void Jet_DrawParts(JetWork *work, s32 layer, s32 mirrorMask) {
             Vec4_Set(&stA.x, 0.015625f, 0.015625f, 0.015625f, 0.984375f);
             Vec4_Set(&stB.x, 0.984375f, 0.015625f, 0.984375f, 0.984375f);
         }
-        func_0029D920(view.m);
+        Mtx24_Get(view.m);
         Jet_DrawQuad(part->quad, view, stA, stB, *(EmitVec *)part->color, layer, part->tex, 0, isFront, work->tex);
     }
 }

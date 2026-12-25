@@ -111,7 +111,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 
 void BodySpark_Init(EftTask *task, void *param);
 void BodySpark_Term(EftTask *task);
@@ -385,7 +385,7 @@ void BodySpark_DrawAll(void) {
     VuVec quad[4];
     Spark *spark;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     for (spark = gBodySpark->head; spark != NULL; spark = spark->next) {
         if (spark->flags & SPARK_IS_USED) {
             BodySpark_GetQuad(quad, spark);

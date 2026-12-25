@@ -45,15 +45,15 @@ void StageSound_Stop(void);
 void StageSound_Restart(void);
 void func_00280BB0(s32 a);
 void func_00280BC0(void);
-s32 func_00284E08(s32 a);
-void func_00284E68(s32 a, s32 b, f32 c);
+s32 Curtain_IsDone(s32 a);
+void Curtain_Start(s32 a, s32 b, f32 c);
 void TexFile_Fix(FaceImage *image, void *a, void *b);
 void SpuMem_Push(void);
-void func_00297A78(s32 a, void *data, s32 b);
-s32 func_00297D50(void);
-void func_002980A8(s32 a, void *data);
-s32 func_002980C0(void);
-void func_00298240(void *data, s64 *a);
+void Sound_LoadBankStep(s32 a, void *data, s32 b);
+s32 Sound_IsSending(void);
+void Sound_RequestSwap(s32 a, void *data);
+s32 Sound_IsSwapOver(void);
+void SndBank_SetLoopBits(void *data, s64 *a);
 void func_002A86E8(BattleTask *task, s32 (*step)(BattleTask *), s32 a);
 
 /* The team entry of the fighter in play, or NULL. */
@@ -121,12 +121,12 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
         if (task->voiceFile >= 0) {
             if (task->side == 0) {
                 gBattle->unkA0 = 0;
-                func_00298240(work->unkC, &gBattle->unkA0);
+                SndBank_SetLoopBits(work->unkC, &gBattle->unkA0);
             } else {
                 gBattle->unkA8 = 0;
-                func_00298240(work->unkC, &gBattle->unkA8);
+                SndBank_SetLoopBits(work->unkC, &gBattle->unkA8);
             }
-            func_002980A8(task->side + 3, work->unkC);
+            Sound_RequestSwap(task->side + 3, work->unkC);
         }
         if (task->faceFile >= 0) {
             member = Battle_GetCurrentMember(task->side);
@@ -244,12 +244,12 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
         ShotChar_Start(task->side);
         if (task->side == 0) {
             gBattle->unkA0 = 0;
-            func_00298240(work->unkC, &gBattle->unkA0);
+            SndBank_SetLoopBits(work->unkC, &gBattle->unkA0);
         } else {
             gBattle->unkA8 = 0;
-            func_00298240(work->unkC, &gBattle->unkA8);
+            SndBank_SetLoopBits(work->unkC, &gBattle->unkA8);
         }
-        func_002980A8(task->side + 3, work->unkC);
+        Sound_RequestSwap(task->side + 3, work->unkC);
         if (task->faceFile >= 0) {
             member = Battle_GetCurrentMember(task->side);
             if (member != NULL) {
@@ -350,12 +350,12 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         if (task->voiceFile >= 0) {
             if (task->side == 0) {
                 gBattle->unkA0 = 0;
-                func_00298240(work->unkC, &gBattle->unkA0);
+                SndBank_SetLoopBits(work->unkC, &gBattle->unkA0);
             } else {
                 gBattle->unkA8 = 0;
-                func_00298240(work->unkC, &gBattle->unkA8);
+                SndBank_SetLoopBits(work->unkC, &gBattle->unkA8);
             }
-            func_002980A8(task->side + 3, work->unkC);
+            Sound_RequestSwap(task->side + 3, work->unkC);
         }
         gBattle->flags &= ~0x800;
         if (task->side == 0) {
@@ -417,11 +417,11 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         task->state++;
         /* fallthrough */
     case 6:
-        func_002980A8(2, gBattle->unkC);
+        Sound_RequestSwap(2, gBattle->unkC);
         task->state++;
         break;
     case 7:
-        if (func_002980C0()) {
+        if (Sound_IsSwapOver()) {
             task->state++;
         }
         break;
@@ -432,11 +432,11 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         if (StgBreak_IsRunning()) {
             return 0;
         }
-        func_00284E68(2, 0, 1.0f);
+        Curtain_Start(2, 0, 1.0f);
         task->state++;
         break;
     case 9:
-        if (func_00284E08(2)) {
+        if (Curtain_IsDone(2)) {
             StgBreak_Stop();
             task->state++;
         }
@@ -457,7 +457,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         task->state++;
         break;
     case 11:
-        func_00284E68(2, 1, 1.0f);
+        Curtain_Start(2, 1, 1.0f);
         return 1;
     default:
         return 1;
@@ -491,11 +491,11 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         task->state++;
         break;
     case 3:
-        func_002980A8(2, gBattle->unkC);
+        Sound_RequestSwap(2, gBattle->unkC);
         task->state++;
         break;
     case 4:
-        if (func_002980C0()) {
+        if (Sound_IsSwapOver()) {
             task->state++;
         }
         break;
@@ -526,7 +526,7 @@ s32 Battle_ChangeStage(s32 stage) {
     if (gBattle->setup.stageLoaded == stage) {
         return 0;
     }
-    func_00284E68(2, 1, 1.0f);
+    Curtain_Start(2, 1, 1.0f);
     task.state = 0;
     task.unk4 = stage;
     gBattle->setup.stageLoaded = stage;
@@ -738,16 +738,16 @@ s32 BattleTask_RestoreFighter(BattleTask *task) {
         SceneModel_Create(0, task->side, task->side);
         if (task->side == 0) {
             gBattle->unkA0 = 0;
-            func_00298240(work2->unkC, &gBattle->unkA0);
+            SndBank_SetLoopBits(work2->unkC, &gBattle->unkA0);
         } else {
             gBattle->unkA8 = 0;
-            func_00298240(work2->unkC, &gBattle->unkA8);
+            SndBank_SetLoopBits(work2->unkC, &gBattle->unkA8);
         }
-        func_002980A8(task->side + 3, work2->unkC);
+        Sound_RequestSwap(task->side + 3, work2->unkC);
         task->state++;
         break;
     case 3:
-        if (func_002980C0()) {
+        if (Sound_IsSwapOver()) {
             return 1;
         }
         break;
@@ -804,67 +804,67 @@ s32 BattleTask_LoadSounds(BattleTask *task) {
         memset(gBattle->unk90, 0, sizeof(gBattle->unk90));
         gBattle->unkA0 = 0;
         gBattle->unkA8 = 0;
-        func_00298240(work->unk10, gBattle->unk90);
+        SndBank_SetLoopBits(work->unk10, gBattle->unk90);
         if (task->unkC > 0) {
-            func_00298240(work->unk18, &gBattle->unkA0);
+            SndBank_SetLoopBits(work->unk18, &gBattle->unkA0);
         }
         if (task->voiceFile > 0) {
-            func_00298240(work->unk1C, &gBattle->unkA8);
+            SndBank_SetLoopBits(work->unk1C, &gBattle->unkA8);
         }
         SpuMem_Push();
-        func_00297A78(0, work->unk10, 0);
+        Sound_LoadBankStep(0, work->unk10, 0);
         task->state++;
         break;
     case 3:
-        if (!func_00297D50()) {
+        if (!Sound_IsSending()) {
             break;
         }
         Mem_Free(work->unk10);
         if (task->unk8 > 0) {
-            func_00297A78(0, work->unk14, 0);
+            Sound_LoadBankStep(0, work->unk14, 0);
             task->state = 4;
             break;
         }
         if (task->unkC > 0) {
-            func_00297A78(0, work->unk18, 0);
+            Sound_LoadBankStep(0, work->unk18, 0);
             task->state = 5;
             break;
         }
         if (task->voiceFile > 0) {
-            func_00297A78(0, work->unk1C, 0);
+            Sound_LoadBankStep(0, work->unk1C, 0);
             task->state = 6;
             break;
         }
         return 1;
     case 4:
-        if (!func_00297D50()) {
+        if (!Sound_IsSending()) {
             break;
         }
         Mem_Free(work->unk14);
         if (task->unkC > 0) {
-            func_00297A78(0, work->unk18, 0);
+            Sound_LoadBankStep(0, work->unk18, 0);
             task->state = 5;
             break;
         }
         if (task->voiceFile > 0) {
-            func_00297A78(0, work->unk1C, 0);
+            Sound_LoadBankStep(0, work->unk1C, 0);
             task->state = 6;
             break;
         }
         return 1;
     case 5:
-        if (!func_00297D50()) {
+        if (!Sound_IsSending()) {
             break;
         }
         Mem_Free(work->unk18);
         if (task->voiceFile > 0) {
-            func_00297A78(0, work->unk1C, 0);
+            Sound_LoadBankStep(0, work->unk1C, 0);
             task->state = 6;
             break;
         }
         return 1;
     case 6:
-        if (!func_00297D50()) {
+        if (!Sound_IsSending()) {
             break;
         }
         Mem_Free(work->unk1C);

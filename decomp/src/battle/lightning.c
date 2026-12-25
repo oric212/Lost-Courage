@@ -191,7 +191,7 @@ s32 func_00209888(s32 side);
 s32 func_0020A490(s32 side);
 s32 func_0020A508(s32 side);
 s32 func_0020A5C0(s32 side);
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 f32 asinf(f32 x); /* arc sine (guess) */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
@@ -516,7 +516,7 @@ void Lightning_DrawBolt(Lightning *work, Bolt *bolt, f32 alpha) {
     s32 i;
     s32 j;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     sceVu0CopyVector(eye, gCamera->eye);
     isFirst = 1;
     i = 0;

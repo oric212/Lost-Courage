@@ -41,12 +41,12 @@ typedef struct {
 
 extern GfxScreen D_003B0850;
 
-void func_00284B40(void);
+void Curtain_Step(void);
 void VifList_Reset(void);
 void Dma_SendGifWait(void *packet, s32 num);
-void func_0028C760(void);
-void func_0028C778(void);
-void func_0028C790(void);
+void LineTimer_Init(void);
+void LineTimer_Start(void);
+void LineTimer_Wait(void);
 void GsReg_ShowBuffer(s32 field, s32 isOn);
 s32 File_VblankCallback(s32 cause);
 void sceGsSwapDBuff(void *db, s32 frame);
@@ -61,7 +61,7 @@ void Gfx_InitQueue(void) {
 
     Dma_SendGifWait(packet, 4);
     memset(&D_003B0850, 0, sizeof(GfxScreen));
-    func_0028C760();
+    LineTimer_Init();
 }
 
 void Gfx_InitBuffers(void) {
@@ -86,16 +86,16 @@ void Gfx_InitField(void) {
 }
 
 void Gfx_ShowFrame(void) {
-    func_0028C778();
+    LineTimer_Start();
     sceGsSwapDBuff(&D_003B0850.db, D_003B0850.frame);
     GsReg_ShowBuffer(D_003B0850.field, 1);
     sceGsSyncPath(0, 0);
 }
 
 void Gfx_WaitFrame(void) {
-    func_00284B40();
+    Curtain_Step();
     sceGsSyncPath(0, 0);
-    func_0028C790();
+    LineTimer_Wait();
     D_003B0850.field = sceGsSyncV(0) == 0;
     D_003B0850.frame++;
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrites the compiler's assembly so that the modern assembler encodes it as Sony's did.
 
-Usage: python3 scripts/sony_as.py <file.s>        (changes the file; run on ee-gcc's output)
+Usage: python3 scripts/sony_as.py <file.s> [-G0]   (changes the file; run on ee-gcc's output)
 
 Each rule names the function that proves it. Add one only for a proven case. Instructions written as data are left
 alone by the assembler: it puts no nop around them and never moves them into a delay slot, as Sony's did.
@@ -12,6 +12,7 @@ import re
 import struct
 import sys
 
+NO_SMALL_DATA = "-G0" in sys.argv[2:]
 R, F = r"\$(\d+|sp|fp)", r"\$f(\d+)"
 NUMBERS = {"sp": 29, "fp": 30}
 COMPARE = {"eq": 0x32, "lt": 0x34, "le": 0x36}
@@ -28,14 +29,20 @@ def move_c1(opcode, rt, fs):
 def load_constant(m):
     """li.s: a constant whose low half is zero is built in $1; others come from .lit4, as with both assemblers."""
     bits, = struct.unpack("<I", struct.pack("<f", float(m.group(2))))
-    if bits & 0xFFFF or not bits:
+    if not bits or bits & 0xFFFF and not NO_SMALL_DATA:
         return m.group(0).strip()
+    if bits & 0xFFFF:
+        # Without small data there is no .lit4: both halves are built in $1, no nop behind (SceneIntro_Step).
+        return (f".set noat\n\tlui\t$1,{bits >> 16:#x}\n\tori\t$1,$1,{bits & 0xFFFF:#x}\n"
+                f"\t{move_c1(0x44800000, 1, int(m.group(1)))}\n\t.set at")
     return f".set noat\n\tlui\t$1,{bits >> 16:#x}\n\t{move_c1(0x44800000, 1, int(m.group(1)))}\n\t.set at"
 
 
 def load_double(m):
     """li.d into a whole register: the constant stands in .rodata, on 8 bytes, and is read through $1."""
     bits, = struct.unpack("<Q", struct.pack("<d", float(m.group(2))))
+    if not bits & 0xFFFF or not bits >> 16 & 0xFFFF:
+        return f"dli\t${m.group(1)},{bits:#x}"  # short enough to be built (genrand_real1)
     label = f"$LD{next(DOUBLES)}"
     return (f".rdata\n\t.align 3\n{label}:\n\t.dword {bits:#x}\n\t.text\n\t.set noat\n\tlui\t$1,%hi({label})\n"
             f"\tld\t${m.group(1)},%lo({label})($1)\n\t.set at")

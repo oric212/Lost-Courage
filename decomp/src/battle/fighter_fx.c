@@ -186,8 +186,8 @@ void func_002837C0(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void func_00283800(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void func_00283840(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 f32 Vec_Length(f32 *v); /* length */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
-void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnY(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 f32 fabsf(f32 x); /* built in */
 
 /* The aura grows with the ki, or as the motion wants it. */
@@ -526,7 +526,7 @@ void FighterFx_FireBlasts(Fighter *fighter) {
                         axis[1] = 0.0f;
                         axis[2] = -pos[0];
                         sceVu0Normalize(axis, axis);
-                        func_0029E038((f32 *)&blast, (f32 *)&blast, axis, angle);
+                        Vec_TurnAround((f32 *)&blast, (f32 *)&blast, axis, angle);
                     } else {
                         s32 isBack = 0;
 
@@ -545,9 +545,9 @@ void FighterFx_FireBlasts(Fighter *fighter) {
                             break;
                         }
                         if (isBack) {
-                            func_0029E208((f32 *)&blast, (f32 *)&blast, -angle);
+                            Vec_TurnY((f32 *)&blast, (f32 *)&blast, -angle);
                         } else {
-                            func_0029E208((f32 *)&blast, (f32 *)&blast, angle);
+                            Vec_TurnY((f32 *)&blast, (f32 *)&blast, angle);
                         }
                     }
                 }

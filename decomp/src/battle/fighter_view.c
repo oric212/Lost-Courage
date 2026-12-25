@@ -127,8 +127,8 @@ f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 func_00211360(Fighter *fighter, s32 word, s32 bit);
 f32 Stage_GetBottom(void); /* the lowest place of the stage */
 f32 Vec_Length(f32 *v); /* length */
-void func_0029E130(f32 *out, f32 *in, f32 angle); /* turns it up or down (guess) */
-void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
+void Vec_TurnX(f32 *out, f32 *in, f32 angle); /* turns it up or down (guess) */
+void Vec_TurnY(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 f32 tanf(f32 x); /* tangent (guess) */
 f32 asinf(f32 x); /* arc sine */
 void func_00210868(Fighter *fighter, f32 *angle); /* of the other fighter */
@@ -556,7 +556,7 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     EASE(down);
     EASE_SIGNED(up);
     turn = up * (PI * 0.35f) * 0.4f;
-    func_0029E130(way, way, turn);
+    Vec_TurnX(way, way, turn);
     sceVu0ScaleVector(way, way, 1.0f - down * 0.3f);
     turn -= pitch * down;
     pitch += turn;
@@ -588,7 +588,7 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     side = atanf(tanf(zoom) * (wayDist / dist));
     swing = view->swing / max;
     zoom += side * half / max;
-    func_0029E208(way, way, zoom * swing);
+    Vec_TurnY(way, way, zoom * swing);
     zoom += side * (max / HALF_PI);
     zoom *= 0.5f;
     zoom *= swing;

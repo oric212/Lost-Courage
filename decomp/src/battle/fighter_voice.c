@@ -65,7 +65,7 @@ s32 func_00210D98(Fighter *fighter);
 s32 Large_GetKiBurn(Fighter *fighter, s32 attack);
 s32 CharaMotion_HasMark(Chara *chara, s64 mark);
 void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
-void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
+void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 void AdxSe_Play(s32 side, s32 chara, s32 line, s32 volume, s32 pan);
 void AdxSe_Stop(s32 side);
 s32 AdxSe_GetStat(s32 side);
@@ -176,7 +176,7 @@ void Fighter_UpdateVoice(Fighter *fighter) {
         line = entry->line;
     }
     if (num < VOICES_SHORT) {
-        func_00297FE0(fighter->side + PLAY_VOICE, line, volume, pan, 0);
+        Sound_Play(fighter->side + PLAY_VOICE, line, volume, pan, 0);
         if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
             CharaFace_Set(fighter->chara, 6, 0);
         }

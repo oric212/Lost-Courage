@@ -133,7 +133,7 @@ s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Stage_GetBottom(void); /* its lowest */
-void func_0029D920(f32 (*mtx)[4]);
+void Mtx24_Get(f32 (*mtx)[4]);
 
 extern WallCamera *gCamera;
 
@@ -435,7 +435,7 @@ void Wall_DrawFront(Wall *wall) {
     WallQuad *quad;
     s32 i;
 
-    func_0029D920(mtx.m);
+    Mtx24_Get(mtx.m);
     Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < wall->quadNum; i++) {
         quad = &wall->quad[i];
@@ -457,7 +457,7 @@ void Wall_DrawBoth(Wall *wall) {
     TexEntry *tex = gEdgeWall->tex.entry;
     s32 i;
 
-    func_0029D920(mtx.m);
+    Mtx24_Get(mtx.m);
     for (i = 0; i < wall->quadNum; i++) {
         idx = wall->quad[i].idx;
         DRAW_TRI(idx.v[0], idx.v[1], idx.v[2]);

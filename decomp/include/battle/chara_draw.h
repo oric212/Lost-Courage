@@ -105,8 +105,64 @@ typedef struct {
     VoiceMark mark[1]; /* 0x10 */
 } VoiceMarks;
 
-/* Settings of the chains, see chara_chain.c. */
-typedef struct ChainSettings ChainSettings;
+#define CHAIN_LINKS 12
+#define LIMB_LINKS 8
+
+/*
+ * Settings of the parts that hang down and swing: the chains (gfx/chara_chain.c), one value for each link, and the limbs
+ * (chara_limb.c). Angles are in degrees.
+ */
+typedef struct {
+    u8 chainNode[CHAIN_LINKS];
+    f32 restX[CHAIN_LINKS]; /* 0xC: the direction it hangs in when nothing pulls */
+    f32 restY[CHAIN_LINKS];
+    f32 restZ[CHAIN_LINKS];
+    u8 axis[CHAIN_LINKS]; /* 0x9C: 0 to 2, the axis it bends around when it may bend only one way (guess) */
+    s16 axisAngle[CHAIN_LINKS];
+    u8 axisLimit[CHAIN_LINKS]; /* 0xC0: 0: no such limit */
+    f32 pull[CHAIN_LINKS];     /* 0xCC: how much of its movement it keeps */
+    f32 pullRate[CHAIN_LINKS];
+    s8 windSpeed[CHAIN_LINKS]; /* 0x12C */
+    s16 windAngle[CHAIN_LINKS];
+    u8 swingLimit[CHAIN_LINKS]; /* 0x150 */
+    f32 swing[CHAIN_LINKS];
+    f32 bend[CHAIN_LINKS]; /* 0x18C */
+    u8 bendLimit[CHAIN_LINKS];
+    f32 stiff[CHAIN_LINKS]; /* 0x1C8 */
+    f32 weight[CHAIN_LINKS];
+    u8 slow[CHAIN_LINKS]; /* 0x228: percent */
+    u8 limbNode[LIMB_LINKS]; /* 0x234 */
+    s8 limbAngle[LIMB_LINKS];
+    f32 limbWeight[LIMB_LINKS]; /* 0x244 */
+    f32 limbSwing[LIMB_LINKS];
+    s8 limbMin[LIMB_LINKS]; /* 0x284 */
+    s8 limbMax[LIMB_LINKS];
+} ChainSettings;
+
+/* A link in play, see ChainLink in gfx/chara_chain.c. */
+typedef struct SwayLink {
+    VuVec turn; /* of the last picture */
+    VuVec last; /* 0x10: chains: how it moved; limbs: the turn of the link above */
+    s8 part;    /* 0x20: place in the settings, -1: unused */
+    s8 node;
+    s8 unk22;
+    s8 depth;
+    struct SwayLink *parent; /* 0x24 */
+    f32 wind[3];             /* 0x28: angles that run on, for the strength of the wind */
+    f32 swing[3];            /* 0x34: the same for the swinging to and fro */
+} SwayLink; /* 0x40 */
+
+typedef struct {
+    SwayLink link[CHAIN_LINKS];
+    s32 num; /* 0x300 */
+    s32 unk304[3];
+} SwayChain;
+
+typedef struct {
+    SwayLink link[LIMB_LINKS];
+    s32 num; /* 0x200 */
+    s32 unk204[3];
+} SwayLimb;
 
 typedef struct {
     u8 unk0[0x28];
@@ -289,7 +345,14 @@ typedef struct {
     f32 unkFAC; /* height above the ground (guess) */
     u8 unkFB0[0x10];
     f32 flash; /* 0xFC0 (guess) */
-    u8 unkFC4[0x55C];
+    u8 unkFC4[0xC];
+    SwayChain chain; /* 0xFD0 */
+    SwayLimb limb;   /* 0x12E0 */
+    VuVec move;   /* 0x14F0: how it moved in this picture */
+    VuVec push;   /* 0x1500: a push that gets weaker */
+    f32 rand;     /* 0x1510: a number between 0 and 1 */
+    u8 isPushed;  /* 0x1514: pushed in this picture */
+    u8 unk1515[0xB];
 } DrawChara; /* 0x1520 */
 
 #define SHADOW_NUM 7

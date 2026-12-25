@@ -198,7 +198,7 @@ s32 func_0020A540(s32 side);
 s32 func_0020ABE0(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
-void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void sceVu0ApplyMatrix(f32 *out, VuMtx mtx, f32 *in);
 void sceVu0RotMatrixZ(VuMtx out, VuMtx in, f32 angle);
@@ -917,7 +917,7 @@ void DiscPuff_DrawAll(DiscPuff *first, f32 *pos) {
     VuVec at;
     DiscPuff *puff;
 
-    func_0029D920(mtx);
+    Mtx24_Get(mtx);
     sceVu0InversMatrix(view, (f32(*)[4])gCamera);
     view[3][0] = view[3][1] = view[3][2] = 0.0f;
     for (puff = first; puff != NULL; puff = puff->next) {
@@ -1422,7 +1422,7 @@ void KiDisc_Home(KiDiscWork *work) {
             turn = work->turnMax < angle ? work->turnMax : angle;
             sceVu0OuterProduct(axis, work->dir, diff);
             sceVu0Normalize(axis, axis);
-            func_0029E038(dir, work->dir, axis, turn);
+            Vec_TurnAround(dir, work->dir, axis, turn);
             sceVu0Normalize(dir, dir);
             if (angle > 0.4f) {
                 angle = 0.4f;

@@ -1,0 +1,7 @@
+// bloom.c, 0x27C4C8 to 0x27DC10: glow over the finished picture.
+// Makes the picture smaller three times (256, 128, 64 points), adds it to itself and lays it over the screen again.
+Bloom_Draw = 0x0027C4C8; // type:func // guess
+// Clears one of the two buffers of 128 points in which Bloom_Draw keeps the glow of the frame before.
+Bloom_ClearTrail = 0x0027D7B8; // type:func // guess
+// Lays a texture of 512 by 448 points over the picture; nothing calls it.
+Bloom_DrawTexture = 0x0027D9C0; // type:func // guess

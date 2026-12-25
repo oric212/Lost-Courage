@@ -63,6 +63,9 @@ def write_outside_symbols(target):
         for m in re.finditer(r"^(\w+) = 0x([0-9A-Fa-f]+);", path.read_text(), re.M):
             if not low <= int(m.group(2), 16) < high:
                 lines.append(f"{m.group(1)} = 0x{m.group(2)};")
+    # C files may also use functions and data of the other image that have no name yet.
+    unnamed = {w for src in linked_c_files(target) for w in re.findall(r"\b(?:func|D)_[0-9A-F]{8}\b", (ROOT / src).read_text())}
+    lines += [f"{w} = 0x{w[-8:]};" for w in sorted(unnamed) if not low <= int(w[-8:], 16) < high]
     path = f"build/{target['name']}_outside.ld"
     (ROOT / path).write_text("\n".join(lines) + "\n")
     return path

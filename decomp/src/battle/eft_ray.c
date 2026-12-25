@@ -98,7 +98,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 extern VuMtx *gCamera; /* the camera: from the world to the view */
 
-void func_0029D920(VuMtx mtx);
+void Mtx24_Get(VuMtx mtx);
 
 s32 EftRay_AddTex(TexEntry *tex);
 void EftRay_RemoveTex(s32 idx);
@@ -372,7 +372,7 @@ void EftRay_Draw(Ray *ray) {
     if (ray->delay > 0) {
         return;
     }
-    func_0029D920(screen);
+    Mtx24_Get(screen);
     Mtx_StoreIdentity(mtx);
     Mtx_StoreIdentity(view);
     Mtx_InverseRT(mtx, *gCamera);

@@ -10,5 +10,6 @@ trap 'rm -rf "$work"' EXIT
 cp -r include "$work/"
 cp --parents "$src" "$work/"
 (cd "$work" && /opt/ee-gcc/bin/ee-gcc "$@" -S "$src" -o out.s)
-python3 scripts/sony_as.py "$work/out.s"
+case " $* " in *" -G0 "*) g0=-G0 ;; *) g0= ;; esac
+python3 scripts/sony_as.py "$work/out.s" $g0
 cp "$work/out.s" "$out"

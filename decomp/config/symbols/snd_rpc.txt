@@ -1,0 +1,19 @@
+// Calls to the driver SOUNDS.IRX on the second processor: 0x332970 gets a client, a function number and two buffers of 0x100 and
+// 0x40 bytes, as Sony's sceSifCallRpc. The functions are named after what sound.c does around them.
+gSndArg = 0x003B0E00; // size:0x100 // guess
+gSndRpc = 0x00387ECC; // size:0x4 // guess
+SndRpc_CallPointer = 0x00297420; // type:func // guess
+SndRpc_CallNoWait = 0x00297490; // type:func // guess
+SndRpc_Call = 0x002974F8; // type:func // guess
+SndRpc_IsBusy = 0x00297560; // type:func // guess
+SndRpc_Init = 0x00297580; // type:func // guess
+SndRpc_OpenBank = 0x00297640; // type:func // guess
+SndRpc_SwapBank = 0x00297660; // type:func // guess
+SndRpc_CloseBank = 0x00297680; // type:func // guess
+SndRpc_Queue = 0x002976A0; // type:func // guess
+SndRpc_SendQueue = 0x00297720; // type:func // guess
+SndRpc_StopAll = 0x002978A8; // type:func // guess
+func_00297828 = 0x00297828; // type:func
+func_00297858 = 0x00297858; // type:func
+func_00297880 = 0x00297880; // type:func
+func_002978E0 = 0x002978E0; // type:func
