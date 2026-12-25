@@ -3,6 +3,7 @@
 #include "battle/battle_scene.h"
 #include "battle/eft_ray.h"
 #include "battle/focus_lines.h"
+#include "battle/light_fx.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -19,16 +20,6 @@
 #define PERCENT 0.01f
 
 #define NODES_ENDED 0x1000
-
-typedef struct {
-    VuVec pos;
-    VuVec color;
-    f32 size; /* 0x20 */
-    s32 unk24;
-    s32 time;
-    s32 side;
-    s32 unk30;
-} FlareParam; /* 0x40 */
 
 typedef struct {
     s32 side;
@@ -193,9 +184,6 @@ s32 ArcFx_SetStartDelay(void *task, f32 time);
 s32 ArcFx_SetEndDelay(void *task, f32 time);
 void ArcFx_SetOnTop(void *task);
 void ArcFx_SetKind(void *task, s32 isOn);
-void *func_001B5550(FlareParam *param);
-void func_001B55C8(void *task, f32 *pos);
-void func_001B5630(void *task);
 void * func_001BC440(Fx4Param *param);
 void func_001BC4B8(void *task);
 void func_001BC508(void *task);
@@ -736,17 +724,17 @@ void ShotFx_Update8(ShotSlot *slot, ShotFxPart *part, ShotFxSet *set, s32 idx, s
         if (what & FX_BEGIN) {
             VuVec color = { 128.0f, 128.0f, 128.0f, 128.0f };
             s32 time = rate * 30.0f;
-            FlareParam param = { { 0.0f }, { 0.0f }, size, 1, time, side, 1 };
+            LightFxParam param = { { 0.0f }, { 0.0f }, size, 1, time, side, 1 };
 
             Vec4_Copy(param.pos, pos);
             Vec4_Copy(param.color, color);
-            set->fx8[idx].task = func_001B5550(&param);
+            set->fx8[idx].task = LightFx_Create(&param);
         }
         if (what & (FX_MOVE | FX_END)) {
-            func_001B55C8(set->fx8[idx].task, pos);
+            LightFx_SetPos(set->fx8[idx].task, pos);
         }
         if (what & FX_END) {
-            func_001B5630(set->fx8[idx].task);
+            LightFx_Stop(set->fx8[idx].task);
             set->fx8[idx].task = NULL;
         }
         break;

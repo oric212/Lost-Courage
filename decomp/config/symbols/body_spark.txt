@@ -1,0 +1,27 @@
+// Sparks out of the body (src/battle/body_spark.c): short bright strokes that fly away from a fighter's limbs.
+// Names from what the code does.
+BodySpark_Stub = 0x001B5688; // type:func // guess
+BodySpark_Stub2 = 0x001B5690; // type:func // guess
+BodySpark_FindSlot = 0x001B5698; // type:func // guess
+BodySpark_Start = 0x001B56D8; // type:func // guess
+BodySpark_Init = 0x001B57A8; // type:func // guess
+BodySpark_Term = 0x001B58D0; // type:func // guess
+BodySpark_Update = 0x001B5998; // type:func // guess
+BodySpark_PostUpdate = 0x001B59B8; // type:func // guess
+BodySpark_Draw = 0x001B59D8; // type:func // guess
+BodySpark_Alloc = 0x001B5A10; // type:func // guess
+BodySpark_Add = 0x001B5A70; // type:func // guess
+BodySpark_UpdateAll = 0x001B5C30; // type:func // guess
+BodySpark_Move = 0x001B5CF0; // type:func // guess
+BodySpark_DrawAll = 0x001B5DF0; // type:func // guess
+BodySpark_UpdateSlots = 0x001B5EC8; // type:func // guess
+BodySpark_SendTex = 0x001B6098; // type:func // guess
+BodySpark_GetQuad = 0x001B60D8; // type:func // guess
+BodySpark_DrawQuad = 0x001B6320; // type:func // guess
+BodySpark_AddLimbs = 0x001B6670; // type:func // guess
+BodySpark_AddBegin = 0x001B6AF0; // type:func // guess
+BodySpark_AddEnd = 0x001B7070; // type:func // guess
+BodySpark_IsOnScreen = 0x001B75F8; // type:func // guess
+BodySpark_GetLength = 0x001B7788; // type:func // guess
+gBodySparkClass = 0x00342860; // size:0x18 // guess
+gBodySpark = 0x00387E98; // size:0x4 // guess
