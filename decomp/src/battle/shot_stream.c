@@ -218,9 +218,9 @@ s32 ShotStream_UpdateRays(EftTask *task) {
                 }
             }
             param = (ShotRayParam){ slot, &group->fx, &work->nodes, from, dir, work->rayNum, RAY_NUM, 2, 1, 0.0f, work->size, work->speed };
-            ray->task = func_00191600(&param);
+            ray->task = ShotRay_Create(&param);
             if (work->num >= slot->def->num) {
-                func_001919C8(ray->task);
+                ShotRay_SetHitFlag10(ray->task);
             }
             work->rayNum++;
             work->flags |= FLAG_RAY;
@@ -230,7 +230,7 @@ s32 ShotStream_UpdateRays(EftTask *task) {
     for (i = 0; i < RAY_NUM; i++) {
         ShotRay *ray = &work->ray[i];
 
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;

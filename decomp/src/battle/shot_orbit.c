@@ -62,8 +62,6 @@ typedef struct {
     ShotBurst burst[BURST_NUM]; /* 0xAE0 */
 } ShotOrbitWork; /* 0xB80 */
 
-EftTask *func_00191600(ShotRayParam *param);
-s32 func_00191728(EftTask *ray);
 void ShotEvent_TellKeep(s32 side);
 void func_0019F3B0(f32 *pos, s32 arg1);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -260,7 +258,7 @@ s32 ShotOrbit_UpdateRays(EftTask *task) {
                 Vec3_Normalize(dir, dir);
                 dir[3] = 1.0f;
                 param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->pos, dir, work->rayNum, RAY_NUM, 2, 1, 1.0f, work->size, 0.0f };
-                ray->task = func_00191600(&param);
+                ray->task = ShotRay_Create(&param);
                 work->rayNum++;
                 work->flags |= FLAG_RAY;
             }
@@ -270,7 +268,7 @@ s32 ShotOrbit_UpdateRays(EftTask *task) {
     for (i = 0; i < RAY_NUM; i++) {
         ShotRay *ray = &work->ray[i];
 
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;

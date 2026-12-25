@@ -278,8 +278,8 @@ void ShotBurst_Update(EftTask *task) {
         Shot_SetHeldFlagA(slot->req.side);
         for (i = 0; i < RAY_NUM; i++) {
             param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->pos, work->dir, i, RAY_NUM, 4, 2, 0.0f, work->size, slot->state->speed };
-            work->ray[i].task = func_00191600(&param);
-            func_001919C8(work->ray[i].task);
+            work->ray[i].task = ShotRay_Create(&param);
+            ShotRay_SetHitFlag10(work->ray[i].task);
         }
         work->flags |= FLAG_RAYS;
     }
@@ -289,7 +289,7 @@ void ShotBurst_Update(EftTask *task) {
         for (i = 0; i < RAY_NUM; i++) {
             ShotRay *ray = &work->ray[i];
 
-            if (func_00191728(ray->task)) {
+            if (ShotRay_IsReady(ray->task)) {
                 isAlive = 1;
             } else {
                 ray->task = NULL;

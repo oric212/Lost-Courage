@@ -91,11 +91,6 @@ typedef struct {
 } BurstParam; /* 0x30 */
 
 void ShotEvent_TellKeep(s32 side);
-void func_00191688(EftTask *ray); /* ends it (guess) */
-s32 func_001917B0(EftTask *ray, u8 isHeld, f32 *pos);
-s32 func_00191838(EftTask *ray, f32 *dir);
-s32 func_00191890(EftTask *ray, u8 isHeld);
-s32 func_001918F8(EftTask *ray, s32 arg1);
 void func_0019F3B0(f32 *pos, s32 arg1);
 void func_0019F8D0(FlashParam *param);
 void func_001DBF28(BurstParam *param);
@@ -228,8 +223,8 @@ void ShotBeams_AddRay(EftTask *task, s32 bits, s32 start, s32 mode, f32 arg5, f3
         rayDir[3] = 1.0f;
     }
     param = (ShotRayParam){ slot, &group->fx, &work->nodes, from, rayDir, work->rayNum, RAY_NUM, start, mode, arg5, size, speed };
-    ray->task = func_00191600(&param);
-    func_001918F8(ray->task, 1);
+    ray->task = ShotRay_Create(&param);
+    ShotRay_SetNoHit(ray->task, 1);
     work->rayNum++;
 }
 
@@ -252,7 +247,7 @@ void ShotBeams_UpdateRain(EftTask *task) {
         ray = &work->ray[i];
         if (ray->task && !(ray->flags & RAY_HELD)) {
             if (ray->heldTime >= RAY_TIME) {
-                func_00191890(ray->task, 1);
+                ShotRay_SetStill(ray->task, 1);
                 ray->flags |= RAY_HELD;
             } else {
                 ray->heldTime += 1.0f;
@@ -271,7 +266,7 @@ void ShotBeams_UpdateRain(EftTask *task) {
         ray = &work->ray[i];
         if ((ray->flags & RAY_FLIES) ? !(ray->flags & RAY_OVER) : 0) {
             if (ray->time >= FLY_TIME) {
-                func_00191688(ray->task);
+                ShotRay_Finish(ray->task);
                 Vec4_Copy(pos, center);
                 pos[1] += ray->height;
                 if (!(i & 1)) {
@@ -283,7 +278,7 @@ void ShotBeams_UpdateRain(EftTask *task) {
                 pos[1] += ray->height;
                 Vec3_Sub(pos, pos, ray->pos);
                 Vec3_ScaleAdd(pos, pos, ray->time / FLY_TIME, ray->pos);
-                func_001917B0(ray->task, 1, pos);
+                ShotRay_Hold(ray->task, 1, pos);
             }
             ray->time += 1.0f;
         }
@@ -308,12 +303,12 @@ void ShotBeams_UpdateRain(EftTask *task) {
             for (i = 0; i < RAY_NUM; i++) {
                 ShotRay *cur = &work->ray[i];
 
-                func_00191838(cur->task, dir);
-                func_00191890(cur->task, 0);
+                ShotRay_SetDir(cur->task, dir);
+                ShotRay_SetStill(cur->task, 0);
                 Vec3_Scale(pos, dir, FLY_DIST);
                 Vec3_Sub(pos, center, pos);
                 pos[3] = 1.0f;
-                func_001917B0(cur->task, 1, pos);
+                ShotRay_Hold(cur->task, 1, pos);
                 Vec4_Copy(cur->pos, pos);
             }
             work->flags |= FLAG_PLACED;
@@ -341,7 +336,7 @@ void ShotBeams_UpdateWide(EftTask *task) {
         if (ray->task && !(ray->flags & RAY_OVER)) {
             if (ray->time >= RAY_TIME) {
                 ray->flags |= RAY_OVER;
-                func_00191688(ray->task);
+                ShotRay_Finish(ray->task);
             } else {
                 ray->time += 1.0f;
             }
@@ -363,7 +358,7 @@ void ShotBeams_UpdateFlat(EftTask *task) {
         if (ray->task && !(ray->flags & RAY_OVER)) {
             if (ray->time >= RAY_TIME) {
                 ray->flags |= RAY_OVER;
-                func_00191688(ray->task);
+                ShotRay_Finish(ray->task);
             } else {
                 ray->time += 1.0f;
             }
@@ -404,7 +399,7 @@ void ShotBeams_UpdatePoint(EftTask *task) {
         if (ray->task && !(ray->flags & RAY_OVER)) {
             if (ray->time >= RAY_TIME) {
                 ray->flags |= RAY_OVER;
-                func_00191688(ray->task);
+                ShotRay_Finish(ray->task);
             } else {
                 ray->time += 1.0f;
             }
@@ -434,7 +429,7 @@ s32 ShotBeams_UpdateRays(EftTask *task) {
     for (i = 0; i < RAY_NUM; i++) {
         ShotRay *ray = &work->ray[i];
 
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;

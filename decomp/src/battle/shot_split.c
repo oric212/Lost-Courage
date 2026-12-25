@@ -58,11 +58,6 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void ShotEvent_TellKeep(s32 side);
-void func_00191688(EftTask *ray); /* ends it (guess) */
-s32 func_001917B0(EftTask *ray, u8 isHeld, f32 *pos);
-s32 func_00191838(EftTask *ray, f32 *dir);
-s32 func_00191890(EftTask *ray, u8 isHeld);
-s32 func_001918F8(EftTask *ray, s32 arg1);
 f32 func_0020A068(s32 side);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
@@ -189,9 +184,9 @@ void ShotSplit_AddHandRay(EftTask *task) {
         ShotRayParam param;
 
         param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->hold, work->dir, 0, RAY_NUM, 1, 3, 0.0f, work->size, work->speed };
-        ray->task = func_00191600(&param);
-        func_00191890(ray->task, 1);
-        func_001918F8(ray->task, 1);
+        ray->task = ShotRay_Create(&param);
+        ShotRay_SetStill(ray->task, 1);
+        ShotRay_SetNoHit(ray->task, 1);
         ray->flags |= RAY_HAND;
     }
 }
@@ -236,9 +231,9 @@ void ShotSplit_FireRays(EftTask *task) {
             ray->nodes = work->nodes;
             Vec4_Copy(ray->nodes.line[1].at[0].pos.f, from);
             param = (ShotRayParam){ slot, &group->fx, &ray->nodes, from, dir, 0, RAY_NUM, 2, 1, 0.0f, work->size, work->speed };
-            ray->task = func_00191600(&param);
+            ray->task = ShotRay_Create(&param);
             if (work->num >= slot->def->num) {
-                func_001919C8(ray->task);
+                ShotRay_SetHitFlag10(ray->task);
             }
         }
     }
@@ -260,7 +255,7 @@ s32 ShotSplit_UpdateRays(EftTask *task) {
                 ShotRay *ray = &work->ray[i];
 
                 if (ray->flags & RAY_HAND) {
-                    func_00191688(ray->task);
+                    ShotRay_Finish(ray->task);
                 }
             }
             work->flags |= FLAG_SPLIT;
@@ -270,7 +265,7 @@ s32 ShotSplit_UpdateRays(EftTask *task) {
     for (i = 0; i < RAY_NUM; i++) {
         ShotRay *ray = &work->ray[i];
 
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;

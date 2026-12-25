@@ -275,7 +275,7 @@ void ShotSalvo_Update(EftTask *task) {
             ShotRayParam param;
 
             param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->path, work->dir, work->num, RAY_NUM, 2, 1, 0.0f, work->size, slot->state->speed };
-            ray->task = func_00191600(&param);
+            ray->task = ShotRay_Create(&param);
             work->num++;
         }
         ShotEvent_TellKeep(slot->req.side);
@@ -308,7 +308,7 @@ void ShotSalvo_Update(EftTask *task) {
     }
     for (i = 0; i < RAY_NUM; i++) {
         ray = &work->ray[i];
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;

@@ -71,10 +71,6 @@ s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
 f32 func_00207EE8(s32 side); /* guess: height of the fighter */
-s32 func_001917B0(EftTask *ball, u8 isHeld, f32 *pos);
-s32 func_00191838(EftTask *ball, f32 *dir);
-s32 func_00191960(EftTask *ball, u8 isHeld);
-s32 func_00191A18(EftTask *ball, f32 delay);
 
 void ShotSurround_Init(EftTask *task, void *param);
 void ShotSurround_Term(EftTask *task);
@@ -139,10 +135,10 @@ void ShotSurround_ThrowOrb(EftTask *task) {
         ShotRayParam param;
 
         param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->path, work->dir, work->count, ORB_NUM, 2, 1, 0.0f, work->size, slot->state->speed };
-        orb->task = func_00191600(&param);
-        func_00191960(orb->task, 1);
+        orb->task = ShotRay_Create(&param);
+        ShotRay_SetHitFlag80(orb->task, 1);
         if (work->num >= slot->def->num) {
-            func_001919C8(orb->task);
+            ShotRay_SetHitFlag10(orb->task);
         }
         orb->flags |= ORB_USED;
         func_00208DE8(other, target, NODE_TARGET);
@@ -188,7 +184,7 @@ void ShotSurround_FloatOrb(NOrb *orb) {
     if (orb->phase >= PI) {
         orb->phase -= PI * 2.0f;
     }
-    func_001917B0(orb->task, 1, pos);
+    ShotRay_Hold(orb->task, 1, pos);
 }
 
 /* Returns whether any orb is left. */
@@ -204,7 +200,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
     VuVec target;
 
     for (i = 0; i < ORB_NUM; i++) {
-        if (func_00191728(work->orb[i].task)) {
+        if (ShotRay_IsReady(work->orb[i].task)) {
             isAlive = 1;
         } else {
             work->orb[i].task = NULL;
@@ -223,7 +219,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
             if (orb->task != NULL) {
                 if (!(orb->flags & ORB_THERE)) {
                     Vec3_ScaleAdd(pos, orb->move, orb->time / orb->endTime, work->path);
-                    func_001917B0(orb->task, 1, pos);
+                    ShotRay_Hold(orb->task, 1, pos);
                     orb->time += 1.0f;
                     if (orb->time > orb->endTime) {
                         orb->flags |= ORB_THERE;
@@ -246,7 +242,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
         if (isAllThere) {
             for (i = 0; i < ORB_NUM; i++) {
                 if (work->orb[i].task != NULL) {
-                    func_00191960(work->orb[i].task, 0);
+                    ShotRay_SetHitFlag80(work->orb[i].task, 0);
                 }
             }
             Shot_SetHeldFlagA(slot->req.side);
@@ -271,11 +267,11 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
                 NOrb *orb = &work->orb[i];
 
                 if (orb->task != NULL) {
-                    func_001917B0(orb->task, 0, NULL);
+                    ShotRay_Hold(orb->task, 0, NULL);
                     Vec3_Sub(dir, target, orb->pos);
                     Vec3_Normalize(dir, dir);
-                    func_00191838(orb->task, dir);
-                    func_00191A18(orb->task, delay);
+                    ShotRay_SetDir(orb->task, dir);
+                    ShotRay_SetDelay(orb->task, delay);
                     delay += 1.0f;
                 }
             }
@@ -283,7 +279,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
         }
     }
     for (i = 0; i < ORB_NUM; i++) {
-        if (func_00191728(work->orb[i].task)) {
+        if (ShotRay_IsReady(work->orb[i].task)) {
             isAlive = 1;
         } else {
             work->orb[i].task = NULL;

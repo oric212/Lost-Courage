@@ -74,10 +74,6 @@ typedef struct {
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 void ShotEvent_TellKeep(s32 side);
-s32 func_001917B0(EftTask *ball, u8 isHeld, f32 *pos);
-s32 func_00191838(EftTask *ball, f32 *dir);
-s32 func_00191960(EftTask *ball, u8 isHeld);
-s32 func_00191A18(EftTask *ball, f32 delay);
 
 void ShotRing_Init(EftTask *task, void *param);
 void ShotRing_Term(EftTask *task);
@@ -143,10 +139,10 @@ void ShotRing_AddOrb(EftTask *task) {
             slot, &group->fx, &work->nodes, work->path, work->dir, work->orbNum, 8, 2, 1, 0.0f, work->size, slot->state->speed
         };
 
-        orb->ball = func_00191600(&param);
-        func_00191960(orb->ball, 1);
+        orb->ball = ShotRay_Create(&param);
+        ShotRay_SetHitFlag80(orb->ball, 1);
         if (work->num >= slot->def->num) {
-            func_001919C8(orb->ball);
+            ShotRay_SetHitFlag10(orb->ball);
         }
         orb->flags |= ORB_USED;
         func_00208DE8(slot->req.side, center, NODE_FRONT);
@@ -187,7 +183,7 @@ void ShotRing_FloatOrb(ShotOrb *orb) {
     if (orb->angle >= PI) {
         orb->angle -= TWO_PI;
     }
-    func_001917B0(orb->ball, 1, pos);
+    ShotRay_Hold(orb->ball, 1, pos);
 }
 
 s32 ShotRing_UpdateOrbs(EftTask *task) {
@@ -204,7 +200,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
 
     for (i = 0; i < ORB_NUM; i++) {
         orb = &work->orb[i];
-        if (func_00191728(orb->ball)) {
+        if (ShotRay_IsReady(orb->ball)) {
             isAlive = 1;
         } else {
             orb->ball = NULL;
@@ -222,7 +218,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
             if (orb->ball != NULL) {
                 if (!(orb->flags & ORB_ARRIVED)) {
                     Vec3_ScaleAdd(pos, orb->path, orb->time / orb->duration, work->path);
-                    func_001917B0(orb->ball, 1, pos);
+                    ShotRay_Hold(orb->ball, 1, pos);
                     orb->time += 1.0f;
                     if (orb->time > orb->duration) {
                         orb->flags |= ORB_ARRIVED;
@@ -244,7 +240,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
         if (isDone) {
             for (i = 0; i < ORB_NUM; i++) {
                 if (work->orb[i].ball != NULL) {
-                    func_00191960(work->orb[i].ball, 0);
+                    ShotRay_SetHitFlag80(work->orb[i].ball, 0);
                 }
             }
             Shot_SetHeldFlagA(slot->req.side);
@@ -266,11 +262,11 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
             for (i = 0; i < ORB_NUM; i++) {
                 orb = &work->orb[i];
                 if (orb->ball != NULL) {
-                    func_001917B0(orb->ball, 0, NULL);
+                    ShotRay_Hold(orb->ball, 0, NULL);
                     Vec3_Sub(dir, target, orb->pos);
                     Vec3_Normalize(dir, dir);
-                    func_00191838(orb->ball, dir);
-                    func_00191A18(orb->ball, delay);
+                    ShotRay_SetDir(orb->ball, dir);
+                    ShotRay_SetDelay(orb->ball, delay);
                     delay += 1.0f;
                 }
             }
@@ -279,7 +275,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
     }
     for (i = 0; i < ORB_NUM; i++) {
         orb = &work->orb[i];
-        if (func_00191728(orb->ball)) {
+        if (ShotRay_IsReady(orb->ball)) {
             isAlive = 1;
         } else {
             orb->ball = NULL;

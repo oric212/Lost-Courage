@@ -137,6 +137,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x187DF8 | 0x18C308 | `src/battle/whirl.c` (the same with size, density and turning that change while it runs; one function still in assembly) |
 | 0x18C308 | 0x18E7D8 | `src/battle/jet.c` (pictures thrown out in a cone around a direction) |
 | 0x18E7D8 | 0x190AB0 | `src/battle/spiral.c` (the same with parts that circle around the axis) |
+| 0x190AB0 | 0x191A60 | `src/battle/shot_ray.c` (the single shots of an attack that fires several) |
 
 ## Landmarks in the game's code
 

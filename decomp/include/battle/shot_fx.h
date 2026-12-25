@@ -246,7 +246,7 @@ typedef struct {
     s32 num;
     s32 start; /* which parts of the picture it has: those that start then */
     s32 mode; /* 0x20 */
-    f32 unk24;
+    f32 time; /* until it ends, in seconds; 0: until it hits */
     f32 size;
     f32 speed;
 } ShotRayParam; /* 0x30 */
@@ -276,9 +276,19 @@ void ShotFx_GrowHit(ShotFxGroup *group, ShotFx *fx);
 f32 ShotFx_GetHitScale(ShotFx *fx);
 void ShotFx_TellFighter(s32 side, ShotSlot *slot);
 
-EftTask *func_00191600(ShotRayParam *param);
-s32 func_001919C8(EftTask *task);
-s32 func_00191728(EftTask *task); /* 0: it has ended */
+/* The single shots of an attack that fires several, in shot_ray.c. */
+EftTask *ShotRay_Create(ShotRayParam *param);
+s32 ShotRay_Finish(EftTask *task);
+s32 ShotRay_Free(EftTask *task);
+s32 ShotRay_IsReady(EftTask *task); /* 0: it has ended */
+s32 ShotRay_IsFree(EftTask *task);
+s32 ShotRay_Hold(EftTask *task, u8 isHeld, f32 *pos);
+s32 ShotRay_SetDir(EftTask *task, f32 *dir);
+s32 ShotRay_SetStill(EftTask *task, u8 isOn);
+s32 ShotRay_SetNoHit(EftTask *task, u8 isOn);
+s32 ShotRay_SetHitFlag80(EftTask *task, u8 isOn);
+s32 ShotRay_SetHitFlag10(EftTask *task);
+s32 ShotRay_SetDelay(EftTask *task, f32 delay);
 
 s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side);
 EftTask *func_001F3758(EftTask *task); /* the task that owns the group (guess) */

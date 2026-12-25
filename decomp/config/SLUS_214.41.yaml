@@ -75,6 +75,7 @@ options:
     - config/symbols/whirl.txt
     - config/symbols/jet.txt
     - config/symbols/spiral.txt
+    - config/symbols/shot_ray.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -209,7 +210,8 @@ segments:
       - [0x087DF8, c, battle/whirl]
       - [0x08C308, c, battle/jet]
       - [0x08E7D8, c, battle/spiral]
-      - [0x090AB0, asm, cod/090AB0]
+      - [0x090AB0, c, battle/shot_ray]
+      - [0x091A60, asm, cod/091A60]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -291,7 +293,8 @@ segments:
       - [0x241F60, .data, battle/whirl]
       - [0x241FA0, .data, battle/jet]
       - [0x241FD0, .data, battle/spiral]
-      - [0x242000, data, cod/242000]
+      - [0x242000, .data, battle/shot_ray]
+      - [0x242030, data, cod/242030]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -478,7 +481,8 @@ segments:
       - [0x284BCC, .lit4, battle/whirl]
       - [0x284C04, .lit4, battle/jet]
       - [0x284C1C, .lit4, battle/spiral]
-      - [0x284C34, lit4, cod/284C34]
+      - [0x284C34, .lit4, battle/shot_ray]
+      - [0x284C48, lit4, cod/284C48]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -518,7 +522,8 @@ segments:
       - [0x2877B4, .sdata, battle/whirl]
       - [0x2877B8, .sdata, battle/jet]
       - [0x2877BC, .sdata, battle/spiral]
-      - [0x2877C0, sdata, cod/2877C0]
+      - [0x2877C0, .sdata, battle/shot_ray]
+      - [0x2877C8, sdata, cod/2877C8]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

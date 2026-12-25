@@ -69,8 +69,6 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void func_00191688(EftTask *task);
-s32 func_001918F8(EftTask *task, s32 arg1);
 s32 func_0019F8D0(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 s32 func_00207F88(s32 side);
@@ -265,7 +263,7 @@ void ShotTwin_Update(EftTask *task) {
     }
     for (i = 0; i < RAY_NUM; i++) {
         ray = &work->ray[i];
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAny = 1;
         } else {
             ray->task = NULL;
@@ -275,7 +273,7 @@ void ShotTwin_Update(EftTask *task) {
         work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
         for (i = 0; i < RAY_NUM; i++) {
             ray = &work->ray[i];
-            func_00191688(ray->task);
+            ShotRay_Finish(ray->task);
             ray->task = NULL;
         }
     }
@@ -451,8 +449,8 @@ void ShotTwin_AddRays(EftTask *task) {
             slot, &group->fx, &work->rayNodes[0], left, work->dir, 0, 2, 2, 1, 0.0f, work->size, slot->state->speed
         };
 
-        ray->task = func_00191600(&param);
-        func_001918F8(ray->task, 1);
+        ray->task = ShotRay_Create(&param);
+        ShotRay_SetNoHit(ray->task, 1);
     }
     ray = ShotTwin_FindRay(work);
     if (ray != NULL) {
@@ -460,8 +458,8 @@ void ShotTwin_AddRays(EftTask *task) {
             slot, &group->fx, &work->rayNodes[1], right, work->dir, 0, 2, 2, 1, 0.0f, work->size, slot->state->speed
         };
 
-        ray->task = func_00191600(&param);
-        func_001918F8(ray->task, 1);
+        ray->task = ShotRay_Create(&param);
+        ShotRay_SetNoHit(ray->task, 1);
     }
 }
 

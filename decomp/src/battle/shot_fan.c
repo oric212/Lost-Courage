@@ -167,8 +167,8 @@ void ShotFan_FireRays(EftTask *task) {
         Mtx_RotateY(m, m, yaw);
         Mtx_MulVec4(dir, m, dir);
         param = (ShotRayParam){ slot, &group->fx, &work->nodes, work->path, dir, i, RAY_NUM, 2, 1, 0.0f, work->size, slot->state->speed };
-        work->ray[i].task = func_00191600(&param);
-        func_001919C8(work->ray[i].task);
+        work->ray[i].task = ShotRay_Create(&param);
+        ShotRay_SetHitFlag10(work->ray[i].task);
     }
 }
 
@@ -184,7 +184,7 @@ s32 ShotFan_UpdateRays(EftTask *task) {
     for (i = 0; i < RAY_NUM; i++) {
         ShotRay *ray = &work->ray[i];
 
-        if (func_00191728(ray->task)) {
+        if (ShotRay_IsReady(ray->task)) {
             isAlive = 1;
         } else {
             ray->task = NULL;
