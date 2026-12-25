@@ -44,7 +44,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The plan for a native version, with the user ([roadmap.md](roadmap.md), item 4). It waits for the user.
+1. The native version: [native_plan.md](native_plan.md). It waits for the user's decisions, then starts with step 1, the trial.
 2. The 8 functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
 3. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
 
