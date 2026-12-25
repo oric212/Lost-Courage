@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
+#include "battle/focus_lines.h"
 #include "battle/shot_fx.h"
 #include "gfx/collision.h"
 #include "sys/lib.h"
@@ -68,25 +69,6 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-typedef struct {
-    VuVec pos;
-    s32 color[4]; /* 0x10 */
-    f32 rate; /* 0x20 */
-    f32 radius;
-    f32 size;
-    f32 unk2C;
-    f32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 side;
-    s32 unk40;
-    s32 unk44;
-    s32 unk48;
-    s32 unk4C;
-    u8 unk50;
-} GlowParam; /* 0x60 */
-
-void *func_001B3880(GlowParam *param);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
@@ -463,11 +445,11 @@ void ShotFall_UpdateFall(ShotFallWork *work) {
 }
 
 void ShotFall_AddGlow(s32 side, f32 *pos, s32 fadeIn, s32 fadeOut, s32 arg4, f32 rate) {
-    GlowParam param = { { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, 600.0f, 7.0f, 50.0f, 0.3f, 1, 0x24, side, 1, 1,
+    FocusParam param = { { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, 600.0f, 7.0f, 50.0f, 0.3f, 1, 0x24, side, 1, 1,
                         (f32)fadeIn, (f32)fadeOut, 1 };
 
     sceVu0CopyVector(param.pos, pos);
-    func_001B3880(&param);
+    FocusLines_Create(&param);
 }
 
 /* The model that grows at the fighter. */

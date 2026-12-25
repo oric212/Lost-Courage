@@ -276,3 +276,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `x & (1 << n)` as `sllv` and `and` instead of `srav` and `andi`: a local `s32 bit = 1;`, shifted and used for the test and for setting (`ArcFx_SendTex`).
 - Corners on the screen as a structure `{ x, y, z, w }` instead of `IVec4` keep the compiler from walking a pointer through `screen[i].w` (`Arc_Draw`).
 - A function that becomes C brings its constants along: its `.rodata` needs a line in the yaml. One that goes back to assembly leaves its literals there: end the file's `.lit4` before them.
+- Two values start equal, but the original keeps the source in a register of its own: assign them after the statement that uses the source (`alphaStep = (a1 - a0) / num; alpha = a0; last = alpha;`, `FocusLine_DrawScreen`). Two float registers swapped in the same function: the position of the two stores in front of the divisions.
+- The same loop in several arms of a `switch`, with the saved registers of `task` and `work` swapped: the loop is written out in each arm and shares one `line` and one `i`; an inline function gives each its own (`FocusLines_Update`).
+- A caller that differs in a few instructions after the call: the callee returns something, though this caller ignores it (`FocusLines_AddFlash` in `ShotCine_Update`).

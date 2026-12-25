@@ -2,6 +2,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/eft_ray.h"
+#include "battle/focus_lines.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -18,24 +19,6 @@
 #define PERCENT 0.01f
 
 #define NODES_ENDED 0x1000
-
-typedef struct {
-    VuVec pos;
-    s32 color[4]; /* 0x10 */
-    f32 rate; /* 0x20 */
-    f32 radius;
-    f32 size;
-    f32 unk2C;
-    f32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 side;
-    s32 unk40;
-    s32 unk44;
-    s32 unk48;
-    s32 unk4C;
-    u8 unk50;
-} GlowParam; /* 0x60 */
 
 typedef struct {
     VuVec pos;
@@ -210,12 +193,6 @@ s32 ArcFx_SetStartDelay(void *task, f32 time);
 s32 ArcFx_SetEndDelay(void *task, f32 time);
 void ArcFx_SetOnTop(void *task);
 void ArcFx_SetKind(void *task, s32 isOn);
-void *func_001B3880(GlowParam *param);
-void func_001B38F0(void *task, f32 *pos);
-void func_001B3970(void *task);
-void func_001B39D0(void *task, s32 isOn);
-s32 func_001B3A28(void *task);
-void *func_001B3C98(GlowParam *param);
 void *func_001B5550(FlareParam *param);
 void func_001B55C8(void *task, f32 *pos);
 void func_001B5630(void *task);
@@ -710,47 +687,47 @@ void ShotFx_Update8(ShotSlot *slot, ShotFxPart *part, ShotFxSet *set, s32 idx, s
                     f32 *pos, f32 scale) {
     f32 x = part->ofs * PERCENT;
     f32 y = part->ofsB * PERCENT;
-    GlowParam param;
+    FocusParam param;
 
     switch (part->type) {
     case 0:
         if (what & FX_BEGIN) {
-            param = (GlowParam){ { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, scale * 100.0f, size, x * scale,
+            param = (FocusParam){ { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, scale * 100.0f, size, x * scale,
                      y * scale, 1,
                                  part->unk14, side, 1, 0, (f32)part->fadeIn, (f32)part->fadeOut, 0 };
             if (part->start == SHOT_FX_ON_HIT) {
-                param.unk50 = 1;
+                param.endsAlone = 1;
             }
             Vec4_Copy(param.pos, pos);
-            set->fx8[idx].task = func_001B3880(&param);
-            func_001B39D0(set->fx8[idx].task, 1);
+            set->fx8[idx].task = FocusLines_Create(&param);
+            FocusLines_SetPauseKind(set->fx8[idx].task, 1);
             set->fx8[idx].kind = 0;
         }
         if (what & (FX_MOVE | FX_END)) {
-            func_001B38F0(set->fx8[idx].task, pos);
+            FocusLines_SetPos(set->fx8[idx].task, pos);
         }
         if (what & FX_END) {
-            func_001B3970(set->fx8[idx].task);
+            FocusLines_Stop(set->fx8[idx].task);
             set->fx8[idx].task = NULL;
         }
         break;
     case 1: {
-        GlowParam param;
+        FocusParam param;
 
         if (what & FX_BEGIN) {
-            param = (GlowParam){ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0x80, 0x80, 0x80, 0x80 }, rate, scale * 800.0f, 2.0f,
+            param = (FocusParam){ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0x80, 0x80, 0x80, 0x80 }, rate, scale * 800.0f, 2.0f,
                                  x * scale, y * scale, 3, part->unk14, side, 1, 1, (f32)part->fadeIn,
                                  (f32)part->fadeOut, 1 };
             Vec4_Copy(param.pos, pos);
-            set->fx8[idx].task = func_001B3C98(&param);
-            func_001B39D0(set->fx8[idx].task, 1);
+            set->fx8[idx].task = FocusLines_CreateScreen(&param);
+            FocusLines_SetPauseKind(set->fx8[idx].task, 1);
             set->fx8[idx].kind = 1;
         }
         if (what & (FX_MOVE | FX_END)) {
-            func_001B38F0(set->fx8[idx].task, pos);
+            FocusLines_SetPos(set->fx8[idx].task, pos);
         }
         if (what & FX_END) {
-            func_001B3970(set->fx8[idx].task);
+            FocusLines_Stop(set->fx8[idx].task);
             set->fx8[idx].task = NULL;
         }
         break;
@@ -1470,7 +1447,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
                 switch (set->fx8[i].kind) {
                 case 0:
                 case 1:
-                    if (!func_001B3A28(set->fx8[i].task)) {
+                    if (!FocusLines_IsBusy(set->fx8[i].task)) {
                         set->fx8[i].task = NULL;
                     }
                     break;

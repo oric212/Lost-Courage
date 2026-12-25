@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
+#include "battle/focus_lines.h"
 #include "battle/shot_fx.h"
 #include "gfx/collision.h"
 #include "gfx/poly.h"
@@ -66,24 +67,6 @@ typedef struct {
 } ShotTimedWork; /* 0xAC0 */
 
 typedef struct {
-    VuVec pos;
-    s32 color[4]; /* 0x10 */
-    f32 rate; /* 0x20 */
-    f32 radius;
-    f32 size;
-    f32 unk2C;
-    f32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 side;
-    s32 unk40;
-    s32 unk44;
-    s32 unk48;
-    s32 unk4C;
-    u8 unk50;
-} GlowParam; /* 0x60 */
-
-typedef struct {
     u64 tag;
     u64 vif;
     u64 gifTag;
@@ -112,7 +95,6 @@ void HitSpark_Emit2(f32 *pos, s32 arg1);
 f32 Struggle_StartAt(f32 *pos);
 void Struggle_End(void);
 void Struggle_SetPos(f32 *pos);
-void *func_001B3880(GlowParam *param);
 void func_001BCAE0(void *task, s32 isOn);
 void func_001C0CB0(void *task, s32 isOn);
 void func_001C7290(void *task, f32 *pos);
@@ -705,11 +687,11 @@ void ShotTimed_AddArc(f32 *pos, f32 start, f32 scale, f32 radius, f32 rise, f32 
 }
 
 void ShotTimed_AddGlow(s32 side, f32 *pos, s32 fadeIn, s32 fadeOut, s32 arg4, f32 rate) {
-    GlowParam param = { { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, 600.0f, 7.0f, 30.0f, 0.3f, 1, 0x24, side, 1, 1,
+    FocusParam param = { { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, 600.0f, 7.0f, 30.0f, 0.3f, 1, 0x24, side, 1, 1,
                         (f32)fadeIn, (f32)fadeOut, 1 };
 
     sceVu0CopyVector(param.pos, pos);
-    func_001B3880(&param);
+    FocusLines_Create(&param);
 }
 
 /* One frame of the longer kind. */

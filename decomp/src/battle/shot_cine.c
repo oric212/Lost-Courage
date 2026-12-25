@@ -2,6 +2,7 @@
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
+#include "battle/focus_lines.h"
 #include "battle/shot_fx.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
@@ -71,7 +72,6 @@ typedef struct {
 
 void ScreenFlash_Add(FlashParam *param);
 void func_001DBF28(BurstParam *param);
-s32 func_001B3AC0(s32 side, f32 *pos, s32 arg2, s32 arg3, s32 arg4, f32 size);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
@@ -236,7 +236,7 @@ void ShotCine_Update(EftTask *task) {
     }
     if (work->time == HIT_TIME && !(work->flags & FLAG_HIT_SHOWN)) {
         func_00208DE8(other, pos, NODE_CENTER);
-        func_001B3AC0(other, pos, 0, 0, 1, 0.3f);
+        FocusLines_AddFlash(other, pos, 0, 0, 1, 0.3f);
         work->flags |= FLAG_HIT_SHOWN;
     }
     switch (task->state) {
