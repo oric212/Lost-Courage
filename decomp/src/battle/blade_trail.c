@@ -519,35 +519,35 @@ f32 Blade_GetLength(f32 *vec) {
     return length;
 }
 
-BladeColor *Blade_GetColor(void) {
+static __inline__ BladeColor *Blade_FindColor(void) {
     if (gBladeMain == NULL) {
         return NULL;
     }
     return gBladeMain->color;
 }
 
+BladeColor *Blade_GetColor(void) {
+    return Blade_FindColor();
+}
+
 /* Returns the strength, 0 to 1. */
-#ifdef NON_MATCHING
-/* The original tests the pointer in $v0 and copies it to $a1 for the reads; here it is loaded into $a1. */
 f32 Blade_CopyColor(s32 *out) {
     BladeColor *color;
 
-    if (gBladeMain == NULL || (color = gBladeMain->color) == NULL) {
+    if (gBladeMain == NULL || Blade_FindColor() == NULL) {
         out[0] = 240;
         out[1] = 240;
         out[2] = 240;
         out[3] = 128;
         return 1.0f;
     }
+    color = Blade_FindColor();
     out[0] = color->r;
     out[1] = color->g;
     out[2] = color->b;
     out[3] = color->a;
     return out[3] / 255.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/blade_trail", Blade_CopyColor);
-#endif
 
 /* NULL: this fighter has none. */
 Blade *Blade_Get(s32 side) {

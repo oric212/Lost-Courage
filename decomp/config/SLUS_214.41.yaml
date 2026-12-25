@@ -1100,7 +1100,7 @@ segments:
       - [0x284690, .lit4, battle/shot_lob]
       - [0x284698, .lit4, battle/shot_rope]
       - [0x2846A8, .lit4, battle/shot_cine]
-      - [0x2846B8, lit4, cod/2846B8]
+      - [0x2846B8, .lit4, battle/shot_row]
       - [0x2846BC, .lit4, battle/shot_sweep]
       - [0x2846CC, .lit4, battle/shot_press]
       - [0x28470C, .lit4, battle/shot_orbs]

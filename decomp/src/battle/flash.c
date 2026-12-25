@@ -286,8 +286,6 @@ void FlashPart_RemoveAll(FlashWork *work) {
     work->last = NULL;
 }
 
-/* Not matching yet: the saved registers of `line`, `part` and the direction are exchanged. */
-#ifdef NON_MATCHING
 s32 Flash_AddPart(FlashLine *line, FlashColor *color, FlashWork *work, FlashParam *param, s32 idx, f32 roll) {
     VuVec axis;
     FlashPart *part;
@@ -327,8 +325,8 @@ s32 Flash_AddPart(FlashLine *line, FlashColor *color, FlashWork *work, FlashPara
         Mtx_MulVec4(out, part->mtx, out);
         Mtx_MulVec4(out, work->turn, out);
         Vec3_Add(part->move, part->move, out);
-        part->move[3] = 1.0f;
     }
+    part->move[3] = 1.0f;
     Vec3_Sub(part->bend, param->dir, part->dir);
     part->bend[3] = 1.0f;
     Vec3_Normalize(part->bend, part->bend);
@@ -367,13 +365,6 @@ s32 Flash_AddPart(FlashLine *line, FlashColor *color, FlashWork *work, FlashPara
     Vec4_Scale(part->colorStep, part->colorStep, 1.0f);
     return 1;
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_003851A8\nD_003851A8: .word 0x4EFFFFFF\n"
-        ".globl D_003851AC\nD_003851AC: .word 0x4EFFFFFF\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/flash", Flash_AddPart);
-#endif
 
 void Flash_Start(FlashWork *work, FlashParam *param, FlashDesc *desc) {
     f32 yaw = 0.0f;
@@ -468,8 +459,6 @@ void Flash_UpdateParts(FlashDesc *desc, FlashWork *work, FlashParam *param) {
     }
 }
 
-/* Not matching yet: the original stores the wrapped angle in both arms, here they share the store. */
-#ifdef NON_MATCHING
 void Flash_Emit(FlashWork *work, FlashParam *param, FlashLine *line, s32 idx) {
     FlashColor *color = &param->color[idx];
     f32 num = line->num;
@@ -487,13 +476,12 @@ void Flash_Emit(FlashWork *work, FlashParam *param, FlashLine *line, s32 idx) {
             break;
         }
         isOk = 0;
-        while (num > 0.0f) {
+        for (; num > 0.0f; num -= 1.0f) {
             if (Flash_AddPart(line, color, work, param, idx, *roll)) {
                 work->num++;
                 *roll += line->roll + line->rollRange * RAND();
                 WRAP_ANGLE_AT(*roll);
                 isOk = 1;
-                num -= 1.0f;
             } else {
                 isOk = 0;
                 break;
@@ -502,15 +490,6 @@ void Flash_Emit(FlashWork *work, FlashParam *param, FlashLine *line, s32 idx) {
         *wait += line->wait;
     } while (isOk);
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_003851B4\nD_003851B4: .word 0x4EFFFFFF\n"
-        ".globl D_003851B8\nD_003851B8: .word 0x40490FDA\n"
-        ".globl D_003851BC\nD_003851BC: .word 0x40C90FDA\n"
-        ".globl D_003851C0\nD_003851C0: .word 0xC0490FDA\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/flash", Flash_Emit);
-#endif
 
 void Flash_Step(FlashDesc *desc, FlashWork *work, FlashParam *param) {
     s32 i;

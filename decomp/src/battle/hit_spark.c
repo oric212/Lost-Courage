@@ -14,7 +14,7 @@
 #define FILE_COLORS 0x98
 #define PI 3.1415927f
 #define TWO_PI 6.2831853f
-#define HALF_PI 1.5707964f
+#define HALF_PI 1.5707963f
 #define DIST_NEAR 24000.0f
 #define DIST_MIDDLE 260000.0f
 
@@ -450,8 +450,6 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
     }
 }
 
-#ifdef NON_MATCHING
-/* Two products of the start position are calculated in the other order. */
 void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *dir, f32 scale) {
     f32 ringStep = 360.0f / def->num;
     s32 i;
@@ -474,7 +472,8 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
             u8 bright;
 
             radius = (def->radius + Rand_IntRange(0, def->radiusRange)) * 0.1f;
-            angle = i * ringStep + Rand_FloatRange(ringStep * -0.3f, ringStep * 0.3f);
+            angle = i * ringStep;
+            angle += Rand_FloatRange(ringStep * -0.3f, ringStep * 0.3f);
             angle /= 180.0f;
             angle *= PI;
             sine = sinf(angle);
@@ -484,12 +483,11 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
             turn /= 180.0f;
             turn *= PI;
             {
-                f32 out = radius * sine;
                 f32 turnCos = cosf(turn);
                 f32 turnSin = sinf(turn);
 
-                Vec4_Set(start, out * turnCos + pos[0], radius * cosine + pos[1],
-                         out * turnSin + pos[2], 1.0f);
+                Vec4_Set(start, radius * sine * turnCos + pos[0], radius * cosine + pos[1],
+                         radius * sine * turnSin + pos[2], 1.0f);
             }
             part = Particle_New();
             if (part == NULL) {
@@ -588,23 +586,7 @@ void HitSpark_Emit(SparkDef *def, SparkColor *color, s32 image, f32 *pos, f32 *d
         }
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00384DB4\nD_00384DB4: .word 0x3DCCCCCC\n"
-        ".globl D_00384DB8\nD_00384DB8: .word 0xBE999999\n"
-        ".globl D_00384DBC\nD_00384DBC: .word 0x3E999999\n"
-        ".globl D_00384DC0\nD_00384DC0: .word 0x40490FDA\n"
-        ".globl D_00384DC4\nD_00384DC4: .word 0xC0490FDA\n"
-        ".globl D_00384DC8\nD_00384DC8: .word 0x40490FDA\n"
-        ".globl D_00384DCC\nD_00384DCC: .word 0x3E4CCCCC\n"
-        ".globl D_00384DD0\nD_00384DD0: .word 0x3E4CCCCC\n"
-        ".globl D_00384DD4\nD_00384DD4: .word 0x38D1B717\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/hit_spark", HitSpark_Emit);
-#endif
 
-#ifdef NON_MATCHING
-/* As in `HitSpark_Emit`. */
 void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, void *tex, f32 scale) {
     f32 ringStep;
     s32 i;
@@ -614,7 +596,7 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
     ringStep = 360.0f / def->num;
     for (i = 1; i < def->num / 2; i++) {
         for (j = 0; j < def->count[i - 1]; j++) {
-            f32 step = 360.0f;
+            f32 step;
             VuVec start;
             VuVec dir;
             VuVec first;
@@ -635,17 +617,16 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
             angle *= PI;
             sine = sinf(angle);
             cosine = cosf(angle);
-            step = step / def->count[i - 1];
+            step = 360.0f / def->count[i - 1];
             turn = (j + i % 2 * 0.5f) * step + Rand_FloatRange(step * -0.3f, step * 0.3f);
             turn /= 180.0f;
             turn *= PI;
             {
-                f32 out = radius * sine;
                 f32 turnCos = cosf(turn);
                 f32 turnSin = sinf(turn);
 
-                Vec4_Set(start, out * turnCos + pos[0], radius * cosine + pos[1],
-                         out * turnSin + pos[2], 1.0f);
+                Vec4_Set(start, radius * sine * turnCos + pos[0], radius * cosine + pos[1],
+                         radius * sine * turnSin + pos[2], 1.0f);
             }
             part = Particle_New();
             if (part == NULL) {
@@ -698,21 +679,6 @@ void HitSpark_EmitKeys(SparkKeyDef *def, SparkColor *color, f32 *pos, s32 arg3, 
         }
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00384DD8\nD_00384DD8: .word 0x3DCCCCCC\n"
-        ".globl D_00384DDC\nD_00384DDC: .word 0x3C23D70A\n"
-        ".globl D_00384DE0\nD_00384DE0: .word 0x40490FDA\n"
-        ".globl D_00384DE4\nD_00384DE4: .word 0x40C90FDA\n"
-        ".globl D_00384DE8\nD_00384DE8: .word 0xBE999999\n"
-        ".globl D_00384DEC\nD_00384DEC: .word 0x3E999999\n"
-        ".globl D_00384DF0\nD_00384DF0: .word 0xBE999999\n"
-        ".globl D_00384DF4\nD_00384DF4: .word 0x3E999999\n"
-        ".globl D_00384DF8\nD_00384DF8: .word 0x3C23D70A\n"
-        ".globl D_00384DFC\nD_00384DFC: .word 0x3FC90FDA\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/hit_spark", HitSpark_EmitKeys);
-#endif
 
 /* idx: of the set of colours, and of the picture. */
 void HitSpark_Emit0(f32 *pos, s32 idx) {

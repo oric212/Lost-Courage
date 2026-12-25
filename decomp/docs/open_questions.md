@@ -17,19 +17,13 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Attack kinds
 
 - **`ShotFx_GetHitAction`** (`src/battle/shot_fx.c`): one instruction of 26 stands elsewhere; the part's offset is calculated after the constant 0x18.
-- **`ShotCine_Flash`** (`src/battle/shot_cine.c`): 23 of 52 instructions. The burst struct is built as in `ShotCine_UpdateFlashes`, which matches, but its fields are stored later than ours. About 160 shapes were tried.
-- **`ShotRow_Fire`** (`src/battle/shot_row.c`): 9 lines of 241 instructions. In the loop that adds up the sizes, the original jumps over the halving with a branch of its own where ours inverts the test; two float registers follow from it. About 70 shapes were tried.
+- **`ShotCine_Flash`** (`src/battle/shot_cine.c`): 23 of 52 instructions. The burst struct is built as in `ShotCine_UpdateFlashes`, which matches, but its fields are stored later than ours. About 600 shapes were tried.
 
 ### Effects of attacks and fighters
 
 - **Lightning** (`src/battle/lightning.c`), about 350 shapes in all:
-  - **`Bolt_SetPoints`**: 305 of 453. The sign is compared but never branched on, and the sideways and upward steps are scheduled as if a loop note stood between them; `do { } while (0)` brings its constants close. Its constants stay in the piece `cod/284A60`.
-  - **`Lightning_Add`**: about 20 of 545. The original makes the address of the bolt's parameters twice, as in `ShotOrbit_AddBurst`. Its constants stand as words in the C file.
-- **`HitSpark_Emit`, `HitSpark_EmitKeys`** (`src/battle/hit_spark.c`): four and five instructions, the same place in both. Of the two products `out * turnCos` and `out * turnSin` the original calculates the second one first. Writing the first one back into `out` gives that order, but then the ring's step and `out` change registers. Several hundred shapes were tried (order, reused variables, inline products).
-- **`Flash_Emit`** (`src/battle/flash.c`): three instructions; the original stores the wrapped angle in both arms, ours shares the store.
-- **`Flash_AddPart`** (`src/battle/flash.c`): the saved registers of `line`, `part` and the direction are exchanged, and one address comes later.
-- **Focus lines** (`src/battle/focus_lines.c`), about 75 shapes:
-  - **`FocusLine_DrawClipped`**: 8 of 94. Two float registers are exchanged (red of the first colour, alpha of the second).
+  - **`Bolt_SetPoints`**: 305 of 453. The sign is compared but never branched on, and the sideways and upward steps are scheduled as if a loop note stood between them; `do { } while (0)` brings its constants close. About 500 more shapes, with `VuPoint` for each vector, changed nothing. Its constants stay in the piece `cod/284A60`.
+  - **`Lightning_Add`**: about 20 of 545. The original makes the address of the bolt's parameters twice, as in `ShotOrbit_AddBurst`, and `$v1` and `$a1` are exchanged in the loops that shuffle. About 10,000 shapes were tried. Its constants stand as words in the C file.
 
 ### Drawing over the whole screen
 
@@ -51,13 +45,11 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Further effects
 
-- **`Blade_CopyColor`** (`src/battle/blade_trail.c`): 17 of 31 instructions; the original loads the pointer into `$v0`, tests it and copies it to `$a1`, ours loads it into `$a1`. About 50 shapes were tried, also inline helpers and reading the pointer twice.
-- **`Swirl_DrawBand`** (`src/battle/swirl.c`): 34 of 550 instructions; only the order of the start values between the `memset` calls.
-- **`Swirl_Step`** (`src/battle/swirl.c`): `half` is in `$s0` instead of `$s3` and two float registers are exchanged; the shifted lines make it 182 of 186.
+- **`Swirl_Step`** (`src/battle/swirl.c`): `half` is in `$s0` instead of `$s3` and two float registers are exchanged; the shifted lines make it 182 of 186. About 440 shapes were tried; where `half` lives longer the registers are right, but a branch is not.
 
 ### Shared parts of the effects
 
-- **`Prim_SetBlendList`** (`src/battle/eft_prim.c`): `$t4` and `$t5` are exchanged in two of 53 instructions. About 95 shapes were tried.
+- **`Prim_SetBlendList`** (`src/battle/eft_prim.c`): `$t4` and `$t5` are exchanged in two of 53 instructions. About 1,400 shapes were tried.
 
 ### Fighters
 

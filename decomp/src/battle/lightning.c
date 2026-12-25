@@ -986,7 +986,7 @@ void Lightning_Add(Lightning *work, s32 side) {
         }
         nodeA = Lightning_GetParam(kind)->nodeA;
         nodeB = Lightning_GetParam(kind)->nodeB;
-        rate = gLightning->param[kind].rateRange * RAND_FLOAT() + Lightning_GetParam(kind)->rate;
+        rate = gLightning->param[kind].rate + gLightning->param[kind].rateRange * RAND_FLOAT();
         if (DashAura_IsShown(side)) {
             size = Lightning_GetParam(kind)->size * 1.4f * work->size;
         } else {
@@ -1018,8 +1018,8 @@ void Lightning_Add(Lightning *work, s32 side) {
             dirEnd[2] = 0.5f - RAND_FLOAT() * 0.2f;
         }
         dirEnd[3] = 1.0f;
-        sceVu0Normalize(dirEnd, dirEnd);
         angle += turnB;
+        sceVu0Normalize(dirEnd, dirEnd);
         sceVu0UnitMatrix(mtx);
         if (angle >= PI) {
             angle -= PI2;

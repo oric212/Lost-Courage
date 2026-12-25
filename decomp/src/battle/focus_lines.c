@@ -511,7 +511,6 @@ void FocusLines_Draw(FocusWork *work) {
     Vu0Cur_Pop();
 }
 
-#ifdef NON_MATCHING
 /* As two triangles, cut at the borders of the view. */
 void FocusLine_DrawClipped(VuVec *pos, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, f32 num, s32 layer,
                            u64 *tex0) {
@@ -522,28 +521,18 @@ void FocusLine_DrawClipped(VuVec *pos, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1,
         { 0.0f, 0.0f, 1.0f, 1.0f },
         { 1.0f, 0.0f, 1.0f, 1.0f },
     };
-    VuVec color[4] = {
-        { r0, g0, b0, a0 },
-        { r0, g0, b0, a0 },
-        { r1, g1, b1, a1 },
-        { r1, g1, b1, a1 },
+    VuPoint color[4] = {
+        { { r0, g0, b0, a0 } },
+        { { r0, g0, b0, a0 } },
+        { { r1, g1, b1, a1 } },
+        { { r1, g1, b1, a1 } },
     };
 
-    ClipVtx_SetArray(vtx, pos, st, color, 3);
+    ClipVtx_SetArray(vtx, pos, st, &color[0].f, 3);
     FocusLine_DrawTris(vtx, layer, *tex0);
-    ClipVtx_SetArray(vtx, pos + 1, st + 1, color + 1, 3);
+    ClipVtx_SetArray(vtx, pos + 1, st + 1, &color[1].f, 3);
     FocusLine_DrawTris(vtx, layer, *tex0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/focus_lines", FocusLine_DrawClipped);
-/* `st` of the function above; after it, as INCLUDE_ASM leaves the section behind the compiler's back. */
-const VuVec D_0036EBA0[4] = {
-    { 0.0f, 1.0f, 1.0f, 1.0f },
-    { 1.0f, 1.0f, 1.0f, 1.0f },
-    { 0.0f, 0.0f, 1.0f, 1.0f },
-    { 1.0f, 0.0f, 1.0f, 1.0f },
-};
-#endif
 
 /* Straight to the screen, in `num` pieces from the inner end to the outer one. */
 void FocusLine_DrawScreen(VuVec *pos, s32 z, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, f32 num, s32 layer,

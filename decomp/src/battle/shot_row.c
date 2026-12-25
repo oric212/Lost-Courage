@@ -116,7 +116,6 @@ void ShotRow_AddHit(EftTask *task) {
     EftHit_Add(effect);
 }
 
-#ifdef NON_MATCHING
 void ShotRow_Fire(EftTask *task) {
     EftTask *owner = EftTask_GetOwner(task);
     ShotRowWork *work = task->work;
@@ -152,14 +151,13 @@ void ShotRow_Fire(EftTask *task) {
             s32 i;
 
             for (i = 0; i <= place; i++) {
-                f32 step = size * func_0030D658(work->sizeRate, i);
+                f32 rate = func_0030D658(work->sizeRate, i);
 
-                if (i == 0) {
-                    step *= 0.5f;
-                } else if (i == place) {
-                    step *= 0.5f;
+                if (i != 0 && i != place) {
+                    length += size * rate;
+                } else {
+                    length += size * rate * 0.5f;
                 }
-                length += step;
             }
             length *= work->firedNum % 2 * 2 - 1;
             EftMath_TurnY(ofs, work->move);
@@ -189,9 +187,6 @@ void ShotRow_Fire(EftTask *task) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_row", ShotRow_Fire);
-#endif
 
 void ShotRow_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) {
     ShotRowWork *work = task->work;

@@ -116,6 +116,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - A call with its own condition in each arm of an `if` is written out twice; a shared flag that is tested behind the `if` gives other registers (`StgCol_MoveFighter`).
 - `if (!a && !b) { ... } return 0;` and `if (a || b) return 0; ...` share their ends differently (`Battle_CheckEnd`).
 - `xori; bnez` for `x != 1` on a `u8`: the result goes into a variable that was set before (`Fighter_IsTouching`).
+- `beq x,y,L; nop; b M`, the slot not filled from `L`: the condition is written the other way round, with a whole statement in each arm (`ShotRow_Fire`).
 
 ## `switch`
 
@@ -192,6 +193,7 @@ How a loop is entered and left, its counters, lists.
 - `move v1,zero; sw v1,n(sp)` for a counter on the stack, where ours has `sw zero`: it is set in its declaration as well as in the `for` (`Sprite_Write`).
 - Two pointers of a loop stepped in another order: an index made of the counter at the top of the body, `n = 21 + i`, not a second counter (`HudHealth_Update`).
 - The counter and the start of a strip have each other's register: `x` is a variable of its own, stepped by 32 at the end of the body (`GsReg_DrawVeil`, `Sprite_ClearScreenAlpha`).
+- The same store in both arms, not joined, in front of the step of a loop: the step belongs in the `for` header, not at the end of the body (`Flash_Emit`).
 
 ## Exchanged registers
 
@@ -231,6 +233,8 @@ The same instructions, but two values have each other's register.
 - A light or pointer that both arms of the last `if` set: write it in both (`HudKi_Update`).
 - A copy of a pointer vanishes that the original keeps: a dead assignment after its last use, `packet = NULL`, makes the variable outlive the block (`Bolt_Draw`). It does nothing in C, so try natural forms first.
 - `x + (zero << 4)` with a local `zero = 0` is only folded in the last pass and leaves a plain copy of the register (`Glow_DrawSprite` and its kin).
+- The saved registers of a whole function are rotated: look for one store that stands inside an `if` instead of behind it (`Flash_AddPart`).
+- Two float registers: write a product out twice instead of naming it, or split a sum into two statements (`HitSpark_Emit`).
 
 ## Constants
 
@@ -476,6 +480,7 @@ Order of arguments, prototypes, tail calls.
 - A last call stays `jal`: an early `return;` in front of the last `if` (`TourTable_DecideLast`). `return -1; end: return ret;` with `goto end` in `ItemFusion_FindResult`.
 - A wrong return type in a prototype, `void` where the function returns `s32`, changes the order of the instructions in front of the call and the registers (`ModelTest_Load`, `Battle_CheckSwitchMember`: `TaskQueue_Add`; `StgCol_MoveFighter`: `StageObj_Break`). Compare every prototype of a function that resists with the definition.
 - Values read from the stack stay in registers over a call of a small test function: it has `__attribute__((const))` (`Streak_IsOff`).
+- `lw v0; bnez v0; move a1,v0`: an inline getter with its own test for NULL, called twice (`Blade_CopyColor`).
 
 ## Structures and the stack
 
@@ -512,6 +517,7 @@ Alignment, copies, frame size.
 - Equal lists `{ ... }` of one type share one copy in `.rodata`; a type of its own in each function gives one each (`tex_file.c`).
 - A local array takes the place of an earlier one only when the block around the earlier one has ended (`DuelMenu_Draw`, `TrainingMenu_Draw`).
 - Values made of one variable, stored in an array in an unexpected order, with `v0` and `v1` exchanged: the array has an initialiser, `u32 key[4] = { a, a * 2, a * 3, a * 4 };`, not four assignments (`Password_MakeItem`).
+- Two float registers exchanged after vectors with start values in braces, or start values of plain variables between the wrong `memset` calls: the vectors are `VuPoint`, not `VuVec` (`FocusLine_DrawClipped`, `Swirl_DrawBand`).
 
 ## Order of instructions
 

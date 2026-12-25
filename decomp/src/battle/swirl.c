@@ -465,8 +465,6 @@ void Swirl_MoveTo(SwirlWork *work, u8 half) {
     Vec3_ScaleAdd(work->offset, work->flyDir, work->speed, work->offset);
 }
 
-#ifdef NON_MATCHING
-/* Differs: only where the start values are set between the calls of memset at the top. */
 void Swirl_DrawBand(SwirlWork *work) {
     IVec4 screen[4];
     IVec4 rgba;
@@ -477,11 +475,11 @@ void Swirl_DrawBand(SwirlWork *work) {
     VuVec pos[4];
     VuVec last[2];
     VuVec from;
-    VuVec to = { 0.0f };
-    VuVec eye = { 0.0f };
+    VuPoint to = { { 0.0f } };
+    VuPoint eye = { { 0.0f } };
     f32 glowSize = 0.0f;
-    VuVec half = { 0.0f };
-    VuVec mid = { 0.0f };
+    VuPoint half = { { 0.0f } };
+    VuPoint mid = { { 0.0f } };
     VuVec st[4] = {
         { 1.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 1.0f, 0.0f },
     };
@@ -508,43 +506,43 @@ void Swirl_DrawBand(SwirlWork *work) {
     u[1] = u[0] + uStep;
     Vec4_ToInt(rgba, work->color);
     size = work->width * 18.0f * work->scale;
-    Vec4_Copy(eye, gCamera->pos);
+    Vec4_Copy(eye.f, gCamera->pos);
     for (point = work->first; point != NULL; point = point->next) {
         next = point->next;
         rgba[3] = work->color[3] * sinf((f32)idx / (f32)work->numMax * PI);
         if (next != NULL) {
             isGap = 0;
             Mtx_MulVec4(from, work->mtx, point->pos);
-            Mtx_MulVec4(to, work->mtx, next->pos);
-            Vec4_Sub(along, to, from);
-            Vec4_Sub(toEye, from, eye);
+            Mtx_MulVec4(to.f, work->mtx, next->pos);
+            Vec4_Sub(along, to.f, from);
+            Vec4_Sub(toEye, from, eye.f);
             Vec3_Cross(side, toEye, along);
             Vec3_Normalize(side, side);
-            Vec3_Scale(half, side, work->width * work->scale);
+            Vec3_Scale(half.f, side, work->width * work->scale);
             if (isFirst) {
-                Vec3_Add(pos[0], from, half);
-                Vec3_Sub(pos[1], from, half);
+                Vec3_Add(pos[0], from, half.f);
+                Vec3_Sub(pos[1], from, half.f);
                 pos[0][3] = pos[1][3] = 1.0f;
                 isFirst = 0;
             } else {
                 if (Vec3_Dot(side, lastSide) < 0.0f) {
                     Vec3_Scale(side, side, -1.0f);
-                    Vec3_Scale(half, half, -1.0f);
+                    Vec3_Scale(half.f, half.f, -1.0f);
                 }
                 if ((work->flags & SWIRL_GLOWS) && Vec3_Dot(side, lastSide) < SWIRL_BEND_MIN) {
                     if (point->dist > 0.0f) {
                         glowSize = size;
-                        mid[0] = (from[0] + to[0]) * 0.5f;
-                        mid[1] = (from[1] + to[1]) * 0.5f;
-                        mid[2] = (from[2] + to[2]) * 0.5f;
-                        mid[3] = 1.0f;
+                        mid.f[0] = (from[0] + to.f[0]) * 0.5f;
+                        mid.f[1] = (from[1] + to.f[1]) * 0.5f;
+                        mid.f[2] = (from[2] + to.f[2]) * 0.5f;
+                        mid.f[3] = 1.0f;
                         Swirl_DrawGlow(rgba[0], rgba[1], rgba[2], rgba[3], from[0], from[1], from[2], glowSize, glowSize, 0x1000,
                                        0.0f, 0.0f, 1.0f, 1.0f, 0.0f, work->desc->layer, isFront,
                                        work->tex->entry[work->texIdx[1]].tex0);
-                        Swirl_DrawGlow(rgba[0], rgba[1], rgba[2], rgba[3], mid[0], mid[1], mid[2], glowSize, glowSize, 0x1000,
+                        Swirl_DrawGlow(rgba[0], rgba[1], rgba[2], rgba[3], mid.f[0], mid.f[1], mid.f[2], glowSize, glowSize, 0x1000,
                                        0.0f, 0.0f, 1.0f, 1.0f, 0.0f, work->desc->layer, isFront,
                                        work->tex->entry[work->texIdx[1]].tex0);
-                        Swirl_DrawGlow(rgba[0], rgba[1], rgba[2], rgba[3], to[0], to[1], to[2], glowSize, glowSize, 0x1000,
+                        Swirl_DrawGlow(rgba[0], rgba[1], rgba[2], rgba[3], to.f[0], to.f[1], to.f[2], glowSize, glowSize, 0x1000,
                                        0.0f, 0.0f, 1.0f, 1.0f, 0.0f, work->desc->layer, isFront,
                                        work->tex->entry[work->texIdx[1]].tex0);
                     }
@@ -553,8 +551,8 @@ void Swirl_DrawBand(SwirlWork *work) {
                 Vec4_Copy(pos[0], last[0]);
                 Vec4_Copy(pos[1], last[1]);
             }
-            Vec3_Add(pos[2], to, half);
-            Vec3_Sub(pos[3], to, half);
+            Vec3_Add(pos[2], to.f, half.f);
+            Vec3_Sub(pos[3], to.f, half.f);
             pos[2][3] = pos[3][3] = 1.0f;
             Vec4_Copy(last[0], pos[2]);
             Vec4_Copy(last[1], pos[3]);
@@ -592,17 +590,6 @@ void Swirl_DrawBand(SwirlWork *work) {
         idx++;
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_003856C8\nD_003856C8: .word 0x40490FDA\n"
-        ".globl D_003856CC\nD_003856CC: .word 0x3F666666\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/swirl", Swirl_DrawBand);
-const VuVec D_0036F260[4] = {
-    { 1.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 1.0f, 1.0f, 0.0f },
-};
-f32 D_00387900[2] __attribute__((aligned(8))) = { 1.0f, 0.0f };
-#endif
 
 SwirlPoint *SwirlPoint_New(void) {
     s32 i;
