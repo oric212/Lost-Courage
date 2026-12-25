@@ -6,7 +6,7 @@
 
 /*
  * The state a fighter is forced into, and what it does while it is hit, thrown away or on its way back (guess): the
- * states 0x81, 0x8E to 0xAB. The table at 0x3438E0 has four functions for each state: begin, each
+ * states 0x81, 0x8E to 0xAB. The table gFighterStates has four functions for each state: begin, each
  * picture, choose the state that follows (or -1), end.
  */
 

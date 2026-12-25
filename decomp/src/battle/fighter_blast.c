@@ -7,7 +7,7 @@
 /*
  * The large attacks of a fighter, the states 0xAC to 0xD8 (guess): those with ki, and those in which it flies at the
  * other one. Each group has a state for each of three attacks, whose motions are alike: the first begins with 0x11C, the second with 0x13E,
- * the third with 0x160, all of them after 0x182 when that one is played in front. The table at 0x3438E0 has four
+ * the third with 0x160, all of them after 0x182 when that one is played in front. The table gFighterStates has four
  * functions for each state: begin, each picture, choose the state that follows (or -1), end.
  */
 

@@ -6,7 +6,7 @@
 
 /*
  * What a fighter does in the states 0x86, 0x2E to 0x39 and 0xDA to 0xDF: it is thrown down, takes another shape,
- * changes places with a partner, joins with one, and uses a skill (guess). The table at 0x3438E0 has four functions for
+ * changes places with a partner, joins with one, and uses a skill (guess). The table gFighterStates has four functions for
  * each state: begin, each picture, choose the state that follows (or -1), end.
  */
 

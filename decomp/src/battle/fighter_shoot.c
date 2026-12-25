@@ -6,7 +6,7 @@
 
 /*
  * Attacks with ki from the hands (guess), the states 0x87 to 0x8D, standing, in the air and in a dash, and the free
- * movement, the states 6 and 7. The table at 0x3438E0 has four functions for each state: begin, each picture, choose
+ * movement, the states 6 and 7. The table gFighterStates has four functions for each state: begin, each picture, choose
  * the state that follows (or -1), end.
  */
 

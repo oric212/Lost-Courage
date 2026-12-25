@@ -5,8 +5,8 @@
 #include "sys/vu0.h"
 
 /*
- * What a fighter does in the states 0x73 and 0x7E to 0x85: the throw and what it leads to (guess). The table at
- * 0x3438E0 has four functions for each state: begin, each picture, choose the state that follows (or -1), end.
+ * What a fighter does in the states 0x73 and 0x7E to 0x85: the throw and what it leads to (guess). The table
+ * gFighterStates has four functions for each state: begin, each picture, choose the state that follows (or -1), end.
  */
 
 #define PI 3.1415926f

@@ -21,7 +21,7 @@ Everything from 0x100258 to 0x25E2D0 is written in C, then the player of the men
 - hit tests, the stage, the opponent controlled by the console
 - random numbers, vectors, matrices, polygons
 - the effects: stages, attack kinds, blasts, auras, ground
-- the fighters: motions, camera, health and ki, controllers, sounds, every state that they can be in, and the values of the characters
+- the fighters: motions, camera, health and ki, controllers, sounds, every state that they can be in with the table of them, and the values of the characters
 - dropped items, bodies that bounce over the stage, the screen fade, the shop
 - shared parts of the menu screens: the password window, lists of characters, texts and numbers, films
 - the screen where a character gets its items, the item list, and the screen where a team is put together
@@ -37,8 +37,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 ## Where to go on
 
 1. The rest of the main executable: 0x25E2D0 to 0x26BB48 (models), 0x2712B0 to 0x288340 (stage, drawing), 0x28C648 to 0x2B2388. Helpers are at work on it up to 0x29FEB0; their files that are not linked yet are not in the repository.
-2. The table of the fighters' states, 0x3438E0 to 0x344730 in `.data`: 229 entries of four functions each (begin, each picture, choose the next state, end). All its functions are in C, so it can be written in C too.
-3. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
+2. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
 
 Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.
 

@@ -6,7 +6,7 @@
 
 /*
  * What a fighter does in the states 0x11 to 0x21: it rises and sinks, dashes up and down, steps aside, darts around
- * the other fighter, lies on the ground or falls (guess). The table at 0x3438E0 has four functions for each state:
+ * the other fighter, lies on the ground or falls (guess). The table gFighterStates has four functions for each state:
  * begin, each picture, choose the state that follows (or -1), end.
  */
 

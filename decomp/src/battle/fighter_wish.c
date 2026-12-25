@@ -8,7 +8,7 @@
 
 /*
  * What a fighter does next: from the buttons that are pressed, from its ki and from what the character can do comes
- * the number of a state in the table at 0x3438E0, or -1. Behind it the turning of the eyes and which attack a fighter
+ * the number of a state in the table gFighterStates, or -1. Behind it the turning of the eyes and which attack a fighter
  * is in.
  */
 

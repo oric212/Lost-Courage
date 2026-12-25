@@ -6,3 +6,5 @@ Fighter_CountTimes = 0x00213D98; // type:func // guess
 func_00214128 = 0x00214128; // type:func
 Fighter_UpdateGauges = 0x002142A8; // type:func // guess
 Fighter_UpdateState = 0x00214A08; // type:func // guess
+// 229 states of four functions each, used by the functions that change and advance the state.
+gFighterStates = 0x003438E0; // size:0xE50 // guess

@@ -7,7 +7,7 @@
 #include "sys/vu0.h"
 
 /* The states of a fighter: helpers, and the first of them, 0x49 to 0x4F (the hits in a row and the charged ones).
-   A table at 0x3438E0 has four functions for each: it begins, each picture, which one follows (or -1), it ends. */
+   The table gFighterStates has four functions for each: it begins, each picture, which one follows (or -1), it ends. */
 
 #define PI 3.1415926f
 #define TWO_PI 6.2831853f

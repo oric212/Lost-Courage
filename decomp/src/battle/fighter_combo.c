@@ -6,7 +6,7 @@
 
 /*
  * What a fighter does in the states 0x66 to 0x72, 0x74, 0x75, 0x79 and 0x7A: hits that follow others, charged ones,
- * blows in a row, and those that first bring it next to the other fighter. The table at 0x3438E0 has four functions
+ * blows in a row, and those that first bring it next to the other fighter. The table gFighterStates has four functions
  * for each state: begin, each picture, choose the state that follows (or -1), end.
  */
 

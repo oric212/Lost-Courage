@@ -2,6 +2,7 @@
 #include "battle/battle_work.h"
 #include "battle/chara.h"
 #include "battle/fighter.h"
+#include "battle/fighter_states.h"
 #include "sys/lib.h"
 #include "sys/vu0.h"
 
@@ -123,7 +124,237 @@ typedef struct {
 
 #define CHARA(fighter) ((StateChara *)(fighter)->chara)
 
-extern FighterState D_003438E0[]; /* one for each state, 0xE5 */
+FighterState gFighterStates[] = {
+    /* 0x00 */ { NULL, NULL, func_0021F9E8, NULL },
+    /* 0x01 */ { NULL, NULL, func_0021F9F0, NULL },
+    /* 0x02 */ { NULL, NULL, func_0021FA20, NULL },
+    /* 0x03 */ { func_00224DD0, func_00224DE8, func_00224EA0, func_00224ED0 },
+    /* 0x04 */ { func_00224ED8, func_00224F48, func_00225098, func_002250C8 },
+    /* 0x05 */ { func_002250D0, func_00225138, func_00225258, func_00225288 },
+    /* 0x06 */ { func_00227E30, func_00227E60, func_00228118, func_002282B0 },
+    /* 0x07 */ { func_002282B8, func_00228398, func_002287F8, func_002289C8 },
+    /* 0x08 */ { func_002289D0, func_00228AC0, func_00229240, func_00229460 },
+    /* 0x09 */ { func_00229468, func_002294D8, func_00229678, func_002298B0 },
+    /* 0x0A */ { func_002298B8, func_00229968, func_00229CE0, func_0022A128 },
+    /* 0x0B */ { func_0022A130, func_0022A178, func_0022A2D8, func_0022A380 },
+    /* 0x0C */ { func_0022A388, func_0022A3D8, func_0022A568, func_0022A5C8 },
+    /* 0x0D */ { func_0022A5D0, func_0022A6D0, func_0022AE78, func_0022B210 },
+    /* 0x0E */ { func_0022A5D0, func_0022A6D0, func_0022AE78, func_0022B210 },
+    /* 0x0F */ { func_0022B218, func_0022B3A8, func_0022BBE0, func_0022BEF8 },
+    /* 0x10 */ { func_0022B218, func_0022B3A8, func_0022BBE0, func_0022BEF8 },
+    /* 0x11 */ { func_0022BF00, func_0022BF50, func_0022C090, func_0022C0E8 },
+    /* 0x12 */ { func_0022C0F0, func_0022C140, func_0022C450, func_0022C528 },
+    /* 0x13 */ { func_0022C530, func_0022C588, func_0022C8B0, func_0022C9B0 },
+    /* 0x14 */ { func_0022C9B8, func_0022CA10, func_0022CD70, func_0022CE70 },
+    /* 0x15 */ { func_0022CE78, func_0022D200, func_0022D550, func_0022D8D8 },
+    /* 0x16 */ { func_0022CE78, func_0022D200, func_0022D550, func_0022D8D8 },
+    /* 0x17 */ { func_0022D8E0, func_0022D980, func_0022DB30, func_0022DCE0 },
+    /* 0x18 */ { func_0022CE78, func_0022D200, func_0022D550, func_0022D8D8 },
+    /* 0x19 */ { func_0022CE78, func_0022D200, func_0022D550, func_0022D8D8 },
+    /* 0x1A */ { func_0022CE78, func_0022D200, func_0022D550, func_0022D8D8 },
+    /* 0x1B */ { func_0022DCE8, func_0022DD18, func_0022DE68, func_0022DF10 },
+    /* 0x1C */ { func_0022DF18, func_0022E308, func_0022E5F8, func_0022E6C0 },
+    /* 0x1D */ { func_0022DF18, func_0022E308, func_0022E5F8, func_0022E6C0 },
+    /* 0x1E */ { func_0022DF18, func_0022E308, func_0022E5F8, func_0022E6C0 },
+    /* 0x1F */ { func_0022DF18, func_0022E308, func_0022E5F8, func_0022E6C0 },
+    /* 0x20 */ { func_0022E6C8, func_0022E748, func_0022EA20, func_0022EBF0 },
+    /* 0x21 */ { func_0022EBF8, func_0022EC48, func_0022EDB0, func_0022F0C8 },
+    /* 0x22 */ { func_0022F0D0, func_0022F280, func_0022F320, func_0022F420 },
+    /* 0x23 */ { func_0022F0D0, func_0022F280, func_0022F320, func_0022F420 },
+    /* 0x24 */ { func_0022F0D0, func_0022F280, func_0022F320, func_0022F420 },
+    /* 0x25 */ { func_0022F0D0, func_0022F280, func_0022F320, func_0022F420 },
+    /* 0x26 */ { func_0022F428, func_0022F4F8, func_0022F5A8, func_0022F690 },
+    /* 0x27 */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x28 */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x29 */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x2A */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x2B */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x2C */ { func_0022F6B0, func_0022F850, func_0022F900, func_0022F9F0 },
+    /* 0x2D */ { func_00223A90, func_00223AA8, func_00223F00, func_00224000 },
+    /* 0x2E */ { func_00238718, func_00238908, func_00238DB0, func_00238E18 },
+    /* 0x2F */ { func_00238718, func_00238908, func_00238DB0, func_00238E18 },
+    /* 0x30 */ { func_00238718, func_00238908, func_00238DB0, func_00238E18 },
+    /* 0x31 */ { func_00238718, func_00238908, func_00238DB0, func_00238E18 },
+    /* 0x32 */ { func_00238E80, func_00239088, func_00239698, func_002396E8 },
+    /* 0x33 */ { func_00239750, func_00239B48, func_0023A248, func_0023A250 },
+    /* 0x34 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x35 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x36 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x37 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x38 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x39 */ { func_0023A258, func_0023A490, func_0023A9A0, func_0023A9F8 },
+    /* 0x3A */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x3B */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x3C */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x3D */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x3E */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x3F */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x40 */ { func_00224008, func_00224130, func_002247D8, func_002248D8 },
+    /* 0x41 */ { func_002248E0, func_00224950, func_00224A28, func_00224AA8 },
+    /* 0x42 */ { func_00224AC8, func_00224B30, func_00224D20, func_00224DB0 },
+    /* 0x43 */ { func_00225290, func_002252A8, func_00225508, func_002255B8 },
+    /* 0x44 */ { func_002255C0, func_002255F0, func_002256B8, func_00225750 },
+    /* 0x45 */ { func_00225758, func_002257A0, func_00225A50, func_00225AB0 },
+    /* 0x46 */ { func_00225AB8, func_00225B00, func_00225BE0, func_00225C70 },
+    /* 0x47 */ { func_00225C78, func_00225CA8, func_00225DB0, func_00225E08 },
+    /* 0x48 */ { func_00225E10, func_00225E50, func_00225F00, func_00225FF0 },
+    /* 0x49 */ { func_00218948, func_00218A38, func_00218C18, func_002190D8 },
+    /* 0x4A */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x4B */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x4C */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x4D */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x4E */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x4F */ { func_00219128, func_00219220, func_00219558, func_002198A8 },
+    /* 0x50 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x51 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x52 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x53 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x54 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x55 */ { func_00219908, func_00219B38, func_00219D68, func_00219F18 },
+    /* 0x56 */ { func_00219F58, func_00219FC8, func_0021A2A8, func_0021A3E0 },
+    /* 0x57 */ { func_0021A3E8, func_0021A450, func_0021A730, func_0021A880 },
+    /* 0x58 */ { func_0021A3E8, func_0021A450, func_0021A730, func_0021A880 },
+    /* 0x59 */ { func_0021A888, func_0021A958, func_0021AAE0, func_0021AC60 },
+    /* 0x5A */ { func_0021AC68, func_0021ACA8, func_0021ADD8, func_0021AE30 },
+    /* 0x5B */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x5C */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x5D */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x5E */ { func_0021B608, func_0021B6A0, func_0021BAA0, func_0021BC98 },
+    /* 0x5F */ { func_0021B608, func_0021B6A0, func_0021BAA0, func_0021BC98 },
+    /* 0x60 */ { func_0021B608, func_0021B6A0, func_0021BAA0, func_0021BC98 },
+    /* 0x61 */ { func_0021B608, func_0021B6A0, func_0021BAA0, func_0021BC98 },
+    /* 0x62 */ { func_0021B608, func_0021B6A0, func_0021BAA0, func_0021BC98 },
+    /* 0x63 */ { func_0021BCD8, func_0021BD30, func_0021C100, func_0021C2A0 },
+    /* 0x64 */ { func_0021C2A8, func_0021C2E8, func_0021C3C0, func_0021C4A0 },
+    /* 0x65 */ { func_0021C4A8, func_0021C5F8, func_0021C938, func_0021CAE8 },
+    /* 0x66 */ { func_0021CAF0, func_0021CB08, func_0021CC08, func_0021CD18 },
+    /* 0x67 */ { func_0021CAF0, func_0021CB08, func_0021CC08, func_0021CD18 },
+    /* 0x68 */ { func_0021CAF0, func_0021CB08, func_0021CC08, func_0021CD18 },
+    /* 0x69 */ { func_0021CD20, func_0021CD58, func_0021CE10, func_0021CE70 },
+    /* 0x6A */ { func_0021CE78, func_0021CEE8, func_0021D1C0, func_0021D338 },
+    /* 0x6B */ { func_0021EF80, func_0021F098, func_0021F490, func_0021F590 },
+    /* 0x6C */ { func_0021D340, func_0021D3A8, func_0021D688, func_0021D808 },
+    /* 0x6D */ { func_0021D810, func_0021D850, func_0021D960, func_0021DA48 },
+    /* 0x6E */ { func_0021DA50, func_0021DA88, func_0021DEB0, func_0021DFC0 },
+    /* 0x6F */ { func_0021DFC8, func_0021E0D0, func_0021E428, func_0021E5E8 },
+    /* 0x70 */ { func_0021E608, func_0021E718, func_0021EBE8, func_0021ED80 },
+    /* 0x71 */ { func_0021EDC0, func_0021EDF0, func_0021EEB8, func_0021EF78 },
+    /* 0x72 */ { func_0021EF80, func_0021F098, func_0021F490, func_0021F590 },
+    /* 0x73 */ { func_00237138, func_002371B8, func_002373E8, func_002374D8 },
+    /* 0x74 */ { func_0021F598, func_0021F618, func_0021F8F0, func_0021F9E0 },
+    /* 0x75 */ { func_0021F598, func_0021F618, func_0021F8F0, func_0021F9E0 },
+    /* 0x76 */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x77 */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x78 */ { func_0021B3C8, func_0021B408, func_0021B520, func_0021B600 },
+    /* 0x79 */ { func_0021EF80, func_0021F098, func_0021F490, func_0021F590 },
+    /* 0x7A */ { func_0021EF80, func_0021F098, func_0021F490, func_0021F590 },
+    /* 0x7B */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x7C */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x7D */ { func_0021AE38, func_0021AEE0, func_0021B048, func_0021B3C0 },
+    /* 0x7E */ { func_00237138, func_002371B8, func_002373E8, func_002374D8 },
+    /* 0x7F */ { func_002374E0, func_00237870, func_002379B8, func_00237A28 },
+    /* 0x80 */ { func_00237A48, func_00237B90, func_00237D40, func_00237DD0 },
+    /* 0x81 */ { func_002202D0, func_00220390, func_002205D0, func_00220668 },
+    /* 0x82 */ { func_00237138, func_002371B8, func_002373E8, func_002374D8 },
+    /* 0x83 */ { func_002374E0, func_00237870, func_002379B8, func_00237A28 },
+    /* 0x84 */ { func_00237A48, func_00237B90, func_00237D40, func_00237DD0 },
+    /* 0x85 */ { func_00237E20, func_00237EC0, func_00238198, func_002381F8 },
+    /* 0x86 */ { func_00238200, func_00238310, func_00238538, func_002386F8 },
+    /* 0x87 */ { func_00225FF8, func_002260A0, func_002262F0, func_00226480 },
+    /* 0x88 */ { func_00226488, func_00226510, func_002267D8, func_00226830 },
+    /* 0x89 */ { func_00226838, func_00226898, func_002269D0, func_00226A20 },
+    /* 0x8A */ { func_00226A28, func_00226AA0, func_00226CD0, func_00226D20 },
+    /* 0x8B */ { func_00226D28, func_00226E40, func_002272B8, func_00227310 },
+    /* 0x8C */ { func_00227318, func_00227460, func_00227A18, func_00227A70 },
+    /* 0x8D */ { func_00227A78, func_00227A90, func_00227D38, func_00227D98 },
+    /* 0x8E */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x8F */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x90 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x91 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x92 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x93 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x94 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x95 */ { func_00220B80, func_00220BF0, func_00220D30, func_00221070 },
+    /* 0x96 */ { func_00221078, func_002210F0, func_00221300, func_00221460 },
+    /* 0x97 */ { func_00220678, func_002207E0, func_00220978, func_00220B78 },
+    /* 0x98 */ { func_00220678, func_002207E0, func_00220978, func_00220B78 },
+    /* 0x99 */ { func_00221468, func_00221520, func_00221A40, func_00221EE8 },
+    /* 0x9A */ { func_00221F10, func_00221FE0, func_00222308, func_00222578 },
+    /* 0x9B */ { func_00222CE0, func_00222DF8, func_00222E90, func_00222EF0 },
+    /* 0x9C */ { func_002202D0, func_00220390, func_002205D0, func_00220668 },
+    /* 0x9D */ { func_002202D0, func_00220390, func_002205D0, func_00220668 },
+    /* 0x9E */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0x9F */ { func_00222EF8, func_00222F10, func_00222FE8, func_00223038 },
+    /* 0xA0 */ { func_002237F0, func_00223808, func_002238A0, func_00223930 },
+    /* 0xA1 */ { func_00223938, func_00223950, func_00223A28, func_00223A88 },
+    /* 0xA2 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0xA3 */ { func_0021FEB8, func_00220040, func_00220200, func_00220298 },
+    /* 0xA4 */ { func_00220678, func_002207E0, func_00220978, func_00220B78 },
+    /* 0xA5 */ { func_00222598, func_00222778, func_00222850, func_002229E8 },
+    /* 0xA6 */ { func_00222598, func_00222778, func_00222850, func_002229E8 },
+    /* 0xA7 */ { func_00222598, func_00222778, func_00222850, func_002229E8 },
+    /* 0xA8 */ { func_00222598, func_00222778, func_00222850, func_002229E8 },
+    /* 0xA9 */ { func_002229F0, func_00222A78, func_00222C08, func_00222CD8 },
+    /* 0xAA */ { func_00223040, func_00223078, func_002231A0, func_002231F0 },
+    /* 0xAB */ { func_002231F8, func_00223288, func_00223478, func_002237E8 },
+    /* 0xAC */ { func_00231300, func_002314F8, func_00231B58, func_00231C90 },
+    /* 0xAD */ { func_00231300, func_002314F8, func_00231B58, func_00231C90 },
+    /* 0xAE */ { func_00231300, func_002314F8, func_00231B58, func_00231C90 },
+    /* 0xAF */ { func_00231D48, func_00231F40, func_00232638, func_00232770 },
+    /* 0xB0 */ { func_00231D48, func_00231F40, func_00232638, func_00232770 },
+    /* 0xB1 */ { func_00231D48, func_00231F40, func_00232638, func_00232770 },
+    /* 0xB2 */ { func_002327E8, func_002329E0, func_00232ED0, func_00232F90 },
+    /* 0xB3 */ { func_002327E8, func_002329E0, func_00232ED0, func_00232F90 },
+    /* 0xB4 */ { func_002327E8, func_002329E0, func_00232ED0, func_00232F90 },
+    /* 0xB5 */ { func_00233008, func_00233200, func_002338B8, func_002339F0 },
+    /* 0xB6 */ { func_00233008, func_00233200, func_002338B8, func_002339F0 },
+    /* 0xB7 */ { func_00233008, func_00233200, func_002338B8, func_002339F0 },
+    /* 0xB8 */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xB9 */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xBA */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xBB */ { func_00234F50, func_002350E0, func_00235438, func_00235530 },
+    /* 0xBC */ { func_00234F50, func_002350E0, func_00235438, func_00235530 },
+    /* 0xBD */ { func_00234F50, func_002350E0, func_00235438, func_00235530 },
+    /* 0xBE */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xBF */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xC0 */ { func_002344F0, func_00234720, func_00234D78, func_00234E90 },
+    /* 0xC1 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC2 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC3 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC4 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC5 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC6 */ { func_00235568, func_00235990, func_00235F38, func_00236310 },
+    /* 0xC7 */ { func_00236438, func_002364B8, func_002365E0, func_002366E8 },
+    /* 0xC8 */ { func_00236438, func_002364B8, func_002365E0, func_002366E8 },
+    /* 0xC9 */ { func_00236438, func_002364B8, func_002365E0, func_002366E8 },
+    /* 0xCA */ { func_002366F0, func_00236900, func_00236E10, func_00236E70 },
+    /* 0xCB */ { func_002366F0, func_00236900, func_00236E10, func_00236E70 },
+    /* 0xCC */ { func_002366F0, func_00236900, func_00236E10, func_00236E70 },
+    /* 0xCD */ { func_00233A90, func_00233D20, func_00233EF8, func_00233F70 },
+    /* 0xCE */ { func_00233A90, func_00233D20, func_00233EF8, func_00233F70 },
+    /* 0xCF */ { func_00233A90, func_00233D20, func_00233EF8, func_00233F70 },
+    /* 0xD0 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD1 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD2 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD3 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD4 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD5 */ { func_00233FE8, func_002340F0, func_002342B8, func_002344E8 },
+    /* 0xD6 */ { func_00236EE8, func_00236F68, func_00237030, func_00237080 },
+    /* 0xD7 */ { func_00236EE8, func_00236F68, func_00237030, func_00237080 },
+    /* 0xD8 */ { func_00236EE8, func_00236F68, func_00237030, func_00237080 },
+    /* 0xD9 */ { func_0022FA10, func_0022FA88, func_0022FEA0, func_0022FF10 },
+    /* 0xDA */ { func_0023B1B8, func_0023B330, func_0023B5C0, func_0023B648 },
+    /* 0xDB */ { func_0023B1B8, func_0023B330, func_0023B5C0, func_0023B648 },
+    /* 0xDC */ { func_0023B6D0, func_0023B7E8, func_0023BBD8, func_0023BC28 },
+    /* 0xDD */ { func_0023B6D0, func_0023B7E8, func_0023BBD8, func_0023BC28 },
+    /* 0xDE */ { func_0023BC30, func_0023BC60, func_0023BCF8, func_0023BD28 },
+    /* 0xDF */ { func_0023BC30, func_0023BC60, func_0023BCF8, func_0023BD28 },
+    /* 0xE0 */ { func_0022FF18, func_0022FFC8, func_002303F0, func_00230488 },
+    /* 0xE1 */ { func_0022FF18, func_0022FFC8, func_002303F0, func_00230488 },
+    /* 0xE2 */ { func_0022FF18, func_0022FFC8, func_002303F0, func_00230488 },
+    /* 0xE3 */ { func_002304A8, func_002304C0, func_002305F0, func_002306F0 },
+    /* 0xE4 */ { func_002306F8, func_00230768, func_00230AC0, func_00230BA8 },
+};
 
 void Fighter_ClearBonus6(Fighter *fighter);
 void Fighter_ClearBonus8(Fighter *fighter);
@@ -636,15 +867,15 @@ void Fighter_UpdateState(Fighter *fighter) {
     fighter->oldMotion = fighter->motion;
     next = Fighter_GetForcedState(fighter);
     if (next == NO_STATE) {
-        if (D_003438E0[state].getNext != NULL) {
-            next = D_003438E0[state].getNext(fighter);
+        if (gFighterStates[state].getNext != NULL) {
+            next = gFighterStates[state].getNext(fighter);
         }
     }
     if (next != NO_STATE) {
         s32 subState = NO_STATE;
 
-        if (D_003438E0[state].end != NULL) {
-            D_003438E0[state].end(fighter, next);
+        if (gFighterStates[state].end != NULL) {
+            gFighterStates[state].end(fighter, next);
         }
         func_002174F0(next, &next, &subState);
         Fighter_OnStateBegin(fighter, next);
@@ -669,8 +900,8 @@ void Fighter_UpdateState(Fighter *fighter) {
         Fighter_SetBit(fighter, 5, 6, 0);
         Fighter_SetBit(fighter, 2, 0x70, 0);
         func_0021FAA8(fighter);
-        if (D_003438E0[Fighter_GetState(fighter)].start != NULL) {
-            D_003438E0[Fighter_GetState(fighter)].start(fighter);
+        if (gFighterStates[Fighter_GetState(fighter)].start != NULL) {
+            gFighterStates[Fighter_GetState(fighter)].start(fighter);
         }
     } else {
         if (Fighter_IsBit(fighter, 2, 0x10)) {
@@ -701,8 +932,8 @@ void Fighter_UpdateState(Fighter *fighter) {
     STATE(fighter)->isKept = 0;
     Fighter_SetBit(fighter, 1, 0x1C000, 0);
     func_0021FAF8(fighter);
-    if (D_003438E0[Fighter_GetState(fighter)].update != NULL) {
-        D_003438E0[Fighter_GetState(fighter)].update(fighter);
+    if (gFighterStates[Fighter_GetState(fighter)].update != NULL) {
+        gFighterStates[Fighter_GetState(fighter)].update(fighter);
     }
     STATE(fighter)->stateTime++;
     func_00217128(fighter);

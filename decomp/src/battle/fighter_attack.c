@@ -7,7 +7,7 @@
 
 /*
  * What a fighter does in the states 0x50 to 0x65, 0x76 to 0x78 and 0x7B to 0x7D: attacks from near, most of them in
- * three motions (it draws back, holds, hits), and attacks in flight. The table at 0x3438E0 has four functions for each
+ * three motions (it draws back, holds, hits), and attacks in flight. The table gFighterStates has four functions for each
  * state: begin, each picture, choose the state that follows (or -1), end.
  */
 

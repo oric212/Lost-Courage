@@ -6,7 +6,7 @@
 
 /*
  * How a fighter moves by its own wish (guess), the states 8 to 0x10: slow flight and steps on the ground, a jump, the
- * fall after it, a fast way down, a short dash and the long one at the other fighter. The table at 0x3438E0 has four
+ * fall after it, a fast way down, a short dash and the long one at the other fighter. The table gFighterStates has four
  * functions for each state: begin, each picture, choose the state that follows (or -1), end.
  */
 

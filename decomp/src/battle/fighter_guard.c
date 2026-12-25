@@ -6,7 +6,7 @@
 
 /*
  * What a fighter does in the states 0x2D (it gathers ki), 0x3A to 0x41 (guard, guess), 0x42 (it looks for the other
- * fighter), 0x03 to 0x05 and 0x43 to 0x48. The table at 0x3438E0 has four functions for each state: begin, each
+ * fighter), 0x03 to 0x05 and 0x43 to 0x48. The table gFighterStates has four functions for each state: begin, each
  * picture, choose the state that follows (or -1), end.
  */
 

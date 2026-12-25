@@ -641,7 +641,8 @@ segments:
       - [0x2435B0, .data, battle/eft_prim]
       - [0x243600, .data, battle/eft_demo]
       - [0x2436D0, .data, battle/demo_shot]
-      - [0x2438E0, data, cod/2438E0]
+      - [0x2438E0, .data, battle/fighter_step]
+      - [0x244730, data, cod/244730]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches

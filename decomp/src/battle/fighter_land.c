@@ -6,7 +6,7 @@
 
 /*
  * What a fighter does in the states 0x22 to 0x2C: it gets up, catches itself in the air, lands; then the states 0xD9,
- * 0xE0 to 0xE4 (struggles of two fighters; all of it guess). The table at 0x3438E0 has four
+ * 0xE0 to 0xE4 (struggles of two fighters; all of it guess). The table gFighterStates has four
  * functions for each state: begin, each picture, choose the state that follows (or -1), end.
  */
 

@@ -20,7 +20,7 @@ func_00218580 = 0x00218580; // type:func
 func_00218758 = 0x00218758; // type:func
 func_00218838 = 0x00218838; // type:func
 func_002188C8 = 0x002188C8; // type:func
-// State 0x49: 0x343D70 in the table at 0x3438E0; enter, step, next, leave.
+// State 0x49: 0x343D70 in gFighterStates; enter, step, next, leave.
 func_00218948 = 0x00218948; // type:func
 func_00218A38 = 0x00218A38; // type:func
 func_00218C18 = 0x00218C18; // type:func
