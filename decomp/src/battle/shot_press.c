@@ -65,7 +65,7 @@ void StageFx_SetColor(f32 *color);
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
-s32 func_001F42D8(s32 side); /* the target */
+s32 EftDemo_GetTarget(s32 side); /* the target */
 void func_00208798(s32 side, f32 *pos);
 void func_00208F18(s32 side, VuMtx mtx, s32 node);
 
@@ -356,7 +356,7 @@ void ShotPress_Fly(EftTask *task) {
     VuVec dir;
     VuVec at;
     VuVec own;
-    s32 other = func_001F42D8(slot->req.side);
+    s32 other = EftDemo_GetTarget(slot->req.side);
 
     work->time++;
     func_00208798(other, target);

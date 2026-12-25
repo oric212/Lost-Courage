@@ -16,7 +16,7 @@
 /* EftSetEntry.flags */
 #define SET_IN_SPLIT 0x1 /* when the screen is divided */
 #define SET_IN_WHOLE 0x2 /* when it is not */
-#define SET_IN_DEMO 0x4  /* the same, when func_001F4588 says so; no entry has it */
+#define SET_IN_DEMO 0x4  /* the same, when EftDemo_IsOn says so; no entry has it */
 
 typedef struct {
     EftClass *cls;
@@ -32,7 +32,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 void EftHeap_Reset(s32 heap);
 void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
-s32 func_001F4588(void);
+s32 EftDemo_IsOn(void);
 
 void EftSets_Update(EftTask *task);
 void EftSets_Init(EftTask *task, void *param);
@@ -184,7 +184,7 @@ void EftSets_Init(EftTask *task, void *param) {
                 func_001F3398(gEftSets->group, gEftSetTable[i].cls, NULL);
             }
             if (gEftSetTable[i].flags & SET_IN_DEMO) {
-                if (func_001F4588()) {
+                if (EftDemo_IsOn()) {
                     func_001F3398(gEftSets->group, gEftSetTable[i].cls, NULL);
                 }
             }

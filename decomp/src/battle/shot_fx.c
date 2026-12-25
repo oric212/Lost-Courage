@@ -252,7 +252,7 @@ void SwirlSet_SetOneView(void *task);
 void func_001F3E78(FxTexA *tex, void *file);
 void func_001F3F28(FxTexB *tex, void *file);
 void func_001F3FD8(FxTexD *tex, void *file);
-s32 func_001F4588(void);
+s32 EftDemo_IsOn(void);
 void func_0020D408(s32 side, s32 value);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
 
@@ -1072,7 +1072,7 @@ void ShotFx_Update10(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
             Swarm_SetLeaves(*task, 1);
         }
         Swarm_SetKind(*task, 1);
-        if (func_001F4588()) {
+        if (EftDemo_IsOn()) {
             Swarm_SetClips(*task, 1);
         }
     }

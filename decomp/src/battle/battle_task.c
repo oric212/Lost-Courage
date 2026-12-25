@@ -21,10 +21,10 @@ typedef struct {
 void *func_00211288(s32 side); /* the fighter in play */
 void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
 s32 func_00211310(void *chara, s32 a, s32 bit);
-void func_001F5FD8(s32 side);
-void func_001F63D8(s32 side);
-void func_001F65E8(s32 side);
-void func_001F6B00(void);
+void Fighter_InitChanged(s32 side);
+void Fighter_InitRestored(s32 side);
+void Fighter_InitFused(s32 side);
+void Fighter_ResetAll(void);
 void func_00206E60(void *chara, s32 slot, s32 b);
 s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c);
 s32 func_00208508(s32 side);
@@ -113,7 +113,7 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
         work = gBattle;
         func_00262280();
         func_00262330(0, task->side, task->side);
-        func_001F5FD8(task->side);
+        Fighter_InitChanged(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
             ShotChar_Start(task->side);
@@ -239,7 +239,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
         work = gBattle;
         func_00262280();
         func_00262330(0, task->side, task->side);
-        func_001F65E8(task->side);
+        Fighter_InitFused(task->side);
         Com_RebindSide(task->side);
         ShotChar_Start(task->side);
         if (task->side == 0) {
@@ -342,7 +342,7 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         work = gBattle;
         func_00262280();
         func_00262330(0, task->side, task->side);
-        func_001F63D8(task->side);
+        Fighter_InitRestored(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
             ShotChar_Start(task->side);
@@ -448,7 +448,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         }
         work->flags &= ~0x2000;
         func_00272070();
-        func_001F6B00();
+        Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();
         func_00280BC0();
@@ -505,7 +505,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         }
         gBattle->flags &= ~0x2000;
         func_00272070();
-        func_001F6B00();
+        Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();
         func_00280BC0();

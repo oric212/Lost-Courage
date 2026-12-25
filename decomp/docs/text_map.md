@@ -204,6 +204,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1EEF28 | 0x1F2D18 | `src/battle/eft_prim.c` (register writes, lines, rectangles and pictures in the scene as packets) |
 | 0x1F2D18 | 0x1F3768 | `src/battle/eft_task.c` (the tasks of the effects and their groups) |
 | 0x1F3768 | 0x1F4278 | `src/battle/eft_tex.c` (the pictures of the effects on their way to the graphics chip) |
+| 0x1F4278 | 0x1F4AF0 | `src/battle/eft_demo.c` (the effects of the scenes 0x28E to 0x297) |
+| 0x1F4AF0 | 0x1F5958 | `src/battle/demo_shot.c` (the eleven attacks that these scenes show; perhaps a file for each) |
+| 0x1F5958 | 0x1F7FE0 | `src/battle/fighter.c` (the fighters in play; goes on behind it) |
 
 ## Landmarks in the game's code
 

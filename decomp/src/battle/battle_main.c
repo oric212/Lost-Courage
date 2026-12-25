@@ -36,11 +36,11 @@ typedef struct {
 extern BattleViewWork *D_00387A38;
 extern BattleChar **D_00387A40;
 
-void func_001F5A98(void);
-void func_001F6C38(s32 a);
-void func_001F6CF8(void);
-void func_001F71B0(void);
-void func_001F7860(void);
+void Fighter_InitAll(void);
+void Fighter_Init(s32 a);
+void Fighter_Term(void);
+void Fighter_Update(void);
+void Fighter_PostUpdate(void);
 void func_001F7FE0(void);
 void func_001F8420(void);
 void func_001F86F8(void);
@@ -464,7 +464,7 @@ void Battle_InitScene(void) {
     func_0025E2D0(0);
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
-    func_001F6C38(2);
+    Fighter_Init(2);
     Com_Init(2);
     func_0025BEB8();
     func_0025A400();
@@ -521,7 +521,7 @@ void Battle_Restart(void) {
     }
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
-    func_001F5A98();
+    Fighter_InitAll();
     Com_ResetAll();
     func_0025BE48();
     func_0025A310();
@@ -544,7 +544,7 @@ void Battle_ExitScene(void) {
     func_0025A468();
     BtlScene_Term();
     Com_Term();
-    func_001F6CF8();
+    Fighter_Term();
     func_0025E5D8();
     func_00278D40();
     BattleState_Exit();
@@ -598,8 +598,8 @@ s32 Battle_Update(void) {
     s32 side;
 
     single = 0;
-    func_001F71B0();
-    func_001F7860();
+    Fighter_Update();
+    Fighter_PostUpdate();
     BtlScene_Update();
     func_00260F80();
     EffectHit_Update();

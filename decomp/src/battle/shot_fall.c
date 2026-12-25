@@ -76,7 +76,7 @@ s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetPos(s32 *model, f32 *pos);
 void PicRef_SetScale(s32 *model, f32 scale);
-s32 func_001F42D8(s32 side); /* the target when both sides share the screen */
+s32 EftDemo_GetTarget(s32 side); /* the target when both sides share the screen */
 void func_00208F18(s32 side, VuMtx out, s32 node);
 f32 func_0020A068(s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 side);
@@ -415,7 +415,7 @@ void ShotFall_CountHold(ShotFallWork *work) {
 /* Puts the one that comes down over the opponent, then back where it began. */
 void ShotFall_UpdateFall(ShotFallWork *work) {
     ShotSlot *slot = work->slot;
-    s32 other = func_001F42D8(slot->req.side);
+    s32 other = EftDemo_GetTarget(slot->req.side);
     VuVec pos;
     VuMtx mtx;
 

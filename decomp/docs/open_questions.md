@@ -44,6 +44,8 @@
 - **`Swirl_DrawBand`** (`src/battle/swirl.c`): 34 of 550 instructions; only the order of the start values between the `memset` calls.
 - **`Swirl_Step`** (`src/battle/swirl.c`): `half` is in `$s0` instead of `$s3` and two float registers are exchanged; the shifted lines make it 182 of 186.
 - **`Prim_SetBlendList`** (`src/battle/eft_prim.c`): `$t4` and `$t5` are exchanged in two of 53 instructions. About 95 shapes were tried.
+- **`EftDemo_StartLines`** (`src/battle/eft_demo.c`): 14 of 58 instructions; only the order of the stores. 66 shapes were tried.
+- **`Fighter_Restart`** (`src/battle/fighter.c`): two of 96 instructions; `unkC0C` is stored before `unkC00`. 40 shapes were tried.
 - **`CharaBurst_Start`** (`src/battle/chara_burst.c`): 17 lines of 76, the original has the 0 and the angle in registers earlier. About 130 shapes were tried.
 - **`Thrown_Init`** (`src/battle/thrown.c`): the original computes `&param->info` twice, once into a saved register at the start and once into `a0` just before the structure is copied; ours uses the first for both, and the scratch registers of the later copies follow from that. The global common-subexpression pass joins them. About 160 shapes were tried (own locals, inline helper, casts, `memcpy`).
 - **`ChargeFx_Init`** (`src/battle/charge_fx.c`): 60 of 259 instructions, nearly all registers for addresses on the stack, from the first ring on. The compiler hands these registers out in turn, and ours is one step ahead of the original. About 130 shapes were tried: types of the parameter structures, return values of the called functions, order of the lines in front of the loop.

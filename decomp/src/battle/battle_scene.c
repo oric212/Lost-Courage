@@ -46,7 +46,7 @@ typedef struct {
 
 extern EftClass D_0033FFE0;
 extern EftClass gEftSetsClass;
-extern EftClass D_00343600;
+extern EftClass gEftDemoClass;
 
 void ViewClip_Init(void);
 void PicTexList_Init(void);
@@ -485,7 +485,7 @@ void func_00126B08(void) {
 
 void BtlScene_CreateLayers(EftGroup *group) {
     if (gBtlScene->layers & LAYER_14) {
-        gBtlScene->unk14 = func_001F3398(gBtlScene->group, &D_00343600, 0);
+        gBtlScene->unk14 = func_001F3398(gBtlScene->group, &gEftDemoClass, 0);
     }
     if (gBtlScene->layers & LAYER_8) {
         gBtlScene->unk8 = func_001F3398(gBtlScene->group, &gStageEftClass, 0);

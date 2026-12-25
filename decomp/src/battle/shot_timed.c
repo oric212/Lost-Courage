@@ -102,8 +102,8 @@ void Trail_SetPos(void *task, f32 *from, s32 isJump);
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
-void func_001F45C0(f32 blur);
-void func_001F45D8(f32 *dir);
+void EftDemo_SetBlur(f32 blur);
+void EftDemo_SetDir(f32 *dir);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020A508(s32 side); /* the scene is higher up (guess) */
 
@@ -746,8 +746,8 @@ void ShotTimed_RunLong(EftTask *task) {
         Struggle_End();
         work->flags |= FLAG_TIME_UP;
     }
-    func_001F45C0(work->blur);
-    func_001F45D8(work->dir);
+    EftDemo_SetBlur(work->blur);
+    EftDemo_SetDir(work->dir);
 }
 
 void ShotTimed_RunShort(EftTask *task) {
@@ -778,8 +778,8 @@ void ShotTimed_RunShort(EftTask *task) {
     }
     if (work->time >= 1149 && work->time <= 1299) {
         work->blur = 1.0f;
-        func_001F45C0(work->blur);
-        func_001F45D8(work->dir);
+        EftDemo_SetBlur(work->blur);
+        EftDemo_SetDir(work->dir);
         work->flags |= FLAG_COVER;
     }
     if (work->time == 1184) {
@@ -793,8 +793,8 @@ void ShotTimed_RunShort(EftTask *task) {
     }
     if (work->time == 1300) {
         work->blur = 0.0f;
-        func_001F45C0(work->blur);
-        func_001F45D8(work->dir);
+        EftDemo_SetBlur(work->blur);
+        EftDemo_SetDir(work->dir);
         work->flags |= FLAG_TIME_UP;
     }
     ShotTimed_SetNodes(slot->req.side, &work->nodes, work->from);

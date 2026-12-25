@@ -53,7 +53,7 @@ void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 id);
 void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
-s32 func_001F42A0(void);
+s32 EftDemo_GetSide(void);
 void func_001F3258(EftTask *task);
 void func_001F3660(EftTask *task);
 u32 *func_00208738(s32 side, s32 idx);
@@ -533,7 +533,7 @@ void ShotSlot_Fire(ShotRequest *req) {
     frame = ShotSlot_GetFrame(slot);
     Shot_SetCurSlot(req->side, req->slot);
     if (BtlScene_IsWholeScreen()) {
-        slot->req.side = func_001F42A0();
+        slot->req.side = EftDemo_GetSide();
     }
     ShotEvent_Start(slot, frame, slot->state->time);
     func_001F3398(task->group, cls, slot);

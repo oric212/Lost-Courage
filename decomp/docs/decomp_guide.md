@@ -346,3 +346,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Values kept in registers across a call to an empty function: the function is declared `__attribute__((const))` (`EftTex_CheckNum`; only this form matched).
 - Zeros stored from a float register: `v[3] = 1.0f; v[0] = v[1] = v[2] = 0.0f;` (`EftTask_Init`).
 - A parameter that is calculated again has a variable of its own (`rate` in `eft_prim.c`).
+- `sltiu` twice in front of the branches: a `switch` on a `u32` with a range of cases (`fighter.c`).
+- The offset is added before the index: `(gBattle->side + i)->x` instead of `gBattle->side[i].x` (`fighter.c`).
+- A global set in the delay slot of `memset`: `D = alloc(); memset(D, ...)`, not `D = memset(alloc(), ...)` (`fighter.c`).
+- Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
