@@ -176,18 +176,18 @@ void Spiral_SetDelay(void *task, u8 time);
 void Spiral_SetRest(void *task, u8 time);
 void Spiral_SetKind(void *task, s32 isOn);
 s32 Spiral_IsReady(void *task);
-void * func_00194D18(Fx4Param *param);
-void func_00194D90(void *task);
-void func_00194DE0(void *task);
-s32 func_00194E30(void *task);
-void func_00194E70(void *task, f32 *pos);
-void func_00194EC8(void *task, f32 *pos);
-void func_00194F60(void *task, f32 size);
-void func_00194FA8(void *task, f32 *dir);
-s32 func_00195098(void *task, f32 time);
-s32 func_001950E0(void *task, f32 time);
-void func_00195180(void *task);
-void func_001951D0(void *task, s32 isOn);
+void * Corona_Create(Fx4Param *param);
+void Corona_Stop(void *task);
+void Corona_End(void *task);
+s32 Corona_IsReady(void *task);
+void Corona_SetPos(void *task, f32 *pos);
+void Corona_MoveTo(void *task, f32 *pos);
+void Corona_SetScale(void *task, f32 size);
+void Corona_SetDir(void *task, f32 *dir);
+s32 Corona_SetDelay(void *task, f32 time);
+s32 Corona_SetRest(void *task, f32 time);
+void Corona_SetOneView(void *task);
+void Corona_SetKind(void *task, s32 isOn);
 void * func_001A4818(Fx3Param *param);
 void func_001A4888(void *task);
 void func_001A48C0(void *task);
@@ -1184,35 +1184,35 @@ void ShotFx_Update13(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB,
         Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
         param.pos[3] = 1.0f;
         Vec4_Copy(param.dir, dir);
-        *task = func_00194D18(&param);
-        func_00195098(*task, part->fadeIn);
-        func_001950E0(*task, part->fadeOut);
+        *task = Corona_Create(&param);
+        Corona_SetDelay(*task, part->fadeIn);
+        Corona_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_00195180(*task);
+            Corona_SetOneView(*task);
         }
-        func_001951D0(*task, 1);
+        Corona_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
             at[3] = 1.0f;
             if (what & FX_JUMP) {
-                func_00194EC8(*task, at);
+                Corona_MoveTo(*task, at);
             } else {
-                func_00194E70(*task, at);
+                Corona_SetPos(*task, at);
             }
         }
         if (what & FX_SIZE) {
-            func_00194F60(*task, size);
+            Corona_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_00194FA8(*task, dir);
+            Corona_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_00194DE0(*task);
+            Corona_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_00194D90(*task);
+            Corona_Stop(*task);
         }
     }
 }
@@ -1527,7 +1527,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 8; i++) {
-            if (!func_00194E30(set->fx13[i])) {
+            if (!Corona_IsReady(set->fx13[i])) {
                 set->fx13[i] = NULL;
             }
         }

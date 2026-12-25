@@ -229,6 +229,11 @@ Learned on BT2:
 - Two `or` with constants that ours joins into one: the first is part of a variable's initial value, the second of the statement that stores it (`Emit_SetHead`).
 - The address of each field of an array element kept in a register of its own: an array of a plain structure; with `aligned(16)` or `f32 [4][4]` it becomes one base with offsets (`Emit_DrawSprite`).
 - Float arguments loaded before or after an integer one that needs a calculation: the order of the parameters in the prototype decides, floats and integers mixed (`func_001AE300`, `func_001C1048`).
+- Sums such as `(a + b * r) * size - x` that collect in a register higher than the loads: a variable takes the sum, is multiplied in a statement of its own, and is reused for each target (`STEP_TO` in `corona.c`).
+- `c.lt.s 0,x` and then `c.lt.s x,0` in front of one block: `x > 0.0f || x < 0.0f`, not `x != 0.0f` (`Corona_UpdateParts`).
+- `addiu` of the link's address in both arms and one load behind them: `link = &part->next` stands in each arm (`Corona_UpdateParts`).
+- A quotient whose dividend and divisor have each other's register: both as locals, the divisor first (`Corona_UpdateSet`).
+- A global pointer read again in every turn of a loop, with only its address part kept: the code names the global each time (`CoronaPart_Add`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
 

@@ -138,6 +138,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x18C308 | 0x18E7D8 | `src/battle/jet.c` (pictures thrown out in a cone around a direction) |
 | 0x18E7D8 | 0x190AB0 | `src/battle/spiral.c` (the same with parts that circle around the axis) |
 | 0x190AB0 | 0x191A60 | `src/battle/shot_ray.c` (the single shots of an attack that fires several) |
+| 0x191A60 | 0x195220 | `src/battle/corona.c` (parts that fly outwards from a ring) |
 
 ## Landmarks in the game's code
 
