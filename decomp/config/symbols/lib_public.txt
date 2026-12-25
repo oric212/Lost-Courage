@@ -49,3 +49,15 @@ ChangeThreadPriority = 0x0032EAF0; // type:func // guess
 GetThreadId = 0x0032EB50; // type:func // guess
 sceFsReset = 0x00333B48; // type:func // guess
 sceSifInitIopHeap = 0x00336CD8; // type:func // guess
+
+// Called by the film player (0x24B800 to 0x24BE18), from arguments and order of the calls as the libraries use them.
+mwPlyCreateSofdec = 0x002B4038; // type:func // guess
+mwPlyDestroy = 0x002B45D8; // type:func // guess
+mwPlyFinishSfdFx = 0x002B65C0; // type:func // guess
+mwPlyGetStat = 0x002B8328; // type:func // guess
+sceGsSetDefClear = 0x0030FFC8; // type:func // guess
+sceGsSwapDBuff = 0x00310450; // type:func // guess
+sceGsSetDefLoadImage = 0x00310860; // type:func // guess
+sceGsExecLoadImage = 0x00310B88; // type:func // guess
+sceDmaGetChan = 0x00311D28; // type:func // guess
+sceDmaSend = 0x00312058; // type:func // guess

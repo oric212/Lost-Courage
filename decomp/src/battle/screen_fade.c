@@ -30,7 +30,7 @@ extern ScreenFade D_003889D0;
 
 u64 *func_0028B1A8(void); /* the place for the next packet */
 void func_0028B1C0(u64 *end);
-void func_00248040(void); /* clears a structure of the menus */
+void VoiceText_Stop(void); /* clears a structure of the menus */
 void *memset(void *dst, s32 value, u32 size);
 
 void ScreenFade_Draw(void) {
@@ -90,7 +90,7 @@ void ScreenFade_In(s32 r, s32 g, s32 b) {
     D_003889D0.b = b;
     D_003889D0.alpha = FADE_MAX;
     D_003889D0.step = FADE_STEP;
-    func_00248040();
+    VoiceText_Stop();
 }
 
 void ScreenFade_InTime(s32 r, s32 g, s32 b, s32 time) {
@@ -101,7 +101,7 @@ void ScreenFade_InTime(s32 r, s32 g, s32 b, s32 time) {
     D_003889D0.b = b;
     D_003889D0.alpha = FADE_MAX;
     D_003889D0.step = FADE_MAX / time;
-    func_00248040();
+    VoiceText_Stop();
 }
 
 void ScreenFade_Out(s32 r, s32 g, s32 b) {

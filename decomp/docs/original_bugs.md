@@ -61,6 +61,20 @@ What the code does is certain, since it is seen in matching functions. What was 
 
 Seen in the code, but it is not known whether the game can get there.
 
+### A password for a character behind the last one
+
+- **Where:** `PassView_SetChara`, `src/screen/pass_view.c`.
+- **What it does:** it accepts the numbers 0 to 84, but the save data has room for 84 characters, 0 to 83.
+- **Probably meant:** below 84.
+- **Effect:** number 84 would make a password from the data behind the characters.
+
+### A character of the player's own that is not in the list
+
+- **Where:** `CharaList_Build`, `src/screen/screen_list.c`.
+- **What it does:** it looks the character up with `CharaList_FindId` and uses the place found without checking it for -1.
+- **Probably meant:** to leave such an entry out.
+- **Effect:** the entry in front of the list would be copied.
+
 ### Coming back after vanishing: a motion without its case
 
 - **Where:** `func_0022FA88`, `src/battle/fighter_land.c`, state 0xD9.

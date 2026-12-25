@@ -1,0 +1,8 @@
+// The moving line of a menu screen, 0x24BED8 to 0x24C148: a flip-book of six pictures in the part "mc_line".
+gScreenLine = 0x00387988; // size:0x4
+ScreenLine_Init = 0x0024BED8; // type:func
+ScreenLine_Term = 0x0024C030; // type:func
+ScreenLine_Step = 0x0024C060; // type:func
+ScreenLine_Open = 0x0024C0F0; // type:func // guess
+// It plays the label "fr_out".
+ScreenLine_Close = 0x0024C120; // type:func

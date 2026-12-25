@@ -47,6 +47,9 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 
 `beqz`, `beqzl`, `movn`, `movz`, `sltu`, `xori` where ours has another one.
 
+- `xori v0,v0,0x0` in front of `movn` behind a test of a range, where ours has only `movn`: the body changes the variable in two statements, `f |= 2; f |= 4;` (`CharaList_Build`).
+- Registers of a whole function differ while its code is the same: a chain `a || (b && (c || d))` may have been nested `if`s, each with its own copy of the body and of the `else`. The compiler merges the copies, but they count when it hands out registers (`CharaList_Build`, both conditions).
+- A counter that steps back and starts again at the end: `*x = *x - 1; if (*x < 0) *x = N;` as two statements (`CharaList_MoveLeft`).
 - Two arms that choose only one argument: repeating the whole call in both gives a branch, a variable gives `movn` (`BattleTask_ChangeStage`).
 - `movn` and `movz` swapped: write the condition the other way round.
 - A load whose value is never used: both arms of an `if (a == b)` became the same, because equal values may stand for each other (`HudHealth_Update`: `if (last == now) shown = now; else shown = last;`).
@@ -117,6 +120,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 
 How a loop is entered and left, its counters, lists.
 
+- A last call stays `jal` with `jr` behind it, where ours becomes a jump: it stands in a loop over a list of one entry, `for (i = 0; i < 1; i++)` (`PassView_Step`, `ScreenLine_Open`).
 - Inside a loop, write an index such as `id < N ? 0 : 1` where it is used. The compiler moves it out of the loop itself, as `li` / `movn`; assigned to a variable before the loop it becomes `xori` / `sll` (`File_GetSize`).
 - A loop with one test at its top and a jump back to it: `while` with `i++` as the last statement and `menu->items[i]` written out each time, not an item pointer (`Menu_FindMenu`, `Menu_FindChosen`).
 - A list walked by a loop that starts with a jump to its test, or keeps two counters: index the parameter (`sprite[i].flags`), do not step a pointer (`Sprite_WriteCopy`, `Sprite_SetFlagsAll`).
@@ -170,6 +174,7 @@ The same instructions, but two values have each other's register.
 
 Where a constant is loaded, and how often.
 
+- Two constants loaded in the other order, both in front of an address: they are local variables declared ahead of the pointer (`s32 h = 0x28, w = 0x200;`, `ScreenLine_Step`).
 - A constant loaded after the values it is used with: it sits in a variable of its own (`half = 0.5f`).
 - A constant that is a local variable (`s32 powerMax = 6000;`) is loaded by its own `li` before every use, and a division by it keeps the `break` check.
 - Float constants loaded in another order in front of a loop: variables set there, in the order of the loads (`range = RAND_RANGE; round = TWO_PI;`, `Streak_AddParts`).
@@ -215,6 +220,7 @@ Where a constant is loaded, and how often.
 
 Floats, rounding, division, the order of terms.
 
+- `w < 0` kept in a register and used by several `movn`: plain signed divisions of the same value, `w / 16` and `w / 64` (`Film_SendPicture`).
 - Constants loaded but never used, or a division check (`beql`/`break 7`) without its division: the source divides the same value again, or divides and ignores the result (`Battle_RestoreFighter`: `idx = chara / 9;` before each use).
 - `x += 143; x -= cut;` as two statements keeps the two additions, `x += 143 - cut` regroups them (`HudHealth_SetBar`).
 - `power = a / b; power = power * c + d;` as two statements gives other float registers than one (`HudShake_Hit`).
@@ -365,6 +371,7 @@ Order of arguments, prototypes, tail calls.
 
 Alignment, copies, frame size.
 
+- A frame 16 bytes larger than the variables need: a local array of four words that nothing uses, or `s32 pos[4]` for a pair (`ScreenLine_Step`, `ScreenText_DrawFitColor`).
 - Constants of a local initialised struct loaded after a call: the variable before it is initialised by that call in its own declaration (`BattleHud_Draw`).
 - Structs copied with `ld`/`sd` instead of `ldl`/`ldr` hold something aligned to 8 or 16 bytes (`Sprite`).
 - `move a1,zero` ahead of `move a0,...` before a `memset` that clears a vector inside a parameter, or only registers around it: the vector is a union (`VuPoint`, `param.pos.f`), not an array or a structure. The compiler then schedules the arguments differently (`Struggle_AddFx`, `TwinFx_AddRings`, `CharaBurst_AddRings`).

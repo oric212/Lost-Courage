@@ -80,8 +80,8 @@ typedef struct {
 
 ShopWork *gShop = NULL;
 
-void func_0024BED8(u32 *data, u8 *picture);
-void func_0024C030(void);
+void ScreenLine_Init(u32 *data, u8 *picture);
+void ScreenLine_Term(void);
 void func_00250BF0(u32 *data);
 void func_00250D90(void);
 void func_002510E0(void);
@@ -223,7 +223,7 @@ void Shop_Init(void) {
     gShop->picture[43] = gShop->tex[19]->data;
     gShop->picture[44] = gShop->tex[7]->data;
     gShop->picture[45] = gShop->tex[18]->data;
-    func_0024BED8(ARCHIVE_PART(gShop->archive, 46), gShop->tex[22]->data);
+    ScreenLine_Init(ARCHIVE_PART(gShop->archive, 46), gShop->tex[22]->data);
     gShop->unk1278 = ARCHIVE_PART(gShop->archive, 43);
     gShop->unk127C = ARCHIVE_PART(gShop->archive, 42);
     gShop->unk1280 = ARCHIVE_PART(gShop->archive, 41);
@@ -258,7 +258,7 @@ void Shop_Init(void) {
 void Shop_Term(void) {
     s32 i;
 
-    func_0024C030();
+    ScreenLine_Term();
     for (i = 0; i < SHOP_ANIMS; i++) {
         func_0026E908(&gShop->anim[i]);
     }

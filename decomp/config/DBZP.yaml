@@ -183,6 +183,11 @@ options:
     - config/symbols/body_sim.txt
     - config/symbols/screen_fade.txt
     - config/symbols/shop.txt
+    - config/symbols/voice_text.txt
+    - config/symbols/pass_view.txt
+    - config/symbols/screen_list.txt
+    - config/symbols/film.txt
+    - config/symbols/screen_line.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

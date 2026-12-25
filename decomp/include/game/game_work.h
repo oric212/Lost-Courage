@@ -30,7 +30,7 @@ typedef struct {
     u8 unk4B4[0xC];
     s32 unk4C0;
     s32 unk4C4;
-    u8 unk4C8[8];
+    struct SaveData *save[2]; /* guess: of both players, from two memory cards */
     void *unk4D0;
     void *unk4D4;
 } GameWork; /* 0x4D8 */

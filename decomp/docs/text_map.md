@@ -304,12 +304,23 @@ Boundaries proven by matching code and by the data each file emits.
 
 The borders between these four are guesses, from their work variables and callers.
 
+### Menu screens
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x247E80 | 0x248068 | `src/screen/voice_text.c` (the text that goes with a voice) |
+| 0x248068 | 0x248708 | `src/screen/pass_view.c` (the window that shows a password) |
+| 0x248708 | 0x24B7F0 | `src/screen/screen_list.c` (list of characters, voices, eyes and mouths, texts, numbers, items; perhaps several original files) |
+| 0x24B7F0 | 0x24BED8 | `src/screen/film.c` (films from the disc, over the whole screen) |
+| 0x24BED8 | 0x24C148 | `src/screen/screen_line.c` (the moving line "mc_line") |
+
+The next borders, from the work pointers: 0x24C148, 0x250BF0, 0x251100, 0x253BE8, 0x256360, 0x256E60, 0x258418, 0x259378.
+
 ## Landmarks in the game's code
 
 | Address | What | Evidence |
 | --- | --- | --- |
 | 0x100388 | `main`: IOP restart, IRX modules | Called by the entry point |
 | 0x244708 to 0x259740 | Menu screens (shop, edit, password, items, map) | Flash label strings |
-| 0x24BE80, 0x24BEA8 | Movies `zs2usop.sfd`, `zs2used.sfd` | Strings |
 | 0x28A0B8, 0x28A578 | Memory card; also looks for the first game's save (`BASLUS-21227`) | Strings |
 | 0x299380 | Loading screen | `now_loading` |
