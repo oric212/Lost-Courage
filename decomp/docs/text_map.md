@@ -148,6 +148,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x19D848 | 0x19F8D0 | `src/battle/hit_spark.c` (the sparks that fly out where a blow or a blast hits) |
 | 0x19F8D0 | 0x19FDC8 | `src/battle/screen_flash.c` (a colour over the whole picture that fades in, stays and fades out) |
 | 0x19FDC8 | 0x1A0CA8 | `src/battle/solar_flare.c` (the solar flare, a guess: a white picture and a growing light in front of the fighter) |
+| 0x1A0CA8 | 0x1A13B8 | `src/battle/gather_ball.c` (the ball that shot_gather.c lets grow above a fighter) |
+| 0x1A13B8 | 0x1A1780 | `src/battle/body_ring.c` (a ring at a fighter's body for half a second) |
 
 ## Landmarks in the game's code
 

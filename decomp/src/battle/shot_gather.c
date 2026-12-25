@@ -50,13 +50,13 @@ typedef struct {
 
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-s32 func_001A1168(GatherParam *param);
-void func_001A1210(s32 side);
-s32 func_001A1280(s32 side);
-void func_001A1298(s32 side, f32 *pos);
-void func_001A12D8(s32 side, f32 power);
-f32 func_001A1348(s32 side); /* the ball's size (guess) */
-void func_001A1378(s32 side, f32 *pos);
+s32 GatherBall_Start(GatherParam *param);
+void GatherBall_Throw(s32 side);
+s32 GatherBall_IsActive(s32 side);
+void GatherBall_SetPos(s32 side, f32 *pos);
+void GatherBall_SetPower(s32 side, f32 power);
+f32 GatherBall_GetSize(s32 side); /* the ball's size (guess) */
+void GatherBall_GetOffset(s32 side, f32 *pos);
 void func_00208798(s32 side, f32 *pos);
 f32 func_00209D20(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -147,19 +147,19 @@ void ShotGather_Init(EftTask *task, void *param) {
         gather = (GatherParam){ work->slot->req.side, { 0.0f }, { 0.0f }, work->slot, &group->fx };
         Vec4_Copy(gather.pos, work->pos);
         Vec4_Copy(gather.dir, work->dir);
-        func_001A1168(&gather);
-        func_001A12D8(work->slot->req.side, work->power);
+        GatherBall_Start(&gather);
+        GatherBall_SetPower(work->slot->req.side, work->power);
     } else {
         work->power = func_00209D20(slot->req.side);
-        if (!func_001A1280(work->slot->req.side)) {
+        if (!GatherBall_IsActive(work->slot->req.side)) {
             work->ballSize = work->power * 8.0f;
         } else {
-            work->ballSize = func_001A1348(work->slot->req.side);
+            work->ballSize = GatherBall_GetSize(work->slot->req.side);
         }
         func_00208798(work->slot->req.side, work->pos);
         work->pos[1] -= work->ballSize * 6.0f + 20.0f;
         EftAim_GetDir(work->dir, work->pos, work->slot->req.side);
-        func_001A1298(work->slot->req.side, work->pos);
+        GatherBall_SetPos(work->slot->req.side, work->pos);
     }
     ShotFx_Init(&group->fx, &work->fx);
 }
@@ -171,7 +171,7 @@ void ShotGather_Term(EftTask *task) {
     ShotSlot *slot = work->slot;
 
     if (slot->def->kind != KIND_GATHER) {
-        func_001A1210(slot->req.side);
+        GatherBall_Throw(slot->req.side);
         Shot_SetHeldFlagA(slot->req.side);
     }
     ShotFx_Term(&group->fx, &work->fx);
@@ -190,9 +190,9 @@ void ShotGather_Update(EftTask *task) {
     if (slot->def->kind == KIND_GATHER) {
         ShotFx_TellFighter(slot->req.side, slot);
         work->power = func_00209D20(work->slot->req.side);
-        func_001A12D8(work->slot->req.side, work->power);
-        work->ballSize = func_001A1348(slot->req.side);
-        func_001A1378(slot->req.side, work->ballPos);
+        GatherBall_SetPower(work->slot->req.side, work->power);
+        work->ballSize = GatherBall_GetSize(slot->req.side);
+        GatherBall_GetOffset(slot->req.side, work->ballPos);
         ShotNodes_Update(slot, &work->nodes);
         ShotFx_CheckEnd(&work->fx);
         ShotGather_UpdateFx(0, slot->req.side, task, &group->fx);
@@ -211,7 +211,7 @@ void ShotGather_Update(EftTask *task) {
             }
         }
         if (Shot_TestBits(slot->req.side, 4)) {
-            func_001A1210(slot->req.side);
+            GatherBall_Throw(slot->req.side);
             func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
             EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
             Vec3_Scale(work->move, work->dir, work->speed);

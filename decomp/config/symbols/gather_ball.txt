@@ -1,0 +1,25 @@
+// The ball that is gathered above a fighter (src/battle/gather_ball.c). Names from what the code does and from shot_gather.c, which uses it.
+GatherBall_UpdateFx = 0x001A0CA8; // type:func // guess
+GatherBall_TaskInit = 0x001A0E08; // type:func // guess
+GatherBall_TaskTerm = 0x001A0EE8; // type:func // guess
+GatherBall_TaskUpdate = 0x001A0F30; // type:func // guess
+GatherBall_TaskPostUpdate = 0x001A1078; // type:func // guess
+GatherBall_TaskReset = 0x001A1080; // type:func // guess
+GatherBall_TaskDraw = 0x001A10C8; // type:func // guess
+GatherBall_Init = 0x001A10D0; // type:func // guess
+GatherBall_Term = 0x001A1128; // type:func // guess
+GatherBall_Update = 0x001A1158; // type:func // guess
+GatherBall_Reset = 0x001A1160; // type:func // guess
+GatherBall_Start = 0x001A1168; // type:func // guess
+GatherBall_Throw = 0x001A1210; // type:func // guess
+GatherBall_SetFlag10 = 0x001A1248; // type:func // guess
+GatherBall_IsActive = 0x001A1280; // type:func // guess
+GatherBall_SetPos = 0x001A1298; // type:func // guess
+GatherBall_SetPower = 0x001A12D8; // type:func // guess
+GatherBall_GetPower = 0x001A1318; // type:func // guess
+GatherBall_GetSize = 0x001A1348; // type:func // guess
+GatherBall_GetOffset = 0x001A1378; // type:func // guess
+gGatherBallClass = 0x00342368; // guess
+gGatherBallTaskClass = 0x00342380; // guess
+gGatherBall = 0x0038780C; // guess
+gGatherBallGroup = 0x00387810; // guess
