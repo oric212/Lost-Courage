@@ -1,4 +1,5 @@
 #include "common.h"
+#include "patched.h"
 #include "battle/battle_work.h"
 #include "battle/battle_view.h"
 #include "battle/cam_anim.h"
@@ -53,7 +54,8 @@ void CamAnim_InitCamera(Camera *camera) {
     size[1] = 2047.0f;
     size[2] = 0.1f;
     size[3] = 16777215.0f;
-    Camera_SetProj(camera, size, 433.0f, 1.0f, camera->unk220, 2048.0f, 2048.0f, 1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
+    Camera_SetProj(camera, size, PATCHED(0x386D94, 433.0f), 1.0f, camera->unk220, 2048.0f, 2048.0f, 1.0f,
+                   10877000.0f, 0.3f, 65536.0f, 1.0f);
     camera->left = 0;
     camera->right = 511;
     camera->top = 0;
@@ -131,8 +133,8 @@ void CamAnim_Reset(void) {
     VuVec size = {2047.0f, 2047.0f, 0.1f, 16777215.0f};
 
     memset(gCamAnim->parent, 0, sizeof(CamAnimWork) - 0x250);
-    Camera_SetProj(&gCamAnim->camera, size, 433.0f, 1.0f, 1.1666667f, 2048.0f, 2048.0f, 1.0f, 10877000.0f, 0.3f, 65536.0f,
-                   1.0f);
+    Camera_SetProj(&gCamAnim->camera, size, PATCHED(0x386DA0, 433.0f), 1.0f, PATCHED(0x386DA4, 1.1666667f), 2048.0f,
+                   2048.0f, 1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
     gCamAnim->camera.left = 0;
     gCamAnim->camera.right = 511;
     gCamAnim->camera.top = 0;

@@ -7,14 +7,13 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 99.38 % | 99.82 % |
-| Functions that match | 7,040 | 493 |
-| Written, but not matching yet | 7 | 1 |
+| Game code in C | 99.98 % | 99.98 % |
+| Functions that match | 7,047, all | 494, all |
 | Not begun | none | none |
 
 ## What is done
 
-Every function of the game's own code is written in C: 0x100258 to 0x2B24C8 in the main executable, 0x3B3100 to 0x421300 in the overlay. Those that do not match yet are in the files too; the image takes them from the assembly.
+Every function of the game's own code is written in C: 0x100258 to 0x2B24C8 in the main executable, 0x3B3100 to 0x421300 in the overlay. Every one of them matches, and no C file takes assembly any more. What the percentage leaves open is a loop written by hand for the vector unit (`cod/012818`) and the space between files.
 
 In more detail:
 
@@ -45,8 +44,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 ## Where to go on
 
 1. The native PC version, in its own repository `../BT2-Native`.
-2. The 8 functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
-3. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
+2. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
 
 
 ## Decided by the user

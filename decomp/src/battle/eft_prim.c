@@ -289,17 +289,17 @@ void Prim_SetBlend(s32 ctx, u32 mode) {
     }
 }
 
-/* The registers of `layer` and `list * 2` are exchanged, all else is equal. */
-#ifdef NON_MATCHING
+/* The same for the packets of `list` and `layer`. */
 void Prim_SetBlendList(s32 list, s32 ctx, s32 layer, u32 mode) {
     s32 idx = list * 2;
+    s32 order = layer; /* its own variable, as `layer` holds the set of settings from here on */
     PrimReg4 *packet = (PrimReg4 *)gPacketCur;
 
     gPacketCur += sizeof(PrimReg4);
-    ctx = ctx != 0;
+    layer = ctx != 0;
     if (packet != NULL) {
-        packet->reg[0].reg = GS_ALPHA_1 + ctx;
-        packet->reg[3].reg = GS_FBA_1 + ctx;
+        packet->reg[0].reg = GS_ALPHA_1 + layer;
+        packet->reg[3].reg = GS_FBA_1 + layer;
         packet->tag = PACKET_TAG(5);
         packet->gifTag = PRIM_GIF_AD(4);
         packet->gifRegs = 0xE;
@@ -320,15 +320,12 @@ void Prim_SetBlendList(s32 list, s32 ctx, s32 layer, u32 mode) {
         packet->reg[2].value = TEXA_NORMAL;
         packet->reg[3].value = 0;
         {
-            PacketLink *link = (PacketLink *)((layer + idx) * 8 + (u32)gPacketList);
+            PacketLink *link = (PacketLink *)((idx + order) * 8 + (u32)gPacketList);
 
             PRIM_ADD(link, packet);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/eft_prim", Prim_SetBlendList);
-#endif
 
 #define PRIM_SET_COLOR(color, red, green, blue, alpha) \
     (color).r = (red); \

@@ -1,5 +1,6 @@
 /* Triangles cut off at the edges of the view, for what lies partly behind the camera. */
 #include "common.h"
+#include "patched.h"
 #include "gfx/poly.h"
 #include "sys/lib.h"
 
@@ -31,7 +32,7 @@ void ViewClip_Init(void) {
     f32 cosine;
     f32 one = 1.0f;
     f32 angle;
-    f32 aspect = 0.75f;
+    f32 aspect = PATCHED_LUI(0x12BA08, 0.75f);
     s32 i;
 
     sine = sinf(VIEW_ANGLE);

@@ -19,6 +19,7 @@
 #define BOLT_POINT_MAX 10
 #define TEX_NUM 2
 #define BODY_KIND_NUM 4 /* kinds of bolts that take turns; two more for each side of the body */
+#define BOLT_KIND_NUM 8
 #define TEX_FILE 6
 #define PARAM_FILE 10
 
@@ -131,13 +132,17 @@ typedef struct {
 } BoltParam; /* 0x14 */
 
 typedef struct {
+    BoltParam kind[BOLT_KIND_NUM];
+} BoltParamFile;
+
+typedef struct {
     s32 charNum;
     s32 pointNum;
     BoltPoint *point;
     s32 pointIdx;
     LightningTex tex[TEX_NUM]; /* 0x10 */
     EftTask **task; /* 0x470: for each fighter */
-    BoltParam *param;
+    BoltParamFile *param;
 } LightningWork; /* 0x478 */
 
 typedef struct {
@@ -281,8 +286,6 @@ void Bolt_Free(Bolt *bolt) {
     bolt->first = NULL;
 }
 
-#ifdef NON_MATCHING
-/* The original tests the sign without a branch and spreads the constants over other registers. */
 /* A zigzag from `start` to `end`: each point stands to the other side than the one before. */
 void Bolt_SetPoints(Bolt *bolt, f32 *start, f32 *end, f32 size) {
     VuVec from;
@@ -296,17 +299,21 @@ void Bolt_SetPoints(Bolt *bolt, f32 *start, f32 *end, f32 size) {
     BoltPoint **link;
     f32 startUp;
     f32 endUp;
-    f32 sign;
-    f32 bright;
+    f32 rate;
+    f32 rateUp;
+    f32 climb;
     f32 rest;
+    f32 sign = 1.0f; /* later the size as well, with the sign of the side */
+    f32 bright;
     s32 left;
     s32 wide = 1;
     s32 i = 0;
 
-    endUp = (RAND_FLOAT() + 1.0f) * size;
-    startUp = (RAND_FLOAT() + 1.0f) * size;
+    endUp = RAND_FLOAT() + 1.0f;
+    endUp *= size;
+    startUp = RAND_FLOAT() + 1.0f;
+    startUp *= size;
     left = bolt->num;
-    sign = 1.0f;
     bright = 1.0f;
     sceVu0SubVector(dir, end, start);
     sceVu0Normalize(dir, dir);
@@ -320,23 +327,17 @@ void Bolt_SetPoints(Bolt *bolt, f32 *start, f32 *end, f32 size) {
     pos[0] = up[0] * startUp;
     pos[1] = up[1] * startUp;
     pos[2] = up[2] * startUp;
+    sign = size;
     pos[3] = 1.0f;
     for (link = &bolt->first; *link != NULL; link = &point->next) {
-        f32 rate;
-        f32 rateUp;
-        f32 climb;
-
         point = *link;
         point->flags |= POINT_USED;
         if (i == 0) {
-            f32 rate = (RAND_FLOAT() - RAND_FLOAT()) * 0.2f * size;
+            rate = (RAND_FLOAT() - RAND_FLOAT()) * 0.2f * size;
             pos[0] += side[0] * rate;
             pos[1] += side[1] * rate;
             pos[2] += side[2] * rate;
         } else {
-            f32 rate;
-            f32 move;
-
             left--;
             rate = (RAND_FLOAT() * 0.5f + 0.3f) * sign;
             sign = -sign;
@@ -351,27 +352,27 @@ void Bolt_SetPoints(Bolt *bolt, f32 *start, f32 *end, f32 size) {
             step[0] /= left;
             step[1] /= left;
             step[2] /= left;
-            move = (1.0f - (left - 1) / bolt->num) * 0.6f + 0.4f;
-            move *= RAND_FLOAT() * 0.2f + 0.85f;
-            pos[0] += step[0] * move;
-            pos[1] += step[1] * move;
-            pos[2] += step[2] * move;
+            rest = (1.0f - (left - 1) / bolt->num) * 0.6f + 0.4f;
+            rest *= RAND_FLOAT() * 0.2f + 0.85f;
+            pos[0] += step[0] * rest;
+            pos[1] += step[1] * rest;
+            pos[2] += step[2] * rest;
         }
         point->pos[0] = pos[0];
         point->pos[1] = pos[1];
         point->pos[2] = pos[2];
         point->pos[3] = 1.0f;
         rest = left / bolt->num;
-        rate = (RAND_FLOAT() * 0.5f + 0.3f) * rest;
-        if (sign < 0.0f) {
-            rate *= sign;
-        } else {
-            rate *= sign;
-        }
+        rate = (RAND_FLOAT() * 0.5f + 0.3f) * rest * sign;
         pos[0] += side[0] * rate;
         pos[1] += side[1] * rate;
         pos[2] += side[2] * rate;
-        rateUp = (RAND_FLOAT() * 0.4f + 0.1f) * rest * sign;
+        /* Both arms are the same; the original still compares. */
+        if (sign < 0.0f) {
+            rateUp = (RAND_FLOAT() * 0.4f + 0.1f) * rest * sign;
+        } else {
+            rateUp = (RAND_FLOAT() * 0.4f + 0.1f) * rest * sign;
+        }
         pos[0] += up[0] * rateUp;
         pos[1] += up[1] * rateUp;
         pos[2] += up[2] * rateUp;
@@ -405,9 +406,6 @@ void Bolt_SetPoints(Bolt *bolt, f32 *start, f32 *end, f32 size) {
         i++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/lightning", Bolt_SetPoints);
-#endif
 
 /* Returns 1 when its last point has faded. */
 s32 Bolt_Move(Bolt *bolt, f32 size) {
@@ -874,25 +872,6 @@ void Lightning_DrawSparks(Lightning *work, f32 alpha) {
     }
 }
 
-static __inline__ Bolt *Lightning_GetFreeBolt(Lightning *work) {
-    Bolt *bolt = NULL;
-    s32 i;
-
-    for (i = 0; i < BOLT_NUM; i++) {
-        if (work->bolt[i].flags == 0) {
-            bolt = &work->bolt[i];
-            break;
-        }
-    }
-    return bolt;
-}
-
-static __inline__ BoltParam *Lightning_GetParam(s32 kind) {
-    return &gLightning->param[kind];
-}
-
-#ifdef NON_MATCHING
-/* The original calculates the address of the parameters anew where ours keeps it. */
 void Lightning_Add(Lightning *work, s32 side) {
     s32 kinds[4];
     s32 pool[4];
@@ -969,7 +948,13 @@ void Lightning_Add(Lightning *work, s32 side) {
         idx = 0;
     }
     while (num != 0) {
-        bolt = Lightning_GetFreeBolt(work);
+        bolt = NULL;
+        for (j = 0; j < BOLT_NUM; j++) {
+            if (work->bolt[j].flags == 0) {
+                bolt = &work->bolt[j];
+                break;
+            }
+        }
         if (bolt == NULL) {
             break;
         }
@@ -978,19 +963,19 @@ void Lightning_Add(Lightning *work, s32 side) {
         if (!isOther) {
             angle = work->angleA;
             turnA = -(RAND_FLOAT() * 0.35f + 0.05f) * PI;
-            turnB = -(RAND_FLOAT() * 0.62831855f + 1.5707964f);
+            turnB = -(RAND_FLOAT() * (PI * 0.2f) + PI * 0.5f);
         } else {
             angle = work->angleB;
             turnA = (RAND_FLOAT() * 0.35f + 0.05f) * PI;
-            turnB = RAND_FLOAT() * 0.62831855f + 1.5707964f;
+            turnB = RAND_FLOAT() * (PI * 0.2f) + PI * 0.5f;
         }
-        nodeA = Lightning_GetParam(kind)->nodeA;
-        nodeB = Lightning_GetParam(kind)->nodeB;
-        rate = gLightning->param[kind].rate + gLightning->param[kind].rateRange * RAND_FLOAT();
+        nodeA = gLightning->param->kind[kind].nodeA;
+        nodeB = gLightning->param->kind[kind].nodeB;
+        rate = gLightning->param->kind[kind].rate + gLightning->param->kind[kind].rateRange * RAND_FLOAT();
         if (DashAura_IsShown(side)) {
-            size = Lightning_GetParam(kind)->size * 1.4f * work->size;
+            size = gLightning->param->kind[kind].size * 1.4f * work->size;
         } else {
-            size = Lightning_GetParam(kind)->size * work->size;
+            size = gLightning->param->kind[kind].size * work->size;
         }
         dirStart[0] = 0.0f;
         dirStart[1] = 1.0f;
@@ -1069,38 +1054,6 @@ void Lightning_Add(Lightning *work, s32 side) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/lightning", Lightning_Add);
-/* Its constants, as the C above would leave them between those of its neighbours. */
-__asm__(".section .lit4\n"
-        ".globl D_00384AEC\nD_00384AEC: .word 0x4EFFFFFF\n"
-        ".globl D_00384AF0\nD_00384AF0: .word 0x40490FDA\n"
-        ".globl D_00384AF4\nD_00384AF4: .word 0x40C90FDA\n"
-        ".globl D_00384AF8\nD_00384AF8: .word 0x3EB33333\n"
-        ".globl D_00384AFC\nD_00384AFC: .word 0x3D4CCCCC\n"
-        ".globl D_00384B00\nD_00384B00: .word 0x3F20D97A\n"
-        ".globl D_00384B04\nD_00384B04: .word 0x3FC90FDA\n"
-        ".globl D_00384B08\nD_00384B08: .word 0x3EB33333\n"
-        ".globl D_00384B0C\nD_00384B0C: .word 0x3D4CCCCC\n"
-        ".globl D_00384B10\nD_00384B10: .word 0x3F20D97A\n"
-        ".globl D_00384B14\nD_00384B14: .word 0x3FC90FDA\n"
-        ".globl D_00384B18\nD_00384B18: .word 0x3FB33333\n"
-        ".globl D_00384B1C\nD_00384B1C: .word 0x3E999999\n"
-        ".globl D_00384B20\nD_00384B20: .word 0xBF666666\n"
-        ".globl D_00384B24\nD_00384B24: .word 0x3DCCCCCC\n"
-        ".globl D_00384B28\nD_00384B28: .word 0xBF199999\n"
-        ".globl D_00384B2C\nD_00384B2C: .word 0xC0490FDA\n"
-        ".globl D_00384B30\nD_00384B30: .word 0x3ECCCCCC\n"
-        ".globl D_00384B34\nD_00384B34: .word 0x3E4CCCCC\n"
-        ".globl D_00384B38\nD_00384B38: .word 0xC0490FDA\n"
-        ".globl D_00384B3C\nD_00384B3C: .word 0x3F4CCCCC\n"
-        ".globl D_00384B40\nD_00384B40: .word 0x3F333333\n"
-        ".globl D_00384B44\nD_00384B44: .word 0x3ED70A3D\n"
-        ".globl D_00384B48\nD_00384B48: .word 0x3FB33333\n"
-        ".globl D_00384B4C\nD_00384B4C: .word 0x3F333333\n"
-        ".globl D_00384B50\nD_00384B50: .word 0x3ED70A3D\n"
-        ".section .text\n");
-#endif
 
 void Lightning_SendTex(Lightning *work) {
     LightningTex *tex = &gLightning->tex[0];
@@ -1244,7 +1197,7 @@ void LightningSet_Init(EftTask *task, void *param) {
     for (i = 0; i < TEX_NUM; i++) {
         TexSet_Read(&gLightning->tex[i].set, gLightning->tex[i].file);
     }
-    gLightning->param = (BoltParam *)BtlScene_GetCommonEntry(PARAM_FILE);
+    gLightning->param = (BoltParamFile *)BtlScene_GetCommonEntry(PARAM_FILE);
     for (i = 0; i < gLightning->charNum; i++) {
         gLightning->task[i] = NULL;
     }

@@ -29,7 +29,7 @@ void DepthBlur_DrawCopy(void) {
     PUT(0x30000, GS_TEST_1);
     PUT(0x8000000054, GS_ALPHA_1);
     PUT(0, GS_TEXFLUSH);
-    PUT((TexSize_GetLog2(256) << 26) | (TexSize_GetLog2(224) << 30) | 0x12A00, GS_TEX0_1);
+    PUT(((u64)TexSize_GetLog2(256) << 26) | ((u64)TexSize_GetLog2(224) << 30) | 0x12A00, GS_TEX0_1);
     PUT(0x156, GS_PRIM);
     PUT(0x4400000000008001, PKT_UV_XYZ2);
     PUT(0x80008, 0x72007000);

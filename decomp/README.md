@@ -2,7 +2,7 @@
 
 A matching decompilation of **Dragon Ball Z: Budokai Tenkaichi 2** (PlayStation 2, USA, SLUS-21441): C source that Sony's original compiler turns into the same bytes as the game on the disc.
 
-**State:** both executables rebuild byte-identical. All of the game's own code is written in C; all but 8 of its functions match, and those 8 are taken from the assembly. See [docs/status.md](docs/status.md) and `python scripts/progress.py`.
+**State:** both executables rebuild byte-identical. All of the game's own code is written in C, and every function matches. See [docs/status.md](docs/status.md) and `python scripts/progress.py`.
 
 This repository contains no game data. You need your own copy of the game.
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "patched.h"
 #include "battle/battle_view.h"
 #include "sys/file.h"
 
@@ -26,14 +27,14 @@ void FreeCam_SetDist(f32 dist);
 void BattleView_SetProj(BattleView *view, u8 isLeft) {
     VuVec size;
 
-    view->camera.unk220 = 1.1666667f;
+    view->camera.unk220 = PATCHED(0x386DC8, 1.1666667f);
     if (!view->isHalf) {
         size[0] = 2047.0f;
         size[1] = 2047.0f;
         size[2] = 0.1f;
         size[3] = 16777215.0f;
-        Camera_SetProj(&view->camera, size, 433.0f, 1.0f, view->camera.unk220, 2048.0f, 2048.0f, 1.0f, 10877000.0f, 0.3f,
-                       65536.0f, 1.0f);
+        Camera_SetProj(&view->camera, size, PATCHED(0x386DD8, 433.0f), 1.0f, view->camera.unk220, 2048.0f, 2048.0f,
+                       1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
         view->camera.left = 0;
         view->camera.right = 511;
         view->camera.top = 0;
@@ -44,15 +45,15 @@ void BattleView_SetProj(BattleView *view, u8 isLeft) {
         size[2] = 0.1f;
         size[3] = 16777215.0f;
         if (isLeft == 1) {
-            Camera_SetProj(&view->camera, size, 433.0f, 1.0f, view->camera.unk220, 1920.0f, 2048.0f, 1.0f, 10877000.0f, 0.3f,
-                           65536.0f, 1.0f);
+            Camera_SetProj(&view->camera, size, PATCHED(0x386DF4, 433.0f), 1.0f, view->camera.unk220, 1920.0f, 2048.0f,
+                           1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
             view->camera.left = 0;
             view->camera.right = 254;
             view->camera.top = 0;
             view->camera.bottom = 447;
         } else {
-            Camera_SetProj(&view->camera, size, 433.0f, 1.0f, view->camera.unk220, 2176.0f, 2048.0f, 1.0f, 10877000.0f, 0.3f,
-                           65536.0f, 1.0f);
+            Camera_SetProj(&view->camera, size, PATCHED(0x386E00, 433.0f), 1.0f, view->camera.unk220, 2176.0f, 2048.0f,
+                           1.0f, 10877000.0f, 0.3f, 65536.0f, 1.0f);
             view->camera.left = 257;
             view->camera.right = 511;
             view->camera.top = 0;

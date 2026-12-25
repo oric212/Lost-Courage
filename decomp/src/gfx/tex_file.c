@@ -182,8 +182,8 @@ void TexParts_Move(TexParts parts, s32 block) {
     }
 }
 
-u64 TexSize_GetLog2(s32 size) {
-    u64 log;
+s32 TexSize_GetLog2(s32 size) {
+    s32 log;
 
     switch (size) {
     case 2:

@@ -57,6 +57,20 @@ What the code does is certain, since it is seen in matching functions. What was 
 - **Probably meant:** to calculate with the copy.
 - **Effect:** not checked. It is none as long as the vector that is turned has 0 as its fourth value.
 
+### The side of a lightning bolt has no effect on its height
+
+- **Where:** `Bolt_SetPoints`, `src/battle/lightning.c`.
+- **What it does:** it asks on which side of the line the next point lies, then calculates the upward step in the same way in both cases.
+- **Probably meant:** another range for one of the sides.
+- **Effect:** small; the bolt looks more even than planned.
+
+### An empty scene is read through an empty pointer
+
+- **Where:** `GscThread_Run`, `src/game/gsc.c`, seen when episode 23's first scene starts, which holds nothing.
+- **What it does:** it reads its first command at address 0. The PS2 has memory there and goes on.
+- **Probably meant:** a test for the empty pointer.
+- **Effect:** none on the PS2. A PC version crashes there unless it allows for it.
+
 ## Menu screens
 
 ### Look flags miss clips of the same name

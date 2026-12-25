@@ -148,13 +148,13 @@ static inline u16 SaveItem_HasFlag(s32 id, s32 flag) {
 #define IS_KNOWN(id) SaveItem_HasFlag(id, SAVE_ITEM_KNOWN)
 
 /* Lists the items that some fusion needs, without those that are chosen already. */
-#ifdef NON_MATCHING
-/* The original also saves $s6, which it never uses, and so has a bigger frame; everything else is the same. A test in
-   the second loop with equal arms, whose variable is not set anywhere, saves it too (`if (x) { num++; } else { num++; }`),
-   but $s3 to $s6 and $t6 to $t8 change places then: the test belongs to some other statement, or is used less. */
+/* The test of `step` sets `j` where it is not read any more. It leaves no code, but the original saves $s6, which it
+   never uses. The source probably had a variable that lives through the second loop and is only read by such a test;
+   which one is not known. */
 void ItemFusion_BuildList(void) {
     s32 i;
     s32 j;
+    s32 *step = &gFileLoadStep;
 
     memset(gItemFusion->item, 0, sizeof(gItemFusion->item));
     for (i = 0; i < KINDS; i++) {
@@ -193,12 +193,12 @@ void ItemFusion_BuildList(void) {
                 }
             }
             gItemFusion->num[kind]++;
+            if (step != NULL) {
+                j = *step;
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/menu/item_fusion", ItemFusion_BuildList);
-#endif
 
 /* Reads the numbers of the items again and takes away the chosen ones. */
 void ItemFusion_CountItems(void) {

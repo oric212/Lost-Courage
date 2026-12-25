@@ -334,7 +334,7 @@ void ShockWave_Draw(u8 isHalf, s32 side) {
     PUT(0x2000C, GS_TEST_2);
     PUT(5, GS_CLAMP_1);
     PUT(5, GS_CLAMP_2);
-    PUT((TexSize_GetLog2(256) << 26) | (TexSize_GetLog2(256) << 30) | 0x12A00, GS_TEX0_1);
+    PUT(((u64)TexSize_GetLog2(256) << 26) | ((u64)TexSize_GetLog2(256) << 30) | 0x12A00, GS_TEX0_1);
     PUT(entry->tex0 | 0x5C00400002F00, 7);
     VifList_End(pkt);
     ShockWave_DrawAll(&gBattleView->cur->camera, isHalf, side);

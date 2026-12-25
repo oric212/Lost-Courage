@@ -12,9 +12,8 @@
 #define GS_TEX0_2 0x07
 
 /* Width and height of a square texture. */
-#define TEX0_SIZE(size) (TexSize_GetLog2(size) << 26) | (TexSize_GetLog2(size) << 30)
+#define TEX0_SIZE(size) ((u64)TexSize_GetLog2(size) << 26) | ((u64)TexSize_GetLog2(size) << 30)
 
-#ifdef NON_MATCHING
 void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 hasColor, s32 *color) {
     s32 trailFrame;
     s32 trailBlock;
@@ -154,12 +153,10 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
         PUT(0x3F80000080808080, GS_RGBAQ_REG);
         PUT(((u64)alpha << 32) | 0x64, GS_ALPHA_1);
         PUT(0, GS_TEXFLUSH);
-        PUT((trailBlock | 0x4000) | TEX0_SIZE(64), GS_TEX0_1);
-        do {
-            PUT(0x4400000000000001, PKT_UV_XYZ2);
-            PUT(0x40004, 0x7C007C00);
-            PUT(0x4040404, 0x84008400);
-        } while (0);
+        PUT(trailBlock | 0x4000 | TEX0_SIZE(64), GS_TEX0_1);
+        PUT(0x4400000000000001, PKT_UV_XYZ2);
+        PUT(0x40004, 0x7C007C00);
+        PUT(0x4040404, 0x84008400);
     }
     if (hasColor) {
         PUT(0x1000000000000003, PKT_AD);
@@ -241,9 +238,6 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
     PUT(0, GS_CLAMP_1);
     VifList_End(pkt);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/bloom", Bloom_Draw);
-#endif
 
 void Bloom_ClearTrail(s32 isMain) {
     s32 frame = !isMain ? 0x1FA : 0x1FC;

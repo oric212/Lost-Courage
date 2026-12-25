@@ -368,8 +368,9 @@ s32 Swirl_AddPoints(SwirlWork *work) {
 }
 
 /* Every point takes the place of the one before it. */
-#ifdef NON_MATCHING
-/* Differs: the original keeps `half` in $s3 (here $s0), so other registers follow; $f0 and $f1 of the first division swapped. */
+/* Two tests here set `pitch` where it is not read any more. They leave no code, but the registers are the original's
+   only with them. The source probably had two tests of this kind, on the middle of the life and on `half` with a second
+   value; what they did is not known. */
 void Swirl_Step(SwirlWork *work) {
     VuVec last;
     SwirlDesc *desc = work->desc;
@@ -385,6 +386,9 @@ void Swirl_Step(SwirlWork *work) {
     memset(cur, 0, sizeof(cur));
     memset(diff, 0, sizeof(diff));
     rate = work->age / work->life;
+    if (rate < desc->middle) {
+        pitch = 0.0f;
+    }
     if (rate >= desc->middle && rate < 1.0f) {
         half = 1;
     }
@@ -395,6 +399,7 @@ void Swirl_Step(SwirlWork *work) {
         Swirl_MoveTo(work, half);
     }
     Vec3_Scale(cur, work->offset, work->scale);
+    half = work->flags & SWIRL_FADES;
     Mtx_StoreIdentity(work->mtx);
     pitch = Mathf_WrapAngle(asinf(-work->dir[1]));
     yaw = Mathf_WrapAngle(atan2f(work->dir[0], work->dir[2]));
@@ -416,6 +421,9 @@ void Swirl_Step(SwirlWork *work) {
     } else if (rate >= desc->fadeOutFrom && rate < 1.0f) {
         work->color[3] += work->fadeOutStep;
     }
+    if (half) {
+        pitch = 0.0f;
+    }
     Vec4_Clamp(work->color, work->color, 0.0f, SWIRL_ALPHA_MAX);
     for (point = work->first; point != NULL; point = point->next) {
         Vec4_Copy(last, point->pos);
@@ -429,9 +437,6 @@ void Swirl_Step(SwirlWork *work) {
         work->flags |= SWIRL_ENDS;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/swirl", Swirl_Step);
-#endif
 
 void Swirl_MoveAround(SwirlWork *work, u8 half) {
     SwirlDesc *desc = work->desc;

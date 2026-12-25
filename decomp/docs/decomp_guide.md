@@ -16,7 +16,7 @@ The goal is C that compiles to the original bytes. All commands with a compiler 
 Do the small functions first; one hard function must not block a file. After two or three rounds of variants without progress, leave it:
 
 - Put `INCLUDE_ASM("asm/nonmatchings/<area>/<module>", Name);` in the `#else` of an `#ifdef NON_MATCHING` that holds the best attempt, with a note on what differs. `fdiff.py` compares the attempt, the build takes the assembly.
-- List it in [open_questions.md](open_questions.md): what differs, what was tried.
+- Note in [open_questions.md](open_questions.md) what differs and what was tried. None is open at present; the last ones fell to the compiler's dumps ([lessons](compiler_lessons.md#working-method)).
 - If the function has strings of its own, give them a `rodata` line in the yaml.
 - Tables of its own can stand in C as `const`, but behind the `INCLUDE_ASM`. In front of it, the code that follows would land in the wrong section (`HudWarning_Update`).
 

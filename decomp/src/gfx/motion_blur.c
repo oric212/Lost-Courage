@@ -244,8 +244,8 @@ void MotionBlur_DrawView(BlurView *view, u8 isSplit) {
     u64 *pkt;
     s32 shift = 0;
     s32 left = 0;
-    u64 texW;
-    u64 texH;
+    s32 texW;
+    s32 texH;
 
     if (isSplit) {
         shift = 1;
@@ -261,7 +261,7 @@ void MotionBlur_DrawView(BlurView *view, u8 isSplit) {
     PUT(0, GS_TEXFLUSH);
     texW = TexSize_GetLog2(256);
     texH = TexSize_GetLog2(256);
-    PUT((texW << 26) | (texH << 30) | 0x400012A00, GS_TEX0_1);
+    PUT(((u64)texW << 26) | ((u64)texH << 30) | 0x400012A00, GS_TEX0_1);
     PUT(0x116, GS_PRIM);
     PUT(((u64)(view->alpha * view->rate) << 24) | 0x3F80000000808080, GS_RGBAQ_REG);
     {

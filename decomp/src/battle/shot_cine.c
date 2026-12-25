@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/effect.h"
@@ -51,15 +50,17 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-typedef struct {
-    f32 color[4];
-    f32 unk10[4];
-} __attribute__((aligned(16))) FlashParam; /* 0x20 */
-
 typedef union {
     f32 f[4];
     s64 d[2];
 } __attribute__((aligned(16))) ParamVec;
+
+typedef struct {
+    ParamVec color;
+    f32 fadeIn; /* 0x10 */
+    f32 hold;
+    f32 fadeOut;
+} FlashParam; /* 0x20 */
 
 typedef struct {
     ParamVec pos;
@@ -158,19 +159,11 @@ void ShotCine_UpdateBlur(EftTask *task) {
     DashBlur_SetDir(0, work->dir, 0);
 }
 
-#ifdef NON_MATCHING
 void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOut) {
     ShotCineWork *work = task->work;
     ShotSlot *slot = work->slot;
-    FlashParam flash;
+    FlashParam flash = { { { 255.0f, 255.0f, 255.0f, 255.0f } }, fadeIn, hold, fadeOut };
 
-    flash.color[0] = 255.0f;
-    flash.color[1] = 255.0f;
-    flash.color[2] = 255.0f;
-    flash.color[3] = 255.0f;
-    flash.unk10[0] = fadeIn;
-    flash.unk10[1] = hold;
-    flash.unk10[2] = fadeOut;
     if (hasBurst) {
         BurstParam burst;
 
@@ -180,9 +173,6 @@ void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOu
     }
     ScreenFlash_Add(&flash);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_cine", ShotCine_Flash);
-#endif
 
 void ShotCine_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;

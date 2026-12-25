@@ -1,4 +1,5 @@
 #include "common.h"
+#include "patched.h"
 #include "gfx/camera.h"
 
 /* The camera's matrices: projection, limits of what it sees, loading them into the vector unit. */
@@ -71,15 +72,19 @@ void Camera_MakeProj(Camera *camera) {
     camera->toGs[3][3] = 1.0f;
 }
 
-/* 4 instructions differ: the first square root is in $f1 instead of $f2, though $f1 is free there. */
-#ifdef NON_MATCHING
+/* The direction (a, b) with length 1. */
+static __inline__ void Camera_GetNormal(f32 a, f32 b, f32 *outA, f32 *outB) {
+    f32 scale = 1.0f / sqrtf(a * a + b * b);
+
+    *outB = scale * b;
+    *outA = scale * a;
+}
+
 void Camera_MakeField(Camera *camera, f32 *pos) {
     CameraField *field = &camera->field;
     VuMtx mtx;
     f32 rate;
-    f32 rateSq;
     f32 dist;
-    f32 len;
     f32 x;
     f32 y;
     s32 i;
@@ -91,9 +96,7 @@ void Camera_MakeField(Camera *camera, f32 *pos) {
     } else {
         rate = dist / 512.0f;
     }
-    rateSq = rate * rate;
-    y = 1.0f / sqrtf(rateSq + 1.0f);
-    x = y * rate;
+    Camera_GetNormal(rate, 1.0f, &x, &y);
     field->plane[0][0] = x;
     field->plane[0][1] = 0.0f;
     field->plane[0][2] = y;
@@ -102,16 +105,13 @@ void Camera_MakeField(Camera *camera, f32 *pos) {
     field->plane[1][1] = 0.0f;
     field->plane[1][2] = y;
     field->plane[1][3] = 1.0f;
-    len = 1.0f / sqrtf(rateSq + 0.5625f);
-    y = len * rate;
-    x = len * 0.75f;
-    dist = -y;
+    Camera_GetNormal(rate, 0.75f, &y, &x);
     field->plane[2][0] = 0.0f;
     field->plane[2][1] = y;
     field->plane[2][2] = x;
     field->plane[2][3] = 1.0f;
     field->plane[3][0] = 0.0f;
-    field->plane[3][1] = dist;
+    field->plane[3][1] = -y;
     field->plane[3][2] = x;
     field->plane[3][3] = 1.0f;
     field->plane[4][0] = 0.0f;
@@ -144,8 +144,7 @@ void Camera_MakeField(Camera *camera, f32 *pos) {
         sceVu0Normalize(side, side);
         field->nearX[0] = -side[0];
         field->nearZ[0] = -side[2];
-        y = field->plane[1][0];
-        normal[0] = y;
+        normal[0] = field->plane[1][0];
         normal[1] = 0.0f;
         normal[2] = field->plane[1][2];
         normal[3] = 1.0f;
@@ -153,14 +152,10 @@ void Camera_MakeField(Camera *camera, f32 *pos) {
         sceVu0Normalize(side, side);
         field->nearX[1] = side[0];
         field->nearZ[1] = side[2];
-        y = field->plane[4][0];
-        field->farX = y;
+        field->farX = field->plane[4][0];
         field->farZ = field->plane[4][2];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/camera", Camera_MakeField);
-#endif
 
 void Camera_UseView(Camera *camera) {
     Mtx24_SetProduct(camera->proj, camera->view);
@@ -201,13 +196,13 @@ void Camera_SetProj(Camera *camera, f32 *size, f32 dist, f32 aspectX, f32 aspect
     camera->nearZ = nearZ;
     camera->farZ = farZ;
     camera->zoom = zoom;
-    if (camera->aspectX > 1.0f) {
+    if (camera->aspectX > PATCHED_LUI(0x25B694, 1.0f)) {
         camera->aspectY = camera->aspectY / camera->aspectX;
-        camera->aspectX = 1.0f;
+        camera->aspectX = PATCHED_LUI(0x25B694, 1.0f);
     }
-    if (camera->aspectY > 1.0f) {
+    if (camera->aspectY > PATCHED_LUI(0x25B694, 1.0f)) {
         camera->aspectX = camera->aspectX / camera->aspectY;
-        camera->aspectY = 1.0f;
+        camera->aspectY = PATCHED_LUI(0x25B694, 1.0f);
     }
     Camera_MakeProj(camera);
 }

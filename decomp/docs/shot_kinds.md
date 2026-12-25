@@ -1,6 +1,6 @@
 # The attack kinds
 
-What is known of `gShotKind`'s classes and what comes next. Finished files are listed in [text_map.md](text_map.md), functions that do not match in [open_questions.md](open_questions.md). All names are guesses.
+What is known of `gShotKind`'s classes and what comes next. Finished files are listed in [text_map.md](text_map.md). All names are guesses.
 
 ## How a kind is built
 

@@ -45,6 +45,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `fdiff.py` does not see strings either: two exchanged ones print `OK` (`DuelChara_Draw`). Only the image shows them.
 - An operand that seems wrong in the original may be wrong in the source: `x` in place of `y` in `Menu_DrawBoard` cost 1,300 shapes. Read the bytes literally first.
 - `li a0,24` in the slot of a plain `beq` also counts when the branch is taken. In `ShotFx_GetHitAction` that was wrong C, not another order.
+- A function that resists all variants: let the compiler write its dumps (`-da`) and read why it chose the register or the order, then write a source with that property. The last eight functions fell that way within an hour, after thousands of blind variants.
 
 ## Branches and conditions
 
@@ -119,6 +120,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `xori; bnez` for `x != 1` on a `u8`: the result goes into a variable that was set before (`Fighter_IsTouching`).
 - `beq x,y,L; nop; b M`, the slot not filled from `L`: the condition is written the other way round, with a whole statement in each arm (`ShotRow_Fire`).
 - A comparison of floats whose result nobody uses: an `if` whose arms became equal late.
+- A compare without a branch, and a constant loaded again behind it: both arms are the same and contain a call; they are merged after the instructions are ordered (`Bolt_SetPoints`).
 
 ## `switch`
 
@@ -241,6 +243,12 @@ The same instructions, but two values have each other's register.
 - Two float registers: write a product out twice instead of naming it, or split a sum into two statements (`HitSpark_Emit`).
 - Float registers of a whole function: a late `x = f(x)` gets a variable of its own (`Com_CheckHeight`).
 - Words that are built again: into new variables, not in place (`CharaModel_MoveTex`).
+- Two values with equal use counts exchanged: compare their lengths in `.lreg`. An `s32` result cast to `u64` adds a sign extension that prints nothing but lengthens lives, so look for functions declared `u64` that return `s32` (`Bloom_Draw`).
+- The copy of a parameter (`move`) comes late and its register counts from there: `order = layer;` survives only if `layer` is assigned again afterwards (`Prim_SetBlendList`).
+- A saved register that nothing uses, or a value in a lower one without a visible reason: a test whose body sets a variable that is not read again (`if (x) { v = 0.0f; }`). It leaves no code, but `x` counts in the allocation. The body must not fit a `movn`: a float, a load or two assignments (`Swirl_Step`, `ItemFusion_BuildList`).
+- Loop counters in a higher register than expected: another loop of the function, also one that looks like an inline helper, uses the same counter (`Lightning_Add`).
+- A constant that lands in a saved register too early: the variable that takes the result is used for something else in another block (`Bolt_SetPoints`).
+- A float register that no variable name explains: a value shares preferences with the result of the instruction where it dies. A block that appears twice with other constants is an inline function with pointers for its results; `0.5625f` was `0.75f` squared (`Camera_MakeField`).
 
 ## Constants
 
@@ -393,6 +401,7 @@ Floats, rounding, division, the order of terms.
 - `base + 8` in a register of its own, then the offsets 1792 and 1796 from it: an array `s32 [n][2]`; with a structure the second number gets `base + 12` (`HudBlast_Update`).
 - Values on the stack are read again after a store through a pointer: the pointer is assigned twice, even if the second time is dead, and the compiler no longer knows where it points (`EdgeWall_Build`).
 - Neighbouring arrays of a structure are separate, not one with two dimensions (`Small_GetReact100000`).
+- An address made twice, `addu a0,base,idx; move v1,a0` or with its operands in both orders: the array is a member of a structure behind the pointer (`Lightning_Add`).
 
 ## Bits, bytes and 64-bit values
 
@@ -558,6 +567,8 @@ Stores, loads and delay slots that stand elsewhere.
 - A constant that is loaded before a copy or a loop: it sits in a variable that is set at its declaration (`ArcFx_Init`, `CharaBurst_Start`, `StageFx_AddColorBurst`).
 - Two neighbouring stores exchanged: `a = b = value` puts the store of `b` there (`Fighter_Restart`).
 - `do { } while (0)` round some statements keeps the scheduler from moving others across them.
+- Stores and loads of a structure stand later or earlier than ours: the scheduler empties its list of memory accesses after about 32. Each nested level of a braced initialiser (structure, union, array) counts as one and leaves no code (`ShotCine_Flash`). In `.sched`, look for the instruction that all later loads depend on.
+- Two address registers swapped in a run of calls: split the float calculation in front of them into two statements (`x = a + b; x *= c;`, `Bolt_SetPoints`).
 
 ## Packets for the graphics chip
 

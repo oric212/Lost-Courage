@@ -43,7 +43,7 @@ typedef struct {
     u8 *file;
 } TexParts; /* 0x10 */
 
-u64 TexSize_GetLog2(s32 size); /* the exponent of a power of two; 112, 224, 448 and 640 are rounded up */
+s32 TexSize_GetLog2(s32 size); /* the exponent of a power of two; 112, 224, 448 and 640 are rounded up */
 void TexFile_Fix(void *out, void *file, void *base); /* turns the file's offsets into addresses */
 
 /* Pictures are sent to `block`, palettes to `clutBlock`; below 0: not sent. */
