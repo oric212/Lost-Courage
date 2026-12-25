@@ -169,7 +169,7 @@ s32 func_0023F430(Fighter *fighter);
 s32 func_0023F440(Fighter *fighter);
 s32 func_0023F990(Fighter *fighter); /* values of the character */
 s32 func_0023F9A0(Fighter *fighter);
-s32 func_0023FA70(Fighter *fighter);
+s32 CharaInfo_GetKiRefill(Fighter *fighter);
 s32 func_0023FAB8(Fighter *fighter);
 s32 func_0023FB90(Fighter *fighter);
 s32 func_0023FC18(Fighter *fighter);
@@ -509,7 +509,7 @@ void Fighter_UpdateGauges(Fighter *fighter) {
                 }
             } else if (!Fighter_IsBit(fighter, 8, 1)) {
                 if (!Fighter_HasKi(fighter, func_0023F990(fighter)) && fighter->unkAC4[11] <= 0) {
-                    value = func_0023FA70(fighter);
+                    value = CharaInfo_GetKiRefill(fighter);
                     if (Fighter_IsBit(fighter, 0, 0x1000)) {
                         value /= 2;
                     }

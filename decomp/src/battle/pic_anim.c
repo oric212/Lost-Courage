@@ -1285,7 +1285,7 @@ void Pic_DrawRectAt(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, s32 shiftX, s32
 
     sceVu0UnitMatrix(turn);
     sceVu0RotMatrixZ(turn, turn, Mathf_WrapAngle(angle));
-    sceVu0InversMatrix(view, (f32(*)[4])D_00387A34);
+    sceVu0InversMatrix(view, (f32(*)[4])gCamera);
     view[3][0] = 0.0f;
     view[3][1] = 0.0f;
     view[3][2] = 0.0f;
@@ -1358,7 +1358,7 @@ void Pic_DrawRect(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 he
 
     sceVu0UnitMatrix(turn);
     sceVu0RotMatrixZ(turn, turn, Mathf_WrapAngle(angle));
-    sceVu0InversMatrix(view, (f32(*)[4])D_00387A34);
+    sceVu0InversMatrix(view, (f32(*)[4])gCamera);
     view[3][0] = 0.0f;
     view[3][1] = 0.0f;
     view[3][2] = 0.0f;

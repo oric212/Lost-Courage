@@ -321,7 +321,7 @@ DashWork *gDash = NULL;
 DashSetting *gDashSetting = NULL;
 DashFlameSetting *gDashFlameSetting = NULL;
 EftGroup *gDashGroup = NULL;
-extern DashCamera *D_00387A34;
+extern DashCamera *gCamera;
 
 EftClass gDashSetClass = { DashSet_Update, DashSet_Init, DashSet_Term };
 EftClass gDashAuraClass = {
@@ -1042,9 +1042,9 @@ void DashFlame_GetMtx(VuMtx out, f32 *dir, f32 *pos) {
     f32 rate = 0.0f;
     f32 dot;
 
-    view[0] = D_00387A34->toWorld[0][2];
-    view[1] = D_00387A34->toWorld[1][2];
-    view[2] = D_00387A34->toWorld[2][2];
+    view[0] = gCamera->toWorld[0][2];
+    view[1] = gCamera->toWorld[1][2];
+    view[2] = gCamera->toWorld[2][2];
     view[3] = 1.0f;
     dot = Vec3_Dot(view, dir);
     if (dot < 0.0f) {
@@ -1408,7 +1408,7 @@ void DashAura_TaskDraw(EftTask *task) {
         alpha = 0.3f;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     DashFlame_DrawAll(aura, param->side, alpha);
     Vu0Cur_Pop();
 }

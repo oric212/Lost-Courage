@@ -72,7 +72,7 @@ typedef struct {
     f32 health[2]; /* of the team, in percent */
 } ResultSides;
 
-extern CharaWork *D_00387A40;
+extern CharaWork *gCharaModels;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
 void Fighter_StartMotion(Fighter *fighter, s32 arg1);
@@ -122,14 +122,14 @@ void FighterVoice_Init(void);
 void Fighter_UpdateState(Fighter *fighter);
 void func_00216990(Fighter *fighter);
 void func_00216CF0(Fighter *fighter);
-void func_0023DE40(Fighter *fighter);
+void Fighter_TurnEyes(Fighter *fighter);
 s32 func_0023F498(Fighter *fighter);
 s32 func_0023F520(Fighter *fighter);
-s32 func_0023F960(Fighter *fighter);
-s32 func_0023F9B0(Fighter *fighter);
+s32 CharaInfo_GetHealth(Fighter *fighter);
+s32 CharaInfo_GetKiBars(Fighter *fighter);
 s32 func_0023FC78(Fighter *fighter);
 s32 func_0023FC88(Fighter *fighter);
-void func_0025DB98(Chara *chara);
+void CharaModel_SetVoices(Chara *chara);
 void func_0025F2A0(Chara *chara);
 void func_00260910(Chara *chara, f32 *arg1);
 void func_00260BF8(Chara *chara, s32 arg1);
@@ -215,8 +215,8 @@ void Fighter_InitAll(void) {
     func_002128D8(0.5f);
     for (i = 0; i < Fighter_GetNum(); i++) {
         fighter = Fighter_Get(i);
-        fighter->baseChara = &D_00387A40->chara[i];
-        fighter->chara = &D_00387A40->chara[i];
+        fighter->baseChara = &gCharaModels->chara[i];
+        fighter->chara = &gCharaModels->chara[i];
         fighter->side = i;
         fighter->unk1538 = i;
         fighter->unk153C = i;
@@ -281,8 +281,8 @@ void Fighter_InitAll(void) {
                 gauge->ki = gauge->kiMax;
             }
         }
-        Fighter_GetGauge(fighter)->unk18 = func_0023F9B0(fighter) * KI_UNIT;
-        Fighter_GetGauge(fighter)->unk8 = func_0023F960(fighter);
+        Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
+        Fighter_GetGauge(fighter)->unk8 = CharaInfo_GetHealth(fighter);
         fighter->unk142C = -1;
     }
 }
@@ -315,7 +315,7 @@ void Fighter_InitChanged(s32 side) {
         Fighter_GetCurMember(fighter)->chara = CHARA_STATE(fighter)->health;
         gauge = Fighter_GetGauge(fighter);
         lost = gauge->healthMax - gauge->unk8;
-        gauge->unk8 = func_0023F960(fighter);
+        gauge->unk8 = CharaInfo_GetHealth(fighter);
         gauge->healthMax = gauge->unk8 + lost;
         if (func_0023F498(fighter) & 1) {
             f32 rate = (f32)gauge->health / gauge->healthMax;
@@ -340,7 +340,7 @@ void Fighter_InitChanged(s32 side) {
         if (gauge->health > gauge->healthMax) {
             gauge->health = gauge->healthMax;
         }
-        Fighter_GetGauge(fighter)->unk18 = func_0023F9B0(fighter) * KI_UNIT;
+        Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
         if (gauge->unk28) {
             CHARA_STATE(fighter)->flags |= 0x10000000;
         }
@@ -354,10 +354,10 @@ void Fighter_InitChanged(s32 side) {
         Fighter_SetBit(fighter, 1, 0x20000, 1);
         fighter->unk1188 = 0;
         if (Fighter_GetGauge(fighter)->unk18 == 0) {
-            Fighter_GetGauge(fighter)->unk18 = func_0023F9B0(fighter) * KI_UNIT;
+            Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
         }
         if (Fighter_GetGauge(fighter)->unk8 == 0) {
-            Fighter_GetGauge(fighter)->unk8 = func_0023F960(fighter);
+            Fighter_GetGauge(fighter)->unk8 = CharaInfo_GetHealth(fighter);
         }
         if (func_00203C58(fighter, 0x800000000)) {
             gauge->unk14 = gauge->unk18;
@@ -371,7 +371,7 @@ void Fighter_InitChanged(s32 side) {
             gauge->unk24 = 0;
         }
         if (Fighter_GetGauge(fighter)->unk2C) {
-            func_0025DB98(fighter->chara);
+            CharaModel_SetVoices(fighter->chara);
         }
         if (gauge->unk28) {
             CHARA_STATE(fighter)->flags |= 0x10000000;
@@ -399,15 +399,15 @@ void Fighter_InitRestored(s32 side) {
     sceVu0CopyVector(fighter->startPos, D_00344BE0);
     sceVu0CopyVector(fighter->startDir, D_00344BE0);
     Fighter_Clear(fighter);
-    func_0025DB98(fighter->chara);
+    CharaModel_SetVoices(fighter->chara);
     Fighter_SetBit(fighter, 3, 0x1000, 1);
     Fighter_GetCurMember(fighter)->chara = CHARA_STATE(fighter)->health;
     Fighter_GetCurMember(fighter)->variant = CHARA_STATE(fighter)->healthMax;
     lost = gauge->healthMax - gauge->unk8;
-    gauge->unk8 = func_0023F960(fighter);
+    gauge->unk8 = CharaInfo_GetHealth(fighter);
     gauge->healthMax = gauge->unk8 + lost;
     gauge->health = gauge->healthMax;
-    Fighter_GetGauge(fighter)->unk18 = func_0023F9B0(fighter) * KI_UNIT;
+    Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
     Fighter_SetBit(fighter, 12, 0x40000, 1);
     Fighter_StartMotion(fighter, 0);
 }
@@ -475,10 +475,10 @@ void Fighter_InitFused(s32 side) {
     a->unk28 = unk28;
     a->gauge.health = health;
     a->gauge.healthMax = healthMax;
-    a->gauge.unk8 = func_0023F960(fighter);
+    a->gauge.unk8 = CharaInfo_GetHealth(fighter);
     a->gauge.ki = ki;
     a->gauge.kiMax = KI_UNIT;
-    a->gauge.unk18 = func_0023F9B0(fighter) * KI_UNIT;
+    a->gauge.unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
     if (func_0023F520(fighter) & 2) {
         a->gauge.health += 10000;
     }
@@ -968,7 +968,7 @@ void Fighter_PostUpdate(void) {
             fighter = Fighter_Get(i);
             func_0026A360(fighter->chara, (f32 *)((u8 *)Fighter_GetBody(fighter) + 0x40));
             func_0026A3B0(fighter->chara);
-            func_0023DE40(fighter);
+            Fighter_TurnEyes(fighter);
             func_00260D48(fighter->chara);
             func_001FB830(fighter);
             FighterFx_Update(fighter);

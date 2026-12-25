@@ -108,7 +108,7 @@ typedef struct {
     FlightFile *flights; /* 0x988 */
 } CharaFlights;
 
-extern BattleView *D_00387A38;
+extern BattleView *gBattleView;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
 void FighterView_EndFlight(Fighter *fighter);
@@ -125,7 +125,7 @@ f32 Fighter_GetOtherDist(Fighter *fighter); /* how far away the other one is */
 f32 func_00210C40(Fighter *fighter);
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 func_00211360(Fighter *fighter, s32 word, s32 bit);
-f32 func_00273048(void); /* the lowest place of the stage */
+f32 Stage_GetBottom(void); /* the lowest place of the stage */
 f32 Vec_Length(f32 *v); /* length */
 void func_0029E130(f32 *out, f32 *in, f32 angle); /* turns it up or down (guess) */
 void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
@@ -136,15 +136,15 @@ f32 func_00210D50(Fighter *fighter);              /* size of the other fighter *
 void func_00210F30(Fighter *fighter, f32 *pos, s32 node); /* of the other fighter */
 void func_00211220(f32 *out, f32 *in); /* the same for three angles */
 s32 func_00211328(Fighter *fighter, s32 word, s32 bit); /* set now and in the last picture */
-void func_0025AC40(void);
+void CamAnim_Stop(void);
 void func_0025AE48(s32 side);
 void func_0025AEB8(s32 side);
 void func_0025AF28(s32 side);
-void func_0025C228(f32 *shake, f32 power, f32 time);
-void func_0025C298(f32 *shake);
-void func_0025C2D8(f32 *shake, f32 *pos, f32 *angle);
-s32 func_0025C458(f32 *eye, f32 *pos, f32 *target, f32 *arg3, f32 *arg4);
-f32 func_00272F60(void); /* radius of the stage (guess) */
+void CamShake_Add(f32 *shake, f32 power, f32 time);
+void CamShake_Step(f32 *shake);
+void CamShake_GetOffset(f32 *shake, f32 *pos, f32 *angle);
+s32 Camera_TraceStage(f32 *eye, f32 *pos, f32 *target, f32 *arg3, f32 *arg4);
+f32 Stage_GetRadius(void); /* radius of the stage (guess) */
 f32 fabsf(f32 x); /* built in */
 
 /* From -1 to 1, slower to both ends. */
@@ -458,7 +458,7 @@ void func_001FADF8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     f32 scale;
 
     sceVu0CopyVector(center, Fighter_GetBody(fighter)->pos);
-    low = func_00273048() + Side_GetHeight(fighter->side) * 0.5f;
+    low = Stage_GetBottom() + Side_GetHeight(fighter->side) * 0.5f;
     if (center[1] > low) {
         center[1] = low;
     }
@@ -516,7 +516,7 @@ void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     f32 swing;
 
     sceVu0CopyVector(center, Fighter_GetBody(fighter)->pos);
-    low = func_00273048() + Side_GetHeight(fighter->side) * 0.5f;
+    low = Stage_GetBottom() + Side_GetHeight(fighter->side) * 0.5f;
     if (center[1] > low) {
         center[1] = low;
     }
@@ -748,7 +748,7 @@ void func_001FB830(Fighter *fighter) {
             if (step < -HALF_PI) {
                 step += PI;
             }
-            if (D_00387A38[fighter->unk1538].unk2C0) {
+            if (gBattleView[fighter->unk1538].unk2C0) {
                 if (VIEW(fighter)->swing > 0.0f) {
                     if (step < 0.052359875f) {
                         step = 0.052359875f;
@@ -759,11 +759,11 @@ void func_001FB830(Fighter *fighter) {
                     }
                 }
                 dist = Fighter_GetOtherDist(fighter);
-                if (D_00387A38[fighter->unk1538].unk2C4 > 0.6f || dist > 40.0f) {
+                if (gBattleView[fighter->unk1538].unk2C4 > 0.6f || dist > 40.0f) {
                     Fighter_SetBit(fighter, 9, 0x2000, 0);
                 }
                 if (!Fighter_IsBit(fighter, 9, 0x2000) && fabsf(VIEW(fighter)->swing + step) > limit &&
-                    D_00387A38[fighter->unk1538].unk2C4 < 0.4f && dist < 40.0f) {
+                    gBattleView[fighter->unk1538].unk2C4 < 0.4f && dist < 40.0f) {
                     if (VIEW(fighter)->swing > 0.0f) {
                         VIEW(fighter)->swing = -limit;
                     } else {
@@ -868,14 +868,14 @@ void func_001FB830(Fighter *fighter) {
 /* Shakes the fighter's camera. */
 void FighterView_Shake(Fighter *fighter, f32 power, f32 time) {
     if (VIEW(fighter)->canShake) {
-        func_0025C228(VIEW(fighter)->shake, power, time);
+        CamShake_Add(VIEW(fighter)->shake, power, time);
     }
 }
 
 /* Passes on what the fighter's bits ask of the screen. */
 void func_001FBEB0(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 14, 1)) {
-        func_0025AC40();
+        CamAnim_Stop();
     }
     if (Fighter_IsBit(fighter, 14, 2)) {
         func_0025AE48(fighter->side);
@@ -918,12 +918,12 @@ void FighterView_Update(Fighter *fighter) {
         func_001FADF8(fighter, pos, angle, target);
         isBehind = 1;
     }
-    func_0025C2D8(view->shake, shakePos, shakeAngle);
+    CamShake_GetOffset(view->shake, shakePos, shakeAngle);
     pos[0] += shakePos[0];
     pos[1] += shakePos[1];
     pos[2] += shakePos[2];
-    func_0025C298(view->shake);
-    max = func_00272F60();
+    CamShake_Step(view->shake);
+    max = Stage_GetRadius();
     len = sqrtf(pos[0] * pos[0] + pos[2] * pos[2]);
     if (len > max) {
         f32 scale = max / len;
@@ -959,7 +959,7 @@ void FighterView_Update(Fighter *fighter) {
     if (isBehind) {
         func_001FB568(fighter, view->pos, angle);
     }
-    isHit = func_0025C458(view->eye, view->pos, view->target, &view->unkA4, &view->unkAC);
+    isHit = Camera_TraceStage(view->eye, view->pos, view->target, &view->unkA4, &view->unkAC);
     view->unkA8 = isHit;
     if (isHit && isTurned) {
         func_001FB6A0(fighter, angle);

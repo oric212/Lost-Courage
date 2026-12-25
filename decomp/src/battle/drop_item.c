@@ -75,26 +75,26 @@ typedef struct {
     DropModel *model;
 } DropScene;
 
-extern DropScene *D_00387A40;
+extern DropScene *gCharaModels;
 
 DropWork *gDropWork = NULL;
 
 s32 Battle_GetSetup18(void);
-s32 func_0025E068(void); /* a free model */
-void func_0025E0B8(s32 idx, DropModel *model, DropModelDesc *desc);
-void func_0025E190(DropModel *model, s32 arg1);
+s32 CharaModel_FindFree(void); /* a free model */
+void CharaModel_Load(s32 idx, DropModel *model, DropModelDesc *desc);
+void CharaModel_Free(DropModel *model, s32 arg1);
 void func_00260B58(DropModel *model, VuMtx mtx); /* places it */
 void func_00265AC8(DropModel *model, s32 kind);
 void func_0026A240(DropModel *model, f32 *color);
-s32 func_00271FB0(void);
-f32 func_00273048(void); /* the lowest place of the stage */
+s32 Stage_IsUsed(void);
+f32 Stage_GetBottom(void); /* the lowest place of the stage */
 void *memset(void *dst, s32 value, u32 size);
 
-s32 func_00242FF0(f32 *pos, StgColList *contacts, f32 radius);
-void func_00243408(s32 id, f32 *speed, f32 *spin);
-void func_002435E0(s32 id);
-s32 func_00243778(VuMtx mtx, s32 id);
-ColSphere *func_002437B8(s32 id);
+s32 Sim_Add(f32 *pos, StgColList *contacts, f32 radius);
+void Sim_ThrowAt(s32 id, f32 *speed, f32 *spin);
+void Sim_Remove(s32 id);
+s32 Sim_GetMtx(VuMtx mtx, s32 id);
+ColSphere *Sim_GetSphere(s32 id);
 
 /* The side of the fighter who touches the item, or -1. */
 s32 DropItem_FindTaker(DropItem *item) {
@@ -104,7 +104,7 @@ s32 DropItem_FindTaker(DropItem *item) {
     VuVec normal;
     VuVec point;
     f32 depth;
-    ColSphere *body = func_002437B8(item->body);
+    ColSphere *body = Sim_GetSphere(item->body);
     s32 i;
 
     if (body == NULL) {
@@ -113,7 +113,7 @@ s32 DropItem_FindTaker(DropItem *item) {
     sphere = *body;
     func_00294890(&box, &sphere);
     for (i = 0; i < BATTLE_SIDES; i++) {
-        DropChara *chara = &D_00387A40->chara[i];
+        DropChara *chara = &gCharaModels->chara[i];
         CharaBody *hit = &chara->body;
 
         if (func_0028D520(&box, &chara->body.box)) {
@@ -137,8 +137,8 @@ s32 DropItem_FindTaker(DropItem *item) {
 /* Takes the item away; one that is no ball can come again, as another kind. */
 void DropItem_Lose(DropItem *item) {
     item->state = ITEM_LOST;
-    func_0025E190(&D_00387A40->model[item->model], 0);
-    func_002435E0(item->body);
+    CharaModel_Free(&gCharaModels->model[item->model], 0);
+    Sim_Remove(item->body);
     if (item->kind >= ITEM_BALLS) {
         item->state = ITEM_FREE;
         item->kind = rand() % 4 + ITEM_BALLS;
@@ -148,8 +148,8 @@ void DropItem_Lose(DropItem *item) {
 /* The fighter of a side has it. A ball that the first side takes is kept for after the fight. */
 void DropItem_Take(DropItem *item, s32 side) {
     item->state = ITEM_TAKEN;
-    func_0025E190(&D_00387A40->model[item->model], 0);
-    func_002435E0(item->body);
+    CharaModel_Free(&gCharaModels->model[item->model], 0);
+    Sim_Remove(item->body);
     if (item->kind >= ITEM_BALLS) {
         item->state = ITEM_FREE;
         item->kind = rand() % 4 + ITEM_BALLS;
@@ -158,7 +158,7 @@ void DropItem_Take(DropItem *item, s32 side) {
     }
 }
 
-void func_002422C8(void) {
+void DropItem_Reset(void) {
     if (gDropWork == NULL) {
         return;
     }
@@ -167,7 +167,7 @@ void func_002422C8(void) {
     }
 }
 
-void func_00242300(void) {
+void DropItem_Init(void) {
     if (Battle_GetSetup18() != 0) {
         gDropWork = Mem_Alloc(sizeof(DropWork));
         memset(gDropWork, 0, sizeof(DropWork));
@@ -186,7 +186,7 @@ void func_00242300(void) {
     }
 }
 
-void func_002423C8(void) {
+void DropItem_Term(void) {
     if (gDropWork != NULL) {
         Mem_Free(gDropWork->file);
         Mem_Free(gDropWork);
@@ -194,18 +194,18 @@ void func_002423C8(void) {
     }
 }
 
-void func_002423F8(void) {
+void DropItem_Update(void) {
     s32 side;
 
     if (gDropWork != NULL && gDropWork->item.state == ITEM_LIES) {
-        if (!func_00271FB0()) {
+        if (!Stage_IsUsed()) {
             DropItem_Lose(&gDropWork->item);
             return;
         }
-        func_00243778(gDropWork->item.mtx, gDropWork->item.body);
+        Sim_GetMtx(gDropWork->item.mtx, gDropWork->item.body);
         if (gDropWork->item.model < ITEM_MODELS) {
-            func_00260B58(&D_00387A40->model[gDropWork->item.model], gDropWork->item.mtx);
-            if (gDropWork->item.mtx[3][1] > func_00273048() + 20.0f) {
+            func_00260B58(&gCharaModels->model[gDropWork->item.model], gDropWork->item.mtx);
+            if (gDropWork->item.mtx[3][1] > Stage_GetBottom() + 20.0f) {
                 DropItem_Lose(&gDropWork->item);
                 return;
             }
@@ -219,19 +219,19 @@ void func_002423F8(void) {
                 case 5:
                 case 6:
                 case 7:
-                    D_00387A40->chara[side].flags |= TOOK_BALL;
+                    gCharaModels->chara[side].flags |= TOOK_BALL;
                     break;
                 case 8:
-                    D_00387A40->chara[side].flags |= TOOK_8;
+                    gCharaModels->chara[side].flags |= TOOK_8;
                     break;
                 case 9:
-                    D_00387A40->chara[side].flags |= TOOK_9;
+                    gCharaModels->chara[side].flags |= TOOK_9;
                     break;
                 case 10:
-                    D_00387A40->chara[side].flags |= TOOK_10;
+                    gCharaModels->chara[side].flags |= TOOK_10;
                     break;
                 case 11:
-                    D_00387A40->chara[side].flags |= TOOK_11;
+                    gCharaModels->chara[side].flags |= TOOK_11;
                     break;
                 }
                 DropItem_Take(&gDropWork->item, side);
@@ -254,18 +254,18 @@ void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin) {
             if (item->kind < ITEM_BALLS && (rand() & 7)) {
                 return;
             }
-            item->model = func_0025E068();
+            item->model = CharaModel_FindFree();
             if (item->model < 0) {
                 return;
             }
-            item->body = func_00242FF0(pos, &item->contacts, 2.25f);
+            item->body = Sim_Add(pos, &item->contacts, 2.25f);
             if (item->body < 0) {
                 return;
             }
-            func_0025E0B8(item->model, &D_00387A40->model[item->model], &gDropWork->desc);
-            func_00243408(item->body, speed, spin);
-            func_00243778(item->mtx, item->body);
-            model = &D_00387A40->model[item->model];
+            CharaModel_Load(item->model, &gCharaModels->model[item->model], &gDropWork->desc);
+            Sim_ThrowAt(item->body, speed, spin);
+            Sim_GetMtx(item->mtx, item->body);
+            model = &gCharaModels->model[item->model];
             func_00260B58(model, item->mtx);
             switch (item->kind) {
             case 1:
@@ -315,7 +315,7 @@ void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin) {
 }
 
 /* Where the item lies; returns its kind, or 0 if none does. The side makes no difference. */
-u32 func_00242828(f32 *pos, s32 side) {
+u32 DropItem_GetPos(f32 *pos, s32 side) {
     DropItem *item = NULL;
 
     if (gDropWork == NULL) {

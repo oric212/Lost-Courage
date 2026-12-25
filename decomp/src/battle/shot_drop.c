@@ -107,7 +107,7 @@ f32 func_0020A068(s32 side);
 s32 func_0020AB90(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 
-extern VuMtx *D_00387A34; /* the camera */
+extern VuMtx *gCamera; /* the camera */
 
 void ShotDrop_AddHit(EftTask *task);
 void ShotDrop_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast);
@@ -331,7 +331,7 @@ void ShotDrop_Update(EftTask *task) {
             VuVec eye;
 
             Side_GetNodePos(other, center, NODE_CENTER);
-            Vec4_Copy(eye, D_00387A34[7][3]);
+            Vec4_Copy(eye, gCamera[7][3]);
             Vec3_Sub(diff, eye, center);
             Vec3_Normalize(diff, diff);
             Vec3_Scale(diff, diff, 3.0f);

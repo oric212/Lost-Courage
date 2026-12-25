@@ -451,7 +451,7 @@ void FocusLines_Draw(FocusWork *work) {
     case FOCUS_IN_SCENE:
         Mtx_StoreIdentity(mtx);
         Mtx_StoreIdentity(work->mtx);
-        Mtx_InverseRT(mtx, (f32(*)[4])D_00387A34);
+        Mtx_InverseRT(mtx, (f32(*)[4])gCamera);
         mtx[3][0] = 0.0f;
         mtx[3][1] = 0.0f;
         mtx[3][2] = 0.0f;
@@ -462,7 +462,7 @@ void FocusLines_Draw(FocusWork *work) {
     case FOCUS_IN_SCREEN:
         if (work->kind == FOCUS_TURN_FIGHT || work->kind == FOCUS_TURN_NO_CAM) {
             Side_GetNodePos(Side_GetOther(work->side), node, 3);
-            func_00312F18(screen, D_00387A34->toScreen, node, 1);
+            func_00312F18(screen, gCamera->toScreen, node, 1);
             if (screen[2] < 0) {
                 return;
             }
@@ -476,7 +476,7 @@ void FocusLines_Draw(FocusWork *work) {
         break;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     line = work->line;
     for (i = 0; i < work->num; i++, line++) {
         for (j = 0; j < 4; j++) {

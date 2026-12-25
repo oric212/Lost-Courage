@@ -1,0 +1,10 @@
+// The list of the player's items in five kinds, 0x251100 to 0x253BE8: clips "mc_item_category_icon_blue", "mc_item_plate%d".
+gItemList = 0x003879C0; // size:0x4
+ItemList_Init = 0x00251100; // type:func
+ItemList_Term = 0x00251890; // type:func
+ItemList_Draw = 0x002518F0; // type:func
+// Does nothing.
+ItemList_Update = 0x00252C10; // type:func // guess
+ItemList_Step = 0x00252C18; // type:func
+ItemList_Control = 0x00252C68; // type:func
+ItemList_Run = 0x002539C8; // type:func

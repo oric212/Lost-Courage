@@ -135,7 +135,7 @@ s32 BodySpark_IsOnScreen(s32 *pos, s32 border);
 f32 BodySpark_GetLength(f32 *v);
 
 extern SparkWork *gBodySpark;
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 EftClass gBodySparkClass = {
     BodySpark_Update, BodySpark_Init, BodySpark_Term, BodySpark_PostUpdate, NULL, BodySpark_Draw,
@@ -255,7 +255,7 @@ void BodySpark_PostUpdate(EftTask *task) {
 }
 
 void BodySpark_Draw(EftTask *task) {
-    sceVu0InversMatrix(gBodySpark->toWorld, *D_00387A34);
+    sceVu0InversMatrix(gBodySpark->toWorld, *gCamera);
     gBodySpark->toWorld[3][0] = gBodySpark->toWorld[3][1] = gBodySpark->toWorld[3][2] = 0.0f;
     BodySpark_DrawAll();
 }
@@ -468,7 +468,7 @@ void BodySpark_GetQuad(VuVec *quad, Spark *spark) {
     VuVec up = { 0.0f, -1.0f, 0.0f, 1.0f };
     VuMtx toWorld;
 
-    sceVu0InversMatrix(toWorld, *D_00387A34);
+    sceVu0InversMatrix(toWorld, *gCamera);
     sceVu0SubVector(center, toWorld[3], spark->pos);
     sceVu0Normalize(center, center);
     sceVu0ScaleVector(center, center, spark->dist);

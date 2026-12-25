@@ -108,7 +108,7 @@ typedef struct {
     f32 unk1C;
 } __attribute__((aligned(16))) FlashParam; /* 0x20 */
 
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
@@ -308,7 +308,7 @@ void SolarFlare_UpdateFight(EftTask *task) {
         } else {
             Side_GetNodePos(flare->side, pos, NODE_FACE);
         }
-        Mtx_InverseRT(eye, *D_00387A34);
+        Mtx_InverseRT(eye, *gCamera);
         Vec3_Lerp(mid, pos, eye[3], 0.5f);
         Vec4_Copy(flare->pos, mid);
         flare->flags |= FLARE_ON;

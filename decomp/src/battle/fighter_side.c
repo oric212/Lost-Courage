@@ -90,7 +90,7 @@ typedef struct {
     SideChara *chara[1];
 } SideCharaWork;
 
-#define SIDE_CHARAS ((SideCharaWork *)D_00387A40)
+#define SIDE_CHARAS ((SideCharaWork *)gCharaModels)
 
 /* A part of the model. */
 typedef struct {
@@ -151,9 +151,9 @@ typedef struct {
 /* The rest of FighterBody.unk60 and FighterBody.unkC4. */
 #define BODY_90(body) ((f32 *)&(body)->unk60[0x30])
 
-extern SideView *D_00387A38;
+extern SideView *gBattleView;
 extern SideExtraWork *D_00387E18;
-extern CharaWork *D_00387A40;
+extern CharaWork *gCharaModels;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
 void func_00209018(s32 side, f32 *pos, s32 node);
@@ -173,9 +173,9 @@ s32 func_00212690(Fighter *fighter, s32 idx, s32 arg2, s32 *out);
 f32 FightRand_Float(void);     /* 0 to 1, at random */
 s32 FightClock_Mod(s32 num);  /* the clock of the fight modulo that */
 s32 func_0023F4C0(Fighter *fighter, s32 idx);
-s32 func_00241BE0(Fighter *fighter, s32 arg1);
-s32 func_00241C18(Fighter *fighter, s32 arg1);
-s32 func_0025AB48(void);
+s32 Large_GetFileA(Fighter *fighter, s32 arg1);
+s32 Large_GetFileB(Fighter *fighter, s32 arg1);
+s32 CamAnim_CheckOn(void);
 u8 func_0025FBE8(SideChara *chara, s64 mark);
 s32 func_0025FC20(SideChara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
 s32 func_0025FC68(s32 bit);                    /* from a part's bit to its number */
@@ -200,9 +200,9 @@ s32 func_00211360(Fighter *fighter, s32 word, s32 bit);
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
-s32 func_0023D4E0(Fighter *fighter, s32 kind);
-s32 func_0023D740(Fighter *fighter, s32 kind);
-s32 func_0023F410(Fighter *fighter);
+s32 Fighter_CanBlast(Fighter *fighter, s32 kind);
+s32 Fighter_CanUseSkill(Fighter *fighter, s32 kind);
+s32 CharaInfo_GetFlags30(Fighter *fighter);
 void func_00265AC8(SideChara *chara, s32 kind);
 void func_0026A2B0(SideChara *chara, f32 *dir, f32 max);
 s32 func_002B1DF8(SideExtra *entry);
@@ -458,8 +458,8 @@ s32 func_002085C8(s32 side) {
             return 0;
         }
         idx = func_00212320(fighter);
-        file[0] = func_00241BE0(fighter, idx);
-        file[1] = func_00241C18(fighter, idx);
+        file[0] = Large_GetFileA(fighter, idx);
+        file[1] = Large_GetFileB(fighter, idx);
         if (((SideChara *)fighter->chara)->unk4 != file[0]) {
             return file[0];
         }
@@ -932,7 +932,7 @@ s32 func_00209888(s32 side) {
         if (func_0020A908(side)) {
             return 0;
         }
-        if (func_0025AB48()) {
+        if (CamAnim_CheckOn()) {
             return 1;
         }
         mine = func_00209B08(side);
@@ -1270,7 +1270,7 @@ s32 func_0020A490(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (D_00387A38[fighter->unk1538].unk2C4 < 0.6f && D_00387A38[fighter->unk1538].side == side) {
+        if (gBattleView[fighter->unk1538].unk2C4 < 0.6f && gBattleView[fighter->unk1538].side == side) {
             return 1;
         }
     }
@@ -1442,7 +1442,7 @@ s32 func_0020AA78(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if ((func_0023F410(fighter) & 0x800) && !Fighter_IsBit(fighter, 1, 0x1000)) {
+        if ((CharaInfo_GetFlags30(fighter) & 0x800) && !Fighter_IsBit(fighter, 1, 0x1000)) {
             return 1;
         }
         if (Fighter_IsBit(fighter, 1, 0x2000)) {
@@ -1498,7 +1498,7 @@ s32 func_0020AC98(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!(func_0023F410(fighter) & 0x10) && Fighter_GetState(fighter) == 0x2D && Fighter_GetMotion(fighter) == 0x41) {
+        if (!(CharaInfo_GetFlags30(fighter) & 0x10) && Fighter_GetState(fighter) == 0x2D && Fighter_GetMotion(fighter) == 0x41) {
             return 1;
         }
     }
@@ -1509,7 +1509,7 @@ s32 func_0020AD28(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!(func_0023F410(fighter) & 0x10) && Fighter_GetMotion(fighter) == 0x42) {
+        if (!(CharaInfo_GetFlags30(fighter) & 0x10) && Fighter_GetMotion(fighter) == 0x42) {
             return 1;
         }
     }
@@ -2109,7 +2109,7 @@ s32 func_0020C2E0(s32 side) {
 
 s32 func_0020C360(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (!func_0023D740(Fighter_Get(side), 0)) {
+        if (!Fighter_CanUseSkill(Fighter_Get(side), 0)) {
             return 1;
         }
     }
@@ -2118,7 +2118,7 @@ s32 func_0020C360(s32 side) {
 
 s32 func_0020C3B8(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (!func_0023D740(Fighter_Get(side), 1)) {
+        if (!Fighter_CanUseSkill(Fighter_Get(side), 1)) {
             return 1;
         }
     }
@@ -2127,7 +2127,7 @@ s32 func_0020C3B8(s32 side) {
 
 s32 func_0020C410(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (!func_0023D4E0(Fighter_Get(side), 2)) {
+        if (!Fighter_CanBlast(Fighter_Get(side), 2)) {
             return 1;
         }
     }
@@ -2136,7 +2136,7 @@ s32 func_0020C410(s32 side) {
 
 s32 func_0020C468(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (!func_0023D4E0(Fighter_Get(side), 3)) {
+        if (!Fighter_CanBlast(Fighter_Get(side), 3)) {
             return 1;
         }
     }
@@ -2145,7 +2145,7 @@ s32 func_0020C468(s32 side) {
 
 s32 func_0020C4C0(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (!func_0023D4E0(Fighter_Get(side), 4)) {
+        if (!Fighter_CanBlast(Fighter_Get(side), 4)) {
             return 1;
         }
     }
@@ -2328,7 +2328,7 @@ void func_0020CA40(s32 side, u8 isOn) {
 void func_0020CA90(s32 side) {
     s32 i;
 
-    for (i = 0; i < D_00387A40->num; i++) {
+    for (i = 0; i < gCharaModels->num; i++) {
         SideChara *chara = Side_GetChara(i);
 
         if (chara != NULL) {
@@ -2345,7 +2345,7 @@ void func_0020CA90(s32 side) {
 void func_0020CB20(void) {
     s32 i;
 
-    for (i = 0; i < D_00387A40->num; i++) {
+    for (i = 0; i < gCharaModels->num; i++) {
         SideChara *chara = Side_GetChara(i);
 
         if (chara != NULL) {

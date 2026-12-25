@@ -142,31 +142,31 @@ void func_00212A70(Fighter *fighter, f32 time);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
 void Fighter_Say(Fighter *fighter, s32 arg1);
 f32 Fighter_GetGroundDist(Fighter *fighter); /* height above the ground */
-s32 func_0023EFB8(Fighter *fighter); /* bits of its attack */
+s32 Melee_GetFlags(Fighter *fighter); /* bits of its attack */
 s32 func_0023F298(Fighter *fighter);
-s32 func_0023F2B8(Fighter *fighter);
-s32 func_0023F410(Fighter *fighter);
+s32 Melee_GetSound(Fighter *fighter);
+s32 CharaInfo_GetFlags30(Fighter *fighter);
 s32 func_0023F430(Fighter *fighter);
-s32 func_0023FDB8(Fighter *fighter);
-s32 func_0023FFF8(Fighter *fighter);
-f32 func_00240480(Fighter *fighter);
-f32 func_00240528(Fighter *fighter);
-f32 func_00240618(Fighter *fighter);
-s32 func_002406A8(Fighter *fighter);
-s32 func_00240960(Fighter *fighter);
-s32 func_002409C0(Fighter *fighter);
-s32 func_00240A20(Fighter *fighter);
-f32 func_00240A80(Fighter *fighter);
-f32 func_00240AE0(Fighter *fighter);
-s32 func_002411E0(Fighter *fighter, s32 arg1);
-f32 func_00241218(Fighter *fighter, s32 slot);
-f32 func_00241660(Fighter *fighter, s32 slot);
+s32 Fighter_GetShotKind(Fighter *fighter);
+s32 Shot_GetFlags(Fighter *fighter);
+f32 Shot_GetSpeed(Fighter *fighter);
+f32 Shot_GetTurn(Fighter *fighter);
+f32 Shot_GetTime(Fighter *fighter);
+s32 Shot_GetSpread(Fighter *fighter);
+s32 Shot_GetLook(Fighter *fighter);
+s32 Shot_GetColor(Fighter *fighter);
+s32 Shot_GetNum(Fighter *fighter);
+f32 Shot_GetSize(Fighter *fighter);
+f32 Shot_GetTrailTime(Fighter *fighter);
+s32 Large_GetFlags(Fighter *fighter, s32 arg1);
+f32 Large_GetTime(Fighter *fighter, s32 slot);
+f32 Large_GetSpeed(Fighter *fighter, s32 slot);
 f32 func_002416B0(Fighter *fighter, s32 slot);
 s32 func_002419C8(Fighter *fighter, s32 arg1);
-f32 func_00241AB0(Fighter *fighter, s32 slot);
+f32 Large_GetSize(Fighter *fighter, s32 slot);
 s32 func_00241C50(Fighter *fighter, s32 arg1);
-f32 func_00241FA0(Fighter *fighter, s32 slot);
-f32 func_00241FC0(Fighter *fighter, s32 slot);
+f32 Small_GetSize(Fighter *fighter, s32 slot);
+f32 Small_GetSpeed(Fighter *fighter, s32 slot);
 s32 func_0025FBE8(Chara *chara, s64 mark);
 s32 func_0025FC20(Chara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
 s32 func_0025FC68(s32 bit); /* from a part's bit to its number */
@@ -207,7 +207,7 @@ void FighterFx_UpdateAura(Fighter *fighter) {
     } else {
         rate = 0.0f;
     }
-    if (func_0023F410(fighter) & 0x10) {
+    if (CharaInfo_GetFlags30(fighter) & 0x10) {
         rate = 0.0f;
     }
     if (FX_CHARA(fighter)->flags & CHARA_FLAG_40000) {
@@ -218,11 +218,11 @@ void FighterFx_UpdateAura(Fighter *fighter) {
         s32 num = func_00212320(fighter);
 
         if (flags & MOTION_ON_OTHER) {
-            if (func_002411E0(Fighter_Get(Fighter_GetOtherSide(fighter)), num) & 0x4000) {
+            if (Large_GetFlags(Fighter_Get(Fighter_GetOtherSide(fighter)), num) & 0x4000) {
                 rate = 0.0f;
                 Aura_Command(fighter->side, 7);
             }
-        } else if (func_002411E0(fighter, num) & 0x2000) {
+        } else if (Large_GetFlags(fighter, num) & 0x2000) {
             rate = 0.0f;
             Aura_Command(fighter->side, 7);
         }
@@ -237,7 +237,7 @@ void FighterFx_UpdateAura(Fighter *fighter) {
     } else {
         Aura_Command(fighter->side, 1);
     }
-    if (!(func_0023F410(fighter) & 0x10)) {
+    if (!(CharaInfo_GetFlags30(fighter) & 0x10)) {
         if (begun & 0x40) {
             Aura_Command(fighter->side, 2);
             if (func_0023F430(fighter) & 0x100) {
@@ -269,7 +269,7 @@ void FighterFx_UpdateDashAura(Fighter *fighter) {
     s32 b;
     s32 c;
 
-    if (!(func_0023F410(fighter) & 0x10)) {
+    if (!(CharaInfo_GetFlags30(fighter) & 0x10)) {
         if (now & 0x20) {
             DashAura_Command(fighter->side, 2);
             Aura_Command(fighter->side, 5);
@@ -370,17 +370,17 @@ void FighterFx_FireShot(Fighter *fighter) {
         switch (slot) {
         case 0:
         case 1:
-            req.size = func_00241FA0(fighter, slot);
+            req.size = Small_GetSize(fighter, slot);
             req.time = 0.0f;
-            req.speed = func_00241FC0(fighter, slot);
+            req.speed = Small_GetSpeed(fighter, slot);
             req.unk18 = 0.0f;
             break;
         case 2:
         case 3:
         case 4:
-            req.size = func_00241AB0(fighter, slot);
-            req.time = func_00241218(fighter, slot);
-            req.speed = func_00241660(fighter, slot);
+            req.size = Large_GetSize(fighter, slot);
+            req.time = Large_GetTime(fighter, slot);
+            req.speed = Large_GetSpeed(fighter, slot);
             req.unk18 = func_002416B0(fighter, slot);
             break;
         }
@@ -391,7 +391,7 @@ void FighterFx_FireShot(Fighter *fighter) {
 /* What is seen at its hand while it charges a blast. */
 void FighterFx_StartCharge(Fighter *fighter) {
     if (fighter->input.unk88 & 0x80000) {
-        s32 look = func_00240960(fighter);
+        s32 look = Shot_GetLook(fighter);
 
         if (Fighter_GetGauge(fighter)->unk2C) {
             look = LOOK_7;
@@ -400,7 +400,7 @@ void FighterFx_StartCharge(Fighter *fighter) {
         } else if (look == LOOK_DISC) {
             s32 isRight = func_0026A1C0(fighter->unkA20) != 0;
 
-            KiDisc_CreateHeld(fighter->side, fighter->unkA20, func_002409C0(fighter) != 1, isRight);
+            KiDisc_CreateHeld(fighter->side, fighter->unkA20, Shot_GetColor(fighter) != 1, isRight);
         } else if (look == LOOK_OBJ_A) {
         } else if (look == LOOK_OBJ_B) {
         } else {
@@ -409,8 +409,8 @@ void FighterFx_StartCharge(Fighter *fighter) {
             sceVu0CopyVector(param.pos, fighter->unkA00);
             param.side = fighter->side;
             param.node = fighter->unkA20;
-            param.color = func_002409C0(fighter);
-            param.size = func_00240A80(fighter);
+            param.color = Shot_GetColor(fighter);
+            param.size = Shot_GetSize(fighter);
             if (param.node == 0x15) {
                 param.node = 0x1F;
             }
@@ -428,13 +428,13 @@ void FighterFx_FireBlasts(Fighter *fighter) {
         EffectBlast blast;
         VuVec pos;
         VuVec dir;
-        s32 spread = func_002406A8(fighter);
+        s32 spread = Shot_GetSpread(fighter);
         s32 node = func_0025FC68(func_0025FC20(fighter->chara, 4));
         s32 num;
         s32 i;
 
         sceVu0CopyVector(pos, fighter->unkA00);
-        num = func_00240A20(fighter);
+        num = Shot_GetNum(fighter);
         if (num < 1) {
             num = 1;
         }
@@ -442,17 +442,17 @@ void FighterFx_FireBlasts(Fighter *fighter) {
         blast.from = fighter->side;
         blast.node = node;
         blast.unk16 = fighter->chara->coord.zone;
-        blast.look = func_00240960(fighter);
-        blast.color = func_002409C0(fighter);
-        blast.kind = func_0023FDB8(fighter);
-        blast.time = func_00240618(fighter);
-        blast.speed = func_00240480(fighter);
-        blast.turn = func_00240528(fighter);
-        blast.size = func_00240A80(fighter);
-        blast.trailTime = func_00240AE0(fighter);
+        blast.look = Shot_GetLook(fighter);
+        blast.color = Shot_GetColor(fighter);
+        blast.kind = Fighter_GetShotKind(fighter);
+        blast.time = Shot_GetTime(fighter);
+        blast.speed = Shot_GetSpeed(fighter);
+        blast.turn = Shot_GetTurn(fighter);
+        blast.size = Shot_GetSize(fighter);
+        blast.trailTime = Shot_GetTrailTime(fighter);
         blast.unk34 = 1;
         blast.hits = 1;
-        blast.isTied = (func_0023FFF8(fighter) & 0x20) != 0;
+        blast.isTied = (Shot_GetFlags(fighter) & 0x20) != 0;
         switch (blast.kind) {
         case 1:
         case 5:
@@ -750,7 +750,7 @@ void FighterFx_AddHitBurst(Fighter *fighter) {
             burst = 6;
             break;
         case 11:
-            burst = func_0023F410(fighter) & 0x80 ? 0xB : 0xA;
+            burst = CharaInfo_GetFlags30(fighter) & 0x80 ? 0xB : 0xA;
             break;
         case 13:
             burst = 0xF;
@@ -762,13 +762,13 @@ void FighterFx_AddHitBurst(Fighter *fighter) {
             burst = 0x11;
             break;
         }
-        strength = func_0023F2B8(fighter);
-        if (func_0023F410(fighter) & 0x40) {
+        strength = Melee_GetSound(fighter);
+        if (CharaInfo_GetFlags30(fighter) & 0x40) {
             isHeavy = 1;
             if (!(FX_CHARA(fighter)->flags & CHARA_FLAG_2) || !(FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
                 isHeavy = 0;
             }
-            if (func_0023EFB8(fighter) & 0x2000) {
+            if (Melee_GetFlags(fighter) & 0x2000) {
                 isHeavy = 0;
             }
         }
@@ -817,7 +817,7 @@ void FighterFx_AddHitBurst(Fighter *fighter) {
     }
     if (now & 0x400000) {
         burst = 8;
-        if (func_0023F2B8(fighter) < 5) {
+        if (Melee_GetSound(fighter) < 5) {
             sound = FightClock_Mod(2) + 4;
         } else {
             sound = FightClock_Mod(2) + 0xC;
@@ -998,7 +998,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             Side_GetNodePos(fighter->side, pos, func_0025FC68(func_0025FC20(fighter->chara, 0x100)));
             CharaBurst_Start(0, pos, fighter->side);
             FighterView_Shake(fighter, 5.0f, 0.1f);
-            if ((func_0023F410(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
+            if ((CharaInfo_GetFlags30(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
                 (FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
                 Fighter_AskSound(fighter, 0x4D);
             } else {
@@ -1009,7 +1009,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             Fighter *other = Fighter_Get(Fighter_GetOtherSide(fighter));
 
             if (func_0020A700(other->side)) {
-                if (func_002411E0(other, func_00212320(other)) & 0x20000000) {
+                if (Large_GetFlags(other, func_00212320(other)) & 0x20000000) {
                     isShown = 0;
                 } else {
                     isShown = 1;
@@ -1020,7 +1020,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             }
         } else {
             if (func_0020A700(fighter->side)) {
-                if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000000) {
+                if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x20000000) {
                     isShown = 0;
                 } else {
                     isShown = 1;
@@ -1041,7 +1041,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             CharaBurst_Start(6, pos, fighter->side);
             FighterView_Shake(fighter, 10.0f, 0.2f);
         }
-        if ((func_0023F410(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
+        if ((CharaInfo_GetFlags30(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
             (FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
             Fighter_AskSound(fighter, 0x36);
         } else {
@@ -1051,7 +1051,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             Fighter *other = Fighter_Get(Fighter_GetOtherSide(fighter));
 
             if (func_0020A700(other->side)) {
-                if (func_002411E0(other, func_00212320(other)) & 0x20000000) {
+                if (Large_GetFlags(other, func_00212320(other)) & 0x20000000) {
                     isShown = 0;
                 } else {
                     isShown = 1;
@@ -1062,7 +1062,7 @@ void FighterFx_AddMotionBurst(Fighter *fighter) {
             }
         } else {
             if (func_0020A700(fighter->side)) {
-                if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000000) {
+                if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x20000000) {
                     isShown = 0;
                 } else {
                     isShown = 1;
@@ -1116,7 +1116,7 @@ void FighterFx_PlayMotionSounds(Fighter *fighter) {
     if (HAS_MARK(fighter->chara, FX_BIT(38))) {
         s32 sound = 0x33;
 
-        if (func_0023F410(fighter) & 0x8000) {
+        if (CharaInfo_GetFlags30(fighter) & 0x8000) {
             sound = 0xB;
         }
         Fighter_AskSound(fighter, sound);
@@ -1135,7 +1135,7 @@ void FighterFx_PlayMotionSounds(Fighter *fighter) {
     }
     if (HAS_MARK(fighter->chara, 2)) {
         if (!Fighter_IsBit(fighter, 4, 1) || Fighter_IsBit(fighter, 4, 8)) {
-            s32 sound = func_00203D70(func_0023F2B8(fighter));
+            s32 sound = func_00203D70(Melee_GetSound(fighter));
 
             if (sound >= 0) {
                 Fighter_AskSound(fighter, sound);

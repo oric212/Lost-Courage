@@ -202,7 +202,7 @@ typedef struct {
     f32 scale; /* 0x224 */
 } EmitCamera;
 
-extern EmitCamera *D_00387A34;
+extern EmitCamera *gCamera;
 
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);

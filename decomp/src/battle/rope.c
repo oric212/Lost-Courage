@@ -109,7 +109,7 @@ void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
 void func_001F3738(EftTask *task, s32 flags);
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
-void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
+void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 void func_003129D8(VuMtx out, VuMtx in, f32 *angle); /* sceVu0RotMatrix (guess) */
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
@@ -673,7 +673,7 @@ void Rope_PlaceModel(RopeWork *work) {
     m[1][1] *= model->scale < model->heightMin ? model->heightMin : model->scale;
     m[2][2] *= model->scale;
     if (!(work->flags & ROPE_TUMBLES)) {
-        func_00312888(tilt, tilt, -HALF_PI);
+        sceVu0RotMatrixX(tilt, tilt, -HALF_PI);
         Mtx_MakeFromDir(turn, work->dir, model->roll);
         sceVu0MulMatrix(turn, turn, tilt);
         sceVu0MulMatrix(m, turn, m);

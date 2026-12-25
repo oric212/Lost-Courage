@@ -139,7 +139,7 @@ typedef struct {
 
 extern PacketLink *D_00387ADC;
 extern PacketLink (*gPacketList)[2];
-extern PrimCamera *D_00387A34;
+extern PrimCamera *gCamera;
 
 s32 Prim_IsOffScreen(s32 x, s32 y, s32 z); /* 1: off the screen */
 s32 Prim_MakeFacingMtxSce(VuMtx out, f32 *dir, f32 angle);
@@ -542,7 +542,7 @@ void Prim_DrawSceneLine(u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, 
     pos[1][1] = y1;
     pos[1][2] = z1;
     pos[1][3] = 1.0f;
-    func_00312EC0(screen, D_00387A34->toScreen, pos, 2, 1);
+    func_00312EC0(screen, gCamera->toScreen, pos, 2, 1);
     if (Prim_IsOffScreen(screen[0][0], screen[0][1], screen[0][2])) {
         return;
     }
@@ -574,7 +574,7 @@ void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 wid
     IVec4 screen;
     VuVec pos;
     PrimRect *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 scale;
 
     if (width == 0 || height == 0) {
@@ -584,7 +584,7 @@ void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 wid
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     scale = dist * 4096.0f / screen[3];
     width = width * scale >> 12;
     height = height * scale >> 12;
@@ -664,7 +664,7 @@ void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32
     halfW = (width * scale >> 12) * 0.0625f;
     halfH = (height * scale >> 12) * 0.0625f;
     Vec4_Set(pos, x, y, z, 1.0f);
-    Vec4_Sub(dir, D_00387A34->pos, pos);
+    Vec4_Sub(dir, gCamera->pos, pos);
     Vec3_Normalize(dir, dir);
     Prim_MakeFacingMtx(mtx, dir, angle);
     Vec4_Set(&corner[0].x, -halfW, -halfH, 0.0f, 1.0f);
@@ -676,7 +676,7 @@ void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32
         Vec3_Add(&corner[i].x, &corner[i].x, pos);
         corner[i].w = 1.0f;
     }
-    Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, (VuVec *)corner, 4, 1);
+    Mtx_ProjectPoints(screen[0], gCamera->toScreen, (VuVec *)corner, 4, 1);
     if (Prim_IsOffScreen(screen[0][0], screen[0][1], screen[0][2])) {
         return;
     }
@@ -752,14 +752,14 @@ void Prim_DrawTurnedOrder(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width
     VuVec vecB;
     VuMtx turn;
     PrimQuad *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 rate;
 
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     rate = scale * dist / screen[3];
     width = width * rate >> 12;
     height = height * rate >> 12;
@@ -785,7 +785,7 @@ void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 s0, 
     VuVec vec[4];
     VuMtx turn;
     PrimQuad *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 rate;
     s32 midX;
     s32 midY;
@@ -795,7 +795,7 @@ void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 s0, 
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     rate = scale * dist / screen[3];
     width = width * rate >> 12;
     height = height * rate >> 12;
@@ -866,7 +866,7 @@ void Prim_DrawSceneRectClut(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32
     IVec4 screen;
     VuVec pos;
     PrimRect *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 scale;
 
     if (width == 0 || height == 0) {
@@ -876,7 +876,7 @@ void Prim_DrawSceneRectClut(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     scale = dist * 4096.0f / screen[3];
     width = width * scale >> 12;
     height = height * scale >> 12;
@@ -924,14 +924,14 @@ void Prim_DrawTurnedClut(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width,
     VuVec vecB;
     VuMtx turn;
     PrimQuad *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 rate;
 
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     rate = scale * dist / screen[3];
     width = width * rate >> 12;
     height = height * rate >> 12;
@@ -960,14 +960,14 @@ void Prim_DrawTurnedClutOrder(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 w
     VuVec vecB;
     VuMtx turn;
     PrimQuad *packet;
-    f32 dist = D_00387A34->dist;
+    f32 dist = gCamera->dist;
     u32 rate;
 
     pos[0] = x;
     pos[1] = y;
     pos[2] = z;
     pos[3] = 1.0f;
-    func_00312F18(screen, D_00387A34->toScreen, pos, 1);
+    func_00312F18(screen, gCamera->toScreen, pos, 1);
     rate = scale * dist / screen[3];
     width = width * rate >> 12;
     height = height * rate >> 12;
@@ -1043,7 +1043,7 @@ void Prim_DrawPicture(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f
     PRIM_SET_VEC(st[3], right, bottom, 1.0f, 0.0f);
     angle += PRIM_PI;
     PRIM_WRAP_ANGLE(angle);
-    sceVu0SubVector(dir, D_00387A34->pos, pos);
+    sceVu0SubVector(dir, gCamera->pos, pos);
     sceVu0Normalize(dir, dir);
     Prim_MakeFacingMtxSce(mtx, dir, angle);
     mtx[3][0] = pos[0] - dir[0] * dist;
@@ -1064,7 +1064,7 @@ void Prim_DrawPicture(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f
     sceVu0ApplyMatrix(corner[2], mtx, corner[2]);
     sceVu0ApplyMatrix(corner[3], mtx, corner[3]);
     for (i = 0; i < 4; i++) {
-        func_00312F18(screen[i], D_00387A34->toScreen, corner[i], 1);
+        func_00312F18(screen[i], gCamera->toScreen, corner[i], 1);
         q[i] = 1.0f / screen[i][3];
         if ((u32)screen[i][0] > PRIM_SCREEN_MAX) {
             return;
@@ -1080,7 +1080,7 @@ void Prim_DrawPicture(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f
         }
         sceVu0ScaleVector(st[i], st[i], q[i]);
     }
-    func_00312F18(at, D_00387A34->toScreen, pos, 1);
+    func_00312F18(at, gCamera->toScreen, pos, 1);
     packet = (PrimPicture *)gPacketCur;
     gPacketCur += sizeof(PrimPicture);
     packet->prim = Prim_GetKind(0x1C, 1, ctx);

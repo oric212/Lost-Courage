@@ -10,8 +10,6 @@
 /* Special ids of a list's entries. */
 #define CHARA_RANDOM 0x7C /* guess */
 #define CHARA_82 0x82
-#define CHARA_NONE 0x83
-#define CHARA_LOCKED 0x85
 
 #define LIST_OWN 74 /* the first of the player's own characters */
 #define LIST_OWN_NUM 10

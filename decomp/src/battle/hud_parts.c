@@ -30,7 +30,7 @@ typedef struct {
     s32 max;
 } HudPart;
 
-extern HudChar **D_00387A40;
+extern HudChar **gCharaModels;
 
 void func_0029BAC0(HudTimer *timer, f32 seconds, f32 start, f32 end);
 s32 func_0029BAF8(HudTimer *timer); /* 1: is over */
@@ -620,7 +620,7 @@ INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudFrame_Update);
 
 void HudPortrait_Draw(s32 side, s32 fighter) {
     BattleHudSide *sprites = BattleHud_GetSide(side);
-    SpriteTex *tex = (*D_00387A40)[fighter].portrait;
+    SpriteTex *tex = (*gCharaModels)[fighter].portrait;
 
     if (tex != NULL) {
         SpriteTex_Reset(tex);
@@ -630,7 +630,7 @@ void HudPortrait_Draw(s32 side, s32 fighter) {
 
 s32 HudPortrait_Update(BattleHud *hud, s32 side, s32 fighter) {
     Sprite *sprite = BattleHud_GetSide(side)->portrait;
-    SpriteTex *tex = (*D_00387A40)[fighter].portrait;
+    SpriteTex *tex = (*gCharaModels)[fighter].portrait;
 
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 2);
     if (tex == NULL) {
@@ -638,7 +638,7 @@ s32 HudPortrait_Update(BattleHud *hud, s32 side, s32 fighter) {
     }
     Sprite_InitTexture(sprite, 0, tex, 0);
     Sprite_Move(sprite, 4, 0);
-    if ((*D_00387A40)[fighter].flags & 0x40000) {
+    if ((*gCharaModels)[fighter].flags & 0x40000) {
         sprite->color.r = 255;
         sprite->color.g = 96;
         sprite->color.b = 128;

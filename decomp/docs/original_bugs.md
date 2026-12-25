@@ -76,6 +76,13 @@ What the code does is certain, since it is seen in matching functions. What was 
 - **What it does:** skipping a text stops on its closing 0, which is then read as the end of the actions.
 - **Probably meant:** to go on behind the 0.
 
+### An empty slot shows the item in front of the first
+
+- **Where:** `ItemList_Draw`, `src/screen/item_list.c`.
+- **What it does:** for the slot that is being changed it reads the entry `id - 1`, also when the slot is empty and `id` is 0.
+- **Probably meant:** to test for an empty slot first.
+- **Effect:** the picture and the flags come from the data in front of the list.
+
 ## Possible bugs
 
 Seen in the code, but it is not known whether the game can get there.
@@ -114,6 +121,19 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** the step is 128 divided by the time, in whole numbers. For a time above 128 it is 0.
 - **Probably meant:** a step of at least 1, or shorter times only.
 - **Effect:** the fade would stand still. No caller of these two functions has been found.
+
+### Too many palettes in a model
+
+- **Where:** `CharaModel_LoadColors` and `CharaModel_NumberColors`, `src/battle/chara_model.c`.
+- **What it does:** `color[256]` gets an entry for each palette at `slot * 20 + 1 + n`; slots go up to 31.
+- **Probably meant:** a limit. The number that is stored is reduced to below 256, the index is not.
+- **Effect:** from slot 12 on, with enough palettes, it writes into the views behind the array.
+
+### No parts left for a model
+
+- **Where:** `CharaModel_MakeNodes`, `src/battle/chara_model.c`.
+- **What it does:** it uses the result of `ModelNode_Alloc` without a test for NULL.
+- **Effect:** with all 0x3FF parts taken it would write to address 0.
 
 ### A movie with the rate 0
 

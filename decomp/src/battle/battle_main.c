@@ -33,8 +33,8 @@ typedef struct {
     u8 unk1538[0x17048];
 } BattleChar; /* 0x18580 */
 
-extern BattleViewWork *D_00387A38;
-extern BattleChar **D_00387A40;
+extern BattleViewWork *gBattleView;
+extern BattleChar **gCharaModels;
 
 void Fighter_InitAll(void);
 void Fighter_Init(s32 a);
@@ -46,27 +46,27 @@ void func_001F8420(void);
 void func_001F86F8(void);
 s32 func_0020A830(s32 side);
 BattleChar *func_002112A0(s32 side);
-void func_002422C8(void);
-void func_00242300(void);
-void func_002423C8(void);
-void func_002423F8(void);
-void func_00242F28(void);
-void func_00242F60(void);
-void func_00242FC8(void);
-void func_00243680(void);
-void func_0025A310(void);
-void func_0025A400(void);
-void func_0025A468(void);
-void func_0025A4E0(void);
-s32 func_0025AB48(void);
-void func_0025BE48(void);
-void func_0025BEB8(void);
-void func_0025BEE0(void);
-void func_0025BF08(s32 side);
-void func_0025BF98(s32 side);
-void func_0025C058(void);
-void func_0025C098(s32 a);
-s32 func_0025C1B0(void);
+void DropItem_Reset(void);
+void DropItem_Init(void);
+void DropItem_Term(void);
+void DropItem_Update(void);
+void Sim_Reset(void);
+void Sim_Init(void);
+void Sim_Term(void);
+void Sim_Update(void);
+void CamAnim_Reset(void);
+void CamAnim_Init(void);
+void CamAnim_Term(void);
+void CamAnim_Update(void);
+s32 CamAnim_CheckOn(void);
+void BattleView_Reset(void);
+void BattleView_Init(void);
+void BattleView_Term(void);
+void BattleView_Select(s32 side);
+void BattleView_SetHalf(s32 side);
+void BattleView_Load(void);
+void BattleView_Update(s32 a);
+s32 BattleView_GetFirst(void);
 void func_0025E2D0(s32 a);
 void func_0025E5D8(void);
 void func_00260F80(void);
@@ -78,11 +78,11 @@ void func_00265EB8(s32 a);
 void Movie_Open(void *dst, u32 *src, s32 a);
 void Gfx_ShowFrame(void);
 void Gfx_WaitFrame(void);
-void func_00271560(s32 left, s32 right, s32 top, s32 bottom);
-void func_00271FD8(void);
-void func_00272070(void);
-void func_002720B8(void);
-void func_00273630(BattleView *view);
+void GsReg_SetScissor(s32 left, s32 right, s32 top, s32 bottom);
+void Stage_Reset(void);
+void Stage_InitFile(void);
+void Stage_Term(void);
+void Stage_MarkSeen(BattleView *view);
 void func_00275068(BattleView *view);
 void func_00276F38(void);
 void func_00278C80(void);
@@ -405,7 +405,7 @@ void GameWork_Reset(void) {
 
     if (gGameWork != NULL) {
         gGameWork->unk28 = 0;
-        memset(gGameWork->unk2C, 0, sizeof(gGameWork->unk2C));
+        memset(&gGameWork->unk2C, 0, sizeof(gGameWork->unk2C));
         memset(gGameWork->unk40, 0, sizeof(gGameWork->unk40));
         memset(gGameWork->unk88, 0, sizeof(gGameWork->unk88));
         memset(gGameWork->unk390, 0, 0xE8);
@@ -460,19 +460,19 @@ void Battle_FreeWork(void) {
 }
 
 void Battle_InitScene(void) {
-    func_00272070();
+    Stage_InitFile();
     func_0025E2D0(0);
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
     Fighter_Init(2);
     Com_Init(2);
-    func_0025BEB8();
-    func_0025A400();
+    BattleView_Init();
+    CamAnim_Init();
     func_00280CD8();
     func_00278C80();
     BattleState_Init();
-    func_00242F60();
-    func_00242300();
+    Sim_Init();
+    DropItem_Init();
     BtlScene_Init(0);
     gBattle->unkB0 = gBattle->archive + (gBattle->archive[2] >> 2);
     gBattle->unkB4 = gBattle->archive + (gBattle->archive[4] >> 2);
@@ -501,7 +501,7 @@ void Battle_Restart(void) {
     func_002A85B0();
     for (i = 0; i < BATTLE_SIDES; i++) {
         /* The original shifts flags2 where a test of bit i was probably meant. */
-        if ((gBattle->side + i)->chara != (gBattle->side + i)->charaLoaded || (*D_00387A40)[i].unkE5C != 0 ||
+        if ((gBattle->side + i)->chara != (gBattle->side + i)->charaLoaded || (*gCharaModels)[i].unkE5C != 0 ||
             (gBattle->flags2 << (1 << i)) != 0) {
             loaded |= 1 << (i + 1);
             Battle_RestoreFighter(i, (gBattle->side + i)->chara);
@@ -517,31 +517,31 @@ void Battle_Restart(void) {
         func_002998D8();
     }
     if (!(loaded & 1)) {
-        func_00271FD8();
+        Stage_Reset();
     }
     func_00262330(0, 0, 0);
     func_00262330(0, 1, 1);
     Fighter_InitAll();
     Com_ResetAll();
-    func_0025BE48();
-    func_0025A310();
+    BattleView_Reset();
+    CamAnim_Reset();
     BtlScene_Reset(loaded != 0);
     func_00280BC0();
     BattleState_Reset();
-    func_002422C8();
-    func_00242F28();
+    DropItem_Reset();
+    Sim_Reset();
     func_002A85B0();
     func_00284AC8();
     Battle_ResetFaces();
 }
 
 void Battle_ExitScene(void) {
-    func_002423C8();
-    func_00242FC8();
-    func_002720B8();
+    DropItem_Term();
+    Sim_Term();
+    Stage_Term();
     func_00280DE8();
-    func_0025BEE0();
-    func_0025A468();
+    BattleView_Term();
+    CamAnim_Term();
     BtlScene_Term();
     Com_Term();
     Fighter_Term();
@@ -606,33 +606,33 @@ s32 Battle_Update(void) {
     BtlScene_PostUpdate();
     func_001F7FE0();
     BtlScene_CheckStageChange();
-    func_0025BF08(0);
-    func_0025C098(func_002112A0(0)->unk1534);
-    func_0025BF08(1);
-    func_0025C098(func_002112A0(1)->unk1534);
+    BattleView_Select(0);
+    BattleView_Update(func_002112A0(0)->unk1534);
+    BattleView_Select(1);
+    BattleView_Update(func_002112A0(1)->unk1534);
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
-        side = func_0025C1B0();
+        side = BattleView_GetFirst();
         if (side >= 0) {
             view = side;
         } else {
             view = 0;
         }
-        func_0025BF08(view);
-        func_0025C058();
+        BattleView_Select(view);
+        BattleView_Load();
     } else {
-        view = func_0025C1B0();
+        view = BattleView_GetFirst();
         if (view >= 0) {
             single = 1;
-            func_0025BF08(view);
-            func_0025BF98(0);
-            func_0025C058();
+            BattleView_Select(view);
+            BattleView_SetHalf(0);
+            BattleView_Load();
         }
     }
-    if (func_0025AB48()) {
+    if (CamAnim_CheckOn()) {
         single = 1;
-        func_0025BF98(0);
-        func_0025C058();
-        func_0025A4E0();
+        BattleView_SetHalf(0);
+        BattleView_Load();
+        CamAnim_Update();
     }
     func_001F8420();
     func_001F86F8();
@@ -646,8 +646,8 @@ s32 Battle_Update(void) {
     Battle_CheckReloadFighter(0);
     Battle_CheckReloadFighter(1);
     func_00276F38();
-    func_00243680();
-    func_002423F8();
+    Sim_Update();
+    DropItem_Update();
     func_00280E30();
     BtlScene_SetSingleView(single);
     return single;
@@ -655,14 +655,14 @@ s32 Battle_Update(void) {
 
 /* Draws one frame on the whole screen. Returns 1 when the battle is over. */
 s32 Battle_Draw(void) {
-    func_00273630(D_00387A38->view);
-    func_00275068(D_00387A38->view);
+    Stage_MarkSeen(gBattleView->view);
+    func_00275068(gBattleView->view);
     func_00280F18();
     func_00265BC8();
     if (func_0020A830(0) || func_0020A830(1)) {
         func_00265D40(0, -1, 0.0f);
     } else {
-        func_00265D40(0, D_00387A38->view->unk254, D_00387A38->view->unk2C4);
+        func_00265D40(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
     }
     func_00265EB8(0);
     func_002810B0();
@@ -680,34 +680,34 @@ s32 Battle_Draw(void) {
 
 /* The same with a view for each player. */
 s32 Battle_DrawSplit(void) {
-    func_0025BF08(0);
-    func_0025C058();
-    func_00273630(D_00387A38->view);
-    func_00275068(D_00387A38->view);
-    func_0025BF08(1);
-    func_0025C058();
-    func_00273630(D_00387A38->view);
-    func_00275068(D_00387A38->view);
+    BattleView_Select(0);
+    BattleView_Load();
+    Stage_MarkSeen(gBattleView->view);
+    func_00275068(gBattleView->view);
+    BattleView_Select(1);
+    BattleView_Load();
+    Stage_MarkSeen(gBattleView->view);
+    func_00275068(gBattleView->view);
     func_00280F18();
     func_00265BC8();
-    func_0025BF08(0);
-    func_0025C058();
-    func_00265D40(0, D_00387A38->view->unk254, D_00387A38->view->unk2C4);
-    func_0025BF08(1);
-    func_0025C058();
-    func_00265D40(1, D_00387A38->view->unk254, D_00387A38->view->unk2C4);
+    BattleView_Select(0);
+    BattleView_Load();
+    func_00265D40(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
+    BattleView_Select(1);
+    BattleView_Load();
+    func_00265D40(1, gBattleView->view->unk254, gBattleView->view->unk2C4);
     func_00265EB8(1);
     func_002810B0();
-    func_0025BF08(0);
-    func_0025C058();
+    BattleView_Select(0);
+    BattleView_Load();
     BtlScene_Draw(1);
     func_00278F00();
-    func_0025BF08(1);
-    func_0025C058();
+    BattleView_Select(1);
+    BattleView_Load();
     BtlScene_Draw(0);
     func_00278F00();
     func_002810E8();
-    func_00271560(0, 0x1FF, 0, 0x1BF);
+    GsReg_SetScissor(0, 0x1FF, 0, 0x1BF);
     if (BattleState_Next()) {
         return 1;
     }

@@ -104,7 +104,7 @@ void EftStreak_DrawTri(s32 *posA, s32 *posB, s32 *posC, f32 *stA, f32 *stB, f32 
 void EftStreak_SendTex(s32 arg0, s32 arg1);
 
 extern StreakWork *gEftStreak;
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 EftClass gEftStreakClass = { EftStreak_Update, EftStreak_Init, EftStreak_Term, EftStreak_PostUpdate, NULL, EftStreak_Draw };
 
@@ -555,7 +555,7 @@ void EftStreak_GetQuad(VuVec *quad, Streak *streak) {
     f32 *rightA = quad[1];
     f32 *rightB = quad[3];
 
-    Mtx_InverseRT(view, *D_00387A34);
+    Mtx_InverseRT(view, *gCamera);
     Vec4_Copy(eye, view[3]);
     Vec4_Sub(toEye, eye, streak->end);
     Vec3_Normalize(toEye, toEye);
@@ -583,7 +583,7 @@ void EftStreak_GetLineQuad(VuVec *quad, StreakLine *line) {
     f32 *rightA = quad[1];
     f32 *rightB = quad[3];
 
-    Mtx_InverseRT(view, *D_00387A34);
+    Mtx_InverseRT(view, *gCamera);
     Vec4_Copy(eye, view[3]);
     Vec4_Sub(toEye, eye, line->pos);
     Vec3_Normalize(toEye, toEye);

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "battle/battle_work.h"
+#include "battle/battle_main.h"
 #include "battle/chara.h"
 #include "battle/fighter.h"
 #include "sys/vu0.h"
@@ -34,7 +34,7 @@
 /* The second motion's data in the character: halfwords, the second is its length (guess). */
 #define MOTION_DATA(chara) (*(u16 **)&(chara)->coord.unk54[0x208])
 
-/* Bits of what an attack can do, func_002411E0. */
+/* Bits of what an attack can do, Large_GetFlags. */
 #define ATTACK_NO_FX 0x10
 
 /* Bits of Fighter.unk8DC in the states 0xB8 to 0xC0 and 0xD0 to 0xD5: the second kind of them. */
@@ -45,7 +45,7 @@
 /* Bits of Fighter.unk8DC in the states 0xC1 to 0xC6. */
 #define ATTACK_OVER 1
 #define ATTACK_LONG 2 /* it goes on after the hit (guess) */
-/* Fighter.unkA30 in these states: the time in pictures that func_00241250 gives. */
+/* Fighter.unkA30 in these states: the time in pictures that Large_GetRest gives. */
 #define WAIT(fighter, i) (((s32 *)(fighter)->unkA30)[i])
 /* Fighter.unkA90: how many hits, then their times, then the first and last picture with a hit (guess). */
 #define HIT_NUM(fighter) (((s32 *)(fighter)->unkA90)[0])
@@ -109,18 +109,18 @@ void func_002171C0(Fighter *fighter, f32 step, f32 scale);
 s32 Fighter_GetState(Fighter *fighter);
 void func_002177A8(Fighter *fighter, s32 motionDown, s32 motionUp, u8 isNew);
 void func_002181F0(Fighter *fighter, f32 far);
-s32 func_0023C710(Fighter *fighter); /* what it does without a wish (guess) */
-f32 func_00240ED8(Fighter *fighter, s32 idx); /* an angle in each picture (guess) */
-f32 func_00240F18(Fighter *fighter, s32 idx); /* an angle */
+s32 Fighter_GetNextWish(Fighter *fighter); /* what it does without a wish (guess) */
+f32 Move_GetTurn(Fighter *fighter, s32 idx); /* an angle in each picture (guess) */
+f32 Move_GetAngle(Fighter *fighter, s32 idx); /* an angle */
 s32 func_00241170(Fighter *fighter, s32 attack);
-s32 func_002411E0(Fighter *fighter, s32 attack); /* bits of what the attack can do (guess) */
-f32 func_00241218(Fighter *fighter, s32 attack); /* seconds that it lasts (guess) */
-s32 func_00241250(Fighter *fighter, s32 attack); /* pictures of rest after it (guess) */
-s32 func_002412A0(Fighter *fighter, s32 attack, u8 arg2); /* the damage of an attack */
-s32 func_00241718(Fighter *fighter, s32 attack); /* its ki */
+s32 Large_GetFlags(Fighter *fighter, s32 attack); /* bits of what the attack can do (guess) */
+f32 Large_GetTime(Fighter *fighter, s32 attack); /* seconds that it lasts (guess) */
+s32 Large_GetRest(Fighter *fighter, s32 attack); /* pictures of rest after it (guess) */
+s32 Large_GetDamage(Fighter *fighter, s32 attack, u8 arg2); /* the damage of an attack */
+s32 Large_GetKi(Fighter *fighter, s32 attack); /* its ki */
 s32 func_00241778(Fighter *fighter, s32 attack);
-f32 func_00241AE8(Fighter *fighter, s32 attack); /* seconds to charge it (guess) */
-f32 func_00241B90(Fighter *fighter, s32 attack); /* the speed of a flight with it (guess) */
+f32 Large_GetChargeTime(Fighter *fighter, s32 attack); /* seconds to charge it (guess) */
+f32 Large_GetFlySpeed(Fighter *fighter, s32 attack); /* the speed of a flight with it (guess) */
 s32 func_0025FD60(Chara *chara, s64 marks, s32 arg2, s32 arg3);
 f32 Vec_Length(f32 *v); /* length */
 void Fighter_StartMotion(Fighter *fighter, s32 motion); /* starts a motion */
@@ -130,7 +130,7 @@ void FighterView_Shake(Fighter *fighter, f32 power, f32 time);
 void func_001FC880(Fighter *fighter, s32 idx);
 void func_0020D048(f32 *pos, f32 near, f32 far, f32 power, f32 time);
 void func_0020D240(f32 *pos, f32 near, f32 far, f32 power, f32 time);
-s32 func_00240FA0(Fighter *fighter, s32 attack); /* values of its attacks */
+s32 Tech_GetKind(Fighter *fighter, s32 attack); /* values of its attacks */
 s32 func_00241050(Fighter *fighter, s32 attack);
 s32 func_0025FBE8(Chara *chara, s64 mark);
 void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
@@ -152,8 +152,8 @@ void func_00216890(Fighter *fighter, f32 to, f32 step); /* its speed up or down 
 void func_00216970(Fighter *fighter);
 s32 func_00218540(Fighter *fighter, f32 angle); /* it comes against the ground */
 s32 func_00218560(Fighter *fighter, f32 angle); /* it comes against a wall */
-s32 func_00240F78(Fighter *fighter, s32 attack);
-s32 func_00241B58(Fighter *fighter, s32 attack); /* the ki that it burns (guess) */
+s32 Tech_GetId(Fighter *fighter, s32 attack);
+s32 Large_GetKiBurn(Fighter *fighter, s32 attack); /* the ki that it burns (guess) */
 
 /* The view of a blast (guess): each of the three attacks has its own. */
 void func_00230BB0(Fighter *fighter, s32 attack) {
@@ -199,7 +199,7 @@ void func_00230C60(Fighter *fighter, u8 isFiring) {
 void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
     switch (step) {
         case 0:
-            if (func_002411E0(fighter, attack) & 0x800000) {
+            if (Large_GetFlags(fighter, attack) & 0x800000) {
                 s32 num = func_0025FD60(fighter->chara, 0x400, 0, 2);
 
                 if (num == 1) {
@@ -209,7 +209,7 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
                         frame = 0;
                     }
                     if (Fighter_IsMotionAtFrame(fighter, frame)) {
-                        if (func_002411E0(fighter, attack) & 0x4000000) {
+                        if (Large_GetFlags(fighter, attack) & 0x4000000) {
                             func_0020D048(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 10.0f, 0.2f);
                             func_0020D240(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 1.0f, 0.3f);
                         } else {
@@ -219,7 +219,7 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
                     }
                 } else if (num >= 2) {
                     if (func_0025FBE8(fighter->chara, 0x400)) {
-                        if (func_002411E0(fighter, attack) & 0x4000000) {
+                        if (Large_GetFlags(fighter, attack) & 0x4000000) {
                             func_0020D048(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 10.0f, 0.1f);
                             func_0020D240(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 1.0f, 0.2f);
                         } else {
@@ -231,8 +231,8 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
             }
             break;
         case 1:
-            if (func_002411E0(fighter, attack) & 0x1000000) {
-                if (func_002411E0(fighter, attack) & 0x4000000) {
+            if (Large_GetFlags(fighter, attack) & 0x1000000) {
+                if (Large_GetFlags(fighter, attack) & 0x4000000) {
                     func_0020D048(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 3.0f, 0.1f);
                     func_0020D240(Fighter_GetBody(fighter)->pos, 100.0f, 1000.0f, 1.0f, 0.1f);
                 } else {
@@ -249,7 +249,7 @@ void func_00230D30(Fighter *fighter, s32 attack, s32 step) {
 void func_002310B8(Fighter *fighter, s32 attack, s32 step) {
     s32 isOn = 0;
 
-    switch (func_00240FA0(fighter, attack)) {
+    switch (Tech_GetKind(fighter, attack)) {
         case 0:
         case 7:
             isOn = 1;
@@ -333,7 +333,7 @@ void func_00231300(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     Fighter_GetGauge(fighter)->unk30[attack]++;
     fighter->unkA30[0][0] = 0.0f;
@@ -422,7 +422,7 @@ void func_002314F8(Fighter *fighter) {
             f32 frame;
 
             if (Fighter_StepMotionTo(fighter, Fighter_GetMotion(fighter) + 1, 0)) {
-                if (func_002411E0(fighter, func_00212320(fighter)) & 0x400) {
+                if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x400) {
                     func_00203310(fighter, Fighter_GetGauge(fighter)->health - 1, 0x5B);
                     Fighter_SetBit(fighter, 6, 0x10, 1);
                 }
@@ -468,7 +468,7 @@ void func_002314F8(Fighter *fighter) {
             Fighter_StepMotion(fighter, 0);
             break;
     }
-    if (isBent && !(func_002411E0(fighter, attack) & 0x400000)) {
+    if (isBent && !(Large_GetFlags(fighter, attack) & 0x400000)) {
         func_002177A8(fighter, Fighter_GetMotion(fighter) + 7, Fighter_GetMotion(fighter) + 14, isAimed);
     }
     if (isAimed) {
@@ -487,7 +487,7 @@ void func_002314F8(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 0x10, 1);
     Fighter_SetBit(fighter, 9, 0x40000, 1);
     Fighter_SetBit(fighter, 1, 0x800000, 1);
-    if (!(func_002411E0(fighter, attack) & 0x10)) {
+    if (!(Large_GetFlags(fighter, attack) & 0x10)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     if (!Fighter_IsBit(fighter, 0, 2) && !Fighter_IsBit(fighter, 0, 4)) {
@@ -510,23 +510,23 @@ s32 func_00231B58(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        if (func_002411E0(fighter, func_00212320(fighter)) & 0x200000) {
+        if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x200000) {
             Fighter_SetBit(fighter, 1, 0x40000, 1);
             Fighter_SetBit(fighter, 1, 0x80000, 1);
             Fighter_SetBit(fighter, 2, 0x1000, 1);
             return 0x21;
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xAC to 0xAE end. */
 void func_00231C90(Fighter *fighter) {
-    if (func_002411E0(fighter, func_00212320(fighter)) & 0x40000) {
+    if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x40000) {
         fighter->unkAC4[0] = 0;
     }
-    *(s32 *)&fighter->unkA30[0][1] = func_00241250(fighter, func_00212320(fighter));
+    *(s32 *)&fighter->unkA30[0][1] = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     if (!Fighter_IsBit(fighter, 4, 0x4000000)) {
         func_00203C88(fighter, 0x8000000);
@@ -569,7 +569,7 @@ void func_00231D48(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     Fighter_GetGauge(fighter)->unk30[attack]++;
     CHARGE(fighter) = 0.0f;
@@ -622,7 +622,7 @@ void func_00231F40(Fighter *fighter) {
             if (!FighterPad_IsHeld(fighter, 1)) {
                 Fighter_SetNextMotion(fighter, Fighter_GetMotion(fighter) + 1);
             } else {
-                CHARGE(fighter) += 1.0f / (func_00241AE8(fighter, attack) * 30.0f);
+                CHARGE(fighter) += 1.0f / (Large_GetChargeTime(fighter, attack) * 30.0f);
                 if (CHARGE(fighter) > 1.0f) {
                     CHARGE(fighter) = 1.0f;
                     Fighter_SetNextMotion(fighter, Fighter_GetMotion(fighter) + 1);
@@ -678,7 +678,7 @@ void func_00231F40(Fighter *fighter) {
         }
     }
     if (isShown) {
-        if (!(func_002411E0(fighter, attack) & 0x400000)) {
+        if (!(Large_GetFlags(fighter, attack) & 0x400000)) {
             func_002177A8(fighter, Fighter_GetMotion(fighter) + 7, Fighter_GetMotion(fighter) + 14, isCharging);
         }
     }
@@ -696,7 +696,7 @@ void func_00231F40(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 8, 1);
     Fighter_SetBit(fighter, 13, 1, 1);
     Fighter_SetBit(fighter, 13, 0x10, 1);
-    if (!(func_002411E0(fighter, attack) & ATTACK_NO_FX)) {
+    if (!(Large_GetFlags(fighter, attack) & ATTACK_NO_FX)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     Fighter_SetBit(fighter, 15, 0x40, 1);
@@ -738,20 +738,20 @@ s32 func_00232638(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        if (func_002411E0(fighter, func_00212320(fighter)) & 0x200000) {
+        if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x200000) {
             Fighter_SetBit(fighter, 1, 0x40000, 1);
             Fighter_SetBit(fighter, 1, 0x80000, 1);
             Fighter_SetBit(fighter, 2, 0x1000, 1);
             return 0x21;
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xAF to 0xB1 end. */
 void func_00232770(Fighter *fighter) {
-    REST(fighter) = func_00241250(fighter, func_00212320(fighter));
+    REST(fighter) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     func_00203C88(fighter, 0x8000000);
     if (func_00203C58(fighter, 0x10000000)) {
@@ -792,7 +792,7 @@ void func_002327E8(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     Fighter_GetGauge(fighter)->unk30[attack]++;
     CHARGE(fighter) = 0.0f;
@@ -901,7 +901,7 @@ void func_002329E0(Fighter *fighter) {
             break;
     }
     if (isShown) {
-        if (!(func_002411E0(fighter, attack) & 0x400000)) {
+        if (!(Large_GetFlags(fighter, attack) & 0x400000)) {
             func_002177A8(fighter, Fighter_GetMotion(fighter) + 7, Fighter_GetMotion(fighter) + 14, isCharging);
         }
     }
@@ -915,7 +915,7 @@ void func_002329E0(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 0x10, 1);
     Fighter_SetBit(fighter, 9, 0x40000, 1);
     Fighter_SetBit(fighter, 1, 0x800000, 1);
-    if (!(func_002411E0(fighter, attack) & ATTACK_NO_FX)) {
+    if (!(Large_GetFlags(fighter, attack) & ATTACK_NO_FX)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     if (!Fighter_IsBit(fighter, 0, 2) && !Fighter_IsBit(fighter, 0, 4)) {
@@ -927,20 +927,20 @@ void func_002329E0(Fighter *fighter) {
 s32 func_00232ED0(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        if (func_002411E0(fighter, func_00212320(fighter)) & 0x200000) {
+        if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x200000) {
             Fighter_SetBit(fighter, 1, 0x40000, 1);
             Fighter_SetBit(fighter, 1, 0x80000, 1);
             Fighter_SetBit(fighter, 2, 0x1000, 1);
             return 0x21;
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xB2 to 0xB4 end. */
 void func_00232F90(Fighter *fighter) {
-    REST(fighter) = func_00241250(fighter, func_00212320(fighter));
+    REST(fighter) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     func_00203C88(fighter, 0x8000000);
     if (func_00203C58(fighter, 0x10000000)) {
@@ -981,7 +981,7 @@ void func_00233008(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     Fighter_GetGauge(fighter)->unk30[attack]++;
     CHARGE(fighter) = 0.0f;
@@ -1065,7 +1065,7 @@ void func_00233200(Fighter *fighter) {
             (*time)++;
             canSteer = 1;
             isCharging = 1;
-            if (*time >= (s32)(func_00241218(fighter, attack) * 30.0f) - 1) {
+            if (*time >= (s32)(Large_GetTime(fighter, attack) * 30.0f) - 1) {
                 isOver = 1;
             } else if (Fighter_GetGauge(fighter)->health == 1) {
                 isOver = 1;
@@ -1095,7 +1095,7 @@ void func_00233200(Fighter *fighter) {
     }
     if (isShown) {
         func_002171C0(fighter, 0.10471975f, 0.23561942f);
-        if (!(func_002411E0(fighter, attack) & 0x400000)) {
+        if (!(Large_GetFlags(fighter, attack) & 0x400000)) {
             func_002177A8(fighter, Fighter_GetMotion(fighter) + 7, Fighter_GetMotion(fighter) + 14, isCharging);
         }
         Fighter_Turn(fighter, 1, 12, QUARTER_PI, 0.3f);
@@ -1111,7 +1111,7 @@ void func_00233200(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 0x10, 1);
     Fighter_SetBit(fighter, 9, 0x40000, 1);
     Fighter_SetBit(fighter, 1, 0x800000, 1);
-    if (!(func_002411E0(fighter, attack) & ATTACK_NO_FX)) {
+    if (!(Large_GetFlags(fighter, attack) & ATTACK_NO_FX)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     if (!Fighter_IsBit(fighter, 0, 2) && !Fighter_IsBit(fighter, 0, 4)) {
@@ -1150,23 +1150,23 @@ s32 func_002338B8(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        if (func_002411E0(fighter, func_00212320(fighter)) & 0x200000) {
+        if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x200000) {
             Fighter_SetBit(fighter, 1, 0x40000, 1);
             Fighter_SetBit(fighter, 1, 0x80000, 1);
             Fighter_SetBit(fighter, 2, 0x1000, 1);
             return 0x21;
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xB5 to 0xB7 end. */
 void func_002339F0(Fighter *fighter) {
-    if (func_002411E0(fighter, func_00212320(fighter)) & 0x40000) {
+    if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x40000) {
         fighter->unkAC4[0] = 0;
     }
-    REST(fighter) = func_00241250(fighter, func_00212320(fighter));
+    REST(fighter) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     func_00203C88(fighter, 0x8000000);
     if (func_00203C58(fighter, 0x10000000)) {
@@ -1195,10 +1195,10 @@ void func_00233A90(Fighter *fighter) {
     Fighter_GetBody(fighter)->unkC0 = 0.0f;
     BODY_C4(Fighter_GetBody(fighter)) = 0.0f;
     Fighter_SetBit(fighter, 7, 0x20, 1);
-    if (!(func_002411E0(fighter, attack) & 0x8000000)) {
+    if (!(Large_GetFlags(fighter, attack) & 0x8000000)) {
         s32 unit;
         s32 rest;
-        s32 damage = func_002412A0(fighter, attack, 0);
+        s32 damage = Large_GetDamage(fighter, attack, 0);
 
         if (Fighter_IsBit(fighter, 0, 0x800) && attack != 4) {
             damage += damage / 5;
@@ -1228,7 +1228,7 @@ void func_00233A90(Fighter *fighter) {
             fighter->unk9CC = fighter->unk9CC - rest + unit;
         }
     }
-    if (func_002411E0(fighter, attack) & 0x40) {
+    if (Large_GetFlags(fighter, attack) & 0x40) {
         VuVec pos;
         VuVec angle;
 
@@ -1261,7 +1261,7 @@ void func_00233D20(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 1, 1);
     Fighter_SetBit(fighter, 9, 0x200000, 1);
     Fighter_SetBit(fighter, 1, 0x800000, 1);
-    if (!(func_002411E0(fighter, attack) & ATTACK_NO_FX)) {
+    if (!(Large_GetFlags(fighter, attack) & ATTACK_NO_FX)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     if (!Fighter_IsBit(fighter, 0, 2) && !Fighter_IsBit(fighter, 0, 4)) {
@@ -1279,14 +1279,14 @@ s32 func_00233EF8(Fighter *fighter) {
         Fighter_SetBit(fighter, 5, 0x100, 1);
         func_001F9DF8(fighter, 0.15f);
         func_00212890(90);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xCD to 0xCF end. */
 void func_00233F70(Fighter *fighter) {
-    REST(fighter) = func_00241250(fighter, func_00212320(fighter));
+    REST(fighter) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     func_00203C88(fighter, 0x8000000);
     if (func_00203C58(fighter, 0x10000000)) {
@@ -1483,7 +1483,7 @@ void func_002344F0(Fighter *fighter) {
     }
     Fighter_AskSound(fighter, 0x2B);
     Fighter_SetBit(fighter, 0, 2, 1);
-    if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000) {
+    if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x20000) {
         if (!Fighter_IsBit(fighter, 8, 1)) {
             CHARA(fighter)->unkAF0 &= 0xFF00FFFF;
             CHARA(fighter)->unkAF0 |= 0x40000;
@@ -1567,7 +1567,7 @@ void func_00234720(Fighter *fighter) {
                 *still = 0;
             }
             (*time)++;
-            if (*time > func_00241218(fighter, attack) * 30.0f) {
+            if (*time > Large_GetTime(fighter, attack) * 30.0f) {
                 isFlying = 0;
                 Fighter_SetNextMotion(fighter, Fighter_GetMotion(fighter) + 3);
                 Fighter_GetBody(fighter)->unkC0 = 0.0f;
@@ -1589,13 +1589,13 @@ void func_00234720(Fighter *fighter) {
             break;
     }
     if (isFlying) {
-        f32 speed = func_00241B90(fighter, attack);
+        f32 speed = Large_GetFlySpeed(fighter, attack);
 
         if (fighter->unk8DC & KIND_SECOND) {
             Fighter_Turn(fighter, 5, 13, QUARTER_PI, 0.3f);
         } else {
-            Fighter_TurnAround(fighter, speed, func_00240ED8(fighter, 3), func_00240ED8(fighter, 4),
-                               func_00240F18(fighter, 3), func_00240F18(fighter, 4), QUARTER_PI, 0.2f, 1);
+            Fighter_TurnAround(fighter, speed, Move_GetTurn(fighter, 3), Move_GetTurn(fighter, 4),
+                               Move_GetAngle(fighter, 3), Move_GetAngle(fighter, 4), QUARTER_PI, 0.2f, 1);
         }
         Fighter_SetDir(fighter, 3, 0.3f);
         Fighter_Move(fighter, speed, STEP_ANY);
@@ -1608,14 +1608,14 @@ void func_00234720(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 8, 1);
     Fighter_SetBit(fighter, 13, 0x10, 1);
     Fighter_SetBit(fighter, 13, 1, 1);
-    if (!(func_002411E0(fighter, attack) & ATTACK_NO_FX)) {
+    if (!(Large_GetFlags(fighter, attack) & ATTACK_NO_FX)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     Fighter_SetBit(fighter, 1, 0x800000, 1);
     if (fighter->unk8DC & KIND_SECOND) {
         Fighter_SetBit(fighter, 1, 0x40, 1);
     }
-    if (Fighter_IsBit(fighter, 0, 1) && !(func_002411E0(fighter, attack) & 0x80000000)) {
+    if (Fighter_IsBit(fighter, 0, 1) && !(Large_GetFlags(fighter, attack) & 0x80000000)) {
         f32 part = 0.0f;
         f32 pitch;
 
@@ -1680,17 +1680,17 @@ s32 func_00234D78(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        if (func_002411E0(fighter, func_00212320(fighter)) & 0x40000000) {
+        if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x40000000) {
             return 0x21;
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xB8 to 0xBA and 0xBE to 0xC0 end. */
 void func_00234E90(Fighter *fighter, s32 next) {
-    REST(fighter) = func_00241250(fighter, func_00212320(fighter));
+    REST(fighter) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     switch (next) {
         case 0xC1:
@@ -1698,7 +1698,7 @@ void func_00234E90(Fighter *fighter, s32 next) {
         case 0xC3:
             break;
         default:
-            if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000) {
+            if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x20000) {
                 if (!Fighter_IsBit(fighter, 8, 1)) {
                     CHARA(fighter)->unkAF0 &= 0xFF00FFFF;
                     CHARA(fighter)->unkAF0 |= 0x10000;
@@ -1799,7 +1799,7 @@ void func_002350E0(Fighter *fighter) {
             break;
     }
     if (isFlying) {
-        f32 speed = func_00241B90(fighter, attack);
+        f32 speed = Large_GetFlySpeed(fighter, attack);
 
         Fighter_Turn(fighter, 1, 9, QUARTER_PI, 0.3f);
         Fighter_SetDir(fighter, 3, 0.3f);
@@ -1813,7 +1813,7 @@ void func_002350E0(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 8, 1);
     Fighter_SetBit(fighter, 13, 0x10, 1);
     Fighter_SetBit(fighter, 13, 1, 1);
-    if (!(func_002411E0(fighter, attack) & 0x10)) {
+    if (!(Large_GetFlags(fighter, attack) & 0x10)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     Fighter_SetBit(fighter, 1, 0x800000, 1);
@@ -1838,14 +1838,14 @@ s32 func_00235438(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xBB to 0xBD end. */
 void func_00235530(Fighter *fighter) {
-    WAIT(fighter, 1) = func_00241250(fighter, func_00212320(fighter));
+    WAIT(fighter, 1) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
 }
 
@@ -1898,20 +1898,20 @@ void func_00235568(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     Fighter_GetGauge(fighter)->unk30[func_00212320(fighter)]++;
     if (fighter->unkA80 >= 0) {
         Fighter_SetBit(fighter, 12, 0x1000, 1);
     }
-    if (func_002411E0(fighter, attack) & 0x8000000) {
+    if (Large_GetFlags(fighter, attack) & 0x8000000) {
         return;
     }
-    damage = func_002412A0(fighter, attack, 0);
+    damage = Large_GetDamage(fighter, attack, 0);
     if (Fighter_IsBit(fighter, 0, 0x800) && attack != SLOT_LAST) {
         damage += damage / 5;
     }
-    if ((func_002411E0(fighter, attack) & 0x20000) && !Fighter_IsBit(fighter, 8, 1)) {
+    if ((Large_GetFlags(fighter, attack) & 0x20000) && !Fighter_IsBit(fighter, 8, 1)) {
         damage = damage * 6 / 10;
     }
     rest = damage % 10;
@@ -1942,7 +1942,7 @@ void func_00235568(Fighter *fighter) {
     }
     isOff = func_00210D98(fighter) & 0x80;
     if (!isOff) {
-        s32 ki = func_00241B58(fighter, attack);
+        s32 ki = Large_GetKiBurn(fighter, attack);
 
         if (ki > 0) {
             s32 num = (HIT_LAST(fighter) - HIT_FIRST(fighter)) / 2;
@@ -1955,7 +1955,7 @@ void func_00235568(Fighter *fighter) {
             fighter->unk9F0 = HIT_FIRST(fighter);
         }
     }
-    if (func_002411E0(fighter, attack) & 0x80) {
+    if (Large_GetFlags(fighter, attack) & 0x80) {
         fighter->unk9CC = 0;
         fighter->unk9D4 |= 0x10000;
         if (fighter->unkA85) {
@@ -1972,11 +1972,11 @@ void func_00235990(Fighter *fighter) {
     s32 isOther = Motion_GetFlags(Fighter_GetMotion(fighter)) & MOTION_OTHER;
 
     if (isOther) {
-        if (func_00240F78(Fighter_Get(Fighter_GetOtherSide(fighter)), attack) == 0xA7) {
+        if (Tech_GetId(Fighter_Get(Fighter_GetOtherSide(fighter)), attack) == 0xA7) {
             fighter->unk8DC |= ATTACK_LONG;
         }
     } else {
-        if (func_00240F78(fighter, attack) == 0xA7) {
+        if (Tech_GetId(fighter, attack) == 0xA7) {
             fighter->unk8DC |= ATTACK_LONG;
         }
     }
@@ -2028,7 +2028,7 @@ void func_00235990(Fighter *fighter) {
             if (func_001FA2E0(fighter)) {
                 func_00206FE0(fighter, idx - fighter->unkA7C + 0x1B0);
             }
-            if (func_002411E0(fighter, attack) & 0x10000) {
+            if (Large_GetFlags(fighter, attack) & 0x10000) {
                 func_002071B0(fighter, 0);
             }
             func_00207068(fighter);
@@ -2039,7 +2039,7 @@ void func_00235990(Fighter *fighter) {
     Fighter_Move(fighter, 0.0f, STEP_ANY);
     if (isOther || idx < fighter->unkA74 - 1) {
         func_00216970(fighter);
-    } else if (func_002411E0(fighter, attack) & 0x1000) {
+    } else if (Large_GetFlags(fighter, attack) & 0x1000) {
         func_00216770(fighter);
     } else {
         func_00216970(fighter);
@@ -2084,17 +2084,17 @@ s32 func_00235F38(Fighter *fighter) {
                     Fighter_SetBit(fighter, 12, 0x20000, 1);
                     Fighter_GetGauge(fighter)->unk2C = 1;
                 }
-                if (func_002411E0(fighter, func_00212320(fighter)) & 0x400) {
+                if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x400) {
                     func_00203310(fighter, Fighter_GetGauge(fighter)->health - 1, 0x5B);
                     Fighter_SetBit(fighter, 6, 0x10, 1);
                 }
-                if (func_002411E0(fighter, func_00212320(fighter)) & 0x200000) {
+                if (Large_GetFlags(fighter, func_00212320(fighter)) & 0x200000) {
                     Fighter_SetBit(fighter, 1, 0x40000, 1);
                     Fighter_SetBit(fighter, 1, 0x80000, 1);
                     Fighter_SetBit(fighter, 2, 0x1000, 1);
                     return 0x21;
                 }
-                return func_0023C710(fighter);
+                return Fighter_GetNextWish(fighter);
             case 0xC4:
             case 0xC5:
             case 0xC6: {
@@ -2176,13 +2176,13 @@ void func_00236310(Fighter *fighter) {
     Fighter_SetBit(fighter, 12, 0x2000, 0);
     Fighter_SetBit(fighter, 12, 0x4000, 0);
     if (!(Motion_GetFlags(Fighter_GetMotion(fighter)) & MOTION_OTHER)) {
-        WAIT(fighter, 1) = func_00241250(fighter, func_00212320(fighter));
+        WAIT(fighter, 1) = Large_GetRest(fighter, func_00212320(fighter));
         fighter->unk14FC[5] = 0;
         func_00203C88(fighter, 0x8000000);
         if (func_00203C58(fighter, 0x10000000)) {
             Fighter_SetBit(fighter, 0, 0x4000, 1);
         }
-        if ((func_002411E0(fighter, func_00212320(fighter)) & 0x20000) && !Fighter_IsBit(fighter, 8, 1)) {
+        if ((Large_GetFlags(fighter, func_00212320(fighter)) & 0x20000) && !Fighter_IsBit(fighter, 8, 1)) {
             ((ActChara *)fighter->chara)->unkAF0 &= 0xFF00FFFF;
             ((ActChara *)fighter->chara)->unkAF0 |= 0x10000;
         }
@@ -2287,7 +2287,7 @@ void func_002366F0(Fighter *fighter) {
     if (func_00203C58(fighter, 0x10000000)) {
         Fighter_TakeKi(fighter, 100000, 1);
     } else {
-        Fighter_TakeKi(fighter, func_00241718(fighter, attack), 1);
+        Fighter_TakeKi(fighter, Large_GetKi(fighter, attack), 1);
     }
     WAIT(fighter, 0) = 0;
     Fighter_GetBody(fighter)->unkC0 = 0.0f;
@@ -2350,7 +2350,7 @@ void func_00236900(Fighter *fighter) {
             Fighter_SetBit(fighter, 1, 0x2000, 1);
             func_00212A70(fighter, 0.1f);
             (*time)++;
-            if ((f32)*time > func_00241218(fighter, attack) * 30.0f) {
+            if ((f32)*time > Large_GetTime(fighter, attack) * 30.0f) {
                 Fighter_SetNextMotion(fighter, Fighter_GetMotion(fighter) + 3);
             }
             if (!Fighter_IsBit(fighter, 0, 1)) {
@@ -2364,7 +2364,7 @@ void func_00236900(Fighter *fighter) {
             break;
     }
     if (isFlying) {
-        f32 speed = func_00241B90(fighter, attack);
+        f32 speed = Large_GetFlySpeed(fighter, attack);
 
         Fighter_TurnByStick(fighter, 0.031415921f, 0.031415921f, 0.3f);
         Fighter_SetDir(fighter, 3, 0.3f);
@@ -2380,7 +2380,7 @@ void func_00236900(Fighter *fighter) {
     Fighter_SetBit(fighter, 13, 1, 1);
     Fighter_SetBit(fighter, 1, 0x40, 1);
     Fighter_SetBit(fighter, 1, 0x800000, 1);
-    if (!(func_002411E0(fighter, attack) & 0x10)) {
+    if (!(Large_GetFlags(fighter, attack) & 0x10)) {
         FighterFx_SetBits(fighter, 0x8000);
     }
     if (Fighter_IsBit(fighter, 0, 1)) {
@@ -2430,14 +2430,14 @@ void func_00236900(Fighter *fighter) {
 s32 func_00236E10(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
 
 /* States 0xCA to 0xCC end. */
 void func_00236E70(Fighter *fighter) {
-    WAIT(fighter, 1) = func_00241250(fighter, func_00212320(fighter));
+    WAIT(fighter, 1) = Large_GetRest(fighter, func_00212320(fighter));
     fighter->unk14FC[5] = 0;
     func_00203C88(fighter, 0x8000000);
     if (func_00203C58(fighter, 0x10000000)) {

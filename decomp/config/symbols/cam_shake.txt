@@ -1,0 +1,9 @@
+// Shaking of a camera (src/battle/cam_shake.c): four slots with a time and a strength each.
+// 0x25C228(shake, power, time)
+CamShake_Add = 0x0025C228; // type:func // guess
+// takes 1/30 from each time
+CamShake_Step = 0x0025C298; // type:func // guess
+// 0x25C2D8(shake, pos, angle): random numbers with the strongest one
+CamShake_GetOffset = 0x0025C2D8; // type:func // guess
+// 0x25C458(out, from, to, time, zone): StgCol_TraceSphere with a radius of 2
+Camera_TraceStage = 0x0025C458; // type:func // guess

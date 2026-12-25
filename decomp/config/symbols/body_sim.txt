@@ -10,26 +10,16 @@ Sim_Collide = 0x00242C40; // type:func // guess
 Sim_AddForces = 0x00242DE8; // type:func // guess
 Sim_Move = 0x00242E50; // type:func // guess
 Sim_End = 0x00242EA8; // type:func // guess
-// Proposed name: Sim_Reset. // guess
-func_00242F28 = 0x00242F28; // type:func
-// Proposed name: Sim_Init. // guess
-func_00242F60 = 0x00242F60; // type:func
-// Proposed name: Sim_Term. // guess
-func_00242FC8 = 0x00242FC8; // type:func
-// Proposed name: Sim_Add. // guess
-func_00242FF0 = 0x00242FF0; // type:func
-// Proposed name: Sim_Throw. // guess
-func_002430C8 = 0x002430C8; // type:func
-// Proposed name: Sim_ThrowAt. // guess
-func_00243408 = 0x00243408; // type:func
-// Proposed name: Sim_Remove. // guess
-func_002435E0 = 0x002435E0; // type:func
-// Proposed name: Sim_Update. // guess
-func_00243680 = 0x00243680; // type:func
-// Proposed name: Sim_GetMtx. // guess
-func_00243778 = 0x00243778; // type:func
-// Proposed name: Sim_GetSphere. // guess
-func_002437B8 = 0x002437B8; // type:func
+Sim_Reset = 0x00242F28; // type:func // guess
+Sim_Init = 0x00242F60; // type:func // guess
+Sim_Term = 0x00242FC8; // type:func // guess
+Sim_Add = 0x00242FF0; // type:func // guess
+Sim_Throw = 0x002430C8; // type:func // guess
+Sim_ThrowAt = 0x00243408; // type:func // guess
+Sim_Remove = 0x002435E0; // type:func // guess
+Sim_Update = 0x00243680; // type:func // guess
+Sim_GetMtx = 0x00243778; // type:func // guess
+Sim_GetSphere = 0x002437B8; // type:func // guess
 gSimWork = 0x00387940; // guess
 gSimBounce = 0x00387944; // guess
 gSimFriction = 0x00387948; // guess

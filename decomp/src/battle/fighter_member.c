@@ -33,7 +33,7 @@ void VanishFx_Forget(s32 side);
 void func_002031E0(Fighter *fighter);
 void func_00203C88(Fighter *fighter, u64 mask);
 s32 FightClock_Mod(s32 num);
-f32 func_0023FCC8(Fighter *fighter);
+f32 CharaInfo_GetDamageRate(Fighter *fighter);
 
 /* By its place in the order of the team. */
 FighterMember *Fighter_GetMember(Fighter *fighter, s32 idx) {
@@ -216,7 +216,7 @@ s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
         s32 whole = 100;
 
         damage = damage * level / whole;
-        damage = damage * func_0023FCC8(fighter);
+        damage = damage * CharaInfo_GetDamageRate(fighter);
     }
     if (damage <= 0) {
         if (!(bits & 0x10000)) {

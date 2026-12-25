@@ -40,7 +40,7 @@ void func_002605A0(Chara *chara, s32 arg1);
 f32 (*func_00269B80(Chara *chara, s32 part))[4];
 s32 rand(void);
 
-extern CharaWork *D_00387A40;
+extern CharaWork *gCharaModels;
 extern void *D_00387F28; /* mesh that is searched */
 
 s32 BodyHit_Test(Chara *chara, CharaBody *body) {
@@ -74,8 +74,8 @@ void BodyHit_Prepare(void) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < D_00387A40->num; i++) {
-        Chara *chara = &D_00387A40->chara[i];
+    for (i = 0; i < gCharaModels->num; i++) {
+        Chara *chara = &gCharaModels->chara[i];
         CharaContact *contact = &chara->contact;
 
         chara->attackSphereNum = 0;
@@ -131,15 +131,15 @@ void BodyHit_Update(void) {
     s32 j;
 
     BodyHit_Prepare();
-    for (i = 0; i < D_00387A40->num; i++) {
-        Chara *chara = &D_00387A40->chara[i];
+    for (i = 0; i < gCharaModels->num; i++) {
+        Chara *chara = &gCharaModels->chara[i];
 
         CharaContact *contact = &chara->contact;
 
         if (chara->attack.unk1D >= 0) {
-            for (j = 0; j < D_00387A40->num; j++) {
+            for (j = 0; j < gCharaModels->num; j++) {
                 if (j != i) {
-                    Chara *other = &D_00387A40->chara[j];
+                    Chara *other = &gCharaModels->chara[j];
                     CharaContact *otherContact = &other->contact;
                     CharaBody *body = &other->body;
 
@@ -162,7 +162,7 @@ s32 EffectHit_PrepareSphere(EffectHit *hit) {
     func_00294788(&hit->box, &path);
     sceVu0SubVector(hit->move, cur->pos, prev->pos);
     sceVu0Normalize(hit->dir, hit->move);
-    hit->zone = func_00273090(hit->zone, cur->pos);
+    hit->zone = StageZone_FindNear(hit->zone, cur->pos);
     return 1;
 }
 
@@ -172,7 +172,7 @@ s32 EffectHit_PrepareBeam(EffectHit *hit) {
     func_00294788(&hit->box, beam);
     sceVu0SubVector(hit->move, beam->to, beam->from);
     sceVu0Normalize(hit->dir, hit->move);
-    hit->zone = func_00273090(hit->zone, beam->to);
+    hit->zone = StageZone_FindNear(hit->zone, beam->to);
     return 1;
 }
 
@@ -372,7 +372,7 @@ void EffectHit_CharaPass(void) {
         if (EftHit_CanHit(&work->effect[i], 1)) {
             s32 side = effect->side ^ 1;
 
-            if (test[effect->hit.shape](&D_00387A40->chara[side], &work->effect[i].hit)) {
+            if (test[effect->hit.shape](&gCharaModels->chara[side], &work->effect[i].hit)) {
                 s32 isNear = !(work->effect[i].hit.flags & 1) || effect->hit.dist < effect->hit.stageDist;
 
                 if (isNear) {
@@ -675,7 +675,7 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
     case 2:
         break;
     }
-    zone = func_00273248(hit->zone);
+    zone = StageZone_Get(hit->zone);
     StgCol_SetModeAll();
     if (isBig) {
         StgCol_SetModeObjects();
@@ -685,8 +685,8 @@ s32 EffectHit_TestStage(EffectHit *hit, u8 isWeak, u8 isBig) {
             s32 object = StgCol_FirstBit(found.objMask);
 
             if (object >= 0) {
-                if (func_00274630(object, isWeak == 1 ? 1 : 999999)) {
-                    func_00274338(object, ctx.sweep.move);
+                if (StageObj_Hit(object, isWeak == 1 ? 1 : 999999)) {
+                    StageObj_Break(object, ctx.sweep.move);
                     return 0;
                 }
             }

@@ -36,11 +36,11 @@ s32 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
 s32 func_00212878(ComChara *chara);
 f32 Fighter_GetGroundDist(ComChara *chara);
 s32 func_0023BD30(ComChara *chara);
-s32 func_0023D4E0(ComChara *chara, s32 arg1);
-s32 func_0023D740(ComChara *chara, s32 arg1);
-s32 func_0023D9D0(ComChara *chara, s32 arg1);
-s32 func_0023DAE8(ComChara *chara, s32 arg1);
-s32 func_00240FA0(ComChara *chara, s32 arg1);
+s32 Fighter_CanBlast(ComChara *chara, s32 arg1);
+s32 Fighter_CanUseSkill(ComChara *chara, s32 arg1);
+s32 Fighter_CanTransform(ComChara *chara, s32 arg1);
+s32 Fighter_CanFuse(ComChara *chara, s32 arg1);
+s32 Tech_GetKind(ComChara *chara, s32 arg1);
 
 extern ComClock *gFighterSys;
 
@@ -641,31 +641,31 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 114:
-        BOOL(func_0023D740(chara, 0));
+        BOOL(Fighter_CanUseSkill(chara, 0));
     case 115:
-        BOOL(func_0023D740(chara, 1));
+        BOOL(Fighter_CanUseSkill(chara, 1));
     case 116:
-        BOOL(func_0023D4E0(chara, 2));
+        BOOL(Fighter_CanBlast(chara, 2));
     case 117:
-        BOOL(func_0023D4E0(chara, 3));
+        BOOL(Fighter_CanBlast(chara, 3));
     case 118:
-        BOOL(func_0023D4E0(chara, 4));
+        BOOL(Fighter_CanBlast(chara, 4));
     case 119:
-        BOOL(Is4(func_00240FA0(chara, 0)));
+        BOOL(Is4(Tech_GetKind(chara, 0)));
     case 120:
-        BOOL(Is4(func_00240FA0(chara, 1)));
+        BOOL(Is4(Tech_GetKind(chara, 1)));
     case 121:
-        BOOL(Is3(func_00240FA0(chara, 0)));
+        BOOL(Is3(Tech_GetKind(chara, 0)));
     case 122:
-        BOOL(Is3(func_00240FA0(chara, 1)));
+        BOOL(Is3(Tech_GetKind(chara, 1)));
     case 123:
-        BOOL(Is2(func_00240FA0(chara, 0)));
+        BOOL(Is2(Tech_GetKind(chara, 0)));
     case 124:
-        BOOL(Is2(func_00240FA0(chara, 1)));
+        BOOL(Is2(Tech_GetKind(chara, 1)));
     case 125:
-        BOOL(Is6Or7(func_00240FA0(chara, 0)));
+        BOOL(Is6Or7(Tech_GetKind(chara, 0)));
     case 126:
-        BOOL(Is6Or7(func_00240FA0(chara, 1)));
+        BOOL(Is6Or7(Tech_GetKind(chara, 1)));
     case 127:
         BOOL(state->around[0] & 0xA);
     case 128:
@@ -689,19 +689,19 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 137:
         BOOL(func_0023BD30(chara));
     case 138:
-        BOOL(func_0023D9D0(chara, 0));
+        BOOL(Fighter_CanTransform(chara, 0));
     case 139:
-        BOOL(func_0023D9D0(chara, 1));
+        BOOL(Fighter_CanTransform(chara, 1));
     case 140:
-        BOOL(func_0023D9D0(chara, 2));
+        BOOL(Fighter_CanTransform(chara, 2));
     case 141:
-        BOOL(func_0023D9D0(chara, 3));
+        BOOL(Fighter_CanTransform(chara, 3));
     case 142:
-        BOOL(func_0023DAE8(chara, 0));
+        BOOL(Fighter_CanFuse(chara, 0));
     case 143:
-        BOOL(func_0023DAE8(chara, 1));
+        BOOL(Fighter_CanFuse(chara, 1));
     case 144:
-        BOOL(func_0023DAE8(chara, 2));
+        BOOL(Fighter_CanFuse(chara, 2));
     case 145:
         BOOL(Com_CheckFlag(com, 0, 0x800));
     case 146:

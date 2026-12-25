@@ -33,7 +33,7 @@ s32 func_0020C410(s32 fighter);
 s32 func_0020C468(s32 fighter);
 s32 func_0020C4C0(s32 fighter);
 s32 func_0020C518(s32 fighter);
-void func_002716B8(s32 a, s32 b);
+void GsReg_SetZbuf(s32 a, s32 b);
 void func_002A0818(s32 value);
 s32 func_002A0C10(void);
 s32 func_002A0C40(void);                               /* lines of the text (guess) */
@@ -628,5 +628,5 @@ void Menu_DrawName(s32 x, s32 y, s32 idx, f32 alpha, s32 align) {
     func_002A0F68(x, y, text);
     func_002A13E8();
     func_002A0818(old);
-    func_002716B8(0xE0, 1);
+    GsReg_SetZbuf(0xE0, 1);
 }

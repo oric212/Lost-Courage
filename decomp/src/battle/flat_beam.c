@@ -190,7 +190,7 @@ void FlatBeam_DrawBand(EftTask *task) {
     s32 num;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     Vec3_Sub(side, work->param.pos, eye);
     Vec3_Cross(side, work->param.dir, side);
     Vec3_Normalize(side, side);
@@ -297,7 +297,7 @@ void FlatBeam_Draw(EftTask *task) {
 
     if (!(work->flags & BEAM_ONE_VIEW) || BtlScene_IsCharInView(work->param.side)) {
         Vu0Cur_Push();
-        Vu0Cur_LoadMtx(D_00387A34->toScreen);
+        Vu0Cur_LoadMtx(gCamera->toScreen);
         FlatBeam_DrawBand(task);
         Vu0Cur_Pop();
     }

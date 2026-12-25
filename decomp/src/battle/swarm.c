@@ -957,7 +957,7 @@ void Swarm_DrawStrips(SwarmWork *work, SwarmParam *param, SwarmDesc *desc) {
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].z = 1.0f;
         st[i].w = 0.0f;
@@ -1074,7 +1074,7 @@ void Swarm_DrawClipped(SwarmWork *work, SwarmParam *param, SwarmDesc *desc) {
     s32 num;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].z = 1.0f;
         st[i].w = 1.0f;
@@ -1211,7 +1211,7 @@ void Swarm_DrawSprite(SwarmWork *work, SwarmPart *part, f32 width, f32 height, E
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    f32 viewScale = D_00387A34->scale;
+    f32 viewScale = gCamera->scale;
     f32 roll;
     s32 x;
     s32 y;
@@ -1230,7 +1230,7 @@ void Swarm_DrawSprite(SwarmWork *work, SwarmPart *part, f32 width, f32 height, E
     pos[1] = part->pos[1];
     pos[2] = part->pos[2];
     pos[3] = 1.0f;
-    func_00312F18(at, D_00387A34->toScreen, pos, 1);
+    func_00312F18(at, gCamera->toScreen, pos, 1);
     order = at[2] >> 8;
     w = width * 32.0f;
     h = height * 32.0f;
@@ -1370,7 +1370,7 @@ void Swarm_Draw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     switch (desc->shape) {
     case 1:
         Swarm_DrawSquares(work, param);

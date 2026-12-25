@@ -55,14 +55,14 @@ typedef struct {
 #define CHARA_ID(fighter) (((VoiceChara *)(fighter)->chara)->id)
 
 /* Matrix of the camera. */
-extern VuMtx *D_00387A34;
+extern VuMtx *gCamera;
 
 f32 Vec_Length(f32 *v); /* length */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 void func_00207208(Fighter *fighter, s32 arg1);
 s32 func_00210D98(Fighter *fighter);
-s32 func_00241B58(Fighter *fighter, s32 attack);
+s32 Large_GetKiBurn(Fighter *fighter, s32 attack);
 s32 func_0025FBE8(Chara *chara, s64 mark);
 void func_00267550(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
 void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
@@ -104,7 +104,7 @@ void FighterVoice_GetPlace(f32 *pos, s32 *volume, s32 *pan) {
         *pan = PAN_MIDDLE;
         return;
     }
-    sceVu0InversMatrix(view, *D_00387A34);
+    sceVu0InversMatrix(view, *gCamera);
     sceVu0SubVector(way, pos, view[3]);
     dist = Vec_Length(way);
     sceVu0CopyVector(dir, view[2]);
@@ -254,7 +254,7 @@ void Fighter_UpdateAttackVoice(Fighter *fighter) {
         case 2:
         case 3:
         case 4:
-            if (func_00241B58(fighter, attack) > 0) {
+            if (Large_GetKiBurn(fighter, attack) > 0) {
                 if (func_00210D98(fighter) & 0x80) {
                     isOn = 0;
                 } else {

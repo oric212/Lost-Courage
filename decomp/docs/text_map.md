@@ -315,7 +315,23 @@ The borders between these four are guesses, from their work variables and caller
 | 0x24BED8 | 0x24C148 | `src/screen/screen_line.c` (the moving line "mc_line") |
 | 0x24C148 | 0x250BF0 | `src/screen/chara_edit.c` (a character's items, fighting style and password) |
 
-The next borders, from the work pointers: 0x250BF0, 0x251100, 0x253BE8, 0x256360, 0x256E60, 0x258418, 0x259378.
+| 0x250BF0 | 0x251100 | `src/screen/item_text.c` (the window with an item's text) |
+| 0x251100 | 0x253BE8 | `src/screen/item_list.c` (list of the items, also to choose one) |
+| 0x253BE8 | 0x256360 | `src/screen/team_select.c` (putting a team together against a given one) |
+
+The next borders, from the work pointers: 0x256E60, 0x258418, 0x259378, 0x25A060.
+
+### Cameras and models
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x25A060 | 0x25AFE0 | `src/battle/cam_anim.c` (recorded cameras) |
+| 0x25AFE0 | 0x25B860 | `src/gfx/camera.c` (matrices of a camera) |
+| 0x25B860 | 0x25BB38 | `src/battle/scene_cam.c` (the camera of the scripted scenes) |
+| 0x25BB38 | 0x25C228 | `src/battle/battle_view.c` (the two views, whole or split screen) |
+| 0x25C228 | 0x25C618 | `src/battle/cam_shake.c` (shaking; its borders are a guess) |
+| 0x25C618 | 0x25CC80 | `src/battle/free_cam.c` (a camera moved with the pad) |
+| 0x25CC80 | 0x25E2D0 | `src/battle/chara_model.c` (takes a fighter's model file apart; the original file goes on) |
 
 ### Moving pictures of the menus
 

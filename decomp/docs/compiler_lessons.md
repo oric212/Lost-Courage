@@ -115,6 +115,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `slti` twice for a range, where `if (a < x || a > y)` gives `sltiu`: a `switch` that lists every value (`func_002306F8`).
 - Two arms of a `switch` with the same end are merged, but not in the original: set the variable first in its arm, not last (`func_0023B1B8`).
 - A comparison `slti` with a value that no case seems to need: the higher cases exist and hold only `break` (`func_0023A258`).
+- Only the instructions that load from the jump table stand in another order: it depends on the names and declarations in front of the function, not on its own code. Include another header, or change a declaration (`func_00233FE8`). No other kind of difference was found to depend on this.
 
 ## Loops
 
@@ -146,6 +147,10 @@ How a loop is entered and left, its counters, lists.
 - `sw a0,0(sp)` that nothing reads: a list walked with `for (link = &list; *link != NULL; link = &item->next)`, where `list` is the parameter (`SimList_GetLast`).
 - `while (1) { if (i >= n) break; ... i++; }` keeps the test at the top; `for` copies it to the end (`movie_sprite.c`).
 - The outer and the inner counter use each other's registers: declare the inner one for the whole function and share it between the loops (`CharaEdit_Draw`).
+- A loop over an array with one element keeps the call inside from becoming a tail call (`ItemText_Step`).
+- `while ((x = f()) == NULL) { }` tests the result, `do { x = f(); } while (x == NULL)` reads `x` again (`TeamSelect_Init`).
+- A loop over 16 steps that counts up instead of down: the store goes through a structure (`out[j].a`), not `out[j * 4 + 3]`.
+- Constants calculated behind the loop's first branch: write the whole index inside the loop, without a running variable (`CharaModel_NumberColors`).
 
 ## Exchanged registers
 
@@ -217,6 +222,7 @@ Where a constant is loaded, and how often.
 - `li s0,10000` behind a call, used only once: a local constant that is set before the call (`fighter_wish.c`).
 - `li 1` in front of a branch: `x = 0; if (c) { x = 1; }` (`fighter_wish.c`).
 - Floats in `.sdata` that nothing reads, with the same values in `.lit4`: `const f32` globals (`body_sim.c`).
+- `x = v == 0.0f ? usual : v` instead of `if` / `else`: constant and value share a register, and 0 is loaded again for each test (`CharaModel_Setup`).
 
 ## Arithmetic
 
@@ -297,6 +303,9 @@ Floats, rounding, division, the order of terms.
 - The offset of an array element's field split into a constant for the address and a remainder of less than 16 in the load (`320` and `4(v0)`): the element's type is aligned to 16 (`Pad`, `CharaEdit_Control`).
 - `i = flags & 1` where the original selects between two constants with `movz`: the flags are unsigned (`GameEdit.flags`).
 - `ids[i * 2]` instead of `*ids; ids += 2` keeps a loop from being counted down (`movie_shape.c`).
+- `base + offset` where ours adds `offset + base`: keep the address in a local variable before reading a field through it (`TeamSelect_SetFaces`).
+- An index with one part behind `?:`: write the common part outside of it, `item[top + (isChoice ? line - 1 : line)]` (`ItemList_Draw`).
+- `beqz; move $a0,$v0` before a pointer is used: test the global itself, then read it into the local variable.
 
 ## Bits, bytes and 64-bit values
 
@@ -373,6 +382,7 @@ Order of arguments, prototypes, tail calls.
 - Two calls that differ only in a constant stay apart: an inline getter with a local, `if`/`else` and one `return` (`GetOther` in `fighter_other.c`).
 - The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).
 - A sum whose result is not used keeps a last call from becoming a jump and changes the order (`Movie_Open`).
+- `slti $v1` where the original has `slti $v0`, just behind a call: the called function has no prototype in ours, so its unused result keeps `$v0`. `-Wimplicit` lists such calls (`TeamSelect_Draw`).
 
 ## Structures and the stack
 
@@ -398,6 +408,7 @@ Alignment, copies, frame size.
 - `memset` of two bytes as a real call: the size is a variable (`fighter_move.c`).
 - A copied structure whose registers are off by one from the source's address on: `memcpy` in place of the assignment, or the reverse. Both occur in one file (`CharaEdit_Init`, `CharaEdit_TakeNew`).
 - A small array that lands in another slot than in the original: its size is wrong. A block's variables take the first free slot that they fit into (`digit[8]` in `CharaEdit_Draw`).
+- Local arrays in separate blocks do not share their place, so a frame that is too large can mean one array used for two purposes: the text in the last loop of `TeamSelect_Draw` stands in the array of clips.
 
 ## Order of instructions
 
@@ -421,6 +432,7 @@ Stores, loads and delay slots that stand elsewhere.
 - A global set in the delay slot of `memset`: `D = alloc(); memset(D, ...)`, not `D = memset(alloc(), ...)` (`fighter.c`).
 - `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
 - `do { } while (0)` around a block moves what stands in the delay slots.
+- The four fields of a rectangle: `top`, `bottom = top + 64`, `left`, `right = left + 64` (`ItemList_Draw`, `TeamSelect_Draw`).
 
 ## Packets for the graphics chip
 

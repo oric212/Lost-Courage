@@ -42,16 +42,16 @@ typedef struct {
     StateView *view;
 } StateViewWork;
 
-extern StateViewWork *D_00387A38;
+extern StateViewWork *gBattleView;
 
 s32 Fighter_IsDown(Fighter *fighter);
 void func_0028C810(s32 port, s32 large, s32 small); /* sets the motors */
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
 s32 func_0023F4D8(Fighter *fighter, s32 arg1, s32 idx);
-s32 func_002411E0(Fighter *fighter, s32 attack);
-s32 func_002412A0(Fighter *fighter, s32 attack, u8 arg2); /* the damage of an attack */
-s32 func_002413C0(Fighter *fighter, s32 attack, u8 arg2);
+s32 Large_GetFlags(Fighter *fighter, s32 attack);
+s32 Large_GetDamage(Fighter *fighter, s32 attack, u8 arg2); /* the damage of an attack */
+s32 Large_GetGuardDamage(Fighter *fighter, s32 attack, u8 arg2);
 f32 func_00241B20(Fighter *fighter, s32 attack);
 
 s32 func_00212320(Fighter *fighter) {
@@ -92,16 +92,16 @@ s32 func_00212408(Fighter *fighter, s32 attack, u8 arg2, u8 arg3) {
     s32 damage;
 
     if (arg2) {
-        damage = func_002413C0(fighter, attack, arg3);
+        damage = Large_GetGuardDamage(fighter, attack, arg3);
     } else {
-        damage = func_002412A0(fighter, attack, arg3);
+        damage = Large_GetDamage(fighter, attack, arg3);
     }
     if (Fighter_IsBit(fighter, 7, 0x20000)) {
         damage -= damage * 4 / 10;
     } else if (Fighter_IsBit(fighter, 0, 0x800) && attack != 4) {
         damage += damage / 5;
     }
-    if (func_002411E0(fighter, attack) & 0x40000) {
+    if (Large_GetFlags(fighter, attack) & 0x40000) {
         f32 power = *(f32 *)&fighter->unkAC4[0];
 
         if (power > 0.0f) {
@@ -193,7 +193,7 @@ s32 func_002127C0(Fighter *fighter) {
     if (gBattle->flags & BATTLE_FLAG_SPLIT) {
         return 1;
     }
-    return fighter->side == D_00387A38->view->side;
+    return fighter->side == gBattleView->view->side;
 }
 
 /* Is it out of health? */

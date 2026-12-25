@@ -130,12 +130,12 @@ s32 func_0020A700(s32 side);
 s32 func_0020A758(s32 side);
 s32 func_0020A7D0(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-f32 func_00272FA8(void); /* radius of the stage */
-f32 func_00273000(void); /* the stage's highest place */
-f32 func_00273048(void); /* its lowest */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
+f32 Stage_GetTop(void); /* the stage's highest place */
+f32 Stage_GetBottom(void); /* its lowest */
 void func_0029D920(f32 (*mtx)[4]);
 
-extern WallCamera *D_00387A34;
+extern WallCamera *gCamera;
 
 void EdgeWallSet_Update(EftTask *task);
 void EdgeWallSet_Init(EftTask *task, void *param);
@@ -436,7 +436,7 @@ void Wall_DrawFront(Wall *wall) {
     s32 i;
 
     func_0029D920(mtx.m);
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < wall->quadNum; i++) {
         quad = &wall->quad[i];
         idx = quad->idx;
@@ -478,9 +478,9 @@ void EdgeWall_TaskInit(EftTask *task, void *param_) {
         edge->scale = 0.7f;
     }
     edge->bodyRadius = func_00209730(param->side, pos);
-    edge->radius = func_00272FA8() + setting->radius;
-    edge->top = setting->top - func_00273000();
-    edge->height = func_00273048() - edge->top;
+    edge->radius = Stage_GetInnerRadius() + setting->radius;
+    edge->top = setting->top - Stage_GetTop();
+    edge->height = Stage_GetBottom() - edge->top;
     edge->front.scrollU = 0.0f;
     edge->front.scrollV = 0.0f;
     edge->back.scrollU = 0.0f;

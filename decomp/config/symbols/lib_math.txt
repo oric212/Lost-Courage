@@ -32,6 +32,8 @@ tanf = 0x0030D580; // type:func // guess
 acosf = 0x0030D5F8; // type:func // guess
 asinf = 0x0030D610; // type:func // guess
 sceVu0ScaleVectorXYZ = 0x00312FB0; // type:func
+// 0x312888: the same as RotMatrixY and Z beside it, for the first axis.
+sceVu0RotMatrixX = 0x00312888; // type:func
 sceVu0RotMatrixY = 0x00312930; // type:func
 // libgcc: the matching LightFx_Init converts its float colours to u64 with it.
 __fixunssfdi = 0x00321BD8; // type:func

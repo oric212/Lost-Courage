@@ -123,8 +123,8 @@ s32 func_0020B268(s32 side);
 void func_0029D920(VuMtx mtx);
 f32 Vec_Length(f32 *v); /* the length */
 
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
-extern BubbleView *D_00387A38;
+extern VuMtx *gCamera; /* the camera: from the world to the view */
+extern BubbleView *gBattleView;
 extern VuVec D_00344BE0;
 extern BubbleWork *gBubble;
 
@@ -227,7 +227,7 @@ void Bubble_LoadTexture(EftTask *task) {
 
 void Bubble_Draw(EftTask *task) {
     if (StageEft_IsVisible()) {
-        sceVu0InversMatrix(gBubble->mtx, *D_00387A34);
+        sceVu0InversMatrix(gBubble->mtx, *gCamera);
         gBubble->mtx[3][0] = gBubble->mtx[3][1] = gBubble->mtx[3][2] = 0.0f;
         BubbleList_Draw(gBubble->first);
     }
@@ -337,7 +337,7 @@ void Bubble_EmitBurst(s32 side, s32 num) {
 
 /* Somewhere in front of a camera. */
 void Bubble_EmitView(s32 view) {
-    BubbleView *cam = &D_00387A38[view];
+    BubbleView *cam = &gBattleView[view];
     VuVec pos;
     VuVec move;
     VuMtx mtx;
@@ -415,7 +415,7 @@ void Bubble_UpdateViews(void) {
     num = (gBattle->flags & BATTLE_FLAG_SPLIT) ? 2 : 1;
     side = gBubble->side;
     for (i = 0; i < num; i++) {
-        if (!(D_00387A38[i].pos[1] < height)) {
+        if (!(gBattleView[i].pos[1] < height)) {
             gBubble->timer[i] += (rand() & 3) ? 0.05f : 0.1f;
             if (gBubble->timer[i] > 1.0f) {
                 gBubble->timer[i] -= 1.0f;
@@ -553,7 +553,7 @@ s32 Bubble_Move(Bubble *bubble) {
     if (bubble->pos[1] - bubble->size * 0.5f < height) {
         return 1;
     }
-    if (bubble->view != -1 && D_00387A38[bubble->view].pos[1] < height) {
+    if (bubble->view != -1 && gBattleView[bubble->view].pos[1] < height) {
         return 1;
     }
     return 0;

@@ -12,10 +12,13 @@
 /* Values of game's unk1C: which menu this is. */
 #define SCREEN_KIND_29 0x29
 #define SCREEN_KIND_37 0x37
+#define SCREEN_KIND_38 0x38
 
 #define LIST_COLUMNS 7
 #define LIST_MAX 140
+#define CHARA_NONE 0x83
 #define CHARA_84 0x84
+#define CHARA_LOCKED 0x85
 
 typedef struct {
     s32 id;
@@ -33,7 +36,9 @@ typedef struct {
     u8 unkC[4];
     s32 max; /* how many the player can have */
     s32 unk14;
-    u8 unk18[0x10];
+    u8 unk18[8];
+    s32 text2; /* 0x20: its texts in the window of item_text.c */
+    s32 text3;
     s32 param; /* number of its values, negative: none */
     s32 expMax;
 } Item; /* 0x30 */
@@ -57,6 +62,7 @@ typedef struct {
 
 #define DIGIT_BLANK 10
 #define DIGIT_DASH 11 /* guess */
+#define DIGIT_TIMES 12 /* the sign in front of a number */
 #define DIGIT_END 0xFF
 
 typedef struct {
@@ -75,9 +81,15 @@ void CharaList_MoveUp(CharaEntry *entry, s32 *column, s32 *row, s32 rows);
 void ScreenText_DrawFit225(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align);
 void ScreenText_DrawFit212(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align);
 void ScreenText_DrawFit(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max);
+void ScreenText_DrawFitColor(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max,
+                             u32 color, u32 shadow);
+void ScreenText_Draw(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align);
+void ScreenText_DrawColor(Movie *movie, MovieRef *ref, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, u32 color,
+                          u32 shadow);
 void Digits_SetZeros(u8 *digit, s32 value, s32 num, s32 isZeros);
 void Digits_Draw(Movie *movie, MovieRef *ref, s32 x, s32 y, MovieRect *font, u8 *digit);
 u64 Items_AddParams(Item *item, ItemParam *param, SaveSlot *slot, s32 *value, s32 max);
+s32 Items_CanCarry(s32 id, s32 chara, Item *item);
 s32 Items_SumParams(s32 *value);
 
 void func_00286568(ScreenTex **tex, u32 *data, u32 *base); /* makes a texture ready */

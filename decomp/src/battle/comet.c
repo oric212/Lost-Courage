@@ -757,7 +757,7 @@ void Comet_DrawRibbon(CometWork *work, CometParam *param, CometPart *part, Comet
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     step = 1.0f / (part->tailNum - 1);
     to += step;
     for (i = 0; i < 4; i++) {
@@ -904,7 +904,7 @@ void Comet_DrawTailStrips(CometWork *work, CometParam *param, CometPart *part, C
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].x = i % 2;
         st[i].y = i / 2;
@@ -1020,7 +1020,7 @@ void Comet_DrawStrips(CometWork *work, CometParam *param, CometDesc *desc) {
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].x = i % 2;
         st[i].y = i / 2;
@@ -1145,7 +1145,7 @@ void Comet_DrawClipped(CometWork *work, CometParam *param, CometDesc *desc) {
     s32 num;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].x = i % 2;
         st[i].y = i / 2;
@@ -1290,7 +1290,7 @@ void Comet_DrawSprite(CometWork *work, CometPart *part, f32 width, f32 height, E
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    f32 viewScale = D_00387A34->scale;
+    f32 viewScale = gCamera->scale;
     s32 x;
     s32 y;
     s32 z;
@@ -1308,7 +1308,7 @@ void Comet_DrawSprite(CometWork *work, CometPart *part, f32 width, f32 height, E
     pos[1] = part->pos[1];
     pos[2] = part->pos[2];
     pos[3] = 1.0f;
-    func_00312F18(at, D_00387A34->toScreen, pos, 1);
+    func_00312F18(at, gCamera->toScreen, pos, 1);
     order = at[2] >> 8;
     w = width * 32.0f;
     h = height * 32.0f;
@@ -1485,7 +1485,7 @@ void Comet_Draw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     switch (desc->shape) {
     case 1:
         Comet_DrawSquares(work, param);

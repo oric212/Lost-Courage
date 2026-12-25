@@ -47,7 +47,7 @@ void func_0028B908(void *packet, s32 num);
 void func_0028C760(void);
 void func_0028C778(void);
 void func_0028C790(void);
-void func_002712B0(s32 field, s32 isOn);
+void GsReg_ShowBuffer(s32 field, s32 isOn);
 s32 File_VblankCallback(s32 cause);
 void sceGsSwapDBuff(void *db, s32 frame);
 
@@ -88,7 +88,7 @@ void Gfx_InitField(void) {
 void Gfx_ShowFrame(void) {
     func_0028C778();
     sceGsSwapDBuff(&D_003B0850.db, D_003B0850.frame);
-    func_002712B0(D_003B0850.field, 1);
+    GsReg_ShowBuffer(D_003B0850.field, 1);
     sceGsSyncPath(0, 0);
 }
 

@@ -553,9 +553,9 @@ void Flash_MakeMtx(VuMtx out, f32 *dir, f32 *side, f32 *pos) {
     f32 dotSide;
     f32 rate = 0.0f;
 
-    eye[0] = (*(VuMtx *)D_00387A34)[0][2];
-    eye[1] = (*(VuMtx *)D_00387A34)[1][2];
-    eye[2] = (*(VuMtx *)D_00387A34)[2][2];
+    eye[0] = (*(VuMtx *)gCamera)[0][2];
+    eye[1] = (*(VuMtx *)gCamera)[1][2];
+    eye[2] = (*(VuMtx *)gCamera)[2][2];
     eye[3] = 1.0f;
     dot = Vec3_Dot(eye, dir);
     if (dot < 0.0f) {
@@ -720,7 +720,7 @@ void Flash_DrawParts(FlashWork *work, FlashParam *param) {
 
 void Flash_DrawAll(FlashWork *work, FlashParam *param) {
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     Flash_DrawParts(work, param);
     Vu0Cur_Pop();
 }

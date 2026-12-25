@@ -15,7 +15,7 @@ typedef struct {
     u8 unk60[0x18520];
 } ComboChar; /* 0x18580 */
 
-extern ComboChar **D_00387A40;
+extern ComboChar **gCharaModels;
 
 void func_0029BAC0(HudTimer *timer, f32 seconds, f32 start, f32 end);
 s32 func_0029BAF8(HudTimer *timer); /* 1: is over */
@@ -140,7 +140,7 @@ s32 HudMessage_Update(Sprite *dst, HudMessage *msg) {
             x = 504;
         }
         y = mtx[3][1] + 9.0f;
-        Menu_SetUnk1C((*D_00387A40)[msg->fighter].unk5C);
+        Menu_SetUnk1C((*gCharaModels)[msg->fighter].unk5C);
         switch (msg->step) {
         case 0:
             func_0029BAC0(&msg->timer, 0.1f, 0.0f, 1.0f);

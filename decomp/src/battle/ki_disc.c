@@ -197,7 +197,7 @@ s32 func_0020A440(s32 side); /* sees the other side */
 s32 func_0020A540(s32 side);
 s32 func_0020ABE0(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-f32 func_00272FA8(void); /* radius of the stage */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void sceVu0ApplyMatrix(f32 *out, VuMtx mtx, f32 *in);
@@ -742,7 +742,7 @@ s32 KiDisc_Fly(KiDiscWork *work) {
     if (work->time <= limit) {
         return 1;
     }
-    radius = func_00272FA8() + 50.0f;
+    radius = Stage_GetInnerRadius() + 50.0f;
     limit = radius * radius;
     if (work->pos[0] * work->pos[0] + work->pos[2] * work->pos[2] > limit) {
         return 1;
@@ -918,7 +918,7 @@ void DiscPuff_DrawAll(DiscPuff *first, f32 *pos) {
     DiscPuff *puff;
 
     func_0029D920(mtx);
-    sceVu0InversMatrix(view, (f32(*)[4])D_00387A34);
+    sceVu0InversMatrix(view, (f32(*)[4])gCamera);
     view[3][0] = view[3][1] = view[3][2] = 0.0f;
     for (puff = first; puff != NULL; puff = puff->next) {
         if (puff->isShown) {

@@ -192,7 +192,7 @@ void func_0029D920(VuMtx mtx);
 void Break_ApplyMtx(f32 *out, VuMtx mtx, f32 *in);
 f32 sinf(f32 angle);
 
-extern SurfaceCamera *D_00387A34;
+extern SurfaceCamera *gCamera;
 
 void Surface_Init(EftTask *task, void *param);
 void Surface_Term(EftTask *task);
@@ -467,19 +467,19 @@ s32 Surface_IsBoxVisible(VuMtx mtx, f32 *min, f32 *max) {
             count[4]++;
         } else {
             side = 0x20;
-            if (pos[0] < D_00387A34->left) {
+            if (pos[0] < gCamera->left) {
                 side |= 1;
                 count[0]++;
             }
-            if (pos[0] > D_00387A34->right + 1) {
+            if (pos[0] > gCamera->right + 1) {
                 side |= 2;
                 count[1]++;
             }
-            if (pos[1] < D_00387A34->top) {
+            if (pos[1] < gCamera->top) {
                 side |= 4;
                 count[2]++;
             }
-            if (pos[1] > D_00387A34->bottom + 1) {
+            if (pos[1] > gCamera->bottom + 1) {
                 side |= 8;
                 count[3]++;
             }
@@ -523,7 +523,7 @@ void Surface_DrawParts(void) {
     memset(litTex0, 0, sizeof(litTex0));
     ViewClip_Init();
     gSurface->planes = ViewClip_GetPlanes();
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     func_00276478(&height);
     eye[1] = height;
     bright = Stage_GetBrightness();
@@ -658,8 +658,8 @@ void Surface_DrawEffectView(void) {
     tex = gSurface->model->tex;
     part = gSurface->model->part;
     partNum = gSurface->model->partNum;
-    if (D_00387A34 != NULL) {
-        Mtx_InverseRT(view, *(VuMtx *)D_00387A34);
+    if (gCamera != NULL) {
+        Mtx_InverseRT(view, *(VuMtx *)gCamera);
         Vec4_Copy(eye, view[3]);
     }
     ViewClip_Init();
@@ -1090,7 +1090,7 @@ void Surface_RenderPalettes(void) {
     memset(light->specular.data, 0, PALETTE_SIZE);
     sceVu0UnitMatrix(mtx);
     if (!(gBattle->flags & 2)) {
-        sceVu0CopyMatrix(mtx, *(VuMtx *)D_00387A34);
+        sceVu0CopyMatrix(mtx, *(VuMtx *)gCamera);
     } else {
         mtx[1][2] = 0.5f;
     }

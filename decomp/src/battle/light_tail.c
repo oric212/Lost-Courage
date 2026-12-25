@@ -297,8 +297,8 @@ void LightTail_Draw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
+    Vec4_Copy(eye, gCamera->pos);
     cur = tail->point;
     for (i = 0; i < tail->pointNum - 1; i++) {
         s32 tex = TEX_MIDDLE;
@@ -409,7 +409,7 @@ void LightTail_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 width, 
     w *= 0.0625f;
     h *= 0.0625f;
     Vec4_Set(center, x, y, z, 1.0f);
-    Vec4_Sub(dir, D_00387A34->pos, center);
+    Vec4_Sub(dir, gCamera->pos, center);
     Vec3_Normalize(dir, dir);
     Mtx_MakeFromDirDown(mtx, dir, angle);
     Vec4_Set(&pos[0].x, -w, -h, 0.0f, 1.0f);
@@ -421,7 +421,7 @@ void LightTail_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 width, 
         Vec3_Add(&pos[i].x, &pos[i].x, center);
         pos[i].w = 1.0f;
     }
-    Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, (VuVec *)pos, 4, 1);
+    Mtx_ProjectPoints(screen[0], gCamera->toScreen, (VuVec *)pos, 4, 1);
     if (ClipPoly_IsOffScreen(screen[0]) || ClipPoly_IsOffScreen(screen[1]) || ClipPoly_IsOffScreen(screen[2]) ||
         ClipPoly_IsOffScreen(screen[3])) {
         return;

@@ -2,7 +2,10 @@
 #include "battle/battle_work.h"
 #include "battle/screen_fade.h"
 #include "game/game_work.h"
+#include "gfx/gfx_frame.h"
 #include "gfx/movie.h"
+#include "screen/chara_edit.h"
+#include "screen/item_text.h"
 #include "screen/pass_view.h"
 #include "screen/screen_list.h"
 #include "sys/file.h"
@@ -125,8 +128,6 @@ CharaEdit *gCharaEdit = NULL;
 extern s32 D_003876AC;
 
 s32 Voice_FadeOut(void);
-void Gfx_ShowFrame(void);
-void Gfx_WaitVsync(void);
 void func_00277E70(ScreenTex *tex, s32 a, s32 b);
 void func_0028B090(void);
 void func_0028B218(void);
@@ -135,14 +136,6 @@ void func_00297978(void);
 void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
-
-/* The window with an item's text (0x250BF0). */
-void func_00250BF0(u32 *archive);
-void func_00250D90(void);
-void func_00250DC0(s32 item);
-void func_00251030(s32 rate);
-void func_00251088(void);
-void func_002510E0(void);
 
 /* The window with a question (0x29BB88). */
 void func_0029BB88(u32 *archive, u32 *text);
@@ -483,7 +476,7 @@ void CharaEdit_Init(s32 idx) {
     gCharaEdit->item = (Item *)(ARCHIVE_PART(gCharaEdit->archive, 27) + 1);
     gCharaEdit->param = (ItemParam *)(ARCHIVE_PART(gCharaEdit->archive, 28) + 1);
     gCharaEdit->info = gBattle->files.unk4;
-    func_00250BF0(ARCHIVE_PART(gCharaEdit->archive, 29));
+    ItemText_Init(ARCHIVE_PART(gCharaEdit->archive, 29));
     if (gGameWork->unk1C != SCREEN_KIND_29) {
         func_0029BB88(ARCHIVE_PART(gCharaEdit->archive, 26), gCharaEdit->unk20);
     }
@@ -553,7 +546,7 @@ void CharaEdit_Term(void) {
     if (gGameWork->unk1C != SCREEN_KIND_29) {
         func_0029BD28();
     }
-    func_00250D90();
+    ItemText_Term();
     for (i = 0; i < EDIT_MOVIES; i++) {
         if (EDIT_SKIPS_MOVIE(i)) {
             continue;
@@ -918,7 +911,7 @@ void CharaEdit_Step(void) {
         }
         Movie_Step(&gCharaEdit->movie[i]);
     }
-    func_002510E0();
+    ItemText_Step();
     if (gGameWork->unk1C != SCREEN_KIND_37) {
         PassView_Step();
     }
@@ -935,27 +928,18 @@ void CharaEdit_FadeOut(void) {
 #define SE_TURN 8
 #define EDIT_SOUND(a, se) func_00297FE0(a, se, 0x40, 0x40, 1)
 
-#define PAD_L 0x80
-#define PAD_R 0x20
-#define PAD_UP 0x10
-#define PAD_DOWN 0x40
-#define PAD_CROSS 0x4000
-#define PAD_CIRCLE 0x2000
-#define PAD_SQUARE 0x8000
-#define PAD_TRIANGLE 0x1000
-
 void CharaEdit_Control(s32 *isEnd) {
     if (!Movie_TakesPad(&gCharaEdit->movie[1])) {
         return;
     }
     switch (gCharaEdit->mode) {
     case EDIT_CHARA:
-        if (gPad[0].repeat & PAD_L) {
+        if (gPad[0].repeat & PAD_LEFT) {
             CharaEdit_ChangeChara();
             CharaList_MoveLeft(gCharaEdit->list[0], &gCharaEdit->column, gCharaEdit->row);
             CharaEdit_Update();
             EDIT_SOUND(0, SE_TURN);
-        } else if (gPad[0].repeat & PAD_R) {
+        } else if (gPad[0].repeat & PAD_RIGHT) {
             CharaEdit_ChangeChara();
             CharaList_MoveRight(gCharaEdit->list[0], &gCharaEdit->column, gCharaEdit->row);
             CharaEdit_Update();
@@ -1102,7 +1086,7 @@ void CharaEdit_Control(s32 *isEnd) {
             }
         } else if (gPad[EDIT_PAD].pressed & PAD_SQUARE) {
             if (EDIT_SLOT.id != 0) {
-                func_00251030(60);
+                ItemText_Open(60);
                 gCharaEdit->mode = EDIT_ITEM_TEXT;
                 EDIT_SOUND(0, SE_OK);
             } else {
@@ -1128,7 +1112,7 @@ void CharaEdit_Control(s32 *isEnd) {
         break;
     case EDIT_ITEM_TEXT:
         if (gPad[EDIT_PAD].pressed & (PAD_SQUARE | PAD_TRIANGLE)) {
-            func_00251088();
+            ItemText_Close();
             gCharaEdit->mode = EDIT_ITEMS;
             EDIT_SOUND(0, SE_BACK);
         }
@@ -1159,7 +1143,7 @@ void CharaEdit_Control(s32 *isEnd) {
             gCharaEdit->flags |= EDIT_NO_CURSOR;
             gCharaEdit->flags |= EDIT_LEAVE;
             gCharaEdit->time = 15;
-            gGameWork->edit.flags |= GAME_EDIT_CANCEL;
+            gGameWork->edit.flags |= GAME_EDIT_RESUME;
             EDIT_SOUND(0, SE_BACK);
         }
         break;
@@ -1219,7 +1203,7 @@ void CharaEdit_Control(s32 *isEnd) {
             EDIT_SOUND(0, SE_MOVE);
         } else if (gPad[0].pressed & PAD_SQUARE) {
             if (EDIT_SLOT.id != 0) {
-                func_00251030(60);
+                ItemText_Open(60);
                 gCharaEdit->mode = EDIT_VIEW_ITEM_TEXT;
                 EDIT_SOUND(0, SE_OK);
             } else {
@@ -1247,7 +1231,7 @@ void CharaEdit_Control(s32 *isEnd) {
         break;
     case EDIT_VIEW_ITEM_TEXT:
         if (gPad[0].pressed & (PAD_SQUARE | PAD_TRIANGLE)) {
-            func_00251088();
+            ItemText_Close();
             gCharaEdit->mode = EDIT_VIEW_ITEMS;
             EDIT_SOUND(0, SE_BACK);
         }
@@ -1326,7 +1310,7 @@ void CharaEdit_Ask(void) {
             gCharaEdit->flags |= EDIT_NO_CURSOR;
             gCharaEdit->flags |= EDIT_LEAVE;
             gCharaEdit->time = 15;
-            gGameWork->edit.flags |= GAME_EDIT_CANCEL;
+            gGameWork->edit.flags |= GAME_EDIT_RESUME;
             gCharaEdit->ask = 0;
         }
         break;
@@ -1336,7 +1320,7 @@ void CharaEdit_Ask(void) {
     func_0029C1E8(1);
 }
 
-/* 0: the player goes back; else an item is to be chosen for the place gGameWork->edit.slot. */
+/* idx: the part of the menus' file. 0: the player goes back; else an item is to be chosen for the place gGameWork->edit.slot. */
 s32 CharaEdit_Run(s32 idx) {
     s32 isItem = 1;
 
@@ -1352,7 +1336,7 @@ s32 CharaEdit_Run(s32 idx) {
         CharaEdit_Step();
         CharaEdit_Draw();
         func_002A0800();
-        func_00250DC0(EDIT_SLOT.id - 1);
+        ItemText_Draw(EDIT_SLOT.id - 1);
         if (gGameWork->unk1C != SCREEN_KIND_37) {
             PassView_Draw();
         }

@@ -247,7 +247,7 @@ void Ribbon_UpdateSides(EftTask *task) {
     RibbonParam *param = &work->param;
     s32 i;
 
-    Mtx_InverseRT(toWorld, *(VuMtx *)D_00387A34);
+    Mtx_InverseRT(toWorld, *(VuMtx *)gCamera);
     for (i = 0; i < work->drawNum; i++) {
         Vec4_Sub(along, work->node[i].pos, work->node[i + 1].pos);
         Vec4_Sub(toEye, toWorld[3], work->node[i].pos);

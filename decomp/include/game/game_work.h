@@ -10,7 +10,11 @@ typedef struct {
     s32 idx; /* the character's place in the list */
     s32 slot;
     s32 item; /* the one chosen in the list */
-    u8 unk14[0x10];
+    /* Where the item list was left. */
+    s32 listKind;
+    s32 listCursor;
+    s32 listTop;
+    s32 listBottom;
     s32 chara;
 } GameEdit; /* 0x28 */
 
@@ -18,7 +22,7 @@ typedef struct {
 #define GAME_EDIT_SIDE_2 2   /* the second player's list and save data */
 #define GAME_EDIT_ITEM 4     /* back from the item list with an item */
 #define GAME_EDIT_NO_ITEM 8  /* back without one (guess) */
-#define GAME_EDIT_CANCEL 0x10
+#define GAME_EDIT_RESUME 0x10 /* the item list opens where it was left */
 #define GAME_EDIT_LOGIC 0x20 /* two entries in the menu, no password (guess) */
 
 /* State outside the battle, allocated once at start-up (Battle_InitWork). */
@@ -33,7 +37,11 @@ typedef struct {
     s32 unk1C;
     u8 unk20[8];
     s32 unk28;
-    u8 unk2C[0x14];
+    struct {
+        u8 unk0[0xC];
+        s32 unkC; /* 0 to 2: how strong the given teams are (guess) */
+        s32 unk10;
+    } unk2C;
     u8 unk40[0x48];
     u8 unk88[0x308];
     s32 unk390[5];

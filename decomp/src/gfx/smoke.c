@@ -71,7 +71,7 @@ void func_00276828(f32 *dir); /* the direction of the light */
 void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 width, u32 height, s32 u, s32 v, s32 texWidth,
                    s32 texHeight, s32 arg13, s32 arg14, TexEntry *tex);
 
-extern SmokeCamera *D_00387A34;
+extern SmokeCamera *gCamera;
 
 void SmokeSet_Init(EftTask *task, void *param);
 void SmokeSet_Term(EftTask *task);
@@ -292,7 +292,7 @@ void Smoke_TaskDraw(EftTask *task) {
     puff = smoke->puff;
     brightness = Stage_GetBrightness();
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->mtx);
+    Vu0Cur_LoadMtx(gCamera->mtx);
     func_00276828(lightDir);
     Vec3_Normalize(lightDir, lightDir);
     Vec4_Set(middle, smoke->param.pos.f[0], smoke->param.pos.f[1] - 50.0f, smoke->param.pos.f[2], 1.0f);

@@ -73,7 +73,7 @@ typedef struct {
 #define LINES(input) ((LineInput *)&(input))
 
 /* Matrix of the camera. */
-extern VuMtx *D_00387A34;
+extern VuMtx *gCamera;
 
 void Voice_Play(s32 id, s32 volume);
 void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
@@ -82,7 +82,7 @@ s32 func_00210D98(Fighter *fighter);
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
-s32 func_002411E0(Fighter *fighter, s32 attack);
+s32 Large_GetFlags(Fighter *fighter, s32 attack);
 s32 func_0025FBE8(Chara *chara, s64 mark);
 f32 Vec_Length(f32 *v); /* length */
 
@@ -102,7 +102,7 @@ void Sound_GetVolumePan(f32 *pos, s32 *volume, s32 *pan, f32 near, f32 far) {
         *pan = PAN_MIDDLE;
         return;
     }
-    sceVu0InversMatrix(view, *D_00387A34);
+    sceVu0InversMatrix(view, *gCamera);
     sceVu0SubVector(way, pos, view[3]);
     dist = Vec_Length(way);
     sceVu0CopyVector(dir, view[2]);
@@ -338,7 +338,7 @@ void func_00210410(Fighter *fighter) {
             func_00297FE0(kind, voice, volume, pan, 0);
         }
         if (func_0025FBE8(fighter->chara, 0x20000)) {
-            if (func_002411E0(fighter, attack) & 0x100) {
+            if (Large_GetFlags(fighter, attack) & 0x100) {
                 if (!(func_00210D98(fighter) & 0x80)) {
                     func_00297FE0(kind, voice + 1, volume, pan, 0);
                 }
@@ -347,7 +347,7 @@ void func_00210410(Fighter *fighter) {
             }
         }
         if (func_0025FBE8(fighter->chara, 0x40000)) {
-            if (func_002411E0(fighter, attack) & 0x200) {
+            if (Large_GetFlags(fighter, attack) & 0x200) {
                 if (!(func_00210D98(fighter) & 0x80)) {
                     func_00297FE0(kind, voice + 2, volume, pan, 0);
                 }

@@ -34,11 +34,11 @@ typedef struct {
     Obj *obj;
 } ObjScene;
 
-extern ObjScene *D_00387A40;
+extern ObjScene *gCharaModels;
 
 s32 func_002623D8(void); /* a free place, or -1 */
-void func_0025E0B8(s32 idx, Obj *obj, ObjDesc *desc);
-void func_0025E190(Obj *obj, s32 arg1);
+void CharaModel_Load(s32 idx, Obj *obj, ObjDesc *desc);
+void CharaModel_Free(Obj *obj, s32 arg1);
 void func_00260A50(Obj *obj);
 void func_00261558(u16 idx, s32 arg1);
 void func_002614E0(u16 idx, s32 anim, s32 arg2);
@@ -55,18 +55,18 @@ s32 EftObj_Create(ObjDesc *desc, void *file) {
     if (idx < 0) {
         return -1;
     }
-    func_0025E0B8(idx, &D_00387A40->obj[idx], desc);
+    CharaModel_Load(idx, &gCharaModels->obj[idx], desc);
     func_00261558(idx, 0);
     EftObj_SetFlag10(idx, 0);
     return idx;
 }
 
 void EftObj_Delete(s32 idx) {
-    func_0025E190(&D_00387A40->obj[idx], 0);
+    CharaModel_Free(&gCharaModels->obj[idx], 0);
 }
 
 void EftObj_Show(s32 idx, u8 isShown) {
-    Obj *obj = &D_00387A40->obj[idx];
+    Obj *obj = &gCharaModels->obj[idx];
 
     if (isShown) {
         obj->flags |= OBJ_IS_SHOWN;
@@ -76,7 +76,7 @@ void EftObj_Show(s32 idx, u8 isShown) {
 }
 
 void EftObj_SetFlag10(s32 idx, u8 isOn) {
-    Obj *obj = &D_00387A40->obj[idx];
+    Obj *obj = &gCharaModels->obj[idx];
 
     if (isOn) {
         obj->flags |= OBJ_FLAG_10;
@@ -91,20 +91,20 @@ void EftObj_SetAnim(s32 idx, s32 anim, s32 arg2) {
 }
 
 void EftObj_SetPos(s32 idx, f32 *pos) {
-    sceVu0CopyVector(D_00387A40->obj[idx].pos, pos);
+    sceVu0CopyVector(gCharaModels->obj[idx].pos, pos);
 }
 
 void EftObj_Update(s32 idx) {
-    func_00260A50(&D_00387A40->obj[idx]);
+    func_00260A50(&gCharaModels->obj[idx]);
 }
 
 void EftObj_SetAngles(s32 idx, f32 *angles) {
-    sceVu0CopyVector(D_00387A40->obj[idx].angles, angles);
+    sceVu0CopyVector(gCharaModels->obj[idx].angles, angles);
 }
 
 /* Places it by a matrix instead of its position and angles. */
 void EftObj_SetMtx(s32 idx, VuMtx mtx) {
-    Obj *obj = &D_00387A40->obj[idx];
+    Obj *obj = &gCharaModels->obj[idx];
 
     Mtx_Copy(obj->mtx, mtx);
     Mtx_InverseRT(obj->inverse, obj->mtx);

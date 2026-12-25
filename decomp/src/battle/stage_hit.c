@@ -494,9 +494,9 @@ s32 StageFx_MakeLeanMtx(VuMtx out, VuPoint dir, VuPoint pos) {
     f32 dot;
     f32 half = 0.0f;
 
-    view[0] = ((VuVec *)D_00387A34)[0][2];
-    view[1] = ((VuVec *)D_00387A34)[1][2];
-    view[2] = ((VuVec *)D_00387A34)[2][2];
+    view[0] = ((VuVec *)gCamera)[0][2];
+    view[1] = ((VuVec *)gCamera)[1][2];
+    view[2] = ((VuVec *)gCamera)[2][2];
     view[3] = 1.0f;
     dot = Vec3_Dot(view, dir.f);
     if (dot < 0.0f) {
@@ -584,14 +584,14 @@ s32 StageFx_MakeUpMtx(VuMtx out, VuPoint dir) {
     VuVec lean;
     f32 dot;
 
-    view[0] = ((VuVec *)D_00387A34)[0][2];
-    view[1] = ((VuVec *)D_00387A34)[1][2];
-    view[2] = ((VuVec *)D_00387A34)[2][2];
+    view[0] = ((VuVec *)gCamera)[0][2];
+    view[1] = ((VuVec *)gCamera)[1][2];
+    view[2] = ((VuVec *)gCamera)[2][2];
     view[3] = 1.0f;
     dot = fabsf(Vec3_Dot(view, dir.f));
-    lean[0] = -((VuVec *)D_00387A34)[0][1] * dot * 0.6f;
-    lean[1] = -((VuVec *)D_00387A34)[1][1] * dot * 0.6f;
-    lean[2] = -((VuVec *)D_00387A34)[2][1] * dot * 0.6f;
+    lean[0] = -((VuVec *)gCamera)[0][1] * dot * 0.6f;
+    lean[1] = -((VuVec *)gCamera)[1][1] * dot * 0.6f;
+    lean[2] = -((VuVec *)gCamera)[2][1] * dot * 0.6f;
     z[0] = dir.f[0] + lean[0];
     z[1] = dir.f[1] + lean[1];
     z[2] = dir.f[2] + lean[2];
@@ -960,7 +960,7 @@ void StageFx_SortListE(void) {
     s32 num = 0;
     s32 i;
 
-    Mtx_InverseRT(camera, (VuVec *)D_00387A34);
+    Mtx_InverseRT(camera, (VuVec *)gCamera);
     part = gStageFx->listE;
     for (i = 0; i < STAGE_FX_E_NUM; i++, part++) {
         part->depth = -1.0f;

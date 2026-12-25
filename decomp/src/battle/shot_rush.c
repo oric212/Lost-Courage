@@ -95,7 +95,7 @@ void Side_GetPos(s32 side, f32 *pos);
 s32 func_0020A440(s32 side);
 void *Fighter_Get(s32 side); /* the fighter in play */
 f32 Fighter_GetGroundDist(void *chara); /* height above the ground */
-f32 func_00272FA8(void); /* radius of the stage */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_0029E208(f32 *out, f32 *in, f32 angle);
 f32 func_0030D658(f32 x, f32 y); /* power */
@@ -466,7 +466,7 @@ void ShotRush_Fire(EftTask *task) {
         pos[1] = 0.0f;
         Vec4_Add(to, to, pos);
         distSq = Vec3_LengthSq(to);
-        radius = func_00272FA8();
+        radius = Stage_GetInnerRadius();
         if (distSq < radius * radius) {
             work->cmd = gRushCmd[1];
             pitch = Rand_FloatRange(-pitchRange - pitchJitter, pitchRange + pitchJitter) + 0.37699108f;

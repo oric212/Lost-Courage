@@ -79,7 +79,7 @@ s32 Side_IsOut(s32 side);
 s32 func_0020B2B8(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 s32 func_0020C688(s32 side);
-s32 func_00271FB0(void);
+s32 Stage_IsUsed(void);
 void func_00274E48(void);
 ModelWork *func_00282498(void);
 
@@ -183,7 +183,7 @@ void BtlScene_Draw(u8 isFirst) {
     if (isFirst) {
         PicTexList_Send();
         Surface_BuildPalettes();
-        if (func_00271FB0()) {
+        if (Stage_IsUsed()) {
             EftTex_SendAll();
         }
         func_001F3D98();
@@ -210,7 +210,7 @@ s32 BtlScene_IsTimeStopped(void) {
     if (gBattle->flags & BATTLE_FLAG_100) {
         isStopped = 1;
     }
-    if (!func_00271FB0()) {
+    if (!Stage_IsUsed()) {
         isStopped = 1;
     }
     return isStopped;
@@ -367,7 +367,7 @@ s32 BtlScene_IsEffectHidden(s32 side, s32 kind) {
             if (func_0020A658(side)) {
                 isHidden = 1;
             }
-            if (!func_00271FB0()) {
+            if (!Stage_IsUsed()) {
                 isHidden = 1;
             }
             break;

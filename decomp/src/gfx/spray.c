@@ -98,7 +98,7 @@ s32 EftHeap_GetCur(void);
 StageEffect *func_002768D8(s32 kind);
 StageSpray *func_00276A28(void);
 
-extern SprayCamera *D_00387A34;
+extern SprayCamera *gCamera;
 
 void Spray_LoadTexture(EftTask *task);
 void Spray_Init(EftTask *parent, void *param);
@@ -255,7 +255,7 @@ void Spray_TaskDraw(EftTask *task) {
 
     if (StageEft_IsVisible()) {
         Vu0Cur_Push();
-        Vu0Cur_LoadMtx(D_00387A34->mtx);
+        Vu0Cur_LoadMtx(gCamera->mtx);
         Spray_DrawDrops(spray, spray->tex->entry[3].tex0);
         Vu0Cur_Pop();
     }
@@ -282,7 +282,7 @@ void Spray_AddDrop(Spray *spray) {
     if (drop == NULL) {
         return;
     }
-    Mtx_InverseRT(view, *(VuMtx *)D_00387A34);
+    Mtx_InverseRT(view, *(VuMtx *)gCamera);
     Vec4_Sub(dir, view[3], spray->param.pos.f);
     Vec3_Normalize(dir, dir);
     Vec3_Cross(side, up, dir);
@@ -376,7 +376,7 @@ void Spray_DrawSprite(f32 *color, f32 *pos, f32 width, f32 height, f32 left, f32
     }
     w = width * size * 0.0625f;
     h = height * size * 0.0625f;
-    Vec4_Sub(dir, D_00387A34->pos, pos);
+    Vec4_Sub(dir, gCamera->pos, pos);
     Vec3_Normalize(dir, dir);
     Mtx_MakeFromDirDown(mtx, dir, angle);
     Vec4_Set((f32 *)&corner[0], -w, -h, 0.0f, 1.0f);

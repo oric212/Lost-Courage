@@ -31,7 +31,7 @@ s32 func_00208508(s32 side);
 s32 func_002085C8(s32 side);
 s32 func_0020C5E8(s32 side);
 s32 func_0020C6D0(s32 side);
-s32 func_0025E068(void);
+s32 CharaModel_FindFree(void);
 void func_00261B18(void);
 void func_00261D30(s32 a);
 void func_00261F38(s32 a, s32 b, u16 side, s32 model, s32 d, s32 e);
@@ -39,8 +39,8 @@ void func_002621B8(s32 a, u16 side, s32 c, s32 d, s32 e);
 void func_00262280(void);
 s32 func_002622F0(void);
 void func_00262330(s32 a, u16 b, u16 c);
-void func_00272070(void);
-void func_002720B8(void);
+void Stage_InitFile(void);
+void Stage_Term(void);
 void func_00277E28(void);
 void func_00277E50(void);
 void func_00280BB0(s32 a);
@@ -179,7 +179,7 @@ s32 BattleTask_LoadItem(BattleTask *task) {
         if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x80)) {
             return 0;
         }
-        slot = func_0025E068();
+        slot = CharaModel_FindFree();
         func_00262330(1, slot, task->unk4);
         func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
@@ -301,7 +301,7 @@ s32 BattleTask_LoadItemBoth(BattleTask *task) {
         if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x4000)) {
             return 0;
         }
-        slot = func_0025E068();
+        slot = CharaModel_FindFree();
         func_00262330(1, slot, task->unk4);
         func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
@@ -386,7 +386,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         }
         File_QueueStep(1);
         StageEft_Clear();
-        func_002720B8();
+        Stage_Term();
         func_00280BB0(1);
         task->state++;
         break;
@@ -447,7 +447,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
             return 0;
         }
         work->flags &= ~0x2000;
-        func_00272070();
+        Stage_InitFile();
         Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();
@@ -476,7 +476,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         break;
     case 1:
         StageEft_Clear();
-        func_002720B8();
+        Stage_Term();
         func_00280BB0(1);
         work = gBattle;
         work->unk4 = File_QueueAdd(work->setup.stageLoaded + 0x3DE7, work->unk4, 1);
@@ -504,7 +504,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
             return 0;
         }
         gBattle->flags &= ~0x2000;
-        func_00272070();
+        Stage_InitFile();
         Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();

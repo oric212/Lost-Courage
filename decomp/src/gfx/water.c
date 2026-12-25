@@ -273,7 +273,7 @@ void func_0029D920(VuMtx mtx);
 void func_00312F80(f32 *out, f32 *a, f32 *b, f32 rate);
 
 extern WaterWork *gWater;
-extern WaterCamera *D_00387A34;
+extern WaterCamera *gCamera;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
 void Water_LoadTexture(void);
@@ -722,7 +722,7 @@ void Water_Draw(EftTask *task) {
     func_0029D920(mtx);
     Vu0Cur_Push();
     Vu0Cur_LoadMtx(mtx);
-    Mtx_InverseRT(gWater->facing, D_00387A34->mtx);
+    Mtx_InverseRT(gWater->facing, gCamera->mtx);
     gWater->facing[3][0] = gWater->facing[3][1] = gWater->facing[3][2] = 0.0f;
     WaterSplash_Draw(gWater->firstSplash);
     WaterTrail_Draw(gWater->firstTrail);
@@ -2514,9 +2514,9 @@ void Water_MakeFacing(VuMtx out, f32 *dir, f32 *pos) {
     f32 dot;
     f32 half = 0.0f;
 
-    view[0] = D_00387A34->mtx[0][2];
-    view[1] = D_00387A34->mtx[1][2];
-    view[2] = D_00387A34->mtx[2][2];
+    view[0] = gCamera->mtx[0][2];
+    view[1] = gCamera->mtx[1][2];
+    view[2] = gCamera->mtx[2][2];
     view[3] = 1.0f;
     dot = sceVu0InnerProduct(view, dir);
     if (dot < 0.0f) {
@@ -2584,7 +2584,7 @@ s32 Water_IsCameraBelow(void) {
     VuMtx mtx;
     f32 height = 0.0f;
 
-    Mtx_InverseRT(mtx, D_00387A34->mtx);
+    Mtx_InverseRT(mtx, gCamera->mtx);
     func_00276478(&height);
     if (mtx[3][1] >= height) {
         return 1;

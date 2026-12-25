@@ -73,7 +73,7 @@ u64 *func_0028B1A8(void);
 void func_0028B1C0(u64 *packet);
 void Break_Project(s32 *out, f32 *in);
 
-extern VuMtx *D_00387A34;
+extern VuMtx *gCamera;
 
 void Snow_Init(EftTask *task, void *param);
 void Snow_Term(EftTask *task);
@@ -338,7 +338,7 @@ void Snow_Draw(EftTask *task) {
     f32 rate;
     s32 i;
 
-    sceVu0InversMatrix(inverse, *D_00387A34);
+    sceVu0InversMatrix(inverse, *gCamera);
     sceVu0ApplyMatrix(eye, inverse, eye);
     sceVu0ApplyMatrix(corner, inverse, corner);
     {

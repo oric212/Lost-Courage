@@ -801,7 +801,7 @@ s32 EmitPart_SetFlatQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, f32 scale, f3
     Vec4_Set(offset, offsetX * half, 0.0f, offsetY * half, 1.0f);
     Vec3_Scale(away, part->pos, scale);
     Vec3_Add(world, away, &pos.x);
-    Vec3_Sub(view, world, D_00387A34->pos);
+    Vec3_Sub(view, world, gCamera->pos);
     Vec4_Set(part->quad[0], -half, 0.0f, -half, 1.0f);
     Vec4_Set(part->quad[1], -half, 0.0f, half, 1.0f);
     Vec4_Set(part->quad[2], half, 0.0f, -half, 1.0f);
@@ -923,14 +923,14 @@ void Emit_DrawSprite(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, s32 moveX, s32
     VuVec pos;
     EmitCorner turned[4];
     VuMtx mtx;
-    f32 camScale = D_00387A34->scale;
+    f32 camScale = gCamera->scale;
     u32 size;
     s32 dx;
     s32 dy;
     s32 i;
 
     Vec4_Set(pos, x, y, z, 1.0f);
-    PROJECT_POINT((s32 *)&center, D_00387A34->toScreen, pos, 1);
+    PROJECT_POINT((s32 *)&center, gCamera->toScreen, pos, 1);
     size = scale * camScale / center.w;
     width = (width * size) >> 12;
     height = (height * size) >> 12;

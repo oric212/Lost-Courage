@@ -96,7 +96,7 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 void func_0029D920(VuMtx mtx);
 
@@ -375,7 +375,7 @@ void EftRay_Draw(Ray *ray) {
     func_0029D920(screen);
     Mtx_StoreIdentity(mtx);
     Mtx_StoreIdentity(view);
-    Mtx_InverseRT(mtx, *D_00387A34);
+    Mtx_InverseRT(mtx, *gCamera);
     mtx[3][0] = 0.0f;
     mtx[3][1] = 0.0f;
     mtx[3][2] = 0.0f;

@@ -95,7 +95,7 @@ typedef struct {
     EftGroup *group;
 } OrbSet;
 
-extern OrbModelWork *D_00387A40;
+extern OrbModelWork *gCharaModels;
 
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
@@ -107,8 +107,8 @@ void func_002088F0(s32 side, f32 *angles);
 void func_00208F18(s32 side, VuMtx mtx, s32 node);
 s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
-void func_0025E0B8(s32 idx, OrbModel *model, OrbModelDesc *desc);
-void func_0025E190(OrbModel *model, s32 a);
+void CharaModel_Load(s32 idx, OrbModel *model, OrbModelDesc *desc);
+void CharaModel_Free(OrbModel *model, s32 a);
 void func_002614E0(u16 idx, s32 anim, s32 mode);
 void func_00261558(u16 idx, s32 a);
 s32 func_002615B0(u16 idx); /* is the motion still going? */
@@ -492,7 +492,7 @@ void Orb_LoadModel(OrbWork *work) {
     memset(slot, 0, sizeof(OrbModelDesc));
     slot->desc.data = param->file;
     idx = func_002623D8();
-    func_0025E0B8(idx, &D_00387A40->model[idx], &slot->desc);
+    CharaModel_Load(idx, &gCharaModels->model[idx], &slot->desc);
     slot->idx = idx;
     Orb_ShowModel(work, 0);
     func_00261558(idx, 0);
@@ -500,11 +500,11 @@ void Orb_LoadModel(OrbWork *work) {
 }
 
 void Orb_FreeModel(OrbWork *work) {
-    func_0025E190(&D_00387A40->model[work->model.idx], 0);
+    CharaModel_Free(&gCharaModels->model[work->model.idx], 0);
 }
 
 void Orb_ShowModel(OrbWork *work, u8 isShown) {
-    OrbModel *model = &D_00387A40->model[work->model.idx];
+    OrbModel *model = &gCharaModels->model[work->model.idx];
 
     if (isShown) {
         model->flags |= 2;
@@ -514,7 +514,7 @@ void Orb_ShowModel(OrbWork *work, u8 isShown) {
 }
 
 void Orb_SetModelFlag10(OrbWork *work, u8 isOn) {
-    OrbModel *model = &D_00387A40->model[work->model.idx];
+    OrbModel *model = &gCharaModels->model[work->model.idx];
 
     if (isOn) {
         model->flags |= 0x10;
@@ -552,7 +552,7 @@ void Orb_UpdateAnim(OrbWork *work) {
 }
 
 void Orb_UpdateModel(OrbWork *work) {
-    OrbModel *model = &D_00387A40->model[work->model.idx];
+    OrbModel *model = &gCharaModels->model[work->model.idx];
     OrbModelNode *node = &model->node;
     VuMtx turn;
     VuMtx mtx;

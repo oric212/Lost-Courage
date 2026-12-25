@@ -92,8 +92,8 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 
-extern ScreenTexCamera *D_00387A34;
-extern ScreenTexViewWork *D_00387A38;
+extern ScreenTexCamera *gCamera;
+extern ScreenTexViewWork *gBattleView;
 extern PacketLink *gPacketList;
 
 ScreenTexWork *gScreenTex = NULL;
@@ -122,7 +122,7 @@ void ScreenTex_Term(void) {
 void ScreenTex_Update(void) {
     VuMtx mtx;
     VuMtx screen;
-    ScreenTexCamera *cam = D_00387A34;
+    ScreenTexCamera *cam = gCamera;
     f32 x;
     f32 y;
     f32 scaleZ;
@@ -131,7 +131,7 @@ void ScreenTex_Update(void) {
     y = 2048.0f;
     if (gBattle->flags & BATTLE_FLAG_SPLIT) {
         x = 2016.0f;
-        if (D_00387A38->view->isSecond) {
+        if (gBattleView->view->isSecond) {
             x = 2080.0f;
         }
     } else {
@@ -247,7 +247,7 @@ void ScreenTex_DrawBack(void) {
     x = 0;
     width = 512;
     if (gBattle->flags & BATTLE_FLAG_SPLIT) {
-        if (!D_00387A38->view->isSecond) {
+        if (!gBattleView->view->isSecond) {
             width = 256;
         } else {
             width = 256;

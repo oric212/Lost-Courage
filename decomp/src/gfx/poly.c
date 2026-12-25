@@ -16,7 +16,7 @@ typedef struct {
 } PolyTex;
 
 extern VuVec gViewClipPlane[VIEW_PLANE_NUM];
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 VuVec *ViewClip_GetPlanes(void) {
     return gViewClipPlane;
@@ -59,7 +59,7 @@ void ViewClip_Init(void) {
     plane[4][1] = 0.0f;
     plane[4][2] = one;
     plane[4][3] = -one;
-    Mtx_InverseRT(mtx, *D_00387A34);
+    Mtx_InverseRT(mtx, *gCamera);
     Vec4_Copy(pos, mtx[3]);
     mtx[3][0] = mtx[3][1] = mtx[3][2] = 0.0f;
     for (i = 0; i < VIEW_PLANE_NUM; i++) {

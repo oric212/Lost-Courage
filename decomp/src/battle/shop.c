@@ -3,6 +3,7 @@
 #include "battle/chara.h"
 #include "battle/stg_col.h"
 #include "gfx/movie.h"
+#include "screen/item_text.h"
 #include "screen/screen_line.h"
 #include "sys/file.h"
 #include "sys/vu0.h"
@@ -10,6 +11,7 @@
 #include "game/game_work.h"
 #include "game/save_data.h"
 #include "gfx/movie.h"
+#include "screen/item_text.h"
 #include "screen/screen_line.h"
 #include "sys/file.h"
 
@@ -82,9 +84,6 @@ typedef struct {
 
 ShopWork *gShop = NULL;
 
-void func_00250BF0(u32 *data);
-void func_00250D90(void);
-void func_002510E0(void);
 void func_00286568(ShopTex **tex, u32 *data, u32 *base);
 void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_00298130(s32 a, s32 b);
@@ -237,7 +236,7 @@ void Shop_Init(void) {
         gShop->itemNum = *data++;
         gShop->item = (ShopItem *)data;
     }
-    func_00250BF0(ARCHIVE_PART(gShop->archive, 38));
+    ItemText_Init(ARCHIVE_PART(gShop->archive, 38));
     if (gSaveData->unk1F30[SHOP_RANK_CARD + 3].unk2 > 0) {
         gShop->rank = 3;
     } else if (gSaveData->unk1F30[SHOP_RANK_CARD + 2].unk2 > 0) {
@@ -257,7 +256,7 @@ void Shop_Term(void) {
     for (i = 0; i < SHOP_ANIMS; i++) {
         Movie_Close(&gShop->anim[i]);
     }
-    func_00250D90();
+    ItemText_Term();
     Mem_Free(gShop->archive);
     Mem_Free(gShop->file);
     Mem_Free(gShop);
@@ -284,5 +283,5 @@ void Shop_StepAnims(void) {
     for (i = 0; i < SHOP_ANIMS; i++) {
         Movie_Step(&gShop->anim[i]);
     }
-    func_002510E0();
+    ItemText_Step();
 }

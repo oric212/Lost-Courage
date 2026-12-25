@@ -94,9 +94,9 @@ void Fighter_Move(Fighter *fighter, f32 to, f32 step);
 void Fighter_Fall(Fighter *fighter);
 void func_00216890(Fighter *fighter, f32 to, f32 step); /* its speed up or down (guess) */
 void func_00216970(Fighter *fighter);
-s32 func_0023C710(Fighter *fighter); /* what it does without a wish (guess) */
-s32 func_0023F410(Fighter *fighter);
-f32 func_00272FA8(void);        /* radius of the stage */
+s32 Fighter_GetNextWish(Fighter *fighter); /* what it does without a wish (guess) */
+s32 CharaInfo_GetFlags30(Fighter *fighter);
+f32 Stage_GetInnerRadius(void);        /* radius of the stage */
 void func_0029A840(f32 *quat, u64 packed);
 void func_0029B7C0(f32 *angle, f32 *in);
 void func_001F9D10(Fighter *fighter, s32 motion); /* mixes a second motion in (guess) */
@@ -149,7 +149,7 @@ s32 func_0023F500(Fighter *fighter, s32 idx);
 s32 func_0023F980(Fighter *fighter); /* an amount of ki */
 s32 func_00241C50(Fighter *fighter, s32 attack); /* the kind of a skill */
 s32 func_00241C70(Fighter *fighter, s32 attack); /* what it costs */
-s32 func_00241C98(Fighter *fighter, s32 attack); /* the time that it lasts */
+s32 Small_GetTime(Fighter *fighter, s32 attack); /* the time that it lasts */
 s32 func_00241CD0(Fighter *fighter, s32 attack); /* what it adds to the fighter's four levels, */
 s32 func_00241CF0(Fighter *fighter, s32 attack);
 s32 func_00241D10(Fighter *fighter, s32 attack);
@@ -161,8 +161,8 @@ s32 func_00241F80(Fighter *fighter, s32 attack); /* bits of what it does */
 s32 func_00241FF0(Fighter *fighter, s32 attack);
 s32 func_00242010(Fighter *fighter, s32 attack);
 void func_002608E8(Chara *chara);
-f32 func_00273000(void); /* the stage's highest place */
-f32 func_00273048(void); /* the lowest place of the stage */
+f32 Stage_GetTop(void); /* the stage's highest place */
+f32 Stage_GetBottom(void); /* the lowest place of the stage */
 s32 func_002765A8(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
 s32 func_00276700(f32 *pos, f32 *angles);
 f32 Vec_Length(f32 *v);
@@ -373,7 +373,7 @@ void func_00238908(Fighter *fighter) {
 
                 FighterFx_SetBits(fighter, 2);
                 Fighter_SetBit(fighter, 12, 0x10, 1);
-                if (func_0023F410(fighter) & 0x40000) {
+                if (CharaInfo_GetFlags30(fighter) & 0x40000) {
                     Fighter_AskSound(fighter, 0x4C);
                 } else {
                     Fighter_AskSound(fighter, 0x53);
@@ -427,7 +427,7 @@ void func_00238908(Fighter *fighter) {
 s32 func_00238DB0(Fighter *fighter) {
     if (Fighter_IsMotionOver(fighter, 0x190) || Fighter_IsMotionOver(fighter, 0x1B0)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -455,7 +455,7 @@ void func_00238E80(Fighter *fighter) {
     BODY_C4(Fighter_GetBody(fighter)) = 0.0f;
     Fighter_SetAngles(fighter, Fighter_GetBody(fighter)->unk10[1], 0.0f);
     func_00211828(fighter);
-    if (func_0023F410(fighter) & 0x1000) {
+    if (CharaInfo_GetFlags30(fighter) & 0x1000) {
         func_001F9D10(fighter, 0x1A4);
     } else {
         func_001F9D10(fighter, 0x3B);
@@ -494,8 +494,8 @@ void func_00239088(Fighter *fighter) {
             if (Fighter_StepMotion(fighter, 0)) {
                 func_001F9F90(fighter);
                 func_001F9DF8(fighter, 0.15f);
-                if (!(func_0023F410(fighter) & 0x1000)) {
-                    if (func_0023F410(fighter) & 0x10) {
+                if (!(CharaInfo_GetFlags30(fighter) & 0x1000)) {
+                    if (CharaInfo_GetFlags30(fighter) & 0x10) {
                         Fighter_AskSound(fighter, 0x1D);
                     } else {
                         Fighter_AskSound(fighter, 0x1C);
@@ -598,7 +598,7 @@ void func_00239088(Fighter *fighter) {
 s32 func_00239698(Fighter *fighter) {
     if (fighter->unk8DC & STATE_OVER) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -633,7 +633,7 @@ void func_00239750(Fighter *fighter) {
     Fighter_SetBit(fighter, 9, 0x10000000, 1);
     func_002765A8(fighter->side, pos, dir, 0);
     func_002765A8(Fighter_GetOtherSide(fighter), otherPos, dir, 0);
-    top = func_00273000();
+    top = Stage_GetTop();
     dir[0] = pos[0] - otherPos[0];
     dir[2] = pos[2] - otherPos[2];
     dir[1] = -tanf(0.69813165f) * sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
@@ -651,7 +651,7 @@ void func_00239750(Fighter *fighter) {
     start[0] = pos[0] + dir[0] * dist;
     start[1] = pos[1] + dir[1] * dist;
     start[2] = pos[2] + dir[2] * dist;
-    dist = func_00272FA8() - func_002086B0(fighter->side);
+    dist = Stage_GetInnerRadius() - func_002086B0(fighter->side);
     len = sqrtf(start[0] * start[0] + start[2] * start[2]);
     if (dist < len) {
         dist /= len;
@@ -659,7 +659,7 @@ void func_00239750(Fighter *fighter) {
         start[2] *= dist;
     }
     func_00211898(fighter, start, D_00344BE0, start);
-    if (Fighter_GetBody(fighter)->pos[1] < func_00273048()) {
+    if (Fighter_GetBody(fighter)->pos[1] < Stage_GetBottom()) {
         f32 far = Side_GetHeight(fighter->side) * 1.5f;
 
         FighterView_StartFlight(fighter, D_00344BE0, D_00344BE0, D_00344BE0, D_00344BE0, D_00344BE0, D_00344BE0, 3, 3,
@@ -723,7 +723,7 @@ void func_00239B48(Fighter *fighter) {
                 f32 yaw;
 
                 Fighter_SetBit(fighter, 12, 0x10, 1);
-                if (func_0023F410(fighter) & 0x10) {
+                if (CharaInfo_GetFlags30(fighter) & 0x10) {
                     Fighter_AskSound(fighter, 0x1D);
                 } else {
                     Fighter_AskSound(fighter, 0x1C);
@@ -967,7 +967,7 @@ void func_0023A490(Fighter *fighter) {
 s32 func_0023A9A0(Fighter *fighter) {
     if (Fighter_IsMotionOver(fighter, 0x1B7)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -992,7 +992,7 @@ void func_0023AAA0(Fighter *fighter) {
     s32 cost = func_00241C70(fighter, skill);
     s32 health = func_00241D50(fighter, skill);
     s32 ki = func_00241DB0(fighter, skill);
-    s32 time = func_00241C98(fighter, skill);
+    s32 time = Small_GetTime(fighter, skill);
     s32 way = func_00241E90(fighter, skill);
     s32 level0 = func_00241CD0(fighter, skill);
     s32 level1 = func_00241D10(fighter, skill);
@@ -1261,7 +1261,7 @@ s32 func_0023B5C0(Fighter *fighter) {
             func_0023AAA0(fighter);
         }
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -1386,7 +1386,7 @@ void func_0023B7E8(Fighter *fighter) {
 s32 func_0023BBD8(Fighter *fighter) {
     if (fighter->unk8DC & STATE_OVER) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -1415,7 +1415,7 @@ void func_0023BC60(Fighter *fighter) {
 /* States 0xDE and 0xDF: the state that follows. */
 s32 func_0023BCF8(Fighter *fighter) {
     func_001F9DF8(fighter, 0.15f);
-    return func_0023C710(fighter);
+    return Fighter_GetNextWish(fighter);
 }
 
 /* States 0xDE and 0xDF end. */

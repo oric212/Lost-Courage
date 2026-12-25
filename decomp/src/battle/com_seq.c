@@ -30,7 +30,7 @@ f32 Side_GetHeight(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 func_0020A658(s32 side);
 s32 func_0023F430(ComChara *chara);
-s32 func_00241718(ComChara *chara, s32 arg1);
+s32 Large_GetKi(ComChara *chara, s32 arg1);
 
 u8 Com_StartNext(ComWork *com, s32 motion);
 void Com_StopCurrent(ComWork *com);
@@ -285,12 +285,12 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 0;
     case 16:
-        if (Fighter_GetGauge(chara)->unkC < func_00241718(chara, 2)) {
+        if (Fighter_GetGauge(chara)->unkC < Large_GetKi(chara, 2)) {
             return 0;
         }
         return 1;
     case 17:
-        if (Fighter_GetGauge(chara)->unkC < func_00241718(chara, 3)) {
+        if (Fighter_GetGauge(chara)->unkC < Large_GetKi(chara, 3)) {
             return 0;
         }
         return 1;

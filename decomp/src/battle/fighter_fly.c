@@ -35,9 +35,9 @@ f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
 s32 func_00212820(Fighter *fighter);
 s32 func_00212878(void); /* the fight is of mode 4 */
-f32 func_00272FA8(void); /* radius of the stage */
-f32 func_00273000(void); /* its highest place */
-f32 func_00273048(void); /* its lowest */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
+f32 Stage_GetTop(void); /* its highest place */
+f32 Stage_GetBottom(void); /* its lowest */
 f32 Vec_Length(f32 *v); /* length */
 
 /* Keeps the fighter inside the stage, and notes which borders it touches. */
@@ -45,7 +45,7 @@ void func_00216990(Fighter *fighter) {
     f32 x = Fighter_GetBody(fighter)->pos[0];
     f32 z = Fighter_GetBody(fighter)->pos[2];
     f32 rate = sqrtf(x * x + z * z);
-    f32 most = func_00272FA8() - fighter->chara->body.sphere->radius;
+    f32 most = Stage_GetInnerRadius() - fighter->chara->body.sphere->radius;
     f32 y;
 
     if (most < rate) {
@@ -57,7 +57,7 @@ void func_00216990(Fighter *fighter) {
         Fighter_SetBit(fighter, 0, 8, 0);
     }
     if (!Fighter_IsBit(fighter, 1, 0x100000)) {
-        y = func_00273000() + Side_GetHeight(fighter->side) * 0.5f;
+        y = Stage_GetTop() + Side_GetHeight(fighter->side) * 0.5f;
         if (Fighter_GetBody(fighter)->pos[1] < y) {
             Fighter_GetBody(fighter)->pos[1] = y;
             Fighter_SetBit(fighter, 0, 0x10, 1);
@@ -66,7 +66,7 @@ void func_00216990(Fighter *fighter) {
         }
     }
     if (!Fighter_IsDown(fighter)) {
-        y = func_00273048() + Side_GetHeight(fighter->side) * 0.5f;
+        y = Stage_GetBottom() + Side_GetHeight(fighter->side) * 0.5f;
         if (y < Fighter_GetBody(fighter)->pos[1]) {
             Fighter_GetBody(fighter)->pos[1] = y;
             Fighter_SetBit(fighter, 0, 0x20, 1);

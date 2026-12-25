@@ -1,9 +1,9 @@
 # Roadmap
 
-1. **Rest of the main executable,** from 0x244708: the menu screens, then memory card, loading screen, drawing and sound.
+1. **Rest of the main executable,** from 0x244708: the menu screens and models, then memory card, loading screen, drawing and sound.
 2. **The menu overlay** `DBZP.BIN`, about 500 functions.
 3. **Better names.** Functions still called `func_...`, and names marked `// guess`; BT3's names help where both games share code.
-4. **Open functions,** 75 so far, when a new idea or a finished neighbour helps ([open_questions.md](open_questions.md)).
+4. **Open functions,** 77 so far, when a new idea or a finished neighbour helps ([open_questions.md](open_questions.md)).
 5. **Use in the port.** Replace recompiled functions in `port/` by decompiled ones where that helps, checked with its state comparison.
 
 Done: start-up and files, the battle with its effects, the fighters ([status.md](status.md)).

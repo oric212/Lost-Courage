@@ -1,0 +1,32 @@
+// Models of fighters and things (src/battle/chara_model.c). Work pointer gCharaModels, 0x38210 bytes: the fighters (0x18580
+// each), the other models (0x1520 each), 0x400 parts, the mask of the palette slots.
+gCharaModels = 0x00387A40; // size:0x4 // guess
+CharaModel_FindView = 0x0025CC80; // type:func // guess
+// 0x25CCC8(slot), 0x25CD10(), 0x25CD70(slot): bits of the mask at 0x38020.
+ModelSlot_Take = 0x0025CCC8; // type:func // guess
+ModelSlot_Alloc = 0x0025CD10; // type:func // guess
+ModelSlot_Free = 0x0025CD70; // type:func // guess
+// 0x25CDA0, 0x25CE28(model, slot): each palette's fourth bytes become a number, 20 for each slot; the old ones are kept.
+CharaModel_LoadColors = 0x0025CDA0; // type:func // guess
+CharaModel_NumberColors = 0x0025CE28; // type:func // guess
+ModelNode_GetLast = 0x0025CFE0; // type:func // guess
+ModelNode_Alloc = 0x0025D018; // type:func // guess
+CharaModel_FreeNodes = 0x0025D0A8; // type:func // guess
+CharaModel_MakeNodes = 0x0025D100; // type:func // guess
+// 0x25D190(model): takes the parts out of the files of model->desc.
+CharaModel_Setup = 0x0025D190; // type:func // guess
+// from file 0x3C29 of the battle
+CharaModel_SetVoices = 0x0025DB98; // type:func // guess
+CharaModel_Create = 0x0025DC38; // type:func // guess
+CharaModel_Change = 0x0025DCC8; // type:func // guess
+CharaModel_SetDraw = 0x0025DEC0; // type:func // guess
+CharaModel_SetDrawAll = 0x0025DF20; // type:func // guess
+// 0x25DF98(idx, chara, desc): clears the whole fighter and makes it anew.
+Chara_Create = 0x0025DF98; // type:func // guess
+CharaModel_FindFree = 0x0025E068; // type:func // guess
+// the same as Chara_Create for a model alone
+CharaModel_Load = 0x0025E0B8; // type:func // guess
+CharaModel_Free = 0x0025E190; // type:func // guess
+CharaModel_FreeAll = 0x0025E1E8; // type:func // guess
+CharaModel_Stub = 0x0025E260; // type:func // guess
+CharaModel_Restart = 0x0025E268; // type:func // guess

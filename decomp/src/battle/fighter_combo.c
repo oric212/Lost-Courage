@@ -85,12 +85,12 @@ s32 func_00217BD0(Fighter *fighter);             /* whether it stands on somethi
 void func_00217CB8(Fighter *fighter);            /* turns to the other fighter once */
 void func_002182A8(Fighter *fighter);            /* keeps which button is pressed */
 void func_002188C8(Fighter *fighter);            /* sets the speed of a charge */
-s32 func_0023C710(Fighter *fighter);             /* what it does without a wish (guess) */
-s32 func_0023C798(Fighter *fighter, s32 mask);
-s32 func_0023E520(Fighter *fighter); /* number of its attack, or -1 */
-s32 func_0023F2D8(Fighter *fighter);
-s32 func_0023F420(Fighter *fighter);          /* bits of what the character can do (guess) */
-f32 func_00240D50(Fighter *fighter, s32 idx); /* a speed */
+s32 Fighter_GetNextWish(Fighter *fighter);             /* what it does without a wish (guess) */
+s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
+s32 Fighter_GetAttackNum(Fighter *fighter); /* number of its attack, or -1 */
+s32 Melee_GetVoice(Fighter *fighter);
+s32 CharaInfo_GetFlags34(Fighter *fighter);          /* bits of what the character can do (guess) */
+f32 Move_GetSpeed(Fighter *fighter, s32 idx); /* a speed */
 s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
 void func_002608E8(Chara *chara);
 f32 floorf(f32 x); /* floorf */
@@ -139,7 +139,7 @@ s32 func_0021CC08(Fighter *fighter) {
         }
         if (isOver) {
             func_001F9DF8(fighter, 0.15f);
-            return func_0023C710(fighter);
+            return Fighter_GetNextWish(fighter);
         }
     }
     return STATE_NONE;
@@ -172,7 +172,7 @@ void func_0021CD58(Fighter *fighter) {
 s32 func_0021CE10(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -255,7 +255,7 @@ void func_0021CEE8(Fighter *fighter) {
 /* State 0x6A: the state that follows, or -1. */
 s32 func_0021D1C0(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 4, 0x1002)) {
-        if (func_0023F420(fighter) & 0x40000) {
+        if (CharaInfo_GetFlags34(fighter) & 0x40000) {
             if (func_00210E18(fighter) == 0x9A && FighterPad_IsPressed(fighter, 1) && !FighterPad_IsHeld(fighter, 7)) {
                 Fighter_AskState(fighter, 0x6B);
             }
@@ -270,7 +270,7 @@ s32 func_0021D1C0(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
         if (Fighter_GetMotion(fighter) == MOTION_CANCEL && fighter->unk9C0 >= 0) {
-            s32 next = func_0023C798(fighter, 0x200);
+            s32 next = Fighter_GetAttackWish(fighter, 0x200);
 
             if (next != STATE_NONE) {
                 return next;
@@ -279,7 +279,7 @@ s32 func_0021D1C0(Fighter *fighter) {
         if (Fighter_GetNextState(fighter) != STATE_NONE) {
             return Fighter_GetNextState(fighter);
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -330,7 +330,7 @@ void func_0021D3A8(Fighter *fighter) {
         case 0x55:
             Fighter_StepMotion(fighter, 0);
             if (func_001FA2E0(fighter)) {
-                Fighter_Say(fighter, func_0023F2D8(fighter));
+                Fighter_Say(fighter, Melee_GetVoice(fighter));
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
@@ -361,7 +361,7 @@ void func_0021D3A8(Fighter *fighter) {
 /* State 0x6C: the state that follows, or -1. */
 s32 func_0021D688(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 4, 0x1002)) {
-        if (func_0023F420(fighter) & 0x4000) {
+        if (CharaInfo_GetFlags34(fighter) & 0x4000) {
             if (func_00210E18(fighter) == 0x9C && FighterPad_IsPressed(fighter, 1)) {
                 Fighter_AskState(fighter, 0x7B);
             }
@@ -377,7 +377,7 @@ s32 func_0021D688(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
         if (Fighter_GetMotion(fighter) == MOTION_CANCEL && fighter->unk9C0 >= 0) {
-            s32 next = func_0023C798(fighter, 0x200);
+            s32 next = Fighter_GetAttackWish(fighter, 0x200);
 
             if (next != STATE_NONE) {
                 return next;
@@ -387,7 +387,7 @@ s32 func_0021D688(Fighter *fighter) {
             func_001F9DF8(fighter, 0.15f);
             return Fighter_GetNextState(fighter);
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -441,7 +441,7 @@ s32 func_0021D960(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -459,7 +459,7 @@ void func_0021DA50(Fighter *fighter) {
 /* State 0x6E, each picture. */
 void func_0021DA88(Fighter *fighter) {
     s32 isAimed = 1;
-    f32 speed = func_00240D50(fighter, 6);
+    f32 speed = Move_GetSpeed(fighter, 6);
     f32 flight = speed;
     f32 step = STEP_ANY;
     f32 frame;
@@ -552,7 +552,7 @@ s32 func_0021DEB0(Fighter *fighter) {
         func_001F9DF8(fighter, 0.15f);
         Fighter_GetGauge(fighter)->unk1C = 0;
         *(s32 *)&fighter->unkA30[0][1] = 60;
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -706,7 +706,7 @@ s32 func_0021E428(Fighter *fighter) {
                 func_001F9DF8(fighter, 0.15f);
                 Fighter_GetGauge(fighter)->unk1C = 0;
                 *(s32 *)&fighter->unkA30[0][1] = 60;
-                return func_0023C710(fighter);
+                return Fighter_GetNextWish(fighter);
             }
             break;
         case 0:
@@ -719,7 +719,7 @@ s32 func_0021E428(Fighter *fighter) {
                 func_001F9DF8(fighter, 0.15f);
                 Fighter_GetGauge(fighter)->unk1C = 0;
                 *(s32 *)&fighter->unkA30[0][1] = 60;
-                return func_0023C710(fighter);
+                return Fighter_GetNextWish(fighter);
             }
             break;
     }
@@ -879,14 +879,14 @@ void func_0021E718(Fighter *fighter) {
 s32 func_0021EBE8(Fighter *fighter) {
     if (fighter->unk8DC & 1) {
         if (Fighter_IsBit(fighter, 4, 2)) {
-            if ((func_0023F420(fighter) & 0x80) && FighterPad_IsPressed(fighter, 3) && fighter->unk9A0 < fighter->unk9A4) {
+            if ((CharaInfo_GetFlags34(fighter) & 0x80) && FighterPad_IsPressed(fighter, 3) && fighter->unk9A0 < fighter->unk9A4) {
                 Fighter_AskState(fighter, 0x10);
             }
             if (!FighterPad_IsHeld(fighter, 7)) {
                 if (FighterPad_IsPressed(fighter, 2)) {
-                    func_0023E520(fighter);
+                    Fighter_GetAttackNum(fighter);
                 }
-                if ((func_0023F420(fighter) & 0x10) && FighterPad_IsPressed(fighter, 1) &&
+                if ((CharaInfo_GetFlags34(fighter) & 0x10) && FighterPad_IsPressed(fighter, 1) &&
                     fighter->unk9A8 < fighter->unk9AC) {
                     Fighter_AskState(fighter, 0x70);
                 }
@@ -899,7 +899,7 @@ s32 func_0021EBE8(Fighter *fighter) {
         }
         if (Fighter_IsBit(fighter, 2, 1)) {
             func_001F9DF8(fighter, 0.15f);
-            return func_0023C710(fighter);
+            return Fighter_GetNextWish(fighter);
         }
     }
     return STATE_NONE;
@@ -939,14 +939,14 @@ void func_0021EDF0(Fighter *fighter) {
 
 /* State 0x71: the state that follows, or -1. */
 s32 func_0021EEB8(Fighter *fighter) {
-    Fighter_AskState(fighter, func_0023C798(fighter, 3));
+    Fighter_AskState(fighter, Fighter_GetAttackWish(fighter, 3));
     if (Fighter_GetMotionRate(fighter) > 0.8f && Fighter_GetNextState(fighter) != STATE_NONE) {
         func_001F9DF8(fighter, 0.1f);
         return Fighter_GetNextState(fighter);
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -1109,7 +1109,7 @@ s32 func_0021F490(Fighter *fighter) {
         }
         if (Fighter_IsBit(fighter, 2, 1)) {
             func_001F9DF8(fighter, 0.15f);
-            return func_0023C710(fighter);
+            return Fighter_GetNextWish(fighter);
         }
     }
     return STATE_NONE;
@@ -1171,7 +1171,7 @@ void func_0021F618(Fighter *fighter) {
         case 0x67:
             Fighter_StepMotion(fighter, 0);
             if (func_001FA2E0(fighter)) {
-                Fighter_Say(fighter, func_0023F2D8(fighter));
+                Fighter_Say(fighter, Melee_GetVoice(fighter));
             }
             speed = 0.0f;
             frame = Fighter_GetMotionFrame(fighter) - 15.0f;
@@ -1208,7 +1208,7 @@ s32 func_0021F8F0(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         if (Fighter_GetMotion(fighter) == MOTION_CANCEL && fighter->unk9C0 >= 0) {
-            s32 next = func_0023C798(fighter, 0x200);
+            s32 next = Fighter_GetAttackWish(fighter, 0x200);
 
             if (next != STATE_NONE) {
                 return next;
@@ -1219,7 +1219,7 @@ s32 func_0021F8F0(Fighter *fighter) {
             return Fighter_GetNextState(fighter);
         }
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }

@@ -139,7 +139,7 @@ void func_00312710(s32 *out, f32 *in); /* to whole numbers */
 void func_00312730(f32 *out, s32 *in); /* and back */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max);
 
-extern VuMtx *D_00387A34;
+extern VuMtx *gCamera;
 extern GsDisplay D_003B0850;
 extern StgBreak D_00388710;
 
@@ -645,7 +645,7 @@ void StgBreak_DrawSprite(Particle *particle) {
     u64 *packet;
     s32 i;
 
-    func_00312518(mtx, *D_00387A34);
+    func_00312518(mtx, *gCamera);
     for (i = 0; i < 2; i++) {
         sceVu0ApplyMatrix(v, mtx, corner[i]);
         sceVu0ScaleVector(v, v, size);

@@ -473,7 +473,7 @@ void Arc_Draw(ArcParam *param, ArcWork *work, Arc *arc) {
     } else {
         tex0 = work->tex0;
     }
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (link = &arc->first; *link != NULL; link = &part->next) {
         ArcPart *next;
         PacketQuad *packet;
@@ -956,7 +956,7 @@ void ArcFx_TaskDraw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     ArcFx_DrawArcs(task);
     Vu0Cur_Pop();
 }

@@ -21,7 +21,7 @@
 /* Bits of a motion, Motion_GetFlags. */
 #define MOTION_GUARDS 0x10031 /* guess */
 
-/* Numbers of attacks, func_0023E520. */
+/* Numbers of attacks, Fighter_GetAttackNum. */
 #define IS_BETWEEN(num, first, last) ((num) >= (first) && (num) <= (last))
 
 /* The part of Fighter from 0xBE0 on. */
@@ -76,14 +76,14 @@ s32 FightClock_Mod(s32 num);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
 void Fighter_Say(Fighter *fighter, s32 arg1);
 s32 func_00217BD0(Fighter *fighter);
-s32 func_0023E520(Fighter *fighter); /* number of its attack, or -1 */
-s32 func_0023EAC0(Fighter *fighter);
-s32 func_0023EBD8(Fighter *fighter);
-s32 func_0023ED70(Fighter *fighter);
-s32 func_0023EFB8(Fighter *fighter); /* bits of its attack */
-f32 func_0023F010(Fighter *fighter);
-f32 func_0023F238(Fighter *fighter);
-f32 func_0023F258(Fighter *fighter);
+s32 Fighter_GetAttackNum(Fighter *fighter); /* number of its attack, or -1 */
+s32 Melee_GetPower(Fighter *fighter);
+s32 Melee_GetGuardDamage(Fighter *fighter);
+s32 Melee_GetKiDamage(Fighter *fighter);
+s32 Melee_GetFlags(Fighter *fighter); /* bits of its attack */
+f32 Melee_GetPushBack(Fighter *fighter);
+f32 Melee_GetThrowShake(Fighter *fighter);
+f32 Melee_GetThrowShakeTime(Fighter *fighter);
 s32 func_0023F330(Fighter *fighter);
 s32 func_0023F350(Fighter *fighter);
 s32 func_0023F370(Fighter *fighter);
@@ -91,40 +91,40 @@ s32 func_0023F390(Fighter *fighter);
 s32 func_0023F3B0(Fighter *fighter);
 s32 func_0023F3D0(Fighter *fighter);
 s32 func_0023F3F0(Fighter *fighter);
-s32 func_0023F410(Fighter *fighter);
-s32 func_0023F420(Fighter *fighter);
+s32 CharaInfo_GetFlags30(Fighter *fighter);
+s32 CharaInfo_GetFlags34(Fighter *fighter);
 s32 func_0023F430(Fighter *fighter);
 s32 func_0023F440(Fighter *fighter);
 s32 func_0023FB20(Fighter *fighter);
 s32 func_00241050(Fighter *fighter, s32 arg1);
-s32 func_002411E0(Fighter *fighter, s32 arg1);
+s32 Large_GetFlags(Fighter *fighter, s32 arg1);
 s32 func_002418E8(Fighter *fighter, s32 arg1);
 s32 func_00241990(Fighter *fighter, s32 arg1);
 f32 func_00241A00(Fighter *fighter, s32 arg1);
 f32 func_00241A58(Fighter *fighter, s32 arg1);
-s32 func_00241BE0(Fighter *fighter, s32 arg1);
-s32 func_00241C98(Fighter *fighter, s32 arg1);
+s32 Large_GetFileA(Fighter *fighter, s32 arg1);
+s32 Small_GetTime(Fighter *fighter, s32 arg1);
 void func_00203810(Fighter *fighter, s32 value);
 f32 func_00203AC8(Fighter *fighter);
 s32 func_00212878(); /* takes the fighter (sic) */
 s32 func_00218128(Fighter *fighter, s32 arg1);
-s32 func_0023EAE0(Fighter *fighter); /* the values of its attack */
+s32 Melee_GetDamage(Fighter *fighter); /* the values of its attack */
 s32 func_0023ED10(Fighter *fighter);
-s32 func_0023EDC8(Fighter *fighter);
-s32 func_0023EE28(Fighter *fighter);
-s32 func_0023EE48(Fighter *fighter);
-s32 func_0023EE80(Fighter *fighter);
-s32 func_0023EEB8(Fighter *fighter);
-s32 func_0023EEF0(Fighter *fighter);
+s32 Melee_GetPowerGain(Fighter *fighter);
+s32 Melee_GetReact(Fighter *fighter);
+s32 Melee_GetReact100000(Fighter *fighter);
+s32 Melee_GetReact800000(Fighter *fighter);
+s32 Melee_GetReact200000(Fighter *fighter);
+s32 Melee_GetReact400000(Fighter *fighter);
 s32 func_0023EF28(Fighter *fighter);
 s32 func_0023EF48(Fighter *fighter);
-s32 func_0023EF80(Fighter *fighter);
-f32 func_0023EFD8(Fighter *fighter);
+s32 Melee_GetReact40000(Fighter *fighter);
+f32 Melee_GetPush(Fighter *fighter);
 f32 func_0023F140(Fighter *fighter);
-f32 func_0023F178(Fighter *fighter);
-f32 func_0023F1B8(Fighter *fighter);
-f32 func_0023F1F8(Fighter *fighter);
-f32 func_0023F218(Fighter *fighter);
+f32 Melee_GetTurn(Fighter *fighter);
+f32 Melee_GetPitch(Fighter *fighter);
+f32 Melee_GetShake(Fighter *fighter);
+f32 Melee_GetShakeTime(Fighter *fighter);
 f32 func_0023F278(Fighter *fighter);
 s32 func_0023F298(Fighter *fighter);
 f32 func_0023FC68(Fighter *fighter);
@@ -409,10 +409,10 @@ s32 func_001FD548(Fighter *fighter, Fighter *other) {
     if (!Fighter_IsBit(fighter, 3, 0x80000)) {
         return 0;
     }
-    if (func_0023F410(other) & 0x20000) {
+    if (CharaInfo_GetFlags30(other) & 0x20000) {
         return 0;
     }
-    if ((func_0023F410(other) & 0x10000) && ((CharaHead *)other->chara)->unk8 == 0 &&
+    if ((CharaInfo_GetFlags30(other) & 0x10000) && ((CharaHead *)other->chara)->unk8 == 0 &&
         !Fighter_GetGauge(other)->unk28) {
         return 0;
     }
@@ -438,7 +438,7 @@ s32 func_001FD548(Fighter *fighter, Fighter *other) {
     switch (kind) {
     case 0:
     case 1:
-        time = func_00241C98(fighter, kind);
+        time = Small_GetTime(fighter, kind);
         break;
     }
     other->unkB8C = time;
@@ -467,7 +467,7 @@ s32 func_001FD718(Fighter *fighter, Fighter *other) {
         return 0;
     }
     if (!Fighter_IsBit(other, 0, 0x4000) && !(func_0023F430(other) & 0x80)) {
-        if (func_0023F420(fighter) & 0x100000) {
+        if (CharaInfo_GetFlags34(fighter) & 0x100000) {
             Fighter_TakeKi(other, 20000, 0);
         }
         if (func_00203C58(fighter, 0x400000)) {
@@ -559,7 +559,7 @@ s32 func_001FD940(void) {
             value = 40000;
             fighter->unkA70 = 4;
         }
-        bits = func_002411E0(fighter, fighter->unkA70);
+        bits = Large_GetFlags(fighter, fighter->unkA70);
         if (Fighter_IsBit(other, 3, 1) || (otherFlags & 0x100000)) {
             Fighter_SetBit(fighter, 4, 0x1000000, 1);
             continue;
@@ -635,7 +635,7 @@ s32 func_001FD940(void) {
         isOn = 1;
         Fighter_SetBit(fighter, 4, 0x800000, 1);
         fighter->unkA74 = func_00241050(fighter, fighter->unkA70);
-        fighter->unkA80 = func_00241BE0(fighter, fighter->unkA70);
+        fighter->unkA80 = Large_GetFileA(fighter, fighter->unkA70);
         fighter->unkA7C = func_00241990(fighter, fighter->unkA70);
         Fighter_SetBit(fighter, 6, 1, 1);
         fighter->unkB64 = Fighter_GetBody(fighter)->unkB4;
@@ -698,7 +698,7 @@ s32 func_001FE0F8(Fighter *fighter, s32 side) {
         isBehind = 1;
     }
     flags = Motion_GetFlags(Fighter_GetMotion(other));
-    if (func_0023E520(fighter) == 0x4C) {
+    if (Fighter_GetAttackNum(fighter) == 0x4C) {
         if (flags & 0x100000) {
             if (flags & 0x1000000) {
                 return 0;
@@ -725,7 +725,7 @@ s32 func_001FE1E8(Fighter *fighter, s32 side) {
         return 1;
     }
     if (Motion_GetFlags(Fighter_GetMotion(other)) & MOTION_GUARDS) {
-        if (other->unk1164 > 0 && (func_0023EFB8(fighter) & 1)) {
+        if (other->unk1164 > 0 && (Melee_GetFlags(fighter) & 1)) {
             Fighter_SetBit(other, 4, 0x20000000, 1);
             func_00203968(other, 20000);
             Fighter_SetBit(other, 16, 0x800000, 1);
@@ -771,7 +771,7 @@ s32 func_001FE1E8(Fighter *fighter, s32 side) {
 /* Some motions are only touched by attacks with a bit of their own. */
 s32 func_001FE498(Fighter *fighter, s32 side) {
     if (Motion_GetFlags(Fighter_GetMotion(Fighter_Get(side))) & 0x40000) {
-        if (func_0023EFB8(fighter) & 2) {
+        if (Melee_GetFlags(fighter) & 2) {
             return 0;
         }
         return 1;
@@ -781,17 +781,17 @@ s32 func_001FE498(Fighter *fighter, s32 side) {
 
 /* What the attack does by itself, whatever it meets. */
 #define ADD_ATTACK_BITS(fighter) \
-    if (func_0023EFB8(fighter) & 0x10000) { \
+    if (Melee_GetFlags(fighter) & 0x10000) { \
         FighterFx_SetBits(fighter, 0x20000000); \
     } \
-    if (func_0023EFB8(fighter) & 0x20000) { \
+    if (Melee_GetFlags(fighter) & 0x20000) { \
         FighterFx_SetBits(fighter, 0x40000000); \
     } \
-    if (func_0023EFB8(fighter) & 0x40000) { \
+    if (Melee_GetFlags(fighter) & 0x40000) { \
         FighterFx_SetBits(fighter, 0x80000000); \
     }
 
-#define PUSH_AWAY(fighter, other) Fighter_PushYaw(other, Fighter_GetBody(fighter)->unkB4, func_0023F010(fighter))
+#define PUSH_AWAY(fighter, other) Fighter_PushYaw(other, Fighter_GetBody(fighter)->unkB4, Melee_GetPushBack(fighter))
 
 /* The attack is guarded. */
 void func_001FE4F8(Fighter *fighter, Fighter *other) {
@@ -815,7 +815,7 @@ void func_001FE4F8(Fighter *fighter, Fighter *other) {
         Fighter_SetBit(other, 4, 0x200, 1);
         break;
     }
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
     func_00211418(other, 0x800000);
 }
 
@@ -830,10 +830,10 @@ void func_001FE698(Fighter *fighter, Fighter *other) {
     Fighter_SetBit(fighter, 4, 4, 1);
     Fighter_SetBit(fighter, 16, 0x10000000, 1);
     Fighter_SetBit(other, 16, 0x10000000, 1);
-    func_001FCF88(other, func_0023E520(fighter));
-    power = func_0023F238(fighter);
-    time = func_0023F258(fighter);
-    if (func_0023EFB8(fighter) & 0x800) {
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
+    power = Melee_GetThrowShake(fighter);
+    time = Melee_GetThrowShakeTime(fighter);
+    if (Melee_GetFlags(fighter) & 0x800) {
         FighterView_Shake(fighter, power, time);
     }
     FighterView_Shake(other, power, time);
@@ -864,7 +864,7 @@ void func_001FE828(Fighter *fighter, Fighter *other) {
     if (!FighterPad_IsHeld(other, 8)) {
         Fighter_SetBit(other, 4, 0x40000, 1);
     }
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
 }
 
 /* The attack is turned against the fighter itself (guess). */
@@ -880,11 +880,11 @@ void func_001FE9F0(Fighter *fighter, Fighter *other) {
     FighterFx_SetBits(other, 0x1000000);
     PUSH_AWAY(fighter, other);
     Fighter_SetBit(other, 4, 0x2000, 1);
-    Fighter_TakeKi(other, func_0023ED70(fighter), 0);
+    Fighter_TakeKi(other, Melee_GetKiDamage(fighter), 0);
     if (func_00203C08(other)) {
         Fighter_SetBit(other, 0, 0x4000, 1);
     }
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
 }
 
 /* The guard is broken (guess). */
@@ -896,7 +896,7 @@ void func_001FEB28(Fighter *fighter, Fighter *other) {
     PUSH_AWAY(fighter, other);
     Fighter_SetBit(other, 4, 0x100000, 1);
     func_00203968(other, 50000);
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
     func_00211418(other, 0x800000);
 }
 
@@ -913,7 +913,7 @@ void func_001FEC50(Fighter *fighter, Fighter *other) {
     other->unk98C = 0;
     Fighter_TakeKi(other, func_0023FB20(other), 0);
     Fighter_SetBit(other, 16, 0x400000, 1);
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
 }
 
 void func_001FED88(Fighter *fighter, Fighter *other) {
@@ -929,7 +929,7 @@ void func_001FED88(Fighter *fighter, Fighter *other) {
     func_00203968(other, 50000);
     other->nextDelay = 3;
     other->unk98C = 0;
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
 }
 
 void func_001FEED0(Fighter *fighter, Fighter *other) {
@@ -940,13 +940,13 @@ void func_001FEED0(Fighter *fighter, Fighter *other) {
     Fighter_SetBit(fighter, 5, 8, 0);
     Fighter_SetBit(fighter, 4, 4, 1);
     fighter->unk1440++;
-    speed = func_0023F010(fighter);
+    speed = Melee_GetPushBack(fighter);
     if (speed < 2.7777775f) {
         speed = 2.7777775f;
     }
     Fighter_PushYaw(other, Fighter_GetBody(fighter)->unkB4, speed);
     Fighter_SetBit(other, 16, 0x1000000, 1);
-    func_001FCF88(other, func_0023E520(fighter));
+    func_001FCF88(other, Fighter_GetAttackNum(fighter));
 }
 
 /* What the attack does to a fighter that guards or is in another special state; 0: it did something. */
@@ -968,11 +968,11 @@ s32 func_001FF008(Fighter *fighter, s32 side) {
         func_001FED88(fighter, other);
         return 0;
     }
-    if (Fighter_IsBit(other, 3, 0x40000) && (u32)func_0023E520(fighter) < 10) {
+    if (Fighter_IsBit(other, 3, 0x40000) && (u32)Fighter_GetAttackNum(fighter) < 10) {
         func_001FE698(fighter, other);
         return 0;
     }
-    if (Fighter_IsBit(other, 3, 0x4000) && (func_0023EFB8(fighter) & 0x10) && func_00212820(other) &&
+    if (Fighter_IsBit(other, 3, 0x4000) && (Melee_GetFlags(fighter) & 0x10) && func_00212820(other) &&
         FighterPad_IsHeld(other, 2)) {
         s32 isCaught = 0;
         s32 what;
@@ -1061,9 +1061,9 @@ s32 func_001FF008(Fighter *fighter, s32 side) {
         func_001FEC50(fighter, other);
         break;
     }
-    power = func_0023F238(fighter);
-    time = func_0023F258(fighter);
-    if (func_0023EFB8(fighter) & 0x800) {
+    power = Melee_GetThrowShake(fighter);
+    time = Melee_GetThrowShakeTime(fighter);
+    if (Melee_GetFlags(fighter) & 0x800) {
         FighterView_Shake(fighter, power, time);
     }
     FighterView_Shake(other, power, time);
@@ -1077,14 +1077,14 @@ s32 func_001FF478(Fighter *fighter, s32 side) {
     Fighter *other = Fighter_Get(side);
     s32 flags;
 
-    if (func_0023E520(fighter) != 0x4A) {
+    if (Fighter_GetAttackNum(fighter) != 0x4A) {
         return 1;
     }
-    if (func_0023F440(other) == 4 || ((func_0023F410(other) & 0x4000) && (func_0023EFB8(fighter) & 0x4000))) {
+    if (func_0023F440(other) == 4 || ((CharaInfo_GetFlags30(other) & 0x4000) && (Melee_GetFlags(fighter) & 0x4000))) {
         Fighter_SetBit(fighter, 4, 0x8000000, 1);
         Fighter_AskSound(other, 0x44);
         Fighter_Say(fighter, 0);
-        func_001FCF88(other, func_0023E520(fighter));
+        func_001FCF88(other, Fighter_GetAttackNum(fighter));
         return 0;
     }
     if (!func_00212820(other)) {
@@ -1099,7 +1099,7 @@ s32 func_001FF478(Fighter *fighter, s32 side) {
         Fighter_AskSound(other, 0x44);
         Fighter_Say(fighter, 0);
         Fighter_Say(other, 0x11);
-        func_001FCF88(other, func_0023E520(fighter));
+        func_001FCF88(other, Fighter_GetAttackNum(fighter));
         func_00211418(other, 0x4000000);
         return 0;
     }
@@ -1116,7 +1116,7 @@ void FighterHit_Update(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 4, 1)) {
         return;
     }
-    if (func_0023E520(fighter) == -1) {
+    if (Fighter_GetAttackNum(fighter) == -1) {
         return;
     }
     if (!(fighter->chara->contact.flags & 0xF000000) && !Fighter_IsBit(fighter, 4, 0x40)) {
@@ -1129,7 +1129,7 @@ void FighterHit_Update(Fighter *fighter) {
         if (fabsf(func_00210A98(fighter)) < HALF_PI) {
             isHit = 1;
         }
-        if (func_0023EFB8(fighter) & 8) {
+        if (Melee_GetFlags(fighter) & 8) {
             isHit = 1;
         }
         if (isHit) {
@@ -1137,7 +1137,7 @@ void FighterHit_Update(Fighter *fighter) {
             if (!func_001FE0F8(fighter, side) || !func_001FE1E8(fighter, side) || !func_001FE498(fighter, side)) {
                 Fighter_SetBit(fighter, 4, 8, 1);
             } else if (!func_001FF008(fighter, side)) {
-                func_00203310(other, func_0023EBD8(fighter), 12);
+                func_00203310(other, Melee_GetGuardDamage(fighter), 12);
             } else if (func_001FF478(fighter, side)) {
                 hit->side = side;
             }
@@ -1165,8 +1165,8 @@ void FighterHit_UpdateClash(void) {
             if (hit->side != other->side || otherHit->side != fighter->side) {
                 continue;
             }
-            power = func_0023EAC0(fighter);
-            otherPower = func_0023EAC0(other);
+            power = Melee_GetPower(fighter);
+            otherPower = Melee_GetPower(other);
             if (power > otherPower) {
                 otherHit->side = -1;
             } else if (power < otherPower) {
@@ -1211,7 +1211,7 @@ void func_001FF9F0(Fighter *fighter) {
         return;
     }
     other = Fighter_Get(fighter->unkBF0);
-    num = func_0023E520(fighter);
+    num = Fighter_GetAttackNum(fighter);
     sceVu0CopyVector(pos, Fighter_GetBody(fighter)->pos);
     sceVu0CopyVector(otherPos, Fighter_GetBody(other)->pos);
     sceVu0SubVector(diff, otherPos, pos);
@@ -1224,26 +1224,26 @@ void func_001FF9F0(Fighter *fighter) {
     }
     flags = Motion_GetFlags(Fighter_GetMotion(other));
     if (flags & 0x200000) {
-        kind = func_0023EEB8(fighter);
+        kind = Melee_GetReact200000(fighter);
     } else if (flags & 0x400000) {
-        kind = func_0023EEF0(fighter);
+        kind = Melee_GetReact400000(fighter);
         fighter->unk1444++;
     } else if (flags & 0x800000) {
-        kind = func_0023EE80(fighter);
+        kind = Melee_GetReact800000(fighter);
     } else if (Fighter_GetState(other) == 0x9C || (flags & 0x40000)) {
-        kind = func_0023EF80(fighter);
+        kind = Melee_GetReact40000(fighter);
     } else {
         level = 0;
-        if (func_0023F410(other) & 4) {
+        if (CharaInfo_GetFlags30(other) & 4) {
             level = 1;
         }
-        if (func_0023F410(other) & 8) {
+        if (CharaInfo_GetFlags30(other) & 8) {
             level--;
         }
-        if (func_0023F410(fighter) & 4) {
+        if (CharaInfo_GetFlags30(fighter) & 4) {
             level--;
         }
-        if (func_0023F410(fighter) & 8) {
+        if (CharaInfo_GetFlags30(fighter) & 8) {
             level++;
         }
         if (func_00218128(other, 6)) {
@@ -1252,22 +1252,22 @@ void func_001FF9F0(Fighter *fighter) {
         if (other->unkAC4[5] > 0) {
             level = 1;
         }
-        if (level > 0 && (func_0023EFB8(fighter) & 4)) {
+        if (level > 0 && (Melee_GetFlags(fighter) & 4)) {
             kind = 2;
-            if (func_0023F410(other) & 4) {
+            if (CharaInfo_GetFlags30(other) & 4) {
                 isKiLost = 1;
             }
         } else if (flags & MOTION_100000) {
-            kind = func_0023EE48(fighter);
+            kind = Melee_GetReact100000(fighter);
         } else if (flags & 0x20000) {
             if (isBehind ||
                 (func_0025FD60(other->chara, 1, 0, 2) && CHARA_AIM(other)->unkD7D == ~CHARA_AIM(other)->unkD7C)) {
-                kind = func_0023EE28(fighter);
+                kind = Melee_GetReact(fighter);
             } else {
                 kind = func_0023EF48(fighter);
             }
         } else {
-            kind = func_0023EE28(fighter);
+            kind = Melee_GetReact(fighter);
         }
     }
     if (kind == 1) {
@@ -1287,7 +1287,7 @@ void func_001FF9F0(Fighter *fighter) {
             other->unkB58 *= 1.0f - func_00203AC8(other);
         }
         other->unkB60 = func_0023F140(fighter);
-        if (func_0023EFB8(fighter) & 0x40) {
+        if (Melee_GetFlags(fighter) & 0x40) {
             Fighter_SetBit(other, 0, 2, 1);
         }
         Fighter_Say(other, func_001FD1A8(other->unkB48));
@@ -1300,22 +1300,22 @@ void func_001FF9F0(Fighter *fighter) {
     if (func_0023F298(fighter)) {
         FighterFx_SetBits(other, 0x800000);
     }
-    power = func_0023F1F8(fighter);
-    time = func_0023F218(fighter);
-    if (func_0023EFB8(fighter) & 0x800) {
+    power = Melee_GetShake(fighter);
+    time = Melee_GetShakeTime(fighter);
+    if (Melee_GetFlags(fighter) & 0x800) {
         FighterView_Shake(fighter, power, time);
     }
     FighterView_Shake(other, power, time);
     Fighter_Shake(fighter, power * 0.5f, time * 0.5f);
     Fighter_Shake(other, power * 0.5f, time * 0.5f);
     FighterFx_SetBits(fighter, 0x200000);
-    if (func_0023EFB8(fighter) & 0x10000) {
+    if (Melee_GetFlags(fighter) & 0x10000) {
         FighterFx_SetBits(fighter, 0x20000000);
     }
-    if (func_0023EFB8(fighter) & 0x20000) {
+    if (Melee_GetFlags(fighter) & 0x20000) {
         FighterFx_SetBits(fighter, 0x40000000);
     }
-    if (func_0023EFB8(fighter) & 0x40000) {
+    if (Melee_GetFlags(fighter) & 0x40000) {
         FighterFx_SetBits(fighter, 0x80000000);
     }
     Fighter_SetBit(fighter, 5, 8, 0);
@@ -1323,15 +1323,15 @@ void func_001FF9F0(Fighter *fighter) {
     if (flags & 2) {
         Fighter_SetBit(fighter, 4, 0x20, 1);
     }
-    if (func_0023EFB8(fighter) & 0x200) {
+    if (Melee_GetFlags(fighter) & 0x200) {
         Fighter_SetBit(fighter, 5, 0x200, 1);
     }
     if (kind != 2) {
         if (Motion_GetFlags(Fighter_GetMotion(fighter)) & 8) {
-            f32 turn = func_0023F178(fighter);
-            f32 pitch = func_0023F1B8(fighter);
+            f32 turn = Melee_GetTurn(fighter);
+            f32 pitch = Melee_GetPitch(fighter);
 
-            other->unkB54 = (func_0023EFB8(fighter) & 0x1000) != 0;
+            other->unkB54 = (Melee_GetFlags(fighter) & 0x1000) != 0;
             if (Fighter_GetGauge(fighter)->unk2C && num == 0x4A) {
                 other->unkB54 = 0;
                 turn = 0.0f;
@@ -1347,14 +1347,14 @@ void func_001FF9F0(Fighter *fighter) {
         } else {
             other->unkB54 = isBehind;
             other->unkB5C = yaw;
-            Fighter_PushYaw(other, other->unkB5C, func_0023EFD8(fighter));
-            if (func_0023EFB8(fighter) & 0x100) {
+            Fighter_PushYaw(other, other->unkB5C, Melee_GetPush(fighter));
+            if (Melee_GetFlags(fighter) & 0x100) {
                 f32 turn;
                 f32 pitch;
 
                 Fighter_SetBit(other, 6, 1, 1);
-                turn = func_0023F178(fighter);
-                pitch = func_0023F1B8(fighter);
+                turn = Melee_GetTurn(fighter);
+                pitch = Melee_GetPitch(fighter);
                 if (other->unkB54) {
                     other->unkB64 = Angle_Wrap(other->unkB5C + turn);
                     other->unkB68 = pitch;
@@ -1368,14 +1368,14 @@ void func_001FF9F0(Fighter *fighter) {
         }
     }
     if (num == 0x4A) {
-        other->unkB55 = fighter->unkB55 = (func_0023F410(fighter) & 0x80000) != 0;
+        other->unkB55 = fighter->unkB55 = (CharaInfo_GetFlags30(fighter) & 0x80000) != 0;
     } else {
         other->unkB55 = fighter->unkB55 = 0;
     }
     if (IS_GRABBED(kind)) {
-        other->unkB80 = func_0023EAE0(fighter);
+        other->unkB80 = Melee_GetDamage(fighter);
     } else {
-        value = func_0023EAE0(fighter);
+        value = Melee_GetDamage(fighter);
         bits = 0;
         if (other->unkB54 && !(Motion_GetFlags(Fighter_GetMotion(other)) & MOTION_100000)) {
             value += value / 2;
@@ -1409,11 +1409,11 @@ void func_001FF9F0(Fighter *fighter) {
         }
         func_00203810(fighter, value);
     }
-    fighter->unk9B4 += func_0023EDC8(fighter);
+    fighter->unk9B4 += Melee_GetPowerGain(fighter);
     if (fighter->unk9B4 > 100000) {
         fighter->unk9B4 = 100000;
     }
-    if (func_0023EFB8(fighter) & 0x400) {
+    if (Melee_GetFlags(fighter) & 0x400) {
         Fighter_SetBit(other, 0, 1, 0);
         if (Fighter_IsBit(other, 10, 0x200)) {
             Fighter_SetBit(other, 0, 0x10000, 1);
@@ -1427,7 +1427,7 @@ void func_001FF9F0(Fighter *fighter) {
         isStrong = 1;
         break;
     }
-    switch (func_0023E520(fighter)) {
+    switch (Fighter_GetAttackNum(fighter)) {
     case 0x1B:
     case 0x33:
     case 0x38:
@@ -1512,7 +1512,7 @@ void func_001FF9F0(Fighter *fighter) {
         gFighterSys->flags |= FIGHTERS_FLAG_4;
         Fighter_SetBit(fighter, 0x10, 0x4000000, 1);
     }
-    if (func_0023EFB8(fighter) & 1) {
+    if (Melee_GetFlags(fighter) & 1) {
         other->unk14A4++;
     }
     func_001FCE88(other, num);
@@ -1581,25 +1581,25 @@ s32 func_00212820(Fighter *fighter);
 void func_00212890(s32 time);
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 s32 func_0023F440(Fighter *fighter);
-s32 func_00240040(Effect *effect); /* bits of the blast */
-s32 func_00240148(Effect *effect);
-s32 func_002402A8(Effect *effect);
-s32 func_002403E0(Effect *effect);
-s32 func_00240728(Effect *effect);
+s32 EffectShot_GetFlags(Effect *effect); /* bits of the blast */
+s32 EffectShot_GetDamage(Effect *effect);
+s32 EffectShot_GetGuardDamage(Effect *effect);
+s32 EffectShot_GetKi(Effect *effect);
+s32 EffectShot_GetReact(Effect *effect);
 s32 func_002407A0(Effect *effect);
 s32 func_00240848(Effect *effect);
 s32 func_002408F0(Effect *effect);
 s32 func_00240980(Effect *effect);
-f32 func_00240B98(Effect *effect);
-f32 func_00240CA0(Effect *effect);
-s32 func_00240FA0(Fighter *fighter, s32 attack); /* the values of a technique */
+f32 EffectShot_GetPush(Effect *effect);
+f32 EffectShot_GetGuardPush(Effect *effect);
+s32 Tech_GetKind(Fighter *fighter, s32 attack); /* the values of a technique */
 s32 func_00240FC8(Fighter *fighter, s32 attack);
 s32 func_00240FF0(Fighter *fighter, s32 attack);
-s32 func_002411E0(Fighter *fighter, s32 attack);
-f32 func_002414E0(Fighter *fighter, s32 attack);
-f32 func_002415A0(Fighter *fighter, s32 attack);
-s32 func_00241718(Fighter *fighter, s32 attack);
-s32 func_002417E8(Fighter *fighter, s32 attack);
+s32 Large_GetFlags(Fighter *fighter, s32 attack);
+f32 Large_GetPush(Fighter *fighter, s32 attack);
+f32 Large_GetGuardPush(Fighter *fighter, s32 attack);
+s32 Large_GetKi(Fighter *fighter, s32 attack);
+s32 Large_GetReact(Fighter *fighter, s32 attack);
 s32 func_00241820(Fighter *fighter, s32 attack);
 s32 func_00241868(Fighter *fighter, s32 attack);
 s32 func_002418A0(Fighter *fighter, s32 attack);
@@ -1608,14 +1608,14 @@ s32 func_00241920(Fighter *fighter, s32 attack);
 s32 func_00241958(Fighter *fighter, s32 attack);
 f32 func_00241A00(Fighter *fighter, s32 attack);
 f32 func_00241A58(Fighter *fighter, s32 attack);
-s32 func_00241C98(Fighter *fighter, s32 attack);
+s32 Small_GetTime(Fighter *fighter, s32 attack);
 s32 func_00241DD0(Fighter *fighter, s32 attack);
 s32 func_00241E30(Fighter *fighter, s32 attack);
-s32 func_00241EB0(Fighter *fighter, s32 attack);
+s32 Small_GetReact(Fighter *fighter, s32 attack);
 s32 func_00241ED0(Fighter *fighter, s32 attack);
 s32 func_00241F00(Fighter *fighter, s32 attack);
-f32 func_00241F20(Fighter *fighter, s32 attack);
-f32 func_00241F50(Fighter *fighter, s32 attack);
+f32 Small_GetPush(Fighter *fighter, s32 attack);
+f32 Small_GetGuardPush(Fighter *fighter, s32 attack);
 s32 func_00241F80(Fighter *fighter, s32 attack);
 
 /* The direction that a hit comes with; returns its angle around the vertical axis. */
@@ -1629,7 +1629,7 @@ f32 func_00200550(Fighter *fighter, Effect *effect, f32 *dir) {
             sceVu0SubVector(dir, effect->pos, effect->prevPos);
         } else {
             s32 attack = effect->data->kind;
-            s32 kind = func_00240FA0(Fighter_Get(effect->data->side), attack);
+            s32 kind = Tech_GetKind(Fighter_Get(effect->data->side), attack);
 
             if (kind == 0 || kind == 2) {
                 sceVu0SubVector(dir, effect->pos, effect->from);
@@ -1666,10 +1666,10 @@ s32 func_00200680(Fighter *fighter, Effect *effect) {
     if (state != 9 && IS_FROM_BEHIND(fighter, yaw)) {
         return 0;
     }
-    if ((func_00240040(effect) & 1) && state != 9) {
+    if ((EffectShot_GetFlags(effect) & 1) && state != 9) {
         return 0;
     }
-    value = func_002402A8(effect);
+    value = EffectShot_GetGuardDamage(effect);
     switch (state) {
     case 0:
     case 7:
@@ -1691,7 +1691,7 @@ s32 func_00200680(Fighter *fighter, Effect *effect) {
         PLAY_HIT_SOUND(effect);
         break;
     }
-    func_0020E478(fighter, dir, func_00240CA0(effect));
+    func_0020E478(fighter, dir, EffectShot_GetGuardPush(effect));
     FighterView_Shake(fighter, 3.0f, 0.1f);
     Fighter_Shake(fighter, 1.0f, 0.1f);
     fighter->unk1474++;
@@ -1747,7 +1747,7 @@ s32 func_00200890(Fighter *fighter, Effect *effect) {
         Sound_PlayAt(effect->pos, 0x4A);
         break;
     }
-    func_0020E478(fighter, dir, func_00241F50(other, attack));
+    func_0020E478(fighter, dir, Small_GetGuardPush(other, attack));
     FighterView_Shake(fighter, 3.0f, 0.2f);
     Fighter_Shake(fighter, 1.0f, 0.2f);
     return 1;
@@ -1774,10 +1774,10 @@ s32 func_00200AD0(Fighter *fighter, Effect *effect) {
     attack = effect->data->kind;
     other = Fighter_Get(effect->data->side);
     state = FighterHit_GetGuard(fighter);
-    switch (func_002417E8(other, attack)) {
+    switch (Large_GetReact(other, attack)) {
     case 0x1B:
     case 0x1C:
-        if (func_0023F440(fighter) == 4 && !(func_002411E0(other, attack) & 0x100000)) {
+        if (func_0023F440(fighter) == 4 && !(Large_GetFlags(other, attack) & 0x100000)) {
             switch (func_00241958(other, attack)) {
             case 0:
                 break;
@@ -1800,7 +1800,7 @@ s32 func_00200AD0(Fighter *fighter, Effect *effect) {
     if (state != 9 && IS_FROM_BEHIND(fighter, yaw)) {
         return 0;
     }
-    if (func_002411E0(other, attack) & 1) {
+    if (Large_GetFlags(other, attack) & 1) {
         if (isGrab || state != 9) {
             return 0;
         }
@@ -1808,7 +1808,7 @@ s32 func_00200AD0(Fighter *fighter, Effect *effect) {
     if (func_00203C58(other, 0x10000000) && state != 9) {
         return 0;
     }
-    if ((func_00240FC8(other, attack) & 3) && *(f32 *)other->unkA30 >= 0.9999f && (func_002411E0(other, attack) & 8) &&
+    if ((func_00240FC8(other, attack) & 3) && *(f32 *)other->unkA30 >= 0.9999f && (Large_GetFlags(other, attack) & 8) &&
         state != 9) {
         return 0;
     }
@@ -1817,7 +1817,7 @@ s32 func_00200AD0(Fighter *fighter, Effect *effect) {
     case 7:
         return 0;
     }
-    speed = func_002415A0(other, attack);
+    speed = Large_GetGuardPush(other, attack);
     switch (func_00241920(other, attack)) {
     case 0:
         Fighter_SetBit(fighter, 4, 0x200, 1);
@@ -1892,7 +1892,7 @@ s32 func_00200EF8(Fighter *fighter, Effect *effect) {
         kind = func_002408F0(effect);
     } else {
         level = 0;
-        if (func_0023F410(fighter) & 4) {
+        if (CharaInfo_GetFlags30(fighter) & 4) {
             level = 1;
         }
         if (func_00218128(fighter, 6)) {
@@ -1901,17 +1901,17 @@ s32 func_00200EF8(Fighter *fighter, Effect *effect) {
         if (fighter->unkAC4[5] > 0) {
             level = 1;
         }
-        if (level > 0 && (func_00240040(effect) & 0x10)) {
+        if (level > 0 && (EffectShot_GetFlags(effect) & 0x10)) {
             kind = 2;
-        } else if ((flags & 0x20000) && (func_00240040(effect) & 0x10)) {
+        } else if ((flags & 0x20000) && (EffectShot_GetFlags(effect) & 0x10)) {
             if (func_0025FD60(fighter->chara, 1, 0, 2) &&
                 CHARA_AIM(fighter)->unkD7D == ~CHARA_AIM(fighter)->unkD7C) {
-                kind = func_00240728(effect);
+                kind = EffectShot_GetReact(effect);
             } else {
                 kind = 2;
             }
         } else {
-            kind = func_00240728(effect);
+            kind = EffectShot_GetReact(effect);
         }
     }
     if (kind == 2) {
@@ -1929,7 +1929,7 @@ s32 func_00200EF8(Fighter *fighter, Effect *effect) {
         fighter->unkB68 = 0.0f;
         react->yaw = yaw;
         react->isBehind = isBehind;
-        func_0020E478(fighter, dir, func_00240B98(effect));
+        func_0020E478(fighter, dir, EffectShot_GetPush(effect));
         Fighter_Say(fighter, 0);
     }
     FighterFx_SetBits(fighter, 0x800000);
@@ -1938,7 +1938,7 @@ s32 func_00200EF8(Fighter *fighter, Effect *effect) {
     } else {
         PLAY_HIT_SOUND(effect);
     }
-    func_00203310(fighter, func_00240148(effect), 0);
+    func_00203310(fighter, EffectShot_GetDamage(effect), 0);
     FighterView_Shake(fighter, 3.0f, 0.1f);
     Fighter_Shake(fighter, 1.0f, 0.1f);
     switch (effect->blast->kind) {
@@ -1983,13 +1983,13 @@ s32 func_00201250(Fighter *fighter, Effect *effect) {
     }
     attack = effect->data->kind;
     other = Fighter_Get(effect->data->side);
-    if (func_00240FA0(other, attack) != 4 && fabsf(func_00210A98(other)) > HALF_PI) {
+    if (Tech_GetKind(other, attack) != 4 && fabsf(func_00210A98(other)) > HALF_PI) {
         return 0;
     }
     if (Motion_GetFlags(Fighter_GetMotion(fighter)) & MOTION_100000) {
         kind = func_00241ED0(other, attack);
     } else {
-        kind = func_00241EB0(other, attack);
+        kind = Small_GetReact(other, attack);
     }
     if (kind == 0) {
         kind = 3;
@@ -2010,7 +2010,7 @@ s32 func_00201250(Fighter *fighter, Effect *effect) {
         fighter->unkB68 = 0.0f;
         react->yaw = yaw;
         react->isBehind = isBehind;
-        func_0020E478(fighter, dir, func_00241F20(other, attack));
+        func_0020E478(fighter, dir, Small_GetPush(other, attack));
         switch (kind) {
         case 0x15:
         case 0x16:
@@ -2018,7 +2018,7 @@ s32 func_00201250(Fighter *fighter, Effect *effect) {
         case 0x18:
         case 0x19:
         case 0x1A:
-            fighter->unkB74 = func_00241C98(other, attack);
+            fighter->unkB74 = Small_GetTime(other, attack);
             if (func_00203C58(fighter, 0x80000)) {
                 fighter->unkB74 /= 2;
             }
@@ -2080,7 +2080,7 @@ void func_00201568(Fighter *fighter, Fighter *other, Effect *effect, s32 kind, f
     }
     react->yaw = yaw;
     react->isBehind = isBehind;
-    func_0020E478(fighter, dir, func_002414E0(other, attack));
+    func_0020E478(fighter, dir, Large_GetPush(other, attack));
     FighterFx_SetBits(fighter, 0x800000);
     switch (func_00241958(other, attack)) {
     case 0:
@@ -2205,7 +2205,7 @@ void func_00201B90(Fighter *fighter, Fighter *other, Effect *effect, s32 kind) {
     fighter->unkB68 = 0.0f;
     other->unkAB0 = attack;
     other->unkAB4 = func_002418E8(other, attack);
-    flags = func_002411E0(other, attack);
+    flags = Large_GetFlags(other, attack);
     isBehind = 0;
     if (flags & 0x8000) {
         isBehind = 1;
@@ -2276,7 +2276,7 @@ s32 func_00201D90(Fighter *fighter, Effect *effect) {
     }
     attack = effect->data->kind;
     other = Fighter_Get(effect->data->side);
-    shape = func_00240FA0(other, attack);
+    shape = Tech_GetKind(other, attack);
     if ((shape == 0 || shape == 2) && fabsf(func_00210A98(other)) > HALF_PI) {
         return 0;
     }
@@ -2290,7 +2290,7 @@ s32 func_00201D90(Fighter *fighter, Effect *effect) {
         if (effect->flags & EFFECT_UNK10) {
             kind = func_00241820(other, attack);
         } else {
-            kind = func_002417E8(other, attack);
+            kind = Large_GetReact(other, attack);
         }
     }
     if (kind == 0) {
@@ -2448,7 +2448,7 @@ s32 func_002023D0(s32 side, Effect *effect) {
     if (effect->blast == NULL) {
         return 0;
     }
-    if (func_00240040(effect) & 2) {
+    if (EffectShot_GetFlags(effect) & 2) {
         return 0;
     }
     if (!func_00212820(fighter)) {
@@ -2462,7 +2462,7 @@ s32 func_002023D0(s32 side, Effect *effect) {
     if (IS_FROM_BEHIND(fighter, yaw)) {
         return 0;
     }
-    if (Fighter_IsBit(fighter, 3, 0x4000) && fighter->unk1170 > 0 && !(func_0023F410(fighter) & 2)) {
+    if (Fighter_IsBit(fighter, 3, 0x4000) && fighter->unk1170 > 0 && !(CharaInfo_GetFlags30(fighter) & 2)) {
         isReady = 1;
         Fighter_SetBit(fighter, 4, 0x80000, 1);
     }
@@ -2513,7 +2513,7 @@ s32 func_00202630(s32 side, Effect *effect) {
     if (effect->blast == NULL) {
         return 0;
     }
-    if (func_00240040(effect) & 2) {
+    if (EffectShot_GetFlags(effect) & 2) {
         return 0;
     }
     if (!Fighter_IsBit(fighter, 3, 0x100)) {
@@ -2556,7 +2556,7 @@ s32 func_00202798(s32 side, Effect *effect) {
     if (!Fighter_IsBit(fighter, 3, 0x30)) {
         s32 isReady = 0;
 
-        if (Fighter_IsBit(fighter, 3, 0x4000) && fighter->unk1170 > 0 && (func_0023F410(fighter) & 2)) {
+        if (Fighter_IsBit(fighter, 3, 0x4000) && fighter->unk1170 > 0 && (CharaInfo_GetFlags30(fighter) & 2)) {
             isReady = 1;
             Fighter_SetBit(fighter, 4, 0x80000, 1);
         }
@@ -2572,7 +2572,7 @@ s32 func_00202798(s32 side, Effect *effect) {
         return 0;
     }
     if (effect->type == 0) {
-        if (func_00240040(effect) & 2) {
+        if (EffectShot_GetFlags(effect) & 2) {
             return 0;
         }
         switch (func_00240980(effect)) {
@@ -2580,7 +2580,7 @@ s32 func_00202798(s32 side, Effect *effect) {
         case 0xF:
             return 0;
         }
-        value = func_002403E0(effect) * 3;
+        value = EffectShot_GetKi(effect) * 3;
     } else {
         Fighter *other;
         s32 attack;
@@ -2598,10 +2598,10 @@ s32 func_00202798(s32 side, Effect *effect) {
         case 2:
         case 3:
         case 4:
-            if (!(func_002411E0(other, attack) & 2)) {
+            if (!(Large_GetFlags(other, attack) & 2)) {
                 return 0;
             }
-            value = func_00241718(other, attack);
+            value = Large_GetKi(other, attack);
             num = func_00240FF0(other, attack);
             if (num >= 2) {
                 value /= num;

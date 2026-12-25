@@ -1,0 +1,47 @@
+// Plays recorded cameras (src/battle/cam_anim.c). Work pointer gCamAnim, 0x320 bytes.
+gCamAnim = 0x00387A30; // size:0x4 // guess
+// 0x25A060(camera): the projection of the whole screen.
+CamAnim_InitCamera = 0x0025A060; // type:func // guess
+// 0x25A100(anim): offsets of the file become addresses, once.
+CamAnim_FixOffsets = 0x0025A100; // type:func // guess
+// 0x25A188(values, time): the keys of each track around `time`, linear between two.
+CamAnim_GetValues = 0x0025A188; // type:func // guess
+CamAnim_GetWork = 0x0025A308; // type:func // guess
+// clears all but the camera
+CamAnim_Reset = 0x0025A310; // type:func // guess
+CamAnim_Init = 0x0025A400; // type:func // guess
+CamAnim_Term = 0x0025A468; // type:func // guess
+// the recording that is played
+CamAnim_Set = 0x0025A490; // type:func // guess
+CamAnim_Update = 0x0025A4E0; // type:func // guess
+CamAnim_SetParent = 0x0025AA98; // type:func // guess
+CamAnim_GetEnd = 0x0025AAD0; // type:func // guess
+CamAnim_GetTime = 0x0025AAF0; // type:func // guess
+CamAnim_SetTime = 0x0025AB10; // type:func // guess
+// 1: it has the screen; clears the work if it was told to end
+CamAnim_CheckOn = 0x0025AB48; // type:func // guess
+CamAnim_IsSet = 0x0025ABA8; // type:func // guess
+// flags 1: the caller moves the time
+CamAnim_Show = 0x0025ABC8; // type:func // guess
+// 0x25ABF0, 0x25AC18: flags 5 and 0xD. With 4 the time goes on by itself, with 8 the recording ends at its end.
+CamAnim_Play = 0x0025ABF0; // type:func // guess
+CamAnim_PlayOnce = 0x0025AC18; // type:func // guess
+CamAnim_Stop = 0x0025AC40; // type:func // guess
+// 0x25AC68(chara): the camera moves with the first part of its model.
+CamAnim_Follow = 0x0025AC68; // type:func // guess
+// moves with the matrix at 0xA00 of the fighter
+CamAnim_FollowRoot = 0x0025AC90; // type:func // guess
+CamAnim_Shake = 0x0025ACB8; // type:func // guess
+// 0x25ACF8, 0x25AD78(pos, angle): a place instead of a recording.
+CamAnim_SetFixed = 0x0025ACF8; // type:func // guess
+CamAnim_GetFixed = 0x0025AD78; // type:func // guess
+// the height follows the size of the fighter
+CamAnim_SetScaled = 0x0025ADB0; // type:func // guess
+CamAnim_ClearFixed = 0x0025ADC0; // type:func // guess
+// 0x25ADD0(side, idx), 0x25AE48, 0x25AEB8, 0x25AF28(side): recordings of a fighter's file.
+CamAnim_PlayChara = 0x0025ADD0; // type:func // guess
+func_0025AE48 = 0x0025AE48; // type:func
+func_0025AEB8 = 0x0025AEB8; // type:func
+func_0025AF28 = 0x0025AF28; // type:func
+// one of func_00276940's; returns whether there is one
+CamAnim_PlayStage = 0x0025AF98; // type:func // guess

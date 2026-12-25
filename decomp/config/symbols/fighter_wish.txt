@@ -1,31 +1,22 @@
 // What a fighter does next: the states that its buttons ask for; its eyes; the number of its attack (guess).
 func_0023BD30 = 0x0023BD30; // type:func
-// Proposed name: Fighter_GetWish. // guess
-func_0023BDA8 = 0x0023BDA8; // type:func
-// Proposed name: Fighter_GetNextWish. // guess
-func_0023C710 = 0x0023C710; // type:func
+Fighter_GetWish = 0x0023BDA8; // type:func // guess
+Fighter_GetNextWish = 0x0023C710; // type:func // guess
 func_0023C780 = 0x0023C780; // type:func
-// Proposed name: Fighter_GetAttackWish. // guess
-func_0023C798 = 0x0023C798; // type:func
+Fighter_GetAttackWish = 0x0023C798; // type:func // guess
 func_0023CDF8 = 0x0023CDF8; // type:func
 func_0023D1E0 = 0x0023D1E0; // type:func
 func_0023D380 = 0x0023D380; // type:func
 func_0023D408 = 0x0023D408; // type:func
 func_0023D410 = 0x0023D410; // type:func
-// Proposed name: Fighter_CanBlast. // guess
-func_0023D4E0 = 0x0023D4E0; // type:func
+Fighter_CanBlast = 0x0023D4E0; // type:func // guess
 func_0023D600 = 0x0023D600; // type:func
-// Proposed name: Fighter_CanUseSkill. // guess
-func_0023D740 = 0x0023D740; // type:func
+Fighter_CanUseSkill = 0x0023D740; // type:func // guess
 func_0023D8C0 = 0x0023D8C0; // type:func
-// Proposed name: Fighter_CanTransform. // guess
-func_0023D9D0 = 0x0023D9D0; // type:func
-// Proposed name: Fighter_CanFuse. // guess
-func_0023DAE8 = 0x0023DAE8; // type:func
+Fighter_CanTransform = 0x0023D9D0; // type:func // guess
+Fighter_CanFuse = 0x0023DAE8; // type:func // guess
 func_0023DC00 = 0x0023DC00; // type:func
-// Proposed name: Fighter_TurnEyes. // guess
-func_0023DE40 = 0x0023DE40; // type:func
-// Proposed name: Fighter_GetAttackNum. // guess
-func_0023E520 = 0x0023E520; // type:func
+Fighter_TurnEyes = 0x0023DE40; // type:func // guess
+Fighter_GetAttackNum = 0x0023E520; // type:func // guess
 func_0023EA20 = 0x0023EA20; // type:func
 func_0023EA80 = 0x0023EA80; // type:func

@@ -73,15 +73,15 @@ void func_002177A8(Fighter *fighter, s32 motionDown, s32 motionUp, u8 isNew); /*
 s32 func_00217DC0(Fighter *fighter); /* the motion of a fighter that does nothing */
 f32 func_00217E58(Fighter *fighter); /* how far the sticks turned */
 s32 func_00218838(Fighter *fighter, s32 isKept);
-s32 func_0023BDA8(Fighter *fighter, s32 mask); /* what its buttons ask for (guess) */
-s32 func_0023C710(Fighter *fighter);           /* what it does without a wish (guess) */
-s32 func_0023C798(Fighter *fighter, s32 mask);
-s32 func_00240FA0(Fighter *fighter, s32 attack); /* values of its attacks */
-s32 func_002411E0(Fighter *fighter, s32 attack);
+s32 Fighter_GetWish(Fighter *fighter, s32 mask); /* what its buttons ask for (guess) */
+s32 Fighter_GetNextWish(Fighter *fighter);           /* what it does without a wish (guess) */
+s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
+s32 Tech_GetKind(Fighter *fighter, s32 attack); /* values of its attacks */
+s32 Large_GetFlags(Fighter *fighter, s32 attack);
 void func_002608E8(Chara *chara);
 void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
-f32 func_00272FA8(void); /* radius of the stage */
-f32 func_00273000(void); /* its highest place */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
+f32 Stage_GetTop(void); /* its highest place */
 f32 Vec_Length(f32 *v);  /* length */
 
 /* States 0x22 to 0x25: it gets up (guess), each time in another way. Begins. */
@@ -138,14 +138,14 @@ s32 func_0022F320(Fighter *fighter) {
         rate = 0.5f;
     }
     if (Fighter_GetMotionRate(fighter) > rate) {
-        s32 next = func_0023C798(fighter, 3);
+        s32 next = Fighter_GetAttackWish(fighter, 3);
         s32 wish;
 
         if (next != STATE_NONE) {
             func_001F9DF8(fighter, 0.1f);
             return next;
         }
-        wish = func_0023BDA8(fighter, 0x420000);
+        wish = Fighter_GetWish(fighter, 0x420000);
         if (wish != STATE_NONE) {
             func_001F9DF8(fighter, 0.15f);
             return wish;
@@ -153,7 +153,7 @@ s32 func_0022F320(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -191,14 +191,14 @@ void func_0022F4F8(Fighter *fighter) {
 /* State 0x26: the state that follows, or -1. */
 s32 func_0022F5A8(Fighter *fighter) {
     if (Fighter_GetMotionRate(fighter) > 0.4f) {
-        s32 next = func_0023C798(fighter, 3);
+        s32 next = Fighter_GetAttackWish(fighter, 3);
         s32 wish;
 
         if (next != STATE_NONE) {
             func_001F9DF8(fighter, 0.1f);
             return next;
         }
-        wish = func_0023BDA8(fighter, 0x420000);
+        wish = Fighter_GetWish(fighter, 0x420000);
         if (wish != STATE_NONE) {
             func_001F9DF8(fighter, 0.15f);
             return wish;
@@ -206,7 +206,7 @@ s32 func_0022F5A8(Fighter *fighter) {
     }
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -279,7 +279,7 @@ s32 func_0022F900(Fighter *fighter) {
             case 0x27:
             case 0x29:
             case 0x2A:
-                return func_0023C710(fighter);
+                return Fighter_GetNextWish(fighter);
             case 0x2B:
             case 0x2C:
                 return 0x10;
@@ -324,7 +324,7 @@ void func_0022FA88(Fighter *fighter) {
                     f32 dist;
 
                     func_002107B0(fighter, otherPos);
-                    top = func_00273000();
+                    top = Stage_GetTop();
                     dir[0] = -otherPos[0];
                     dir[2] = -otherPos[2];
                     dir[1] = -tanf(BACK_ANGLE) * sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
@@ -345,7 +345,7 @@ void func_0022FA88(Fighter *fighter) {
                     if (func_00212878()) {
                         len = 300.0f - func_002086B0(fighter->side);
                     } else {
-                        len = func_00272FA8() - func_002086B0(fighter->side);
+                        len = Stage_GetInnerRadius() - func_002086B0(fighter->side);
                     }
                     dist = sqrtf(pos[0] * pos[0] + pos[2] * pos[2]);
                     if (dist > len) {
@@ -399,7 +399,7 @@ s32 func_0022FEA0(Fighter *fighter) {
         if (Fighter_GetNextState(fighter) != STATE_NONE) {
             return Fighter_GetNextState(fighter);
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -428,7 +428,7 @@ void func_0022FF18(Fighter *fighter) {
             attack = 4;
             break;
     }
-    if (func_00240FA0(fighter, attack) == 1) {
+    if (Tech_GetKind(fighter, attack) == 1) {
         motion = 0x183;
     }
     Fighter_StartMotion(fighter, motion);
@@ -461,7 +461,7 @@ void func_0022FFC8(Fighter *fighter) {
             motionUp = 0x187;
             break;
     }
-    if (motionDown >= 0 && motionUp >= 0 && !(func_002411E0(fighter, attack) & 0x400000)) {
+    if (motionDown >= 0 && motionUp >= 0 && !(Large_GetFlags(fighter, attack) & 0x400000)) {
         func_002177A8(fighter, motionDown, motionUp, 1);
     }
     Fighter_Turn(fighter, 5, 12, QUARTER_PI, 0.3f);
@@ -516,7 +516,7 @@ s32 func_002303F0(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 7, 0x2000)) {
         func_001F9DF8(fighter, 0.15f);
         func_00212890(120);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     if (Fighter_IsBit(fighter, 7, 0x1000)) {
         func_001F9DF8(fighter, 0.15f);
@@ -660,7 +660,7 @@ void func_00230768(Fighter *fighter) {
 s32 func_00230AC0(Fighter *fighter) {
     if (Fighter_IsMotionOver(fighter, 0x18C)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     if (Fighter_IsMotionOver(fighter, 0x18D)) {
         if (func_00203C58(Fighter_Get(Fighter_GetOtherSide(fighter)), 0x80000000)) {

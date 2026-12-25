@@ -92,13 +92,13 @@ StgColHit *StgCol_GetHit(void);
 s32 StgCol_CollectSphere(ColSphere *sphere, StgColList *list);
 void StgShadow_Collect(s32 zone, StgShadow *shadow);
 
-s32 func_00273090(s32 zone, f32 *pos); /* the zone of a place */
-StgZone *func_00273248(s32 zone);
-void func_00273268(void); /* no zone visited */
-void func_00274338(s32 obj, f32 *dir); /* breaks an object */
-s32 func_002745F8(s32 obj); /* is broken */
-s32 func_00274630(s32 obj, s32 damage); /* returns whether that breaks it */
-s32 func_00274680(s32 obj); /* its kind */
+s32 StageZone_FindNear(s32 zone, f32 *pos); /* the zone of a place */
+StgZone *StageZone_Get(s32 zone);
+void StageZone_ClearFlags(void); /* no zone visited */
+void StageObj_Break(s32 obj, f32 *dir); /* breaks an object */
+s32 StageObj_IsBroken(s32 obj); /* is broken */
+s32 StageObj_Hit(s32 obj, s32 damage); /* returns whether that breaks it */
+s32 StageObj_GetKind(s32 obj); /* its kind */
 
 extern StgWork *D_00387AB0;
 

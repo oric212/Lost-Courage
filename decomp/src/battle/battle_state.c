@@ -64,7 +64,7 @@ typedef struct {
     u8 unk110;
 } BattleState; /* 0x114 */
 
-extern ModelTestView *D_00387A40;
+extern ModelTestView *gCharaModels;
 
 void Fighter_FillResult(BattleResult *result);
 s32 func_0020A658(s32 side);
@@ -72,19 +72,19 @@ s32 func_0020A758(s32 side);
 s32 Side_IsTeamOut(s32 side);
 s32 func_0020AF80(s32 side);
 s32 func_0020B218(s32 side);
-void func_0025A400(void);
-void func_0025A468(void);
-void func_0025C6B8(void);
-void func_0025C740(void);
-void func_0025C770(void);
-void func_0025CB50(f32 a, f32 b, f32 c);
-void func_0025CB70(f32 a, f32 b, f32 c);
-void func_0025CB90(f32 a);
-void func_0025CBA0(f32 a, f32 b);
-void func_0025CBC8(s32 a);
-void func_0025CC68(void);
-void func_0025E0B8(s32 a, ModelTestChar *chara, ModelTestDesc *desc);
-void func_0025E190(ModelTestChar *chara, s32 a);
+void CamAnim_Init(void);
+void CamAnim_Term(void);
+void FreeCam_Reset(void);
+void FreeCam_Init(void);
+void FreeCam_Term(void);
+void FreeCam_SetTarget(f32 a, f32 b, f32 c);
+void FreeCam_SetAngle(f32 a, f32 b, f32 c);
+void FreeCam_SetDist(f32 a);
+void FreeCam_SetDistRange(f32 a, f32 b);
+void FreeCam_Update(s32 a);
+void FreeCam_ResetAngle(void);
+void CharaModel_Load(s32 a, ModelTestChar *chara, ModelTestDesc *desc);
+void CharaModel_Free(ModelTestChar *chara, s32 a);
 void func_0025E2D0(s32 a);
 void func_0025E5D8(void);
 void func_0025FED8(ModelTestChar *chara, s32 a, s32 b, s32 c, s32 d);
@@ -148,9 +148,9 @@ BattlePhase sPhasesFight[7] = {
 };
 
 void ModelTest_SetView(void) {
-    D_00387A40->unk38030 = -0.687f;
-    D_00387A40->unk38034 = -0.035f;
-    D_00387A40->unk38038 = -0.726f;
+    gCharaModels->unk38030 = -0.687f;
+    gCharaModels->unk38034 = -0.035f;
+    gCharaModels->unk38038 = -0.726f;
 }
 
 s32 ModelTestTask_Load(BattleTask *task) {
@@ -195,12 +195,12 @@ INCLUDE_ASM("asm/nonmatchings/battle/battle_state", ModelTest_Load);
 s32 ModelTest_Step(void) {
     ModelTest_SetView();
     func_00260F80();
-    func_0025CBC8(0);
+    FreeCam_Update(0);
     func_00265BC8();
     func_00265D40(0, -1, 0.0f);
     func_00265EB8(0);
     if (gPad[0].pressed & 1) {
-        func_0025CC68();
+        FreeCam_ResetAngle();
     }
     if (gPad[0].pressed & 0x3000) {
         func_00297FE0(0, 2, 0x40, 0x40, 1);
@@ -222,10 +222,10 @@ void ModelTest_Init(void) {
     func_002A85D0();
     func_002A85B0();
     func_00261B18();
-    func_0025A400();
+    CamAnim_Init();
     func_0025E2D0(2);
     func_00280CD8();
-    func_0025C740();
+    FreeCam_Init();
     gModelTest = Mem_Alloc(sizeof(ModelTest));
     memset(gModelTest, 0, sizeof(ModelTest));
     gModelTest->data = Mem_Alloc(0xE9800);
@@ -238,12 +238,12 @@ void ModelTest_Exit(void) {
     Mem_Free(gModelTest->data);
     Mem_Free(gModelTest);
     gModelTest = NULL;
-    func_0025A468();
+    CamAnim_Term();
     func_00280DE8();
     func_0025E5D8();
     func_00261D10();
     func_002A8648();
-    func_0025C770();
+    FreeCam_Term();
 }
 
 void ModelTest_Update(void) {
@@ -273,16 +273,16 @@ s32 ModelTest_Show(s32 idx) {
         memset(&gModelTest->desc, 0, sizeof(ModelTestDesc));
         gModelTest->desc.fileId = 0xACD6;
         gModelTest->desc.data = gModelTest->data;
-        func_0025E0B8(0, D_00387A40->chara, &gModelTest->desc);
-        func_0025FED8(D_00387A40->chara, 7, 2, 1, 1);
-        D_00387A40->chara->unkAF0 |= 0x20000000;
-        D_00387A40->chara->unkAF0 |= 0x1000000;
-        func_00260100(D_00387A40->chara, 1.0f);
-        func_0025C6B8();
-        func_0025CB50(0.0f, gModelTest->camera[idx].unk4, 0.0f);
-        func_0025CB70(0.0f, 0.0f, 0.0f);
-        func_0025CB90(gModelTest->camera[idx].unk8);
-        func_0025CBA0(gModelTest->camera[idx].unkC, gModelTest->camera[idx].unk8);
+        CharaModel_Load(0, gCharaModels->chara, &gModelTest->desc);
+        func_0025FED8(gCharaModels->chara, 7, 2, 1, 1);
+        gCharaModels->chara->unkAF0 |= 0x20000000;
+        gCharaModels->chara->unkAF0 |= 0x1000000;
+        func_00260100(gCharaModels->chara, 1.0f);
+        FreeCam_Reset();
+        FreeCam_SetTarget(0.0f, gModelTest->camera[idx].unk4, 0.0f);
+        FreeCam_SetAngle(0.0f, 0.0f, 0.0f);
+        FreeCam_SetDist(gModelTest->camera[idx].unk8);
+        FreeCam_SetDistRange(gModelTest->camera[idx].unkC, gModelTest->camera[idx].unk8);
         gModelTest->fade += 5;
         gModelTest->state++;
         break;
@@ -299,7 +299,7 @@ s32 ModelTest_Show(s32 idx) {
         }
         break;
     case 5:
-        func_0025E190(D_00387A40->chara, 0);
+        CharaModel_Free(gCharaModels->chara, 0);
         gModelTest->state = 0;
         return 1;
     }

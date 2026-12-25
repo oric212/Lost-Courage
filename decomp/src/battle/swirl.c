@@ -508,7 +508,7 @@ void Swirl_DrawBand(SwirlWork *work) {
     u[1] = u[0] + uStep;
     Vec4_ToInt(rgba, work->color);
     size = work->width * 18.0f * work->scale;
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (point = work->first; point != NULL; point = point->next) {
         next = point->next;
         rgba[3] = work->color[3] * sinf((f32)idx / (f32)work->numMax * PI);
@@ -575,10 +575,10 @@ void Swirl_DrawBand(SwirlWork *work) {
                     Vec4_Copy(poly.color[1], work->color);
                     Vec4_Copy(poly.color[2], work->color);
                     if (!isFront) {
-                        PolyVtx_Draw(&poly, D_00387A34->toScreen, work->desc->layer, 0, 0, 0,
+                        PolyVtx_Draw(&poly, gCamera->toScreen, work->desc->layer, 0, 0, 0,
                                      work->tex0[work->texIdx[0]], z);
                     } else {
-                        PolyVtx_DrawFixedZ(&poly, D_00387A34->toScreen, &work->tex->entry[work->texIdx[0]],
+                        PolyVtx_DrawFixedZ(&poly, gCamera->toScreen, &work->tex->entry[work->texIdx[0]],
                                            work->desc->layer, ORDER_Z_MAX);
                     }
                 }
@@ -746,7 +746,7 @@ void Swirl_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 
     w = ((width * scale) >> 12) * 0.0625f;
     h = ((height * scale) >> 12) * 0.0625f;
     Vec4_Set(center, x, y, z, 1.0f);
-    Vec4_Sub(dir, D_00387A34->pos, center);
+    Vec4_Sub(dir, gCamera->pos, center);
     Vec3_Normalize(dir, dir);
     Mtx_MakeFromDirDown(mtx, dir, angle);
     Vec4_Set(&pos[0].x, -w, -h, 0.0f, 1.0f);
@@ -758,7 +758,7 @@ void Swirl_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 
         Vec3_Add(&pos[i].x, &pos[i].x, center);
         pos[i].w = 1.0f;
     }
-    Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, (VuVec *)pos, 4, 1);
+    Mtx_ProjectPoints(screen[0], gCamera->toScreen, (VuVec *)pos, 4, 1);
     if (ClipPoly_IsOffScreen(screen[0]) || ClipPoly_IsOffScreen(screen[1]) || ClipPoly_IsOffScreen(screen[2]) ||
         ClipPoly_IsOffScreen(screen[3])) {
         return;

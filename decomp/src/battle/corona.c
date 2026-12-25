@@ -763,7 +763,7 @@ void Corona_DrawStrips(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         st[i].x = i % 2;
         st[i].y = i / 2;
@@ -1054,7 +1054,7 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    f32 viewScale = D_00387A34->scale;
+    f32 viewScale = gCamera->scale;
     f32 roll;
     s32 x;
     s32 y;
@@ -1074,7 +1074,7 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     pos[1] = part->pos[1];
     pos[2] = part->pos[2];
     pos[3] = 1.0f;
-    func_00312F18(at, D_00387A34->toScreen, pos, 1);
+    func_00312F18(at, gCamera->toScreen, pos, 1);
     order = at[2] >> 8;
     w = width * 32.0f;
     h = height * 32.0f;
@@ -1220,7 +1220,7 @@ void Corona_Draw(EftTask *task) {
         return;
     }
     if (desc->facesView == 1) {
-        Vec4_Sub(dir, D_00387A34->pos, param->pos);
+        Vec4_Sub(dir, gCamera->pos, param->pos);
         dir[3] = 1.0f;
         Vec3_Normalize(dir, dir);
         work->pitch = asinf(-dir[1]);
@@ -1237,7 +1237,7 @@ void Corona_Draw(EftTask *task) {
         }
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     switch (desc->shape) {
     case 1:
         Corona_DrawSquares(work, param);

@@ -94,8 +94,8 @@ s32 File_VblankCallback(s32 a);
 
 void Gfx_ShowFrame(void);
 void Gfx_WaitFrame(void);
-void func_002716B8(s32 a, s32 b);
-void func_00271A00(s32 x, s32 y, s32 w, s32 h, s32 a, u64 color);
+void GsReg_SetZbuf(s32 a, s32 b);
+void GsReg_FillRect(s32 x, s32 y, s32 w, s32 h, s32 a, u64 color);
 void func_0028B090(void);
 void func_0028B218(void);
 
@@ -281,9 +281,9 @@ void Film_Play(const char *name) {
 void Film_ClearScreen(void) {
     Gfx_ShowFrame();
     func_0028B090();
-    func_002716B8(0xE0, 1);
-    func_00271A00(0x700, 0x720, SCREEN_WIDTH, SCREEN_HEIGHT, 1, 0x3F80000000000000);
-    func_002716B8(0xE0, 0);
+    GsReg_SetZbuf(0xE0, 1);
+    GsReg_FillRect(0x700, 0x720, SCREEN_WIDTH, SCREEN_HEIGHT, 1, 0x3F80000000000000);
+    GsReg_SetZbuf(0xE0, 0);
     Gfx_WaitFrame();
     func_0028B218();
 }

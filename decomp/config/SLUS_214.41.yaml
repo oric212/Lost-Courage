@@ -198,6 +198,18 @@ options:
     - config/symbols/movie_clip.txt
     - config/symbols/gfx_frame.txt
     - config/symbols/chara_edit.txt
+    - config/symbols/item_text.txt
+    - config/symbols/item_list.txt
+    - config/symbols/team_select.txt
+    - config/symbols/cam_anim.txt
+    - config/symbols/camera.txt
+    - config/symbols/scene_cam.txt
+    - config/symbols/battle_view.txt
+    - config/symbols/cam_shake.txt
+    - config/symbols/free_cam.txt
+    - config/symbols/chara_model.txt
+    - config/symbols/gfx_reg.txt
+    - config/symbols/stage.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -446,7 +458,18 @@ segments:
       - [0x14B7F0, c, screen/film]
       - [0x14BED8, c, screen/screen_line]
       - [0x14C148, c, screen/chara_edit]
-      - [0x150BF0, asm, cod/150BF0]
+      - [0x150BF0, c, screen/item_text]
+      - [0x151100, c, screen/item_list]
+      - [0x153BE8, c, screen/team_select]
+      - [0x156360, asm, cod/156360]
+      - [0x15A060, c, battle/cam_anim]
+      - [0x15AFE0, c, gfx/camera]
+      - [0x15B860, c, battle/scene_cam]
+      - [0x15BB38, c, battle/battle_view]
+      - [0x15C228, c, battle/cam_shake]
+      - [0x15C618, c, battle/free_cam]
+      - [0x15CC80, c, battle/chara_model]
+      - [0x15E2D0, asm, cod/15E2D0]
       - [0x16BB48, c, gfx/chara_chain]
       - [0x16BD80, c, gfx/movie_keys]
       - [0x16C4F8, c, gfx/movie_layer]
@@ -780,7 +803,12 @@ segments:
       - [0x274A38, .rodata, screen/film]
       - [0x274A58, .rodata, screen/screen_line]
       - [0x274A68, .rodata, screen/chara_edit]
-      - [0x275C80, rodata, cod/275C80]
+      - [0x275C80, .rodata, screen/item_text]
+      - [0x275D28, .rodata, screen/item_list]
+      - [0x276038, .rodata, screen/team_select]
+      - [0x276238, rodata, cod/276238]
+      - [0x276490, .rodata, battle/cam_anim]
+      - [0x2764A0, rodata, cod/2764A0]
       - [0x276808, .rodata, gfx/movie_keys]
       - [0x276838, rodata, cod/276838]
       - [0x276840, .rodata, gfx/movie_sprite]
@@ -958,7 +986,14 @@ segments:
       - [0x286D64, lit4, cod/286D64]
       - [0x286D6C, .lit4, screen/film]
       - [0x286D70, .lit4, screen/chara_edit]
-      - [0x286D78, lit4, cod/286D78]
+      - [0x286D78, .lit4, screen/item_list]
+      - [0x286D80, .lit4, screen/team_select]
+      - [0x286D84, .lit4, battle/cam_anim]
+      - [0x286DC0, lit4, cod/286DC0]
+      - [0x286DC8, .lit4, battle/battle_view]
+      - [0x286E10, .lit4, battle/cam_shake]
+      - [0x286E1C, .lit4, battle/free_cam]
+      - [0x286E74, lit4, cod/286E74]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1063,7 +1098,16 @@ segments:
       - [0x287978, .sdata, screen/pass_view]
       - [0x287988, .sdata, screen/screen_line]
       - [0x2879A0, .sdata, screen/chara_edit]
-      - [0x2879B0, sdata, cod/2879B0]
+      - [0x2879B0, .sdata, screen/item_text]
+      - [0x2879C0, .sdata, screen/item_list]
+      - [0x2879D0, .sdata, screen/team_select]
+      - [0x2879E8, sdata, cod/2879E8]
+      - [0x287A30, .sdata, battle/cam_anim]
+      - [0x287A34, .sdata, gfx/camera]
+      - [0x287A38, .sdata, battle/battle_view]
+      - [0x287A3C, .sdata, battle/free_cam]
+      - [0x287A40, .sdata, battle/chara_model]
+      - [0x287A44, sdata, cod/287A44]
       - [0x287A48, .sdata, gfx/movie_keys]
       - [0x287A70, .sdata, gfx/movie_sprite]
       - [0x287AB0, sdata, cod/287AB0]

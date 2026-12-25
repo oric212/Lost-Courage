@@ -30,6 +30,8 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Mathematics and drawing
 
 - **`ClipPoly_DrawMtx`, `ClipPoly_DrawCur`** (`src/gfx/poly.c`): 66 of 136 each. The loop keeps the address of the corner before the current one, ours that of the current one; the rest follows from it. The same text matches in `PolyVtx_Draw`. About 150 forms tried: start of the loop, types of the positions, order of the sum and the clamps.
+- **`Camera_MakeField`** (`src/gfx/camera.c`): 4 of 178 instructions; the first square root is in `$f1`, in the original in `$f2`. Several hundred shapes were tried.
+- **`ModelNode_Alloc`** (`src/battle/chara_model.c`): 2 of 34 instructions; the original ends with `move $v0,$a0; jr $ra; nop`, ours has the move in the delay slot. About 4,000 shapes were tried.
 - **`Mtx_MakeFromDirDown`** (`src/sys/math3d.c`): 6 of 90. Two argument moves and two registers are swapped; the same text matches in `Mtx_MakeFromDir`. Tried: order of stores and variables, return types of the called functions, forms of the test.
 
 ### Effects of the stages

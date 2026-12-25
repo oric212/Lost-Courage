@@ -267,22 +267,22 @@ s32 func_001F99E8(Fighter *fighter);
 u32 *func_00208768(s32 side, s32 idx); /* the definition of a technique */
 s32 func_00212878(void); /* the fight is of mode 4 */
 s32 func_00218128(Fighter *fighter, u32 idx);
-s32 func_0023E520(Fighter *fighter); /* number of its attack, or -1 */
+s32 Fighter_GetAttackNum(Fighter *fighter); /* number of its attack, or -1 */
 MeleeParam *func_0023EA20(Fighter *fighter); /* the values of its attack */
 MeleeParam *func_0023EA80(Fighter *fighter, s32 idx);
 s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3); /* how many parts of the body hit (guess) */
 
-s32 func_0023EAC0(Fighter *fighter) {
+s32 Melee_GetPower(Fighter *fighter) {
     return func_0023EA20(fighter)->unk2A;
 }
 
 /* Its damage, for each part of the body that hits. */
-s32 func_0023EAE0(Fighter *fighter) {
+s32 Melee_GetDamage(Fighter *fighter) {
     f32 damage = func_0023EA20(fighter)->damage;
     s32 hits;
 
     damage = damage * func_001F9898(fighter) / 100.0f;
-    if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)func_0023E520(fighter) < COMBO_NUM) {
+    if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)Fighter_GetAttackNum(fighter) < COMBO_NUM) {
         damage -= damage * 3.0f / 10.0f;
     }
     hits = func_0025FD60(fighter->chara, 1, 0, 2);
@@ -293,12 +293,12 @@ s32 func_0023EAE0(Fighter *fighter) {
 }
 
 /* The same against a guard (guess). */
-s32 func_0023EBD8(Fighter *fighter) {
+s32 Melee_GetGuardDamage(Fighter *fighter) {
     f32 damage = func_0023EA20(fighter)->guardDamage;
     s32 hits;
 
     damage = damage * func_001F9898(fighter) / 100.0f;
-    if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)func_0023E520(fighter) < COMBO_NUM) {
+    if (Fighter_IsBit(fighter, 0, 0x800) && func_00218128(fighter, 4) && (u32)Fighter_GetAttackNum(fighter) < COMBO_NUM) {
         damage -= damage * 3.0f / 10.0f;
     }
     hits = func_0025FD60(fighter->chara, 1, 0, 2);
@@ -308,11 +308,11 @@ s32 func_0023EBD8(Fighter *fighter) {
     return damage;
 }
 
-s32 func_0023ECD0(Fighter *fighter) {
+s32 Melee_GetKiCost(Fighter *fighter) {
     return func_0023EA20(fighter)->kiCost;
 }
 
-s32 func_0023ECF0(Fighter *fighter) {
+s32 Melee_GetKiSteal(Fighter *fighter) {
     return func_0023EA20(fighter)->kiSteal;
 }
 
@@ -326,14 +326,14 @@ s32 func_0023ED10(Fighter *fighter) {
     return value;
 }
 
-s32 func_0023ED70(Fighter *fighter) {
+s32 Melee_GetKiDamage(Fighter *fighter) {
     s32 value = func_0023EA20(fighter)->kiDamage;
 
     value = value * func_001F98D0(fighter) / 100;
     return value;
 }
 
-s32 func_0023EDC8(Fighter *fighter) {
+s32 Melee_GetPowerGain(Fighter *fighter) {
     s32 value = func_0023EA20(fighter)->unk1C;
     s32 hits = func_0025FD60(fighter->chara, 1, 0, 2);
 
@@ -343,29 +343,29 @@ s32 func_0023EDC8(Fighter *fighter) {
     return value;
 }
 
-s32 func_0023EE28(Fighter *fighter) {
+s32 Melee_GetReact(Fighter *fighter) {
     return func_0023EA20(fighter)->react;
 }
 
-s32 func_0023EE48(Fighter *fighter) {
+s32 Melee_GetReact100000(Fighter *fighter) {
     MeleeParam *data = func_0023EA20(fighter);
 
     return data->reactAir != 0 ? data->reactAir : data->react;
 }
 
-s32 func_0023EE80(Fighter *fighter) {
+s32 Melee_GetReact800000(Fighter *fighter) {
     MeleeParam *data = func_0023EA20(fighter);
 
     return data->react24 != 0 ? data->react24 : data->react;
 }
 
-s32 func_0023EEB8(Fighter *fighter) {
+s32 Melee_GetReact200000(Fighter *fighter) {
     MeleeParam *data = func_0023EA20(fighter);
 
     return data->react22 != 0 ? data->react22 : data->react;
 }
 
-s32 func_0023EEF0(Fighter *fighter) {
+s32 Melee_GetReact400000(Fighter *fighter) {
     MeleeParam *data = func_0023EA20(fighter);
 
     return data->react23 != 0 ? data->react23 : data->react;
@@ -381,26 +381,26 @@ s32 func_0023EF48(Fighter *fighter) {
     return data->react26 != 0 ? data->react26 : data->react;
 }
 
-s32 func_0023EF80(Fighter *fighter) {
+s32 Melee_GetReact40000(Fighter *fighter) {
     MeleeParam *data = func_0023EA20(fighter);
 
     return data->react27 != 0 ? data->react27 : data->react;
 }
 
 /* Bits of its attack. */
-s32 func_0023EFB8(Fighter *fighter) {
+s32 Melee_GetFlags(Fighter *fighter) {
     return func_0023EA20(fighter)->flags;
 }
 
-f32 func_0023EFD8(Fighter *fighter) {
+f32 Melee_GetPush(Fighter *fighter) {
     return KMH(func_0023EA20(fighter)->push);
 }
 
-f32 func_0023F010(Fighter *fighter) {
+f32 Melee_GetPushBack(Fighter *fighter) {
     return KMH(func_0023EA20(fighter)->speed30);
 }
 
-f32 func_0023F048(Fighter *fighter) {
+f32 Melee_GetStepSpeed(Fighter *fighter) {
     return KMH(func_0023EA20(fighter)->speed34);
 }
 
@@ -420,27 +420,27 @@ f32 func_0023F140(Fighter *fighter) {
     return KMH(func_0023EA20(fighter)->speed3C);
 }
 
-f32 func_0023F178(Fighter *fighter) {
+f32 Melee_GetTurn(Fighter *fighter) {
     return DEG(func_0023EA20(fighter)->turn);
 }
 
-f32 func_0023F1B8(Fighter *fighter) {
+f32 Melee_GetPitch(Fighter *fighter) {
     return DEG(func_0023EA20(fighter)->pitch);
 }
 
-f32 func_0023F1F8(Fighter *fighter) {
+f32 Melee_GetShake(Fighter *fighter) {
     return func_0023EA20(fighter)->shake;
 }
 
-f32 func_0023F218(Fighter *fighter) {
+f32 Melee_GetShakeTime(Fighter *fighter) {
     return func_0023EA20(fighter)->shakeTime;
 }
 
-f32 func_0023F238(Fighter *fighter) {
+f32 Melee_GetThrowShake(Fighter *fighter) {
     return func_0023EA20(fighter)->shake50;
 }
 
-f32 func_0023F258(Fighter *fighter) {
+f32 Melee_GetThrowShakeTime(Fighter *fighter) {
     return func_0023EA20(fighter)->shakeTime54;
 }
 
@@ -452,15 +452,15 @@ s32 func_0023F298(Fighter *fighter) {
     return func_0023EA20(fighter)->unk28;
 }
 
-s32 func_0023F2B8(Fighter *fighter) {
+s32 Melee_GetSound(Fighter *fighter) {
     return func_0023EA20(fighter)->sound;
 }
 
 /* What it says with its attack. */
-s32 func_0023F2D8(Fighter *fighter) {
+s32 Melee_GetVoice(Fighter *fighter) {
     s32 voice = 5;
 
-    switch (func_0023E520(fighter)) {
+    switch (Fighter_GetAttackNum(fighter)) {
         case 0x16:
         case 0x17:
         case 0x18:
@@ -531,11 +531,11 @@ s32 func_0023F3F0(Fighter *fighter) {
     return func_0023EA20(fighter)->unk62;
 }
 
-s32 func_0023F410(Fighter *fighter) {
+s32 CharaInfo_GetFlags30(Fighter *fighter) {
     return INFO(fighter)->flags30;
 }
 
-s32 func_0023F420(Fighter *fighter) {
+s32 CharaInfo_GetFlags34(Fighter *fighter) {
     return INFO(fighter)->flags34;
 }
 
@@ -592,7 +592,7 @@ s32 func_0023F548(Fighter *fighter) {
 }
 
 /* How well it finds its opponent (guess): a number for the tables below. */
-s32 func_0023F558(Fighter *fighter) {
+s32 CharaInfo_GetSearchKind(Fighter *fighter) {
     CharaInfo *info = INFO(fighter);
     s32 variant = Fighter_GetCurMember(fighter)->variant;
     s32 kind;
@@ -614,12 +614,12 @@ s32 func_0023F558(Fighter *fighter) {
 }
 
 /* How fast the field in which it looks for the opponent widens (guess). */
-f32 func_0023F5E0(Fighter *fighter) {
+f32 CharaInfo_GetSearchTurn(Fighter *fighter) {
     f32 value[] = {
         0.022577715f, 0.027516591f, 0.06289506f, 0.110066365f, 0.2935103f,
         0.02201327f, 0.030363134f, 0.016933287f, 0.019567353f, 0.025158024f,
     };
-    f32 cur = value[func_0023F558(fighter)];
+    f32 cur = value[CharaInfo_GetSearchKind(fighter)];
 
     if (Fighter_IsBit(fighter, 0, 0x10000)) {
         cur = value[7];
@@ -631,12 +631,12 @@ f32 func_0023F5E0(Fighter *fighter) {
 }
 
 /* How fast it gets longer (guess). */
-f32 func_0023F6A8(Fighter *fighter) {
+f32 CharaInfo_GetSearchFar(Fighter *fighter) {
     f32 value[] = {
         27.777778f, 32.407404f, 185.18517f, 277.77776f, 370.37035f,
         27.777778f, 37.037035f, 18.518517f, 23.148147f, 27.777778f,
     };
-    f32 cur = value[func_0023F558(fighter)];
+    f32 cur = value[CharaInfo_GetSearchKind(fighter)];
 
     if (Fighter_IsBit(fighter, 0, 0x10000)) {
         cur = value[7];
@@ -647,14 +647,14 @@ f32 func_0023F6A8(Fighter *fighter) {
     return cur;
 }
 
-f32 func_0023F770(Fighter *fighter) {
+f32 CharaInfo_GetSearchLeast(Fighter *fighter) {
     f32 value[] = {0.15f, 0.2f, 0.4f, 0.45f, 0.5f, 0.2f, 0.35f, 0.1f, 0.15f, 0.2f};
 
-    return value[func_0023F558(fighter)];
+    return value[CharaInfo_GetSearchKind(fighter)];
 }
 
 s32 func_0023F7F0(Fighter *fighter) {
-    switch (func_0023F558(fighter)) {
+    switch (CharaInfo_GetSearchKind(fighter)) {
     case 2:
     case 3:
     case 4:
@@ -663,8 +663,8 @@ s32 func_0023F7F0(Fighter *fighter) {
     return 0;
 }
 
-s32 func_0023F830(Fighter *fighter) {
-    switch (func_0023F558(fighter)) {
+s32 CharaInfo_IsKeen(Fighter *fighter) {
+    switch (CharaInfo_GetSearchKind(fighter)) {
     case 2:
     case 3:
     case 4:
@@ -676,7 +676,7 @@ s32 func_0023F830(Fighter *fighter) {
 }
 
 s32 func_0023F898(Fighter *fighter) {
-    switch (func_0023F558(fighter)) {
+    switch (CharaInfo_GetSearchKind(fighter)) {
     case 0:
     case 1:
     case 2:
@@ -693,7 +693,7 @@ s32 func_0023F8F8(Fighter *fighter) {
     return INFO(fighter)->unk4C;
 }
 
-s32 func_0023F908(Fighter *fighter) {
+s32 CharaInfo_GetBlastMax(Fighter *fighter) {
     return INFO(fighter)->blastMax;
 }
 
@@ -709,7 +709,7 @@ s32 func_0023F948(Fighter *fighter, s32 idx) {
     return INFO(fighter)->unk54[idx];
 }
 
-s32 func_0023F960(Fighter *fighter) {
+s32 CharaInfo_GetHealth(Fighter *fighter) {
     return INFO(fighter)->health;
 }
 
@@ -729,24 +729,24 @@ s32 func_0023F9A0(Fighter *fighter) {
     return INFO(fighter)->unk68;
 }
 
-s32 func_0023F9B0(Fighter *fighter) {
+s32 CharaInfo_GetKiBars(Fighter *fighter) {
     return INFO(fighter)->kiBars;
 }
 
 /* The ki that it gathers in each picture (guess). */
-s32 func_0023F9C0(Fighter *fighter) {
+s32 CharaInfo_GetKiGain(Fighter *fighter) {
     s32 value = INFO(fighter)->kiGain / FRAMES;
 
     return value + func_001F9758(fighter) + fighter->unkAC4[10];
 }
 
-s32 func_0023FA18(Fighter *fighter) {
+s32 CharaInfo_GetKiGainFast(Fighter *fighter) {
     s32 value = INFO(fighter)->kiGain74 / FRAMES;
 
     return value + func_001F9758(fighter) + fighter->unkAC4[10];
 }
 
-s32 func_0023FA70(Fighter *fighter) {
+s32 CharaInfo_GetKiRefill(Fighter *fighter) {
     s32 value = INFO(fighter)->unk78 / FRAMES;
 
     return value + func_001F97A8(fighter);
@@ -775,7 +775,7 @@ s32 func_0023FB58(Fighter *fighter) {
     return INFO(fighter)->unk80;
 }
 
-s32 func_0023FB68(Fighter *fighter) {
+s32 CharaInfo_GetGuardKi(Fighter *fighter) {
     return INFO(fighter)->unk84 / FRAMES;
 }
 
@@ -793,7 +793,7 @@ s32 func_0023FC18(Fighter *fighter) {
     return 30000 / (s32)(INFO(fighter)->unk94 * 30.0f);
 }
 
-f32 func_0023FC58(Fighter *fighter) {
+f32 CharaInfo_GetJumpFrame(Fighter *fighter) {
     return INFO(fighter)->jumpFrame;
 }
 
@@ -821,7 +821,7 @@ f32 func_0023FCB8(Fighter *fighter) {
     return INFO(fighter)->unkB0;
 }
 
-f32 func_0023FCC8(Fighter *fighter) {
+f32 CharaInfo_GetDamageRate(Fighter *fighter) {
     return INFO(fighter)->unkB4;
 }
 
@@ -869,7 +869,7 @@ s32 func_0023FD98(Fighter *fighter, s32 level) {
 }
 
 /* Which of its small blasts the motion shoots, or -1. */
-s32 func_0023FDB8(Fighter *fighter) {
+s32 Fighter_GetShotKind(Fighter *fighter) {
     f32 low = 0.3f;
     f32 high = 0.9f;
     f32 charge;
@@ -935,8 +935,8 @@ s32 func_0023FDB8(Fighter *fighter) {
 }
 
 /* The values of a small blast: of the one that it shoots, of one in flight, of any. */
-BlastParam *func_0023FF38(Fighter *fighter) {
-    s32 kind = func_0023FDB8(fighter);
+BlastParam *Fighter_GetShotParam(Fighter *fighter) {
+    s32 kind = Fighter_GetShotKind(fighter);
 
     if (kind < 0) {
         kind = 0;
@@ -944,7 +944,7 @@ BlastParam *func_0023FF38(Fighter *fighter) {
     return &PARAMS(fighter)->blast[kind];
 }
 
-BlastParam *func_0023FF80(Effect *effect) {
+BlastParam *Effect_GetShotParam(Effect *effect) {
     BlastParam *data = NULL;
 
     if (effect->blast != NULL) {
@@ -953,13 +953,13 @@ BlastParam *func_0023FF80(Effect *effect) {
     return data;
 }
 
-BlastParam *func_0023FFD8(Fighter *fighter, s32 kind) {
+BlastParam *Fighter_GetShotParamOf(Fighter *fighter, s32 kind) {
     return &PARAMS(fighter)->blast[kind];
 }
 
 /* Its bits. */
-s32 func_0023FFF8(Fighter *fighter) {
-    s32 flags = func_0023FF38(fighter)->flags;
+s32 Shot_GetFlags(Fighter *fighter) {
+    s32 flags = Fighter_GetShotParam(fighter)->flags;
 
     if (Fighter_GetGauge(fighter)->unk2C) {
         flags &= ~3;
@@ -967,8 +967,8 @@ s32 func_0023FFF8(Fighter *fighter) {
     return flags;
 }
 
-s32 func_00240040(Effect *effect) {
-    s32 flags = func_0023FF80(effect)->flags;
+s32 EffectShot_GetFlags(Effect *effect) {
+    s32 flags = Effect_GetShotParam(effect)->flags;
 
     if (Fighter_GetGauge(Fighter_Get(effect->blast->from))->unk2C) {
         flags &= ~3;
@@ -977,7 +977,7 @@ s32 func_00240040(Effect *effect) {
 }
 
 s32 func_00240090(Fighter *fighter, s32 kind) {
-    s32 flags = func_0023FFD8(fighter, kind)->flags;
+    s32 flags = Fighter_GetShotParamOf(fighter, kind)->flags;
 
     if (Fighter_GetGauge(fighter)->unk2C) {
         flags &= ~3;
@@ -987,7 +987,7 @@ s32 func_00240090(Fighter *fighter, s32 kind) {
 
 /* The damage of one of its shots. */
 s32 func_002400D8(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
     s32 num = data->num;
     s32 value = data->damage * func_001F9908(fighter) / 100;
 
@@ -997,8 +997,8 @@ s32 func_002400D8(Fighter *fighter) {
     return value;
 }
 
-s32 func_00240148(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+s32 EffectShot_GetDamage(Effect *effect) {
+    BlastParam *data = Effect_GetShotParam(effect);
     Fighter *fighter = Fighter_Get(effect->blast->from);
     s32 num = data->num;
     s32 value = data->damage * func_001F9908(fighter) / 100;
@@ -1010,7 +1010,7 @@ s32 func_00240148(Effect *effect) {
 }
 
 s32 func_002401C8(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
     s32 num = data->num;
     s32 value = data->damage * func_001F9908(fighter) / 100;
 
@@ -1022,7 +1022,7 @@ s32 func_002401C8(Fighter *fighter, s32 kind) {
 
 /* The same against a guard (guess). */
 s32 func_00240238(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
     s32 num = data->num;
     s32 value = data->guardDamage * func_001F9908(fighter) / 100;
 
@@ -1032,8 +1032,8 @@ s32 func_00240238(Fighter *fighter) {
     return value;
 }
 
-s32 func_002402A8(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+s32 EffectShot_GetGuardDamage(Effect *effect) {
+    BlastParam *data = Effect_GetShotParam(effect);
     Fighter *fighter = Fighter_Get(effect->blast->from);
     s32 num = data->num;
     s32 value = data->guardDamage * func_001F9908(fighter) / 100;
@@ -1045,7 +1045,7 @@ s32 func_002402A8(Effect *effect) {
 }
 
 s32 func_00240328(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
     s32 num = data->num;
     s32 value = data->guardDamage * func_001F9908(fighter) / 100;
 
@@ -1056,8 +1056,8 @@ s32 func_00240328(Fighter *fighter, s32 kind) {
 }
 
 /* The ki that it costs. */
-s32 func_00240398(Fighter *fighter) {
-    s32 ki = func_0023FF38(fighter)->ki;
+s32 Shot_GetKi(Fighter *fighter) {
+    s32 ki = Fighter_GetShotParam(fighter)->ki;
 
     if (func_00203C58(fighter, 0x200)) {
         ki /= 2;
@@ -1065,8 +1065,8 @@ s32 func_00240398(Fighter *fighter) {
     return ki;
 }
 
-s32 func_002403E0(Effect *effect) {
-    s32 ki = func_0023FF80(effect)->ki;
+s32 EffectShot_GetKi(Effect *effect) {
+    s32 ki = Effect_GetShotParam(effect)->ki;
 
     if (func_00203C58(Fighter_Get(effect->blast->from), 0x200)) {
         ki /= 2;
@@ -1074,8 +1074,8 @@ s32 func_002403E0(Effect *effect) {
     return ki;
 }
 
-s32 func_00240438(Fighter *fighter, s32 kind) {
-    s32 ki = func_0023FFD8(fighter, kind)->ki;
+s32 ShotKind_GetKi(Fighter *fighter, s32 kind) {
+    s32 ki = Fighter_GetShotParamOf(fighter, kind)->ki;
 
     if (func_00203C58(fighter, 0x200)) {
         ki /= 2;
@@ -1084,187 +1084,187 @@ s32 func_00240438(Fighter *fighter, s32 kind) {
 }
 
 /* Its speed. */
-f32 func_00240480(Fighter *fighter) {
-    return KMH(func_0023FF38(fighter)->speed);
+f32 Shot_GetSpeed(Fighter *fighter) {
+    return KMH(Fighter_GetShotParam(fighter)->speed);
 }
 
 f32 func_002404B8(Effect *effect) {
-    return KMH(func_0023FF80(effect)->speed);
+    return KMH(Effect_GetShotParam(effect)->speed);
 }
 
 f32 func_002404F0(Fighter *fighter, s32 kind) {
-    return KMH(func_0023FFD8(fighter, kind)->speed);
+    return KMH(Fighter_GetShotParamOf(fighter, kind)->speed);
 }
 
 /* How much it turns after the opponent in each picture. */
-f32 func_00240528(Fighter *fighter) {
-    return DEG(func_0023FF38(fighter)->turn / 30.0f);
+f32 Shot_GetTurn(Fighter *fighter) {
+    return DEG(Fighter_GetShotParam(fighter)->turn / 30.0f);
 }
 
 f32 func_00240578(Effect *effect) {
-    return DEG(func_0023FF80(effect)->turn / 30.0f);
+    return DEG(Effect_GetShotParam(effect)->turn / 30.0f);
 }
 
 f32 func_002405C8(Fighter *fighter, s32 kind) {
-    return DEG(func_0023FFD8(fighter, kind)->turn / 30.0f);
+    return DEG(Fighter_GetShotParamOf(fighter, kind)->turn / 30.0f);
 }
 
 /* How long it flies, in pictures. */
-f32 func_00240618(Fighter *fighter) {
-    return func_0023FF38(fighter)->time * 30.0f;
+f32 Shot_GetTime(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->time * 30.0f;
 }
 
 f32 func_00240648(Effect *effect) {
-    return func_0023FF80(effect)->time * 30.0f;
+    return Effect_GetShotParam(effect)->time * 30.0f;
 }
 
 f32 func_00240678(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->time * 30.0f;
+    return Fighter_GetShotParamOf(fighter, kind)->time * 30.0f;
 }
 
-s32 func_002406A8(Fighter *fighter) {
-    return func_0023FF38(fighter)->spread;
+s32 Shot_GetSpread(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->spread;
 }
 
 s32 func_002406C8(Effect *effect) {
-    return func_0023FF80(effect)->spread;
+    return Effect_GetShotParam(effect)->spread;
 }
 
 s32 func_002406E8(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->spread;
+    return Fighter_GetShotParamOf(fighter, kind)->spread;
 }
 
 /* How the one that it hits reacts. */
 s32 func_00240708(Fighter *fighter) {
-    return func_0023FF38(fighter)->react;
+    return Fighter_GetShotParam(fighter)->react;
 }
 
-s32 func_00240728(Effect *effect) {
-    return func_0023FF80(effect)->react;
+s32 EffectShot_GetReact(Effect *effect) {
+    return Effect_GetShotParam(effect)->react;
 }
 
 s32 func_00240748(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->react;
+    return Fighter_GetShotParamOf(fighter, kind)->react;
 }
 
 s32 func_00240768(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
 
     return data->react25 != 0 ? data->react25 : data->react;
 }
 
 s32 func_002407A0(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+    BlastParam *data = Effect_GetShotParam(effect);
 
     return data->react25 != 0 ? data->react25 : data->react;
 }
 
 s32 func_002407D8(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
 
     return data->react25 != 0 ? data->react25 : data->react;
 }
 
 s32 func_00240810(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
 
     return data->react26 != 0 ? data->react26 : data->react;
 }
 
 s32 func_00240848(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+    BlastParam *data = Effect_GetShotParam(effect);
 
     return data->react26 != 0 ? data->react26 : data->react;
 }
 
 s32 func_00240880(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
 
     return data->react26 != 0 ? data->react26 : data->react;
 }
 
 s32 func_002408B8(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
 
     return data->react27 != 0 ? data->react27 : data->react;
 }
 
 s32 func_002408F0(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+    BlastParam *data = Effect_GetShotParam(effect);
 
     return data->react27 != 0 ? data->react27 : data->react;
 }
 
 s32 func_00240928(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
 
     return data->react27 != 0 ? data->react27 : data->react;
 }
 
-s32 func_00240960(Fighter *fighter) {
-    return func_0023FF38(fighter)->look;
+s32 Shot_GetLook(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->look;
 }
 
 s32 func_00240980(Effect *effect) {
-    return func_0023FF80(effect)->look;
+    return Effect_GetShotParam(effect)->look;
 }
 
 s32 func_002409A0(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->look;
+    return Fighter_GetShotParamOf(fighter, kind)->look;
 }
 
-s32 func_002409C0(Fighter *fighter) {
-    return func_0023FF38(fighter)->color;
+s32 Shot_GetColor(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->color;
 }
 
 s32 func_002409E0(Effect *effect) {
-    return func_0023FF80(effect)->color;
+    return Effect_GetShotParam(effect)->color;
 }
 
 s32 func_00240A00(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->color;
+    return Fighter_GetShotParamOf(fighter, kind)->color;
 }
 
 /* How many it shoots at once. */
-s32 func_00240A20(Fighter *fighter) {
-    return func_0023FF38(fighter)->num;
+s32 Shot_GetNum(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->num;
 }
 
 s32 func_00240A40(Effect *effect) {
-    return func_0023FF80(effect)->num;
+    return Effect_GetShotParam(effect)->num;
 }
 
 s32 func_00240A60(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->num;
+    return Fighter_GetShotParamOf(fighter, kind)->num;
 }
 
-f32 func_00240A80(Fighter *fighter) {
-    return func_0023FF38(fighter)->size;
+f32 Shot_GetSize(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->size;
 }
 
 f32 func_00240AA0(Effect *effect) {
-    return func_0023FF80(effect)->size;
+    return Effect_GetShotParam(effect)->size;
 }
 
 f32 func_00240AC0(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->size;
+    return Fighter_GetShotParamOf(fighter, kind)->size;
 }
 
-f32 func_00240AE0(Fighter *fighter) {
-    return func_0023FF38(fighter)->trailTime;
+f32 Shot_GetTrailTime(Fighter *fighter) {
+    return Fighter_GetShotParam(fighter)->trailTime;
 }
 
 f32 func_00240B00(Effect *effect) {
-    return func_0023FF80(effect)->trailTime;
+    return Effect_GetShotParam(effect)->trailTime;
 }
 
 f32 func_00240B20(Fighter *fighter, s32 kind) {
-    return func_0023FFD8(fighter, kind)->trailTime;
+    return Fighter_GetShotParamOf(fighter, kind)->trailTime;
 }
 
 /* How fast it pushes the one that it hits. */
 f32 func_00240B40(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
     f32 speed = KMH(data->push);
 
     if (data->num > 0) {
@@ -1273,8 +1273,8 @@ f32 func_00240B40(Fighter *fighter) {
     return speed;
 }
 
-f32 func_00240B98(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+f32 EffectShot_GetPush(Effect *effect) {
+    BlastParam *data = Effect_GetShotParam(effect);
     f32 speed = KMH(data->push);
 
     if (data->num > 0) {
@@ -1284,7 +1284,7 @@ f32 func_00240B98(Effect *effect) {
 }
 
 f32 func_00240BF0(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
     f32 speed = KMH(data->push);
 
     if (data->num > 0) {
@@ -1294,7 +1294,7 @@ f32 func_00240BF0(Fighter *fighter, s32 kind) {
 }
 
 f32 func_00240C48(Fighter *fighter) {
-    BlastParam *data = func_0023FF38(fighter);
+    BlastParam *data = Fighter_GetShotParam(fighter);
     f32 speed = KMH(data->guardPush);
 
     if (data->num > 0) {
@@ -1303,8 +1303,8 @@ f32 func_00240C48(Fighter *fighter) {
     return speed;
 }
 
-f32 func_00240CA0(Effect *effect) {
-    BlastParam *data = func_0023FF80(effect);
+f32 EffectShot_GetGuardPush(Effect *effect) {
+    BlastParam *data = Effect_GetShotParam(effect);
     f32 speed = KMH(data->guardPush);
 
     if (data->num > 0) {
@@ -1314,7 +1314,7 @@ f32 func_00240CA0(Effect *effect) {
 }
 
 f32 func_00240CF8(Fighter *fighter, s32 kind) {
-    BlastParam *data = func_0023FFD8(fighter, kind);
+    BlastParam *data = Fighter_GetShotParamOf(fighter, kind);
     f32 speed = KMH(data->guardPush);
 
     if (data->num > 0) {
@@ -1324,7 +1324,7 @@ f32 func_00240CF8(Fighter *fighter, s32 kind) {
 }
 
 /* Its speeds. */
-f32 func_00240D50(Fighter *fighter, s32 idx) {
+f32 Move_GetSpeed(Fighter *fighter, s32 idx) {
     f32 speed = KMH(MOVES(fighter)->speed[idx]);
 
     if (idx != 15) {
@@ -1337,7 +1337,7 @@ f32 func_00240D50(Fighter *fighter, s32 idx) {
 }
 
 /* What is added to a speed in each picture; the data has km/h in a second. */
-f32 func_00240DD0(Fighter *fighter, s32 idx) {
+f32 Move_GetAccel(Fighter *fighter, s32 idx) {
     return MOVES(fighter)->accel[idx] * 10.0f * 1000.0f / 3600.0f * 0.0011111111f;
 }
 
@@ -1346,25 +1346,25 @@ f32 func_00240E20(Fighter *fighter) {
 }
 
 /* A time in pictures. */
-s32 func_00240E50(Fighter *fighter, s32 idx) {
+s32 Move_GetTime(Fighter *fighter, s32 idx) {
     return MOVES(fighter)->time[idx] * 30.0f;
 }
 
-f32 func_00240E80(Fighter *fighter, s32 idx) {
+f32 Move_GetHeight(Fighter *fighter, s32 idx) {
     return MOVES(fighter)->height[idx] * 10.0f;
 }
 
 /* Ki in each picture. */
-s32 func_00240EA8(Fighter *fighter, s32 idx) {
+s32 Move_GetKi(Fighter *fighter, s32 idx) {
     return MOVES(fighter)->ki[idx] / FRAMES;
 }
 
 /* How far it turns in each picture. */
-f32 func_00240ED8(Fighter *fighter, s32 idx) {
+f32 Move_GetTurn(Fighter *fighter, s32 idx) {
     return DEG(MOVES(fighter)->turn[idx]) * 0.033333333f;
 }
 
-f32 func_00240F18(Fighter *fighter, s32 idx) {
+f32 Move_GetAngle(Fighter *fighter, s32 idx) {
     return DEG(MOVES(fighter)->angle[idx]);
 }
 
@@ -1377,7 +1377,7 @@ s32 func_00240F50(Fighter *fighter, s32 attack) {
     return 0;
 }
 
-s32 func_00240F78(Fighter *fighter, s32 attack) {
+s32 Tech_GetId(Fighter *fighter, s32 attack) {
     TechParam *tech = (TechParam *)func_00208768(fighter->side, attack);
 
     if (tech != NULL) {
@@ -1386,7 +1386,7 @@ s32 func_00240F78(Fighter *fighter, s32 attack) {
     return 0;
 }
 
-s32 func_00240FA0(Fighter *fighter, s32 attack) {
+s32 Tech_GetKind(Fighter *fighter, s32 attack) {
     TechParam *tech = (TechParam *)func_00208768(fighter->side, attack);
 
     if (tech != NULL) {
@@ -1414,7 +1414,7 @@ s32 func_00240FF0(Fighter *fighter, s32 attack) {
 }
 
 /* How often it hits. */
-s32 func_00241020(Fighter *fighter, s32 attack) {
+s32 Tech_GetHits(Fighter *fighter, s32 attack) {
     TechParam *tech = (TechParam *)func_00208768(fighter->side, attack);
 
     if (tech != NULL) {
@@ -1442,7 +1442,7 @@ static inline PlaceParam *Place_Get(PlaceParam *place, s32 idx) {
 }
 
 /* Where one of its techniques is shown on this stage: a place and the angle it looks at. */
-void func_00241088(Fighter *fighter, s32 attack, s32 idx, f32 *pos, f32 *angles) {
+void Tech_GetPlace(Fighter *fighter, s32 attack, s32 idx, f32 *pos, f32 *angles) {
     if (attack >= 2 && attack <= 4) {
         PlaceParam *place = (PlaceParam *)fighter->unk1540[attack - 2];
 
@@ -1469,7 +1469,7 @@ s32 func_00241170(Fighter *fighter, s32 attack) {
 }
 
 /* The place of a large attack in the tables: 2, 3 and 4 have one. */
-s32 func_002411A0(Fighter *fighter, s32 attack) {
+s32 Tech_GetLargeIdx(Fighter *fighter, s32 attack) {
     switch (attack) {
     case 2:
         return 0;
@@ -1482,29 +1482,29 @@ s32 func_002411A0(Fighter *fighter, s32 attack) {
 }
 
 /* Bits of what the attack can do (guess). */
-s32 func_002411E0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetFlags(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->flags[idx];
 }
 
 /* Seconds that it lasts (guess). */
-f32 func_00241218(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetTime(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->time[idx];
 }
 
 /* Pictures of rest after it (guess). */
-s32 func_00241250(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetRest(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->rest[idx] * 30.0f;
 }
 
 /* The damage of an attack; of one hit alone unless isWhole is set (guess). */
-s32 func_002412A0(Fighter *fighter, s32 attack, u8 isWhole) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetDamage(Fighter *fighter, s32 attack, u8 isWhole) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     s32 value = LARGE(fighter)->damage[idx];
     s32 num;
 
@@ -1522,7 +1522,7 @@ s32 func_002412A0(Fighter *fighter, s32 attack, u8 isWhole) {
         if (num > 1) {
             value /= num;
         }
-        num = func_00241020(fighter, attack);
+        num = Tech_GetHits(fighter, attack);
         if (num > 1) {
             value /= num;
         }
@@ -1531,8 +1531,8 @@ s32 func_002412A0(Fighter *fighter, s32 attack, u8 isWhole) {
 }
 
 /* The same against a guard (guess). */
-s32 func_002413C0(Fighter *fighter, s32 attack, u8 isWhole) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetGuardDamage(Fighter *fighter, s32 attack, u8 isWhole) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     s32 value = LARGE(fighter)->guardDamage[idx];
     s32 num;
 
@@ -1550,7 +1550,7 @@ s32 func_002413C0(Fighter *fighter, s32 attack, u8 isWhole) {
         if (num > 1) {
             value /= num;
         }
-        num = func_00241020(fighter, attack);
+        num = Tech_GetHits(fighter, attack);
         if (num > 1) {
             value /= num;
         }
@@ -1559,51 +1559,51 @@ s32 func_002413C0(Fighter *fighter, s32 attack, u8 isWhole) {
 }
 
 /* How fast it pushes the one that it hits. */
-f32 func_002414E0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetPush(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     f32 speed = LARGE(fighter)->push[idx];
     s32 num = func_00240FF0(fighter, attack);
 
     if (num > 1) {
         speed /= num;
     }
-    num = func_00241020(fighter, attack);
+    num = Tech_GetHits(fighter, attack);
     if (num > 1) {
         speed /= num;
     }
     return KMH(speed);
 }
 
-f32 func_002415A0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetGuardPush(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     f32 speed = LARGE(fighter)->guardPush[idx];
     s32 num = func_00240FF0(fighter, attack);
 
     if (num > 1) {
         speed /= num;
     }
-    num = func_00241020(fighter, attack);
+    num = Tech_GetHits(fighter, attack);
     if (num > 1) {
         speed /= num;
     }
     return KMH(speed);
 }
 
-f32 func_00241660(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetSpeed(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return KMH(LARGE(fighter)->speed[idx]);
 }
 
 f32 func_002416B0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return DEG(LARGE(fighter)->turn[idx] / 30.0f);
 }
 
 /* The ki that it costs. */
-s32 func_00241718(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetKi(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     s32 ki = LARGE(fighter)->ki[idx];
 
     if (func_00203C58(fighter, 0x1000000000)) {
@@ -1613,20 +1613,20 @@ s32 func_00241718(Fighter *fighter, s32 attack) {
 }
 
 s32 func_00241778(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unk60[idx];
 }
 
 s32 func_002417B0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unk84[idx];
 }
 
 /* How the one that it hits reacts. */
-s32 func_002417E8(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetReact(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->react[0][idx];
 }
@@ -1634,7 +1634,7 @@ s32 func_002417E8(Fighter *fighter, s32 attack) {
 /* The original has the address in two registers: move $v1,$a1 behind the branch. */
 #ifdef NON_MATCHING
 s32 func_00241820(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     u8 *react = &LARGE(fighter)->react[0][idx];
 
     return react[3] != 0 ? react[3] : react[0];
@@ -1644,14 +1644,14 @@ INCLUDE_ASM("asm/nonmatchings/battle/fighter_param", func_00241820);
 #endif
 
 s32 func_00241868(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->react[2][idx];
 }
 
 #ifdef NON_MATCHING
 s32 func_002418A0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
     u8 *react = &LARGE(fighter)->react[0][idx];
 
     return react[9] != 0 ? react[9] : react[6];
@@ -1661,88 +1661,88 @@ INCLUDE_ASM("asm/nonmatchings/battle/fighter_param", func_002418A0);
 #endif
 
 s32 func_002418E8(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unk9C[idx];
 }
 
 s32 func_00241920(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unk9F[idx];
 }
 
 s32 func_00241958(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unkA2[idx];
 }
 
 s32 func_00241990(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unkA5[idx];
 }
 
 s32 func_002419C8(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unkA8[idx];
 }
 
 f32 func_00241A00(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return DEG(LARGE(fighter)->angleB8[idx]);
 }
 
 f32 func_00241A58(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return DEG(LARGE(fighter)->angleC4[idx]);
 }
 
-f32 func_00241AB0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetSize(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->size[idx];
 }
 
 /* Seconds to charge it (guess). */
-f32 func_00241AE8(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetChargeTime(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->chargeTime[idx];
 }
 
 f32 func_00241B20(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->unkF4[idx];
 }
 
 /* The ki that it burns (guess). */
-s32 func_00241B58(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetKiBurn(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->kiBurn[idx];
 }
 
 /* The speed of a flight with it (guess). */
-f32 func_00241B90(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+f32 Large_GetFlySpeed(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return KMH(LARGE(fighter)->flySpeed[idx]);
 }
 
-s32 func_00241BE0(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetFileA(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->fileA[idx];
 }
 
-s32 func_00241C18(Fighter *fighter, s32 attack) {
-    s32 idx = func_002411A0(fighter, attack);
+s32 Large_GetFileB(Fighter *fighter, s32 attack) {
+    s32 idx = Tech_GetLargeIdx(fighter, attack);
 
     return LARGE(fighter)->fileB[idx];
 }
@@ -1761,7 +1761,7 @@ s32 func_00241C70(Fighter *fighter, s32 attack) {
 }
 
 /* A time in pictures. */
-s32 func_00241C98(Fighter *fighter, s32 attack) {
+s32 Small_GetTime(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return SMALL(fighter)->time[idx] * 30.0f;
@@ -1807,7 +1807,7 @@ s32 func_00241DB0(Fighter *fighter, s32 attack) {
 s32 func_00241DD0(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
     s32 value = SMALL(fighter)->damage[idx];
-    s32 num = func_00241020(fighter, attack);
+    s32 num = Tech_GetHits(fighter, attack);
 
     if (num > 1) {
         value /= num;
@@ -1818,7 +1818,7 @@ s32 func_00241DD0(Fighter *fighter, s32 attack) {
 s32 func_00241E30(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
     s32 value = SMALL(fighter)->guardDamage[idx];
-    s32 num = func_00241020(fighter, attack);
+    s32 num = Tech_GetHits(fighter, attack);
 
     if (num > 1) {
         value /= num;
@@ -1832,7 +1832,7 @@ s32 func_00241E90(Fighter *fighter, s32 attack) {
     return SMALL(fighter)->unk58[idx];
 }
 
-s32 func_00241EB0(Fighter *fighter, s32 attack) {
+s32 Small_GetReact(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return SMALL(fighter)->react[0][idx];
@@ -1855,13 +1855,13 @@ s32 func_00241F00(Fighter *fighter, s32 attack) {
     return SMALL(fighter)->unk70[idx];
 }
 
-f32 func_00241F20(Fighter *fighter, s32 attack) {
+f32 Small_GetPush(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return KMH(SMALL(fighter)->push[idx]);
 }
 
-f32 func_00241F50(Fighter *fighter, s32 attack) {
+f32 Small_GetGuardPush(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return KMH(SMALL(fighter)->guardPush[idx]);
@@ -1873,13 +1873,13 @@ s32 func_00241F80(Fighter *fighter, s32 attack) {
     return SMALL(fighter)->unk88[idx];
 }
 
-f32 func_00241FA0(Fighter *fighter, s32 attack) {
+f32 Small_GetSize(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return SMALL(fighter)->size[idx];
 }
 
-f32 func_00241FC0(Fighter *fighter, s32 attack) {
+f32 Small_GetSpeed(Fighter *fighter, s32 attack) {
     s32 idx = attack != 0;
 
     return KMH(SMALL(fighter)->speed[idx]);

@@ -35,7 +35,7 @@ void func_001F3710(EftTask *task, s32 flag);
 void func_001F3720(EftTask *task, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 Side_GetOther(s32 side); /* the other side */
-f32 func_00272FA8(void); /* radius of the stage */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
 void func_00276478(f32 *height);
 s32 func_00276908(s32 arg0);
 
@@ -561,7 +561,7 @@ s32 EftHit_CalcResult(Effect *effect) {
     if (effect->task->hit & 0x100) {
         result = 3;
     }
-    radius = func_00272FA8() + 0.0f;
+    radius = Stage_GetInnerRadius() + 0.0f;
     dist = sqrtf(effect->pos[0] * effect->pos[0] + effect->pos[2] * effect->pos[2]);
     if (!(effect->task->hit & TASK_HIT_STAGE)) {
         if (radius < dist) {
@@ -569,8 +569,8 @@ s32 EftHit_CalcResult(Effect *effect) {
             if (!(effect->task->hit & 0x10)) {
                 sceVu0CopyVector(effect->task->pos, effect->pos);
                 dist = sqrtf(effect->task->pos[0] * effect->task->pos[0] + effect->task->pos[2] * effect->task->pos[2]);
-                effect->task->pos[0] *= func_00272FA8() / dist;
-                effect->task->pos[2] *= func_00272FA8() / dist;
+                effect->task->pos[0] *= Stage_GetInnerRadius() / dist;
+                effect->task->pos[2] *= Stage_GetInnerRadius() / dist;
                 effect->task->hit |= 0x10;
             }
         }

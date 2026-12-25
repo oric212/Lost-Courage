@@ -1,0 +1,22 @@
+// The two views of a battle (src/battle/battle_view.c). Work pointer gBattleView: 0x610 bytes, a view is 0x300.
+gBattleView = 0x00387A38; // size:0x4 // guess
+// 0x25BB38(view, isLeft): the projection for the whole screen or one of its halves (0..254, 257..511).
+BattleView_SetProj = 0x0025BB38; // type:func // guess
+BattleView_InitAll = 0x0025BCD8; // type:func // guess
+// 0x25BDD0(camera, pos, angle): the unit matrix, moved by -pos and turned, becomes the first matrix of the camera.
+Camera_SetView = 0x0025BDD0; // type:func // guess
+BattleView_Reset = 0x0025BE48; // type:func // guess
+BattleView_Init = 0x0025BEB8; // type:func // guess
+BattleView_Term = 0x0025BEE0; // type:func // guess
+// the view that the other functions work on
+BattleView_Select = 0x0025BF08; // type:func // guess
+BattleView_Use = 0x0025BF28; // type:func // guess
+// whole or half of the screen, only while it is split
+BattleView_SetHalf = 0x0025BF98; // type:func // guess
+BattleView_GetWhole = 0x0025C018; // type:func // guess
+// the drawing area and the matrices
+BattleView_Load = 0x0025C058; // type:func // guess
+// takes the place of the fighter's camera
+BattleView_Update = 0x0025C098; // type:func // guess
+// the view with the largest order, -1: none
+BattleView_GetFirst = 0x0025C1B0; // type:func // guess

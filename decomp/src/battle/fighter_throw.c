@@ -83,17 +83,17 @@ void func_00216970(Fighter *fighter);
 f32 func_00217360(Fighter *fighter);
 void func_00217CB8(Fighter *fighter); /* turns to the other fighter once */
 void func_002182A8(Fighter *fighter); /* keeps which button is pressed */
-s32 func_0023C710(Fighter *fighter); /* what it does without a wish (guess) */
-s32 func_0023C798(Fighter *fighter, s32 mask);
+s32 Fighter_GetNextWish(Fighter *fighter); /* what it does without a wish (guess) */
+s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
 s32 func_0023CDF8(Fighter *fighter, s32 arg1);
-s32 func_0023EAE0(Fighter *fighter); /* the damage of its attack */
-s32 func_0023ECD0(Fighter *fighter); /* the ki that it burns (guess) */
-s32 func_0023ECF0(Fighter *fighter); /* the ki that it takes over (guess) */
-s32 func_0023EFB8(Fighter *fighter); /* bits of its attack */
-f32 func_0023F178(Fighter *fighter);
-s32 func_0023F410(Fighter *fighter);
+s32 Melee_GetDamage(Fighter *fighter); /* the damage of its attack */
+s32 Melee_GetKiCost(Fighter *fighter); /* the ki that it burns (guess) */
+s32 Melee_GetKiSteal(Fighter *fighter); /* the ki that it takes over (guess) */
+s32 Melee_GetFlags(Fighter *fighter); /* bits of its attack */
+f32 Melee_GetTurn(Fighter *fighter);
+s32 CharaInfo_GetFlags30(Fighter *fighter);
 s32 func_0025FD60(Chara *chara, s64 mark, s32 arg2, s32 arg3);
-f32 func_00272FA8(void);        /* radius of the stage */
+f32 Stage_GetInnerRadius(void);        /* radius of the stage */
 s32 func_00276478(f32 *height); /* of the water */
 void func_0029A840(f32 *quat, u64 packed);
 void func_0029B7C0(f32 *angle, f32 *in);
@@ -180,7 +180,7 @@ s32 func_002373E8(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 4, 2)) {
         switch (Fighter_GetState(fighter)) {
             case 0x7E:
-                return (func_0023F410(fighter) & 0x200) ? 0x85 : 0x7F;
+                return (CharaInfo_GetFlags30(fighter) & 0x200) ? 0x85 : 0x7F;
             case 0x82:
                 return 0x83;
         }
@@ -188,13 +188,13 @@ s32 func_002373E8(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
         if (Fighter_GetMotion(fighter) == MOTION_CANCEL && fighter->unk9C0 >= 0) {
-            s32 next = func_0023C798(fighter, 0x200);
+            s32 next = Fighter_GetAttackWish(fighter, 0x200);
 
             if (next != STATE_NONE) {
                 return next;
             }
         }
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -220,7 +220,7 @@ void func_002374E0(Fighter *fighter) {
     Fighter_SetBit(fighter, 0, 2, 1);
     Fighter_SetBit(fighter, 16, 0x20000, 1);
     fighter->unk1450++;
-    fighter->unk9C8 = fighter->unk9C4 = func_0023EAE0(fighter);
+    fighter->unk9C8 = fighter->unk9C4 = Melee_GetDamage(fighter);
     fighter->unk9D0 = func_0025FD60(fighter->chara, 0x200000000, 0, 2);
     fighter->unk9CC = fighter->unk9C4 / (fighter->unk9D0 + 5);
     fighter->unk9D4 = 0x4000;
@@ -230,8 +230,8 @@ void func_002374E0(Fighter *fighter) {
     }
     isOff = func_00210D98(fighter) & 0x80;
     if (!isOff) {
-        s32 ki = func_0023ECD0(fighter);
-        s32 ki2 = func_0023ECF0(fighter);
+        s32 ki = Melee_GetKiCost(fighter);
+        s32 ki2 = Melee_GetKiSteal(fighter);
 
         if (ki > 0 || ki2 > 0) {
             s32 from = func_0025FD60(fighter->chara, 0x20000, 0, 0);
@@ -248,14 +248,14 @@ void func_002374E0(Fighter *fighter) {
             fighter->unk9F0 = from;
         }
     }
-    if (!isSecond && !(func_0023EFB8(fighter) & 0x8000)) {
+    if (!isSecond && !(Melee_GetFlags(fighter) & 0x8000)) {
         f32 dist = Side_GetHeight(fighter->side) * 0.5f;
 
         func_001FC5A0(fighter, D_00344BE0, D_00344BE0, D_00344BE0, STICK_X(fighter) > 0.0f ? HALF_PI : -HALF_PI, -0.3f,
                       dist, 3, 3, 60, 0x1E8);
     }
-    if (fabsf(func_0023F178(fighter)) < HALF_PI) {
-        f32 radius = func_00272FA8();
+    if (fabsf(Melee_GetTurn(fighter)) < HALF_PI) {
+        f32 radius = Stage_GetInnerRadius();
         f32 x = Fighter_GetBody(fighter)->pos[0];
         f32 z = Fighter_GetBody(fighter)->pos[2];
 
@@ -301,7 +301,7 @@ s32 func_002379B8(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         Fighter_SetBit(fighter, 5, 0x100, 1);
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }
@@ -464,7 +464,7 @@ void func_00237EC0(Fighter *fighter) {
                 if (*time > 90) {
                     isOver = 1;
                 }
-                if (func_0023F410(fighter) & 0x400) {
+                if (CharaInfo_GetFlags30(fighter) & 0x400) {
                     f32 height;
 
                     if (func_00276478(&height) &&
@@ -496,7 +496,7 @@ void func_00237EC0(Fighter *fighter) {
 s32 func_00238198(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 2, 1)) {
         func_001F9DF8(fighter, 0.15f);
-        return func_0023C710(fighter);
+        return Fighter_GetNextWish(fighter);
     }
     return STATE_NONE;
 }

@@ -110,7 +110,7 @@ void StgGround_Probe(s32 zone, ColBox *box, StgGround *ground, f32 top) {
     memset(&work, 0, sizeof(work));
     work.ground = ground;
     work.top = top;
-    z = func_00273248(func_00273090(zone, center));
+    z = StageZone_Get(StageZone_FindNear(zone, center));
     StgCol_SetModeAll();
     StgCol_QueryZone(&result, z, &area, &work, (ColFunc)StgGround_Cb);
 }
@@ -220,7 +220,7 @@ s32 StgCol_TraceSphere(s32 zone, ColCapsule *path, f32 *pos, f32 *time, ColTri *
     StgColResult result;
     VuVec dir;
     ColSeg longer;
-    StgZone *z = func_00273248(zone);
+    StgZone *z = StageZone_Get(zone);
 
     func_00294788(&box, path);
     memset(&work, 0, sizeof(work));
@@ -321,7 +321,7 @@ s32 StgCol_PushCb(ColNode *node, PushWork *work) {
 #ifdef NON_MATCHING
 /* The fighter touches an unbroken object. */
 static inline void TouchObj(Chara *chara, CharaContact *contact, s32 obj, f32 *dir) {
-    s32 kind = func_00274680(obj);
+    s32 kind = StageObj_GetKind(obj);
     s32 isBreaking;
 
     if (!func_0020AA78(chara->idx)) {
@@ -330,7 +330,7 @@ static inline void TouchObj(Chara *chara, CharaContact *contact, s32 obj, f32 *d
         isBreaking = kind & 0x100;
     }
     if (isBreaking) {
-        func_00274338(obj, dir);
+        StageObj_Break(obj, dir);
         contact->flags |= 0x40;
     }
     if (contact->flags & 0x40) {
@@ -359,7 +359,7 @@ s32 StgCol_MoveFighter(Chara *chara, PushWork *work, s32 zone, s32 num, f32 *ste
     s32 cur;
 
     if (!isCrossing) {
-        z = func_00273248(zone);
+        z = StageZone_Get(zone);
         cur = zone;
     } else {
         cur = zone;
@@ -370,8 +370,8 @@ s32 StgCol_MoveFighter(Chara *chara, PushWork *work, s32 zone, s32 num, f32 *ste
     do {
         StgCol_StepSphere(ball, box, step);
         if (isCrossing) {
-            cur = func_00273090(cur, ball->pos);
-            z = func_00273248(cur);
+            cur = StageZone_FindNear(cur, ball->pos);
+            z = StageZone_Get(cur);
         }
         StgCol_SetModeAll();
         if (StgCol_QueryZone(&result, z, box, work, (ColFunc)StgCol_PushCb)) {
@@ -441,7 +441,7 @@ void StgCol_UpdateFighter(Chara *chara, u8 isReset) {
     } else {
         Sphere_SetRadius(sphere, 6.0f);
     }
-    zone = func_00273090(coord->zone, sphere->pos);
+    zone = StageZone_FindNear(coord->zone, sphere->pos);
     memset(&work, 0, sizeof(work));
     if (old != NULL) {
         work.sphere = *old;

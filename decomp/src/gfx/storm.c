@@ -87,8 +87,8 @@ void func_0028B1C0(void *packet);
 void func_0029D920(VuMtx mtx);
 void func_00312518(VuMtx out, VuMtx in);
 
-extern VuMtx *D_00387A34;
-extern StormViewWork *D_00387A38;
+extern VuMtx *gCamera;
+extern StormViewWork *gBattleView;
 
 void Storm_Init(EftTask *task, void *param);
 void Storm_Term(EftTask *task);
@@ -226,8 +226,8 @@ void Bolt_Draw(Bolt *bolt) {
     sceVu0ScaleVector(corner[2], corner[2], 150.0f);
     sceVu0ScaleVector(corner[3], corner[3], 150.0f);
     sceVu0UnitMatrix(facing);
-    if (D_00387A34 != NULL) {
-        func_00312518(facing, *D_00387A34);
+    if (gCamera != NULL) {
+        func_00312518(facing, *gCamera);
     }
     func_0029D920(view);
     sceVu0ApplyMatrix(corner[0], facing, corner[0]);
@@ -440,7 +440,7 @@ void Rain_Wrap(f32 *eye, RainDrop *drop, s32 num) {
 
 void Rain_Draw(void) {
     VuMtx view;
-    s32 side = D_00387A38->view->view;
+    s32 side = gBattleView->view->view;
     VuVec eye = { 0.0f, 0.0f, 150.0f, 1.0f }; /* the middle of the rain, seen from the camera */
     VuVec move;
     VuVec diff;
@@ -456,7 +456,7 @@ void Rain_Draw(void) {
     packet[0] = 0x44;
     packet[1] = GS_ALPHA_1;
     packet += 2;
-    sceVu0InversMatrix(inverse, *D_00387A34);
+    sceVu0InversMatrix(inverse, *gCamera);
     sceVu0ApplyMatrix(eye, inverse, eye);
     sceVu0SubVector(diff, gStorm->eye[side], inverse[3]);
     sceVu0AddVector(move, move, diff);

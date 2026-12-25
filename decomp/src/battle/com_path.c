@@ -5,8 +5,8 @@
 #include "gfx/collision.h"
 #include "sys/lib.h"
 
-f32 func_00273000(void); /* the stage's highest place */
-f32 func_00273048(void); /* its lowest */
+f32 Stage_GetTop(void); /* the stage's highest place */
+f32 Stage_GetBottom(void); /* its lowest */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
 
 #define COL_OBJ 0x40000000
@@ -65,7 +65,7 @@ void Com_FindNear(ComWork *com, f32 *pos) {
         find->nearNode[j] = -1;
     }
     for (i = 0; i < nodes->num; i++) {
-        if (nodes->nodeObj[i] >= 0 && !func_002745F8(nodes->nodeObj[i])) {
+        if (nodes->nodeObj[i] >= 0 && !StageObj_IsBroken(nodes->nodeObj[i])) {
             continue;
         }
         dist = Com_GetDistSq(pos, nodes->point[i]);
@@ -177,7 +177,7 @@ void Com_MakePath(ComWork *com, s32 node) {
         path->ceil[i] = nodes->ceil[node];
         path->floorObj[i] = -1;
         path->ceilObj[i] = -1;
-    } else if (func_002745F8(obj)) {
+    } else if (StageObj_IsBroken(obj)) {
         path->floor[i] = nodes->floorBroken[node];
         path->ceil[i] = nodes->ceilBroken[node];
         path->floorObj[i] = -1;
@@ -205,7 +205,7 @@ void Com_MakePath(ComWork *com, s32 node) {
             path->ceil[i] = nodes->ceil[from];
             path->floorObj[i] = -1;
             path->ceilObj[i] = -1;
-        } else if (func_002745F8(obj)) {
+        } else if (StageObj_IsBroken(obj)) {
             path->floor[i] = nodes->floorBroken[from];
             path->ceil[i] = nodes->ceilBroken[from];
             path->floorObj[i] = -1;
@@ -221,7 +221,7 @@ void Com_MakePath(ComWork *com, s32 node) {
         if (obj < 0) {
             path->midFloor[i] = nodes->linkFloor[from * nodes->linkMax + link];
             path->midObj[i] = -1;
-        } else if (func_002745F8(obj)) {
+        } else if (StageObj_IsBroken(obj)) {
             path->midFloor[i] = nodes->linkFloorBroken[from * nodes->linkMax + link];
             path->midObj[i] = -1;
         } else {
@@ -236,8 +236,8 @@ void Com_MakePath(ComWork *com, s32 node) {
     }
 
     sceVu0CopyVector(path->point[i], find->from);
-    path->floor[i] = func_00273048();
-    path->ceil[i] = func_00273000();
+    path->floor[i] = Stage_GetBottom();
+    path->ceil[i] = Stage_GetTop();
     path->floorObj[i] = -1;
     path->ceilObj[i] = -1;
     path->dist[i] = Com_GetDist(path->point[i - 1], path->point[i]);
@@ -261,7 +261,7 @@ f32 Com_GetNodeCeil(ComNodes *nodes, s32 node) {
 
     if (obj < 0) {
         y = nodes->ceil[node];
-    } else if (func_002745F8(obj)) {
+    } else if (StageObj_IsBroken(obj)) {
         y = nodes->ceilBroken[node];
     } else {
         y = nodes->ceil[node];
@@ -275,7 +275,7 @@ f32 Com_GetNodeFloor(ComNodes *nodes, s32 node) {
 
     if (obj < 0) {
         y = nodes->floor[node];
-    } else if (func_002745F8(obj)) {
+    } else if (StageObj_IsBroken(obj)) {
         y = nodes->floorBroken[node];
     } else {
         y = nodes->floor[node];
@@ -296,7 +296,7 @@ f32 Com_GetLinkFloor(ComNodes *nodes, s32 node, s32 link) {
     obj = nodes->linkObj[node * nodes->linkMax + link];
     if (obj < 0) {
         floor = nodes->linkFloor[node * nodes->linkMax + link];
-    } else if (func_002745F8(obj)) {
+    } else if (StageObj_IsBroken(obj)) {
         floor = nodes->linkFloorBroken[node * nodes->linkMax + link];
     } else {
         floor = nodes->linkFloor[node * nodes->linkMax + link];
@@ -444,7 +444,7 @@ void Com_UpdateFind(ComWork *com) {
                     continue;
                 }
                 if (nodes->linkWall[node * nodes->linkMax + i] >= 0 &&
-                    !func_002745F8(nodes->linkWall[node * nodes->linkMax + i])) {
+                    !StageObj_IsBroken(nodes->linkWall[node * nodes->linkMax + i])) {
                     continue;
                 }
                 Com_PushNode(com, next, node, i, Com_GetCost(com, node, i, from->cost));
@@ -482,17 +482,17 @@ void Com_MeasurePath(ComWork *com) {
         return;
     }
     for (i = 0; i < path->num; i++) {
-        if (path->floorObj[i] >= 0 && func_002745F8(path->floorObj[i])) {
+        if (path->floorObj[i] >= 0 && StageObj_IsBroken(path->floorObj[i])) {
             path->floorObj[i] = -1;
             path->flags[i] |= 1;
             path->isChecked = 0;
         }
-        if (path->ceilObj[i] >= 0 && func_002745F8(path->ceilObj[i])) {
+        if (path->ceilObj[i] >= 0 && StageObj_IsBroken(path->ceilObj[i])) {
             path->ceilObj[i] = -1;
             path->flags[i] |= 2;
             path->isChecked = 0;
         }
-        if (path->midObj[i] >= 0 && func_002745F8(path->midObj[i])) {
+        if (path->midObj[i] >= 0 && StageObj_IsBroken(path->midObj[i])) {
             path->midObj[i] = -1;
             path->flags[i] |= 4;
             path->isChecked = 0;
@@ -502,8 +502,8 @@ void Com_MeasurePath(ComWork *com) {
         return;
     }
     path->isChecked = 1;
-    top = func_00273000();
-    bottom = func_00273048();
+    top = Stage_GetTop();
+    bottom = Stage_GetBottom();
     for (i = 0; i < path->num; i++) {
         old = path->flags[i];
         if (old & 1) {

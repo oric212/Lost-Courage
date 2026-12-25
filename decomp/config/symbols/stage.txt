@@ -1,0 +1,91 @@
+// The stage of the battle: src/gfx/pack.c, stage.c, stage_item.c, stage_file.c, stage_zone.c, stage_load.c, stage_obj.c,
+// stage_draw.c, stage_info.c, stage_sound.c. Work pointer D_00387AB0: the head of the stage's file. The names say what the code does.
+
+// pack.c
+// 0x271F30(pack): distances become addresses, once.
+Pack_Fix = 0x00271F30; // type:func // guess
+Pack_Get = 0x00271F80; // type:func // guess
+Pack_GetNum = 0x00271FA8; // type:func // guess
+
+// stage.c
+Stage_IsUsed = 0x00271FB0; // type:func // guess
+Stage_Reset = 0x00271FD8; // type:func // guess
+Stage_Init = 0x00272010; // type:func // guess
+Stage_InitFile = 0x00272070; // type:func // guess
+Stage_Term = 0x002720B8; // type:func // guess
+
+// stage_item.c: things with a model of their own.
+ItemBox_Set = 0x002720D8; // type:func // guess
+ItemBox_Turn = 0x00272180; // type:func // guess
+StageItem_Project = 0x00272230; // type:func // guess
+StageItem_IsBoxOff = 0x00272268; // type:func // guess
+StageItem_IsOff = 0x00272510; // type:func // guess
+StageItem_ResetTimes = 0x00272680; // type:func // guess
+StageItem_Init = 0x002727B8; // type:func // guess
+StageItem_Term = 0x00272888; // type:func // guess
+StageItem_Update = 0x00272890; // type:func // guess
+StageItem_Draw = 0x002729D0; // type:func // guess
+gStageItemPack = 0x00387AB4; // size:0x4 // guess
+
+// stage_file.c
+StageFile_Request = 0x00272C60; // type:func // guess
+StageFile_Start = 0x00272C90; // type:func // guess
+// a place of the stage's list for scenes
+StageFile_GetView = 0x00272CB0; // type:func // guess
+// 0x272CC8, 0x272E10(pos, angle): one of five places, chosen by D_003B2654, and a random one of six others.
+func_00272CC8 = 0x00272CC8; // type:func
+func_00272E10 = 0x00272E10; // type:func
+Stage_GetFileId = 0x00272E88; // type:func // guess
+Stage_ClearFileId = 0x00272E90; // type:func // guess
+
+// stage_zone.c: zones, size, what is seen.
+StageZone_Find = 0x00272E98; // type:func // guess
+Stage_GetRadius = 0x00272F60; // type:func // guess
+Stage_GetInnerRadius = 0x00272FA8; // type:func // guess
+Stage_GetTop = 0x00273000; // type:func // guess
+Stage_GetBottom = 0x00273048; // type:func // guess
+StageZone_FindNear = 0x00273090; // type:func // guess
+StageZone_Get = 0x00273248; // type:func // guess
+StageZone_ClearFlags = 0x00273268; // type:func // guess
+Field_TestSquare = 0x002732B0; // type:func // guess
+Field_TestBlock = 0x00273388; // type:func // guess
+StageNode_Mark = 0x00273410; // type:func // guess
+Stage_MarkSeen = 0x00273630; // type:func // guess
+
+// stage_load.c
+StageFile_Free = 0x00273868; // type:func // guess
+StageFile_Init = 0x002738B8; // type:func // guess
+StageFile_Term = 0x002738F0; // type:func // guess
+StageFile_Load = 0x00273970; // type:func // guess
+StageFile_Use = 0x00273A48; // type:func // guess
+gStageIsKeptLoaded = 0x00387ABC; // size:0x1 // guess
+gStageIsKept = 0x00387ABD; // size:0x1 // guess
+
+// stage_obj.c: things that can be broken.
+StageObj_MakeAxes = 0x00273A60; // type:func // guess
+StageBody_IsFree = 0x00273B38; // type:func // guess
+StageObj_GetFade = 0x00273B48; // type:func // guess
+StageObj_GetAlpha = 0x00273B80; // type:func // guess
+StageObj_GetPartPos = 0x00273C08; // type:func // guess
+StageObj_MovePart = 0x00273C38; // type:func // guess
+StageObj_GetDust = 0x00273FC0; // type:func // guess
+StageObj_GetMaterial = 0x00274020; // type:func // guess
+StageObj_GetDropPos = 0x00274050; // type:func // guess
+StageObj_ResetAll = 0x002740B8; // type:func // guess
+StageObj_Break = 0x00274338; // type:func // guess
+StageObj_IsBroken = 0x002745F8; // type:func // guess
+StageObj_Hit = 0x00274630; // type:func // guess
+StageObj_GetKind = 0x00274680; // type:func // guess
+StageObj_MarkParts = 0x002746C0; // type:func // guess
+StageObj_Update = 0x002748B8; // type:func // guess
+
+// stage_draw.c
+StageDraw_SetItems = 0x00276150; // type:func // guess
+
+// stage_info.c
+Stage_FindInfo = 0x00276430; // type:func // guess
+StageObj_Reset = 0x002768A8; // type:func // guess
+
+// stage_sound.c
+StageSound_Start = 0x00277B80; // type:func // guess
+StageSound_Stop = 0x00277E08; // type:func // guess

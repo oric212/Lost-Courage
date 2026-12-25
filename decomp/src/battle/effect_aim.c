@@ -26,7 +26,7 @@ typedef struct {
 
 #define AIM_FLAG_SET 2
 
-extern AimViewWork *D_00387A38;
+extern AimViewWork *gBattleView;
 
 s32 EftDemo_GetTarget(s32 side); /* the target when both sides share the screen */
 void Side_GetNodePos(s32 side, f32 *pos, s32 point);
@@ -38,7 +38,7 @@ void func_002088F0(s32 side, f32 *angle);
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void *BtlView_Get(void) {
-    return D_00387A38->view;
+    return gBattleView->view;
 }
 
 s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side) {

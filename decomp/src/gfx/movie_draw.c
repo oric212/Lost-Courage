@@ -7,7 +7,7 @@
 #define GS_BITBLTBUF 0x50
 #define PIC_BLOCK 0x3000 /* where the picture is put in the chip's memory */
 
-void func_00271370(void); /* sends a TEXFLUSH */
+void GsReg_FlushTex(void); /* sends a TEXFLUSH */
 s32 func_00277E68(s32 y);
 void func_0028B010(void *packet, s32 size);
 void func_0028B058(void *data, s32 size);
@@ -85,7 +85,7 @@ void MovieQuad_Draw(MoviePic *pic, MovieQuad *quad) {
 
     if (pic != NULL) {
         tex0 = MoviePic_Send(pic, quad->rect.clut, PIC_BLOCK);
-        func_00271370();
+        GsReg_FlushTex();
     }
     pkt = func_0028B1A8();
     pkt[0] = 0x1000000000008005;

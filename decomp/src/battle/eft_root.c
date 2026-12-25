@@ -39,8 +39,8 @@ void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
 void StageFx_LoadColor(void);
 void func_001F3258(EftTask *parent);
-f32 func_00272F60(void);
-f32 func_00273000(void);
+f32 Stage_GetRadius(void);
+f32 Stage_GetTop(void);
 s32 func_00276908(s32 kind);
 s32 func_00276D00(void);
 void func_00282468(s32 *color);
@@ -171,8 +171,8 @@ s32 StageEft_IsKindUsed(s32 kind) {
 
 /* Two opposite places, away from the middle (guess: where the fighters start). */
 void Stage_GetStartPos(s32 side, f32 *pos) {
-    f32 y = func_00273000();
-    f32 dist = func_00272F60() * 0.6f;
+    f32 y = Stage_GetTop();
+    f32 dist = Stage_GetRadius() * 0.6f;
     f32 height = 270.0f;
 
     if (side == 0) {

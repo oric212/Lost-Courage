@@ -165,7 +165,7 @@ void StgCol_TraceZone(s32 idx, s32 first, s32 last, TraceWork *work) {
             StgCol_SetModeAll();
             if (StgCol_QueryZone(&result, &zone[idx], &part, work, (ColFunc)StgCol_SegCb)) {
                 obj = StgCol_FirstBit(result.objMask);
-                if (obj >= 0 && !func_002745F8(obj)) {
+                if (obj >= 0 && !StageObj_IsBroken(obj)) {
                     work->obj = obj;
                 }
             } else {
@@ -192,7 +192,7 @@ void StgCol_CollectZone(s32 idx, TraceWork *work) {
     StgCol_SetModeAll();
     if (StgCol_QueryZone(&result, &zone[idx], &work->box, work, (ColFunc)StgCol_CollectCb)) {
         obj = StgCol_FirstBit(result.objMask);
-        if (obj >= 0 && !func_002745F8(obj)) {
+        if (obj >= 0 && !StageObj_IsBroken(obj)) {
             work->obj = obj;
         }
     }
@@ -203,9 +203,9 @@ s32 StgCol_TraceSegment(ColSeg *seg) {
     s32 last;
 
     memset(&D_003885A0, 0, sizeof(D_003885A0));
-    func_00273268();
-    first = func_00273090(-1, seg->from);
-    last = func_00273090(-1, seg->to);
+    StageZone_ClearFlags();
+    first = StageZone_FindNear(-1, seg->from);
+    last = StageZone_FindNear(-1, seg->to);
     StgCol_InitSegWork(&D_003885F0, seg);
     gStgColMisses = 0;
     gStgColVisits = 0;
@@ -236,8 +236,8 @@ s32 StgCol_CollectSphere(ColSphere *sphere, StgColList *list) {
     s32 zone;
 
     memset(&D_003885A0, 0, sizeof(D_003885A0));
-    func_00273268();
-    zone = func_00273090(-1, sphere->pos);
+    StageZone_ClearFlags();
+    zone = StageZone_FindNear(-1, sphere->pos);
     StgCol_InitSphereWork(&D_003885F0, sphere, list);
     gStgColMisses = 0;
     gStgColVisits = 0;
@@ -290,7 +290,7 @@ void StgShadow_Collect(s32 zone, StgShadow *shadow) {
         func_0028D0A0(&shadow->box, work.center);
         func_0028D0F8(&shadow->box, half);
         work.center[1] -= half[1] * 0.5f;
-        z = func_00273248(func_00273090(zone, work.center));
+        z = StageZone_Get(StageZone_FindNear(zone, work.center));
         StgCol_SetModeAll();
         StgCol_QueryZone(&result, z, &shadow->area, &work, (ColFunc)StgShadow_Cb);
     }

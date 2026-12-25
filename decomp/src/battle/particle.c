@@ -213,7 +213,7 @@ ParticleSet *gParticleSet = NULL;
 /* The library's function takes a number of points here, which it does not use (vu0.h has it without). */
 #define PROJECT_POINT(out, mtx, in) ((s32 (*)(s32 *, VuMtx, f32 *, s32))Mtx_ProjectPoint)(out, mtx, in, 1)
 
-#define CAMERA_MTX ((f32(*)[4])D_00387A34)
+#define CAMERA_MTX ((f32(*)[4])gCamera)
 #define GET_WORK() ((ParticleWork *)gParticleSet->task->work)
 
 Track *Track_Add(Particle *part, void *target, s16 from, s16 to, u8 kind) {
@@ -761,7 +761,7 @@ void Particle_SetLight(PacketQuad *packet, f32 *center, f32 *pos, u8 *color) {
 
 void Particle_DrawFlat(Particle *part) {
     s32 screen[4];
-    f32 scale = D_00387A34->scale;
+    f32 scale = gCamera->scale;
     u32 size = part->size;
     s32 x;
     s32 y;
@@ -775,7 +775,7 @@ void Particle_DrawFlat(Particle *part) {
     if (size == 0) {
         return;
     }
-    PROJECT_POINT(screen, D_00387A34->toScreen, part->pos);
+    PROJECT_POINT(screen, gCamera->toScreen, part->pos);
     size = size * (u32)(scale * 4096.0f / screen[3]) >> 12;
     if (size < 2) {
         return;
@@ -842,14 +842,14 @@ void Particle_DrawTurned(ParticleEx *ex) {
     Particle *part = &ex->base;
     s32 screen[4];
     VuVec corner[4];
-    f32 scale = D_00387A34->scale;
+    f32 scale = gCamera->scale;
     u32 size = part->size;
     PacketQuad *packet;
 
     if (size == 0) {
         return;
     }
-    PROJECT_POINT(screen, D_00387A34->toScreen, part->pos);
+    PROJECT_POINT(screen, gCamera->toScreen, part->pos);
     size = size * (u32)(scale * 4096.0f / screen[3]) >> 12;
     if (size < 2) {
         return;
@@ -913,14 +913,14 @@ void Particle_DrawSlanted(ParticleEx *ex) {
     VuVec corner[4];
     VuVec side;
     VuVec view;
-    f32 scale = D_00387A34->scale;
+    f32 scale = gCamera->scale;
     u32 size = part->size;
     PacketQuad *packet;
 
     if (size == 0) {
         return;
     }
-    PROJECT_POINT(screen, D_00387A34->toScreen, part->pos);
+    PROJECT_POINT(screen, gCamera->toScreen, part->pos);
     size = size * (u32)(scale * 4096.0f / screen[3]) >> 12;
     if (size < 2) {
         return;
@@ -1041,7 +1041,7 @@ void Particle_DrawCard(ParticleEx *ex) {
     Mtx_MulVec4(quad[2], mtx, corner);
     Vec4_Set(corner, part->size, part->size, 0.0f, 1.0f);
     Mtx_MulVec4(quad[3], mtx, corner);
-    Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, quad, 4, 1);
+    Mtx_ProjectPoints(screen[0], gCamera->toScreen, quad, 4, 1);
     if (Particle_IsOffScreen(screen[0][0], screen[0][1], screen[0][2])) {
         return;
     }

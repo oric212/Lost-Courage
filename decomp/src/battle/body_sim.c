@@ -66,8 +66,8 @@ const f32 gSimTime = 0.16666666f; /* passes in each picture */
 
 extern VuMtx D_00344BF0; /* unit */
 
-s32 func_00271FB0(void);
-f32 func_00272FA8(void); /* radius of the stage */
+s32 Stage_IsUsed(void);
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
 s32 func_00276478(f32 *height); /* of the water */
 void func_00296768(VuMtx mtx, RigidBody *body);
 void func_002967F8(RigidBody *body); /* gravity */
@@ -146,7 +146,7 @@ void Sim_KeepInStage(RigidBody *body) {
     pos[1] = 0.0f;
     pos[2] = body->pos[2];
     dist = sqrtf(pos[0] * pos[0] + pos[2] * pos[2]) + body->sphere.radius;
-    max = func_00272FA8();
+    max = Stage_GetInnerRadius();
     if (max < dist) {
         f32 rate = max / dist;
 
@@ -176,12 +176,12 @@ void Sim_Collect(SimBody *list) {
         func_00296E00(&cur->body);
         func_002971E8(&cur->body);
         if (!cur->isAtRest) {
-            if (cur->body.contacts != NULL && func_00271FB0()) {
+            if (cur->body.contacts != NULL && Stage_IsUsed()) {
                 func_00295D70(&sphere, cur->body.sphere.pos, cur->body.sphere.radius + cur->body.fall + 0.1f);
                 StgCol_CollectSphere(&sphere, cur->body.contacts);
             }
             cur->drag = DRAG_AIR;
-            if (func_00271FB0() && hasWater && cur->body.contacts != NULL && height < cur->body.sphere.pos[1]) {
+            if (Stage_IsUsed() && hasWater && cur->body.contacts != NULL && height < cur->body.sphere.pos[1]) {
                 cur->drag = DRAG_WATER;
             }
         }
@@ -210,7 +210,7 @@ void Sim_Collide(SimBody *list) {
     for (link = &list; *link != NULL; link = &cur->next) {
         cur = *link;
 
-        if (func_00271FB0() && !cur->isAtRest && cur->body.contacts != NULL) {
+        if (Stage_IsUsed() && !cur->isAtRest && cur->body.contacts != NULL) {
             for (i = 0; i < cur->body.contacts->num; i++) {
                 VuVec point;
                 VuVec diff;
@@ -280,13 +280,13 @@ void Sim_End(SimBody *list) {
     }
 }
 
-void func_00242F28(void) {
+void Sim_Reset(void) {
     gSimWork->num = 0;
     gSimWork->free = NULL;
     gSimWork->used = NULL;
 }
 
-void func_00242F60(void) {
+void Sim_Init(void) {
     s32 i;
 
     gSimWork = Mem_Alloc(sizeof(SimWork));
@@ -294,16 +294,16 @@ void func_00242F60(void) {
     for (i = 0; i < BODY_NUM; i++) {
         gSimWork->body[i].id = i + 1;
     }
-    func_00242F28();
+    Sim_Reset();
 }
 
-void func_00242FC8(void) {
+void Sim_Term(void) {
     Mem_Free(gSimWork);
     gSimWork = NULL;
 }
 
 /* A new body, a ball; returns its number, or -1. */
-s32 func_00242FF0(f32 *pos, StgColList *contacts, f32 radius) {
+s32 Sim_Add(f32 *pos, StgColList *contacts, f32 radius) {
     SimBody *cur = Sim_Alloc();
     SimBody *last;
 
@@ -327,7 +327,7 @@ s32 func_00242FF0(f32 *pos, StgColList *contacts, f32 radius) {
 }
 
 /* Throws a body away in a direction; `kind` chooses how high. */
-void func_002430C8(s32 id, f32 *dir, s32 kind) {
+void Sim_Throw(s32 id, f32 *dir, s32 kind) {
     VuPoint offset;
     VuPoint speed;
     SimBody *cur;
@@ -343,7 +343,7 @@ void func_002430C8(s32 id, f32 *dir, s32 kind) {
     speed.f[3] = 1.0f;
     cur = Sim_Find(id);
     if (cur == NULL) {
-        func_00271FB0();
+        Stage_IsUsed();
         return;
     }
     sceVu0CopyVector(speed.f, dir);
@@ -395,7 +395,7 @@ void func_002430C8(s32 id, f32 *dir, s32 kind) {
 }
 
 /* The same with a given place at which it is pushed. */
-void func_00243408(s32 id, f32 *dir, f32 *offset) {
+void Sim_ThrowAt(s32 id, f32 *dir, f32 *offset) {
     VuPoint speed;
     SimBody *cur;
     f32 len;
@@ -404,7 +404,7 @@ void func_00243408(s32 id, f32 *dir, f32 *offset) {
     speed.f[3] = 1.0f;
     cur = Sim_Find(id);
     if (cur == NULL) {
-        func_00271FB0();
+        Stage_IsUsed();
         return;
     }
     sceVu0CopyVector(speed.f, dir);
@@ -428,7 +428,7 @@ void func_00243408(s32 id, f32 *dir, f32 *offset) {
     func_00296E50(&cur->body, speed.f, offset);
 }
 
-void func_002435E0(s32 id) {
+void Sim_Remove(s32 id) {
     SimBody *cur = Sim_Find(id);
 
     if (cur != NULL) {
@@ -448,7 +448,7 @@ void func_002435E0(s32 id) {
 }
 
 /* All bodies, in every picture. */
-void func_00243680(void) {
+void Sim_Update(void) {
     f32 time = 0.0f;
 
     if (!(gBattle->flags & BATTLE_FLAG_100)) {
@@ -466,7 +466,7 @@ void func_00243680(void) {
 }
 
 /* Place and turn of a body as a matrix. */
-s32 func_00243778(VuMtx mtx, s32 id) {
+s32 Sim_GetMtx(VuMtx mtx, s32 id) {
     SimBody *cur = Sim_Find(id);
 
     if (cur == NULL) {
@@ -476,7 +476,7 @@ s32 func_00243778(VuMtx mtx, s32 id) {
     return 1;
 }
 
-ColSphere *func_002437B8(s32 id) {
+ColSphere *Sim_GetSphere(s32 id) {
     SimBody *cur = Sim_Find(id);
 
     if (cur == NULL) {

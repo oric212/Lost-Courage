@@ -430,7 +430,7 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
     EmitPos at;
     EmitPos cornerA;
     EmitPos cornerB;
-    f32 viewScale = D_00387A34->scale;
+    f32 viewScale = gCamera->scale;
     StreakPart *part;
     PacketSprite *packet;
     s32 order;
@@ -439,7 +439,7 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
     u32 h;
     u32 scale;
 
-    func_00312F18(&at.x, D_00387A34->toScreen, param->pos, 1);
+    func_00312F18(&at.x, gCamera->toScreen, param->pos, 1);
     order = at.z >> 8;
     for (part = work->first; part != NULL; part = part->next) {
         Vec3_Add(part->world, part->pos, param->pos);
@@ -447,7 +447,7 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
         isOn = 1;
         Vec3_Copy(pos, part->world);
         pos[3] = 1.0f;
-        func_00312F18(&at.x, D_00387A34->toScreen, pos, 1);
+        func_00312F18(&at.x, gCamera->toScreen, pos, 1);
         w = part->width * 32.0f;
         h = part->width * 32.0f;
         scale = 4096.0f * viewScale / at.w;
@@ -946,7 +946,7 @@ void Streak_Draw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     switch (desc->kind) {
     case KIND_GLOW:
         Streak_DrawGlows(work, param);

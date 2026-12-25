@@ -199,6 +199,18 @@ options:
     - config/symbols/movie_clip.txt
     - config/symbols/gfx_frame.txt
     - config/symbols/chara_edit.txt
+    - config/symbols/item_text.txt
+    - config/symbols/item_list.txt
+    - config/symbols/team_select.txt
+    - config/symbols/cam_anim.txt
+    - config/symbols/camera.txt
+    - config/symbols/scene_cam.txt
+    - config/symbols/battle_view.txt
+    - config/symbols/cam_shake.txt
+    - config/symbols/free_cam.txt
+    - config/symbols/chara_model.txt
+    - config/symbols/gfx_reg.txt
+    - config/symbols/stage.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

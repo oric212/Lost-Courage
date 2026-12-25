@@ -109,7 +109,7 @@ void ShotSweep_AddMark(EftTask *task) {
                 Vec3_Sub(dir, work->pos, work->from);
                 Vec3_Normalize(dir, dir);
                 dir[3] = 1.0f;
-                func_00274338(hit->obj, dir);
+                StageObj_Break(hit->obj, dir);
             }
             break;
         }

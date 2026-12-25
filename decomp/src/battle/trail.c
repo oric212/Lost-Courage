@@ -421,7 +421,7 @@ void Trail_DrawStraight(TrailColors *colors, TrailWork *work, TrailParam *param)
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     if (!(work->flags & TRAIL_IS_FLIPPED)) {
         for (i = 0; i < 4; i++) {
             Vec4_Copy(st[i], stUp[i]);
@@ -505,7 +505,7 @@ void Trail_DrawStraight(TrailColors *colors, TrailWork *work, TrailParam *param)
             Vec4_Copy(poly.color[0], color[i]);
             Vec4_Copy(poly.color[1], color[i + 1]);
             Vec4_Copy(poly.color[2], color[i + 2]);
-            PolyVtx_Draw(&poly, D_00387A34->toScreen, 1, 0, 0, 0, work->tex0[point->tex], z);
+            PolyVtx_Draw(&poly, gCamera->toScreen, 1, 0, 0, 0, work->tex0[point->tex], z);
         }
         if (work->flags & TRAIL_HAS_GLOW) {
             PACKET_ADD_REG(packet, 0, GS_CLAMP_1, z, 1)
@@ -523,7 +523,7 @@ void Trail_DrawStraight(TrailColors *colors, TrailWork *work, TrailParam *param)
                 Vec4_Copy(poly.color[0], color[i]);
                 Vec4_Copy(poly.color[1], color[i + 1]);
                 Vec4_Copy(poly.color[2], color[i + 2]);
-                PolyVtx_Draw(&poly, D_00387A34->toScreen, 1, 1, 0, 0, work->tex0[TEX_GLOW], z);
+                PolyVtx_Draw(&poly, gCamera->toScreen, 1, 1, 0, 0, work->tex0[TEX_GLOW], z);
             }
         }
     }
@@ -550,7 +550,7 @@ void Trail_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 
     w = ((width * scale) >> 12) * 0.0625f;
     h = ((height * scale) >> 12) * 0.0625f;
     Vec4_Set(center, x, y, z, 1.0f);
-    Vec4_Sub(dir, D_00387A34->pos, center);
+    Vec4_Sub(dir, gCamera->pos, center);
     Vec3_Normalize(dir, dir);
     Mtx_MakeFromDirDown(mtx, dir, angle);
     Vec4_Set(&pos[0].x, -w, -h, 0.0f, 1.0f);
@@ -562,7 +562,7 @@ void Trail_DrawGlow(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 
         Vec3_Add(&pos[i].x, &pos[i].x, center);
         pos[i].w = 1.0f;
     }
-    Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, (VuVec *)pos, 4, 1);
+    Mtx_ProjectPoints(screen[0], gCamera->toScreen, (VuVec *)pos, 4, 1);
     if (ClipPoly_IsOffScreen(screen[0]) || ClipPoly_IsOffScreen(screen[1]) || ClipPoly_IsOffScreen(screen[2]) ||
         ClipPoly_IsOffScreen(screen[3])) {
         return;
@@ -647,7 +647,7 @@ void Trail_DrawBent(TrailColors *colors, TrailWork *work, TrailParam *param) {
     s32 z;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     uStep = -1.0f / work->pointNum;
     uNext = uStep + u;
     if (!(work->flags & TRAIL_IS_FLIPPED)) {
@@ -728,7 +728,7 @@ void Trail_DrawBent(TrailColors *colors, TrailWork *work, TrailParam *param) {
                     Vec4_Copy(poly.color[0], color);
                     Vec4_Copy(poly.color[1], color);
                     Vec4_Copy(poly.color[2], color);
-                    PolyVtx_Draw(&poly, D_00387A34->toScreen, 1, 0, 0, 0, work->tex0[point->tex], z);
+                    PolyVtx_Draw(&poly, gCamera->toScreen, 1, 0, 0, 0, work->tex0[point->tex], z);
                 }
             }
         }
@@ -841,7 +841,7 @@ void Trail_Draw(EftTask *task) {
         TrailColors *colors = param->colors;
 
         Vu0Cur_Push();
-        Vu0Cur_LoadMtx(D_00387A34->toScreen);
+        Vu0Cur_LoadMtx(gCamera->toScreen);
         if (work->kind == TRAIL_STRAIGHT) {
             Trail_DrawStraight(colors, work, param);
         } else if (work->kind == TRAIL_BENT) {

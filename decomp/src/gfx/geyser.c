@@ -100,7 +100,7 @@ StageGeyser *func_002769B8(void);
 StageSmoke *func_002769F0(void);
 StageSpray *func_00276A28(void);
 
-extern GeyserCamera *D_00387A34;
+extern GeyserCamera *gCamera;
 
 void Geyser_TaskUpdate(EftTask *task);
 void Geyser_TaskInit(EftTask *task, void *param);
@@ -284,7 +284,7 @@ void Geyser_TaskUpdate(EftTask *task) {
 void Geyser_TaskDraw(EftTask *task) {
     if (StageEft_IsVisible()) {
         Vu0Cur_Push();
-        Vu0Cur_LoadMtx(D_00387A34->mtx);
+        Vu0Cur_LoadMtx(gCamera->mtx);
         Geyser_Draw(task);
         Vu0Cur_Pop();
     }
@@ -382,7 +382,7 @@ void Geyser_Draw(EftTask *task) {
     f32 *cur;
     f32 *next;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     for (i = 0; i < 4; i++) {
         Vec4_Copy(st[i], corner[i]);
     }

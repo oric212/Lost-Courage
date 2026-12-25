@@ -81,11 +81,11 @@ ComChara *Fighter_Get(s32 side);
 ComBody *Fighter_GetBody(ComChara *chara);
 u8 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
 s32 Fighter_GetState(ComChara *chara); /* what it does */
-s32 func_00240FA0(ComChara *chara, s32 arg1);
+s32 Tech_GetKind(ComChara *chara, s32 arg1);
 s32 func_0025FD60(ComModel *model, s32 arg1, s32 arg2, s32 arg3);
-f32 func_00272FA8(void); /* radius of the stage */
-f32 func_00273000(void); /* its highest place */
-f32 func_00273048(void); /* its lowest */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
+f32 Stage_GetTop(void); /* its highest place */
+f32 Stage_GetBottom(void); /* its lowest */
 f32 Vec_Length(f32 *v); /* length */
 f32 asinf(f32 x); /* asinf */
 
@@ -471,9 +471,9 @@ void Com_UpdateTarget(ComWork *com) {
 
 /* What lies between a place and another. */
 void Com_LookAlong(u32 *out, ColSeg *seg, f32 height) {
-    f32 radius = func_00272FA8();
-    f32 top = func_00273000() - height;
-    f32 bottom = func_00273048();
+    f32 radius = Stage_GetInnerRadius();
+    f32 top = Stage_GetTop() - height;
+    f32 bottom = Stage_GetBottom();
     VuVec pos;
 
     *out = 0;
@@ -818,7 +818,7 @@ s32 Com_GetAction(ComChara *chara) {
     case 0xAF:
     case 0xB2:
     case 0xB5:
-        if (func_00240FA0(chara, 2) == 7) {
+        if (Tech_GetKind(chara, 2) == 7) {
             return 66;
         }
         motion = Fighter_GetMotion(chara);
@@ -830,7 +830,7 @@ s32 Com_GetAction(ComChara *chara) {
     case 0xB0:
     case 0xB3:
     case 0xB6:
-        if (func_00240FA0(chara, 3) == 7) {
+        if (Tech_GetKind(chara, 3) == 7) {
             return 66;
         }
         motion = Fighter_GetMotion(chara);
@@ -842,7 +842,7 @@ s32 Com_GetAction(ComChara *chara) {
     case 0xB1:
     case 0xB4:
     case 0xB7:
-        if (func_00240FA0(chara, 4) == 7) {
+        if (Tech_GetKind(chara, 4) == 7) {
             return 66;
         }
         motion = Fighter_GetMotion(chara);
@@ -889,7 +889,7 @@ s32 Com_GetAction(ComChara *chara) {
     case 0xD8:
         return 67;
     case 0xDA:
-        switch (func_00240FA0(chara, 0)) {
+        switch (Tech_GetKind(chara, 0)) {
         case 1:
         case 2:
         case 4:
@@ -897,7 +897,7 @@ s32 Com_GetAction(ComChara *chara) {
         }
         return 68;
     case 0xDB:
-        switch (func_00240FA0(chara, 1)) {
+        switch (Tech_GetKind(chara, 1)) {
         case 1:
         case 2:
         case 4:

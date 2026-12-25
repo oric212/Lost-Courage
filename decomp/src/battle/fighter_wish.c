@@ -108,8 +108,8 @@ s32 func_0023D380(Fighter *fighter);
 s32 func_0023D600(Fighter *fighter);
 s32 func_0023D8C0(Fighter *fighter);
 s32 func_0023DC00(Fighter *fighter);
-s32 func_0023F410(Fighter *fighter);
-s32 func_0023F420(Fighter *fighter); /* bits of what the character can do (guess) */
+s32 CharaInfo_GetFlags30(Fighter *fighter);
+s32 CharaInfo_GetFlags34(Fighter *fighter); /* bits of what the character can do (guess) */
 s32 func_0023F430(Fighter *fighter);
 s32 func_0023F450(Fighter *fighter);
 s32 func_0023F460(Fighter *fighter, s32 idx);
@@ -121,10 +121,10 @@ s32 func_0023F530(Fighter *fighter, s32 idx);
 s32 func_0023F8F8(Fighter *fighter);
 s32 func_0023F930(Fighter *fighter, s32 arg1);
 s32 func_0023F948(Fighter *fighter, s32 arg1);
-s32 func_00240438(Fighter *fighter, s32 idx); /* the ki for one of its attacks (guess) */
+s32 ShotKind_GetKi(Fighter *fighter, s32 idx); /* the ki for one of its attacks (guess) */
 s32 func_00240FC8(Fighter *fighter, s32 attack);
-s32 func_002411E0(Fighter *fighter, s32 attack); /* bits of what the attack can do (guess) */
-s32 func_00241718(Fighter *fighter, s32 attack); /* its ki */
+s32 Large_GetFlags(Fighter *fighter, s32 attack); /* bits of what the attack can do (guess) */
+s32 Large_GetKi(Fighter *fighter, s32 attack); /* its ki */
 s32 func_00241C50(Fighter *fighter, s32 arg1);
 s32 func_00241C70(Fighter *fighter, s32 arg1); /* its ki */
 s32 func_00241F80(Fighter *fighter, s32 attack);
@@ -134,7 +134,7 @@ void func_00299B50(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around 
 void func_00299C68(f32 *out, f32 *from, f32 *to, f32 rate); /* a turn from one direction to another (guess) */
 void func_00299FF8(f32 *out, f32 *a, f32 *b); /* two turns one after the other (guess) */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
-void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
+void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 
 /* What the player owns, in the save data at 0x25E8 (guess); the numbers 0x61 and 0x62 share an entry. */
 static __inline__ SaveSkill *GetItem(s32 idx) {
@@ -167,7 +167,7 @@ s32 func_0023BD30(Fighter *fighter) {
 }
 
 /* What the buttons ask for: a state, or -1. Each bit of the mask allows one kind. */
-s32 func_0023BDA8(Fighter *fighter, s32 mask) {
+s32 Fighter_GetWish(Fighter *fighter, s32 mask) {
     s32 state;
 
     if ((mask & 0x4000000) && fighter->unkB74 > 0) {
@@ -183,7 +183,7 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
     if ((mask & 0x1000000) && Fighter_IsDown(fighter)) {
         return 0xA0;
     }
-    if (func_0023F420(fighter) & 1) {
+    if (CharaInfo_GetFlags34(fighter) & 1) {
         if ((mask & 0x100) && FighterPad_IsHeld(fighter, 7) && FighterPad_IsPressed(fighter, 3)) {
             if (Fighter_IsBit(fighter, 0, 1) && !FighterPad_IsHeld(fighter, 8)) {
                 return 0x10;
@@ -217,11 +217,11 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
                 }
                 return 0x16;
             }
-        } else if ((mask & 0x1000) && (func_0023F420(fighter) & 8)) {
+        } else if ((mask & 0x1000) && (CharaInfo_GetFlags34(fighter) & 8)) {
             return 0x17;
         }
     }
-    if ((mask & 0x10000) && (func_0023F420(fighter) & 0x200) && Fighter_IsBit(fighter, 0, 1) &&
+    if ((mask & 0x10000) && (CharaInfo_GetFlags34(fighter) & 0x200) && Fighter_IsBit(fighter, 0, 1) &&
         FighterPad_IsPressed(fighter, 2) && !FighterPad_IsHeld(fighter, 7)) {
         s32 ki = 10000;
 
@@ -240,7 +240,7 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
     }
     if ((mask & 0x2000) && Fighter_IsBit(fighter, 0, 1) && Fighter_IsBit(fighter, 0, 0x102) &&
         FighterPad_IsPressed(fighter, 4)) {
-        return (func_0023F410(fighter) & 0x1000) ? 0xC : 0x19;
+        return (CharaInfo_GetFlags30(fighter) & 0x1000) ? 0xC : 0x19;
     }
     if ((mask & 0x8000) && Fighter_IsBit(fighter, 0, 1) && !Fighter_IsBit(fighter, 0, 4) &&
         FighterPad_IsPressed(fighter, 5)) {
@@ -251,7 +251,7 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
             return 0x1A;
         }
         if (Fighter_IsBit(fighter, 0, 2)) {
-            if (func_0023F410(fighter) & 0x1000) {
+            if (CharaInfo_GetFlags30(fighter) & 0x1000) {
                 return 0xA;
             }
             if (Fighter_GetGroundDist(fighter) < Side_GetHeight(fighter->side)) {
@@ -279,14 +279,14 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
             return 0x2D;
         }
     }
-    if ((mask & 0x400000) && (func_0023F420(fighter) & 0x100) && FighterPad_IsPressed(fighter, 2)) {
+    if ((mask & 0x400000) && (CharaInfo_GetFlags34(fighter) & 0x100) && FighterPad_IsPressed(fighter, 2)) {
         s32 kind = func_00218580(fighter, 5.0f, 2.0f);
 
         if (kind == 1) {
-            return (func_0023F410(fighter) & 2) ? 0x47 : 0x43;
+            return (CharaInfo_GetFlags30(fighter) & 2) ? 0x47 : 0x43;
         }
         if (kind == 2) {
-            return (func_0023F410(fighter) & 2) ? 0x47 : 0x44;
+            return (CharaInfo_GetFlags30(fighter) & 2) ? 0x47 : 0x44;
         }
     }
     if ((mask & 0x20000) && FighterPad_IsHeld(fighter, 2)) {
@@ -299,11 +299,11 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
         return 0x42;
     }
     if ((mask & 8) && Fighter_IsBit(fighter, 0, 0x102) && FighterPad_IsPressed(fighter, 4)) {
-        return (func_0023F410(fighter) & 0x1000) ? 0xC : 0x11;
+        return (CharaInfo_GetFlags30(fighter) & 0x1000) ? 0xC : 0x11;
     }
     if ((mask & 0x10) && Fighter_IsBit(fighter, 0, 0x102) && !Fighter_IsBit(fighter, 0, 4) &&
         FighterPad_IsPressed(fighter, 5)) {
-        if (!(func_0023F410(fighter) & 0x1000) || Fighter_IsBit(fighter, 0, 0x100)) {
+        if (!(CharaInfo_GetFlags30(fighter) & 0x1000) || Fighter_IsBit(fighter, 0, 0x100)) {
             return 0x12;
         }
         return 0xA;
@@ -339,16 +339,16 @@ s32 func_0023BDA8(Fighter *fighter, s32 mask) {
 }
 
 /* The state after another one: what the buttons ask for, else it stands (state 6). */
-s32 func_0023C710(Fighter *fighter) {
+s32 Fighter_GetNextWish(Fighter *fighter) {
     s32 mask = 0x7000081;
     s32 state;
 
-    func_0023F410(fighter);
+    CharaInfo_GetFlags30(fighter);
     if (Fighter_IsBit(fighter, 0, 4)) {
         mask |= 0x20000;
         mask |= 0x20;
     }
-    state = func_0023BDA8(fighter, mask);
+    state = Fighter_GetWish(fighter, mask);
     if (state == STATE_NONE) {
         state = 6;
     }
@@ -363,7 +363,7 @@ s32 func_0023C780(Fighter *fighter) {
 }
 
 /* The attack that the buttons ask for: a state, or -1. Each bit of the mask allows one kind. */
-s32 func_0023C798(Fighter *fighter, s32 mask) {
+s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask) {
     if (!func_00212820(fighter)) {
         return STATE_NONE;
     }
@@ -396,7 +396,7 @@ s32 func_0023C798(Fighter *fighter, s32 mask) {
         }
         return isBig ? 0x53 : 0x4D;
     }
-    if ((mask & 0x400) && (func_0023F420(fighter) & 0x20000) && Fighter_IsBit(fighter, 1, 1) &&
+    if ((mask & 0x400) && (CharaInfo_GetFlags34(fighter) & 0x20000) && Fighter_IsBit(fighter, 1, 1) &&
         FighterPad_IsPressed(fighter, 1)) {
         if (FighterPad_IsHeld(fighter, 14)) {
             return 0x74;
@@ -406,17 +406,17 @@ s32 func_0023C798(Fighter *fighter, s32 mask) {
         }
     }
     if ((mask & 4) && FighterPad_IsPushed(fighter, 2) &&
-        (!Fighter_IsBit(fighter, 1, 1) || !FighterPad_IsHeld(fighter, 12) || !(func_0023F420(fighter) & 0x8000)) &&
-        SHOT_COUNT(fighter) < func_0023F8F8(fighter) && Fighter_HasKi(fighter, func_00240438(fighter, 0))) {
+        (!Fighter_IsBit(fighter, 1, 1) || !FighterPad_IsHeld(fighter, 12) || !(CharaInfo_GetFlags34(fighter) & 0x8000)) &&
+        SHOT_COUNT(fighter) < func_0023F8F8(fighter) && Fighter_HasKi(fighter, ShotKind_GetKi(fighter, 0))) {
         if (Fighter_IsBit(fighter, 0, 1) && fabsf(func_00210A98(fighter)) > FAR_ANGLE) {
             return func_00217518(0x41, 0x87);
         }
         return 0x87;
     }
     if ((mask & 8) && FighterPad_IsPushed(fighter, 3) &&
-        (!Fighter_IsBit(fighter, 1, 1) || !FighterPad_IsHeld(fighter, 12) || !(func_0023F420(fighter) & 0x8000)) &&
+        (!Fighter_IsBit(fighter, 1, 1) || !FighterPad_IsHeld(fighter, 12) || !(CharaInfo_GetFlags34(fighter) & 0x8000)) &&
         SHOT_COUNT(fighter) < func_0023F8F8(fighter) && func_00218758(fighter) &&
-        Fighter_HasKi(fighter, func_00240438(fighter, 3))) {
+        Fighter_HasKi(fighter, ShotKind_GetKi(fighter, 3))) {
         if (Fighter_IsBit(fighter, 0, 1)) {
             if (fabsf(func_00210A98(fighter)) > FAR_ANGLE) {
                 return 0x88;
@@ -425,7 +425,7 @@ s32 func_0023C798(Fighter *fighter, s32 mask) {
         }
         return 0x88;
     }
-    if ((mask & 0x10) && (func_0023F420(fighter) & 2) && FighterPad_IsPressed(fighter, 1) &&
+    if ((mask & 0x10) && (CharaInfo_GetFlags34(fighter) & 2) && FighterPad_IsPressed(fighter, 1) &&
         FighterPad_IsHeld(fighter, 12)) {
         if (Fighter_GetState(fighter) == 0x17) {
             switch (func_0023F948(fighter, 1)) {
@@ -438,7 +438,7 @@ s32 func_0023C798(Fighter *fighter, s32 mask) {
             return 0x56;
         }
     }
-    if ((mask & 0x20) && (func_0023F420(fighter) & 4) && FighterPad_IsPressed(fighter, 1) &&
+    if ((mask & 0x20) && (CharaInfo_GetFlags34(fighter) & 4) && FighterPad_IsPressed(fighter, 1) &&
         FighterPad_IsHeld(fighter, 13)) {
         if (Fighter_GetState(fighter) == 0x17) {
             switch (func_0023F948(fighter, 2)) {
@@ -452,7 +452,7 @@ s32 func_0023C798(Fighter *fighter, s32 mask) {
         }
     }
     if ((mask & 0x40) && Fighter_IsBit(fighter, 1, 1) && FighterPad_IsHeld(fighter, 12)) {
-        if ((func_0023F420(fighter) & 0x8000) && FighterPad_IsPressed(fighter, 1) && !FighterPad_IsHeld(fighter, 7)) {
+        if ((CharaInfo_GetFlags34(fighter) & 0x8000) && FighterPad_IsPressed(fighter, 1) && !FighterPad_IsHeld(fighter, 7)) {
             return 0x82;
         }
         if (FighterPad_IsPressed(fighter, 3)) {
@@ -812,7 +812,7 @@ s32 func_0023D410(Fighter *fighter, s32 idx, u8 arg2) {
 }
 
 /* Whether it can use this blast now. */
-s32 func_0023D4E0(Fighter *fighter, s32 kind) {
+s32 Fighter_CanBlast(Fighter *fighter, s32 kind) {
     s32 flags;
 
     if (!func_00208738(fighter->side, kind)) {
@@ -827,8 +827,8 @@ s32 func_0023D4E0(Fighter *fighter, s32 kind) {
     if (kind == 4 && !Fighter_IsBit(fighter, 0, 0x800)) {
         return 0;
     }
-    flags = func_002411E0(fighter, kind);
-    if (!Fighter_HasKi(fighter, func_00241718(fighter, kind))) {
+    flags = Large_GetFlags(fighter, kind);
+    if (!Fighter_HasKi(fighter, Large_GetKi(fighter, kind))) {
         return 0;
     }
     if ((flags & 0x40000) && POWER_TIME(fighter) <= 0.0f) {
@@ -864,10 +864,10 @@ s32 func_0023D600(Fighter *fighter) {
     } else {
         kind = 2;
     }
-    if (!func_0023D4E0(fighter, kind)) {
+    if (!Fighter_CanBlast(fighter, kind)) {
         return STATE_NONE;
     }
-    flags = func_002411E0(fighter, kind);
+    flags = Large_GetFlags(fighter, kind);
     before = STATE_NONE;
     state = func_0023D410(fighter, kind, 0);
     if (Fighter_IsBit(fighter, 1, 1) && !(flags & 0x10000000)) {
@@ -883,7 +883,7 @@ s32 func_0023D600(Fighter *fighter) {
 }
 
 /* Whether it can use this technique now. */
-s32 func_0023D740(Fighter *fighter, s32 kind) {
+s32 Fighter_CanUseSkill(Fighter *fighter, s32 kind) {
     if (!func_00208738(fighter->side, kind)) {
         return 0;
     }
@@ -934,7 +934,7 @@ s32 func_0023D8C0(Fighter *fighter) {
         return STATE_NONE;
     }
     kind = FighterPad_IsHeld(fighter, 12) != 0;
-    if (!func_0023D740(fighter, kind)) {
+    if (!Fighter_CanUseSkill(fighter, kind)) {
         return STATE_NONE;
     }
     if ((Motion_GetFlags(Fighter_GetMotion(fighter)) & 0x10) && !(func_00241F80(fighter, kind) & 8)) {
@@ -955,7 +955,7 @@ s32 func_0023D8C0(Fighter *fighter) {
 }
 
 /* Whether it can change into this form now (guess). */
-s32 func_0023D9D0(Fighter *fighter, s32 idx) {
+s32 Fighter_CanTransform(Fighter *fighter, s32 idx) {
     s32 item;
     s32 ki;
     s32 isKnown;
@@ -996,7 +996,7 @@ s32 func_0023D9D0(Fighter *fighter, s32 idx) {
 }
 
 /* Whether it can join with this partner now (guess). */
-s32 func_0023DAE8(Fighter *fighter, s32 idx) {
+s32 Fighter_CanFuse(Fighter *fighter, s32 idx) {
     s32 item;
     s32 partner;
     s32 ki;
@@ -1056,7 +1056,7 @@ s32 func_0023DC00(Fighter *fighter) {
         if (FighterPad_IsHeld(fighter, 15)) {
             idx = 2;
         }
-        if (idx >= 0 && func_0023DAE8(fighter, idx)) {
+        if (idx >= 0 && Fighter_CanFuse(fighter, idx)) {
             s32 kind = func_0023F530(fighter, idx);
 
             switch (idx) {
@@ -1090,7 +1090,7 @@ s32 func_0023DC00(Fighter *fighter) {
                 idx = func_0023F450(fighter);
             }
         }
-        if (idx >= 0 && func_0023D9D0(fighter, idx)) {
+        if (idx >= 0 && Fighter_CanTransform(fighter, idx)) {
             switch (idx) {
                 case 0:
                     return 0x2E;
@@ -1107,7 +1107,7 @@ s32 func_0023DC00(Fighter *fighter) {
 }
 
 /* Turns the eyes to the other fighter, as far as they go (guess). */
-void func_0023DE40(Fighter *fighter) {
+void Fighter_TurnEyes(Fighter *fighter) {
     VuVec leftPos;
     VuVec rightPos;
     VuMtx mtx;
@@ -1142,7 +1142,7 @@ void func_0023DE40(Fighter *fighter) {
     sceVu0CopyVector(rightPos, right->pos);
     sceVu0CopyMatrix(mtx, left->mtx);
     sceVu0UnitMatrix(turn);
-    func_00312888(turn, turn, pitchA);
+    sceVu0RotMatrixX(turn, turn, pitchA);
     sceVu0MulMatrix(mtx, mtx, turn);
     sceVu0InversMatrix(inverse, mtx);
     Fighter_GetWayToOther(fighter, way);
@@ -1255,7 +1255,7 @@ void func_0023DE40(Fighter *fighter) {
 }
 
 /* The number of its attack, or -1. */
-s32 func_0023E520(Fighter *fighter) {
+s32 Fighter_GetAttackNum(Fighter *fighter) {
     f32 low = 0.3f;
     f32 high = 0.99f;
     f32 rate = fighter->unk9B0;
@@ -1525,7 +1525,7 @@ s32 func_0023E520(Fighter *fighter) {
 
 /* What the character's file says about the attack it is in; the first one if there is none. */
 CharaAttackInfo *func_0023EA20(Fighter *fighter) {
-    u32 idx = func_0023E520(fighter);
+    u32 idx = Fighter_GetAttackNum(fighter);
 
     if (idx >= ATTACK_NUM) {
         return CHARA(fighter)->attackInfo;

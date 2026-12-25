@@ -43,9 +43,9 @@ void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 void Fighter_GetWayToOther(ComChara *chara, f32 *move);
 ComBody *Fighter_GetBody(ComChara *chara);
 s32 Fighter_GetState(ComChara *chara); /* guess: what it does */
-f32 func_00240D50(ComChara *chara, s32 arg1);
-s32 func_00240E50(ComChara *chara, s32 arg1);
-f32 func_00273000(void); /* the stage's highest place */
+f32 Move_GetSpeed(ComChara *chara, s32 arg1);
+s32 Move_GetTime(ComChara *chara, s32 arg1);
+f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Vec_Length(f32 *v); /* length */
 f32 func_0030D1E8(f32 x); /* ceilf */
 f32 floorf(f32 x); /* floorf */
@@ -341,7 +341,7 @@ void Com_CheckHeight(ComWork *com) {
         if (i < move->pos || move->rate < 0.5f) {
             floors[0] = path->midFloor[i];
         }
-        ceils[0] = func_00273000();
+        ceils[0] = Stage_GetTop();
         floors[1] = path->floor[i - 1];
         ceils[1] = path->ceil[i - 1];
         ceils[1] += Side_GetHeight(com->side);
@@ -533,11 +533,11 @@ void Com_CheckDash(ComWork *com) {
     Side_GetNodePos(com->side, pos, 3);
     if (Com_CanDash(com)) {
         if (Com_CheckFlag(com, 0, 0x100)) {
-            speed = func_00240D50(Com_GetChara(com), 5);
-            need = speed * func_00240E50(Com_GetChara(com), 3);
+            speed = Move_GetSpeed(Com_GetChara(com), 5);
+            need = speed * Move_GetTime(Com_GetChara(com), 3);
         } else {
-            speed = func_00240D50(Com_GetChara(com), 4);
-            need = speed * func_00240E50(Com_GetChara(com), 1);
+            speed = Move_GetSpeed(Com_GetChara(com), 4);
+            need = speed * Move_GetTime(Com_GetChara(com), 1);
         }
         if (need < 100.0f) {
             need = 100.0f;

@@ -32,8 +32,8 @@ typedef struct {
     u8 unk40[0x2C0];
 } RadarView; /* 0x300 */
 
-extern RadarView *D_00387A38;
-extern RadarChar **D_00387A40;
+extern RadarView *gBattleView;
+extern RadarChar **gCharaModels;
 extern s32 D_00344BE0[];
 
 s32 func_0028B1A8();
@@ -55,8 +55,8 @@ f32 func_0020C198(s32 side);
 f32 func_0020C1E8(s32 side);
 f32 func_0020C288(s32 side);
 s32 func_0020C6D0(s32 side);
-u32 func_00242828(f32 *pos, s32 side);
-f32 func_00272FA8(void);
+u32 DropItem_GetPos(f32 *pos, s32 side);
+f32 Stage_GetInnerRadius(void);
 u64 func_00286490(s32 size);
 void func_0029C8A8(void);
 void func_0029C8C0(f32 *offset);
@@ -530,13 +530,13 @@ u64 *HudRadar_WriteFighter(u64 *pkt, HudRadar *radar, s32 side, s32 other, u8 is
         center[1] = RADAR_CENTER;
         pkt = HudRadar_WriteMark(pkt, 0x3F800000801D94F7, center[0], center[1], angle, scale, 0);
     } else {
-        from[0] = (s32)((*D_00387A40)[side].pos[0] * 100.0f) * 0.01f;
+        from[0] = (s32)((*gCharaModels)[side].pos[0] * 100.0f) * 0.01f;
         from[1] = 0.0f;
-        from[2] = (s32)((*D_00387A40)[side].pos[2] * 100.0f) * 0.01f;
+        from[2] = (s32)((*gCharaModels)[side].pos[2] * 100.0f) * 0.01f;
         from[3] = 1.0f;
-        to[0] = (s32)((*D_00387A40)[other].pos[0] * 100.0f) * 0.01f;
+        to[0] = (s32)((*gCharaModels)[other].pos[0] * 100.0f) * 0.01f;
         to[1] = 0.0f;
-        to[2] = (s32)((*D_00387A40)[other].pos[2] * 100.0f) * 0.01f;
+        to[2] = (s32)((*gCharaModels)[other].pos[2] * 100.0f) * 0.01f;
         to[3] = 1.0f;
         sceVu0SubVector(diff, to, from);
         dist = sqrtf(sceVu0InnerProduct(diff, diff));
@@ -594,13 +594,13 @@ void HudRadar_UpdateEnemyRing(HudRadar *radar, s32 side, s32 other) {
     f32 range;
 
     if (func_0020B0B8(side)) {
-        from[0] = (s32)(*D_00387A40)[side].pos[0];
+        from[0] = (s32)(*gCharaModels)[side].pos[0];
         from[1] = 0.0f;
-        from[2] = (s32)(*D_00387A40)[side].pos[2];
+        from[2] = (s32)(*gCharaModels)[side].pos[2];
         from[3] = 1.0f;
-        to[0] = (s32)(*D_00387A40)[other].pos[0];
+        to[0] = (s32)(*gCharaModels)[other].pos[0];
         to[1] = 0.0f;
-        to[2] = (s32)(*D_00387A40)[other].pos[2];
+        to[2] = (s32)(*gCharaModels)[other].pos[2];
         to[3] = 1.0f;
         sceVu0SubVector(diff, to, from);
         dist = sqrtf(sceVu0InnerProduct(diff, diff));
@@ -637,12 +637,12 @@ void HudRadar_UpdateItemRing(HudRadar *radar, s32 side) {
     VuVec out;
     f32 dist;
     f32 range;
-    u32 kind = func_00242828(item, side);
+    u32 kind = DropItem_GetPos(item, side);
 
     if (kind != 0) {
-        from[0] = (s32)(*D_00387A40)[side].pos[0];
+        from[0] = (s32)(*gCharaModels)[side].pos[0];
         from[1] = 0.0f;
-        from[2] = (s32)(*D_00387A40)[side].pos[2];
+        from[2] = (s32)(*gCharaModels)[side].pos[2];
         from[3] = 1.0f;
         to[0] = item[0];
         to[1] = 0.0f;
@@ -696,9 +696,9 @@ void HudRadar_UpdateOwnRing(HudRadar *radar, s32 side, s32 other) {
     VuVec out;
 
     if (func_0020A440(other)) {
-        from[0] = (s32)(*D_00387A40)[side].pos[0];
+        from[0] = (s32)(*gCharaModels)[side].pos[0];
         from[1] = 0.0f;
-        from[2] = (s32)(*D_00387A40)[side].pos[2];
+        from[2] = (s32)(*gCharaModels)[side].pos[2];
         from[3] = 1.0f;
         sceVu0ApplyMatrix(out, radar->mtx, from);
         radar->own.isShown = 1;
@@ -723,8 +723,8 @@ void HudRadar_UpdateOwnRing(HudRadar *radar, s32 side, s32 other) {
 f32 HudRadar_GetDistance(s32 side, s32 other) {
     VuVec a;
     VuVec b;
-    RadarChar *chara0 = &(*D_00387A40)[side];
-    RadarChar *chara1 = &(*D_00387A40)[other];
+    RadarChar *chara0 = &(*gCharaModels)[side];
+    RadarChar *chara1 = &(*gCharaModels)[other];
 
     sceVu0CopyVector(a, chara0->pos);
     sceVu0CopyVector(b, chara1->pos);
@@ -813,16 +813,16 @@ void HudRadar_MakeMtx(VuMtx out, VuMtx view, f32 *pos, f32 scale, f32 radius, f3
 
 void HudRadar_Update(HudRadar *radar, s32 side) {
     s32 other = side == 0;
-    RadarView *view = &D_00387A38[side];
+    RadarView *view = &gBattleView[side];
     f32 dist;
 
     radar->range = 800.0f;
     radar->far = 319.99997f;
     radar->border = 10.0f;
     radar->near = func_0020C198(side);
-    radar->unk10 = func_00272FA8();
+    radar->unk10 = Stage_GetInnerRadius();
     if (!func_0020BD10(side)) {
-        sceVu0CopyVector(radar->pos, (*D_00387A40)[side].pos);
+        sceVu0CopyVector(radar->pos, (*gCharaModels)[side].pos);
         sceVu0CopyMatrix(radar->view, view->view);
     }
     radar->pos[1] = 0.0f;

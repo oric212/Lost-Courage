@@ -168,7 +168,7 @@ void StageFx_PostUpdate(EftTask *task) {
 
 void StageFx_Draw(EftTask *task) {
     if (gStageFx->isShown) {
-        Mtx_Transpose(gStageFx->toView, (VuVec *)D_00387A34);
+        Mtx_Transpose(gStageFx->toView, (VuVec *)gCamera);
         gStageFx->toView[3][0] = gStageFx->toView[3][1] = gStageFx->toView[3][2] = 0.0f;
         StageFx_DrawListA();
         StageFx_DrawListB();

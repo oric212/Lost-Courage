@@ -307,7 +307,7 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
     s32 cornerB[4];
     GlowWork *work = task->work;
     GlowDesc *desc = work->param.desc;
-    f32 viewScale = D_00387A34->scale;
+    f32 viewScale = gCamera->scale;
     f32 roll;
     s32 x;
     s32 y;
@@ -326,7 +326,7 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
     pos[1] = work->param.pos[1];
     pos[2] = work->param.pos[2];
     pos[3] = 1.0f;
-    func_00312F18(at, D_00387A34->toScreen, pos, 1);
+    func_00312F18(at, gCamera->toScreen, pos, 1);
     order = at[2] >> 8;
     w = width;
     h = height;
@@ -427,7 +427,7 @@ void Glow_DrawStanding(EftTask *task) {
     s32 order;
     s32 i;
 
-    Vec4_Copy(eye, D_00387A34->pos);
+    Vec4_Copy(eye, gCamera->pos);
     Vec3_Sub(side, work->param.pos, eye);
     Vec3_Cross(side, work->param.dir, side);
     Vec3_Normalize(side, side);
@@ -553,7 +553,7 @@ void Glow_Draw(EftTask *task) {
         return;
     }
     Vu0Cur_Push();
-    Vu0Cur_LoadMtx(D_00387A34->toScreen);
+    Vu0Cur_LoadMtx(gCamera->toScreen);
     switch (desc->shape) {
     case GLOW_SPRITE:
         Glow_DrawSprite(task, *(EmitVec *)work->color, work->width, work->height, work->tex0);

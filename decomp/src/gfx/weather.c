@@ -102,7 +102,7 @@ s32 func_00276D00(void);
 void func_00282468(s32 *color);
 void func_0029D920(VuMtx mtx);
 
-extern VuMtx *D_00387A34;
+extern VuMtx *gCamera;
 
 void Weather_Init(EftTask *task, void *param);
 void Weather_Term(EftTask *task);
@@ -325,8 +325,8 @@ void WeatherPtcl_Move(WeatherPtcl *ptcl, WeatherView *view, s32 num) {
 
     Vec4_Set(center, 0.0f, 0.0f, BOX_DIST, 0.0f);
     Mtx_StoreIdentity(world);
-    if (D_00387A34 != NULL) {
-        Mtx_Copy(mtx, *D_00387A34);
+    if (gCamera != NULL) {
+        Mtx_Copy(mtx, *gCamera);
         Mtx_InverseRT(world, mtx);
     }
     Vec4_Copy(eye, world[3]);
@@ -539,8 +539,8 @@ void WeatherPtcl_DrawAll(WeatherPtcl *ptcl, s32 num) {
     Vec4_Scale(cornerA, cornerA, gWeather->size);
     Vec4_Scale(cornerB, cornerB, gWeather->size);
     Mtx_StoreIdentity(facing);
-    if (D_00387A34 != NULL) {
-        Mtx_Transpose(facing, *D_00387A34);
+    if (gCamera != NULL) {
+        Mtx_Transpose(facing, *gCamera);
     }
     func_0029D920(view);
     Mtx_MulVec4(cornerA, facing, cornerA);

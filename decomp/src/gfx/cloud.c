@@ -47,7 +47,7 @@ s32 func_00276D00(void);
 u64 *func_0028B1A8(void);
 void func_0028B1C0(u64 *end);
 
-extern CloudCamera *D_00387A34;
+extern CloudCamera *gCamera;
 
 EftClass gCloudClass = { Cloud_Update, Cloud_Init, Cloud_Term, NULL, Cloud_Reset, Cloud_Stub };
 CloudWork *gCloud = NULL;
@@ -127,9 +127,9 @@ void Cloud_Draw(void) {
     func_0028B1C0(packet);
     sceVu0UnitMatrix(mtx);
     if (func_00276D00()) {
-        mtx[3][0] = D_00387A34->pos[0];
+        mtx[3][0] = gCamera->pos[0];
         mtx[3][1] = 0.0f;
-        mtx[3][2] = D_00387A34->pos[2];
+        mtx[3][2] = gCamera->pos[2];
     } else {
         mtx[3][0] = 0.0f;
         mtx[3][1] = 0.0f;

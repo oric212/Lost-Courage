@@ -42,31 +42,31 @@ typedef struct {
     s32 modelNum;
 } FighterModelWork;
 
-extern FighterModelWork *D_00387A40;
+extern FighterModelWork *gCharaModels;
 
 void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles);
 void FighterFx_UpdateChara(FighterModel *model, Fighter *fighter);
-void func_0025E190(FighterModel *model, s32 arg1);
+void CharaModel_Free(FighterModel *model, s32 arg1);
 void func_0025FE58(FighterModel *model, s32 motion);
 void func_00260A50(FighterModel *model);
 void func_00262118(u8 arg0, u16 arg1);
 void func_00267550(FighterModel *model, s32 arg1, s32 arg2);
 
-#define HAS_MODEL(fighter) ((fighter)->unk142C >= 0 && (fighter)->unk142C < D_00387A40->modelNum)
-#define MODEL(fighter) (&D_00387A40->model[(fighter)->unk142C])
+#define HAS_MODEL(fighter) ((fighter)->unk142C >= 0 && (fighter)->unk142C < gCharaModels->modelNum)
+#define MODEL(fighter) (&gCharaModels->model[(fighter)->unk142C])
 
 void func_00206E60(Fighter *fighter, s32 idx, s32 arg2) {
     if (fighter->unk142C < 0) {
         fighter->unk142C = idx;
         fighter->unk1424[1] = arg2;
-        fighter->unk1430 = D_00387A40->model[idx].unk10;
+        fighter->unk1430 = gCharaModels->model[idx].unk10;
         fighter->unk1434 = 1;
     }
 }
 
 void func_00206EA0(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
-        func_0025E190(MODEL(fighter), 0);
+        CharaModel_Free(MODEL(fighter), 0);
         func_00262118(0, fighter->unk1424[1]);
         fighter->unk142C = -1;
         fighter->unk1424[1] = 0;
@@ -109,7 +109,7 @@ s32 func_00207068(Fighter *fighter) {
     if (fighter->unk142C < 0) {
         return 0;
     }
-    if (fighter->unk142C >= D_00387A40->modelNum) {
+    if (fighter->unk142C >= gCharaModels->modelNum) {
         return 1;
     }
     anim = &MODEL(fighter)->anim;

@@ -70,13 +70,13 @@ void func_00211688(Fighter *fighter, s32 arg1);
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
 s32 func_00212820(Fighter *fighter);
 s32 func_00212878(void); /* the fight is of mode 4 */
-s32 func_0023F420(Fighter *fighter);
+s32 CharaInfo_GetFlags34(Fighter *fighter);
 s32 func_0023F430(Fighter *fighter);
 s32 func_0023F898(Fighter *fighter);
 void func_00260D48(Chara *chara);
-f32 func_00272FA8(void); /* radius of the stage */
-f32 func_00273000(void); /* its highest place */
-f32 func_00273048(void); /* its lowest */
+f32 Stage_GetInnerRadius(void); /* radius of the stage */
+f32 Stage_GetTop(void); /* its highest place */
+f32 Stage_GetBottom(void); /* its lowest */
 s32 func_00276478(f32 *height); /* of the water */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
 void func_00299B50(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
@@ -396,7 +396,7 @@ void func_0020E1D0(Fighter *fighter) {
     fighter->unk1164--;
     if (fighter->unk1164 < -30) {
         fighter->unk1164 = -30;
-        if (FighterPad_IsPressed(fighter, 2) && (func_0023F420(fighter) & 0x400)) {
+        if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
             fighter->unk1164 = 3;
         }
     } else {
@@ -410,7 +410,7 @@ void func_0020E1D0(Fighter *fighter) {
     fighter->unk1168--;
     if (fighter->unk1168 < -30) {
         fighter->unk1168 = -30;
-        if (FighterPad_IsPressed(fighter, 2) && (func_0023F420(fighter) & 0x400)) {
+        if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
             fighter->unk1168 = 2;
         }
     } else if (FighterPad_IsPressed(fighter, 2)) {
@@ -428,7 +428,7 @@ void func_0020E1D0(Fighter *fighter) {
     fighter->unk1170--;
     if (fighter->unk1170 < -15) {
         fighter->unk1170 = -15;
-        if (FighterPad_IsPressed(fighter, 2) && (func_0023F420(fighter) & 0x100)) {
+        if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x100)) {
             fighter->unk1170 = 5;
         }
     }
@@ -442,7 +442,7 @@ void func_0020E1D0(Fighter *fighter) {
     fighter->unk1178--;
     if (fighter->unk1178 < -30) {
         fighter->unk1178 = -30;
-        if (FighterPad_IsPressed(fighter, 2) && (func_0023F420(fighter) & 0x400)) {
+        if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
             fighter->unk1178 = 2;
         }
     } else if (FighterPad_IsPressed(fighter, 2)) {
@@ -513,7 +513,7 @@ void func_0020E520(void) {
 void Fighter_KeepInStage(Fighter *fighter) {
     f32 dist = sqrtf(fighter->chara->coord.pos[0] * fighter->chara->coord.pos[0] +
                      fighter->chara->coord.pos[2] * fighter->chara->coord.pos[2]);
-    f32 max = func_00272FA8() - fighter->chara->body.sphere->radius;
+    f32 max = Stage_GetInnerRadius() - fighter->chara->body.sphere->radius;
 
     if (max < dist) {
         f32 rate = max / dist;
@@ -525,7 +525,7 @@ void Fighter_KeepInStage(Fighter *fighter) {
         Fighter_SetBit(fighter, 0, 8, 0);
     }
     if (!Fighter_IsBit(fighter, 1, 0x100000)) {
-        f32 top = func_00273000();
+        f32 top = Stage_GetTop();
 
         top += Side_GetHeight(fighter->side) * 0.5f;
         if (fighter->chara->coord.pos[1] < top) {
@@ -536,7 +536,7 @@ void Fighter_KeepInStage(Fighter *fighter) {
         }
     }
     if (!Fighter_IsDown(fighter)) {
-        f32 low = func_00273048();
+        f32 low = Stage_GetBottom();
 
         low += Side_GetHeight(fighter->side) * 0.5f;
         if (fighter->chara->coord.pos[1] > low) {

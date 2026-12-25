@@ -18,7 +18,7 @@ typedef struct {
     u8 unk60[0x18520];
 } MenuChar; /* 0x18580, see BattleChar */
 
-extern MenuChar **D_00387A40;
+extern MenuChar **gCharaModels;
 
 s32 Menu_GetScrollMax(void);
 void func_00286568(void *a, void *b, void *c);
@@ -371,7 +371,7 @@ s32 BattleMenu_Update(s32 player, s32 which) {
     sMenuWhich = which;
     menu = BattleMenu_Get(which);
     if (gBattle->setup.mode != 7 && gBattle->setup.mode != 8) {
-        chara = &(*D_00387A40)[player];
+        chara = &(*gCharaModels)[player];
         Menu_SetUnk18(chara->unk5C);
         setResult = Battle_SetWinner;
     } else {

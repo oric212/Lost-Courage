@@ -96,7 +96,7 @@ typedef struct {
     ParamVec dir;
 } BeamParam; /* 0x40 */
 
-extern VuMtx *D_00387A34; /* the camera: from the world to the view */
+extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 void ShotEvent_TellKeep(s32 side);
 void DashAura_Command(s32 side, s32 arg1);
@@ -309,7 +309,7 @@ void ShotScene_UpdateBursts(EftTask *task) {
     if (slot->def->kind == 0x132) {
         VuMtx view;
 
-        Mtx_InverseRT(view, *D_00387A34);
+        Mtx_InverseRT(view, *gCamera);
         if (Shot_TestBits(other, 0x10)) {
             BurstParam burst;
 
@@ -824,7 +824,7 @@ void ShotScene_MoveToOther(EftTask *task) {
     VuVec to;
     VuVec front;
 
-    Mtx_InverseRT(view, *D_00387A34);
+    Mtx_InverseRT(view, *gCamera);
     switch (work->step) {
     case 0:
         Side_GetNodePos(slot->req.side, work->from, work->fireNode);

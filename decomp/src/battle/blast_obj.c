@@ -127,7 +127,7 @@ void func_00209D78(s16 side, f32 *dir);
 s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 f32 FightRand_Float(void); /* a random number from 0 to 1 */
-f32 func_00273048(void); /* the lowest place of the stage */
+f32 Stage_GetBottom(void); /* the lowest place of the stage */
 void HitSpark_Emit3(f32 *pos, s32 kind);
 
 void BlastObj_Update(EftTask *task);
@@ -426,7 +426,7 @@ s32 BlastObj_UpdateBomb(EftTask *task) {
     if (work->life <= 0) {
         work->flags |= OBJ_BURSTS;
     }
-    if (func_00273048() < work->pos[1]) {
+    if (Stage_GetBottom() < work->pos[1]) {
         work->flags |= OBJ_BURSTS;
     }
     func_00208798(Side_GetOther(work->blast.side), other);

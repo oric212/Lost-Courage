@@ -463,7 +463,7 @@ void VanishFx_StartLight(VanishWork *work) {
     VanishLight *light = &work->light;
 
     Side_GetNodePos(work->param.side, pos, 3);
-    ((s32 (*)(s32 *, VuMtx, f32 *, s32))Mtx_ProjectPoint)(screen, D_00387A34->toScreen, pos, 1);
+    ((s32 (*)(s32 *, VuMtx, f32 *, s32))Mtx_ProjectPoint)(screen, gCamera->toScreen, pos, 1);
     if (BtlScene_IsWholeScreen()) {
         light->x = (screen[0] - 0x7000) >> 4;
         light->y = (screen[1] - 0x7200) >> 4;

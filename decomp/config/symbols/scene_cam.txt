@@ -1,0 +1,21 @@
+// The camera of the scripted scenes (src/battle/scene_cam.c), called by the commands of the scripts at 0x2A3000 to 0x2AD000.
+// Work D_00388A00: the file and 16 recordings in it.
+SceneCam_Load = 0x0025B860; // type:func // guess
+SceneCam_FinishLoad = 0x0025B890; // type:func // guess
+// 0x25B8A8(idx, stays): plays a recording; with `stays` it does not end by itself.
+SceneCam_Play = 0x0025B8A8; // type:func // guess
+SceneCam_Stop = 0x0025B8F8; // type:func // guess
+SceneCam_Follow = 0x0025B910; // type:func // guess
+SceneCam_CheckOn = 0x0025B938; // type:func // guess
+// 0x25B950: the time is the length of the recording.
+SceneCam_IsOver = 0x0025B950; // type:func // guess
+SceneCam_Shake = 0x0025B990; // type:func // guess
+SceneCam_GetTime = 0x0025B9B0; // type:func // guess
+SceneCam_SetFixed = 0x0025B9C8; // type:func // guess
+SceneCam_GetFixed = 0x0025B9E0; // type:func // guess
+SceneCam_Init = 0x0025B9F8; // type:func // guess
+SceneCam_Term = 0x0025BA20; // type:func // guess
+SceneCam_LoadFile = 0x0025BA28; // type:func // guess
+SceneCam_FindAnims = 0x0025BA90; // type:func // guess
+SceneCam_GetAnim = 0x0025BAD8; // type:func // guess
+SceneCam_Free = 0x0025BAF0; // type:func // guess

@@ -172,7 +172,7 @@ typedef struct {
     VuVec eye; /* 0x1F0 */
 } BoltCamera;
 
-extern BoltCamera *D_00387A34; /* the camera */
+extern BoltCamera *gCamera; /* the camera */
 
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
@@ -193,7 +193,7 @@ s32 func_0020A508(s32 side);
 s32 func_0020A5C0(s32 side);
 void func_0029D920(VuMtx mtx);
 f32 asinf(f32 x); /* arc sine (guess) */
-void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
+void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
 
 s32 Bolt_AddPoints(Bolt *bolt, s32 num);
@@ -517,7 +517,7 @@ void Lightning_DrawBolt(Lightning *work, Bolt *bolt, f32 alpha) {
     s32 j;
 
     func_0029D920(mtx);
-    sceVu0CopyVector(eye, D_00387A34->eye);
+    sceVu0CopyVector(eye, gCamera->eye);
     isFirst = 1;
     i = 0;
     sceVu0AddVector(base, bolt->pos, bolt->startOfs);
@@ -1034,7 +1034,7 @@ void Lightning_Add(Lightning *work, s32 side) {
         sceVu0Normalize(diff, diff);
         sceVu0UnitMatrix(mtx);
         angles[0] = asinf(diff[1]);
-        func_00312888(mtx, mtx, angles[0]);
+        sceVu0RotMatrixX(mtx, mtx, angles[0]);
         angles[1] = atan2f(diff[0], diff[2]) + PI;
         if (angles[1] >= PI) {
             angles[1] -= PI2;

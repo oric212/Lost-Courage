@@ -21,20 +21,20 @@ typedef struct {
     CharFile *file;
 } CharFiles;
 
-extern CharFiles *D_00387A40;
+extern CharFiles *gCharaModels;
 
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 f32 func_0020A2F8(s32 side);
 s32 func_0020A700(s32 side);
-void func_0025A490(s32 anim);
-f32 func_0025AAD0(void); /* length */
-f32 func_0025AAF0(void); /* time */
-void func_0025AB10(f32 time);
-void func_0025ABC8(void);
-void func_0025AC40(void);
-void func_0025AC90(CharFile *file);
+void CamAnim_Set(s32 anim);
+f32 CamAnim_GetEnd(void); /* length */
+f32 CamAnim_GetTime(void); /* time */
+void CamAnim_SetTime(f32 time);
+void CamAnim_Show(void);
+void CamAnim_Stop(void);
+void CamAnim_FollowRoot(CharFile *file);
 
 EftCam *gEftCam = NULL;
 
@@ -56,12 +56,12 @@ void EftCam_Clear(void) {
 
 void EftCam_Start(EftCamArg *arg) {
     gEftCam->arg = *arg;
-    func_0025A490(arg->anim);
+    CamAnim_Set(arg->anim);
     if (arg->side != -1) {
-        func_0025AC90(&D_00387A40->file[arg->side]);
+        CamAnim_FollowRoot(&gCharaModels->file[arg->side]);
     }
-    func_0025AB10(0.0f);
-    func_0025ABC8();
+    CamAnim_SetTime(0.0f);
+    CamAnim_Show();
     gEftCam->side = arg->side;
     gEftCam->isActive = 1;
     gEftCam->isHold = 0;
@@ -87,7 +87,7 @@ s32 EftCam_IsActive(void) {
 
 void EftCam_Stop(void) {
     if (gEftCam->isActive) {
-        func_0025AC40();
+        CamAnim_Stop();
         gEftCam->isActive = 0;
     }
 }
@@ -107,15 +107,15 @@ void EftCam_Update(void) {
             }
         }
     } else {
-        time = func_0025AAF0() + 2.0f;
+        time = CamAnim_GetTime() + 2.0f;
     }
-    if (func_0025AAD0() < time) {
-        func_0025AB10(func_0025AAD0());
+    if (CamAnim_GetEnd() < time) {
+        CamAnim_SetTime(CamAnim_GetEnd());
         if (!gEftCam->isHold) {
-            func_0025AC40();
+            CamAnim_Stop();
             gEftCam->isActive = 0;
         }
     } else {
-        func_0025AB10(time);
+        CamAnim_SetTime(time);
     }
 }

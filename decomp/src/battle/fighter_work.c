@@ -36,18 +36,18 @@ f32 func_0020A2F8(s32 side);
 s32 func_0020A758(s32 side);
 s32 Fighter_GetOtherSide(Fighter *fighter);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time);
-void func_00241088(Fighter *fighter, s32 arg1, s32 arg2, f32 *pos, f32 *angles);
-s32 func_002411E0(Fighter *fighter, s32 attack);
+void Tech_GetPlace(Fighter *fighter, s32 arg1, s32 arg2, f32 *pos, f32 *angles);
+s32 Large_GetFlags(Fighter *fighter, s32 attack);
 s32 func_0025FBE8(Chara *chara, s64 mark);
 void func_002608E8(Chara *chara);
 void func_00260A50(Chara *chara);
 VuVec *func_00269A40(Chara *chara, s32 node); /* the vectors of a part of the model */
-s32 func_00273090(s32 zone, f32 *pos); /* the zone of a place */
+s32 StageZone_FindNear(s32 zone, f32 *pos); /* the zone of a place */
 s32 func_002765A8(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
 s32 func_00276700(f32 *pos, f32 *angles);
 void func_0029B7C0(f32 *angle, f32 *in);
 f32 Vec_Length(f32 *v); /* length */
-void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
+void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 
 /* Brings an angle back between -PI and PI. */
 f32 Angle_Wrap(f32 angle) {
@@ -199,7 +199,7 @@ void func_00211688(Fighter *fighter, u8 isMoved) {
         sceVu0UnitMatrix(mtx);
         sceVu0RotMatrixY(mtx, mtx, PI);
         sceVu0RotMatrixY(mtx, mtx, ((f32 *)fighter->chara->coord.unk10)[1]);
-        func_00312888(mtx, mtx, ((f32 *)fighter->chara->coord.unk10)[0]);
+        sceVu0RotMatrixX(mtx, mtx, ((f32 *)fighter->chara->coord.unk10)[0]);
         sceVu0RotMatrixZ(mtx, mtx, ((f32 *)fighter->chara->coord.unk10)[2]);
         sceVu0ApplyMatrix(move, mtx, BODY_70(Fighter_GetBody(fighter)));
         sceVu0SubVector(fighter->chara->coord.pos, fighter->chara->coord.pos, move);
@@ -303,7 +303,7 @@ void func_002119D0(void) {
                 fighter->unk9D0--;
                 isShown = 1;
                 if (attack >= 0) {
-                    if (func_002411E0(fighter, attack) & 0x20000000) {
+                    if (Large_GetFlags(fighter, attack) & 0x20000000) {
                         isShown = 0;
                     } else {
                         isShown = 1;
@@ -410,9 +410,9 @@ void func_00211F08(Fighter *fighter, s32 arg1, s32 arg2, u8 isOwn) {
     VuVec angles;
 
     if (isOwn) {
-        func_00241088(fighter, arg1, arg2, pos, angles);
+        Tech_GetPlace(fighter, arg1, arg2, pos, angles);
     } else {
-        func_00241088(Fighter_Get(Fighter_GetOtherSide(fighter)), arg1, arg2, pos, angles);
+        Tech_GetPlace(Fighter_Get(Fighter_GetOtherSide(fighter)), arg1, arg2, pos, angles);
     }
     sceVu0CopyVector(fighter->unkA50, pos);
     sceVu0CopyVector(fighter->unkA60, angles);
@@ -439,7 +439,7 @@ void func_00211FC8(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 7, 0x40)) {
         sceVu0CopyVector(pos, fighter->unkA50);
         sceVu0CopyVector(angles, fighter->unkA60);
-        zone = func_00273090(-1, pos);
+        zone = StageZone_FindNear(-1, pos);
         PUT_FIGHTER(fighter, pos, angles, zone)
         Fighter_SetBit(fighter, 7, 0x40, 0);
     }
@@ -478,7 +478,7 @@ void func_00212240(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 9, 0x800000)) {
         sceVu0CopyVector(pos, fighter->startPos);
         sceVu0CopyVector(angles, fighter->startDir);
-        zone = func_00273090(-1, pos);
+        zone = StageZone_FindNear(-1, pos);
         PUT_FIGHTER(fighter, pos, angles, zone)
         Fighter_SetBit(fighter, 9, 0x800000, 0);
     }
