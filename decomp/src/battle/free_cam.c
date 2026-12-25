@@ -30,7 +30,7 @@ extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
 FreeCam *gFreeCam = NULL;
 
-f32 func_0028C610(s32 port, s32 axis, s32 dead); /* how far a stick is moved, -1 to 1 (guess) */
+f32 Pad_GetStickScaled(s32 port, s32 axis, s32 dead); /* how far a stick is moved, -1 to 1 (guess) */
 
 #define PAD_AXIS_X 0x40000
 #define PAD_AXIS_Y 0x80000
@@ -87,9 +87,9 @@ void FreeCam_Move(s32 port) {
     } else {
         camera = &gFreeCam->camera;
     }
-    x = func_0028C610(port, PAD_AXIS_X, 50);
-    y = func_0028C610(port, PAD_AXIS_Y, 50);
-    dist = func_0028C610(port, PAD_AXIS_DIST, 50);
+    x = Pad_GetStickScaled(port, PAD_AXIS_X, 50);
+    y = Pad_GetStickScaled(port, PAD_AXIS_Y, 50);
+    dist = Pad_GetStickScaled(port, PAD_AXIS_DIST, 50);
     if (gBattleView != NULL) {
         if (((FreeCamPad *)gPad)[port].held & PAD_MOVE) {
             sceVu0InversMatrix(mtx, camera->view);

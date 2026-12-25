@@ -1,6 +1,6 @@
 # Roadmap
 
-1. **Rest of the main executable,** from 0x244708: the menu screens and models, then memory card, loading screen, drawing and sound.
+1. **Rest of the main executable,** the models from 0x25E2D0, the stage from 0x2712B0, then loading screen, drawing and sound.
 2. **The menu overlay** `DBZP.BIN`, about 500 functions.
 3. **Better names.** Functions still called `func_...`, and names marked `// guess`; BT3's names help where both games share code.
 4. **Open functions,** 77 so far, when a new idea or a finished neighbour helps ([open_questions.md](open_questions.md)).

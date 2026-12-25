@@ -9,10 +9,10 @@ extern SpriteRect D_00387E80; /* the last sprite drawn, on the screen */
 
 void func_00112818(s32 (*dst)[4], Vec4 *src, s32 num);
 s32 func_00277E68(s32 y);
-void func_0028B010(void *packet, s32 size);
-void func_0028B058(void *data, s32 size);
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *end);
+void VifList_Add(void *packet, s32 size);
+void VifList_AddRef(void *data, s32 size);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
 void func_0029C8A8(void);
 void func_0029C8C0(Vec4 *offset);
 void func_0029C8E0(f32 angle);
@@ -42,8 +42,8 @@ void Sprite_LoadTexture(SpriteTex *tex, s32 idx, s32 addr, s32 clutAddr) {
         packet.bitbltbufLo = bitbltbuf;
         bitbltbuf |= (u64)tex->entry[idx].unk18 << 48;
         packet.bitbltbufHi = bitbltbuf >> 32;
-        func_0028B010(&packet, sizeof(packet));
-        func_0028B058(tex->entry[idx].data, tex->entry[idx].size);
+        VifList_Add(&packet, sizeof(packet));
+        VifList_AddRef(tex->entry[idx].data, tex->entry[idx].size);
     }
     if (tex->entry[idx].clutSize != 0) {
         u64 bitbltbuf = (u64)(tex->entry[idx].clutAddr + clutAddr) << 32;
@@ -51,8 +51,8 @@ void Sprite_LoadTexture(SpriteTex *tex, s32 idx, s32 addr, s32 clutAddr) {
         packet.bitbltbufLo = bitbltbuf;
         bitbltbuf |= (u64)tex->entry[idx].unk1C << 48;
         packet.bitbltbufHi = bitbltbuf >> 32;
-        func_0028B010(&packet, sizeof(packet));
-        func_0028B058(tex->entry[idx].clut, tex->entry[idx].clutSize);
+        VifList_Add(&packet, sizeof(packet));
+        VifList_AddRef(tex->entry[idx].clut, tex->entry[idx].clutSize);
     }
     for (i = 0; i < 6; i++) {
         idx++;
@@ -65,8 +65,8 @@ void Sprite_LoadTexture(SpriteTex *tex, s32 idx, s32 addr, s32 clutAddr) {
             packet.bitbltbufLo = bitbltbuf;
             bitbltbuf |= (u64)tex->entry[idx].unk1C << 48;
             packet.bitbltbufHi = bitbltbuf >> 32;
-            func_0028B010(&packet, sizeof(packet));
-            func_0028B058(tex->entry[idx].clut, tex->entry[idx].clutSize);
+            VifList_Add(&packet, sizeof(packet));
+            VifList_AddRef(tex->entry[idx].clut, tex->entry[idx].clutSize);
         }
         tex->entry[idx].isLoaded = 1;
     }
@@ -134,7 +134,7 @@ void Sprite_WriteCopy(Sprite *sprite, u8 isCentered) {
         half = 0;
     }
     num = 0;
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     *(u128 *)packet = 0;
     tag = packet;
     packet += 2;
@@ -188,7 +188,7 @@ void Sprite_WriteCopy(Sprite *sprite, u8 isCentered) {
     }
     tag[0] = 0xA400000000000000 | (num | 0x8000);
     tag[1] = 0x5353535301;
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 #ifdef NON_MATCHING
@@ -346,7 +346,7 @@ void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 cl
     if (tex != NULL && !Sprite_LoadTextures(tex, sprite, addr, clutAddr)) {
         return;
     }
-    func_0028B1C0(Sprite_Write(func_0028B1A8(), tex, sprite, isCentered, unused, unused2, addr, clutAddr));
+    VifList_End(Sprite_Write(VifList_Begin(), tex, sprite, isCentered, unused, unused2, addr, clutAddr));
 }
 
 void Sprite_GetLastRect(SpriteRect *rect) {
@@ -712,7 +712,7 @@ void Sprite_MirrorNum(Sprite *sprite, u8 useCorners, u8 isX, u8 isY, s32 num) {
 void Sprite_ClearAlpha(Sprite *sprite, u8 useCorners) {
     u64 *packet;
 
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     packet[0] = 0x1000000000000005;
     packet[1] = 0xE;
     packet += 2;
@@ -752,7 +752,7 @@ void Sprite_ClearAlpha(Sprite *sprite, u8 useCorners) {
         packet[1] = ((u64)(sprite->rect.x1 + 0x700) << 4) | ((u64)((func_00277E68(sprite->rect.y1) << 4) + 0x7200) << 16);
         packet += 2;
     }
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 #ifdef NON_MATCHING
@@ -761,7 +761,7 @@ void Sprite_ClearScreenAlpha(void) {
     u64 *tag;
     s32 i;
 
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     packet[0] = 0x1000000000000003;
     packet[1] = 0xE;
     packet += 2;
@@ -792,7 +792,7 @@ void Sprite_ClearScreenAlpha(void) {
     packet[0] = 0x1310000E0;
     packet[1] = GS_ZBUF_1;
     packet += 2;
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gfx/sprite", Sprite_ClearScreenAlpha);

@@ -129,8 +129,8 @@ typedef struct {
     s32 frame;
 } GsDisplay;
 
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *end);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
 void func_00286568(void *out, void *file, void *base);
 void func_002868A8(BreakTex *tex, s32 block, s32 clutBlock);
 void func_00297FE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4); /* plays a sound */
@@ -538,7 +538,7 @@ void StgBreak_DrawSmoke(Particle *particle) {
         return;
     }
     StgBreak_SendTex(particle->tex, BLOCK_TEX, BLOCK_CLUT);
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     WRITE_REG(0x1000000000008004, REG_PACKED_AD);
     WRITE_REG(0x1310000E0, GS_ZBUF_1);
     WRITE_REG(0x48, GS_ALPHA_1);
@@ -556,7 +556,7 @@ void StgBreak_DrawSmoke(Particle *particle) {
     for (i = 0; i < 4; i++) {
         WRITE_REG(WRITE_ST(st[i]), WRITE_XYZ(pos[i]));
     }
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void StgBreak_DrawFlat(Particle *particle) {
@@ -605,7 +605,7 @@ void StgBreak_DrawFlat(Particle *particle) {
         return;
     }
     StgBreak_SendTex(particle->tex, BLOCK_TEX, BLOCK_CLUT);
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     WRITE_REG(0x1000000000008004, REG_PACKED_AD);
     WRITE_REG(0x1310000E0, GS_ZBUF_1);
     if (particle->flags & PARTICLE_ADDS) {
@@ -627,7 +627,7 @@ void StgBreak_DrawFlat(Particle *particle) {
     for (i = 0; i < 4; i++) {
         WRITE_REG(WRITE_ST(st[i]), WRITE_XYZ(pos[i]));
     }
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void StgBreak_DrawSprite(Particle *particle) {
@@ -658,7 +658,7 @@ void StgBreak_DrawSprite(Particle *particle) {
         return;
     }
     StgBreak_SendTex(particle->tex, BLOCK_TEX, BLOCK_CLUT);
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     WRITE_REG(0x1000000000008004, REG_PACKED_AD);
     WRITE_REG(0x1310000E0, GS_ZBUF_1);
     if (flags & PARTICLE_ADDS) {
@@ -680,7 +680,7 @@ void StgBreak_DrawSprite(Particle *particle) {
     packet += 2;
     WRITE_REG(WRITE_ST(st[0]), WRITE_XYZ(pos[0]));
     WRITE_REG(WRITE_ST(st[1]), WRITE_XYZ(pos[1]));
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void StgBreak_Init(EftTask *task, void *param) {
@@ -780,7 +780,7 @@ u64 *StgBreak_WriteEnd(u64 *packet) {
 
 /* Clears the picture's alpha values. */
 void StgBreak_ClearTexAlpha(void) {
-    u64 *packet = func_0028B1A8();
+    u64 *packet = VifList_Begin();
 
     WRITE_REG(0x1000000000008009, REG_PACKED_AD);
     WRITE_REG(0x44, GS_ALPHA_2);
@@ -795,7 +795,7 @@ void StgBreak_ClearTexAlpha(void) {
     WRITE_REG(0x4400000000008001, 0x5510);
     WRITE_REG(0x206, REG_RGBAQ_1);
     WRITE_REG(0x72007000, 0x8E009000);
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 #define PACK_COLOR(color, st) \
@@ -817,7 +817,7 @@ void StgBreak_DrawModel(BreakModel *model, BreakTex *unused) {
     }
     StgBreak_SendTex(NULL, 0, 0);
     StgBreak_ClearTexAlpha();
-    func_0028B1C0(StgBreak_WriteBegin(func_0028B1A8()));
+    VifList_End(StgBreak_WriteBegin(VifList_Begin()));
     for (j = 0; j < num; j++, part++) {
         s16 *vertex = part->vertex;
         BreakFace *face = part->face;
@@ -837,7 +837,7 @@ void StgBreak_DrawModel(BreakModel *model, BreakTex *unused) {
         StgBreak_SendTex(glowTex, block, clutBlock);
         glowTex->block = block;
         glowTex->clutBlock = clutBlock;
-        packet = func_0028B1A8();
+        packet = VifList_Begin();
         WRITE_REG(0x1000000000008004, REG_PACKED_AD);
         WRITE_REG(0, GS_CLAMP_1);
         WRITE_REG(0, GS_CLAMP_2);
@@ -930,9 +930,9 @@ void StgBreak_DrawModel(BreakModel *model, BreakTex *unused) {
                 }
             }
         }
-        func_0028B1C0(packet);
+        VifList_End(packet);
     }
-    func_0028B1C0(StgBreak_WriteEnd(func_0028B1A8()));
+    VifList_End(StgBreak_WriteEnd(VifList_Begin()));
 }
 
 void StgBreak_SendTex(BreakTex *tex, s32 block, s32 clutBlock) {

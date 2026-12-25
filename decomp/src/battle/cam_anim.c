@@ -43,7 +43,7 @@ s32 func_0020B328(s32 side);
 void func_00209BC8(s32 side, f32 *pos);
 void func_0029D5C8(VuMtx mtx);
 f32 (*func_00269A40(Chara *chara, s32 node))[4];
-CamAnim *func_00276940(s32 idx); /* one of the stage's recordings (guess) */
+CamAnim *StageFile_GetPart(s32 idx); /* one of the stage's recordings (guess) */
 
 void CamAnim_InitCamera(Camera *camera) {
     VuVec size;
@@ -485,7 +485,7 @@ void func_0025AF28(s32 side) {
 }
 
 s32 CamAnim_PlayStage(s32 idx) {
-    CamAnim *anim = func_00276940(idx);
+    CamAnim *anim = StageFile_GetPart(idx);
 
     if (anim != NULL) {
         CamAnim_Set(anim);

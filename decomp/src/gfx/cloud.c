@@ -43,9 +43,9 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-s32 func_00276D00(void);
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *end);
+s32 Stage_HasFlag10(void);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
 
 extern CloudCamera *gCamera;
 
@@ -111,7 +111,7 @@ void Cloud_Draw(void) {
         return;
     }
     Cloud_SendTextures(1, 0);
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     packet[0] = 0x1000000000008003;
     packet[1] = 0xE;
     packet += 2;
@@ -124,9 +124,9 @@ void Cloud_Draw(void) {
     packet[0] = 0;
     packet[1] = 8;
     packet += 2;
-    func_0028B1C0(packet);
+    VifList_End(packet);
     sceVu0UnitMatrix(mtx);
-    if (func_00276D00()) {
+    if (Stage_HasFlag10()) {
         mtx[3][0] = gCamera->pos[0];
         mtx[3][1] = 0.0f;
         mtx[3][2] = gCamera->pos[2];

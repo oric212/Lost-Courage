@@ -1,0 +1,10 @@
+// What the characters get after a battle, 0x256E60 to 0x258418: clips "mc_exp_namber_%d", "mc_pay_zenny_point_%d",
+// "mc_lv_up_text", label "fr_lv_up_chara".
+gReward = 0x003879F8; // size:0x4 // guess
+Reward_SetFaces = 0x00256E60; // type:func // guess
+Reward_Init = 0x00256F10; // type:func // guess
+Reward_Term = 0x002578E0; // type:func // guess
+Reward_Draw = 0x00257930; // type:func // guess
+Reward_Step = 0x002580E0; // type:func // guess
+Reward_Control = 0x002581F0; // type:func // guess
+Reward_Run = 0x002582E8; // type:func // guess

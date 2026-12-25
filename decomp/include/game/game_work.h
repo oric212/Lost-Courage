@@ -38,7 +38,9 @@ typedef struct {
     u8 unk20[8];
     s32 unk28;
     struct {
-        u8 unk0[0xC];
+        s32 unk0;
+        s32 story;
+        s32 chapter;
         s32 unkC; /* 0 to 2: how strong the given teams are (guess) */
         s32 unk10;
     } unk2C;

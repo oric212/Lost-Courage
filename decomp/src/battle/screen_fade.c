@@ -28,8 +28,8 @@ typedef struct {
 
 extern ScreenFade D_003889D0;
 
-u64 *func_0028B1A8(void); /* the place for the next packet */
-void func_0028B1C0(u64 *end);
+u64 *VifList_Begin(void); /* the place for the next packet */
+void VifList_End(u64 *end);
 void VoiceText_Stop(void); /* clears a structure of the menus */
 void *memset(void *dst, s32 value, u32 size);
 
@@ -43,7 +43,7 @@ void ScreenFade_Draw(void) {
     if (alpha < 0) {
         alpha = 0;
     }
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     packet[0] = 0x1000000000008002;
     packet[1] = 0xE;
     packet += 2;
@@ -62,7 +62,7 @@ void ScreenFade_Draw(void) {
     packet[0] = 0x72007000;
     packet[1] = 0x8E009000;
     packet += 2;
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void ScreenFade_Update(void) {

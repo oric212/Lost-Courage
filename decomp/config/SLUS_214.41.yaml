@@ -210,6 +210,16 @@ options:
     - config/symbols/chara_model.txt
     - config/symbols/gfx_reg.txt
     - config/symbols/stage.txt
+    - config/symbols/item_wish.txt
+    - config/symbols/reward.txt
+    - config/symbols/save_screen.txt
+    - config/symbols/map_info.txt
+    - config/symbols/mc.txt
+    - config/symbols/vif_list.txt
+    - config/symbols/dma.txt
+    - config/symbols/mem.txt
+    - config/symbols/spu_mem.txt
+    - config/symbols/pad.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -451,7 +461,6 @@ segments:
       - [0x142878, c, battle/body_sim]
       - [0x1437E8, c, battle/screen_fade]
       - [0x143BD8, c, battle/shop]
-      - [0x144708, asm, cod/144708]
       - [0x147E80, c, screen/voice_text]
       - [0x148068, c, screen/pass_view]
       - [0x148708, c, screen/screen_list]
@@ -461,7 +470,10 @@ segments:
       - [0x150BF0, c, screen/item_text]
       - [0x151100, c, screen/item_list]
       - [0x153BE8, c, screen/team_select]
-      - [0x156360, asm, cod/156360]
+      - [0x156360, c, screen/item_wish]
+      - [0x156E60, c, screen/reward]
+      - [0x158418, c, screen/save_screen]
+      - [0x159378, c, screen/map_info]
       - [0x15A060, c, battle/cam_anim]
       - [0x15AFE0, c, gfx/camera]
       - [0x15B860, c, battle/scene_cam]
@@ -481,6 +493,13 @@ segments:
       - [0x16FBD0, c, gfx/movie_clip]
       - [0x170FF0, c, gfx/gfx_frame]
       - [0x1712B0, asm, cod/1712B0]
+      - [0x188340, c, sys/mc]
+      - [0x18AFA0, c, sys/vif_list]
+      - [0x18B290, c, sys/dma]
+      - [0x18BA70, c, sys/mem]
+      - [0x18BC08, c, sys/spu_mem]
+      - [0x18BCF8, c, sys/pad]
+      - [0x18C648, asm, cod/18C648]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -797,7 +816,6 @@ segments:
       - [0x271E80, .rodata, battle/fighter_param]
       - [0x272040, .rodata, battle/drop_item]
       - [0x2720A0, .rodata, battle/shop]
-      - [0x272124, rodata, cod/272124]
       - [0x2746E0, .rodata, screen/pass_view]
       - [0x274870, .rodata, screen/screen_list]
       - [0x274A38, .rodata, screen/film]
@@ -806,7 +824,10 @@ segments:
       - [0x275C80, .rodata, screen/item_text]
       - [0x275D28, .rodata, screen/item_list]
       - [0x276038, .rodata, screen/team_select]
-      - [0x276238, rodata, cod/276238]
+      - [0x276238, .rodata, screen/item_wish]
+      - [0x276290, .rodata, screen/reward]
+      - [0x276380, .rodata, screen/save_screen]
+      - [0x276410, .rodata, screen/map_info]
       - [0x276490, .rodata, battle/cam_anim]
       - [0x2764A0, rodata, cod/2764A0]
       - [0x276808, .rodata, gfx/movie_keys]
@@ -815,6 +836,8 @@ segments:
       - [0x2768D8, .rodata, gfx/movie_draw]
       - [0x276908, .rodata, gfx/gfx_frame]
       - [0x276948, rodata, cod/276948]
+      - [0x277420, .rodata, sys/mc]
+      - [0x2776F0, rodata, cod/2776F0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -983,7 +1006,7 @@ segments:
       - [0x286C30, .lit4, battle/fighter_wish]
       - [0x286C88, .lit4, battle/fighter_param]
       - [0x286D34, .lit4, battle/body_sim]
-      - [0x286D64, lit4, cod/286D64]
+      - [0x286D64, .lit4, battle/shop]
       - [0x286D6C, .lit4, screen/film]
       - [0x286D70, .lit4, screen/chara_edit]
       - [0x286D78, .lit4, screen/item_list]
@@ -1093,7 +1116,6 @@ segments:
       - [0x28793C, .sdata, battle/drop_item]
       - [0x287940, .sdata, battle/body_sim]
       - [0x287958, .sdata, battle/shop]
-      - [0x28795C, sdata, cod/28795C]
       - [0x287970, .sdata, screen/voice_text]
       - [0x287978, .sdata, screen/pass_view]
       - [0x287988, .sdata, screen/screen_line]
@@ -1101,7 +1123,10 @@ segments:
       - [0x2879B0, .sdata, screen/item_text]
       - [0x2879C0, .sdata, screen/item_list]
       - [0x2879D0, .sdata, screen/team_select]
-      - [0x2879E8, sdata, cod/2879E8]
+      - [0x2879E8, .sdata, screen/item_wish]
+      - [0x2879F8, .sdata, screen/reward]
+      - [0x287A00, .sdata, screen/save_screen]
+      - [0x287A10, .sdata, screen/map_info]
       - [0x287A30, .sdata, battle/cam_anim]
       - [0x287A34, .sdata, gfx/camera]
       - [0x287A38, .sdata, battle/battle_view]
@@ -1111,6 +1136,11 @@ segments:
       - [0x287A48, .sdata, gfx/movie_keys]
       - [0x287A70, .sdata, gfx/movie_sprite]
       - [0x287AB0, sdata, cod/287AB0]
+      - [0x287D20, .sdata, sys/mc]
+      - [0x287D44, .sdata, sys/dma]
+      - [0x287D48, .sdata, sys/mem]
+      - [0x287D58, .sdata, sys/pad]
+      - [0x287D5C, sdata, cod/287D5C]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

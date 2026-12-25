@@ -42,8 +42,8 @@ typedef struct {
 extern GfxScreen D_003B0850;
 
 void func_00284B40(void);
-void func_0028B218(void);
-void func_0028B908(void *packet, s32 num);
+void VifList_Reset(void);
+void Dma_SendGifWait(void *packet, s32 num);
 void func_0028C760(void);
 void func_0028C778(void);
 void func_0028C790(void);
@@ -59,7 +59,7 @@ void Gfx_InitQueue(void) {
         0, 9,
     };
 
-    func_0028B908(packet, 4);
+    Dma_SendGifWait(packet, 4);
     memset(&D_003B0850, 0, sizeof(GfxScreen));
     func_0028C760();
 }
@@ -107,7 +107,7 @@ void Gfx_WaitVsync(void) {
 }
 
 void Gfx_EndFrame(void) {
-    func_0028B218();
+    VifList_Reset();
     Gfx_ShowFrame();
     Gfx_WaitFrame();
 }

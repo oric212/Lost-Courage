@@ -12,14 +12,14 @@ typedef struct {
 
 extern u8 gOverlayBase[];
 
-void func_0028B290(void);
+void Dma_Init(void);
 void Gfx_InitQueue(void);
-void func_0028BA70(void);
-void func_0028AFA0(void);
+void Mem_Init(void);
+void VifList_Init(void);
 void func_00298438(void);
 void func_00297908(void);
-void func_0028BCF8(void);
-void func_00288350(void);
+void Pad_Init(void);
+void Mc_Init(void);
 void File_Init(void);
 void Gfx_InitField(void);
 void Gfx_InitBuffers(void);
@@ -106,17 +106,17 @@ int main(void) {
     LOAD_MODULE("cdrom0:\\IRX\\CRI_ADXI.IRX;1");
     sceSifInitIopHeap();
     sceCdReadClock(&clock);
-    func_0028B290();
+    Dma_Init();
     sceGsResetPath();
     sceGsResetGraph(0, 1, 2, 1);
     Gfx_InitQueue();
     ChangeThreadPriority(GetThreadId(), 2);
-    func_0028BA70();
-    func_0028AFA0();
+    Mem_Init();
+    VifList_Init();
     func_00298438();
     func_00297908();
-    func_0028BCF8();
-    func_00288350();
+    Pad_Init();
+    Mc_Init();
     File_Init();
     Gfx_InitScreen();
     Gfx_InitField();

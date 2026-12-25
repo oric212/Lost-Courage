@@ -26,8 +26,8 @@ s32 func_0028C648(void);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 func_002A0C40(void);
 void func_00286D08(void *archive, s32 addr, s32 clutAddr);
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *end);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
 void func_002A0818(s32 value);
 s32 func_002A0C10(void);
 void func_002A0F48(void *text);
@@ -847,7 +847,7 @@ void Menu_Draw(void) {
     if (gMenuWork->isDirty && gMenuWork->menu != NULL) {
         func_00286D08(gMenuWork->archive, 0x2A40, 0x2A00);
         old = func_002A0C10();
-        pkt = func_0028B1A8();
+        pkt = VifList_Begin();
         pkt[0] = 0x1000000000008005;
         pkt[1] = 0xE;
         pkt += 2;
@@ -866,7 +866,7 @@ void Menu_Draw(void) {
         pkt[0] = 5;
         pkt[1] = GS_CLAMP_1;
         pkt += 2;
-        func_0028B1C0(Menu_DrawTree(pkt, gMenuWork->menu));
+        VifList_End(Menu_DrawTree(pkt, gMenuWork->menu));
         func_002A0818(old);
     }
 }

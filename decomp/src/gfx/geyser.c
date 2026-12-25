@@ -95,10 +95,10 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-StageEffect *func_002768D8(s32 kind);
-StageGeyser *func_002769B8(void);
-StageSmoke *func_002769F0(void);
-StageSpray *func_00276A28(void);
+StageEffect *Stage_GetFx(s32 kind);
+StageGeyser *Stage_GetGeysers(void);
+StageSmoke *Stage_GetSmoke(void);
+StageSpray *Stage_GetSprays(void);
 
 extern GeyserCamera *gCamera;
 
@@ -154,11 +154,11 @@ void Geyser_Init(EftTask *parent, void *param) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
     TexSet_Read(&gGeyser->tex, file + (file[0x12] >> 2));
-    effect = func_002768D8(10);
+    effect = Stage_GetFx(10);
     if (effect == NULL) {
         return;
     }
-    stage = func_002769B8();
+    stage = Stage_GetGeysers();
     for (i = 0; i < effect->num; i++) {
         src = &stage[i];
         memset(&geyser, 0, sizeof(geyser));
@@ -495,10 +495,10 @@ void Geyser_CreateSmoke(EftTask *task) {
     };
     StageSmoke *src;
 
-    if (func_002768D8(11) == NULL) {
+    if (Stage_GetFx(11) == NULL) {
         return;
     }
-    src = func_002769F0();
+    src = Stage_GetSmoke();
     param.colorA.f[0] = src->colorA[0];
     param.colorA.f[1] = src->colorA[1];
     param.colorA.f[2] = src->colorA[2];
@@ -528,10 +528,10 @@ void Geyser_CreateSpray(EftTask *task) {
     };
     StageSpray *src;
 
-    if (func_002768D8(12) == NULL) {
+    if (Stage_GetFx(12) == NULL) {
         return;
     }
-    src = func_00276A28();
+    src = Stage_GetSprays();
     param.color.f[0] = src->color[0];
     param.color.f[1] = src->color[1];
     param.color.f[2] = src->color[2];

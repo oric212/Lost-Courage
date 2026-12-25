@@ -97,6 +97,8 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`func_002314F8`).
 - `beqz` straight to the shared return: `!(a || b || c)`, not `!a && !b && !c` (`fighter_wish.c`).
 - `move a0,v0; lb; bnez; move v1,v0` on the result of a call: `return p->a != 0 ? p->a : p->b;` (`fighter_param.c`).
+- `sltu v0,zero,v0` at the end of a yes-or-no function: `if (flags & 4) { return 1; } return 0;` together with early `return 0;` for each test in front (`ItemWish_IsOver`). `(flags & 4) != 0` gives a shift.
+- `sw` in the delay slot and a test of the register: `if (--x < 0)`. With `x--; if (x < 0)` the field is read again.
 
 ## `switch`
 
@@ -116,6 +118,8 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - Two arms of a `switch` with the same end are merged, but not in the original: set the variable first in its arm, not last (`func_0023B1B8`).
 - A comparison `slti` with a value that no case seems to need: the higher cases exist and hold only `break` (`func_0023A258`).
 - Only the instructions that load from the jump table stand in another order: it depends on the names and declarations in front of the function, not on its own code. Include another header, or change a declaration (`func_00233FE8`). No other kind of difference was found to depend on this.
+- A `switch` whose value is tested for 0 first, and final calls that stay `jal`: `if (x == 0) { return; }` in front of it (`Shop_StepScene`, `SaveScreen_Step`).
+- `fdiff.py` counts differences but lists none: also branches that go to another copy of the same ending. `return 0;` in each arm instead of one behind them, or the reverse (`Mc_Write`, `Mc_CheckFiles`).
 
 ## Loops
 
@@ -176,6 +180,8 @@ The same instructions, but two values have each other's register.
 - A pointer that is set in several blocks stays apart from its copy only when it is declared outside of them, as `packet` in `ADD_REG` (`pic_tex.c`).
 - A parameter that is calculated again has a variable of its own (`rate` in `eft_prim.c`).
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
+- Two constants or addresses with the same number of uses and the same length of life get their registers in the order of the compiler's hash table, which depends on names and numbers: a tie. Look for a form that changes a length by one instruction. In `Reward_Draw` it was the position 0, 0 of the digits, kept in two variables `x` and `y`. The dump `.lreg` shows uses and lengths.
+- Such a tie also turns when the file's constants (`LC0`, `LC1` ...) get other numbers. Extra texts in front to reach this are no solution: they land in the image. A test over all open functions found none that depends on it.
 
 ## Constants
 
@@ -409,6 +415,8 @@ Alignment, copies, frame size.
 - A copied structure whose registers are off by one from the source's address on: `memcpy` in place of the assignment, or the reverse. Both occur in one file (`CharaEdit_Init`, `CharaEdit_TakeNew`).
 - A small array that lands in another slot than in the original: its size is wrong. A block's variables take the first free slot that they fit into (`digit[8]` in `CharaEdit_Draw`).
 - Local arrays in separate blocks do not share their place, so a frame that is too large can mean one array used for two purposes: the text in the last loop of `TeamSelect_Draw` stands in the array of clips.
+- Arrays in sibling blocks keep their places until the block around them ends; another pair of braces around a group gives them back (`Shop_Draw`).
+- `sw zero` for a `u8 digit[4]`: `memset(digit, 0, 4)`; `= { 0 }` gives a real call.
 
 ## Order of instructions
 

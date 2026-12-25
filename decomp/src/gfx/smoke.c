@@ -65,9 +65,9 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-StageSmokeHead *func_002768D8(s32 kind);
-StageSmoke *func_002769F0(void);
-void func_00276828(f32 *dir); /* the direction of the light */
+StageSmokeHead *Stage_GetFx(s32 kind);
+StageSmoke *Stage_GetSmoke(void);
+void Stage_GetLightDir(f32 *dir); /* the direction of the light */
 void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 width, u32 height, s32 u, s32 v, s32 texWidth,
                    s32 texHeight, s32 arg13, s32 arg14, TexEntry *tex);
 
@@ -151,11 +151,11 @@ void SmokeSet_Init(EftTask *task, void *param_) {
     }
     TexSet_Read(&gSmoke->tex, file + (file[0x12] >> 2));
     gSmoke->group = EftTask_MakeGroup(task, 17, sizeof(Smoke));
-    head = func_002768D8(11);
+    head = Stage_GetFx(11);
     if (head == NULL) {
         return;
     }
-    stage = func_002769F0();
+    stage = Stage_GetSmoke();
     for (i = 0; i < head->num; i++) {
         src = &stage[i];
         memset(&param, 0, sizeof(param));
@@ -293,7 +293,7 @@ void Smoke_TaskDraw(EftTask *task) {
     brightness = Stage_GetBrightness();
     Vu0Cur_Push();
     Vu0Cur_LoadMtx(gCamera->mtx);
-    func_00276828(lightDir);
+    Stage_GetLightDir(lightDir);
     Vec3_Normalize(lightDir, lightDir);
     Vec4_Set(middle, smoke->param.pos.f[0], smoke->param.pos.f[1] - 50.0f, smoke->param.pos.f[2], 1.0f);
     Vec4_Set(colorA, smoke->param.colorA.f[0], smoke->param.colorA.f[1], smoke->param.colorA.f[2], 0.0f);

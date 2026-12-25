@@ -163,8 +163,8 @@ s32 func_00242010(Fighter *fighter, s32 attack);
 void func_002608E8(Chara *chara);
 f32 Stage_GetTop(void); /* the stage's highest place */
 f32 Stage_GetBottom(void); /* the lowest place of the stage */
-s32 func_002765A8(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
-s32 func_00276700(f32 *pos, f32 *angles);
+s32 Stage_GetStart(s32 side, f32 *pos, f32 *angles, u8 arg3); /* gives the zone */
+s32 Stage_GetStartAgain(f32 *pos, f32 *angles);
 f32 Vec_Length(f32 *v);
 f32 tanf(f32 x);
 
@@ -631,8 +631,8 @@ void func_00239750(Fighter *fighter) {
     BODY_C4(Fighter_GetBody(fighter)) = 0.0f;
     Fighter_SetBit(fighter, 16, 0x80000, 1);
     Fighter_SetBit(fighter, 9, 0x10000000, 1);
-    func_002765A8(fighter->side, pos, dir, 0);
-    func_002765A8(Fighter_GetOtherSide(fighter), otherPos, dir, 0);
+    Stage_GetStart(fighter->side, pos, dir, 0);
+    Stage_GetStart(Fighter_GetOtherSide(fighter), otherPos, dir, 0);
     top = Stage_GetTop();
     dir[0] = pos[0] - otherPos[0];
     dir[2] = pos[2] - otherPos[2];
@@ -669,7 +669,7 @@ void func_00239750(Fighter *fighter) {
         VuVec place;
         VuVec angles;
 
-        func_00276700(place, angles);
+        Stage_GetStartAgain(place, angles);
         place[1] -= 5.0f;
         FighterView_StartFlight(fighter, place, D_00344BE0, place, D_00344BE0, place, D_00344BE0, -1, -1, -1, -1, 0.0f,
                                 -QUARTER_PI, -0.2f, 0.0f, 100.0f, 0.0f, 60, 0xC5);
@@ -704,7 +704,7 @@ void func_00239B48(Fighter *fighter) {
             VuVec pos;
             VuVec angles;
 
-            func_002765A8(fighter->side, pos, angles, 0);
+            Stage_GetStart(fighter->side, pos, angles, 0);
             Fighter_StepMotionLoop(fighter, 0);
             if (func_001FA2E0(fighter)) {
                 Fighter_TurnTo(fighter, pos, TWO_PI, 1.0f);

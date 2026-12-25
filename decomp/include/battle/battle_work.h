@@ -69,7 +69,7 @@ typedef struct {
     u8 unk18[0x18];
     f32 unk30[2]; /* decides the winner when the time is up */
     BattleTime time;
-    u8 unk48[8];
+    s32 unk48[2]; /* the first, above 0: a further item for the winner */
 } BattleResult; /* 0x50 */
 
 /* Files that stay loaded over all battles. */

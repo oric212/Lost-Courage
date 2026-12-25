@@ -1,0 +1,17 @@
+// vif_list.c, 0x28AFA0 to 0x28B290: the lists that are sent to the first vector unit (VIF1).
+VifList_Init = 0x0028AFA0; // type:func // guess
+VifList_Add = 0x0028B010; // type:func // guess
+VifList_AddRef = 0x0028B058; // type:func // guess
+VifList_Send = 0x0028B090; // type:func // guess
+VifList_SendShort = 0x0028B110; // type:func // guess
+// 0x28B190(size): returns the old position; 0x29E318 writes its packet there.
+VifList_Alloc = 0x0028B190; // type:func // guess
+VifList_Begin = 0x0028B1A8; // type:func // guess
+VifList_End = 0x0028B1C0; // type:func // guess
+VifList_Reset = 0x0028B218; // type:func // guess
+VifList_GetCur = 0x0028B280; // type:func // guess
+VifList_SetCur = 0x0028B288; // type:func // guess
+gVifListCur = 0x00387EAC; // size:0x4 // guess
+gVifListSide = 0x00387EB0; // size:0x1 // guess
+gVifListShortSide = 0x00387EB1; // size:0x1 // guess
+gVifList = 0x0038A628; // size:0x10 // guess

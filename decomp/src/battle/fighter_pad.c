@@ -87,8 +87,8 @@ typedef struct {
 extern PadView gPad[];
 
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
-u8 func_0028C520(s32 port, s32 direction);
-f32 func_0028C598(u8 value, s32 dead); /* from a stick's byte to -1..1 */
+u8 Pad_GetStick(s32 port, s32 direction);
+f32 Pad_ScaleStick(u8 value, s32 dead); /* from a stick's byte to -1..1 */
 
 /* The number of the highest bit. */
 s32 FighterPad_GetBitNum(s32 bits) {
@@ -222,20 +222,20 @@ void FighterPad_Update(Fighter *fighter, s32 port) {
             if (isCpu) {
                 buttons = Com_GetPadState(fighter->side, stick);
             } else if (gPad[port].isReady) {
-                stick[0] = func_0028C520(port, LEFT_LEFT);
-                stick[1] = func_0028C520(port, LEFT_RIGHT);
-                stick[2] = func_0028C520(port, LEFT_UP);
-                stick[3] = func_0028C520(port, LEFT_DOWN);
+                stick[0] = Pad_GetStick(port, LEFT_LEFT);
+                stick[1] = Pad_GetStick(port, LEFT_RIGHT);
+                stick[2] = Pad_GetStick(port, LEFT_UP);
+                stick[3] = Pad_GetStick(port, LEFT_DOWN);
                 buttons = gPad[port].held;
             }
             if (gBattle->flags & BATTLE_FLAG_400) {
                 buttons &= pad->allowed;
             }
         }
-        pad->now.leftX = func_0028C598(stick[0], STICK_DEAD);
-        pad->now.leftY = func_0028C598(stick[1], STICK_DEAD);
-        pad->now.rightX = func_0028C598(stick[2], STICK_DEAD);
-        pad->now.rightY = func_0028C598(stick[3], STICK_DEAD);
+        pad->now.leftX = Pad_ScaleStick(stick[0], STICK_DEAD);
+        pad->now.leftY = Pad_ScaleStick(stick[1], STICK_DEAD);
+        pad->now.rightX = Pad_ScaleStick(stick[2], STICK_DEAD);
+        pad->now.rightY = Pad_ScaleStick(stick[3], STICK_DEAD);
         pad->now.buttons = buttons;
     }
     pad->now.x = 0.0f;

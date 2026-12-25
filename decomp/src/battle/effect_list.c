@@ -36,8 +36,8 @@ void func_001F3720(EftTask *task, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
-void func_00276478(f32 *height);
-s32 func_00276908(s32 arg0);
+void Stage_GetWater(f32 *height);
+s32 Stage_HasFx(s32 arg0);
 
 EffectWork *gEftHit = NULL;
 EftHitArena *gEftHitArena = NULL;
@@ -881,10 +881,10 @@ void EftHit_SpawnTechImpact(Effect *effect) {
         HitSpark_EmitByDist(effect->task->pos, effect->unk4);
     }
     if (effect->task->hit & TASK_HIT_STAGE) {
-        func_00276478(&height);
+        Stage_GetWater(&height);
         Vec3_Sub(dir, effect->prevPos, effect->pos);
         Vec3_Normalize(dir, dir);
-        if (func_00276908(7)) {
+        if (Stage_HasFx(7)) {
             if (height > effect->task->pos[1]) {
                 StageFx_AddRingsLit(effect->task->pos, dir, effect->side, 1.0f);
             }

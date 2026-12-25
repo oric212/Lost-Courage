@@ -83,8 +83,8 @@ void Stage_Reset(void);
 void Stage_InitFile(void);
 void Stage_Term(void);
 void Stage_MarkSeen(BattleView *view);
-void func_00275068(BattleView *view);
-void func_00276F38(void);
+void Stage_Draw(BattleView *view);
+void Stage_Update(void);
 void func_00278C80(void);
 void func_00278D40(void);
 void func_00278F00(void);
@@ -98,10 +98,10 @@ void func_002810E8(void);
 void func_00281360(void);
 void func_00284AC8(void);
 void func_00284B18(void);
-void func_0028B090(void);
-void func_0028B218(void);
-void func_0028BCE8(void);
-void func_0028BDA0(void);
+void VifList_Send(void);
+void VifList_Reset(void);
+void SpuMem_Pop(void);
+void Pad_Update(void);
 void func_00297978(void);
 void func_00297A30(void);
 void func_00297EC8(void);
@@ -568,16 +568,16 @@ void Battle_End(void) {
     func_00297EC8();
     func_00297EC8();
     func_00297EC8();
-    func_0028BCE8();
+    SpuMem_Pop();
     Battle_ExitScene();
     Battle_FreeWork();
     func_00297A30();
     func_00298158(0);
-    func_0028B218();
+    VifList_Reset();
 }
 
 void Battle_Retry(void) {
-    func_0028B218();
+    VifList_Reset();
     Adx_StopAll();
     func_00297A30();
     Battle_Restart();
@@ -645,7 +645,7 @@ s32 Battle_Update(void) {
     Battle_CheckLoadItem(1);
     Battle_CheckReloadFighter(0);
     Battle_CheckReloadFighter(1);
-    func_00276F38();
+    Stage_Update();
     Sim_Update();
     DropItem_Update();
     func_00280E30();
@@ -656,7 +656,7 @@ s32 Battle_Update(void) {
 /* Draws one frame on the whole screen. Returns 1 when the battle is over. */
 s32 Battle_Draw(void) {
     Stage_MarkSeen(gBattleView->view);
-    func_00275068(gBattleView->view);
+    Stage_Draw(gBattleView->view);
     func_00280F18();
     func_00265BC8();
     if (func_0020A830(0) || func_0020A830(1)) {
@@ -683,11 +683,11 @@ s32 Battle_DrawSplit(void) {
     BattleView_Select(0);
     BattleView_Load();
     Stage_MarkSeen(gBattleView->view);
-    func_00275068(gBattleView->view);
+    Stage_Draw(gBattleView->view);
     BattleView_Select(1);
     BattleView_Load();
     Stage_MarkSeen(gBattleView->view);
-    func_00275068(gBattleView->view);
+    Stage_Draw(gBattleView->view);
     func_00280F18();
     func_00265BC8();
     BattleView_Select(0);
@@ -728,8 +728,8 @@ void Battle_Loop(void) {
         }
         Gfx_ShowFrame();
         func_002A8678();
-        func_0028B090();
-        func_0028BDA0();
+        VifList_Send();
+        Pad_Update();
         func_00297978();
         BattleState_Update();
         Battle_Update();
@@ -751,8 +751,8 @@ void Battle_LoopSplit(void) {
         }
         Gfx_ShowFrame();
         func_002A8678();
-        func_0028B090();
-        func_0028BDA0();
+        VifList_Send();
+        Pad_Update();
         func_00297978();
         BattleState_Update();
         if (Battle_Update()) {

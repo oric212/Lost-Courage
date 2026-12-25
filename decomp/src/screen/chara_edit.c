@@ -129,9 +129,9 @@ extern s32 D_003876AC;
 
 s32 Voice_FadeOut(void);
 void func_00277E70(ScreenTex *tex, s32 a, s32 b);
-void func_0028B090(void);
-void func_0028B218(void);
-void func_0028BDA0(void);
+void VifList_Send(void);
+void VifList_Reset(void);
+void Pad_Update(void);
 void func_00297978(void);
 void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
@@ -1329,8 +1329,8 @@ s32 CharaEdit_Run(s32 idx) {
     while (1) {
         Gfx_ShowFrame();
         CharaEdit_Load();
-        func_0028B090();
-        func_0028BDA0();
+        VifList_Send();
+        Pad_Update();
         func_00297978();
         ScreenFade_Update();
         CharaEdit_Step();
@@ -1369,6 +1369,6 @@ s32 CharaEdit_Run(s32 idx) {
         gGameWork->edit.chara = gCharaEdit->list[EDIT_SIDE][EDIT_IDX_ROW].id;
     }
     CharaEdit_Term();
-    func_0028B218();
+    VifList_Reset();
     return isItem;
 }

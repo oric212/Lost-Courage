@@ -22,9 +22,22 @@ typedef struct {
     u16 flags; /* 1: in use */
 } SaveChara; /* 0x22 */
 
+/* Where the player is in the story (guess). */
+typedef struct {
+    s32 story;
+    s32 chapter;
+    struct {
+        s32 unk0[0x13];
+    } data;
+} SaveStory; /* 0x54 */
+
 /* Options and progress, kept on the memory card. Only the fields used so far. */
 typedef struct SaveData {
-    u8 unk0[0x2C0];
+    u8 unk0[8];
+    s32 unk8; /* bits */
+    s8 cleared[0xCC]; /* story chapters: 0, or 1 + the difficulty they were won at (guess) */
+    SaveStory story;  /* 0xD8 */
+    u8 unk12C[0x194];
     s8 goal[14]; /* guess: done or not */
     u8 unk2CE[0x53A];
     s32 unk808;
@@ -42,7 +55,8 @@ typedef struct SaveData {
     u8 unk10B4[0x354];
     SaveChara chara[84];
     SaveSkill unk1F30[356];
-    SaveSkill unk24C0[223]; /* the same list goes on; from its 74th: characters (guess) */
+    SaveSkill unk24C0[223]; /* the same list goes on: seven dragon balls; from its 74th: characters (guess) */
+    s32 zeni;
 } SaveData;
 
 extern SaveData *gSaveData;

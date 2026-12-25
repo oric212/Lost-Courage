@@ -194,7 +194,7 @@ f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void Side_GetPos(s32 side, f32 *pos);
 f32 func_00208DC0(s32 side);
 void EftMath_TurnY(f32 *out, f32 *in); /* a quarter turn around y */
-void func_00276828(f32 *dir); /* the direction of the light */
+void Stage_GetLightDir(f32 *dir); /* the direction of the light */
 
 void Particle_InitSet(EftTask *parent, void *param);
 void Particle_TermSet(EftTask *parent);
@@ -735,7 +735,7 @@ void Particle_SetLight(PacketQuad *packet, f32 *center, f32 *pos, u8 *color) {
     VuVec diff;
 
     Vec4_Set(light, 64.0f, 64.0f, 64.0f, 0.0f);
-    func_00276828(dir);
+    Stage_GetLightDir(dir);
     Vec3_Normalize(dir, dir);
     Vec3_Sub(diff, pos, center);
     diff[1] *= 0.8f;

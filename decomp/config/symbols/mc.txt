@@ -1,0 +1,27 @@
+// mc.c, 0x288340 to 0x28AFA0: the memory card, on Sony's libmc.
+Mc_GetStep = 0x00288340; // type:func // guess
+Mc_ResetStep = 0x00288348; // type:func // guess
+Mc_Init = 0x00288350; // type:func // guess
+Mc_GetInfo = 0x00288388; // type:func // guess
+Mc_GetInfoWait = 0x002884B0; // type:func // guess
+Mc_CheckWait = 0x00288538; // type:func // guess
+Mc_Check = 0x002885B8; // type:func // guess
+Mc_Format = 0x002886D8; // type:func // guess
+Mc_CreateSave = 0x002887F8; // type:func // guess
+Mc_Write = 0x00288F60; // type:func // guess
+Mc_Read = 0x00289628; // type:func // guess
+Mc_ReadAlloc = 0x002898C0; // type:func // guess
+Mc_CheckFiles = 0x00289C98; // type:func // guess
+Mc_SetNames = 0x0028A0B8; // type:func // guess
+Mc_IsError = 0x0028A410; // type:func // guess
+Mc_GetDir = 0x0028A450; // type:func // guess
+Mc_FindSave = 0x0028A578; // type:func // guess
+Mc_Checksum = 0x0028A6D8; // type:func // guess
+Mc_GetNeeded = 0x0028A790; // type:func // guess
+gMcStep = 0x00387D20; // size:0x4 // guess
+gMcOp = 0x00387D24; // size:0x4 // guess
+gMcIconSys = 0x0038A260; // size:0x3C4 // guess
+gMcPort = 0x003B0AA0; // size:0x48 // guess
+// newlib's strcpy: Mc_CreateSave copies four names with it. The compiler needs this name, since it writes the copy of a
+// constant text ("PS2D", "dbzs.ico") out itself, as the original does.
+strcpy = 0x00325CB8; // type:func // guess

@@ -83,7 +83,7 @@ void mwPlyDestroy(MWPLY ply);
 void mwPlyFinishSfdFx(void);
 
 s32 Adx_BgmVolume(void);
-void func_0028BDA0(void);
+void Pad_Update(void);
 void *sceDmaGetChan(s32 id);
 void sceDmaSend(void *chan, void *tag);
 void sceGsSetDefClear(sceGsClear *clear, s32 ztest, s32 x, s32 y, s32 w, s32 h, s32 r, s32 g, s32 b, s32 a, s32 z);
@@ -96,8 +96,8 @@ void Gfx_ShowFrame(void);
 void Gfx_WaitFrame(void);
 void GsReg_SetZbuf(s32 a, s32 b);
 void GsReg_FillRect(s32 x, s32 y, s32 w, s32 h, s32 a, u64 color);
-void func_0028B090(void);
-void func_0028B218(void);
+void VifList_Send(void);
+void VifList_Reset(void);
 
 /* The packet that lays a black square over the picture. */
 typedef struct {
@@ -199,7 +199,7 @@ void Film_Play(const char *name) {
         s32 y;
 
         func_002B7BD8();
-        func_0028BDA0();
+        Pad_Update();
         field = (*GS_CSR >> 13) & 1;
         if (field == 0) {
             mwPlyGetCurFrm(ply, &frm);
@@ -280,12 +280,12 @@ void Film_Play(const char *name) {
 /* Clears the screen. */
 void Film_ClearScreen(void) {
     Gfx_ShowFrame();
-    func_0028B090();
+    VifList_Send();
     GsReg_SetZbuf(0xE0, 1);
     GsReg_FillRect(0x700, 0x720, SCREEN_WIDTH, SCREEN_HEIGHT, 1, 0x3F80000000000000);
     GsReg_SetZbuf(0xE0, 0);
     Gfx_WaitFrame();
-    func_0028B218();
+    VifList_Reset();
 }
 
 void Film_PlayOpening(void) {

@@ -41,8 +41,8 @@ void StageFx_LoadColor(void);
 void func_001F3258(EftTask *parent);
 f32 Stage_GetRadius(void);
 f32 Stage_GetTop(void);
-s32 func_00276908(s32 kind);
-s32 func_00276D00(void);
+s32 Stage_HasFx(s32 kind);
+s32 Stage_HasFlag10(void);
 void func_00282468(s32 *color);
 
 
@@ -137,12 +137,12 @@ s32 StageEft_IsKindUsed(s32 kind) {
     }
     if (kind > 0) {
         isUsed = 0;
-        if (func_00276908(kind)) {
+        if (Stage_HasFx(kind)) {
             isUsed = 1;
         }
     } else if (kind == -1) {
         isUsed = 0;
-        if (func_00276908(7)) {
+        if (Stage_HasFx(7)) {
             return 0;
         }
         if (file[0x13] != file[0x12]) {
@@ -164,7 +164,7 @@ s32 StageEft_IsKindUsed(s32 kind) {
             isUsed = 1;
         }
     } else if (kind == -5) {
-        isUsed = func_00276D00() != 0;
+        isUsed = Stage_HasFlag10() != 0;
     }
     return isUsed;
 }

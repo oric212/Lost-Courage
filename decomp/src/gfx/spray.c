@@ -95,8 +95,8 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-StageEffect *func_002768D8(s32 kind);
-StageSpray *func_00276A28(void);
+StageEffect *Stage_GetFx(s32 kind);
+StageSpray *Stage_GetSprays(void);
 
 extern SprayCamera *gCamera;
 
@@ -175,11 +175,11 @@ void Spray_Init(EftTask *parent, void *param) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
     TexSet_Read(&gSpray->tex, file + (file[0x12] >> 2));
-    effect = func_002768D8(12);
+    effect = Stage_GetFx(12);
     if (effect == NULL) {
         return;
     }
-    stage = func_00276A28();
+    stage = Stage_GetSprays();
     for (i = 0; i < effect->num; i++) {
         src = &stage[i];
         memset(&spray, 0, sizeof(spray));

@@ -267,8 +267,8 @@ void func_00208BE0(s32 side, f32 *dir);
 f32 func_00208DC0(s32 side); /* guess: height of the fighter's feet */
 s32 func_0020A700(s32 side);
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
-void func_00276478(f32 *height);
-s32 func_00276AC8(void);
+void Stage_GetWater(f32 *height);
+s32 Stage_GetKind(void);
 void func_0029D920(VuMtx mtx);
 void func_00312F80(f32 *out, f32 *a, f32 *b, f32 rate);
 
@@ -351,7 +351,7 @@ void Water_DrawTri(s32 *posA, s32 *posB, s32 *posC, f32 *colorA, f32 *colorB, f3
 EftClass gWaterClass = { Water_Update, Water_Init, Water_Term, Water_LoadTexture, NULL, Water_Draw };
 
 s32 Water_GetHeight(f32 *height) {
-    func_00276478(height);
+    Stage_GetWater(height);
     return 1;
 }
 
@@ -570,7 +570,7 @@ void Water_CheckEffect(Effect *effect) {
         return;
     }
     Water_GetHeight(&height);
-    if (!BtlScene_IsWholeScreen() && func_00276AC8() == 12) {
+    if (!BtlScene_IsWholeScreen() && Stage_GetKind() == 12) {
         height += 5.0f;
     }
     sceVu0CopyVector(pos, effect->pos);
@@ -630,7 +630,7 @@ void Water_CheckEffect(Effect *effect) {
             }
         }
     } else if (effect->type != 0) {
-        if (func_00276AC8() == 10) {
+        if (Stage_GetKind() == 10) {
             if (pos[1] > height && pos[1] < height + 12.0f) {
                 Water_AddTrail(effect->side, effect);
             }
@@ -2569,7 +2569,7 @@ void Water_GetCrossing(f32 *out, f32 *a, f32 *b) {
 
     memset(point, 0, sizeof(point));
     point[3] = 1.0f;
-    func_00276478(&point[1]);
+    Stage_GetWater(&point[1]);
     plane[0] = 0.0f;
     plane[1] = -1.0f;
     plane[2] = 0.0f;
@@ -2585,7 +2585,7 @@ s32 Water_IsCameraBelow(void) {
     f32 height = 0.0f;
 
     Mtx_InverseRT(mtx, gCamera->mtx);
-    func_00276478(&height);
+    Stage_GetWater(&height);
     if (mtx[3][1] >= height) {
         return 1;
     }

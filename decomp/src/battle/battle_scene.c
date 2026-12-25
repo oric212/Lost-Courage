@@ -80,7 +80,7 @@ s32 func_0020B2B8(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 s32 func_0020C688(s32 side);
 s32 Stage_IsUsed(void);
-void func_00274E48(void);
+void Stage_ChangeToNext(void);
 ModelWork *func_00282498(void);
 
 BtlScene *gBtlScene = NULL;
@@ -468,7 +468,7 @@ void BtlScene_CheckStageChange(void) {
         isChange = 1;
     }
     if (isChange) {
-        func_00274E48();
+        Stage_ChangeToNext();
     }
 }
 

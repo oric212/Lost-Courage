@@ -68,7 +68,7 @@ extern VuMtx D_00344BF0; /* unit */
 
 s32 Stage_IsUsed(void);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
-s32 func_00276478(f32 *height); /* of the water */
+s32 Stage_GetWater(f32 *height); /* of the water */
 void func_00296768(VuMtx mtx, RigidBody *body);
 void func_002967F8(RigidBody *body); /* gravity */
 void func_00296838(RigidBody *body, f32 drag);
@@ -168,7 +168,7 @@ void Sim_Collect(SimBody *list) {
     f32 height;
     SimBody **link;
     SimBody *cur;
-    s32 hasWater = func_00276478(&height);
+    s32 hasWater = Stage_GetWater(&height);
 
     for (link = &list; *link != NULL; link = &cur->next) {
         cur = *link;

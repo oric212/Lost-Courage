@@ -82,8 +82,8 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void *func_0028B1A8(void);
-void func_0028B1C0(void *packet);
+void *VifList_Begin(void);
+void VifList_End(void *packet);
 void func_0029D920(VuMtx mtx);
 void func_00312518(VuMtx out, VuMtx in);
 
@@ -449,7 +449,7 @@ void Rain_Draw(void) {
 
     memset(move, 0, sizeof(move));
     move[1] = 100.0f;
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
     packet[0] = PACKET_GIF_REG;
     packet[1] = 0xE;
     packet += 2;
@@ -474,7 +474,7 @@ void Rain_Draw(void) {
         Rain_Wrap(eye, &gStorm->drop[DROP_NUM / 2], DROP_NUM / 2);
         packet = Rain_Write(packet, view, &gStorm->drop[DROP_NUM / 2], DROP_NUM / 2, move);
     }
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void Storm_InitMore(void) {

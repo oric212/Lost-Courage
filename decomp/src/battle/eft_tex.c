@@ -54,8 +54,8 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void func_00286568(void *out, void *file, void *base); /* turns a file's offsets into addresses (guess) */
-void func_0028B010(void *packet, s32 size);
-void func_0028B058(void *data, s32 size);
+void VifList_Add(void *packet, s32 size);
+void VifList_AddRef(void *data, s32 size);
 void EftTex_Send(TexEntry *entry, s32 block, s32 clut);
 
 EftTexList *gEftTexList = NULL;
@@ -299,8 +299,8 @@ void EftTex_Send(TexEntry *entry, s32 block, s32 clut) {
         packet.bitbltbufLo = bitbltbuf;
         bitbltbuf |= (u64)image->format << 48;
         packet.bitbltbufHi = bitbltbuf >> 32;
-        func_0028B010(&packet, sizeof(packet));
-        func_0028B058(image->data, image->size);
+        VifList_Add(&packet, sizeof(packet));
+        VifList_AddRef(image->data, image->size);
     }
     if (clut >= 0 && image->clutSize != 0) {
         u64 bitbltbuf = (u64)clut << 32;
@@ -308,7 +308,7 @@ void EftTex_Send(TexEntry *entry, s32 block, s32 clut) {
         packet.bitbltbufLo = bitbltbuf;
         bitbltbuf |= (u64)image->clutFormat << 48;
         packet.bitbltbufHi = bitbltbuf >> 32;
-        func_0028B010(&packet, sizeof(packet));
-        func_0028B058(image->clut, image->clutSize);
+        VifList_Add(&packet, sizeof(packet));
+        VifList_AddRef(image->clut, image->clutSize);
     }
 }

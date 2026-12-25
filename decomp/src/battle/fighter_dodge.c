@@ -133,7 +133,7 @@ f32 Move_GetSpeed(Fighter *fighter, s32 idx); /* a speed */
 f32 Move_GetAccel(Fighter *fighter, s32 idx); /* how fast it is reached (guess) */
 s32 Move_GetKi(Fighter *fighter, s32 idx); /* ki in each picture (guess) */
 f32 Stage_GetBottom(void);                      /* its lowest */
-s32 func_00276478(f32 *height);               /* of the water */
+s32 Stage_GetWater(f32 *height);               /* of the water */
 f32 Vec_Length(f32 *v);                    /* length */
 f32 asinf(f32 x);                     /* arc sine */
 
@@ -408,7 +408,7 @@ void func_0022CA10(Fighter *fighter) {
                 f32 height;
                 f32 near = 10.0f;
 
-                if (func_00276478(&height) && height < fighter->chara->contact.ground.y) {
+                if (Stage_GetWater(&height) && height < fighter->chara->contact.ground.y) {
                     near = 3.0f;
                 }
                 if (func_00217360(fighter) < near) {

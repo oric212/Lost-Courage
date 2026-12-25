@@ -1,0 +1,19 @@
+// dma.c, 0x28B290 to 0x28BA70: transfers. The addresses are the hardware's registers: 0x10009000 is the channel of VIF1,
+// 0x1000A000 that of the graphics chip (GIF), 0x1000E000 the controller.
+Dma_Init = 0x0028B290; // type:func // guess
+// 0x28B2C8 loops on `bc0f`: condition 0 is the end of the channels chosen in 0x1000E020, here VIF1.
+Dma_WaitVif1 = 0x0028B2C8; // type:func // guess
+// 0x28B2F0 loops on `bc2t`: the first vector unit is running.
+Dma_WaitVu1 = 0x0028B2F0; // type:func // guess
+Dma_SendVif1List = 0x0028B318; // type:func // guess
+Dma_SendVif1ListWait = 0x0028B3F8; // type:func // guess
+// 0x28B520, 0x28B5E8 set the top bit of the address: the scratchpad.
+Dma_SendVif1Scratch = 0x0028B520; // type:func // guess
+Dma_SendVif1ScratchWait = 0x0028B5E8; // type:func // guess
+Dma_SendGifList = 0x0028B710; // type:func // guess
+Dma_SendGifListWait = 0x0028B7A8; // type:func // guess
+Dma_SendGif = 0x0028B878; // type:func // guess
+Dma_SendGifWait = 0x0028B908; // type:func // guess
+Dma_WaitGif = 0x0028B9D0; // type:func // guess
+Dma_SendIopWait = 0x0028BA18; // type:func // guess
+gDmaIsReady = 0x00387D44; // size:0x4 // guess

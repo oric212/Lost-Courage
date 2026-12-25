@@ -36,8 +36,8 @@ extern RadarView *gBattleView;
 extern RadarChar **gCharaModels;
 extern s32 D_00344BE0[];
 
-s32 func_0028B1A8();
-void func_0028B1C0(u64 *end);
+s32 VifList_Begin();
+void VifList_End(u64 *end);
 s32 func_00208980(s32 side, f32 *rot);
 f32 func_00209B88(s32 side);
 s32 func_0020A440(s32 side);
@@ -842,7 +842,7 @@ void HudRadar_Update(HudRadar *radar, s32 side) {
 
 void HudRadar_DrawField(HudRadar *radar, s32 side) {
     s32 other = side == 0;
-    u64 *pkt = (u64 *)func_0028B1A8();
+    u64 *pkt = (u64 *)VifList_Begin();
 
     pkt = HudRadar_WriteBack(pkt);
     pkt = HudRadar_WriteGrid(pkt, radar->scale);
@@ -860,7 +860,7 @@ void HudRadar_DrawField(HudRadar *radar, s32 side) {
     if (radar->item.isShown) {
         pkt = HudRadar_WriteRing(pkt, radar->item.pos, radar->item.radius, radar->item.end, radar->item.color, 0x80);
     }
-    func_0028B1C0(pkt);
+    VifList_End(pkt);
 }
 
 void HudRadar_DrawMask(s32 side) {

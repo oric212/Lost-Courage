@@ -96,9 +96,9 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-StageWeather *func_002768D8(s32 kind);
-s32 func_00276AC8(void);
-s32 func_00276D00(void);
+StageWeather *Stage_GetFx(s32 kind);
+s32 Stage_GetKind(void);
+s32 Stage_HasFlag10(void);
 void func_00282468(s32 *color);
 void func_0029D920(VuMtx mtx);
 
@@ -245,8 +245,8 @@ void Weather_Init(EftTask *task, void *param) {
     gWeather->color[1] = 0x80;
     gWeather->color[2] = 0x80;
     gWeather->color[3] = 0x80;
-    stage = func_002768D8(6);
-    switch (func_00276AC8()) {
+    stage = Stage_GetFx(6);
+    switch (Stage_GetKind()) {
     case 1:
     case 5:
     case 8:
@@ -255,7 +255,7 @@ void Weather_Init(EftTask *task, void *param) {
         Weather_Setup(stage);
         break;
     default:
-        if (func_00276D00()) {
+        if (Stage_HasFlag10()) {
             Weather_Setup(stage);
         }
         break;
@@ -463,7 +463,7 @@ void WeatherPtcl_Move(WeatherPtcl *ptcl, WeatherView *view, s32 num) {
             strength = 1.0f - fog[3] / 100.0f;
         }
         ptcl->color = REG_RGBAQ(r, g, b, (u64)(u8)(alpha * 128.0f * strength));
-        if (func_00276D00()) {
+        if (Stage_HasFlag10()) {
             /* Nothing is visible near a light. */
             light = 1.0f;
             for (j = 0; j < gStageLights.num; j++) {

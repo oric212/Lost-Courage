@@ -94,7 +94,7 @@ f32 Melee_GetTurn(Fighter *fighter);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
 s32 func_0025FD60(Chara *chara, s64 mark, s32 arg2, s32 arg3);
 f32 Stage_GetInnerRadius(void);        /* radius of the stage */
-s32 func_00276478(f32 *height); /* of the water */
+s32 Stage_GetWater(f32 *height); /* of the water */
 void func_0029A840(f32 *quat, u64 packed);
 void func_0029B7C0(f32 *angle, f32 *in);
 
@@ -467,7 +467,7 @@ void func_00237EC0(Fighter *fighter) {
                 if (CharaInfo_GetFlags30(fighter) & 0x400) {
                     f32 height;
 
-                    if (func_00276478(&height) &&
+                    if (Stage_GetWater(&height) &&
                         height - Fighter_GetBody(fighter)->pos[1] < Side_GetHeight(fighter->side) * 3.0f) {
                         isOver = 1;
                     }

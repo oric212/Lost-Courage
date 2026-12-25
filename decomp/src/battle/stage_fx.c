@@ -18,7 +18,7 @@ typedef struct {
     u8 color[4];
 } StageDustDesc;
 
-StageDustDesc *func_002768D8(s32 idx);
+StageDustDesc *Stage_GetFx(s32 idx);
 
 void StageFx_UpdateListA(void);
 void StageFx_DrawListA(void);
@@ -70,7 +70,7 @@ void StageFx_SetColor(f32 *color) {
 /* The dust's colour comes with the stage. */
 void StageFx_LoadColor(void) {
     if (gStageFx != NULL) {
-        StageDustDesc *desc = func_002768D8(STAGE_FILE_COLOR);
+        StageDustDesc *desc = Stage_GetFx(STAGE_FILE_COLOR);
         VuVec color;
 
         if (desc != NULL) {

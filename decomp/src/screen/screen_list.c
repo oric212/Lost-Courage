@@ -15,11 +15,6 @@
 #define LIST_OWN_NUM 10
 
 typedef struct {
-    u8 unk0[0x1C];
-    f32 rate[8]; /* by the number of items */
-} ExpTable;
-
-typedef struct {
     s32 kind;
     u8 unk4[0x34];
 } ScreenGoal; /* 0x38 */
@@ -1008,7 +1003,7 @@ void Items_AddExp(Item *item, SaveSlot *slot, ExpTable *table, s32 exp) {
                 num++;
             }
         }
-        gain = (f32)exp * table->rate[num];
+        gain = (f32)exp * table->share[num];
     }
     for (i = 0; i < 7; i++) {
         if (slot[i].id == 0 || !(item[slot[i].id - 1].flags & 0x10)) {

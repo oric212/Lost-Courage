@@ -179,7 +179,7 @@ FxNode *func_00269A40(Chara *chara, s32 node);
 s32 func_0026A1C0(s32 node); /* on which side of the body it is */
 f32 func_0026A220(Chara *chara);
 void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
-s32 func_00276478(f32 *height); /* of the water */
+s32 Stage_GetWater(f32 *height); /* of the water */
 void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
 void func_00283770(s32 idx, f32 *dir, s32 arg2);
 void func_002837C0(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
@@ -698,7 +698,7 @@ void FighterFx_UpdateDust(Fighter *fighter) {
         s32 isDry = 0;
 
         height = 0.0f;
-        if (func_00276478(&height) && fighter->chara->contact.ground.y > height) {
+        if (Stage_GetWater(&height) && fighter->chara->contact.ground.y > height) {
             isDry = 1;
         }
         if (isDry) {
@@ -1266,7 +1266,7 @@ void FighterFx_UpdateWater(Fighter *fighter) {
         VuVec pos;
         f32 height;
 
-        if (func_00276478(&height)) {
+        if (Stage_GetWater(&height)) {
             pos[0] = Fighter_GetBody(fighter)->pos[0];
             pos[1] = height;
             pos[2] = Fighter_GetBody(fighter)->pos[2];

@@ -300,7 +300,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x242040 | 0x242878 | `src/battle/drop_item.c` (what a fighter drops when hit hard: a Dragon Ball or a coloured item, by a guess) |
 | 0x242878 | 0x2437E8 | `src/battle/body_sim.c` (bodies that fall, bounce and roll over the stage) |
 | 0x2437E8 | 0x243BD8 | `src/battle/screen_fade.c` (a rectangle over the whole screen; the menu screens use it) |
-| 0x243BD8 | 0x244708 | `src/battle/shop.c` (lists for buying and selling; the original file probably goes on: 0x244708, 0x246860, 0x247638 and 0x247CC0 use `gShop` too) |
+| 0x243BD8 | 0x247E80 | `src/battle/shop.c` (buying and selling items) |
 
 The borders between these four are guesses, from their work variables and callers.
 
@@ -314,12 +314,13 @@ The borders between these four are guesses, from their work variables and caller
 | 0x24B7F0 | 0x24BED8 | `src/screen/film.c` (films from the disc, over the whole screen) |
 | 0x24BED8 | 0x24C148 | `src/screen/screen_line.c` (the moving line "mc_line") |
 | 0x24C148 | 0x250BF0 | `src/screen/chara_edit.c` (a character's items, fighting style and password) |
-
 | 0x250BF0 | 0x251100 | `src/screen/item_text.c` (the window with an item's text) |
 | 0x251100 | 0x253BE8 | `src/screen/item_list.c` (list of the items, also to choose one) |
 | 0x253BE8 | 0x256360 | `src/screen/team_select.c` (putting a team together against a given one) |
-
-The next borders, from the work pointers: 0x256E60, 0x258418, 0x259378, 0x25A060.
+| 0x256360 | 0x256E60 | `src/screen/item_wish.c` (choosing from seven items; takes the seven Dragon Balls) |
+| 0x256E60 | 0x258418 | `src/screen/reward.c` (experience, money and items after a battle) |
+| 0x258418 | 0x259378 | `src/screen/save_screen.c` (the window that saves the game) |
+| 0x259378 | 0x25A060 | `src/screen/map_info.c` (the windows over the story's map) |
 
 ### Cameras and models
 
@@ -350,11 +351,20 @@ Converted Flash movies. The borders between the movie files are guesses.
 | 0x26FBD0 | 0x270FF0 | `src/gfx/movie_clip.c` (clips found by their name) |
 | 0x270FF0 | 0x2712B0 | `src/gfx/gfx_frame.c` (start of the graphics chip, change of the two frame buffers) |
 
+### Memory card, memory and controllers
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x288340 | 0x28AFA0 | `src/sys/mc.c` (the memory card, on Sony's libmc) |
+| 0x28AFA0 | 0x28B290 | `src/sys/vif_list.c` (list of the packets of one picture) |
+| 0x28B290 | 0x28BA70 | `src/sys/dma.c` (transfers to the graphics and sound chips) |
+| 0x28BA70 | 0x28BC08 | `src/sys/mem.c` (allocation) |
+| 0x28BC08 | 0x28BCF8 | `src/sys/spu_mem.c` (places in the sound chip's memory) |
+| 0x28BCF8 | 0x28C648 | `src/sys/pad.c` (controllers) |
+
 ## Landmarks in the game's code
 
 | Address | What | Evidence |
 | --- | --- | --- |
 | 0x100388 | `main`: IOP restart, IRX modules | Called by the entry point |
-| 0x244708 to 0x259740 | Menu screens (shop, edit, password, items, map) | Flash label strings |
-| 0x28A0B8, 0x28A578 | Memory card; also looks for the first game's save (`BASLUS-21227`) | Strings |
 | 0x299380 | Loading screen | `now_loading` |

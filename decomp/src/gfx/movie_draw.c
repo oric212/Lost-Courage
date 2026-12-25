@@ -9,10 +9,10 @@
 
 void GsReg_FlushTex(void); /* sends a TEXFLUSH */
 s32 func_00277E68(s32 y);
-void func_0028B010(void *packet, s32 size);
-void func_0028B058(void *data, s32 size);
-u64 *func_0028B1A8(void); /* the place for the next packet */
-void func_0028B1C0(u64 *end);
+void VifList_Add(void *packet, s32 size);
+void VifList_AddRef(void *data, s32 size);
+u64 *VifList_Begin(void); /* the place for the next packet */
+void VifList_End(u64 *end);
 
 /* Sends a picture and a palette; the value for the register TEX0. A picture without data uses the first one's. */
 u64 MoviePic_Send(MoviePic *pic, s32 idx, s32 block) {
@@ -33,13 +33,13 @@ u64 MoviePic_Send(MoviePic *pic, s32 idx, s32 block) {
     image = (MoviePic *)(idx * sizeof(MoviePic) + (s32)pic);
     packet.bitbltbufLo = 0;
     packet.bitbltbufHi = (((u64)block << 32) | ((u64)image->format << 48)) >> 32;
-    func_0028B010(&packet, sizeof(packet));
-    func_0028B058(image->data, image->size);
+    VifList_Add(&packet, sizeof(packet));
+    VifList_AddRef(image->data, image->size);
     clutBlock = block + image->blocks + 0x40;
     packet.bitbltbufLo = 0;
     packet.bitbltbufHi = (((u64)clutBlock << 32) | ((u64)clut->clutFormat << 48)) >> 32;
-    func_0028B010(&packet, sizeof(packet));
-    func_0028B058(clut->clut, clut->clutSize);
+    VifList_Add(&packet, sizeof(packet));
+    VifList_AddRef(clut->clut, clut->clutSize);
     return image->tex0 | ((u64)1 << 34) | block | ((u64)clutBlock << 37);
 }
 
@@ -87,7 +87,7 @@ void MovieQuad_Draw(MoviePic *pic, MovieQuad *quad) {
         tex0 = MoviePic_Send(pic, quad->rect.clut, PIC_BLOCK);
         GsReg_FlushTex();
     }
-    pkt = func_0028B1A8();
+    pkt = VifList_Begin();
     pkt[0] = 0x1000000000008005;
     pkt[1] = 0xE;
     pkt += 2;
@@ -117,5 +117,5 @@ void MovieQuad_Draw(MoviePic *pic, MovieQuad *quad) {
     pkt[1] = GS_CLAMP_1;
     pkt += 2;
     pkt = MovieQuad_Write(pkt, quad, tex0);
-    func_0028B1C0(pkt);
+    VifList_End(pkt);
 }

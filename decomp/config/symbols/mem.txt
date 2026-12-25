@@ -1,0 +1,8 @@
+// mem.c, 0x28BA70 to 0x28BC08: the memory blocks of the game. Mem_Alloc and Mem_Free are in sys_file.txt.
+Mem_Init = 0x0028BA70; // type:func // guess
+gMemHeapSize = 0x00387D48; // size:0x4 // guess
+gMemUsed = 0x00387D4C; // size:0x4 // guess
+gMemFirst = 0x00387D50; // size:0x4 // guess
+gMemLast = 0x00387D54; // size:0x4 // guess
+// Mem_Init begins the heap here: behind the last byte of the overlay's image and its variables.
+gProgramEnd = 0x0043058F; // guess

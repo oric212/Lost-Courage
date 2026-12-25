@@ -44,7 +44,7 @@ s32 CamAnim_PlayStage(s32 scene);
 void func_00267550(PhaseChar *chara, s32 a, s32 line);
 void func_0027ABE8(f32 a);
 void func_00284E68(s32 a, s32 b, f32 c);
-void func_0028C3B0(s32 player);
+void Pad_InitChoice(s32 player);
 s32 func_0028C648(void);
 void func_0029BAC0(BattleTimer *timer, f32 seconds, f32 b, f32 c);
 s32 func_0029BAF8(BattleTimer *timer);
@@ -512,7 +512,7 @@ s32 BattlePlayers_CheckPause(BattlePlayers *players) {
     for (i = 0; i < players->playerNum; i++) {
         if (gPad[i].pressed & PAD_START) {
             players->pausedBy = i;
-            func_0028C3B0(i);
+            Pad_InitChoice(i);
             return 1;
         }
     }

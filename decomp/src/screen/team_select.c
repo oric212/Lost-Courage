@@ -9,6 +9,7 @@
 #include "screen/film.h"
 #include "screen/item_list.h"
 #include "screen/screen_list.h"
+#include "screen/team_select.h"
 #include "sys/file.h"
 #include "sys/pad.h"
 
@@ -20,37 +21,9 @@
 #define TEAM_MAX 5
 #define TEAM_FACES 7
 #define TEAM_MOVIES 2
-#define EDIT_SLOTS 7
 #define EDIT_VALUES 8
 #define FACES 134
 #define FILE_CHARA 0x56B
-
-/* What the caller offers and asks for. */
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 id;
-    s32 color; /* guess */
-} TeamOwn; /* 0x10 */
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8;
-    s32 id; /* 0xC */
-    s32 color;
-    s32 unk14[3]; /* by gGameWork->unk2C.unkC */
-    s32 item[3][EDIT_SLOTS];
-    s32 unk74;
-} TeamEnemy; /* 0x78 */
-
-typedef struct {
-    s32 unk0;
-    s32 bgm;
-    s32 unk8;
-    s32 rule; /* 0xC */
-    s32 num;
-} TeamRule;
 
 typedef struct {
     s32 id;
@@ -122,23 +95,17 @@ TeamSelect *gTeamSelect = NULL;
 
 extern s32 D_003876AC;
 
-s32 CharaList_FindChara(s32 id, s32 num, CharaEntry *entry, s32 isSpecial);
 void Bgm_Play(s32 id);
 s32 Bgm_FadeOut(void);
 void Adx_StopAll(void);
 void func_00277E70(ScreenTex *tex, s32 a, s32 b);
-void func_0028B090(void);
-void func_0028B218(void);
-void func_0028BDA0(void);
+void VifList_Send(void);
+void VifList_Reset(void);
+void Pad_Update(void);
 void func_00297978(void);
 void func_00297FE0(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_002A0800(void);
 s32 func_00325830(char *dst, const char *format, ...);
-TeamOwn *func_002AD4E0(void);
-s32 func_002AD540(void);
-TeamEnemy *func_002AD588(void);
-s32 func_002AD5E8(void);
-TeamRule *func_002AD630(void);
 
 #define FACE_TEX(id) ((ScreenTex *)ARCHIVE_PART(gTeamSelect->faces, (id) + 1))
 
@@ -810,8 +777,8 @@ s32 TeamSelect_Run(void) {
     while (1) {
         Gfx_ShowFrame();
         TeamSelect_Load();
-        func_0028B090();
-        func_0028BDA0();
+        VifList_Send();
+        Pad_Update();
         func_00297978();
         ScreenFade_Update();
         TeamSelect_Step();
@@ -875,7 +842,7 @@ s32 TeamSelect_Run(void) {
         gGameWork->unk2C.unk10 = gTeamSelect->level[1];
     }
     TeamSelect_Term();
-    func_0028B218();
+    VifList_Reset();
     Adx_StopAll();
     return isStart;
 }

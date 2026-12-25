@@ -77,7 +77,7 @@ void func_00260D48(Chara *chara);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* its highest place */
 f32 Stage_GetBottom(void); /* its lowest */
-s32 func_00276478(f32 *height); /* of the water */
+s32 Stage_GetWater(f32 *height); /* of the water */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
 void func_00299B50(void *out, f32 x, f32 y, f32 z, f32 angle); /* a turn around an axis (guess) */
 f32 Vec_Length(f32 *v); /* length */
@@ -126,7 +126,7 @@ void func_0020D450(Fighter *fighter) {
     Fighter_SetBit(fighter, 0, 4, isDown);
     Fighter_SetBit(fighter, 0, 0x100, 0);
     Fighter_SetBit(fighter, 0, 0x200, 0);
-    if (func_00276478(&water)) {
+    if (Stage_GetWater(&water)) {
         if (water < body->pos[1] - Side_GetHeight(fighter->side) * 0.5f) {
             Fighter_SetBit(fighter, 0, 0x100, 1);
         }

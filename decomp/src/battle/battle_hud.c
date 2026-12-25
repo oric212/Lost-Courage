@@ -37,7 +37,7 @@ s32 HudParts_Run(void);
 void HudPause_Draw(void);
 s32 HudCombo_Run(void);
 void func_00286568(void *a, void *b, void *c);
-void func_0028B010(void *packet, s32 size);
+void VifList_Add(void *packet, s32 size);
 void func_00297FE0(s32 a, s32 b, s32 c, s32 d, s32 e);
 
 void BattleHud_SetDrawEnv(void);
@@ -304,5 +304,5 @@ void BattleHud_SetDrawEnv(void) {
         GS_SET(GS_COLCLAMP, 1, 0),
         GS_SET(GS_PRMODECONT, 1, 0),
     };
-    func_0028B010(&env, sizeof(env));
+    VifList_Add(&env, sizeof(env));
 }

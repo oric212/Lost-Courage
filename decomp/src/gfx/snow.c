@@ -69,8 +69,8 @@ typedef struct {
     u8 unk2C214[0xC];
 } Snow; /* 0x2C220 */
 
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *packet);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *packet);
 void Break_Project(s32 *out, f32 *in);
 
 extern VuMtx *gCamera;
@@ -342,14 +342,14 @@ void Snow_Draw(EftTask *task) {
     sceVu0ApplyMatrix(eye, inverse, eye);
     sceVu0ApplyMatrix(corner, inverse, corner);
     {
-        u64 *packet = func_0028B1A8();
+        u64 *packet = VifList_Begin();
 
         WRITE_REG(0x1000000000008004, REG_PACKED_AD);
         WRITE_REG(0x1310000E0, GS_ZBUF_1);
         WRITE_REG(0x48, GS_ALPHA_1);
         WRITE_REG(gSnow->tex.entry[0].tex0, GS_TEX0_1);
         WRITE_REG(0x73003, GS_TEST_1);
-        func_0028B1C0(packet);
+        VifList_End(packet);
     }
     flake = gSnow->flake;
     for (i = 0; i < FLAKE_NUM; i++, flake++) {
@@ -361,26 +361,26 @@ void Snow_Draw(EftTask *task) {
             Break_Project(outB, pos);
             if (Snow_IsOnScreen(outA) || Snow_IsOnScreen(outB)) {
                 {
-                    u64 *packet = func_0028B1A8();
+                    u64 *packet = VifList_Begin();
 
                     WRITE_REG(0x6400000000000001, 0x525210);
                     WRITE_REG(0x56, 0x3F80000040808080);
                     WRITE_REG(ST_BITS(0), POS_BITS(outA));
                     WRITE_REG(ST_BITS(1), POS_BITS(outB));
-                    func_0028B1C0(packet);
+                    VifList_End(packet);
                 }
             }
         }
     }
     {
-        u64 *packet = func_0028B1A8();
+        u64 *packet = VifList_Begin();
 
         WRITE_REG(0x1000000000008004, REG_PACKED_AD);
         WRITE_REG(0x1310000E0, GS_ZBUF_1);
         WRITE_REG(0x44, GS_ALPHA_1);
         WRITE_REG(gSnow->tex.entry[1].tex0, GS_TEX0_1);
         WRITE_REG(0x73003, GS_TEST_1);
-        func_0028B1C0(packet);
+        VifList_End(packet);
     }
     sceVu0ScaleVector(corner, corner, 8.0f);
     flake = gSnow->drift;
@@ -400,13 +400,13 @@ void Snow_Draw(EftTask *task) {
             Break_Project(outB, pos);
             if (Snow_IsOnScreen(outA) || Snow_IsOnScreen(outB)) {
                 {
-                    u64 *packet = func_0028B1A8();
+                    u64 *packet = VifList_Begin();
 
                     WRITE_REG(0x6400000000000001, 0x525210);
                     WRITE_REG(0x56, flake->color);
                     WRITE_REG(ST_BITS(0), POS_BITS(outA));
                     WRITE_REG(ST_BITS(1), POS_BITS(outB));
-                    func_0028B1C0(packet);
+                    VifList_End(packet);
                 }
             }
         }

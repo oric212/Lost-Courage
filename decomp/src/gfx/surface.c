@@ -182,12 +182,12 @@ s32 EftHeap_GetCur(void);
 u64 EftTex_AddImage(SurfaceTexEntry *entry, s32 arg1, s32 arg2);
 s32 EftTex_AddClut(SurfaceTexEntry *entry);
 void TexSet_Read34(SurfaceTexSet *set, void *file);
-void func_00276478(f32 *height);
-StageSurface *func_002768D8(s32 kind);
-s32 func_00276D00(void);
+void Stage_GetWater(f32 *height);
+StageSurface *Stage_GetFx(s32 kind);
+s32 Stage_HasFlag10(void);
 void func_00286FD0(SurfacePalette *palette, s32 block);
-u64 *func_0028B1A8(void);
-void func_0028B1C0(u64 *end);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
 void func_0029D920(VuMtx mtx);
 void Break_ApplyMtx(f32 *out, VuMtx mtx, f32 *in);
 f32 sinf(f32 angle);
@@ -267,7 +267,7 @@ void Surface_Init(EftTask *task, void *param) {
             light->diffuseTex = light->set.num - 4;
             light->specularTex = light->set.num - 2;
             memcpy(&light->param, gSurface->settings, sizeof(SurfaceParam));
-            settings = func_002768D8(8);
+            settings = Stage_GetFx(8);
             light->param.color[0] = settings->color[0];
             light->param.color[1] = settings->color[1];
             light->param.color[2] = settings->color[2];
@@ -302,13 +302,13 @@ void Surface_Update(EftTask *task) {
     if (!(gBattle->flags & 0x100)) {
         Surface_Scroll(gSurface->model);
     }
-    if (!func_00276D00()) {
+    if (!Stage_HasFlag10()) {
         Surface_LoadTextures(gSurface->model);
     }
 }
 
 void Surface_Draw(EftTask *task) {
-    if (!(D_00387AB0->flags & 1) && StageEft_IsVisible() && !func_00276D00()) {
+    if (!(D_00387AB0->flags & 1) && StageEft_IsVisible() && !Stage_HasFlag10()) {
         Surface_DrawParts();
     }
 }
@@ -524,7 +524,7 @@ void Surface_DrawParts(void) {
     ViewClip_Init();
     gSurface->planes = ViewClip_GetPlanes();
     Vec4_Copy(eye, gCamera->pos);
-    func_00276478(&height);
+    Stage_GetWater(&height);
     eye[1] = height;
     bright = Stage_GetBrightness();
     Surface_WriteBegin(0, 0);
@@ -637,7 +637,7 @@ void Surface_DrawParts(void) {
     Vu0Cur_Pop();
 }
 
-/* All parts at once, for the stages where func_00276D00 is set. */
+/* All parts at once, for the stages where Stage_HasFlag10 is set. */
 void Surface_DrawEffectView(void) {
     VuMtx mtx;
     ClipVtx poly[POLY_MAX];
@@ -652,7 +652,7 @@ void Surface_DrawEffectView(void) {
     s32 k;
     f32 bright = 1.0f;
 
-    if (gSurface == NULL || !func_00276D00()) {
+    if (gSurface == NULL || !Stage_HasFlag10()) {
         return;
     }
     tex = gSurface->model->tex;
@@ -719,7 +719,7 @@ void Surface_DrawEffectView(void) {
 
 void Surface_WriteTri(s32 *posA, s32 *posB, s32 *posC, f32 *stA, f32 *stB, f32 *stC, f32 *colorA, f32 *colorB,
                       f32 *colorC, u64 tex0) {
-    u64 *packet = func_0028B1A8();
+    u64 *packet = VifList_Begin();
 
     WRITE_REG(PACKET_GIF_TRI, 0xF52152152160);
     WRITE_REG(0x5B, tex0);
@@ -747,7 +747,7 @@ void Surface_WriteTri(s32 *posA, s32 *posB, s32 *posC, f32 *stA, f32 *stB, f32 *
     ((s32 *)packet)[1] = posC[2];
     packet[1] = 0;
     packet += 2;
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 /* `mode`: how the colours are mixed with the picture. */
@@ -758,7 +758,7 @@ void Surface_WriteBegin(s32 mode, u8 isHidden) {
     if (isHidden) {
         test = 1;
     }
-    packet = func_0028B1A8();
+    packet = VifList_Begin();
 
     WRITE_REG(PACKET_GIF_AD(14), REG_PACKED_AD);
     if (mode == 0) {
@@ -781,12 +781,12 @@ void Surface_WriteBegin(s32 mode, u8 isHidden) {
     WRITE_REG(GS_FRAME_DRAW, GS_FRAME_2);
     WRITE_REG(0x720000007000, GS_XYOFFSET_2);
     WRITE_REG(0x1BF000001FF0000, GS_SCISSOR_2);
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void Surface_WriteEnd(u8 isRepeated) {
     s32 clamp = !isRepeated;
-    u64 *packet = func_0028B1A8();
+    u64 *packet = VifList_Begin();
 
     WRITE_REG(PACKET_GIF_AD(11), REG_PACKED_AD);
     WRITE_REG(0x44, GS_ALPHA_1);
@@ -800,11 +800,11 @@ void Surface_WriteEnd(u8 isRepeated) {
     WRITE_REG(0x50000, GS_TEST_2);
     WRITE_REG((s64)clamp | ((s64)clamp << 2), GS_CLAMP_2);
     WRITE_REG(GS_ZBUF_DRAW, GS_ZBUF_2);
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 void Surface_WriteBlend(s32 mode) {
-    u64 *packet = func_0028B1A8();
+    u64 *packet = VifList_Begin();
 
     WRITE_REG(PACKET_GIF_AD(1), REG_PACKED_AD);
     if (mode == 0) {
@@ -814,7 +814,7 @@ void Surface_WriteBlend(s32 mode) {
     } else if (mode == 2) {
         WRITE_REG(0x42, GS_ALPHA_1);
     }
-    func_0028B1C0(packet);
+    VifList_End(packet);
 }
 
 /* 1 if it is not in the own half of a divided screen. */
@@ -1231,13 +1231,13 @@ __inline__ void Surface_WriteLitTri(s32 *posA, s32 *posB, s32 *posC, f32 *colA, 
     color[1][1][3] = color[1][1][3] * fade[1][3];
     color[1][2][3] = color[1][2][3] * fade[2][3];
     for (i = 0; i < num; i++) {
-        DirectTri *tri = (DirectTri *)func_0028B1A8();
+        DirectTri *tri = (DirectTri *)VifList_Begin();
         s8 context = i;
 
         tri->prim = 0x1B | ((u64)isBlended << 6) | ((s64)context << 9);
         tri->gifTag = PACKET_GIF_TRI;
         tri->gifRegs = PACKET_TRI_REGS + (context << 4);
         FILL_TRI(tri, color[i][0], color[i][1], color[i][2], tex0Copy[i]);
-        func_0028B1C0((u64 *)(tri + 1));
+        VifList_End((u64 *)(tri + 1));
     }
 }

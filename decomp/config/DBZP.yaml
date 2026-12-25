@@ -211,6 +211,16 @@ options:
     - config/symbols/chara_model.txt
     - config/symbols/gfx_reg.txt
     - config/symbols/stage.txt
+    - config/symbols/item_wish.txt
+    - config/symbols/reward.txt
+    - config/symbols/save_screen.txt
+    - config/symbols/map_info.txt
+    - config/symbols/mc.txt
+    - config/symbols/vif_list.txt
+    - config/symbols/dma.txt
+    - config/symbols/mem.txt
+    - config/symbols/spu_mem.txt
+    - config/symbols/pad.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

@@ -140,3 +140,31 @@ Seen in the code, but it is not known whether the game can get there.
 - **Where:** `Movie_SetRate`, `src/gfx/movie.c`.
 - **What it does:** divides by the rate without a test.
 - **Effect:** none is known; every caller seen so far passes 60.
+
+### Buying from an empty list
+
+- **Where:** `Shop_Control`, `src/battle/shop.c`.
+- **What it does:** with an empty list the item's number is -1. The test for buying asks for a number of at least 0, so the code goes on in the branch for selling and reads the entry in front of the list of items, which belongs to the last character.
+- **Probably meant:** to refuse with the error sound.
+- **Effect:** if that value is above 0, the window for the number opens. Read from the code, not tried in the game.
+
+### Two answers with the same result
+
+- **Where:** `SaveScreen_Step`, `src/screen/save_screen.c`, state `SAVE_FIND`.
+- **What it does:** it asks whether the memory card has a save, and goes to the same state in both cases.
+- **Probably meant:** something else when a save is found.
+- **Effect:** none is known.
+
+### A damaged save can pass
+
+- **Where:** `Mc_Checksum`, `src/sys/mc.c`.
+- **What it does:** it reports bad data only when both of its two sums are wrong.
+- **Probably meant:** when one of them is wrong.
+- **Effect:** data with one right sum is accepted.
+
+### Waiting that never happens
+
+- **Where:** `Dma_SendVif1List`, `src/sys/dma.c`.
+- **What it does:** it waits for the last transfer only if `gDmaIsReady` is set, and that is set only inside of the same branch.
+- **Probably meant:** to set it after the first transfer.
+- **Effect:** the wait never runs.

@@ -38,8 +38,8 @@ typedef struct {
     u64 unused;
 } PacketFlatTri; /* 0x60 */
 
-u8 *func_0028B1A8(void); /* the place for the next packet */
-void func_0028B1C0(u8 *end);
+u8 *VifList_Begin(void); /* the place for the next packet */
+void VifList_End(u8 *end);
 void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
 
 /* One register write as a packet of its own. `packet` is the same variable for all packets of a function. */
@@ -146,7 +146,7 @@ void ModelTri_Write(s32 *posA, s32 *posB, s32 *posC, f32 *colorA, f32 *colorB, f
     if (colorA[3] < TRI_ALPHA_MIN && colorB[3] < TRI_ALPHA_MIN && colorC[3] < TRI_ALPHA_MIN) {
         return;
     }
-    cur = func_0028B1A8();
+    cur = VifList_Begin();
     tri.prim = ModelTri_GetPrim(0x1B, isBlended);
     tri.tag = PACKET_TAG(7);
     tri.gifTag = PACKET_GIF_TRI;
@@ -168,7 +168,7 @@ void ModelTri_Write(s32 *posA, s32 *posB, s32 *posC, f32 *colorA, f32 *colorB, f
     TRI_SET_POS(tri.vtx[1], posB);
     TRI_SET_POS(tri.vtx[2], posC);
     func_0032512C(cur, &tri.gifTag, (u16)tri.tag * 16);
-    func_0028B1C0(cur + (u16)tri.tag * 16);
+    VifList_End(cur + (u16)tri.tag * 16);
 }
 
 s32 ModelTri_IsOffScreen(s32 *pos) {
