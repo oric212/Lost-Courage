@@ -150,6 +150,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x19FDC8 | 0x1A0CA8 | `src/battle/solar_flare.c` (the solar flare, a guess: a white picture and a growing light in front of the fighter) |
 | 0x1A0CA8 | 0x1A13B8 | `src/battle/gather_ball.c` (the ball that shot_gather.c lets grow above a fighter) |
 | 0x1A13B8 | 0x1A1780 | `src/battle/body_ring.c` (a ring at a fighter's body for half a second) |
+| 0x1A1780 | 0x1A2208 | `src/battle/back_puff.c` (puffs that fly off behind a fighter) |
 
 ## Landmarks in the game's code
 

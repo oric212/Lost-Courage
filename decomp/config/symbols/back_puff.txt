@@ -1,0 +1,18 @@
+// Puffs that fly off behind a fighter (src/battle/back_puff.c). Names from what the code does.
+BackPuff_Start = 0x001A1780; // type:func // guess
+BackPuff_Init = 0x001A17B8; // type:func // guess
+BackPuff_Term = 0x001A1830; // type:func // guess
+BackPuff_Update = 0x001A1868; // type:func // guess
+BackPuff_TaskInit = 0x001A18A8; // type:func // guess
+BackPuff_TaskTerm = 0x001A1990; // type:func // guess
+BackPuff_TaskUpdate = 0x001A1998; // type:func // guess
+BackPuff_TaskReset = 0x001A19F8; // type:func // guess
+BackPuff_TaskDraw = 0x001A1A10; // type:func // guess
+BackPuff_AddFast = 0x001A1A28; // type:func // guess
+BackPuff_AddSlow = 0x001A1C80; // type:func // guess
+BackPuff_MoveParts = 0x001A1EC0; // type:func // guess
+BackPuff_DrawParts = 0x001A1FF0; // type:func // guess
+BackPuff_IsAlive = 0x001A21C8; // type:func // guess
+gBackPuffClass = 0x003423C8; // guess
+gBackPuffTaskClass = 0x003423E0; // guess
+gBackPuff = 0x00387818; // guess

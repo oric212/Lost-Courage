@@ -126,7 +126,8 @@ s32 func_001E7178(s32 *model);
 void func_001E71D8(s32 *model, s32 time);
 void func_001E7208(s32 *model, s32 isOn);
 /* A picture that faces the camera. */
-void func_001F0418(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, s32 width, s32 height, f32 u0, f32 v0, f32 u1, f32 v1, s32 arg8, u32 scale, s32 arg10, f32 angle, s32 arg16, TexEntry *tex);
+void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+                   f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020B498(s32 side); /* the target (guess) */
@@ -225,8 +226,8 @@ void SolarFlare_Draw(EftTask *task) {
         uv[1] = flare->frame / 4 * 0.5f;
         uv[2] = uv[0] + 0.25f;
         uv[3] = uv[1] + 0.5f;
-        func_001F0418(flare->pos[0], flare->pos[1], flare->pos[2], 0x80, 0x80, 0x80, 0x60, 0x10, 0x10, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
-        func_001F0418(flare->pos[0], flare->pos[1], flare->pos[2], 0x80, 0x80, 0x80, 0x20, 0x40, 0x40, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
+        func_001F0418(0x80, 0x80, 0x80, 0x60, flare->pos[0], flare->pos[1], flare->pos[2], 0x10, 0x10, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
+        func_001F0418(0x80, 0x80, 0x80, 0x20, flare->pos[0], flare->pos[1], flare->pos[2], 0x40, 0x40, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
     }
 }
 
