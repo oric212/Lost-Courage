@@ -91,7 +91,7 @@ typedef struct {
 } BurstParam; /* 0x30 */
 
 void ShotEvent_TellKeep(s32 side);
-void func_0019F3B0(f32 *pos, s32 arg1);
+void HitSpark_Emit3(f32 *pos, s32 arg1);
 void func_0019F8D0(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter */
@@ -270,7 +270,7 @@ void ShotBeams_UpdateRain(EftTask *task) {
                 Vec4_Copy(pos, center);
                 pos[1] += ray->height;
                 if (!(i & 1)) {
-                    func_0019F3B0(pos, slot->def->unkC);
+                    HitSpark_Emit3(pos, slot->def->unkC);
                 }
                 ray->flags |= RAY_OVER;
             } else {

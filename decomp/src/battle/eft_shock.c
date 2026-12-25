@@ -38,7 +38,7 @@ typedef struct {
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
-void func_0019F3B0(f32 *pos, s32 kind);
+void HitSpark_Emit3(f32 *pos, s32 kind);
 
 void EftShock_AddHit(EftTask *task);
 void EftShock_Init(EftTask *task, void *param);
@@ -161,7 +161,7 @@ void EftShock_UpdateFiles(void) {
 void EftShock_ShowImpact(EftTask *task) {
     EftShock *work = task->work;
 
-    func_0019F3B0(work->from, 3);
+    HitSpark_Emit3(work->from, 3);
 }
 
 void EftShock_FreePicture(EftTask *task) {

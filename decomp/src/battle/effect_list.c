@@ -23,9 +23,9 @@ typedef struct {
 } EftHitArena;
 
 void ShotEvent_TellHit(s32 side);
-void func_0019F370(f32 *pos, s32 arg1);
-void func_0019F3B0(f32 *pos, s32 arg1);
-void func_0019F600(f32 *pos, s32 arg1);
+void HitSpark_Emit2(f32 *pos, s32 arg1);
+void HitSpark_Emit3(f32 *pos, s32 arg1);
+void HitSpark_EmitByDist(f32 *pos, s32 arg1);
 void func_001AC968(EftTask *task, ColTri *tri);
 void func_001D1C78(f32 *pos, f32 *dir, s32 side, f32 scale);
 void *func_001EBEB8(s32 heap, s32 size);
@@ -834,22 +834,22 @@ void EftHit_SpawnBlastImpact(Effect *effect) {
     blast = effect->blast;
     switch (blast->unk1A) {
     case 0:
-        func_0019F370(effect->task->pos, effect->unk4);
+        HitSpark_Emit2(effect->task->pos, effect->unk4);
         break;
     case 0x12:
         if (effect->task->hit & 3) {
-            func_0019F3B0(effect->task->pos, effect->unk4);
+            HitSpark_Emit3(effect->task->pos, effect->unk4);
         } else {
             memset(&arg, 0, sizeof(arg));
             arg.blast = *blast;
             Vec4_Copy(arg.pos, effect->task->pos);
             if (!EftShock_Create(&arg)) {
-                func_0019F3B0(effect->task->pos, effect->unk4);
+                HitSpark_Emit3(effect->task->pos, effect->unk4);
             }
         }
         break;
     default:
-        func_0019F3B0(effect->task->pos, effect->unk4);
+        HitSpark_Emit3(effect->task->pos, effect->unk4);
         break;
     }
 }
@@ -864,21 +864,21 @@ void EftHit_SpawnTechImpact(Effect *effect) {
     data = effect->data;
     if (data->param->class == 0) {
         if (data->param->flags2 & 1) {
-            func_0019F3B0(effect->task->pos, effect->unk4);
+            HitSpark_Emit3(effect->task->pos, effect->unk4);
         }
     } else if (effect->task->hit & TASK_IS_MULTI) {
         if (EftHit_IsRushHit(effect)) {
             func_00208DE8(func_0020B3D0(effect->side), pos, 0x11);
-            func_0019F3B0(pos, effect->unk4);
+            HitSpark_Emit3(pos, effect->unk4);
         } else if (EftHit_GetHitCount(effect) == 1 && !(data->param->flags2 & 1)) {
-            func_0019F600(effect->task->pos, effect->unk4);
+            HitSpark_EmitByDist(effect->task->pos, effect->unk4);
         } else {
-            func_0019F3B0(effect->task->pos, effect->unk4);
+            HitSpark_Emit3(effect->task->pos, effect->unk4);
         }
     } else if (data->param->flags2 & 1) {
-        func_0019F3B0(effect->task->pos, effect->unk4);
+        HitSpark_Emit3(effect->task->pos, effect->unk4);
     } else {
-        func_0019F600(effect->task->pos, effect->unk4);
+        HitSpark_EmitByDist(effect->task->pos, effect->unk4);
     }
     if (effect->task->hit & TASK_HIT_STAGE) {
         func_00276478(&height);

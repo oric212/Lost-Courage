@@ -108,7 +108,7 @@ typedef struct {
 
 extern PacketLink *gPacketList;
 
-void func_0019F370(f32 *pos, s32 arg1);
+void HitSpark_Emit2(f32 *pos, s32 arg1);
 void func_001A7A50(f32 *pos);
 void func_001A7AC8(void);
 void func_001A7CC8(f32 *pos);
@@ -792,7 +792,7 @@ void ShotTimed_RunShort(EftTask *task) {
         VuVec at;
 
         func_00208DE8(slot->req.side, at, NODE_FLASH);
-        func_0019F370(at, 0);
+        HitSpark_Emit2(at, 0);
     }
     if (work->time >= 1149 && work->time <= 1299) {
         work->blur = 1.0f;

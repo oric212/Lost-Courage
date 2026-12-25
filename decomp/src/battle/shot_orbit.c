@@ -63,7 +63,7 @@ typedef struct {
 } ShotOrbitWork; /* 0xB80 */
 
 void ShotEvent_TellKeep(s32 side);
-void func_0019F3B0(f32 *pos, s32 arg1);
+void HitSpark_Emit3(f32 *pos, s32 arg1);
 s32 func_0020B3D0(s32 side); /* the other side */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
@@ -139,7 +139,7 @@ s32 ShotOrbit_UpdateBursts(EftTask *task) {
 
         if (bursts[i].isUsed) {
             if (bursts[i].time <= 0.0f) {
-                func_0019F3B0(pos, slot->def->unkC);
+                HitSpark_Emit3(pos, slot->def->unkC);
                 bursts[i].isUsed = 0;
             } else {
                 bursts[i].time -= 1.0f;

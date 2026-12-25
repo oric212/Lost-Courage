@@ -62,7 +62,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_0019F3B0(f32 *pos, s32 arg1);
+void HitSpark_Emit3(f32 *pos, s32 arg1);
 s32 func_0020B3D0(s32 side); /* the other side */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
@@ -132,7 +132,7 @@ s32 ShotSweep_UpdateMarks(EftTask *task) {
 
         if (work->mark[i].isUsed) {
             if (work->mark[i].time <= 0.0f) {
-                func_0019F3B0(pos, slot->def->unkC);
+                HitSpark_Emit3(pos, slot->def->unkC);
                 work->mark[i].isUsed = 0;
             } else {
                 work->mark[i].time -= 1.0f;
