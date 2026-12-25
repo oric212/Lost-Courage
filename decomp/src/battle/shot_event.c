@@ -61,9 +61,9 @@ typedef struct {
     u8 isTimed; /* the events come by time, not from the motion */
 } ShotEventTask; /* 0x1C */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020A700(s32 side);
 s32 func_0020A758(s32 side);
@@ -146,18 +146,18 @@ void ShotEvent_TellDone(s32 side) {
 void ShotEventMain_Init(EftTask *task, void *param) {
     s32 size;
 
-    gShotEvent = func_001EBEB8(func_001EBFD8(), sizeof(ShotEventWork));
+    gShotEvent = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotEventWork));
     memset(gShotEvent, 0, sizeof(ShotEventWork));
     gShotEvent->num = BtlScene_GetCharCount();
     size = gShotEvent->num * sizeof(ShotEventSide);
-    gShotEvent->side = func_001EBEB8(func_001EBFD8(), size);
+    gShotEvent->side = EftHeap_Alloc(EftHeap_GetCur(), size);
     memset(gShotEvent->side, 0, size);
     gShotEvent->group = func_001F3048(task, EVENT_TASK_NUM, sizeof(ShotEventTask));
 }
 
 void ShotEventMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gShotEvent->side);
-    func_001EBF50(func_001EBFD8(), gShotEvent);
+    EftHeap_Free(EftHeap_GetCur(), gShotEvent->side);
+    EftHeap_Free(EftHeap_GetCur(), gShotEvent);
     gShotEvent = NULL;
 }
 

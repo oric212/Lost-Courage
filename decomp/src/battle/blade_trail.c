@@ -175,7 +175,7 @@ void BladeMain_Init(EftTask *task, void *param) {
     Blade_SetVec(gBlade[6].color, 0.0f, 0.0f, 0.0f, 230.0f);
     gBlade[6].layer = 0;
     gBlade[6].chara = 0x3C;
-    gBladeMain = func_001EBEB8(func_001EBFD8(), sizeof(BladeMain));
+    gBladeMain = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BladeMain));
     memset(gBladeMain, 0, sizeof(BladeMain));
     gBladeMain->color = &gBladeColor;
     if (gBladeMain->texFile != NULL) {
@@ -189,7 +189,7 @@ void BladeMain_Init(EftTask *task, void *param) {
 }
 
 void BladeMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gBladeMain);
+    EftHeap_Free(EftHeap_GetCur(), gBladeMain);
     gBladeMain = NULL;
 }
 

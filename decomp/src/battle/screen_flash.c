@@ -72,9 +72,9 @@ typedef struct {
 
 extern PacketLink *gPacketList;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 
 void ScreenFlashSet_Update(EftTask *task);
 void ScreenFlashSet_Init(EftTask *task, void *param);
@@ -117,13 +117,13 @@ void ScreenFlash_SetPaused(EftTask *task, u8 isPaused) {
 }
 
 void ScreenFlashSet_Init(EftTask *task, void *param) {
-    gScreenFlashSet = func_001EBEB8(func_001EBFD8(), sizeof(ScreenFlashSet));
+    gScreenFlashSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ScreenFlashSet));
     gScreenFlashSet->group = NULL;
     gScreenFlashSet->group = func_001F3048(task, FLASH_NUM, sizeof(ScreenFlash));
 }
 
 void ScreenFlashSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gScreenFlashSet);
+    EftHeap_Free(EftHeap_GetCur(), gScreenFlashSet);
     gScreenFlashSet = NULL;
 }
 

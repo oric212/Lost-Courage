@@ -566,13 +566,13 @@ void Glow_Draw(EftTask *task) {
 }
 
 void GlowMain_Init(EftTask *task, void *param) {
-    gGlow = func_001EBEB8(func_001EBFD8(), sizeof(GlowMain));
+    gGlow = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GlowMain));
     gGlow->num = 0;
     gGlowGroup = func_001F3048(task, GLOW_MAX, sizeof(GlowWork));
 }
 
 void GlowMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gGlow);
+    EftHeap_Free(EftHeap_GetCur(), gGlow);
     gGlow = NULL;
 }
 

@@ -107,14 +107,14 @@ typedef struct {
     s16 puffTime;
 } BlastObjWork; /* 0x1D0 */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EDB20(void *buf, void *file);
-void func_001EDBA8(s32 model);
-void func_001EDBD8(s32 model, s32 isShown);
-void func_001EDC20(s32 model, s32 arg1);
-void func_001EDD40(s32 model, VuMtx mtx);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftObj_Create(void *buf, void *file);
+void EftObj_Delete(s32 model);
+void EftObj_Show(s32 model, s32 isShown);
+void EftObj_SetFlag10(s32 model, s32 arg1);
+void EftObj_SetMtx(s32 model, VuMtx mtx);
 /* A picture that faces the camera. */
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
@@ -224,11 +224,11 @@ void BlastObj_InitBomb(EftTask *task) {
     work->spin = RAND_FLOAT() < 0.5f ? spin : -spin;
     Vec3_Scale(work->move, work->move, work->speed);
     Mtx_StoreIdentity(mtx);
-    work->model = func_001EDB20(work->buf, gBlastObj->bombFile);
+    work->model = EftObj_Create(work->buf, gBlastObj->bombFile);
     if (work->model != -1) {
-        func_001EDC20(work->model, 0);
+        EftObj_SetFlag10(work->model, 0);
         Mtx_SetTrans(mtx, work->pos);
-        func_001EDD40(work->model, mtx);
+        EftObj_SetMtx(work->model, mtx);
     }
 }
 
@@ -255,11 +255,11 @@ void BlastObj_InitStone(EftTask *task) {
     work->sparkKind = 0;
     work->puffTime = PUFF_TIME;
     Mtx_StoreIdentity(mtx);
-    work->model = func_001EDB20(work->buf, gBlastObj->stoneFile);
+    work->model = EftObj_Create(work->buf, gBlastObj->stoneFile);
     if (work->model != -1) {
-        func_001EDC20(work->model, 0);
+        EftObj_SetFlag10(work->model, 0);
         Mtx_SetTrans(mtx, work->pos);
-        func_001EDD40(work->model, mtx);
+        EftObj_SetMtx(work->model, mtx);
     }
     work->tex = &gBlastObj->tex;
 }
@@ -289,7 +289,7 @@ void BlastObj_Term(EftTask *task) {
     BlastObjWork *work = task->work;
 
     if (work->model != -1) {
-        func_001EDBA8(work->model);
+        EftObj_Delete(work->model);
     }
 }
 
@@ -346,7 +346,7 @@ void BlastObj_Draw(EftTask *task) {
 }
 
 void BlastObjSet_Init(EftTask *task, void *param) {
-    gBlastObj = func_001EBEB8(func_001EBFD8(), sizeof(BlastObjSet));
+    gBlastObj = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BlastObjSet));
     memset(gBlastObj, 0, sizeof(BlastObjSet));
     gBlastObj->bombFile = BtlScene_GetCommonEntry(FILE_BOMB);
     gBlastObj->stoneFile = BtlScene_GetCommonEntry(FILE_STONE);
@@ -355,7 +355,7 @@ void BlastObjSet_Init(EftTask *task, void *param) {
 }
 
 void BlastObjSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gBlastObj);
+    EftHeap_Free(EftHeap_GetCur(), gBlastObj);
     gBlastObj = NULL;
 }
 
@@ -544,9 +544,9 @@ void BlastObj_DrawBomb(EftTask *task) {
         return;
     }
     if (work->flags & OBJ_IS_SHOWN) {
-        func_001EDBD8(work->model, 1);
+        EftObj_Show(work->model, 1);
     } else {
-        func_001EDBD8(work->model, 0);
+        EftObj_Show(work->model, 0);
     }
     Mtx_StoreIdentity(mtx);
     Mtx_StoreIdentity(scale);
@@ -557,7 +557,7 @@ void BlastObj_DrawBomb(EftTask *task) {
     Mtx_RotateX(mtx, mtx, Mathf_WrapAngle(-work->angle));
     Vec4_Set(pos, work->pos[0], work->pos[1] + 1.5f, work->pos[2], 1.0f);
     Mtx_SetTrans(mtx, pos);
-    func_001EDD40(work->model, mtx);
+    EftObj_SetMtx(work->model, mtx);
 }
 
 s32 BlastObj_UpdateStone(EftTask *task) {
@@ -620,9 +620,9 @@ void BlastObj_DrawStone(EftTask *task) {
         return;
     }
     if (work->flags & OBJ_IS_SHOWN) {
-        func_001EDBD8(work->model, 1);
+        EftObj_Show(work->model, 1);
     } else {
-        func_001EDBD8(work->model, 0);
+        EftObj_Show(work->model, 0);
     }
     Mtx_StoreIdentity(mtx);
     Mtx_StoreIdentity(scale);
@@ -633,7 +633,7 @@ void BlastObj_DrawStone(EftTask *task) {
     Mtx_RotateX(mtx, mtx, Mathf_WrapAngle(-work->angle));
     Vec4_Set(pos, work->pos[0], work->pos[1], work->pos[2], 1.0f);
     Mtx_SetTrans(mtx, pos);
-    func_001EDD40(work->model, mtx);
+    EftObj_SetMtx(work->model, mtx);
     BlastObj_DrawPuffs(task);
 }
 

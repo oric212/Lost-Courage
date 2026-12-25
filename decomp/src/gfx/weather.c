@@ -93,9 +93,9 @@ typedef struct {
     u32 t;
 } StBits;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 StageWeather *func_002768D8(s32 kind);
 s32 func_00276AC8(void);
 s32 func_00276D00(void);
@@ -237,7 +237,7 @@ void Weather_Init(EftTask *task, void *param) {
     StageWeather *stage;
     u32 *file;
 
-    gWeather = func_001EBEB8(func_001EBFD8(), sizeof(Weather));
+    gWeather = EftHeap_Alloc(EftHeap_GetCur(), sizeof(Weather));
     memset(gWeather, 0, sizeof(Weather));
     gWeather->group = NULL;
     gWeather->angle = 0;
@@ -273,7 +273,7 @@ void Weather_Init(EftTask *task, void *param) {
 
 void Weather_Term(EftTask *task) {
     if (gWeather != NULL) {
-        func_001EBF50(func_001EBFD8(), gWeather);
+        EftHeap_Free(EftHeap_GetCur(), gWeather);
         gWeather = NULL;
     }
 }

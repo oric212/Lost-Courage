@@ -85,9 +85,9 @@ typedef struct {
 extern PacketLink *gPacketList;
 extern GsDisplay D_003B0850;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 
 void ScreenPatch_Update(EftTask *task);
 void ScreenPatch_Init(EftTask *task, void *param);
@@ -348,13 +348,13 @@ void ScreenPatch_Draw(s32 x, s32 y, s32 width, s32 height, IVec4 *offset) {
 }
 
 void ScreenPatch_Init(EftTask *task, void *param) {
-    gScreenPatch = func_001EBEB8(func_001EBFD8(), sizeof(ScreenPatch));
+    gScreenPatch = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ScreenPatch));
     memset(gScreenPatch, 0, sizeof(ScreenPatch));
 }
 
 void ScreenPatch_Term(EftTask *task) {
     if (gScreenPatch != NULL) {
-        func_001EBF50(func_001EBFD8(), gScreenPatch);
+        EftHeap_Free(EftHeap_GetCur(), gScreenPatch);
         gScreenPatch = NULL;
     }
 }

@@ -57,9 +57,9 @@ typedef struct {
     TexSet tex; /* 0x8 */
 } BackPuffSet; /* 0x210 */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
@@ -95,7 +95,7 @@ void BackPuff_Start(s32 side, f32 *pos) {
 }
 
 void BackPuff_Init(EftTask *task, void *param) {
-    gBackPuff = func_001EBEB8(func_001EBFD8(), sizeof(BackPuffSet));
+    gBackPuff = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BackPuffSet));
     memset(gBackPuff, 0, sizeof(BackPuffSet));
     func_001F3DC8(&gBackPuff->tex, BtlScene_GetCommonEntry(FILE_TEX));
     gBackPuff->group = func_001F3048(task, TASK_NUM, sizeof(BackPuff));
@@ -103,7 +103,7 @@ void BackPuff_Init(EftTask *task, void *param) {
 
 void BackPuff_Term(EftTask *task) {
     if (gBackPuff != NULL) {
-        func_001EBF50(func_001EBFD8(), gBackPuff);
+        EftHeap_Free(EftHeap_GetCur(), gBackPuff);
         gBackPuff = NULL;
     }
 }

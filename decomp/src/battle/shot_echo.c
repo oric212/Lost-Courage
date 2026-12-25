@@ -59,7 +59,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-s32 func_001E7178(s32 *model);
+s32 PicRef_Update(s32 *model);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
 void ShotEcho_Init(EftTask *task, void *param);
@@ -129,7 +129,7 @@ void ShotEcho_CheckEnd(EftTask *task, ShotFxGroup *group) {
         EchoSet *echo = &work->echo[i];
 
         for (j = 0; j < sort->num; j++) {
-            func_001E7178(&echo->model[j]);
+            PicRef_Update(&echo->model[j]);
             if (echo->model[j] == 0) {
                 echo->flags[j] = 0;
             } else {

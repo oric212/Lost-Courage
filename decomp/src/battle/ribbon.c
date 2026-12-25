@@ -73,9 +73,9 @@ typedef struct {
     EftGroup *group; /* 0x208 */
 } RibbonSet; /* 0x210 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_0029D920(VuMtx mtx);
 s32 PolyVtx_DrawTex(PolyVtx *poly, VuMtx mtx, TexEntry *tex, s32 layer, s32 z, s32 clut);
 
@@ -111,13 +111,13 @@ void RibbonSet_Update(EftTask *task) {
 }
 
 void RibbonSet_Init(EftTask *task, void *param) {
-    gRibbonSet = func_001EBEB8(func_001EBFD8(), sizeof(RibbonSet));
+    gRibbonSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RibbonSet));
     func_001F3DC8(&gRibbonSet->tex, BtlScene_GetCommonEntry(gRibbonTexFile));
     gRibbonSet->group = func_001F3048(task, RIBBON_MAX, sizeof(RibbonWork));
 }
 
 void RibbonSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gRibbonSet);
+    EftHeap_Free(EftHeap_GetCur(), gRibbonSet);
 }
 
 void RibbonSet_Draw(EftTask *task) {

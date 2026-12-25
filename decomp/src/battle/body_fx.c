@@ -67,9 +67,9 @@ typedef struct {
     s32 side;
 } BodyWhirlParam; /* 0x60: as `EmitParam` */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3FD8(EmitTexSet *tex, void *file);
 EftTask *Swarm_Create(BodyFxParam *param);
 s32 Swarm_Stop(EftTask *task);
@@ -193,7 +193,7 @@ void BodyFx_Update(void) {
 void BodyFx_Init(EftTask *task, void *param) {
     BodyFxGroup *group;
 
-    gBodyFx = func_001EBEB8(func_001EBFD8(), sizeof(BodyFx));
+    gBodyFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BodyFx));
     memset(gBodyFx, 0, sizeof(BodyFx));
     group = gBodyFx->group;
     group->fx.file = BtlScene_GetCommonEntry(BODY_FILE);
@@ -207,7 +207,7 @@ void BodyFx_Init(EftTask *task, void *param) {
 }
 
 void BodyFx_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gBodyFx);
+    EftHeap_Free(EftHeap_GetCur(), gBodyFx);
     gBodyFx = NULL;
 }
 

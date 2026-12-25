@@ -24,9 +24,9 @@ typedef struct {
     EftGroup *group;
 } LightFxSet;
 
-void *func_001EBEB8(s32 heap, s32 size);
-s32 func_001EBFD8(void);
-void func_001EBF50(s32 heap, void *mem);
+void *EftHeap_Alloc(s32 heap, s32 size);
+s32 EftHeap_GetCur(void);
+void EftHeap_Free(s32 heap, void *mem);
 s32 func_00283910(f32 *pos, s32 time, s32 color, f32 size, s32 arg4); /* gives a light (guess) */
 void func_00283988(s32 light);                                        /* takes it back (guess) */
 void func_002839B0(s32 light, s32 isStopped);
@@ -95,13 +95,13 @@ void LightFx_TaskDraw(EftTask *task) {
 }
 
 void LightFxSet_Init(EftTask *task, void *param) {
-    gLightFx = func_001EBEB8(func_001EBFD8(), sizeof(LightFxSet));
+    gLightFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LightFxSet));
     gLightFx->group = NULL;
     gLightFx->group = func_001F3048(task, FX_MAX, sizeof(LightFxWork));
 }
 
 void LightFxSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gLightFx);
+    EftHeap_Free(EftHeap_GetCur(), gLightFx);
     gLightFx = NULL;
 }
 

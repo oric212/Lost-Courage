@@ -93,11 +93,11 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void *func_001EDB20(ModelBuf *buf, void *file);
-void func_001EDBA8(void *model);
-void func_001EDBD8(void *model, s32 isShown);
-void func_001EDC20(void *model, s32 arg1);
-void func_001EDD40(void *model, VuMtx mtx);
+void *EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(void *model);
+void EftObj_Show(void *model, s32 isShown);
+void EftObj_SetFlag10(void *model, s32 arg1);
+void EftObj_SetMtx(void *model, VuMtx mtx);
 void ShotEvent_TellHit(s32 side);
 f32 func_00207EE8(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -127,9 +127,9 @@ void ShotRelay_CreateModels(EftTask *task) {
     for (i = 0; i < MODEL_NUM; i++) {
         RelayModel *model = &work->model[i];
 
-        model->model = func_001EDB20(&model->buf, group->file[0]);
-        func_001EDBD8(model->model, 0);
-        func_001EDC20(model->model, 0);
+        model->model = EftObj_Create(&model->buf, group->file[0]);
+        EftObj_Show(model->model, 0);
+        EftObj_SetFlag10(model->model, 0);
     }
 }
 
@@ -138,7 +138,7 @@ void ShotRelay_FreeModels(EftTask *task) {
     s32 i;
 
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001EDBA8(work->model[i].model);
+        EftObj_Delete(work->model[i].model);
     }
 }
 
@@ -191,11 +191,11 @@ void ShotRelay_UpdateModels(EftTask *task) {
             }
             if (work->modelFlags & DRAW_MODEL) {
                 if (!(model->flags & MODEL_DRAWN)) {
-                    func_001EDBD8(model->model, 1);
+                    EftObj_Show(model->model, 1);
                     model->flags |= MODEL_DRAWN;
                 }
             } else if (model->flags & MODEL_DRAWN) {
-                func_001EDBD8(model->model, 0);
+                EftObj_Show(model->model, 0);
                 model->flags &= ~MODEL_DRAWN;
             }
             if (model->flags & MODEL_DRAWN) {
@@ -216,7 +216,7 @@ void ShotRelay_UpdateModels(EftTask *task) {
                 Mtx_RotateX(model->mtx, model->mtx, model->angles[0]);
                 Mtx_RotateY(model->mtx, model->mtx, model->angles[1]);
                 Mtx_Translate(model->mtx, model->mtx, work->pos2);
-                func_001EDD40(model->model, model->mtx);
+                EftObj_SetMtx(model->model, model->mtx);
             }
         }
     }

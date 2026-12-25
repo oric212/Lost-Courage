@@ -127,11 +127,19 @@ options:
     - config/symbols/blade_trail.txt
     - config/symbols/view_veil.txt
     - config/symbols/pic_anim.txt
+    - config/symbols/pic_tex.txt
+    - config/symbols/pic_fx.txt
+    - config/symbols/chara_spark.txt
+    - config/symbols/vanish_fx.txt
     - config/symbols/swirl.txt
     - config/symbols/swirl_set.txt
     - config/symbols/eft_pool.txt
     - config/symbols/eft_heap.txt
     - config/symbols/eft_model.txt
+    - config/symbols/eft_obj.txt
+    - config/symbols/eft_model_tri.txt
+    - config/symbols/eft_math.txt
+    - config/symbols/eft_prim.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -318,13 +326,20 @@ segments:
       - [0x0DDEA0, c, battle/blade_trail]
       - [0x0DF458, c, battle/view_veil]
       - [0x0DF810, c, battle/pic_anim]
-      - [0x0E4C08, asm, cod/0E4C08]
+      - [0x0E4C08, c, battle/pic_tex]
+      - [0x0E6640, c, battle/pic_fx]
+      - [0x0E7328, c, battle/chara_spark]
+      - [0x0E74D8, c, battle/vanish_fx]
       - [0x0E8C38, c, battle/swirl]
       - [0x0EB0F0, c, battle/swirl_set]
       - [0x0EBC70, c, battle/eft_pool]
       - [0x0EBDC8, c, battle/eft_heap]
       - [0x0EC288, c, battle/eft_model]
-      - [0x0EC4C0, asm, cod/0EC4C0]
+      - [0x0EDB20, c, battle/eft_obj]
+      - [0x0EDD98, c, battle/eft_model_tri]
+      - [0x0EEDB8, c, battle/eft_math]
+      - [0x0EEF28, c, battle/eft_prim]
+      - [0x0F0418, asm, cod/0F0418]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -457,10 +472,14 @@ segments:
       - [0x2431F0, .data, battle/blade_trail]
       - [0x243240, .data, battle/view_veil]
       - [0x243258, .data, battle/pic_anim]
-      - [0x2434A8, data, cod/2434A8]
+      - [0x2434A8, .data, battle/pic_tex]
+      - [0x2434D8, .data, battle/pic_fx]
+      - [0x243508, .data, battle/chara_spark]
+      - [0x243520, .data, battle/vanish_fx]
       - [0x243550, .data, battle/swirl]
       - [0x243580, .data, battle/swirl_set]
-      - [0x2435B0, data, cod/2435B0]
+      - [0x2435B0, .data, battle/eft_prim]
+      - [0x2435C0, data, cod/2435C0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -592,7 +611,7 @@ segments:
       - [0x26F1D8, .rodata, battle/node_swarm]
       - [0x26F1E0, .rodata, battle/flat_beam]
       - [0x26F1F0, .rodata, battle/blade_trail]
-      - [0x26F240, rodata, cod/26F240]
+      - [0x26F240, .rodata, battle/pic_fx]
       - [0x26F260, .rodata, battle/swirl]
       - [0x26F2A0, rodata, cod/26F2A0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
@@ -724,9 +743,12 @@ segments:
       - [0x285628, .lit4, battle/flat_beam]
       - [0x285638, .lit4, battle/blade_trail]
       - [0x285660, .lit4, battle/pic_anim]
-      - [0x285698, lit4, cod/285698]
+      - [0x285698, .lit4, battle/pic_fx]
+      - [0x2856A8, .lit4, battle/vanish_fx]
       - [0x2856C4, .lit4, battle/swirl]
-      - [0x2856E0, lit4, cod/2856E0]
+      - [0x2856E0, .lit4, battle/eft_model_tri]
+      - [0x2856E8, .lit4, battle/eft_prim]
+      - [0x2856F8, lit4, cod/2856F8]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -811,7 +833,10 @@ segments:
       - [0x2878D4, .sdata, battle/flat_beam]
       - [0x2878DC, .sdata, battle/blade_trail]
       - [0x2878E0, .sdata, battle/view_veil]
-      - [0x2878E4, sdata, cod/2878E4]
+      - [0x2878E4, .sdata, battle/pic_tex]
+      - [0x2878E8, .sdata, battle/pic_fx]
+      - [0x2878F0, .sdata, battle/chara_spark]
+      - [0x2878F4, .sdata, battle/vanish_fx]
       - [0x2878F8, .sdata, battle/swirl]
       - [0x287908, .sdata, battle/swirl_set]
       - [0x28790C, .sdata, battle/eft_heap]

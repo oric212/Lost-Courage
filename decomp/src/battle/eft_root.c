@@ -32,11 +32,11 @@ typedef struct {
     s32 kind; /* above 0: a number of the stage's settings, below: see StageEft_IsKindUsed */
 } StageEftEntry;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EBF90(s32 heap);
-void func_001EBFC8(s32 heap);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftHeap_Reset(s32 heap);
+void EftHeap_SetCur(s32 heap);
+s32 EftHeap_GetCur(void);
 void StageFx_LoadColor(void);
 void func_001F3258(EftTask *parent);
 f32 func_00272F60(void);
@@ -85,8 +85,8 @@ void StageEft_SetVisible(u8 isVisible) {
 }
 
 void StageEft_Init(EftTask *parent, void *param) {
-    func_001EBFC8(2);
-    gStageEft = func_001EBEB8(func_001EBFD8(), sizeof(StageEft));
+    EftHeap_SetCur(2);
+    gStageEft = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StageEft));
     memset(gStageEft, 0, sizeof(StageEft));
     gStageEft->parent = parent;
     StageEft_CreateTasks();
@@ -94,10 +94,10 @@ void StageEft_Init(EftTask *parent, void *param) {
 }
 
 void StageEft_Term(EftTask *task) {
-    func_001EBFC8(2);
-    func_001EBF50(func_001EBFD8(), gStageEft);
+    EftHeap_SetCur(2);
+    EftHeap_Free(EftHeap_GetCur(), gStageEft);
     gStageEft = NULL;
-    func_001EBF90(2);
+    EftHeap_Reset(2);
 }
 
 void StageEft_Update(EftTask *task) {
@@ -105,7 +105,7 @@ void StageEft_Update(EftTask *task) {
 
 void StageEft_FreeTasks(void) {
     if (gStageEft->group != NULL) {
-        func_001EBFC8(2);
+        EftHeap_SetCur(2);
         func_001F3258(gStageEft->parent);
         gStageEft->group = NULL;
     }

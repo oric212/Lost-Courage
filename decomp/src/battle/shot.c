@@ -46,11 +46,11 @@ typedef struct {
     void *unk8;
 } ShotKind; /* 0xC */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EBF90(s32 heap);
-void func_001EBFC8(s32 heap);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftHeap_Reset(s32 heap);
+void EftHeap_SetCur(s32 heap);
+s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 id);
 void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
 s32 func_001F42A0(void);
@@ -366,12 +366,12 @@ s32 Shot_GetCurSlot(s32 side) {
 void Shot_Init(EftTask *task, void *param) {
     s32 size;
 
-    func_001EBFC8(3);
-    gShot = func_001EBEB8(func_001EBFD8(), sizeof(ShotWork));
+    EftHeap_SetCur(3);
+    gShot = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotWork));
     memset(gShot, 0, sizeof(ShotWork));
     gShot->num = BtlScene_GetCharCount();
     size = gShot->num * sizeof(ShotChar);
-    gShot->chara = func_001EBEB8(func_001EBFD8(), size);
+    gShot->chara = EftHeap_Alloc(EftHeap_GetCur(), size);
     memset(gShot->chara, 0, size);
     gShot->group = func_001F3048(task, gShot->num + 1, 0);
     func_001F3398(gShot->group, &gShotEventMainClass, NULL);
@@ -391,13 +391,13 @@ void Shot_Init(EftTask *task, void *param) {
 void Shot_Term(EftTask *task) {
     s32 i;
 
-    func_001EBFC8(3);
-    func_001EBF50(func_001EBFD8(), gShot->chara);
-    func_001EBF50(func_001EBFD8(), gShot);
+    EftHeap_SetCur(3);
+    EftHeap_Free(EftHeap_GetCur(), gShot->chara);
+    EftHeap_Free(EftHeap_GetCur(), gShot);
     gShot = NULL;
-    func_001EBF90(3);
-    func_001EBF90(4);
-    func_001EBF90(5);
+    EftHeap_Reset(3);
+    EftHeap_Reset(4);
+    EftHeap_Reset(5);
     for (i = 0; i < SHOT_FILE_NUM; i++) {
         ShotFile_Set(0, i, NULL);
         ShotFile_Set(1, i, NULL);
@@ -442,11 +442,11 @@ void ShotChar_Update(EftTask *task) {
 }
 
 void ShotChar_SetHeap(s32 side) {
-    func_001EBFC8(side == 0 ? 4 : 5);
+    EftHeap_SetCur(side == 0 ? 4 : 5);
 }
 
 void ShotChar_ResetHeap(s32 side) {
-    func_001EBF90(side == 0 ? 4 : 5);
+    EftHeap_Reset(side == 0 ? 4 : 5);
 }
 
 s32 ShotSlot_Init(s32 side, s32 idx, u32 *file) {

@@ -193,7 +193,7 @@ LimbSwarmMain *gLimbSwarm = NULL;
 void LimbSwarmMain_Init(EftTask *task, void *param) {
     LimbSwarmFiles *files;
 
-    gLimbSwarm = func_001EBEB8(func_001EBFD8(), sizeof(LimbSwarmMain));
+    gLimbSwarm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LimbSwarmMain));
     memset(gLimbSwarm, 0, sizeof(LimbSwarmMain));
     gLimbSwarm->first = NULL;
     gLimbSwarm->last = NULL;
@@ -231,7 +231,7 @@ void LimbSwarmMain_Reset(EftTask *task) {
 
 void LimbSwarmMain_Term(EftTask *task) {
     LimbSwarmMain_Reset(task);
-    func_001EBF50(func_001EBFD8(), gLimbSwarm);
+    EftHeap_Free(EftHeap_GetCur(), gLimbSwarm);
     gLimbSwarm = NULL;
 }
 

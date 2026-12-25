@@ -3,6 +3,7 @@
 #include "battle/battle_work.h"
 #include "battle/eft_task.h"
 #include "battle/emitter.h"
+#include "battle/pic_anim.h"
 #include "gfx/poly.h"
 #include "gfx/tex_set.h"
 #include "sys/lib.h"
@@ -15,8 +16,6 @@
  * four mirrored quarters.
  */
 
-#define PIC_PART_MAX 20
-#define PIC_CLIP_MAX 8
 #define PIC_DEGREE 0.017453292f
 #define PIC_SIZE_UNIT 0.18f /* a pixel in the scene (guess) */
 #define PIC_FRONT_Z 0xFFFFFF
@@ -33,109 +32,6 @@
 #define PIC_GRID_4X4 2
 #define PIC_GRID_3X3 3
 
-/* What is drawn. */
-typedef struct {
-    VuVec start;
-    VuVec pos; /* 0x10 */
-    VuVec size; /* 0x20 */
-    VuVec color; /* 0x30 */
-    u32 scale; /* 0x40 */
-    f32 angle; /* 0x44: in degrees */
-    s32 blend;
-    u8 tex; /* 0x4C */
-} PicState; /* 0x50 */
-
-/* A: from the start to the middle, B: from there to the end. */
-typedef struct {
-    f32 spanA;
-    f32 spanB;
-    f32 start; /* 0x8 */
-    f32 middle;
-    f32 end; /* 0x10 */
-    f32 angleStepA;
-    f32 angleStepB; /* 0x18 */
-    f32 angleFrom;
-    f32 angle[3]; /* 0x20 */
-    VuVec colorStepA; /* 0x30 */
-    VuVec colorStepB;
-    VuVec colorFrom; /* 0x50 */
-    VuVec color[3]; /* 0x60 */
-    VuVec sizeStepA; /* 0x90 */
-    VuVec sizeStepB;
-    VuVec sizeFrom; /* 0xB0 */
-    VuVec size[3]; /* 0xC0 */
-    VuVec pos; /* 0xF0 */
-    s32 unk100;
-    s32 flags; /* 0x104 */
-    u8 tex; /* 0x108 */
-    u8 clut; /* behind the picture */
-    u8 hasClut;
-    u8 isOn;
-    u8 isFourfold; /* 0x10C */
-    u8 unk10D;
-    u8 hasFrames;
-    s32 grid; /* 0x110 */
-    s32 blinkTime[2]; /* 0x114: off, on */
-    s32 blink; /* 0x11C: negative while it is off */
-    u8 everyTime; /* 0x120: a new frame each time, not every second one */
-    s32 order; /* 0x124: 1: any frame */
-    s32 unk128;
-    s32 unk12C;
-} PicKeys; /* 0x130 */
-
-typedef struct {
-    s32 kind;
-    PicState state; /* 0x10 */
-    PicKeys keys; /* 0x60 */
-    s32 frameNum; /* 0x190 */
-    s32 frame;
-    s32 timer; /* 0x198 */
-    u8 loops;
-    s32 num; /* 0x1A0: in the first part: how many there are */
-    f32 end; /* 0x1A4 */
-    s32 stretch;
-} PicPart; /* 0x1B0 */
-
-typedef struct {
-    PicPart part[PIC_PART_MAX];
-    TexEntry *tex; /* 0x21C0 */
-    f32 end;
-    f32 time; /* 0x21C8 */
-    u8 num;
-    f32 scale; /* 0x21D0 */
-    s32 unk21D4;
-    u8 unk21D8;
-    u8 loops;
-    u8 isOn;
-} __attribute__((aligned(16))) PicAnim; /* 0x21E0 */
-
-/* An animation in a file. */
-typedef struct {
-    VuVec unk0;
-    PicPart part[PIC_PART_MAX]; /* 0x10 */
-    f32 time; /* 0x21D0 */
-    f32 end;
-    u8 num; /* 0x21D8: in the first one: how many there are */
-    u8 unk21D9[3];
-    u8 isShown;
-    u8 isOn;
-} PicClip; /* 0x21E0 */
-
-typedef struct {
-    PicClip clip[PIC_CLIP_MAX];
-    u8 num; /* 0x10F00 */
-    f32 scale[PIC_CLIP_MAX];
-} PicBank;
-
-/* One animation out of a file, with its own time. */
-typedef struct {
-    PicClip clip;
-    f32 scale; /* 0x21E0 */
-    u8 idx;
-    u8 isOn;
-    TexEntry *tex; /* 0x21E8 */
-} PicPlayer; /* 0x21F0 */
-
 f32 func_0030D3C0(f32 x); /* floorf */
 void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max); /* sceVu0ClampVector (guess) */
@@ -143,9 +39,9 @@ void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) 
 void func_00312EC0(IVec4 *out, VuMtx mtx, VuVec *in, s32 num, s32 mode); /* sceVu0RotTransPersN (guess) */
 void func_0029C8A8(void);
 void func_0029D5B0(VuMtx out);
-s32 func_001E4FB8(PicAnim *anim, PicPart *part); /* stretches a part's times, 0: it is over */
-void func_001E65C8(f32 *out, TexEntry *tex, u8 idx); /* gets the size of a picture */
-void func_001E6400(VuVec *pos, f32 *stA, f32 *stB, u8 r, u8 g, u8 b, u8 a, s32 blend, s32 unused, u64 tex0, s32 z,
+s32 PicAnim_StretchPart(PicAnim *anim, PicPart *part); /* stretches a part's times, 0: it is over */
+void PicTex_GetSize(f32 *out, TexEntry *tex, u8 idx); /* gets the size of a picture */
+void Pic_DrawQuad(VuVec *pos, f32 *stA, f32 *stB, u8 r, u8 g, u8 b, u8 a, s32 blend, s32 unused, u64 tex0, s32 z,
                    u8 isFront);
 void func_001F23B8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 shiftY, u32 width, u32 height, f32 dist,
                    s32 unused, u32 scale, f32 left, f32 top, f32 right, f32 bottom, f32 angle, s32 unused2, s32 blend,
@@ -739,7 +635,7 @@ void PicPart_Step(PicPart *part, PicAnim *anim, f32 time) {
         return;
     }
     if (part->keys.end <= time) {
-        if (!func_001E4FB8(anim, part)) {
+        if (!PicAnim_StretchPart(anim, part)) {
             return;
         }
     }
@@ -825,7 +721,7 @@ void PicPart_DrawDir(PicPart *part, f32 *dir, TexEntry *tex, f32 scale, u8 isFro
     f32 high;
     f32 low;
 
-    func_001E65C8(texSize, tex, part->state.tex);
+    PicTex_GetSize(texSize, tex, part->state.tex);
     high = (texSize[0] - 1.0f) / texSize[0];
     low = 1.0f / texSize[1];
     if (part->keys.hasFrames) {
@@ -892,7 +788,7 @@ void PicPart_DrawDir4(PicPart *part, f32 *dir, f32 scale, TexEntry *tex, u8 isFr
     f32 low;
     s32 i;
 
-    func_001E65C8(texSize, tex, part->state.tex);
+    PicTex_GetSize(texSize, tex, part->state.tex);
     high = (texSize[0] - 1.0f) / texSize[0];
     low = 1.0f / texSize[1];
     COPY_VEC(front, dir)
@@ -1059,7 +955,7 @@ void PicState_Draw(PicState state, PicKeys keys, TexEntry *tex, s32 frame, f32 s
     f32 high;
     f32 low;
 
-    func_001E65C8(texSize, tex, state.tex);
+    PicTex_GetSize(texSize, tex, state.tex);
     high = (texSize[0] - 1.0f) / texSize[0];
     low = 1.0f / texSize[1];
     sceVu0ScaleVector(size, state.size, scale);
@@ -1105,7 +1001,7 @@ void PicState_DrawNear(PicState state, PicKeys keys, TexEntry *tex, s32 frame, f
     f32 high;
     f32 low;
 
-    func_001E65C8(texSize, tex, state.tex);
+    PicTex_GetSize(texSize, tex, state.tex);
     high = (texSize[0] - 1.0f) / texSize[0];
     low = 1.0f / texSize[1];
     sceVu0ScaleVector(size, state.size, scale);
@@ -1153,7 +1049,7 @@ void PicState_DrawAt(PicState state, PicKeys keys, s32 frame, TexEntry *tex, f32
     f32 high;
     f32 low;
 
-    func_001E65C8(texSize, tex, state.tex);
+    PicTex_GetSize(texSize, tex, state.tex);
     high = (texSize[0] - 1.0f) / texSize[0];
     low = 1.0f / texSize[1];
     sceVu0ScaleVector(size, state.size, scale);
@@ -1198,7 +1094,7 @@ void PicState_Draw4(PicState state, PicKeys keys, TexEntry *tex, f32 scale, u8 i
     VuVec edge;
     s32 i;
 
-    func_001E65C8(texSize, tex, state.tex);
+    PicTex_GetSize(texSize, tex, state.tex);
     edge[0] = (texSize[0] - 1.0f) / texSize[0];
     edge[1] = 1.0f / texSize[1];
     sceVu0ScaleVector(size, state.size, scale * 0.5f);
@@ -1241,7 +1137,7 @@ void PicState_DrawNear4(PicState state, PicKeys keys, TexEntry *tex, f32 scale, 
     VuVec edge;
     s32 i;
 
-    func_001E65C8(texSize, tex, state.tex);
+    PicTex_GetSize(texSize, tex, state.tex);
     edge[0] = (texSize[0] - 1.0f) / texSize[0];
     edge[1] = 1.0f / texSize[1];
     sceVu0ScaleVector(size, state.size, scale);
@@ -1339,7 +1235,7 @@ void PicState_DrawDir(PicState state, PicKeys keys, f32 *pos, f32 *size, f32 *di
     quad[2][3] = 1.0f;
     quad[3][3] = 1.0f;
     depth = (screen[0][2] + screen[1][2] + screen[2][2] + screen[3][2]) >> 10;
-    func_001E6400(quad, stA, stB, (u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3],
+    Pic_DrawQuad(quad, stA, stB, (u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3],
                   state.blend, -1, tex0, depth, isFront);
 }
 
@@ -1430,7 +1326,7 @@ void Pic_DrawRectAt(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, s32 shiftX, s32
     if (!hasDepth) {
         *depth = screen[0][2] >> 8;
     }
-    func_001E6400(quad, stA, stB, r, g, b, a, blend, 0, tex->tex0, *depth, isFront);
+    Pic_DrawQuad(quad, stA, stB, r, g, b, a, blend, 0, tex->tex0, *depth, isFront);
 }
 
 /* Draws nothing. */
@@ -1488,5 +1384,5 @@ void Pic_DrawRect(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 he
     Vu0Cur_ProjectPoint(screen[0], quad[0], 1);
     SET_ST(stA, left, top, left, bottom)
     SET_ST(stB, right, top, right, bottom)
-    func_001E6400(quad, stA, stB, r, g, b, a, blend, 0, tex->tex0, screen[0][2] >> 8, isFront);
+    Pic_DrawQuad(quad, stA, stB, r, g, b, a, blend, 0, tex->tex0, screen[0][2] >> 8, isFront);
 }

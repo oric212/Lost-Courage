@@ -28,9 +28,9 @@ void HitSpark_Emit3(f32 *pos, s32 arg1);
 void HitSpark_EmitByDist(f32 *pos, s32 arg1);
 void BlastObj_SetStageTri(EftTask *task, ColTri *tri);
 void StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 scale);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F3710(EftTask *task, s32 flag);
 void func_001F3720(EftTask *task, f32 *pos);
 void func_00208DE8(s32 side, f32 *pos, s32 arg2);
@@ -43,7 +43,7 @@ EffectWork *gEftHit = NULL;
 EftHitArena *gEftHitArena = NULL;
 
 void EftHit_Init(void) {
-    gEftHit = func_001EBEB8(func_001EBFD8(), sizeof(EffectWork));
+    gEftHit = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EffectWork));
     memset(gEftHit, 0, sizeof(EffectWork));
     EftHitArena_Init();
 }
@@ -51,7 +51,7 @@ void EftHit_Init(void) {
 void EftHit_Term(void) {
     EftHitArena_Term();
     if (gEftHit != NULL) {
-        func_001EBF50(func_001EBFD8(), gEftHit);
+        EftHeap_Free(EftHeap_GetCur(), gEftHit);
         gEftHit = NULL;
     }
 }
@@ -579,21 +579,21 @@ s32 EftHit_CalcResult(Effect *effect) {
 }
 
 void EftHitArena_Init(void) {
-    gEftHitArena = func_001EBEB8(func_001EBFD8(), sizeof(EftHitArena));
+    gEftHitArena = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftHitArena));
     memset(gEftHitArena, 0, sizeof(EftHitArena));
     gEftHitArena->size = ARENA_SIZE;
-    gEftHitArena->base = func_001EBEB8(func_001EBFD8(), gEftHitArena->size);
+    gEftHitArena->base = EftHeap_Alloc(EftHeap_GetCur(), gEftHitArena->size);
     memset(gEftHitArena->base, 0, gEftHitArena->size);
     gEftHitArena->cur = gEftHitArena->base;
 }
 
 void EftHitArena_Term(void) {
     if (gEftHitArena->base != NULL) {
-        func_001EBF50(func_001EBFD8(), gEftHitArena->base);
+        EftHeap_Free(EftHeap_GetCur(), gEftHitArena->base);
         gEftHitArena->base = NULL;
     }
     if (gEftHitArena != NULL) {
-        func_001EBF50(func_001EBFD8(), gEftHitArena);
+        EftHeap_Free(EftHeap_GetCur(), gEftHitArena);
         gEftHitArena = NULL;
     }
 }

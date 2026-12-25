@@ -100,13 +100,13 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EC310(EftModel *model, VuMtx mtx);
-void func_001EC328(EftModel *model, EftModel *from); /* a copy (guess) */
-void func_001EC448(EftModel *model, u8 r, u8 g, u8 b, u8 a);
-void func_001EC460(EftModel *model); /* draws it (guess) */
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftModel_SetMtx(EftModel *model, VuMtx mtx);
+void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
+void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
+void EftModel_Draw(EftModel *model); /* draws it (guess) */
 void func_001F3738(EftTask *task, s32 flags);
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
@@ -270,13 +270,13 @@ void Rope_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 }
 
 void RopeSet_Init(EftTask *task, void *param) {
-    gRope = func_001EBEB8(func_001EBFD8(), sizeof(RopeSet));
+    gRope = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RopeSet));
     gRope->group = NULL;
     gRope->group = func_001F3048(task, ROPE_MAX, sizeof(RopeWork));
 }
 
 void RopeSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gRope);
+    EftHeap_Free(EftHeap_GetCur(), gRope);
     gRope = NULL;
 }
 
@@ -515,9 +515,9 @@ void Rope_SetModel(RopeSet *set, RopeWork *work, s32 flags, f32 scale, f32 heigh
     VuMtx m;
 
     sceVu0UnitMatrix(m);
-    func_001EC328(&model->model, work->param.model);
+    EftModel_Copy(&model->model, work->param.model);
     func_00312698(m, m, work->pos);
-    func_001EC310(&model->model, m);
+    EftModel_SetMtx(&model->model, m);
     model->heightMin = heightMin;
     model->roll = Mathf_WrapAngle(rand() / RAND_RANGE * TWO_PI);
     model->rollStep = 1.0f;
@@ -596,7 +596,7 @@ void Rope_UpdateModel(EftTask *task) {
             model->roll = Mathf_WrapAngle(model->roll - model->rollStep);
         }
         model->spin = Mathf_WrapAngle(model->spin - model->spinStep);
-        func_001EC448(&model->model, 0x80, 0x80, 0x80, model->alpha);
+        EftModel_SetColor(&model->model, 0x80, 0x80, 0x80, model->alpha);
         if (work->flags & ROPE_HOLDS) {
             Rope_PlaceModelHeld(work);
         } else {
@@ -623,7 +623,7 @@ void Rope_DrawModel(EftTask *task) {
         if (!(model->flags & MODEL_ON)) {
             return;
         }
-        func_001EC460(&model->model);
+        EftModel_Draw(&model->model);
     }
 }
 
@@ -688,7 +688,7 @@ void Rope_PlaceModel(RopeWork *work) {
         sceVu0MulMatrix(m, turn, m);
     }
     func_00312698(m, m, work->pos);
-    func_001EC310(&model->model, m);
+    EftModel_SetMtx(&model->model, m);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/battle/rope", Rope_PlaceModel);
@@ -720,7 +720,7 @@ void Rope_PlaceModelHeld(RopeWork *work) {
     sceVu0MulMatrix(turn, tilt, turn);
     sceVu0MulMatrix(m, m, turn);
     func_00312698(m, m, work->pos);
-    func_001EC310(&model->model, m);
+    EftModel_SetMtx(&model->model, m);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/battle/rope", Rope_PlaceModelHeld);

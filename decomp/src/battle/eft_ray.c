@@ -93,9 +93,9 @@ typedef struct {
     EftGroup *group;
 } RayBundleWork;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
 void func_0029D920(VuMtx mtx);
@@ -234,14 +234,14 @@ void EftRay_RemoveTex(s32 idx) {
 }
 
 void EftRay_Init(EftTask *task, void *param) {
-    gEftRay = func_001EBEB8(func_001EBFD8(), sizeof(RayWork));
+    gEftRay = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RayWork));
     memset(gEftRay, 0, sizeof(RayWork));
     gEftRay->group = func_001F3048(task, RAY_TASK_NUM, sizeof(Ray));
 }
 
 void EftRay_Term(EftTask *task) {
     if (gEftRay != NULL) {
-        func_001EBF50(func_001EBFD8(), gEftRay);
+        EftHeap_Free(EftHeap_GetCur(), gEftRay);
         gEftRay = NULL;
     }
 }
@@ -586,13 +586,13 @@ void EftRayBundle_SetSize(EftTask **slot, f32 size) {
 }
 
 void EftRayBundle_Init(EftTask *task, void *param) {
-    gEftRayBundle = func_001EBEB8(func_001EBFD8(), sizeof(RayBundleWork));
+    gEftRayBundle = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RayBundleWork));
     gEftRayBundle->group = NULL;
     gEftRayBundle->group = func_001F3048(task, BUNDLE_TASK_NUM, sizeof(RayBundle));
 }
 
 void EftRayBundle_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gEftRayBundle);
+    EftHeap_Free(EftHeap_GetCur(), gEftRayBundle);
     gEftRayBundle = NULL;
 }
 

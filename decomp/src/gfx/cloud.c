@@ -40,9 +40,9 @@ typedef struct {
     VuVec pos;
 } CloudCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 s32 func_00276D00(void);
 u64 *func_0028B1A8(void);
 void func_0028B1C0(u64 *end);
@@ -56,13 +56,13 @@ void Cloud_SendTextures(s32 hasAlpha, s32 func);
 void Cloud_Load(void);
 
 void Cloud_Init(EftTask *task, void *param) {
-    gCloud = func_001EBEB8(func_001EBFD8(), sizeof(CloudWork));
+    gCloud = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CloudWork));
     memset(gCloud, 0, sizeof(CloudWork));
     Cloud_Load();
 }
 
 void Cloud_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gCloud);
+    EftHeap_Free(EftHeap_GetCur(), gCloud);
     gCloud = NULL;
 }
 
@@ -136,9 +136,9 @@ void Cloud_Draw(void) {
         mtx[3][2] = 0.0f;
     }
     func_001EC3A0(&gCloud->model, 1);
-    func_001EC440(&gCloud->model, gCloud->range);
-    func_001EC420(&gCloud->model, gCloud->s, gCloud->t);
-    func_001EC310(&gCloud->model, mtx);
+    EftModel_SetRange(&gCloud->model, gCloud->range);
+    EftModel_SetScroll(&gCloud->model, gCloud->s, gCloud->t);
+    EftModel_SetMtx(&gCloud->model, mtx);
     func_001EC488(&gCloud->model, 1);
 }
 
@@ -199,7 +199,7 @@ void Cloud_Load(void) {
     gCloud->dir[0] = dir[0];
     gCloud->dir[1] = dir[2];
     func_001F3DC8(&gCloud->tex, tex);
-    func_001EC288(&gCloud->model, data);
-    func_001EC308(&gCloud->model, &gCloud->tex);
+    EftModel_Init(&gCloud->model, data);
+    EftModel_SetTex(&gCloud->model, &gCloud->tex);
     func_001EC378(&gCloud->model, 1);
 }

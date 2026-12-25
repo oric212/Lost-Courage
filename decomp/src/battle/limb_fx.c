@@ -73,7 +73,7 @@ void LimbFxSet_Init(EftTask *task, void *param) {
     LimbSet *set;
     s32 i;
 
-    gLimbFx = func_001EBEB8(func_001EBFD8(), sizeof(LimbSet));
+    gLimbFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LimbSet));
     memset(gLimbFx, 0, sizeof(LimbSet));
     gLimbFx->first = NULL;
     gLimbFx->last = NULL;
@@ -106,7 +106,7 @@ void LimbFxSet_Reset(EftTask *task) {
 }
 
 void LimbFxSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gLimbFx);
+    EftHeap_Free(EftHeap_GetCur(), gLimbFx);
     gLimbFx = NULL;
 }
 

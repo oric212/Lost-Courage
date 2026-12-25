@@ -1,0 +1,10 @@
+// Objects of 0x1520 bytes among the scene's characters; the effects create and delete them, and give them a matrix.
+EftObj_Create = 0x001EDB20; // type:func // guess
+EftObj_Delete = 0x001EDBA8; // type:func // guess
+EftObj_Show = 0x001EDBD8; // type:func // guess
+EftObj_SetFlag10 = 0x001EDC20; // type:func // guess
+EftObj_SetAnim = 0x001EDC68; // type:func // guess
+EftObj_SetPos = 0x001EDCB8; // type:func // guess
+EftObj_Update = 0x001EDCE8; // type:func // guess
+EftObj_SetAngles = 0x001EDD10; // type:func // guess
+EftObj_SetMtx = 0x001EDD40; // type:func // guess

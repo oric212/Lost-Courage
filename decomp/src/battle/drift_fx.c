@@ -37,10 +37,10 @@ typedef struct {
     DriftParam param; /* 0x50 */
 } DriftWork; /* 0x70 */
 
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 s32 func_001264F0(s32 side);
-void func_001F00A8(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, s32 width, s32 height, s32 arg8, s32 arg9,
+void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, s32 width, s32 height, s32 arg8, s32 arg9,
                    s32 argA, s32 argB, s32 argC, s32 argD, TexSet *tex);
 
 EftTask *DriftFx_Create(void *param);
@@ -69,7 +69,7 @@ void DriftSet_Init(EftTask *task, void *param) {
 }
 
 void DriftSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gDriftSet);
+    EftHeap_Free(EftHeap_GetCur(), gDriftSet);
     gDriftSet = NULL;
 }
 
@@ -113,6 +113,6 @@ void DriftFx_Update(EftTask *task) {
 void DriftFx_Draw(EftTask *task) {
     DriftWork *work = task->work;
 
-    func_001F00A8(work->pos[0], work->pos[1], work->pos[2], 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0, 0, 0x20, 0x20, 0, 0,
+    Prim_DrawSceneRect(work->pos[0], work->pos[1], work->pos[2], 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0, 0, 0x20, 0x20, 0, 0,
                   work->tex);
 }

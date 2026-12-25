@@ -109,9 +109,9 @@ typedef struct {
     u64 unused;
 } PacketStrip; /* 0x80 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F3B10(BubbleTex *tex, s32 arg1, s32 arg2);
 void func_001F3DC8(BubbleTex *tex, void *file);
 f32 func_00207EE8(s32 side);
@@ -186,15 +186,15 @@ void Bubble_Stub(Effect *effect) {
 
 void Bubble_Init(EftTask *task, void *param) {
     if (gBubble == NULL) {
-        gBubble = func_001EBEB8(func_001EBFD8(), sizeof(BubbleWork));
+        gBubble = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BubbleWork));
         memset(gBubble, 0, sizeof(BubbleWork));
     }
     if (gBubble->side == NULL) {
-        gBubble->side = func_001EBEB8(func_001EBFD8(), SIDE_NUM * sizeof(BubbleSide));
+        gBubble->side = EftHeap_Alloc(EftHeap_GetCur(), SIDE_NUM * sizeof(BubbleSide));
         memset(gBubble->side, 0, SIDE_NUM * sizeof(BubbleSide));
     }
     if (gBubble->pool == NULL) {
-        gBubble->pool = func_001EBEB8(func_001EBFD8(), BUBBLE_NUM * sizeof(Bubble));
+        gBubble->pool = EftHeap_Alloc(EftHeap_GetCur(), BUBBLE_NUM * sizeof(Bubble));
         memset(gBubble->pool, 0, BUBBLE_NUM * sizeof(Bubble));
     }
     func_001F3DC8(gBubble->tex, BtlScene_GetCommonEntry(0xED));
@@ -202,15 +202,15 @@ void Bubble_Init(EftTask *task, void *param) {
 
 void Bubble_Term(EftTask *task) {
     if (gBubble->pool != NULL) {
-        func_001EBF50(func_001EBFD8(), gBubble->pool);
+        EftHeap_Free(EftHeap_GetCur(), gBubble->pool);
         gBubble->pool = NULL;
     }
     if (gBubble->side != NULL) {
-        func_001EBF50(func_001EBFD8(), gBubble->side);
+        EftHeap_Free(EftHeap_GetCur(), gBubble->side);
         gBubble->side = NULL;
     }
     if (gBubble != NULL) {
-        func_001EBF50(func_001EBFD8(), gBubble);
+        EftHeap_Free(EftHeap_GetCur(), gBubble);
         gBubble = NULL;
     }
 }

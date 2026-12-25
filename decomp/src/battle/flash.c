@@ -820,9 +820,9 @@ void FlashSet_Init(EftTask *task, void *param) {
     FlashTex *tex;
     s32 i;
 
-    gFlash = func_001EBEB8(func_001EBFD8(), sizeof(FlashSet));
+    gFlash = EftHeap_Alloc(EftHeap_GetCur(), sizeof(FlashSet));
     memset(gFlash, 0, sizeof(FlashSet));
-    gFlash->part = func_001EBEB8(func_001EBFD8(), sizeof(FlashPart) * FLASH_PART_MAX);
+    gFlash->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(FlashPart) * FLASH_PART_MAX);
     memset(gFlash->part, 0, sizeof(FlashPart) * FLASH_PART_MAX);
     tex = &gFlash->tex[0];
     tex->file = BtlScene_GetCommonEntry(COMMON_FILE_TEX);
@@ -836,8 +836,8 @@ void FlashSet_Init(EftTask *task, void *param) {
 }
 
 void FlashSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gFlash->part);
-    func_001EBF50(func_001EBFD8(), gFlash);
+    EftHeap_Free(EftHeap_GetCur(), gFlash->part);
+    EftHeap_Free(EftHeap_GetCur(), gFlash);
     gFlash = NULL;
 }
 

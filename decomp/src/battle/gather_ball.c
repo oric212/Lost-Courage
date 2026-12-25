@@ -44,9 +44,9 @@ typedef struct {
     EftTask *task[SIDE_NUM];
 } GatherBallSet;
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3738(EftTask *task, s32 flags);
 void func_00208798(s32 side, f32 *pos);
 s32 func_0020A0A8(s32 side);
@@ -165,13 +165,13 @@ void GatherBall_TaskDraw(EftTask *task) {
 }
 
 void GatherBall_Init(EftTask *task, void *param) {
-    gGatherBall = func_001EBEB8(func_001EBFD8(), sizeof(GatherBallSet));
+    gGatherBall = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GatherBallSet));
     memset(gGatherBall, 0, sizeof(GatherBallSet));
     gGatherBallGroup = func_001F3048(task, SIDE_NUM, sizeof(GatherBall));
 }
 
 void GatherBall_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gGatherBall);
+    EftHeap_Free(EftHeap_GetCur(), gGatherBall);
     gGatherBall = NULL;
 }
 

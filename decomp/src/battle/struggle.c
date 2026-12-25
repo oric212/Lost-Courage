@@ -176,9 +176,9 @@ typedef struct {
 } GlowParam; /* 0x40 */
 
 s32 rand(void);
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3F28(FxTexB *tex, void *file);
 void func_001F3FD8(FxTexD *tex, void *file);
 f32 func_0020A150(void); /* who pushes harder, -1 to 1 (guess) */
@@ -202,14 +202,14 @@ void Glow_Stop(void *task);
 void Glow_SetPos(void *task, f32 *pos);
 void Glow_SetDir(void *task, f32 *dir);
 void Glow_SetKind(void *task, s32 kind);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7208(s32 *model, s32 kind);
-void func_001E72C8(s32 *model, f32 *color);
-void func_001E72F8(s32 *model, f32 *dir);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 kind);
+void PicRef_Nothing(s32 *model, f32 *color);
+void PicRef_SetDir(s32 *model, f32 *dir);
 
 void StruggleSet_Update(EftTask *task);
 void StruggleSet_Init(EftTask *task, void *param);
@@ -410,7 +410,7 @@ f32 Struggle_GetNearDist(void) {
 }
 
 void StruggleSet_Init(EftTask *task, void *param) {
-    gStruggle = func_001EBEB8(func_001EBFD8(), sizeof(StruggleSet));
+    gStruggle = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StruggleSet));
     memset(gStruggle, 0, sizeof(StruggleSet));
     gStruggle->group = func_001F3048(task, 1, sizeof(StruggleWork));
     Struggle_InitFiles();
@@ -418,7 +418,7 @@ void StruggleSet_Init(EftTask *task, void *param) {
 
 void StruggleSet_Term(EftTask *task) {
     if (gStruggle != NULL) {
-        func_001EBF50(func_001EBFD8(), gStruggle);
+        EftHeap_Free(EftHeap_GetCur(), gStruggle);
         gStruggle = NULL;
     }
 }
@@ -607,7 +607,7 @@ void Struggle_AddFx(EftTask *task) {
     }
     kind = &files->kind[work->kind];
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7070(&work->model[i]);
+        PicRef_Init(&work->model[i]);
     }
     for (i = 0; i < JET_NUM; i++) {
         JetParam param;
@@ -635,8 +635,8 @@ void Struggle_AddFx(EftTask *task) {
         VuVec pos;
 
         Vec4_Copy(pos, work->pos);
-        func_001E70B0(&work->model[idx], kind->modelFile, scale, 0, 0, 0, pos, &kind->model.tex, 0);
-        func_001E7208(&work->model[idx], 2);
+        PicRef_Create(&work->model[idx], kind->modelFile, scale, 0, 0, 0, pos, &kind->model.tex, 0);
+        PicRef_SetStopKind(&work->model[idx], 2);
     }
     {
         LightParam param;
@@ -677,10 +677,10 @@ void Struggle_EndFx(EftTask *task) {
         }
     }
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E71D8(&work->model[i], 15);
+        PicRef_SetRest(&work->model[i], 15);
     }
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7078(&work->model[i]);
+        PicRef_Free(&work->model[i]);
     }
     if (work->light != NULL) {
         ArcFx_Stop(work->light);
@@ -720,7 +720,7 @@ void Struggle_MoveFx(EftTask *task) {
         VuVec to;
 
         Vec4_Copy(at, work->pos);
-        func_001E70B0(&work->model[idx], kind->modelFile, scale, 0, 0, 4, at, &kind->model.tex, 0);
+        PicRef_Create(&work->model[idx], kind->modelFile, scale, 0, 0, 4, at, &kind->model.tex, 0);
         Vec4_Sub(dir, work->param.effect[0].from, work->param.effect[0].pos);
         Vec3_Normalize(dir, dir);
         to[0] = dir[0] + RAND_AROUND(SPREAD);
@@ -728,15 +728,15 @@ void Struggle_MoveFx(EftTask *task) {
         to[2] = dir[2] + RAND_AROUND(SPREAD);
         to[3] = 1.0f;
         Vec3_Normalize(to, to);
-        func_001E72F8(&work->model[idx], to);
-        func_001E7208(&work->model[idx], 2);
+        PicRef_SetDir(&work->model[idx], to);
+        PicRef_SetStopKind(&work->model[idx], 2);
     }
     Vec4_Copy(pos, work->pos);
     ArcFx_SetPos(work->light, pos);
     Glow_SetPos(work->glow, work->pos);
     Glow_SetDir(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7178(&work->model[i]);
+        PicRef_Update(&work->model[i]);
     }
 }
 
@@ -768,7 +768,7 @@ void Struggle_MoveSceneFx(EftTask *task) {
         VuVec to;
 
         Vec4_Copy(at, work->pos);
-        func_001E70B0(&work->model[idx], kind->modelFile, scale, 0, 0, 5, at, &kind->model.tex, 0);
+        PicRef_Create(&work->model[idx], kind->modelFile, scale, 0, 0, 5, at, &kind->model.tex, 0);
         Vec4_Sub(dir, work->param.effect[0].from, work->param.effect[0].pos);
         Vec3_Normalize(dir, dir);
         to[0] = dir[0] + RAND_AROUND(SPREAD);
@@ -776,19 +776,19 @@ void Struggle_MoveSceneFx(EftTask *task) {
         to[2] = dir[2] + RAND_AROUND(SPREAD);
         to[3] = 1.0f;
         Vec3_Normalize(to, to);
-        func_001E72F8(&work->model[idx], to);
+        PicRef_SetDir(&work->model[idx], to);
         {
             VuVec color = { 64.0f, 64.0f, 64.0f, 32.0f };
 
-            func_001E72C8(&work->model[idx], color);
+            PicRef_Nothing(&work->model[idx], color);
         }
-        func_001E7208(&work->model[idx], 2);
+        PicRef_SetStopKind(&work->model[idx], 2);
     }
     Vec4_Copy(pos, work->pos);
     ArcFx_SetPos(work->light, pos);
     Glow_SetPos(work->glow, work->pos);
     Glow_SetDir(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7178(&work->model[i]);
+        PicRef_Update(&work->model[i]);
     }
 }

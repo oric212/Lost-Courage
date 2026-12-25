@@ -87,10 +87,10 @@ typedef struct {
 
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-void func_001EEDB8(f32 *out, f32 *in, f32 length); /* gives a vector a length */
-void func_001EEDE8(s32 side, f32 *out); /* from the fighter to the opponent */
-f32 func_001EEE50(void); /* square of the distance between the fighters */
-f32 func_001EEF18(f32 a, f32 b, f32 t);
+void EftMath_SetLength(f32 *out, f32 *in, f32 length); /* gives a vector a length */
+void EftMath_GetToOpponent(s32 side, f32 *out); /* from the fighter to the opponent */
+f32 EftMath_GetFighterDistSq(void); /* square of the distance between the fighters */
+f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void func_00208860(s32 side, f32 *pos);
 s32 func_0020A440(s32 side);
 void *func_00211288(s32 side); /* the fighter in play */
@@ -153,7 +153,7 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                 if (time != cmd->start) {
                     t = (f32)(time - cmd->start) / (f32)(cmd->end - cmd->start);
                 }
-                ball->curTurn = func_001EEF18(from, to, t);
+                ball->curTurn = EftMath_Lerp(from, to, t);
                 break;
             }
             case CMD_SPEED: {
@@ -164,7 +164,7 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                 if (time != cmd->start) {
                     t = (f32)(time - cmd->start) / (f32)(cmd->end - cmd->start);
                 }
-                ball->curSpeed = func_001EEF18(from, to, t);
+                ball->curSpeed = EftMath_Lerp(from, to, t);
                 break;
             }
             case CMD_AIM:
@@ -179,9 +179,9 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                     f32 distSq;
                     f32 dist;
 
-                    func_001EEDE8(slot->req.side, offset);
+                    EftMath_GetToOpponent(slot->req.side, offset);
                     distSq = Vec3_LengthSq(offset);
-                    func_001EEDB8(offset, offset, (distSq < cmd->a * cmd->a ? sqrtf(distSq) : (f32)cmd->a) * -0.5f);
+                    EftMath_SetLength(offset, offset, (distSq < cmd->a * cmd->a ? sqrtf(distSq) : (f32)cmd->a) * -0.5f);
                     spread = cmd->a;
                 }
                 offset[0] += Rand_FloatRange(-spread, spread);
@@ -190,16 +190,16 @@ void ShotRush_UpdateBall(RushBallParam *param, RushBall *ball, s32 time) {
                 break;
             case CMD_BEHIND: {
                 f32 *offset = work->offset[param->idx];
-                func_001EEDE8(slot->req.side, offset);
+                EftMath_GetToOpponent(slot->req.side, offset);
                 offset[1] = 0.0f;
-                func_001EEDB8(offset, offset, -1000.0f);
+                EftMath_SetLength(offset, offset, -1000.0f);
                 break;
             }
             case CMD_ABOVE: {
                 f32 *offset = work->offset[param->idx];
-                func_001EEDE8(slot->req.side, offset);
+                EftMath_GetToOpponent(slot->req.side, offset);
                 offset[1] = 0.0f;
-                func_001EEDB8(offset, offset, -1000.0f);
+                EftMath_SetLength(offset, offset, -1000.0f);
                 Vec3_Normalize(back, ball->pos);
                 back[1] = 0.0f;
                 Vec4_Scale(back, back, -400.0f);
@@ -354,7 +354,7 @@ void ShotRush_Fire(EftTask *task) {
     EftAim_GetDirOnce(slot, param.ball.dir, work->path, slot->req.side);
     num = slot->def->num;
     spread = ShotFx_GetSpread(&group->fx);
-    dist = func_001EEE50();
+    dist = EftMath_GetFighterDistSq();
     yawRange = DEG(10.0f);
     pitchRange = DEG(10.0f);
     yawJitter = DEG(1.0f);
@@ -375,7 +375,7 @@ void ShotRush_Fire(EftTask *task) {
         pitchRange *= 0.1f;
     } else if (dist < 250000.0f) {
         if (dist > 10000.0f) {
-            scale = func_001EEF18(0.5f, 1.0f, (dist - 10000.0f) / 240000.0f);
+            scale = EftMath_Lerp(0.5f, 1.0f, (dist - 10000.0f) / 240000.0f);
             yawRange *= scale;
             pitchRange *= scale;
         } else {
@@ -459,9 +459,9 @@ void ShotRush_Fire(EftTask *task) {
         f32 distSq;
         f32 radius;
 
-        func_001EEDE8(slot->req.side, to);
+        EftMath_GetToOpponent(slot->req.side, to);
         to[1] = 0.0f;
-        func_001EEDB8(to, to, 800.0f);
+        EftMath_SetLength(to, to, 800.0f);
         func_00208860(slot->req.side, pos);
         pos[1] = 0.0f;
         Vec4_Add(to, to, pos);

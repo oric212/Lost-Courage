@@ -1506,16 +1506,16 @@ void Comet_Draw(EftTask *task) {
 }
 
 void CometMain_Init(EftTask *task, void *param) {
-    gComet = func_001EBEB8(func_001EBFD8(), sizeof(CometMain));
+    gComet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CometMain));
     memset(gComet, 0, sizeof(CometMain));
-    gComet->part = func_001EBEB8(func_001EBFD8(), sizeof(CometPart) * COMET_PART_MAX);
+    gComet->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CometPart) * COMET_PART_MAX);
     memset(gComet->part, 0, sizeof(CometPart) * COMET_PART_MAX);
     gCometGroup = func_001F3048(task, COMET_MAX, sizeof(CometWork));
 }
 
 void CometMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gComet->part);
-    func_001EBF50(func_001EBFD8(), gComet);
+    EftHeap_Free(EftHeap_GetCur(), gComet->part);
+    EftHeap_Free(EftHeap_GetCur(), gComet);
     gComet = NULL;
 }
 

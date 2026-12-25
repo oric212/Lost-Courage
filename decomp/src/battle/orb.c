@@ -97,9 +97,9 @@ typedef struct {
 
 extern OrbModelWork *D_00387A40;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void Trail_SetPointMax(void *picture, s32 flags);
 void func_001F3738(EftTask *task, s32 flags);
 void func_00208798(s32 side, f32 *pos);
@@ -224,13 +224,13 @@ void Orb_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 }
 
 void OrbSet_Init(EftTask *task, void *param) {
-    gOrb = func_001EBEB8(func_001EBFD8(), sizeof(OrbSet));
+    gOrb = EftHeap_Alloc(EftHeap_GetCur(), sizeof(OrbSet));
     gOrb->group = NULL;
     gOrb->group = func_001F3048(task, ORB_MAX, sizeof(OrbWork));
 }
 
 void OrbSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gOrb);
+    EftHeap_Free(EftHeap_GetCur(), gOrb);
     gOrb = NULL;
 }
 

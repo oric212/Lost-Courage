@@ -54,8 +54,8 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 f32 func_00212970(void); /* 0 to 1, at random */
-void func_001EEDB8(f32 *out, f32 *in, f32 length); /* gives a vector a length */
-void func_001EEEF0(f32 *out, f32 *in);
+void EftMath_SetLength(f32 *out, f32 *in, f32 length); /* gives a vector a length */
+void EftMath_TurnY(f32 *out, f32 *in);
 s32 func_0020B3D0(s32 side); /* the other side */
 f32 func_0030D658(f32 x, f32 y); /* power */
 
@@ -162,9 +162,9 @@ void ShotRow_Fire(EftTask *task) {
                 length += step;
             }
             length *= work->firedNum % 2 * 2 - 1;
-            func_001EEEF0(ofs, work->move);
+            EftMath_TurnY(ofs, work->move);
             ofs[1] = 0.0f;
-            func_001EEDB8(ofs, ofs, length);
+            EftMath_SetLength(ofs, ofs, length);
             Vec3_Add(param.ball.from, param.ball.from, ofs);
             if (work->scatter != 0.0f) {
                 f32 range = slot->state->size * ShotFx_GetHitScale(&work->fx) * work->scatter;

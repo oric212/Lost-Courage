@@ -191,13 +191,13 @@ void LightTail_SetWidth(EftTask *task, f32 width) {
 }
 
 void LightTailSet_Init(EftTask *task, void *param) {
-    gLightTail = func_001EBEB8(func_001EBFD8(), sizeof(LightTailSet));
+    gLightTail = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LightTailSet));
     memset(gLightTail, 0, sizeof(LightTailSet));
     gLightTail->group = func_001F3048(task, TAIL_NUM, sizeof(LightTail));
 }
 
 void LightTailSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gLightTail);
+    EftHeap_Free(EftHeap_GetCur(), gLightTail);
     gLightTail = NULL;
 }
 

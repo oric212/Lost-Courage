@@ -82,9 +82,9 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 
 EftTask *Thrown_Create(CloudParam *param);
@@ -401,16 +401,16 @@ void ShotVolleySlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotVolleySlotWork));
     memset(group, 0, sizeof(ShotVolleySlotWork));
-    group->tex = func_001EBEB8(func_001EBFD8(), sizeof(TexSet));
-    group->model = func_001EBEB8(func_001EBFD8(), sizeof(EftModel));
+    group->tex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TexSet));
+    group->model = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftModel));
     memset(group->tex, 0, sizeof(TexSet));
     memset(group->model, 0, sizeof(EftModel));
     ShotFx_Load(slot, &group->fx);
     group->modelFile = BtlScene_GetPackEntry(slot->file, 0x17);
     group->texFile = BtlScene_GetPackEntry(slot->file, 0x18);
     func_001F3DC8(group->tex, group->texFile);
-    func_001EC288(group->model, group->modelFile);
-    func_001EC308(group->model, group->tex);
+    EftModel_Init(group->model, group->modelFile);
+    EftModel_SetTex(group->model, group->tex);
     func_001EC370(group->model, 0);
     func_001F3048(task, 3, sizeof(ShotVolleyWork));
 }
@@ -418,8 +418,8 @@ void ShotVolleySlot_Init(EftTask *task, void *param) {
 void ShotVolleySlot_Term(EftTask *task) {
     ShotVolleySlotWork *group = task->work;
 
-    func_001EBF50(func_001EBFD8(), group->tex);
-    func_001EBF50(func_001EBFD8(), group->model);
+    EftHeap_Free(EftHeap_GetCur(), group->tex);
+    EftHeap_Free(EftHeap_GetCur(), group->model);
     ShotFx_Unload(&group->fx);
 }
 

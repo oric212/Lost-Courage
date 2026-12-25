@@ -61,7 +61,7 @@ EftClass gViewVeilClass = { ViewVeil_Update, ViewVeil_Init, ViewVeil_Term, NULL,
 ViewVeil *gViewVeil = NULL;
 
 void ViewVeil_Init(EftTask *task, void *param) {
-    gViewVeil = func_001EBEB8(func_001EBFD8(), sizeof(ViewVeil));
+    gViewVeil = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ViewVeil));
     memset(gViewVeil, 0, sizeof(ViewVeil));
     gViewVeil->flags |= VEIL_READY;
 }
@@ -94,7 +94,7 @@ void ViewVeil_Draw(EftTask *task) {
 }
 
 void ViewVeil_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gViewVeil);
+    EftHeap_Free(EftHeap_GetCur(), gViewVeil);
     gViewVeil = NULL;
 }
 

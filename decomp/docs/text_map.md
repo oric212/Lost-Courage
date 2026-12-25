@@ -189,11 +189,19 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1DDEA0 | 0x1DF458 | `src/battle/blade_trail.c` (the trail a blade draws) |
 | 0x1DF458 | 0x1DF810 | `src/battle/view_veil.c` (a veil over each side's view) |
 | 0x1DF810 | 0x1E4C08 | `src/battle/pic_anim.c` (pictures whose size, colour and angle run through three values) |
+| 0x1E4C08 | 0x1E6640 | `src/battle/pic_tex.c` (sends the pictures of `pic_anim.c`, cuts quads at the edges of the view) |
+| 0x1E6640 | 0x1E7328 | `src/battle/pic_fx.c` (an animated picture as an effect of its own) |
+| 0x1E7328 | 0x1E74D8 | `src/battle/chara_spark.c` (sparks at the fighters 0x74 and 0x75) |
+| 0x1E74D8 | 0x1E8C38 | `src/battle/vanish_fx.c` (jets, swarms and light around a fighter) |
 | 0x1E8C38 | 0x1EB0F0 | `src/battle/swirl.c` (bands that turn around an axis or fly in a bend) |
 | 0x1EB0F0 | 0x1EBC70 | `src/battle/swirl_set.c` (makes swirls at intervals) |
 | 0x1EBC70 | 0x1EBDC8 | `src/battle/eft_pool.c` (a list of free items) |
 | 0x1EBDC8 | 0x1EC288 | `src/battle/eft_heap.c` (the memory of the effects) |
-| 0x1EC288 | 0x1EC4C0 | `src/battle/eft_model.c` (the settings of an effect's model) |
+| 0x1EC288 | 0x1EDB20 | `src/battle/eft_model.c` (settings and drawing of an effect's model) |
+| 0x1EDB20 | 0x1EDD98 | `src/battle/eft_obj.c` (objects of the effects among the scene's characters) |
+| 0x1EDD98 | 0x1EEDB8 | `src/battle/eft_model_tri.c` (a model's triangles as packets) |
+| 0x1EEDB8 | 0x1EEF28 | `src/battle/eft_math.c` (small calculations) |
+| 0x1EEF28 | 0x1F0418 | `src/battle/eft_prim.c` (register writes, lines and rectangles as packets; probably goes on) |
 
 ## Landmarks in the game's code
 

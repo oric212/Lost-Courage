@@ -392,9 +392,9 @@ typedef struct {
     VuMtx toScreen; /* 0x100 */
 } AuraCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 axisX, f32 axisY, f32 axisZ, f32 axisW, f32 angle,
                    s32 s, s32 t, s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexSet *tex);
 u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
@@ -1904,7 +1904,7 @@ void Aura_TaskDraw(EftTask *task) {
 void AuraSet_Init(EftTask *task, void *param) {
     s32 i;
 
-    gAura = func_001EBEB8(func_001EBFD8(), sizeof(AuraWork));
+    gAura = EftHeap_Alloc(EftHeap_GetCur(), sizeof(AuraWork));
     memset(gAura, 0, sizeof(AuraWork));
     gAura->num = BtlScene_GetCharCount();
     gAura->flameMax = gAura->num * FLAME_PER_SIDE;
@@ -1912,14 +1912,14 @@ void AuraSet_Init(EftTask *task, void *param) {
     gAura->flameFree = NULL;
     gAura->flameUsed = NULL;
     gAura->flameNum = 0;
-    gAura->flame = func_001EBEB8(func_001EBFD8(), gAura->flameMax * sizeof(AuraFlame));
+    gAura->flame = EftHeap_Alloc(EftHeap_GetCur(), gAura->flameMax * sizeof(AuraFlame));
     memset(gAura->flame, 0, gAura->flameMax * sizeof(AuraFlame));
     gAura->sparkFree = NULL;
     gAura->sparkUsed = NULL;
     gAura->sparkNum = 0;
-    gAura->spark = func_001EBEB8(func_001EBFD8(), gAura->sparkMax * sizeof(AuraSpark));
+    gAura->spark = EftHeap_Alloc(EftHeap_GetCur(), gAura->sparkMax * sizeof(AuraSpark));
     memset(gAura->spark, 0, gAura->sparkMax * sizeof(AuraSpark));
-    gAura->task = func_001EBEB8(func_001EBFD8(), gAura->num * sizeof(EftTask *));
+    gAura->task = EftHeap_Alloc(EftHeap_GetCur(), gAura->num * sizeof(EftTask *));
     memset(gAura->task, 0, gAura->num * sizeof(EftTask *));
     gAura->tex[0].file = BtlScene_GetCommonEntry(TEX_FILE);
     gAura->tex[1].file = BtlScene_GetCommonEntry(TEX2_FILE);
@@ -1935,10 +1935,10 @@ void AuraSet_Init(EftTask *task, void *param) {
 }
 
 void AuraSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gAura->task);
-    func_001EBF50(func_001EBFD8(), gAura->flame);
-    func_001EBF50(func_001EBFD8(), gAura->spark);
-    func_001EBF50(func_001EBFD8(), gAura);
+    EftHeap_Free(EftHeap_GetCur(), gAura->task);
+    EftHeap_Free(EftHeap_GetCur(), gAura->flame);
+    EftHeap_Free(EftHeap_GetCur(), gAura->spark);
+    EftHeap_Free(EftHeap_GetCur(), gAura);
     gAura = NULL;
 }
 

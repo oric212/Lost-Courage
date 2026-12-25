@@ -56,9 +56,9 @@ typedef struct {
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 s32 func_0020B3D0(s32 side); /* the other side */
 f32 func_0030D610(f32 x); /* arc sine */
-void *func_001EBEB8(void *heap, s32 size);
-void func_001EBF50(void *heap, void *ptr);
-void *func_001EBFD8(void);
+void *EftHeap_Alloc(void *heap, s32 size);
+void EftHeap_Free(void *heap, void *ptr);
+void *EftHeap_GetCur(void);
 
 void ShotRay_Update(EftTask *task);
 void ShotRay_Init(EftTask *task, void *param);
@@ -320,13 +320,13 @@ void ShotRay_Draw(EftTask *task) {
 }
 
 void ShotRaySet_Init(EftTask *task, void *param) {
-    gShotRay = func_001EBEB8(func_001EBFD8(), sizeof(ShotRaySet));
+    gShotRay = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotRaySet));
     gShotRay->unk0 = 0;
     gShotRayGroup = func_001F3048(task, RAY_MAX, sizeof(ShotRayWork));
 }
 
 void ShotRaySet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gShotRay);
+    EftHeap_Free(EftHeap_GetCur(), gShotRay);
     gShotRay = NULL;
 }
 

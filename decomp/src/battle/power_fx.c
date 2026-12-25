@@ -165,9 +165,9 @@ typedef struct {
 } LightParam; /* 0x40 */
 
 s32 func_001264F0(s32 side);
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3F28(FxTexB *tex, void *file);
 void func_001F3FD8(FxTexD *tex, void *file);
 f32 func_00207EE8(s32 side); /* the fighter's size (guess) */
@@ -189,13 +189,13 @@ void *ArcFx_Add(LightParam *param);
 void ArcFx_Stop(void *task);
 void ArcFx_SetPos(void *task, f32 *pos);
 void ArcFx_SetKind(void *task, s32 kind);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7208(s32 *model, s32 kind);
-void func_001E7238(s32 *model, f32 *pos);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 kind);
+void PicRef_SetPos(s32 *model, f32 *pos);
 
 void PowerFx_Update(EftTask *task);
 void PowerFx_Init(EftTask *task, void *param);
@@ -257,7 +257,7 @@ void PowerFx_Stop(EftTask *task) {
         Swarm_Stop(work->ring[i]);
         work->ring[i] = NULL;
     }
-    func_001E71D8(&work->model[0], data->modelTime);
+    PicRef_SetRest(&work->model[0], data->modelTime);
     if (work->kind == 1) {
         ArcFx_Stop(work->light);
         work->light = NULL;
@@ -283,7 +283,7 @@ void PowerFx_Init(EftTask *task, void *arg) {
     func_00208DE8(work->side, work->rootPos, NODE_ROOT);
     kind = &files->kind[work->kind];
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7070(&work->model[i]);
+        PicRef_Init(&work->model[i]);
     }
     for (i = 0; i < 1; i++) {
         JetParam p;
@@ -313,8 +313,8 @@ void PowerFx_Init(EftTask *task, void *arg) {
 
         Vec4_Copy(pos, work->pos);
         pos[1] += data->modelY * work->scale;
-        func_001E70B0(&work->model[0], kind->modelFile[0], size, 0, 0, 0, pos, &kind->model[0].tex, param->side);
-        func_001E7208(&work->model[0], 2);
+        PicRef_Create(&work->model[0], kind->modelFile[0], size, 0, 0, 0, pos, &kind->model[0].tex, param->side);
+        PicRef_SetStopKind(&work->model[0], 2);
     }
     if (work->kind == 1) {
         LightParam p;
@@ -335,7 +335,7 @@ void PowerFx_Term(EftTask *task) {
     s32 i;
 
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7078(&work->model[i]);
+        PicRef_Free(&work->model[i]);
     }
     if (!BtlScene_IsWholeScreen()) {
         gPowerFx->isOn[work->side] = 0;
@@ -368,7 +368,7 @@ void PowerFx_Update(EftTask *task) {
         }
         Vec4_Copy(pos, work->pos);
         pos[1] += data->modelY * work->scale;
-        func_001E7238(&work->model[0], pos);
+        PicRef_SetPos(&work->model[0], pos);
         if (work->kind == 1) {
             Vec4_Copy(pos, work->pos);
             pos[1] += data->lightY * work->scale;
@@ -421,9 +421,9 @@ void PowerFx_Update(EftTask *task) {
 
                     Vec4_Copy(at, work->pos);
                     at[1] += data->burstModelY * work->scale;
-                    func_001E70B0(&work->model[MODEL_BURST], kind->modelFile[MODEL_BURST], size, 0, 0, 0, at,
+                    PicRef_Create(&work->model[MODEL_BURST], kind->modelFile[MODEL_BURST], size, 0, 0, 0, at,
                                   &kind->model[MODEL_BURST].tex, work->side);
-                    func_001E7208(&work->model[MODEL_BURST], 2);
+                    PicRef_SetStopKind(&work->model[MODEL_BURST], 2);
                 }
                 func_0027BCC0(work->side, work->pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
                 PowerFx_Stop(task);
@@ -431,7 +431,7 @@ void PowerFx_Update(EftTask *task) {
             work->flags |= POWER_BURST;
         }
         for (i = 0; i < MODEL_NUM; i++) {
-            if (func_001E7178(&work->model[i])) {
+            if (PicRef_Update(&work->model[i])) {
                 isAlive = 1;
             }
         }
@@ -470,7 +470,7 @@ void PowerFxSet_Init(EftTask *task, void *param) {
     PowerFiles *files;
     PowerKind *kind;
 
-    gPowerFx = func_001EBEB8(func_001EBFD8(), sizeof(PowerFxSet));
+    gPowerFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(PowerFxSet));
     memset(gPowerFx, 0, sizeof(PowerFxSet));
     gPowerFx->charNum = BtlScene_GetCharCount();
     set = gPowerFx;
@@ -518,7 +518,7 @@ void PowerFxSet_Init(EftTask *task, void *param) {
 }
 
 void PowerFxSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gPowerFx);
+    EftHeap_Free(EftHeap_GetCur(), gPowerFx);
     gPowerFx = NULL;
 }
 

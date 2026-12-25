@@ -195,7 +195,7 @@ EftClass gJetClass = { Jet_Update, Jet_Init, Jet_Term, Jet_PostUpdate, Jet_Reset
 JetSet *gJet = NULL;
 
 void JetSet_Init(EftTask *task, void *param) {
-    gJet = func_001EBEB8(func_001EBFD8(), sizeof(JetSet));
+    gJet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(JetSet));
     memset(gJet, 0, sizeof(JetSet));
     gJet->group = func_001F3048(task, JET_TASK_NUM, sizeof(JetWork));
 }
@@ -208,7 +208,7 @@ void JetSet_Reset(EftTask *task) {
 }
 
 void JetSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gJet);
+    EftHeap_Free(EftHeap_GetCur(), gJet);
     gJet = NULL;
 }
 

@@ -962,9 +962,9 @@ void ArcFx_TaskDraw(EftTask *task) {
 }
 
 void ArcSet_Init(EftTask *task, void *param) {
-    gArc = func_001EBEB8(func_001EBFD8(), sizeof(ArcSet));
+    gArc = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ArcSet));
     memset(gArc, 0, sizeof(ArcSet));
-    gArc->part = func_001EBEB8(func_001EBFD8(), ARC_PART_MAX * sizeof(ArcPart));
+    gArc->part = EftHeap_Alloc(EftHeap_GetCur(), ARC_PART_MAX * sizeof(ArcPart));
     memset(gArc->part, 0, ARC_PART_MAX * sizeof(ArcPart));
     gArc->fx.texFile = BtlScene_GetCommonEntry(FILE_TEX);
     func_001F3FD8((EmitTexSet *)&gArc->fx.tex, gArc->fx.texFile);
@@ -972,8 +972,8 @@ void ArcSet_Init(EftTask *task, void *param) {
 }
 
 void ArcSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gArc->part);
-    func_001EBF50(func_001EBFD8(), gArc);
+    EftHeap_Free(EftHeap_GetCur(), gArc->part);
+    EftHeap_Free(EftHeap_GetCur(), gArc);
     gArc = NULL;
 }
 

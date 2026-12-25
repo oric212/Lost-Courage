@@ -234,9 +234,9 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
@@ -292,13 +292,13 @@ void Glow_Stop(void *task);
 void Glow_End(void *task);
 s32 Glow_IsReady(void *task);
 void Glow_SetKind(void *task, s32 kind);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-s32 func_001E70B0(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7208(s32 *model, s32 kind);
-void func_001E7238(s32 *model, f32 *pos);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 kind);
+void PicRef_SetPos(s32 *model, f32 *pos);
 
 void KiBlast_Update(EftTask *task);
 void KiBlast_Init(EftTask *task, void *param);
@@ -429,7 +429,7 @@ void KiBlast_Stop(EftTask *task) {
         work->ring = NULL;
     }
     if (work->flags & BLAST_IS_MODEL) {
-        func_001E71D8(&work->model[work->modelIdx], 5);
+        PicRef_SetRest(&work->model[work->modelIdx], 5);
         ArcFx_Stop(work->light);
         work->light = NULL;
     } else {
@@ -454,7 +454,7 @@ void KiBlast_Free(EftTask *task) {
         work->ring = NULL;
     }
     if (work->flags & BLAST_IS_MODEL) {
-        func_001E71D8(&work->model[work->modelIdx], 0);
+        PicRef_SetRest(&work->model[work->modelIdx], 0);
         ArcFx_Free(work->light);
         work->light = NULL;
     } else {
@@ -493,7 +493,7 @@ void KiBlast_Init(EftTask *task, void *arg) {
         work->flags |= BLAST_AIMS;
     }
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7070(&work->model[i]);
+        PicRef_Init(&work->model[i]);
     }
     look = work->blast.look;
     if (look < 14) {
@@ -538,9 +538,9 @@ void KiBlast_Init(EftTask *task, void *arg) {
         if (size <= 0.0f) {
             size = work->size * 20.0f;
         }
-        func_001E70B0(&work->model[idx], files->modelFile[idx][work->color], 0, 0, 0, size, work->pos,
+        PicRef_Create(&work->model[idx], files->modelFile[idx][work->color], 0, 0, 0, size, work->pos,
                       &files->model[idx].tex, work->blast.side);
-        func_001E7208(&work->model[idx], 0);
+        PicRef_SetStopKind(&work->model[idx], 0);
         {
             f32 size = work->size * files->data->lightSize;
 
@@ -651,7 +651,7 @@ void KiBlast_Term(EftTask *task) {
 
     KiBlast_Free(task);
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7078(&work->model[i]);
+        PicRef_Free(&work->model[i]);
     }
 }
 
@@ -717,8 +717,8 @@ void KiBlast_Update(EftTask *task) {
         work->uv[2] = work->uv[0] + 0.25f;
         work->uv[3] = work->uv[1] + 0.5f;
         if (work->flags & BLAST_IS_MODEL) {
-            func_001E7178(&work->model[work->modelIdx]);
-            func_001E7238(&work->model[work->modelIdx], work->pos);
+            PicRef_Update(&work->model[work->modelIdx]);
+            PicRef_SetPos(&work->model[work->modelIdx], work->pos);
             ArcFx_SetPos(work->light, work->pos);
         } else {
             if (work->flash != NULL) {
@@ -841,7 +841,7 @@ void KiBlastSet_Init(EftTask *task, void *param) {
     BlastFiles *files;
     s32 i;
 
-    gKiBlast = func_001EBEB8(func_001EBFD8(), sizeof(KiBlastSet));
+    gKiBlast = EftHeap_Alloc(EftHeap_GetCur(), sizeof(KiBlastSet));
     memset(gKiBlast, 0, sizeof(KiBlastSet));
     set = gKiBlast;
     files = &set->files;
@@ -894,7 +894,7 @@ void KiBlastSet_Init(EftTask *task, void *param) {
 }
 
 void KiBlastSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gKiBlast);
+    EftHeap_Free(EftHeap_GetCur(), gKiBlast);
     gKiBlast = NULL;
 }
 

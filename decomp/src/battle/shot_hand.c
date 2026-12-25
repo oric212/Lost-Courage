@@ -78,11 +78,11 @@ f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020AB90(s32 side);
 s32 func_0020B3D0(s32 side); /* the other side */
 void ShotEvent_TellHit(s32 side);
-void *func_001EDB20(ModelBuf *buf, void *file);
-void func_001EDBA8(void *model);
-void func_001EDBD8(void *model, s32 isShown);
-void func_001EDC20(void *model, s32 arg1);
-void func_001EDD40(void *model, VuMtx mtx);
+void *EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(void *model);
+void EftObj_Show(void *model, s32 isShown);
+void EftObj_SetFlag10(void *model, s32 arg1);
+void EftObj_SetMtx(void *model, VuMtx mtx);
 
 void ShotHand_Init(EftTask *task, void *param);
 void ShotHand_Term(EftTask *task);
@@ -104,9 +104,9 @@ void ShotHand_SetModel(EftTask *task) {
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
 
-    work->model = func_001EDB20(&work->buf, group->model.file);
-    func_001EDBD8(work->model, 0);
-    func_001EDC20(work->model, 0);
+    work->model = EftObj_Create(&work->buf, group->model.file);
+    EftObj_Show(work->model, 0);
+    EftObj_SetFlag10(work->model, 0);
 }
 
 /* Shows the model and puts it on the hand that holds it. */
@@ -131,11 +131,11 @@ void ShotHand_UpdateModel(EftTask *task) {
         }
     }
     if (Shot_TestBits(slot->req.side, 0x40)) {
-        func_001EDBD8(work->model, 1);
+        EftObj_Show(work->model, 1);
         work->modelFlags |= MODEL_SHOWN | MODEL_USED;
     }
     if (work->flags & (SHOT_FLAG_OVER | SHOT_FLAG_ENDED)) {
-        func_001EDBD8(work->model, 0);
+        EftObj_Show(work->model, 0);
         work->modelFlags |= MODEL_ENDED;
     }
     if (work->modelFlags & MODEL_USED) {
@@ -174,13 +174,13 @@ void ShotHand_UpdateModel(EftTask *task) {
     Mtx_Translate(work->modelMtx, work->modelMtx, from);
     Mtx_Translate(work->modelMtx, work->modelMtx, to);
     Mtx_Translate(work->modelMtx, work->modelMtx, work->modelPos);
-    func_001EDD40(work->model, work->modelMtx);
+    EftObj_SetMtx(work->model, work->modelMtx);
 }
 
 void ShotHand_FreeModel(EftTask *task) {
     ShotHandWork *work = task->work;
 
-    func_001EDBA8(work->model);
+    EftObj_Delete(work->model);
 }
 
 void ShotHand_AddHit(EftTask *task) {

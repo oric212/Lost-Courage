@@ -304,7 +304,7 @@ void FlatBeam_Draw(EftTask *task) {
 }
 
 void FlatBeamMain_Init(EftTask *task, void *param) {
-    gFlatBeam = func_001EBEB8(func_001EBFD8(), sizeof(FlatBeamMain));
+    gFlatBeam = EftHeap_Alloc(EftHeap_GetCur(), sizeof(FlatBeamMain));
     memset(gFlatBeam, 0, sizeof(FlatBeamMain));
     {
         FlatBeamMain *beam = gFlatBeam;
@@ -316,7 +316,7 @@ void FlatBeamMain_Init(EftTask *task, void *param) {
 }
 
 void FlatBeamMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gFlatBeam);
+    EftHeap_Free(EftHeap_GetCur(), gFlatBeam);
     gFlatBeam = NULL;
 }
 

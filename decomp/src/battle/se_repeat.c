@@ -53,14 +53,14 @@ void SeRepeat_Add(SeRepeatParam *param) {
 }
 
 void SeRepeatMain_Init(EftTask *task, void *param) {
-    gSeRepeat = func_001EBEB8(func_001EBFD8(), sizeof(SeRepeatMain));
+    gSeRepeat = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SeRepeatMain));
     gSeRepeat->group = NULL;
     gSeRepeat->group = func_001F3048(task, SE_REPEAT_MAX, sizeof(SeRepeatWork));
 }
 
 void SeRepeatMain_Term(EftTask *task) {
     if (gSeRepeat != NULL) {
-        func_001EBF50(func_001EBFD8(), gSeRepeat);
+        EftHeap_Free(EftHeap_GetCur(), gSeRepeat);
         gSeRepeat = NULL;
     }
 }

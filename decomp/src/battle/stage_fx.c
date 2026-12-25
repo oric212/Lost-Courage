@@ -92,7 +92,7 @@ void StageFx_LoadColor(void) {
 
 #define ALLOC(member, size) \
     if (gStageFx->member == NULL) { \
-        gStageFx->member = func_001EBEB8(func_001EBFD8(), size); \
+        gStageFx->member = EftHeap_Alloc(EftHeap_GetCur(), size); \
         memset(gStageFx->member, 0, size); \
     }
 
@@ -106,7 +106,7 @@ void StageFx_Init(EftTask *task, void *param) {
         numB = B_NUM;
     }
     if (gStageFx == NULL) {
-        gStageFx = func_001EBEB8(func_001EBFD8(), sizeof(StageFx));
+        gStageFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StageFx));
         memset(gStageFx, 0, sizeof(StageFx));
     }
     ALLOC(side, sizeof(StageFxSide) * 2)
@@ -128,7 +128,7 @@ void StageFx_Init(EftTask *task, void *param) {
 
 #define FREE(member) \
     if (gStageFx->member != NULL) { \
-        func_001EBF50(func_001EBFD8(), gStageFx->member); \
+        EftHeap_Free(EftHeap_GetCur(), gStageFx->member); \
         gStageFx->member = NULL; \
     }
 
@@ -143,7 +143,7 @@ void StageFx_Term(EftTask *task) {
     FREE(listB)
     FREE(side)
     if (gStageFx != NULL) {
-        func_001EBF50(func_001EBFD8(), gStageFx);
+        EftHeap_Free(EftHeap_GetCur(), gStageFx);
         gStageFx = NULL;
     }
 }

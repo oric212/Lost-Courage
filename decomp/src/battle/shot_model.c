@@ -61,11 +61,11 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void *func_001EDB20(ModelBuf *buf, void *file);
-void func_001EDBA8(void *model);
-void func_001EDBD8(void *model, s32 isShown);
-void func_001EDC20(void *model, s32 arg1);
-void func_001EDD40(void *model, VuMtx mtx);
+void *EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(void *model);
+void EftObj_Show(void *model, s32 isShown);
+void EftObj_SetFlag10(void *model, s32 arg1);
+void EftObj_SetMtx(void *model, VuMtx mtx);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 void func_0020CB88(s32 side, s32 isOn);
 f32 func_0030D610(f32 x); /* arc sine (guess) */
@@ -91,9 +91,9 @@ void ShotModel_CreateModel(EftTask *task) {
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
 
-    work->model = func_001EDB20(&work->buf, group->file[0]);
-    func_001EDBD8(work->model, 0);
-    func_001EDC20(work->model, 0);
+    work->model = EftObj_Create(&work->buf, group->file[0]);
+    EftObj_Show(work->model, 0);
+    EftObj_SetFlag10(work->model, 0);
 }
 
 void ShotModel_UpdateModel(EftTask *task) {
@@ -108,11 +108,11 @@ void ShotModel_UpdateModel(EftTask *task) {
     }
     if (Shot_TestBits(slot->req.side, 4)) {
         Vec4_Copy(work->modelPos, work->hold);
-        func_001EDBD8(work->model, 1);
+        EftObj_Show(work->model, 1);
         work->modelFlags |= MODEL_FLIES;
     }
     if (work->flags & (SHOT_FLAG_OVER | SHOT_FLAG_ENDED)) {
-        func_001EDBD8(work->model, 0);
+        EftObj_Show(work->model, 0);
         work->modelFlags |= MODEL_HIDDEN;
     }
     Mtx_StoreIdentity(work->mtx);
@@ -125,13 +125,13 @@ void ShotModel_UpdateModel(EftTask *task) {
         Vec4_Copy(work->modelPos, work->pos);
     }
     Mtx_Translate(work->mtx, work->mtx, work->modelPos);
-    func_001EDD40(work->model, work->mtx);
+    EftObj_SetMtx(work->model, work->mtx);
 }
 
 void ShotModel_FreeModel(EftTask *task) {
     ShotModelWork *work = task->work;
 
-    func_001EDBA8(work->model);
+    EftObj_Delete(work->model);
 }
 
 void ShotModel_AddHit(EftTask *task) {

@@ -81,11 +81,11 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-void *func_001EDB20(ModelBuf *buf, void *file);
-void func_001EDBA8(void *model);
-void func_001EDBD8(void *model, s32 isShown);
-void func_001EDC20(void *model, s32 arg1);
-void func_001EDD40(void *model, VuMtx mtx);
+void *EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(void *model);
+void EftObj_Show(void *model, s32 isShown);
+void EftObj_SetFlag10(void *model, s32 arg1);
+void EftObj_SetMtx(void *model, VuMtx mtx);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -113,9 +113,9 @@ void ShotPiece_SetModels(EftTask *task) {
     for (i = 0; i < DEBRIS_NUM; i++) {
         NPiece *piece = &work->piece[i];
 
-        piece->model = func_001EDB20(&piece->buf, *file);
-        func_001EDBD8(piece->model, 0);
-        func_001EDC20(piece->model, 0);
+        piece->model = EftObj_Create(&piece->buf, *file);
+        EftObj_Show(piece->model, 0);
+        EftObj_SetFlag10(piece->model, 0);
     }
 }
 
@@ -124,7 +124,7 @@ void ShotPiece_FreeModels(EftTask *task) {
     s32 i;
 
     for (i = 0; i < DEBRIS_NUM; i++) {
-        func_001EDBA8(work->piece[i].model);
+        EftObj_Delete(work->piece[i].model);
     }
 }
 
@@ -178,11 +178,11 @@ void ShotPiece_UpdatePieces(EftTask *task) {
             }
             if (work->pieceFlags & DEBRIS_SHOW) {
                 if (!(piece->flags & PIECE_SHOWN)) {
-                    func_001EDBD8(piece->model, 1);
+                    EftObj_Show(piece->model, 1);
                     piece->flags |= PIECE_SHOWN;
                 }
             } else if (piece->flags & PIECE_SHOWN) {
-                func_001EDBD8(piece->model, 0);
+                EftObj_Show(piece->model, 0);
                 piece->flags &= ~PIECE_SHOWN;
             }
             if (!(piece->flags & PIECE_SHOWN)) {
@@ -216,7 +216,7 @@ void ShotPiece_UpdatePieces(EftTask *task) {
             Mtx_ScaleDiagUniform(piece->mtx, piece->mtx, piece->size);
             Mtx_RotateXYZ(piece->mtx, piece->mtx, piece->angle);
             Mtx_Translate(piece->mtx, piece->mtx, piece->pos);
-            func_001EDD40(piece->model, piece->mtx);
+            EftObj_SetMtx(piece->model, piece->mtx);
         }
     }
 }

@@ -63,9 +63,9 @@ typedef struct {
     s32 side; /* 0x40 */
 } RingParam; /* 0x50: as `Fx4Param` in shot_fx.c */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3FD8(FxTexD *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
@@ -154,7 +154,7 @@ void BodyRing_TaskDraw(EftTask *task) {
 void BodyRing_Init(EftTask *task, void *param) {
     BodyRingFiles *files;
 
-    gBodyRing = func_001EBEB8(func_001EBFD8(), sizeof(BodyRingSet));
+    gBodyRing = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BodyRingSet));
     memset(gBodyRing, 0, sizeof(BodyRingSet));
     files = &gBodyRing->files;
     files->texFile = BtlScene_GetCommonEntry(FILE_TEX);
@@ -165,7 +165,7 @@ void BodyRing_Init(EftTask *task, void *param) {
 }
 
 void BodyRing_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gBodyRing);
+    EftHeap_Free(EftHeap_GetCur(), gBodyRing);
     gBodyRing = NULL;
 }
 

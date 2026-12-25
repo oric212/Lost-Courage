@@ -27,11 +27,11 @@ typedef struct {
     EftGroup *group;
 } EftSets;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EBF90(s32 heap);
-void func_001EBFC8(s32 heap);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftHeap_Reset(s32 heap);
+void EftHeap_SetCur(s32 heap);
+s32 EftHeap_GetCur(void);
 s32 func_001F4588(void);
 
 void EftSets_Update(EftTask *task);
@@ -39,7 +39,7 @@ void EftSets_Init(EftTask *task, void *param);
 void EftSets_Term(EftTask *task);
 void EftSets_Reset(EftTask *task);
 
-extern EftClass D_00343520;
+extern EftClass gVanishMainClass;
 extern EftClass gSolarFlareSetClass;
 extern EftClass gKiBlastSetClass;
 extern EftClass gPowerFxSetClass;
@@ -47,7 +47,7 @@ extern EftClass gChargeFxSetClass;
 extern EftClass gBlastObjSetClass;
 extern EftClass gEftShockSetClass;
 extern EftClass gBodyRingClass;
-extern EftClass D_00343508;
+extern EftClass gCharaSparkClass;
 extern EftClass gStruggleSetClass;
 extern EftClass gEftRayBundleGroupClass;
 extern EftClass gEftRayGroupClass;
@@ -72,7 +72,7 @@ extern EftClass gLightTailSetClass;
 extern EftClass gDashSetClass;
 extern EftClass gAuraSetClass;
 extern EftClass gLightningSetClass;
-extern EftClass D_003434D8;
+extern EftClass gPicFxMainClass;
 extern EftClass gCharaBurstSetClass;
 extern EftClass gBackPuffClass;
 extern EftClass gStageFxClass;
@@ -102,7 +102,7 @@ extern EftClass gSeRepeatMainClass;
 EftClass gEftSetsClass = { EftSets_Update, EftSets_Init, EftSets_Term, NULL, EftSets_Reset, NULL };
 
 EftSetEntry gEftSetTable[] = {
-    { &D_00343520, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gVanishMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gSolarFlareSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gKiBlastSetClass, SET_IN_SPLIT },
     { &gPowerFxSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
@@ -110,7 +110,7 @@ EftSetEntry gEftSetTable[] = {
     { &gBlastObjSetClass, SET_IN_SPLIT },
     { &gEftShockSetClass, SET_IN_SPLIT },
     { &gBodyRingClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_00343508, SET_IN_SPLIT },
+    { &gCharaSparkClass, SET_IN_SPLIT },
     { &gStruggleSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gEftRayBundleGroupClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gEftRayGroupClass, SET_IN_SPLIT | SET_IN_WHOLE },
@@ -134,7 +134,7 @@ EftSetEntry gEftSetTable[] = {
     { &gDashSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gAuraSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gLightningSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
-    { &D_003434D8, SET_IN_SPLIT | SET_IN_WHOLE },
+    { &gPicFxMainClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gRibbonSetClass, SET_IN_SPLIT },
     { &gCharaBurstSetClass, SET_IN_SPLIT | SET_IN_WHOLE },
     { &gBackPuffClass, SET_IN_SPLIT },
@@ -170,8 +170,8 @@ EftSets *gEftSets = NULL;
 void EftSets_Init(EftTask *task, void *param) {
     s32 i;
 
-    func_001EBFC8(1);
-    gEftSets = func_001EBEB8(func_001EBFD8(), sizeof(EftSets));
+    EftHeap_SetCur(1);
+    gEftSets = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftSets));
     gEftSets->group = NULL;
     gEftSets->group = func_001F3048(task, EFT_SET_NUM, 0);
     for (i = 0; i < EFT_SET_NUM; i++) {
@@ -193,10 +193,10 @@ void EftSets_Init(EftTask *task, void *param) {
 }
 
 void EftSets_Term(EftTask *task) {
-    func_001EBFC8(1);
-    func_001EBF50(func_001EBFD8(), gEftSets);
+    EftHeap_SetCur(1);
+    EftHeap_Free(EftHeap_GetCur(), gEftSets);
     gEftSets = NULL;
-    func_001EBF90(1);
+    EftHeap_Reset(1);
 }
 
 void EftSets_Update(EftTask *task) {

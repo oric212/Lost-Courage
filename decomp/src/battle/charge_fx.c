@@ -141,9 +141,9 @@ s32 Glow_SetPos(void *task, f32 *pos);
 s32 Glow_SetDir(void *task, f32 *dir);
 s32 Glow_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
 s32 Glow_SetKind(void *task, s32 kind);
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3FD8(FxTexD *tex, void *file);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 s32 func_0020AC48(s32 side); /* still in the state that prepares the attack */
@@ -272,7 +272,7 @@ void ChargeFxSet_Init(EftTask *task, void *param) {
     ChargeFxFiles *files;
     s32 i;
 
-    gChargeFx = func_001EBEB8(func_001EBFD8(), sizeof(ChargeFxFiles));
+    gChargeFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ChargeFxFiles));
     memset(gChargeFx, 0, sizeof(ChargeFxFiles));
     files = gChargeFx;
     files->sizes = BtlScene_GetCommonEntry(FILE_SIZES);
@@ -294,7 +294,7 @@ void ChargeFxSet_Init(EftTask *task, void *param) {
 }
 
 void ChargeFxSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gChargeFx);
+    EftHeap_Free(EftHeap_GetCur(), gChargeFx);
     gChargeFx = NULL;
 }
 

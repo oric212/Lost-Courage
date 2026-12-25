@@ -1,0 +1,8 @@
+// Sparks at the fighters 0x74 and 0x75. Named after what the functions do.
+// chara_spark.c, 0x1E7328 to 0x1E74D8: calls HitSpark_Emit2 every fourth picture, only for the fighters 0x74 and 0x75.
+CharaSpark_Init = 0x001E7328; // type:func // guess
+CharaSpark_Term = 0x001E7360; // type:func // guess
+CharaSpark_Update = 0x001E7390; // type:func // guess
+CharaSpark_IsChara = 0x001E74A0; // type:func // guess
+gCharaSparkClass = 0x00343508; // size:0x18 // guess
+gCharaSpark = 0x003878F0; // size:0x4 // guess

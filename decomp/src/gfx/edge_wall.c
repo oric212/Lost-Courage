@@ -117,9 +117,9 @@ typedef struct {
     VuVec pos;
 } WallCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F35D8(EftGroup *group);
 f32 func_00207EE8(s32 side);
 void func_00208DE8(s32 side, f32 *pos, s32 arg2);
@@ -543,7 +543,7 @@ void EdgeWall_TaskDraw(EftTask *task) {
 }
 
 void EdgeWallSet_Init(EftTask *task, void *param) {
-    gEdgeWall = func_001EBEB8(func_001EBFD8(), sizeof(EdgeWallSet));
+    gEdgeWall = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EdgeWallSet));
     memset(gEdgeWall, 0, sizeof(EdgeWallSet));
     gEdgeWall->file = BtlScene_GetCommonEntry(0x27);
     gEdgeWall->setting = (WallSetting *)BtlScene_GetCommonEntry(0x5E);
@@ -557,7 +557,7 @@ void EdgeWallSet_Init(EftTask *task, void *param) {
 
 void EdgeWallSet_Term(EftTask *task) {
     func_001F35D8(gEdgeWallGroup);
-    func_001EBF50(func_001EBFD8(), gEdgeWall);
+    EftHeap_Free(EftHeap_GetCur(), gEdgeWall);
     gEdgeWall = NULL;
 }
 

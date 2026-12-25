@@ -962,17 +962,17 @@ INCLUDE_ASM("asm/nonmatchings/battle/streak", Streak_Draw);
 #endif
 
 void StreakSet_Init(EftTask *task, void *param) {
-    gStreak = func_001EBEB8(func_001EBFD8(), sizeof(StreakSet));
+    gStreak = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakSet));
     memset(gStreak, 0, sizeof(StreakSet));
-    gStreak->part = func_001EBEB8(func_001EBFD8(), sizeof(StreakPart) * STREAK_PART_MAX);
+    gStreak->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakPart) * STREAK_PART_MAX);
     memset(gStreak->part, 0, sizeof(StreakPart) * STREAK_PART_MAX);
     gStreak->shape = &gStreakShape;
     gStreakGroup = func_001F3048(task, STREAK_MAX, sizeof(StreakWork));
 }
 
 void StreakSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gStreak->part);
-    func_001EBF50(func_001EBFD8(), gStreak);
+    EftHeap_Free(EftHeap_GetCur(), gStreak->part);
+    EftHeap_Free(EftHeap_GetCur(), gStreak);
     gStreak = NULL;
 }
 

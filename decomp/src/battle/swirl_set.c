@@ -81,7 +81,7 @@ EftClass gSwirlSetClass = {
 SwirlSetMain *gSwirlSet = NULL;
 
 void SwirlSetMain_Init(EftTask *task, void *param) {
-    gSwirlSet = func_001EBEB8(func_001EBFD8(), sizeof(SwirlSetMain));
+    gSwirlSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwirlSetMain));
     memset(gSwirlSet, 0, sizeof(SwirlSetMain));
     gSwirlSet->group = func_001F3048(task, SWIRL_SET_MAX, sizeof(SwirlSetWork));
 }
@@ -95,7 +95,7 @@ void SwirlSetMain_Reset(EftTask *task) {
 }
 
 void SwirlSetMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSwirlSet);
+    EftHeap_Free(EftHeap_GetCur(), gSwirlSet);
     gSwirlSet = NULL;
 }
 

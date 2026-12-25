@@ -284,9 +284,9 @@ typedef struct {
 s32 Aura_IsShown(s32 side);
 s32 Aura_CommandSparks(s32 side, s32 command);
 s32 func_00126630(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
 s32 func_001F39D8(TexEntry *entry);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
@@ -1416,16 +1416,16 @@ void DashAura_TaskDraw(EftTask *task) {
 void DashSet_Init(EftTask *task, void *param) {
     s32 i;
 
-    gDash = func_001EBEB8(func_001EBFD8(), sizeof(DashWork));
+    gDash = EftHeap_Alloc(EftHeap_GetCur(), sizeof(DashWork));
     memset(gDash, 0, sizeof(DashWork));
     gDash->num = BtlScene_GetCharCount();
     gDash->flameMax = gDash->num * FLAME_PER_SIDE;
     gDash->flameFree = NULL;
     gDash->flameUsed = NULL;
     gDash->flameNum = 0;
-    gDash->flame = func_001EBEB8(func_001EBFD8(), gDash->flameMax * sizeof(DashFlame));
+    gDash->flame = EftHeap_Alloc(EftHeap_GetCur(), gDash->flameMax * sizeof(DashFlame));
     memset(gDash->flame, 0, gDash->flameMax * sizeof(DashFlame));
-    gDash->task = func_001EBEB8(func_001EBFD8(), gDash->num * sizeof(EftTask *));
+    gDash->task = EftHeap_Alloc(EftHeap_GetCur(), gDash->num * sizeof(EftTask *));
     memset(gDash->task, 0, gDash->num * sizeof(EftTask *));
     gDash->tex[0].file = BtlScene_GetCommonEntry(TEX_FILE);
     gDash->tex[1].file = BtlScene_GetCommonEntry(TEX2_FILE);
@@ -1442,9 +1442,9 @@ void DashSet_Init(EftTask *task, void *param) {
 }
 
 void DashSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gDash->task);
-    func_001EBF50(func_001EBFD8(), gDash->flame);
-    func_001EBF50(func_001EBFD8(), gDash);
+    EftHeap_Free(EftHeap_GetCur(), gDash->task);
+    EftHeap_Free(EftHeap_GetCur(), gDash->flame);
+    EftHeap_Free(EftHeap_GetCur(), gDash);
     gDash = NULL;
 }
 

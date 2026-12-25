@@ -66,7 +66,7 @@ EftClass gShotHitClass = { ShotHit_Update, ShotHit_Init, ShotHit_Term, NULL, Sho
 ShotHitSet *gShotHitSet = NULL;
 
 void ShotHitSet_Init(EftTask *task, void *param) {
-    gShotHitSet = func_001EBEB8(func_001EBFD8(), sizeof(ShotHitSet));
+    gShotHitSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotHitSet));
     gShotHitSet->group = NULL;
     gShotHitSet->group = func_001F3048(task, HIT_MAX, sizeof(ShotHitWork));
 }
@@ -75,7 +75,7 @@ void ShotHitSet_Update(EftTask *task) {
 }
 
 void ShotHitSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gShotHitSet);
+    EftHeap_Free(EftHeap_GetCur(), gShotHitSet);
     gShotHitSet = NULL;
 }
 

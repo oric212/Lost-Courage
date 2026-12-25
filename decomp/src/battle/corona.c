@@ -1256,16 +1256,16 @@ void Corona_Draw(EftTask *task) {
 }
 
 void CoronaMain_Init(EftTask *task, void *param) {
-    gCorona = func_001EBEB8(func_001EBFD8(), sizeof(CoronaMain));
+    gCorona = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CoronaMain));
     memset(gCorona, 0, sizeof(CoronaMain));
-    gCorona->part = func_001EBEB8(func_001EBFD8(), sizeof(CoronaPart) * CORONA_PART_MAX);
+    gCorona->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CoronaPart) * CORONA_PART_MAX);
     memset(gCorona->part, 0, sizeof(CoronaPart) * CORONA_PART_MAX);
     gCoronaGroup = func_001F3048(task, CORONA_MAX, sizeof(CoronaWork));
 }
 
 void CoronaMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gCorona->part);
-    func_001EBF50(func_001EBFD8(), gCorona);
+    EftHeap_Free(EftHeap_GetCur(), gCorona->part);
+    EftHeap_Free(EftHeap_GetCur(), gCorona);
     gCorona = NULL;
 }
 

@@ -1390,16 +1390,16 @@ void Swarm_Draw(EftTask *task) {
 }
 
 void SwarmMain_Init(EftTask *task, void *param) {
-    gSwarm = func_001EBEB8(func_001EBFD8(), sizeof(SwarmMain));
+    gSwarm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwarmMain));
     memset(gSwarm, 0, sizeof(SwarmMain));
-    gSwarm->part = func_001EBEB8(func_001EBFD8(), sizeof(SwarmPart) * SWARM_PART_MAX);
+    gSwarm->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwarmPart) * SWARM_PART_MAX);
     memset(gSwarm->part, 0, sizeof(SwarmPart) * SWARM_PART_MAX);
     gSwarmGroup = func_001F3048(task, SWARM_MAX, sizeof(SwarmWork));
 }
 
 void SwarmMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSwarm->part);
-    func_001EBF50(func_001EBFD8(), gSwarm);
+    EftHeap_Free(EftHeap_GetCur(), gSwarm->part);
+    EftHeap_Free(EftHeap_GetCur(), gSwarm);
     gSwarm = NULL;
 }
 

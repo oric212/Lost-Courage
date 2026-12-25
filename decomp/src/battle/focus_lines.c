@@ -83,9 +83,9 @@ typedef struct {
     PacketVtx vtx[4];
 } PacketQuad; /* 0x90 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-s32 func_001EBFD8(void);
-void func_001EBF50(s32 heap, void *mem);
+void *EftHeap_Alloc(s32 heap, s32 size);
+s32 EftHeap_GetCur(void);
+void EftHeap_Free(s32 heap, void *mem);
 void func_001F3738(EftTask *task, s32 flags);
 s32 func_0020A700(s32 side);
 s32 func_0020A830(s32 side);
@@ -246,14 +246,14 @@ EftTask *FocusLines_CreateScreen(FocusParam *param) {
 }
 
 void FocusSet_Init(EftTask *task, void *param) {
-    gFocus = func_001EBEB8(func_001EBFD8(), sizeof(FocusSet));
+    gFocus = EftHeap_Alloc(EftHeap_GetCur(), sizeof(FocusSet));
     memset(gFocus, 0, sizeof(FocusSet));
     func_001F3DC8(&gFocus->tex, BtlScene_GetCommonEntry(FILE_TEX));
     gFocus->group = func_001F3048(task, FX_MAX, sizeof(FocusWork));
 }
 
 void FocusSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gFocus);
+    EftHeap_Free(EftHeap_GetCur(), gFocus);
     gFocus = NULL;
 }
 

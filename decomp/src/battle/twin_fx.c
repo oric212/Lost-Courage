@@ -74,7 +74,7 @@ void TwinFxSet_Init(EftTask *task, void *param) {
     LimbSet *set;
     s32 i;
 
-    gTwinFx = func_001EBEB8(func_001EBFD8(), sizeof(LimbSet));
+    gTwinFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LimbSet));
     memset(gTwinFx, 0, sizeof(LimbSet));
     gTwinFx->first = NULL;
     gTwinFx->last = NULL;
@@ -107,7 +107,7 @@ void TwinFxSet_Reset(EftTask *task) {
 }
 
 void TwinFxSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gTwinFx);
+    EftHeap_Free(EftHeap_GetCur(), gTwinFx);
     gTwinFx = NULL;
 }
 

@@ -146,7 +146,7 @@ SideSwarmSet *gSideSwarm = NULL;
 void SideSwarmSet_Init(EftTask *task, void *param) {
     SideSwarmSet *set;
 
-    gSideSwarm = func_001EBEB8(func_001EBFD8(), sizeof(SideSwarmSet));
+    gSideSwarm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SideSwarmSet));
     memset(gSideSwarm, 0, sizeof(SideSwarmSet));
     gSideSwarm->first = NULL;
     gSideSwarm->last = NULL;
@@ -168,7 +168,7 @@ void SideSwarmSet_Reset(EftTask *task) {
 }
 
 void SideSwarmSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSideSwarm);
+    EftHeap_Free(EftHeap_GetCur(), gSideSwarm);
     gSideSwarm = NULL;
 }
 

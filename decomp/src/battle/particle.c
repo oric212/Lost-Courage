@@ -190,10 +190,10 @@ void EftPool_Clear(Pool *pool);
 void *EftPool_Get(Pool *pool, s16 idx);
 void func_001F3FD8(EmitTexSet *tex, void *file);
 u64 func_001F3830(TexEntry *entry, s32 arg1, s32 arg2);
-f32 func_001EEF18(f32 a, f32 b, f32 t);
+f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void func_00208860(s32 side, f32 *pos);
 f32 func_00208DC0(s32 side);
-void func_001EEEF0(f32 *out, f32 *in); /* a quarter turn around y */
+void EftMath_TurnY(f32 *out, f32 *in); /* a quarter turn around y */
 void func_00276828(f32 *dir); /* the direction of the light */
 
 void Particle_InitSet(EftTask *parent, void *param);
@@ -338,25 +338,25 @@ s32 Track_Update(Track *track, s16 time) {
             ((f32 *)track->target)[2] += track->u.stepVec.z;
             break;
         case TRACK_BLEND_BYTE:
-            *(u8 *)track->target = func_001EEF18(track->u.byte.begin, track->u.byte.end,
+            *(u8 *)track->target = EftMath_Lerp(track->u.byte.begin, track->u.byte.end,
                                                  (f32)(time - track->from) / (track->to - track->from));
             break;
         case TRACK_BLEND:
-            *(f32 *)track->target += func_001EEF18(track->u.blend.begin, track->u.blend.end,
+            *(f32 *)track->target += EftMath_Lerp(track->u.blend.begin, track->u.blend.end,
                                                    (f32)(time - track->from) / (track->to - track->from));
             break;
         case TRACK_BLEND_VEC: {
             f32 rate = (f32)(time - track->from) / (track->to - track->from);
 
-            ((f32 *)track->target)[0] += func_001EEF18(track->u.vec.begin.x, track->u.vec.end.x, rate);
-            ((f32 *)track->target)[1] += func_001EEF18(track->u.vec.begin.y, track->u.vec.end.y, rate);
-            ((f32 *)track->target)[2] += func_001EEF18(track->u.vec.begin.z, track->u.vec.end.z, rate);
+            ((f32 *)track->target)[0] += EftMath_Lerp(track->u.vec.begin.x, track->u.vec.end.x, rate);
+            ((f32 *)track->target)[1] += EftMath_Lerp(track->u.vec.begin.y, track->u.vec.end.y, rate);
+            ((f32 *)track->target)[2] += EftMath_Lerp(track->u.vec.begin.z, track->u.vec.end.z, rate);
             break;
         }
         case TRACK_SINE: {
             f32 rate = (f32)time / (track->to - track->from);
-            f32 height = func_001EEF18(track->u.blend.begin, track->u.blend.end, rate);
-            f32 angle = func_001EEF18(track->u.blend.angle, track->u.blend.angleTo, rate);
+            f32 height = EftMath_Lerp(track->u.blend.begin, track->u.blend.end, rate);
+            f32 angle = EftMath_Lerp(track->u.blend.angle, track->u.blend.angleTo, rate);
 
             *(f32 *)track->target += height * sinf(angle);
             break;
@@ -371,7 +371,7 @@ s32 Track_Update(Track *track, s16 time) {
             break;
         case TRACK_FOLLOW: {
             Track *follow = track; /* a pointer of its own: `from` and `to` are read again */
-            f32 rate = func_001EEF18(follow->u.follow.begin, follow->u.follow.end, (f32)time / (follow->to - follow->from));
+            f32 rate = EftMath_Lerp(follow->u.follow.begin, follow->u.follow.end, (f32)time / (follow->to - follow->from));
 
             if (rate != 0.0f) {
                 VuVec pos;
@@ -397,14 +397,14 @@ s32 Track_Update(Track *track, s16 time) {
 }
 
 void Particle_InitSet(EftTask *parent, void *param) {
-    gParticleSet = func_001EBEB8(func_001EBFD8(), sizeof(ParticleSet));
+    gParticleSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ParticleSet));
     memset(gParticleSet, 0, sizeof(ParticleSet));
     gParticleSet->group = func_001F3048(parent, 1, sizeof(ParticleWork));
     gParticleSet->task = func_001F3398(gParticleSet->group, &gParticleClass, NULL);
 }
 
 void Particle_TermSet(EftTask *parent) {
-    func_001EBF50(func_001EBFD8(), gParticleSet);
+    EftHeap_Free(EftHeap_GetCur(), gParticleSet);
     gParticleSet = NULL;
 }
 
@@ -925,7 +925,7 @@ void Particle_DrawSlanted(ParticleEx *ex) {
     if (size < 2) {
         return;
     }
-    func_001EEEF0(side, ex->vec);
+    EftMath_TurnY(side, ex->vec);
     view[0] = CAMERA_MTX[0][2];
     view[1] = CAMERA_MTX[1][2];
     view[2] = CAMERA_MTX[2][2];

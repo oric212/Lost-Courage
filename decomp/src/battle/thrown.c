@@ -110,13 +110,13 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EC328(EftModel *model, EftModel *from); /* a copy (guess) */
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
 void func_001EC368(EftModel *model, s32 value);
-void func_001EC448(EftModel *model, u8 r, u8 g, u8 b, u8 a);
-void func_001EC460(EftModel *model); /* draws it (guess) */
+void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
+void EftModel_Draw(EftModel *model); /* draws it (guess) */
 u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
 s32 func_001F39D8(TexEntry *entry);
 s32 func_0020A440(s32 side); /* sees the other side */
@@ -144,13 +144,13 @@ EftClass gThrownClass = { Thrown_Update, Thrown_Init, Thrown_Term, Thrown_PostUp
 ThrownSet *gThrown = NULL;
 
 void ThrownSet_Init(EftTask *task, void *param) {
-    gThrown = func_001EBEB8(func_001EBFD8(), sizeof(ThrownSet));
+    gThrown = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ThrownSet));
     memset(gThrown, 0, sizeof(ThrownSet));
     gThrown->modelFile = BtlScene_GetCommonEntry(FILE_MODEL);
     gThrown->texFile = BtlScene_GetCommonEntry(FILE_TEX);
     func_001F3DC8(&gThrown->tex, gThrown->texFile);
-    func_001EC288(&gThrown->model, gThrown->modelFile);
-    func_001EC308(&gThrown->model, &gThrown->tex);
+    EftModel_Init(&gThrown->model, gThrown->modelFile);
+    EftModel_SetTex(&gThrown->model, &gThrown->tex);
     func_001EC370(&gThrown->model, 0);
     gThrown->group = func_001F3048(task, THROWN_MAX, sizeof(ThrownWork));
 }
@@ -160,7 +160,7 @@ void ThrownSet_Update(EftTask *task) {
 }
 
 void ThrownSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gThrown);
+    EftHeap_Free(EftHeap_GetCur(), gThrown);
     gThrown = NULL;
 }
 
@@ -174,7 +174,7 @@ void Thrown_Init(EftTask *task, void *arg) {
     s32 i;
 
     memset(work, 0, sizeof(ThrownWork));
-    func_001EC328(&work->model, param->model);
+    EftModel_Copy(&work->model, param->model);
     tex = param->model->tex;
     for (i = 0; i < tex->num; i++) {
         ((TexEntry *)work->tex)[i * 2] = tex->entry[i];
@@ -308,9 +308,9 @@ void Thrown_Draw(EftTask *task) {
     ThrownWork *work = task->work;
 
     func_001EC368(&work->model, 1);
-    func_001EC448(&work->model, work->color[0], work->color[1], work->color[2], work->color[3]);
+    EftModel_SetColor(&work->model, work->color[0], work->color[1], work->color[2], work->color[3]);
     if (!(work->flags & THROWN_OVER)) {
-        func_001EC460(&work->model);
+        EftModel_Draw(&work->model);
     }
 }
 
@@ -377,7 +377,7 @@ void Thrown_Move(ThrownWork *work) {
     if (!(work->flags & THROWN_HIT)) {
         Mtx_Translate(work->m, work->m, work->pos);
     }
-    func_001EC310(&work->model, work->m);
+    EftModel_SetMtx(&work->model, work->m);
     work->time += 1.0f;
     work->flags |= THROWN_MOVED;
     if (work->timeMax <= work->time) {

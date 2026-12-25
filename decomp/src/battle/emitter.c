@@ -87,7 +87,7 @@ VuVec sScreenRatio = { 1.0f, 1.16666667f, 1.0f, 1.0f };
 EmitSet *gEmit = NULL;
 
 void EmitSet_Init(EftTask *task, void *param) {
-    gEmit = func_001EBEB8(func_001EBFD8(), sizeof(EmitSet));
+    gEmit = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EmitSet));
     memset(gEmit, 0, sizeof(EmitSet));
     gEmit->group = func_001F3048(task, EMIT_TASK_NUM, sizeof(EmitWork));
 }
@@ -101,7 +101,7 @@ void EmitSet_Reset(EftTask *task) {
 }
 
 void EmitSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gEmit);
+    EftHeap_Free(EftHeap_GetCur(), gEmit);
     gEmit = NULL;
 }
 

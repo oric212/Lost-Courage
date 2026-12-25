@@ -78,9 +78,9 @@ typedef struct {
 extern PacketLink *gPacketList;
 extern PuffVec gSoftPuffCircle[CIRCLE_NUM];
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_003129D8(VuMtx out, VuMtx in, f32 *angle); /* sceVu0RotMatrix (guess) */
 void func_00312668(f32 *out, f32 *a, f32 *b); /* product of each part (guess) */
 void func_00312710(s32 *out, f32 *in); /* to whole numbers */
@@ -168,13 +168,13 @@ s32 SoftPuff_IsActive(SoftPuffParam *param) {
 }
 
 void SoftPuffSet_Init(EftTask *task, void *param) {
-    gSoftPuff = func_001EBEB8(func_001EBFD8(), sizeof(SoftPuffWork));
+    gSoftPuff = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SoftPuffWork));
     memset(gSoftPuff, 0, sizeof(SoftPuffWork));
     gSoftPuff->group = func_001F3048(task, EMITTER_MAX, sizeof(SoftPuffParam));
 }
 
 void SoftPuffSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSoftPuff);
+    EftHeap_Free(EftHeap_GetCur(), gSoftPuff);
     gSoftPuff = NULL;
 }
 

@@ -229,15 +229,15 @@ s32 Glow_SetDelay(void *task, f32 time);
 s32 Glow_SetRest(void *task, f32 time);
 void Glow_SetOneView(void *task);
 void Glow_SetKind(void *task, s32 isOn);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7208(s32 *model, s32 isOn);
-void func_001E7238(s32 *model, f32 *pos);
-void func_001E7268(s32 *model, f32 scale);
-void func_001E72F8(s32 *model, f32 *dir);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 isOn);
+void PicRef_SetPos(s32 *model, f32 *pos);
+void PicRef_SetScale(s32 *model, f32 scale);
+void PicRef_SetDir(s32 *model, f32 *dir);
 void * SwirlSet_Create(Fx14Param *param);
 void SwirlSet_Stop(void *task);
 void SwirlSet_End(void *task);
@@ -496,7 +496,7 @@ void ShotFx_Init(ShotFxGroup *group, ShotFx *fx) {
             set->fx4[j] = NULL;
         }
         for (j = 0; j < 7; j++) {
-            func_001E7070(&set->fx5[j]);
+            PicRef_Init(&set->fx5[j]);
         }
         for (j = 0; j < 5; j++) {
             set->fx6[j] = NULL;
@@ -536,7 +536,7 @@ void ShotFx_Term(ShotFxGroup *group, ShotFx *fx) {
             EftRayBundle_End(&set->fx0);
         }
         for (j = 0; j < group->sort[5].num; j++) {
-            func_001E7078(&set->fx5[j]);
+            PicRef_Free(&set->fx5[j]);
         }
     }
 }
@@ -926,28 +926,28 @@ void ShotFx_Update5(ShotFxGroup *group, ShotFxPart *part, void *file, s32 *model
 
         Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * size, pos);
         at[3] = 1.0f;
-        func_001E70B0(model, file, scale, 0, 0, part->type, at, &group->fx5.tex[texIdx].tex, side);
-        func_001E72F8(model, dir);
-        func_001E7208(model, 1);
+        PicRef_Create(model, file, scale, 0, 0, part->type, at, &group->fx5.tex[texIdx].tex, side);
+        PicRef_SetDir(model, dir);
+        PicRef_SetStopKind(model, 1);
         *curScale = 1.0f;
     }
     if (*model != 0) {
         if (what & FX_MOVE) {
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * size, pos);
             at[3] = 1.0f;
-            func_001E7238(model, at);
+            PicRef_SetPos(model, at);
         }
         if (what & FX_SIZE) {
             f32 grow = part->grow / part->scale;
 
-            func_001E7268(model, *curScale * (size / startSize));
+            PicRef_SetScale(model, *curScale * (size / startSize));
             *curScale += grow * size;
         }
         if (what & FX_TURN) {
-            func_001E72F8(model, dir);
+            PicRef_SetDir(model, dir);
         }
         if (what & FX_END) {
-            func_001E71D8(model, part->fadeOut);
+            PicRef_SetRest(model, part->fadeOut);
         }
     }
 }
@@ -1459,7 +1459,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 7; i++) {
-            func_001E7178(&set->fx5[i]);
+            PicRef_Update(&set->fx5[i]);
         }
         for (i = 0; i < 5; i++) {
             if (!Jet_IsReady(set->fx6[i])) {

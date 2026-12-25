@@ -100,9 +100,9 @@ typedef struct {
     void *color;
 } LimbGlowParam; /* 0x40: as `Fx1Param` in shot_fx.c */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3FD8(EmitTexSet *tex, void *file);
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 EftTask *Swarm_Create(LimbRingParam *param);

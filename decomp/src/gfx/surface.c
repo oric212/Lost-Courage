@@ -176,9 +176,9 @@ typedef struct {
     u64 unused;
 } DirectTri; /* 0x70 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 u64 func_001F3918(SurfaceTexEntry *entry, s32 arg1, s32 arg2);
 s32 func_001F39D8(SurfaceTexEntry *entry);
 void func_001F4088(SurfaceTexSet *set, void *file);
@@ -248,7 +248,7 @@ void Surface_Init(EftTask *task, void *param) {
     }
     settings0 = file + (file[0xD] >> 2);
     size = file[0xE] - file[0xD];
-    gSurface = func_001EBEB8(func_001EBFD8(), sizeof(SurfaceWork));
+    gSurface = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SurfaceWork));
     memset(gSurface, 0, sizeof(SurfaceWork));
     gSurface->settings = settings0;
     gSurface->model = (SurfaceModel *)(settings0 + 16);
@@ -294,7 +294,7 @@ void Surface_Init(EftTask *task, void *param) {
 
 void Surface_Term(EftTask *task) {
     Surface_UnfixModel(gSurface->model);
-    func_001EBF50(func_001EBFD8(), gSurface);
+    EftHeap_Free(EftHeap_GetCur(), gSurface);
     gSurface = NULL;
 }
 

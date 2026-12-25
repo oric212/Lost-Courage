@@ -153,9 +153,9 @@ typedef struct {
     s32 side; /* 0x40 */
 } RingParam;  /* 0x50 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F3FD8(RingTex *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
@@ -163,11 +163,11 @@ s32 Swarm_IsReady(EftTask *task);
 s32 Swarm_SetTex(EftTask *task, RingTex *tex, s32 texIdx, s32 colorIdx);
 s32 Swarm_SetOneView(EftTask *task);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, TexSet *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, TexSet *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
 f32 func_00207EE8(s32 side); /* the fighter's size (guess) */
 void func_002088F0(s32 side, f32 *angles);
 void func_003129D8(VuMtx out, VuMtx in, f32 *angles);
@@ -213,7 +213,7 @@ void CharaBurstSet_Init(EftTask *task, void *param) {
     BurstFiles *files;
     s32 i;
 
-    gCharaBurst = func_001EBEB8(func_001EBFD8(), sizeof(CharaBurstSet));
+    gCharaBurst = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CharaBurstSet));
     memset(gCharaBurst, 0, sizeof(CharaBurstSet));
     gCharaBurst->scale = 1.0f;
     set = gCharaBurst;
@@ -279,7 +279,7 @@ loop: /* over nothing */
 }
 
 void CharaBurstSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gCharaBurst);
+    EftHeap_Free(EftHeap_GetCur(), gCharaBurst);
     gCharaBurst = NULL;
 }
 
@@ -356,7 +356,7 @@ void CharaBurst_Update(EftTask *task) {
         task->state = 1;
     }
     if (!CharaBurst_MoveModel(burst)) {
-        func_001E7078(&burst->model);
+        PicRef_Free(&burst->model);
     }
     CharaBurst_MoveRings(burst);
     if (burst->flags == BURST_ENDS) {
@@ -389,7 +389,7 @@ void CharaBurst_Term(EftTask *task) {
 
 void CharaBurst_InitModel(CharaBurst *burst) {
     if (burst->modelFile != NULL && burst->modelTex != NULL) {
-        func_001E7070(&burst->model);
+        PicRef_Init(&burst->model);
     }
 }
 
@@ -398,14 +398,14 @@ void CharaBurst_AddModel(CharaBurst *burst) {
         return;
     }
     if (!(burst->flags & BURST_10)) {
-        func_001E70B0(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 0, burst->pos, burst->modelTex, burst->side);
+        PicRef_Create(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 0, burst->pos, burst->modelTex, burst->side);
     } else {
-        func_001E70B0(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 1, burst->pos, burst->modelTex, burst->side);
+        PicRef_Create(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 1, burst->pos, burst->modelTex, burst->side);
     }
 }
 
 void CharaBurst_EndModel(CharaBurst *burst) {
-    func_001E71D8(&burst->model, 0);
+    PicRef_SetRest(&burst->model, 0);
 }
 
 s32 CharaBurst_MoveModel(CharaBurst *burst) {
@@ -418,7 +418,7 @@ s32 CharaBurst_MoveModel(CharaBurst *burst) {
     {
         s32 isAlive = 0;
 
-        isAlive |= func_001E7178(&burst->model);
+        isAlive |= PicRef_Update(&burst->model);
         return isAlive;
     }
 }

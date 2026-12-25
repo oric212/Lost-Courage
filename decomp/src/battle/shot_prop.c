@@ -85,11 +85,11 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void *func_001EDB20(ModelBuf *buf, void *file);
-void func_001EDBA8(void *model);
-void func_001EDBD8(void *model, s32 isShown);
-void func_001EDC20(void *model, s32 arg1);
-void func_001EDD40(void *model, VuMtx mtx);
+void *EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(void *model);
+void EftObj_Show(void *model, s32 isShown);
+void EftObj_SetFlag10(void *model, s32 arg1);
+void EftObj_SetMtx(void *model, VuMtx mtx);
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 func_0020A758(s32 side);
@@ -116,15 +116,15 @@ void ShotProp_CreateModel(EftTask *task) {
     ShotPropSlotWork *group = owner->work;
     PropModel *model = &work->model;
 
-    model->model = func_001EDB20(&model->buf, group->file[0]);
-    func_001EDBD8(model->model, 0);
-    func_001EDC20(model->model, 0);
+    model->model = EftObj_Create(&model->buf, group->file[0]);
+    EftObj_Show(model->model, 0);
+    EftObj_SetFlag10(model->model, 0);
 }
 
 void ShotProp_FreeModel(EftTask *task) {
     ShotPropWork *work = task->work;
 
-    func_001EDBA8(work->model.model);
+    EftObj_Delete(work->model.model);
 }
 
 void ShotProp_SetModel(EftTask *task, PropModel *model) {
@@ -156,11 +156,11 @@ void ShotProp_UpdateModel(EftTask *task) {
         }
         if (work->modelFlags & DRAW_MODEL) {
             if (!(model->flags & MODEL_DRAWN)) {
-                func_001EDBD8(model->model, 1);
+                EftObj_Show(model->model, 1);
                 model->flags |= MODEL_DRAWN;
             }
         } else if (model->flags & MODEL_DRAWN) {
-            func_001EDBD8(model->model, 0);
+            EftObj_Show(model->model, 0);
             model->flags &= ~MODEL_DRAWN;
         }
         if (!(model->flags & MODEL_DRAWN)) {
@@ -179,7 +179,7 @@ void ShotProp_UpdateModel(EftTask *task) {
         Mtx_ScaleDiagUniform(model->mtx, model->mtx, model->scale);
         Mtx_RotateXYZ(model->mtx, model->mtx, model->angles);
         Mtx_Translate(model->mtx, model->mtx, model->pos);
-        func_001EDD40(model->model, model->mtx);
+        EftObj_SetMtx(model->model, model->mtx);
     }
 }
 

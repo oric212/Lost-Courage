@@ -69,13 +69,13 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7238(s32 *model, f32 *pos);
-void func_001E7268(s32 *model, f32 scale);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetPos(s32 *model, f32 *pos);
+void PicRef_SetScale(s32 *model, f32 scale);
 s32 func_001F42D8(s32 side); /* the target when both sides share the screen */
 void func_00208F18(s32 side, VuMtx out, s32 node);
 f32 func_0020A068(s32 side);
@@ -166,7 +166,7 @@ void ShotFall_Init(EftTask *task, void *param) {
     work->size = state->size;
     work->hitSize = work->baseSize;
     ShotFx_Init(&group->fx, &work->fx);
-    func_001E7070(&work->model);
+    PicRef_Init(&work->model);
 }
 
 void ShotFall_Term(EftTask *task) {
@@ -179,7 +179,7 @@ void ShotFall_Term(EftTask *task) {
     if (slot->def->unk4) {
         Shot_SetHeldFlagA(slot->req.side);
     }
-    func_001E7078(&work->model);
+    PicRef_Free(&work->model);
 }
 
 void ShotFall_Update(EftTask *task) {
@@ -271,7 +271,7 @@ void ShotFall_Update(EftTask *task) {
     ShotFall_UpdateFx(slot->req.side, task, &group->fx, 0);
     isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     ShotFall_UpdateModel(&group->fx, work);
-    func_001E7178(&work->model);
+    PicRef_Update(&work->model);
     if (isNext) {
         task->state++;
     }
@@ -465,7 +465,7 @@ void ShotFall_UpdateModel(ShotFxGroup *group, ShotFallWork *work) {
         pos[1] -= 0.8f;
         start = MODEL_TIME;
         if (work->time == start) {
-            func_001E70B0(&work->model, group->fx5.file[0], 0, 0, 0, 0.1f, pos, &group->fx5.tex[0].tex,
+            PicRef_Create(&work->model, group->fx5.file[0], 0, 0, 0, 0.1f, pos, &group->fx5.tex[0].tex,
                           slot->req.side);
             work->modelScale = 0.1f;
         } else if (work->time > start) {
@@ -475,9 +475,9 @@ void ShotFall_UpdateModel(ShotFxGroup *group, ShotFallWork *work) {
             }
         }
         if (work->time == MODEL_FADE_TIME) {
-            func_001E71D8(&work->model, 0);
+            PicRef_SetRest(&work->model, 0);
         }
-        func_001E7268(&work->model, work->modelScale);
-        func_001E7238(&work->model, pos);
+        PicRef_SetScale(&work->model, work->modelScale);
+        PicRef_SetPos(&work->model, pos);
     }
 }

@@ -23,9 +23,9 @@ typedef struct {
 
 extern CharFiles *D_00387A40;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 f32 func_0020A2F8(s32 side);
 s32 func_0020A700(s32 side);
 void func_0025A490(s32 anim);
@@ -39,12 +39,12 @@ void func_0025AC90(CharFile *file);
 EftCam *gEftCam = NULL;
 
 void EftCam_Init(void) {
-    gEftCam = func_001EBEB8(func_001EBFD8(), sizeof(EftCam));
+    gEftCam = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftCam));
     memset(gEftCam, 0, sizeof(EftCam));
 }
 
 void EftCam_Term(void) {
-    func_001EBF50(func_001EBFD8(), gEftCam);
+    EftHeap_Free(EftHeap_GetCur(), gEftCam);
     gEftCam = NULL;
 }
 

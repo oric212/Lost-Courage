@@ -76,7 +76,7 @@ void EftHeap_Term(void) {
     }
 }
 
-void *func_001EBEB8(s32 heap, s32 size) {
+void *EftHeap_Alloc(s32 heap, s32 size) {
     s32 whole = EftHeap_Align(size);
     EftBlock *block = &gEftHeap->block[heap];
     void *ptr;
@@ -92,7 +92,7 @@ void *func_001EBEB8(s32 heap, s32 size) {
     return ptr;
 }
 
-void func_001EBF50(s32 heap, void *ptr) {
+void EftHeap_Free(s32 heap, void *ptr) {
     if (!EftHeap_HasFlag(heap + 1)) {
         if (ptr != NULL) {
             Mem_Free(ptr);
@@ -100,7 +100,7 @@ void func_001EBF50(s32 heap, void *ptr) {
     }
 }
 
-void func_001EBF90(s32 heap) {
+void EftHeap_Reset(s32 heap) {
     EftBlock *block = &gEftHeap->block[heap];
 
     if (EftHeap_HasFlag(heap + 1)) {
@@ -109,11 +109,11 @@ void func_001EBF90(s32 heap) {
     }
 }
 
-void func_001EBFC8(s32 heap) {
+void EftHeap_SetCur(s32 heap) {
     gEftHeap->cur = heap;
 }
 
-s32 func_001EBFD8(void) {
+s32 EftHeap_GetCur(void) {
     return gEftHeap->cur;
 }
 

@@ -138,7 +138,7 @@ VuVec sWhirlScreenRatio = { 1.0f, 1.16666667f, 1.0f, 1.0f };
 WhirlSet *gWhirl = NULL;
 
 void WhirlSet_Init(EftTask *task, void *param) {
-    gWhirl = func_001EBEB8(func_001EBFD8(), sizeof(WhirlSet));
+    gWhirl = EftHeap_Alloc(EftHeap_GetCur(), sizeof(WhirlSet));
     memset(gWhirl, 0, sizeof(WhirlSet));
     gWhirl->group = func_001F3048(task, EMIT_TASK_NUM, sizeof(WhirlWork));
 }
@@ -152,7 +152,7 @@ void WhirlSet_Reset(EftTask *task) {
 }
 
 void WhirlSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gWhirl);
+    EftHeap_Free(EftHeap_GetCur(), gWhirl);
     gWhirl = NULL;
 }
 

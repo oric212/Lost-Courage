@@ -43,9 +43,9 @@ typedef struct {
     s32 unk0;
 } RushBallSet;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 side); /* events of the fighter's motion */
 s32 func_0020B3D0(s32 side); /* the other side */
 void func_00208B40(s32 side, f32 *move);
@@ -338,13 +338,13 @@ void RushBall_Reset(EftTask *task) {
 }
 
 void RushBallSet_Init(EftTask *task, void *param) {
-    gRushBall = func_001EBEB8(func_001EBFD8(), sizeof(RushBallSet));
+    gRushBall = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RushBallSet));
     gRushBall->unk0 = 0;
     gRushBallGroup = func_001F3048(task, BALL_MAX, sizeof(RushBallWork));
 }
 
 void RushBallSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gRushBall);
+    EftHeap_Free(EftHeap_GetCur(), gRushBall);
     gRushBall = NULL;
 }
 

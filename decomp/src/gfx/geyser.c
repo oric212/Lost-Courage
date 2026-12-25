@@ -92,9 +92,9 @@ typedef struct {
     VuVec pos;
 } GeyserCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 StageEffect *func_002768D8(s32 kind);
 StageGeyser *func_002769B8(void);
 StageSmoke *func_002769F0(void);
@@ -147,7 +147,7 @@ void Geyser_Init(EftTask *parent, void *param) {
     StageGeyser *src;
     s32 i;
 
-    gGeyser = func_001EBEB8(func_001EBFD8(), sizeof(GeyserSet));
+    gGeyser = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GeyserSet));
     memset(gGeyser, 0, sizeof(GeyserSet));
     gGeyser->group = func_001F3048(parent, 10, sizeof(Geyser));
     if (gBattle->flags & 0x4000000000000000) {
@@ -184,7 +184,7 @@ void Geyser_Init(EftTask *parent, void *param) {
 }
 
 void Geyser_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gGeyser);
+    EftHeap_Free(EftHeap_GetCur(), gGeyser);
     gGeyser = NULL;
 }
 

@@ -79,9 +79,9 @@ typedef struct {
     StormView *view;
 } StormViewWork;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void *func_0028B1A8(void);
 void func_0028B1C0(void *packet);
 void func_0029D920(VuMtx mtx);
@@ -141,10 +141,10 @@ void Storm_Init(EftTask *task, void *param) {
         file = gBattle->unk4;
     }
     if (gStorm != NULL) {
-        func_001EBF50(func_001EBFD8(), gStorm);
+        EftHeap_Free(EftHeap_GetCur(), gStorm);
         gStorm = NULL;
     }
-    gStorm = func_001EBEB8(func_001EBFD8(), sizeof(Storm));
+    gStorm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(Storm));
     memset(gStorm, 0, sizeof(Storm));
     func_001F3DC8(&gStorm->tex, file + (file[0xE] >> 2));
     Bolt_Init(task);
@@ -153,7 +153,7 @@ void Storm_Init(EftTask *task, void *param) {
 }
 
 void Storm_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gStorm);
+    EftHeap_Free(EftHeap_GetCur(), gStorm);
 }
 
 void Storm_Update(EftTask *task) {

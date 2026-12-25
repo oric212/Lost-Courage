@@ -204,9 +204,9 @@ typedef struct {
 
 extern EmitCamera *D_00387A34;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 u64 func_001F3918(TexEntry *entry, s32 a, s32 b);
 u64 func_001F39D8(TexEntry *entry);
 void func_0029D920(VuMtx mtx);

@@ -170,7 +170,7 @@ NodeSwarmMain *gNodeSwarm = NULL;
 void NodeSwarmMain_Init(EftTask *task, void *param) {
     NodeSwarmFiles *files;
 
-    gNodeSwarm = func_001EBEB8(func_001EBFD8(), sizeof(NodeSwarmMain));
+    gNodeSwarm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(NodeSwarmMain));
     memset(gNodeSwarm, 0, sizeof(NodeSwarmMain));
     gNodeSwarm->first = NULL;
     gNodeSwarm->last = NULL;
@@ -193,7 +193,7 @@ void NodeSwarmMain_Reset(EftTask *task) {
 }
 
 void NodeSwarmMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gNodeSwarm);
+    EftHeap_Free(EftHeap_GetCur(), gNodeSwarm);
     gNodeSwarm = NULL;
 }
 

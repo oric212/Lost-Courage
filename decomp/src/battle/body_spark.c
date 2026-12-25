@@ -106,9 +106,9 @@ typedef struct {
     PacketVtx vtx[4];
 } PacketQuad; /* 0x90 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 void func_00208DE8(s32 side, f32 *pos, s32 node);
 void func_0029D920(VuMtx mtx);
@@ -208,19 +208,19 @@ s32 BodySpark_Start(s32 side, u8 kind) {
 
 void BodySpark_Init(EftTask *task, void *param) {
     if (gBodySpark == NULL) {
-        gBodySpark = func_001EBEB8(func_001EBFD8(), sizeof(SparkWork));
+        gBodySpark = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SparkWork));
         memset(gBodySpark, 0, sizeof(SparkWork));
     }
     if (gBodySpark->slot == NULL) {
-        gBodySpark->slot = func_001EBEB8(func_001EBFD8(), SLOT_NUM * sizeof(SparkSlot));
+        gBodySpark->slot = EftHeap_Alloc(EftHeap_GetCur(), SLOT_NUM * sizeof(SparkSlot));
         memset(gBodySpark->slot, 0, SLOT_NUM * sizeof(SparkSlot));
     }
     if (gBodySpark->spark == NULL) {
-        gBodySpark->spark = func_001EBEB8(func_001EBFD8(), SPARK_NUM * sizeof(Spark));
+        gBodySpark->spark = EftHeap_Alloc(EftHeap_GetCur(), SPARK_NUM * sizeof(Spark));
         memset(gBodySpark->spark, 0, SPARK_NUM * sizeof(Spark));
     }
     if (gBodySpark->tex == NULL) {
-        gBodySpark->tex = func_001EBEB8(func_001EBFD8(), sizeof(TexSet));
+        gBodySpark->tex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TexSet));
         memset(gBodySpark->tex, 0, sizeof(TexSet));
     }
     func_001F3DC8(gBodySpark->tex, BtlScene_GetCommonEntry(TEX_FILE));
@@ -228,19 +228,19 @@ void BodySpark_Init(EftTask *task, void *param) {
 
 void BodySpark_Term(EftTask *task) {
     if (gBodySpark->tex != NULL) {
-        func_001EBF50(func_001EBFD8(), gBodySpark->tex);
+        EftHeap_Free(EftHeap_GetCur(), gBodySpark->tex);
         gBodySpark->tex = NULL;
     }
     if (gBodySpark->slot != NULL) {
-        func_001EBF50(func_001EBFD8(), gBodySpark->slot);
+        EftHeap_Free(EftHeap_GetCur(), gBodySpark->slot);
         gBodySpark->slot = NULL;
     }
     if (gBodySpark->spark != NULL) {
-        func_001EBF50(func_001EBFD8(), gBodySpark->spark);
+        EftHeap_Free(EftHeap_GetCur(), gBodySpark->spark);
         gBodySpark->spark = NULL;
     }
     if (gBodySpark != NULL) {
-        func_001EBF50(func_001EBFD8(), gBodySpark);
+        EftHeap_Free(EftHeap_GetCur(), gBodySpark);
         gBodySpark = NULL;
     }
 }

@@ -71,9 +71,9 @@ typedef struct {
     f32 unk48;
 } RopeParam; /* 0x50 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001EC368(EftModel *model, s32 value);
 Rope *Rope_Create(RopeParam *param);
 void Rope_End(Rope *rope);
@@ -325,9 +325,9 @@ void ShotRopeSlot_Init(EftTask *task, void *param) {
 
     Shot_Stub(sizeof(ShotRopeSlotWork));
     memset(group, 0, sizeof(ShotRopeSlotWork));
-    group->model = func_001EBEB8(func_001EBFD8(), sizeof(EftModel));
+    group->model = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftModel));
     memset(group->model, 0, sizeof(EftModel));
-    group->tex = func_001EBEB8(func_001EBFD8(), sizeof(TexSet));
+    group->tex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TexSet));
     memset(group->tex, 0, sizeof(TexSet));
     switch (slot->def->kind) {
     case KIND_ONE_ROPE:
@@ -340,8 +340,8 @@ void ShotRopeSlot_Init(EftTask *task, void *param) {
         break;
     }
     func_001F3DC8(group->tex, group->texFile);
-    func_001EC288(group->model, group->modelFile);
-    func_001EC308(group->model, group->tex);
+    EftModel_Init(group->model, group->modelFile);
+    EftModel_SetTex(group->model, group->tex);
     func_001EC368(group->model, 1);
     func_001EC370(group->model, 0);
     ShotFx_Load(slot, &group->fx);
@@ -353,11 +353,11 @@ void ShotRopeSlot_Term(EftTask *task) {
 
     ShotFx_Unload(&group->fx);
     if (group->tex != NULL) {
-        func_001EBF50(func_001EBFD8(), group->tex);
+        EftHeap_Free(EftHeap_GetCur(), group->tex);
         group->tex = NULL;
     }
     if (group->model != NULL) {
-        func_001EBF50(func_001EBFD8(), group->model);
+        EftHeap_Free(EftHeap_GetCur(), group->model);
         group->model = NULL;
     }
 }

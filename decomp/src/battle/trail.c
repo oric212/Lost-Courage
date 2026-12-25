@@ -853,9 +853,9 @@ void Trail_Draw(EftTask *task) {
 }
 
 void TrailSet_Init(EftTask *task, void *param) {
-    gTrail = func_001EBEB8(func_001EBFD8(), sizeof(TrailSet));
+    gTrail = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TrailSet));
     memset(gTrail, 0, sizeof(TrailSet));
-    gTrail->point = func_001EBEB8(func_001EBFD8(), sizeof(TrailPoint) * POINT_NUM);
+    gTrail->point = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TrailPoint) * POINT_NUM);
     memset(gTrail->point, 0, sizeof(TrailPoint) * POINT_NUM);
     {
         TrailGlow *glow = &gTrail->glow;
@@ -867,8 +867,8 @@ void TrailSet_Init(EftTask *task, void *param) {
 }
 
 void TrailSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gTrail->point);
-    func_001EBF50(func_001EBFD8(), gTrail);
+    EftHeap_Free(EftHeap_GetCur(), gTrail->point);
+    EftHeap_Free(EftHeap_GetCur(), gTrail);
     gTrail = NULL;
 }
 

@@ -92,9 +92,9 @@ typedef struct {
     VuVec pos;
 } SprayCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 StageEffect *func_002768D8(s32 kind);
 StageSpray *func_00276A28(void);
 
@@ -168,7 +168,7 @@ void Spray_Init(EftTask *parent, void *param) {
     StageSpray *src;
     s32 i;
 
-    gSpray = func_001EBEB8(func_001EBFD8(), sizeof(SpraySet));
+    gSpray = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SpraySet));
     memset(gSpray, 0, sizeof(SpraySet));
     gSpray->group = func_001F3048(parent, 11, sizeof(Spray));
     if (gBattle->flags & 0x4000000000000000) {
@@ -209,7 +209,7 @@ void Spray_Init(EftTask *parent, void *param) {
 }
 
 void Spray_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSpray);
+    EftHeap_Free(EftHeap_GetCur(), gSpray);
     gSpray = NULL;
 }
 

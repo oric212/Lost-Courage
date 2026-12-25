@@ -257,9 +257,9 @@ typedef struct {
     VuMtx mtx;
 } WaterCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter */
 void func_00208798(s32 side, f32 *pos);
 void func_00208AA0(s32 side, f32 *move);
@@ -644,7 +644,7 @@ void Water_CheckEffect(Effect *effect) {
 
 #define ALLOC(field, size) \
     if (gWater->field == NULL) { \
-        gWater->field = func_001EBEB8(func_001EBFD8(), size); \
+        gWater->field = EftHeap_Alloc(EftHeap_GetCur(), size); \
         memset(gWater->field, 0, size); \
     }
 
@@ -652,7 +652,7 @@ void Water_Init(EftTask *task, void *param) {
     u32 *file;
 
     if (gWater == NULL) {
-        gWater = func_001EBEB8(func_001EBFD8(), sizeof(WaterWork));
+        gWater = EftHeap_Alloc(EftHeap_GetCur(), sizeof(WaterWork));
         memset(gWater, 0, sizeof(WaterWork));
     }
     ALLOC(wake, 2 * sizeof(WaterWake))
@@ -675,7 +675,7 @@ void Water_Init(EftTask *task, void *param) {
 
 #define FREE(field) \
     if (gWater->field != NULL) { \
-        func_001EBF50(func_001EBFD8(), gWater->field); \
+        EftHeap_Free(EftHeap_GetCur(), gWater->field); \
         gWater->field = NULL; \
     }
 
@@ -688,7 +688,7 @@ void Water_Term(EftTask *task) {
     FREE(trail)
     FREE(wake)
     if (gWater != NULL) {
-        func_001EBF50(func_001EBFD8(), gWater);
+        EftHeap_Free(EftHeap_GetCur(), gWater);
         gWater = NULL;
     }
 }

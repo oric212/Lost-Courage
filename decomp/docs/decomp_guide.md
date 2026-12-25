@@ -336,3 +336,10 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `tex0 = tex[i].tex0` in two arms with the operands of `addu` exchanged: a local `entry = &tex[i]` in each arm (`pic_anim.c`).
 - `andi 1; andi 0xFFFF` on a flag test: an inline function that returns `u16` (`Swirl_HasFlag`).
 - A function that matches only when the function it calls is in another file: the compiler knows which registers a finished function of the same file leaves alone. A sign of a file border (`SwirlSet_SetOneView`).
+- `VuPoint` or `VuVec` as the type of a member filled by a struct literal: the wrong one rotates the registers of the whole function (`vanish_fx.c`).
+- A pointer that is set in several blocks stays apart from its copy only when it is declared outside of them, as `packet` in `ADD_REG` (`pic_tex.c`).
+- `lhu` from an `s32`: `(u16)pos[0]` (`pic_tex.c`).
+- `lw; sll 24; sra 24; dsll32 24; dsra32 n`: an `s32` handed to an inline function that takes an `s8`, then widened to 64 bits (`ModelTri_GetPrim`).
+- `daddu` with a constant like 0xF4343160: the constant is cast to `u64` (`eft_prim.c`).
+- A field that is loaded in front of all stores of a packet is assigned first, one loaded at the very end last (`Prim_DrawRect`).
+- A file that matches as a whole and not after it is cut: a prototype stayed behind in the other part, and the function is now called undeclared (`Prim_DrawRectTurned`).

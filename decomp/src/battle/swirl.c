@@ -136,7 +136,7 @@ EftClass gSwirlClass = {
 SwirlMain *gSwirl = NULL;
 
 void SwirlMain_Init(EftTask *task, void *param) {
-    gSwirl = func_001EBEB8(func_001EBFD8(), sizeof(SwirlMain));
+    gSwirl = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwirlMain));
     memset(gSwirl, 0, sizeof(SwirlMain));
     gSwirl->file = BtlScene_GetCommonEntry(0x26);
     func_001F3FD8(&gSwirl->tex, gSwirl->file);
@@ -156,7 +156,7 @@ void SwirlMain_Reset(EftTask *task) {
 }
 
 void SwirlMain_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSwirl);
+    EftHeap_Free(EftHeap_GetCur(), gSwirl);
     gSwirl = NULL;
 }
 

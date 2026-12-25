@@ -49,14 +49,14 @@ extern EftClass gEftSetsClass;
 extern EftClass D_00343600;
 
 void ViewClip_Init(void);
-void func_001E4C08(void);
-void func_001E4C40(void);
-void func_001E4C70(void);
-void func_001E4ED0(void);
+void PicTexList_Init(void);
+void PicTexList_Term(void);
+void PicTexList_Clear(void);
+void PicTexList_Send(void);
 void EftHeap_Init(s32 arg0);
 void EftHeap_Term(void);
-void func_001EBF90(s32 arg0);
-void func_001EBFC8(s32 arg0);
+void EftHeap_Reset(s32 arg0);
+void EftHeap_SetCur(s32 arg0);
 void func_001EBFE8(s32 arg0);
 void func_001F2D30(void *root);
 void func_001F2DE0(void *root);
@@ -115,7 +115,7 @@ void BtlScene_Init(s32 layers) {
     ScreenTex_Init();
     EftHit_Init();
     EftCam_Init();
-    func_001E4C08();
+    PicTexList_Init();
     gBtlScene->root = func_001F30A8(0, 1, 0);
     func_001F3308(gBtlScene->root, &D_0033FFE0, 0);
 }
@@ -123,7 +123,7 @@ void BtlScene_Init(s32 layers) {
 void BtlScene_Term(void) {
     BtlScene_Reset(0);
     func_001F3288(gBtlScene->root);
-    func_001E4C40();
+    PicTexList_Term();
     EftHit_Term();
     EftCam_Term();
     ScreenTex_Term();
@@ -139,7 +139,7 @@ void BtlScene_Term(void) {
 void BtlScene_Update(void) {
     Vu0_InitAxisRegs();
     Vu0Cur_Init();
-    func_001E4C70();
+    PicTexList_Clear();
     EftHit_BeginFrame();
     EftCam_Update();
     func_001F2D30(gBtlScene->root);
@@ -181,7 +181,7 @@ void BtlScene_Draw(u8 isFirst) {
     Vu0_InitAxisRegs();
     Vu0Cur_Init();
     if (isFirst) {
-        func_001E4ED0();
+        PicTexList_Send();
         Surface_BuildPalettes();
         if (func_00271FB0()) {
             func_001F3D10();
@@ -301,10 +301,10 @@ s32 BtlScene_IsSingleView(void) {
 }
 
 void BtlScene_FreeLayer0(void) {
-    func_001EBFC8(2);
+    EftHeap_SetCur(2);
     func_001F3660(gBtlScene->unk8);
     gBtlScene->unk8 = NULL;
-    func_001EBF90(2);
+    EftHeap_Reset(2);
 }
 
 void BtlScene_CreateLayer0(void) {

@@ -174,9 +174,9 @@ typedef struct {
 
 extern BoltCamera *D_00387A34; /* the camera */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 u, f32 v, f32 uEnd, f32 vEnd, f32 angle, s32 s, s32 t,
                    s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexEntry *tex);
 u64 func_001F3918(void *entry, s32 arg1, s32 arg2);
@@ -1234,13 +1234,13 @@ void LightningSet_Init(EftTask *task, void *param) {
     LightningTex *tex;
     s32 i;
 
-    gLightning = func_001EBEB8(func_001EBFD8(), sizeof(LightningWork));
+    gLightning = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LightningWork));
     memset(gLightning, 0, sizeof(LightningWork));
     gLightning->charNum = BtlScene_GetCharCount();
     gLightning->pointNum = gLightning->charNum * POINT_NUM;
-    gLightning->point = func_001EBEB8(func_001EBFD8(), gLightning->pointNum * sizeof(BoltPoint));
+    gLightning->point = EftHeap_Alloc(EftHeap_GetCur(), gLightning->pointNum * sizeof(BoltPoint));
     memset(gLightning->point, 0, gLightning->pointNum * sizeof(BoltPoint));
-    gLightning->task = func_001EBEB8(func_001EBFD8(), gLightning->charNum * sizeof(EftTask *));
+    gLightning->task = EftHeap_Alloc(EftHeap_GetCur(), gLightning->charNum * sizeof(EftTask *));
     memset(gLightning->task, 0, gLightning->charNum * sizeof(EftTask *));
     tex = &gLightning->tex[0];
     tex->file = BtlScene_GetCommonEntry(TEX_FILE);
@@ -1257,9 +1257,9 @@ void LightningSet_Init(EftTask *task, void *param) {
 }
 
 void LightningSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gLightning->task);
-    func_001EBF50(func_001EBFD8(), gLightning->point);
-    func_001EBF50(func_001EBFD8(), gLightning);
+    EftHeap_Free(EftHeap_GetCur(), gLightning->task);
+    EftHeap_Free(EftHeap_GetCur(), gLightning->point);
+    EftHeap_Free(EftHeap_GetCur(), gLightning);
     gLightning = NULL;
 }
 

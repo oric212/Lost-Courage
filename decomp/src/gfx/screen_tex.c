@@ -88,9 +88,9 @@ typedef struct {
 
 #define PACKET_GIF_REGS(num) (0x1000000000008000 | (num))
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 
 extern ScreenTexCamera *D_00387A34;
 extern ScreenTexViewWork *D_00387A38;
@@ -106,14 +106,14 @@ static __inline__ void PacketList_Add(void *packet) {
 }
 
 void ScreenTex_Init(void) {
-    gScreenTex = func_001EBEB8(func_001EBFD8(), sizeof(ScreenTexWork));
+    gScreenTex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ScreenTexWork));
     memset(gScreenTex, 0, sizeof(ScreenTexWork));
     sceVu0UnitMatrix(gScreenTex->mtx);
 }
 
 void ScreenTex_Term(void) {
     if (gScreenTex != NULL) {
-        func_001EBF50(func_001EBFD8(), gScreenTex);
+        EftHeap_Free(EftHeap_GetCur(), gScreenTex);
         gScreenTex = NULL;
     }
 }

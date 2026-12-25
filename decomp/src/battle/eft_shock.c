@@ -35,9 +35,9 @@ typedef struct {
     u8 unk4[0x13C];
 } EftShockWork; /* 0x140 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 void HitSpark_Emit3(f32 *pos, s32 kind);
 
 void EftShock_AddHit(EftTask *task);
@@ -137,14 +137,14 @@ void EftShock_Draw(EftTask *task) {
 }
 
 void EftShockSet_Init(EftTask *task, void *param) {
-    gEftShock = func_001EBEB8(func_001EBFD8(), sizeof(EftShockWork));
+    gEftShock = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftShockWork));
     memset(gEftShock, 0, sizeof(EftShockWork));
     EftShock_LoadFiles();
     gEftShock->group = func_001F3048(task, SHOCK_MAX, sizeof(EftShock));
 }
 
 void EftShockSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gEftShock);
+    EftHeap_Free(EftHeap_GetCur(), gEftShock);
     gEftShock = NULL;
 }
 

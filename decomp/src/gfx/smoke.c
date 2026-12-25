@@ -62,13 +62,13 @@ typedef struct {
     VuMtx mtx;
 } SmokeCamera;
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 StageSmokeHead *func_002768D8(s32 kind);
 StageSmoke *func_002769F0(void);
 void func_00276828(f32 *dir); /* the direction of the light */
-void func_001F00A8(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 width, u32 height, s32 u, s32 v, s32 texWidth,
+void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 width, u32 height, s32 u, s32 v, s32 texWidth,
                    s32 texHeight, s32 arg13, s32 arg14, TexEntry *tex);
 
 extern SmokeCamera *D_00387A34;
@@ -144,7 +144,7 @@ void SmokeSet_Init(EftTask *task, void *param_) {
     SmokeParam param;
     s32 i;
 
-    gSmoke = func_001EBEB8(func_001EBFD8(), sizeof(SmokeSet));
+    gSmoke = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SmokeSet));
     memset(gSmoke, 0, sizeof(SmokeSet));
     if (gBattle->flags & 0x4000000000000000) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
@@ -183,7 +183,7 @@ void SmokeSet_Init(EftTask *task, void *param_) {
 }
 
 void SmokeSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSmoke);
+    EftHeap_Free(EftHeap_GetCur(), gSmoke);
     gSmoke = NULL;
 }
 
@@ -335,7 +335,7 @@ void Smoke_TaskDraw(EftTask *task) {
         if (color[2] > 255.0f) {
             color[2] = 255.0f;
         }
-        func_001F00A8(puff->pos[0], puff->pos[1], puff->pos[2], color[0] * brightness, color[1] * brightness,
+        Prim_DrawSceneRect(puff->pos[0], puff->pos[1], puff->pos[2], color[0] * brightness, color[1] * brightness,
                       color[2] * brightness, alpha, smoke->param.size * 128.0f, smoke->param.size * 128.0f, 0, 0, texWidth,
                       texHeight, 0, 0, tex);
     }

@@ -110,21 +110,21 @@ typedef struct {
 
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3FD8(FxTexD *tex, void *file);
 void func_001F3E78(FxTexA *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_SetRest(EftTask *task, f32 time);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
-void func_001E7070(s32 *model);
-void func_001E7078(s32 *model);
-void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
-s32 func_001E7178(s32 *model);
-void func_001E71D8(s32 *model, s32 time);
-void func_001E7208(s32 *model, s32 isOn);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 isOn);
 /* A picture that faces the camera. */
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
@@ -174,7 +174,7 @@ void SolarFlare_Init(EftTask *task, void *param) {
     Vec4_Copy(flare->pos, mid);
     flare->pos[3] = 1.0f;
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7070(&flare->model[i]);
+        PicRef_Init(&flare->model[i]);
     }
     EftRayBundle_Clear(&flare->rays);
 }
@@ -184,10 +184,10 @@ void SolarFlare_Term(EftTask *task) {
     s32 i;
 
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E71D8(&flare->model[i], 0);
+        PicRef_SetRest(&flare->model[i], 0);
     }
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7078(&flare->model[i]);
+        PicRef_Free(&flare->model[i]);
     }
     Swarm_SetRest(flare->ring, 1.0f);
     Swarm_Stop(flare->ring);
@@ -234,7 +234,7 @@ void SolarFlare_Draw(EftTask *task) {
 void SolarFlareSet_Init(EftTask *task, void *param) {
     SolarFlareFiles *files;
 
-    gSolarFlareSet = func_001EBEB8(func_001EBFD8(), sizeof(SolarFlareSet));
+    gSolarFlareSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SolarFlareSet));
     memset(gSolarFlareSet, 0, sizeof(SolarFlareSet));
     files = &gSolarFlareSet->files;
     files->modelTexFile = BtlScene_GetCommonEntry(FILE_MODEL_TEX);
@@ -252,7 +252,7 @@ void SolarFlareSet_Init(EftTask *task, void *param) {
 }
 
 void SolarFlareSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSolarFlareSet);
+    EftHeap_Free(EftHeap_GetCur(), gSolarFlareSet);
     gSolarFlareSet = NULL;
 }
 
@@ -274,8 +274,8 @@ void SolarFlare_AddModel(EftTask *task, s32 idx, f32 scale) {
     VuVec pos;
 
     Vec4_Copy(pos, flare->pos);
-    func_001E70B0(&flare->model[idx], files->model, scale, 0, 0, 1, pos, &files->modelTex, flare->side);
-    func_001E7208(&flare->model[idx], 2);
+    PicRef_Create(&flare->model[idx], files->model, scale, 0, 0, 1, pos, &files->modelTex, flare->side);
+    PicRef_SetStopKind(&flare->model[idx], 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/battle/solar_flare", SolarFlare_AddModel);
@@ -363,7 +363,7 @@ void SolarFlare_UpdateFight(EftTask *task) {
         }
         EftRayBundle_SetSize(&flare->rays, flare->scale);
         for (i = 0; i < MODEL_NUM; i++) {
-            func_001E7178(&flare->model[i]);
+            PicRef_Update(&flare->model[i]);
         }
         flare->scale += 0.05f;
         flare->frame = (flare->frame + 1) & (FRAME_NUM - 1);
@@ -418,7 +418,7 @@ void SolarFlare_UpdateScene(EftTask *task) {
     }
     EftRayBundle_SetSize(&flare->rays, flare->scale);
     for (i = 0; i < MODEL_NUM; i++) {
-        func_001E7178(&flare->model[i]);
+        PicRef_Update(&flare->model[i]);
     }
     flare->scale += 0.05f;
     flare->frame = (flare->frame + 1) & (FRAME_NUM - 1);

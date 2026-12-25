@@ -154,11 +154,11 @@ typedef struct {
     SparkUKey out[SPARK_KEY_NUM + 1]; /* 0x62 */
 } SparkKeyDef;
 
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-f32 func_001EEE50(f32 *pos); /* square of the distance to the camera (guess) */
-f32 func_001EEF18(f32 a, f32 b, f32 t);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+f32 EftMath_GetFighterDistSq(f32 *pos); /* square of the distance to the camera (guess) */
+f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void *Particle_AddFile(void *file); /* takes a file of pictures */
 Particle *Particle_New(void); /* a new one */
 void Particle_InitFlat(Particle *part);
@@ -328,7 +328,7 @@ void HitSpark_SetTracks(Particle *part, SparkKeyDef *def, f32 *center, f32 *dir,
                     f32 change = diff / (to - from + 1);
 
                     if (heightScale != 0.0f) {
-                        heightScale *= func_001EEF18(def->heightScale, def->heightScaleTo, to / (f32)part->time) * 0.01f;
+                        heightScale *= EftMath_Lerp(def->heightScale, def->heightScaleTo, to / (f32)part->time) * 0.01f;
                         change += change * heightScale;
                     }
                     Track_AddStep(part, &part->pos[1], from, to, change);
@@ -750,7 +750,7 @@ void HitSpark_EmitFar(f32 *pos, s32 idx) {
 }
 
 void HitSpark_EmitByDist(f32 *pos, s32 idx) {
-    f32 dist = func_001EEE50(pos);
+    f32 dist = EftMath_GetFighterDistSq(pos);
 
     if (dist < DIST_NEAR) {
         HitSpark_EmitNear(pos, idx);
@@ -782,7 +782,7 @@ void HitSpark_Unload(void) {
 }
 
 void HitSpark_Init(EftTask *task, void *param) {
-    gHitSpark = func_001EBEB8(func_001EBFD8(), sizeof(HitSpark));
+    gHitSpark = EftHeap_Alloc(EftHeap_GetCur(), sizeof(HitSpark));
     memset(gHitSpark, 0, sizeof(HitSpark));
     HitSpark_Nop();
     HitSpark_Load();
@@ -790,7 +790,7 @@ void HitSpark_Init(EftTask *task, void *param) {
 
 void HitSpark_Term(EftTask *task) {
     HitSpark_Unload();
-    func_001EBF50(func_001EBFD8(), gHitSpark);
+    EftHeap_Free(EftHeap_GetCur(), gHitSpark);
     gHitSpark = NULL;
 }
 

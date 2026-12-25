@@ -181,14 +181,14 @@ typedef struct {
 } KiDiscParam; /* 0x60 */
 
 s32 func_001264F0(s32 side);
-void func_001E7070(s32 *light);
-void func_001E7078(s32 *light);
-s32 func_001EBFD8(void);
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-void func_001EC328(EftModel *model, EftModel *from); /* a copy (guess) */
+void PicRef_Init(s32 *light);
+void PicRef_Free(s32 *light);
+s32 EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
 void func_001EC368(EftModel *model, s32 value);
-void func_001EC460(EftModel *model); /* draws it (guess) */
+void EftModel_Draw(EftModel *model); /* draws it (guess) */
 void func_001F3FD8(EmitTexSet *tex, void *file);
 void func_00208860(s32 side, f32 *pos);
 void func_00208B40(s32 side, f32 *move);
@@ -440,16 +440,16 @@ void KiDiscSet_Init(EftTask *task, void *param) {
     s32 i;
 
     if (gKiDisc == NULL) {
-        gKiDisc = func_001EBEB8(func_001EBFD8(), sizeof(KiDiscSet));
+        gKiDisc = EftHeap_Alloc(EftHeap_GetCur(), sizeof(KiDiscSet));
         memset(gKiDisc, 0, sizeof(KiDiscSet));
     }
     memset(gKiDisc, 0, sizeof(KiDiscSet));
     if (gKiDisc->puff == NULL) {
-        gKiDisc->puff = func_001EBEB8(func_001EBFD8(), PUFF_MAX * sizeof(DiscPuff));
+        gKiDisc->puff = EftHeap_Alloc(EftHeap_GetCur(), PUFF_MAX * sizeof(DiscPuff));
         memset(gKiDisc->puff, 0, PUFF_MAX * sizeof(DiscPuff));
     }
     if (gKiDisc->tex == NULL) {
-        gKiDisc->tex = func_001EBEB8(func_001EBFD8(), sizeof(TexSet));
+        gKiDisc->tex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TexSet));
         memset(gKiDisc->tex, 0, sizeof(TexSet));
     }
     light = &gKiDisc->light;
@@ -468,8 +468,8 @@ void KiDiscSet_Init(EftTask *task, void *param) {
         s32 file[2] = { 0x29, 0x30 };
 
         func_001F3DC8(gKiDisc->tex, BtlScene_GetCommonEntry(FILE_TEX));
-        func_001EC288(&gKiDisc->model, BtlScene_GetCommonEntry(FILE_MODEL));
-        func_001EC308(&gKiDisc->model, gKiDisc->tex);
+        EftModel_Init(&gKiDisc->model, BtlScene_GetCommonEntry(FILE_MODEL));
+        EftModel_SetTex(&gKiDisc->model, gKiDisc->tex);
         func_001EC368(&gKiDisc->model, 1);
         for (i = 0; i < 2; i++) {
             func_001F3DC8(&gKiDisc->texSet[i], BtlScene_GetCommonEntry(texFile[i]));
@@ -500,15 +500,15 @@ void KiDiscSet_Reset(EftTask *task) {
 
 void KiDiscSet_Term(EftTask *task) {
     if (gKiDisc->tex != NULL) {
-        func_001EBF50(func_001EBFD8(), gKiDisc->tex);
+        EftHeap_Free(EftHeap_GetCur(), gKiDisc->tex);
         gKiDisc->tex = NULL;
     }
     if (gKiDisc->puff != NULL) {
-        func_001EBF50(func_001EBFD8(), gKiDisc->puff);
+        EftHeap_Free(EftHeap_GetCur(), gKiDisc->puff);
         gKiDisc->puff = NULL;
     }
     if (gKiDisc != NULL) {
-        func_001EBF50(func_001EBFD8(), gKiDisc);
+        EftHeap_Free(EftHeap_GetCur(), gKiDisc);
         gKiDisc = NULL;
     }
 }
@@ -533,13 +533,13 @@ void KiDisc_Init(EftTask *task, void *param) {
     KiDiscWork *work = task->work;
 
     KiDisc_SetUp(task, param);
-    func_001E7070(&work->light);
+    PicRef_Init(&work->light);
 }
 
 void KiDisc_Term(EftTask *task) {
     KiDiscWork *work = task->work;
 
-    func_001E7078(&work->light);
+    PicRef_Free(&work->light);
     memset(work, 0, sizeof(KiDiscWork));
 }
 
@@ -683,7 +683,7 @@ void KiDisc_SetUp(EftTask *task, KiDiscParam *param) {
     work->unk5B = 0;
     work->unk5D = 0;
     memset(&work->model, 0, sizeof(DiscModel));
-    func_001EC328(&work->model.model, &gKiDisc->model);
+    EftModel_Copy(&work->model.model, &gKiDisc->model);
     gKiDisc->num++;
 }
 
@@ -1001,7 +1001,7 @@ void KiDisc_UpdateModel(KiDiscWork *work) {
         sceVu0MulMatrix(turn, lean, turn);
         sceVu0MulMatrix(mtx, mtx, turn);
         func_00312698(mtx, mtx, work->pos);
-        func_001EC310(&model->model, mtx);
+        EftModel_SetMtx(&model->model, mtx);
         step = 2.0943951f;
         range = RAND_RANGE;
         for (i = 0; i < RIM_NUM; i++) {
@@ -1021,7 +1021,7 @@ void KiDisc_UpdateModel(KiDiscWork *work) {
 
 void KiDisc_DrawModel(KiDiscWork *work) {
     if (work->model.isShown) {
-        func_001EC460(&work->model.model);
+        EftModel_Draw(&work->model.model);
     }
 }
 

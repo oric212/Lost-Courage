@@ -69,9 +69,9 @@ typedef struct {
     StreakLine *lineTail; /* 0x3F60 */
 } __attribute__((aligned(16))) StreakWork; /* 0x3F70 */
 
-void *func_001EBEB8(s32 heap, s32 size);
-void func_001EBF50(s32 heap, void *ptr);
-s32 func_001EBFD8(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 void func_00208B40(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *move);
@@ -296,7 +296,7 @@ s32 EftStreak_AddBurstNum(s32 side, f32 *dir, s32 node, s32 num, f32 unused, f32
 
 void EftStreak_Init(EftTask *task, void *param) {
     if (gEftStreak == NULL) {
-        gEftStreak = func_001EBEB8(func_001EBFD8(), sizeof(StreakWork));
+        gEftStreak = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakWork));
         memset(gEftStreak, 0, sizeof(StreakWork));
     }
     func_001F3DC8(&gEftStreak->tex, BtlScene_GetCommonEntry(TEX_FILE));
@@ -304,7 +304,7 @@ void EftStreak_Init(EftTask *task, void *param) {
 
 void EftStreak_Term(EftTask *task) {
     if (gEftStreak != NULL) {
-        func_001EBF50(func_001EBFD8(), gEftStreak);
+        EftHeap_Free(EftHeap_GetCur(), gEftStreak);
         gEftStreak = NULL;
     }
 }

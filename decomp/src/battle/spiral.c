@@ -199,7 +199,7 @@ EftClass gSpiralClass = { Spiral_Update, Spiral_Init, Spiral_Term, Spiral_PostUp
 SpiralSet *gSpiral = NULL;
 
 void SpiralSet_Init(EftTask *task, void *param) {
-    gSpiral = func_001EBEB8(func_001EBFD8(), sizeof(SpiralSet));
+    gSpiral = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SpiralSet));
     memset(gSpiral, 0, sizeof(SpiralSet));
     gSpiral->group = func_001F3048(task, SPIRAL_TASK_NUM, sizeof(SpiralWork));
 }
@@ -212,7 +212,7 @@ void SpiralSet_Reset(EftTask *task) {
 }
 
 void SpiralSet_Term(EftTask *task) {
-    func_001EBF50(func_001EBFD8(), gSpiral);
+    EftHeap_Free(EftHeap_GetCur(), gSpiral);
     gSpiral = NULL;
 }
 
