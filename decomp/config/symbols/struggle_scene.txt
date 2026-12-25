@@ -1,0 +1,12 @@
+// The camera and the end of a struggle between two fighters.
+func_0020EBD0 = 0x0020EBD0; // type:func
+func_0020EC08 = 0x0020EC08; // type:func
+func_0020EC60 = 0x0020EC60; // type:func
+func_0020EC98 = 0x0020EC98; // type:func
+func_0020ECF0 = 0x0020ECF0; // type:func
+func_0020EEF8 = 0x0020EEF8; // type:func
+func_0020F070 = 0x0020F070; // type:func
+func_0020F1C0 = 0x0020F1C0; // type:func
+func_0020F218 = 0x0020F218; // type:func
+func_0020F7A8 = 0x0020F7A8; // type:func
+func_0020F9D8 = 0x0020F9D8; // type:func

@@ -366,3 +366,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `ld` for testing a bit but `lw` for setting it: a union of `s32` and bit fields in a structure aligned to 8 or more (`CharaFlags` in `fighter_side.c`).
 - `movz` in front of a NULL test: the `?:` stands in the argument of the call.
 - `slti; bnez; li v0,1; b; move v0,zero` in each case: `if (!a || b >= 7) { return 0; } return 1;` (`fighter_pad.c`).
+- Jump tables are aligned to 16: zeros between two of them are no border of a file.
+- `memset` of two bytes as a real call: the size is a variable (`fighter_move.c`).
+- `sllv` and `and` in front of a call: `s32 bit = 1 << n;` as a statement of its own before it.

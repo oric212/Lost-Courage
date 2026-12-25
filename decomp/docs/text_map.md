@@ -216,6 +216,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x206E60 | 0x207260 | `src/battle/fighter_model.c` (the model that a fighter carries, a guess; perhaps the end of the file in front) |
 | 0x207260 | 0x207EA0 | `src/battle/fighter_pad.c` (the buttons of a fighter's controller) |
 | 0x207EA0 | 0x20D450 | `src/battle/fighter_side.c` (questions about the fighter of a side, asked by its number) |
+| 0x20D450 | 0x20EBD0 | `src/battle/fighter_move.c` (how the fighters move: ground, water, borders of the stage, places of before) |
+| 0x20EBD0 | 0x20FAD0 | `src/battle/struggle_scene.c` (the camera and the winner when two fighters press against each other) |
+| 0x20FAD0 | 0x210618 | `src/battle/fighter_sound.c` (sounds and voices of the fighters; probably goes on) |
 
 ## Landmarks in the game's code
 
