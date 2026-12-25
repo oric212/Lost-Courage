@@ -1,0 +1,13 @@
+// The effect at a fighter's body while a state of the fighter lasts (files 0x31 to 0x36 of the common ones).
+BodyFx_GetKind = 0x00195220; // type:func // guess
+BodyFx_Begin = 0x00195250; // type:func // guess
+BodyFx_End = 0x00195538; // type:func // guess
+BodyFx_Update = 0x00195598; // type:func // guess
+BodyFx_Init = 0x00195650; // type:func // guess
+BodyFx_Term = 0x00195708; // type:func // guess
+BodyFx_TaskUpdate = 0x00195738; // type:func // guess
+BodyFx_Reset = 0x001957D0; // type:func // guess
+BodyFx_Start = 0x001957D8; // type:func // guess
+BodyFx_Stop = 0x001957F8; // type:func // guess
+gBodyFxClass = 0x00342060; // guess
+gBodyFx = 0x003877D0; // guess
