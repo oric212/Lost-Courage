@@ -20,15 +20,17 @@ void DepthNear_MakePalette(u8 *color) {
         s32 idx = CLUT_IDX(i);
 
         idx *= 4;
-if (i != 255) {            color[idx] = 0;
+        if (i != 255) {
+            color[idx] = 0;
             color[idx + 1] = 0;
             color[idx + 2] = 0;
             color[idx + 3] = 0;
-} else {            color[idx] = 0x40;
+        } else {
+            color[idx] = 0x40;
             color[idx + 1] = 0x40;
             color[idx + 2] = 0x40;
             color[idx + 3] = 0x40;
-}
+        }
     }
 }
 

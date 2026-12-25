@@ -670,10 +670,10 @@ s32 FighterHit_UpdateRush(void) {
         other->rushPitch = fighter->rushPitch;
         other->unkA85 = fighter->unkA85;
         Fighter_SetBit(other, 6, 1, 1);
-other->askedYaw = fighter->askedYaw;
-other->askedPitch = fighter->askedPitch;
-other->hitYaw = other->askedYaw;
-other->isHitBehind = has8000;
+        other->askedYaw = fighter->askedYaw;
+        other->askedPitch = fighter->askedPitch;
+        other->hitYaw = other->askedYaw;
+        other->isHitBehind = has8000;
         Fighter_SetBit(fighter, 3, 0xE, 1);
         Fighter_SetBit(other, 3, 0xE, 1);
         if (!(gFighterSys->flags & FIGHTERS_FLAG_4)) {

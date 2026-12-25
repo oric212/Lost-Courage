@@ -321,14 +321,14 @@ s32 Stage_GetColor(s32 *color) {
         color[3] = 0x80;
         return 0;
     }
- info = D_00387AB0->info;
- if (info == NULL) {
-color[0] = 0x80;
- color[1] = 0x80;
- color[2] = 0x80;
- color[3] = 0x80;
+    info = D_00387AB0->info;
+    if (info == NULL) {
+        color[0] = 0x80;
+        color[1] = 0x80;
+        color[2] = 0x80;
+        color[3] = 0x80;
         return 0;
-}
+    }
     color[0] = info->color[0];
     color[1] = info->color[1];
     color[2] = info->color[2];
@@ -394,13 +394,13 @@ s32 Stage_GetVec20(f32 *out) {
         sceVu0CopyVector(out, D_00344BC0);
         return -1;
     }
- info = D_00387AB0->info;
- if (info == NULL) {
-sceVu0CopyVector(out, D_00344BC0);
+    info = D_00387AB0->info;
+    if (info == NULL) {
+        sceVu0CopyVector(out, D_00344BC0);
         return -1;
-}
-sceVu0CopyVector(out, info->unk20);
- sceVu0CopyVector(D_00344BC0, info->unk20);
+    }
+    sceVu0CopyVector(out, info->unk20);
+    sceVu0CopyVector(D_00344BC0, info->unk20);
         return 1;
 }
 

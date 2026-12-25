@@ -993,7 +993,7 @@ void DashFlame_UpdateAll(DashAura *aura, s32 side) {
                 if (!(flame->timeMax - flame->time < gDashSetting->fadeIn)) {
                     if (flame->time <= gDashSetting->fadeOut) {
                         if (!(flame->flags.all & FLAME_FADES)) {
-flame->colorStep[3] = -((flame->color[3] - aura->colorEnd[3])) * (1.0f / (flame->time + 1.0f));
+                            flame->colorStep[3] = -((flame->color[3] - aura->colorEnd[3])) * (1.0f / (flame->time + 1.0f));
                             flame->flags.all |= FLAME_FADES;
                         }
                     } else {

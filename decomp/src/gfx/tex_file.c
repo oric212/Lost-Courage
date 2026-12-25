@@ -385,8 +385,8 @@ void DepthPalette_Init(DepthPalette *palette, u16 block) {
     pkt->setTag[1] = 0x10000000;
     pkt->setTag[2] = 0xE;
     pkt->setTag[3] = 0;
-pkt->bitbltbufLo = 0;
-pkt->bitbltbufHi = ((u64)block << 32) >> 32;
+    pkt->bitbltbufLo = 0;
+    pkt->bitbltbufHi = ((u64)block << 32) >> 32;
     pkt->bitbltbufReg = GS_BITBLTBUF;
     pkt->bitbltbufPad = 0;
     pkt->trxposLo = 0;

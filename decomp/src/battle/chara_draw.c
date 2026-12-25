@@ -1161,9 +1161,10 @@ void CharaDraw_Draw(s32 isSplit) {
                     }
                 }
             }
-} else {             CharaShadow_Stub();
+        } else {
+            CharaShadow_Stub();
             ClearAlpha();
-             for (i = 0; i < gCharaModels->charaNum; i++) {
+            for (i = 0; i < gCharaModels->charaNum; i++) {
                 chara = Fighter_GetModel(i);
                 isReady = 0;
 
@@ -1204,7 +1205,8 @@ void CharaDraw_Draw(s32 isSplit) {
                 }
             }
             CharaShadow_EndFrame();
-} }
+            }
+        }
     CharaReg_Begin();
     CharaDraw_EndFrame();
 }

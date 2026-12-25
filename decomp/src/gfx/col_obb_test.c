@@ -94,7 +94,7 @@ s32 ColObb_VsObb(ColObb *a, ColObb *b) {
     if (gap > sum) { \
         return 0; \
     }
-/* i1, i2: the two axes of a other than i, j1, j2: those of b other than j */
+    /* i1, i2: the two axes of a other than i, j1, j2: those of b other than j */
 #define EDGES(i, i1, i2, j, j1, j2, d1, d2) \
     gap = ABS(dist[d2] * rot[d1][j] - dist[d1] * rot[d2][j]); \
     reachA = halfA[i1] * absRot[i2][j] + halfA[i2] * absRot[i1][j]; \

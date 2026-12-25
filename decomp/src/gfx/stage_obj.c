@@ -116,12 +116,12 @@ void StageObj_MovePart(StageBlock *part, f32 *out, f32 time) {
     pos[3] = 1.0f;
     if ((f32)body->time <= time) {
         KEY_COPY(&key[body->keyNum - 1]);
-StageBody_Place(body, pos, angle, out);
+        StageBody_Place(body, pos, angle, out);
     } else {
         for (i = 1; i < body->keyNum; i++) {
             if ((f32)key[i - 1].time == time) {
                 KEY_COPY(&key[i - 1]);
-StageBody_Place(body, pos, angle, out);
+                StageBody_Place(body, pos, angle, out);
                 break;
             }
             if ((f32)key[i - 1].time < time && time < (f32)key[i].time) {
@@ -133,12 +133,12 @@ StageBody_Place(body, pos, angle, out);
                 pos[0] = (key[i].pos[0] - key[i - 1].pos[0]) * ratio + key[i - 1].pos[0];
                 pos[1] = (key[i].pos[1] - key[i - 1].pos[1]) * ratio + key[i - 1].pos[1];
                 pos[2] = (key[i].pos[2] - key[i - 1].pos[2]) * ratio + key[i - 1].pos[2];
-StageBody_Place(body, pos, angle, out);
+                StageBody_Place(body, pos, angle, out);
                 break;
             }
             if (time == (f32)key[i].time) {
                 KEY_COPY(&key[i]);
-StageBody_Place(body, pos, angle, out);
+                StageBody_Place(body, pos, angle, out);
                 break;
             }
         }

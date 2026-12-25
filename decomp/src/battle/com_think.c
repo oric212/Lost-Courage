@@ -786,26 +786,26 @@ s32 Com_Choose(ComWork *com) {
                     if (rule->test[passed * 2] == prev->test[passed * 2] && rule->test[passed * 2 + 1] == prev->test[passed * 2 + 1]) {
                         continue;
                     }
-if (passed > 0) {
-for (j = passed - 1; j >= 0; j--) {
-if (rule->test[j * 2] == prev->test[j * 2] && rule->test[j * 2 + 1] == prev->test[j * 2 + 1]) {
-goto test;
-}
-passed--;
-}
-}
+                    if (passed > 0) {
+                        for (j = passed - 1; j >= 0; j--) {
+                            if (rule->test[j * 2] == prev->test[j * 2] && rule->test[j * 2 + 1] == prev->test[j * 2 + 1]) {
+                                goto test;
+                            }
+                            passed--;
+                        }
+                    }
                 } else {
                     passed = 0;
                 }
             }
 test:
-for (j = passed; j < 8; j++) {
-if (Com_Test(com, rule->test[j * 2], rule->test[j * 2 + 1])) {
-passed++;
-} else {
-break;
-}
-}
+            for (j = passed; j < 8; j++) {
+                if (Com_Test(com, rule->test[j * 2], rule->test[j * 2 + 1])) {
+                    passed++;
+                } else {
+                    break;
+                }
+            }
             if (passed == 8) {
                 return i;
             }
