@@ -1,6 +1,6 @@
 #include "host/save_files.h"
+#include "host/local_time.h"
 #include <algorithm>
-#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -279,10 +279,8 @@ std::string line(const std::string& name,std::uint16_t mode,const Stamp& created
 }
 // A name for now that no entry of `folder` has.
 fs::path freshName(const fs::path& folder,const std::string& extension) {
-    const auto now=std::chrono::floor<std::chrono::seconds>(std::chrono::current_zone()->to_local(std::chrono::system_clock::now()));
-    const auto day=std::chrono::floor<std::chrono::days>(now);const std::chrono::year_month_day date(day);const std::chrono::hh_mm_ss time(now-day);
-    char t[64];std::snprintf(t,sizeof t,"BT2 save %04d-%02u-%02u %02d.%02d.%02d",int(date.year()),unsigned(date.month()),unsigned(date.day()),
-        int(time.hours().count()),int(time.minutes().count()),int(time.seconds().count()));
+    const std::tm now=localTime(std::time(nullptr));
+    char t[64];std::strftime(t,sizeof t,"BT2 save %Y-%m-%d %H.%M.%S",&now);
     fs::path path=folder/(t+extension);
     for(unsigned n=2;fs::exists(path);++n)path=folder/(std::string(t)+" ("+std::to_string(n)+")"+extension);
     return path;

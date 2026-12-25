@@ -1,4 +1,5 @@
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -17,6 +18,7 @@
 #include <thread>
 #include <utility>
 #include "display_frame.h"
+#include "picture_layout.h"
 #include "window_presenter.h"
 #include "stall_watchdog.h"
 
@@ -103,7 +105,7 @@ public:
         MONITORINFO monitor{};monitor.cbSize=sizeof monitor;
         LONG width=GetSystemMetrics(SM_CXSCREEN),height=GetSystemMetrics(SM_CYSCREEN);
         if(hwnd_ && GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor)) {width=monitor.rcMonitor.right-monitor.rcMonitor.left;height=monitor.rcMonitor.bottom-monitor.rcMonitor.top;}
-        return nearestScale(width,height,LONG(pictureWidth(640,448)),448);
+        return picture_layout::nearestScale(width,height,LONG(pictureWidth(640,448)),448);
     }
     // The window's size as a multiple of 640 x 448, or the whole screen without a border.
     void setLayout(unsigned scale,bool fullscreen) {
@@ -163,25 +165,8 @@ private:
     std::string status_drawn_;DisplayFrame status_image_; // The status text as a picture, for the presenter.
     bool covered_=false;DisplayFrame cover_; // setCovered: black at the game's size.
     void setTitle(const std::string& title) {if(title!=title_) {title_=title;SetWindowTextA(hwnd_,title.c_str());}}
-    // Where a picture of width x height goes in a client area: in a window with integer scaling, whole
-    // multiples of its shown size; otherwise (the whole screen, scaling off, or a picture larger than the
-    // window) the largest size of its shown proportions that fits; centred.
     WindowPresenter::Rect placement(LONG client_width,LONG client_height,unsigned width,unsigned height) const {
-        const LONG shown_width=LONG(pictureWidth(width,height)),shown_height=LONG(height);
-        // In widescreen the width of a multiple is 16:9 of its height, so a super-sampled picture
-        // (1280 x 896) fills the same window as the game's (640 x 448) at half the multiple.
-        const int scale=int(client_height/shown_height);
-        int w,h;
-        if(scaling_==Scaling::Integer && !fullscreen_ && scale>=1 && LONG(pictureWidth(width,height))<=client_width) {
-            int fitting=scale;
-            while(fitting>1 && LONG(pictureWidth(width*fitting,height*fitting))>client_width)--fitting;
-            w=int(pictureWidth(width*fitting,height*fitting));h=int(shown_height)*fitting;
-        } else if(std::int64_t(client_width)*shown_height<=std::int64_t(client_height)*shown_width) {
-            w=std::max(1,int(client_width));h=std::max(1,int(std::int64_t(client_width)*shown_height/shown_width));
-        } else {
-            h=std::max(1,int(client_height));w=std::max(1,int(std::int64_t(client_height)*shown_width/shown_height));
-        }
-        return {int(client_width-w)/2,int(client_height-h)/2,w,h};
+        return picture_layout::placement(client_width,client_height,width,height,widescreen_,scaling_==Scaling::Integer && !fullscreen_);
     }
     void showOnGpu(const DisplayFrame* frame,unsigned width,unsigned height,bool layout_only=false) {
         RECT client;GetClientRect(hwnd_,&client);
@@ -214,14 +199,7 @@ private:
         SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);
         return image;
     }
-    // The shown width of a picture: its own (one pixel for one pixel at scale 1), or 16:9 of its height.
-    unsigned pictureWidth(unsigned width,unsigned height) const {return widescreen_?(height*16+4)/9:width;}
-    static unsigned nearestScale(LONG width,LONG height,LONG picture_width,LONG picture_height) {
-        // The tighter of the two directions, rounded to the nearest whole number.
-        const bool by_width=std::int64_t(width)*picture_height<=std::int64_t(height)*picture_width;
-        const LONG have=by_width?width:height,unit=by_width?picture_width:picture_height;
-        return unsigned(std::max<LONG>(1,(have+unit/2)/unit));
-    }
+    unsigned pictureWidth(unsigned width,unsigned height) const {return picture_layout::shownWidth(width,height,widescreen_);}
     void applyLayout() {
         if(fullscreen_) {
             MONITORINFOEXA monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor);
@@ -307,3 +285,6 @@ private:
         }
     }
 };
+#else
+#include "linux/viewer_window.h"
+#endif

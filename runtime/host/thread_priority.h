@@ -12,6 +12,7 @@
 // 12.6 ms instead of 31 (docs/plans/ee/RESPONSIVENESS_PLAN.md, step 4). With fewer than 6 cores it does nothing:
 // the other threads need them. BT2_GAME_CORE=off leaves the threads where Windows puts them.
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -68,3 +69,16 @@ inline std::string reserveCoreForTheGame() {
     game_has_own_core=true;
     return "a core of its own (logical processors "+logical+"); the port's other threads on the other "+std::to_string(cores.size()-1)+" cores";
 }
+#else
+#include <string>
+#include <sys/resource.h>
+#include <unistd.h>
+
+// A thread's niceness is its own on Linux; it cannot be taken back without rights, and is not.
+inline void giveWayToTheGame() {setpriority(PRIO_PROCESS,id_t(gettid()),5);}
+inline constexpr bool game_has_own_core=false;
+inline void giveWayToTheGameIfSharing() {giveWayToTheGame();}
+// The scheduler places the threads: a thread started later takes over the cores of the one that starts it, so a core
+// kept for the game's thread would hold the threads it starts as well.
+inline std::string reserveCoreForTheGame() {return {};}
+#endif

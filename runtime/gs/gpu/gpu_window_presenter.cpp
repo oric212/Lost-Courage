@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -6,6 +7,9 @@
 #endif
 #include <windows.h>
 #include <dwmapi.h>
+#else
+#include "linux/desktop.h"
+#endif
 #include "gs/gpu/gpu_window_presenter.h"
 #include "host/live_settings.h"
 #include <optional>
@@ -18,7 +22,10 @@
 #include "gs/gpu/native/shaders/present_scale_spv.h"
 #include "thread_id.hpp"
 #include "wsi.hpp"
+#include "host/waiting.h"
+#ifdef _WIN32
 #include <vulkan/vulkan_win32.h>
+#endif
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -30,19 +37,35 @@
 #include <vector>
 
 namespace {
+#ifdef _WIN32
+using WindowHandle=HWND;
+bool minimized(WindowHandle window) {return IsIconic(window)!=FALSE;}
+#else
+using WindowHandle=void*;
+bool minimized(WindowHandle window) {return desktop::minimized(window);}
+#endif
+
 // Granite's WSI asks its platform for the surface and its size; here that is the viewer's window.
 class WindowPlatform final : public Vulkan::WSIPlatform {
 public:
-    explicit WindowPlatform(HWND window):window_(window) {}
+    explicit WindowPlatform(WindowHandle window):window_(window) {}
     VkSurfaceKHR create_surface(VkInstance instance,VkPhysicalDevice) override {
+#ifdef _WIN32
         const auto create=reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(vkGetInstanceProcAddr(instance,"vkCreateWin32SurfaceKHR"));
         if(!create)return VK_NULL_HANDLE;
         VkWin32SurfaceCreateInfoKHR info{VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR};
         info.hinstance=GetModuleHandleA(nullptr);info.hwnd=window_;
         VkSurfaceKHR surface=VK_NULL_HANDLE;
         return create(instance,&info,nullptr,&surface)==VK_SUCCESS?surface:VK_NULL_HANDLE;
+#else
+        return reinterpret_cast<VkSurfaceKHR>(desktop::vulkanSurface(window_,instance));
+#endif
     }
+#ifdef _WIN32
     std::vector<const char*> get_instance_extensions() override {return {"VK_KHR_surface","VK_KHR_win32_surface"};}
+#else
+    std::vector<const char*> get_instance_extensions() override {return desktop::vulkanExtensions();}
+#endif
     uint32_t get_surface_width() override {return width_;}
     uint32_t get_surface_height() override {return height_;}
     bool alive(Vulkan::WSI&) override {return true;}
@@ -55,7 +78,7 @@ public:
         width_=width;height_=height;resize=true;
     }
 private:
-    HWND window_;unsigned width_=1,height_=1;
+    WindowHandle window_;unsigned width_=1,height_=1;
 };
 
 VkOffset3D corner(int x,int y) {return {x,y,0};}
@@ -82,6 +105,9 @@ double phase() {
 
 // The display's refresh period and the time of a recent refresh, from the desktop compositor; false when it does not
 // say. QueryPerformanceCounter's ticks are the steady clock's time base on Windows.
+#ifndef _WIN32
+bool displayRefresh(std::chrono::steady_clock::time_point&,std::chrono::steady_clock::duration&) {return false;}
+#else
 bool displayRefresh(std::chrono::steady_clock::time_point& refresh,std::chrono::steady_clock::duration& period) {
     DWM_TIMING_INFO info{};info.cbSize=sizeof info;
     if(FAILED(DwmGetCompositionTimingInfo(nullptr,&info)) || !info.qpcRefreshPeriod || !info.qpcVBlank)return false;
@@ -94,6 +120,7 @@ bool displayRefresh(std::chrono::steady_clock::time_point& refresh,std::chrono::
     period=std::chrono::duration_cast<std::chrono::steady_clock::duration>(ticks(info.qpcRefreshPeriod));
     return period>std::chrono::milliseconds(2) && period<std::chrono::milliseconds(50);
 }
+#endif
 
 
 // BT2_SHARP_SCALING=0: the bilinear stretch as before (for comparing pictures).
@@ -228,7 +255,7 @@ void scaleSharp(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::
 
 struct GpuWindowPresenter::State {
     std::optional<Vulkan::PresentMode> present_mode; // As last set through DXGI.
-    HWND window=nullptr;
+    WindowHandle window=nullptr;
     std::unique_ptr<WindowPlatform> platform;
     std::unique_ptr<Vulkan::WSI> wsi;
     Vulkan::ImageHandle enlarged; // The picture at whole multiples of its size, kept while the size stays.
@@ -396,10 +423,7 @@ void GpuWindowPresenter::run() {
     Util::register_thread_index(thread_index);
     SampleProfiler::sampleThisThreadIfNamed("presenter");
     // The precise part of the wait for a picture's time (below): a high resolution waitable timer, as the frame pacer's.
-    struct Timer {
-        HANDLE handle=CreateWaitableTimerExW(nullptr,nullptr,0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,TIMER_ALL_ACCESS);
-        ~Timer() {if(handle)CloseHandle(handle);}
-    } timer;
+    PreciseTimer timer;
     for(;;) {
         Request request;
         {
@@ -455,11 +479,8 @@ void GpuWindowPresenter::run() {
                 if(stop_)return;
             }
             const auto left=present_at-std::chrono::microseconds(200)-std::chrono::steady_clock::now();
-            if(timer.handle && left>std::chrono::microseconds(0)) {
-                LARGE_INTEGER due;due.QuadPart=-std::chrono::duration_cast<std::chrono::nanoseconds>(left).count()/100; // Relative, in 100 ns.
-                if(SetWaitableTimer(timer.handle,&due,0,nullptr,nullptr,FALSE))WaitForSingleObject(timer.handle,INFINITE);
-            }
-            while(std::chrono::steady_clock::now()<present_at)YieldProcessor();
+            if(timer && left>std::chrono::microseconds(0))timer.wait(left);
+            while(std::chrono::steady_clock::now()<present_at)relaxCore();
             const auto flipped=std::chrono::steady_clock::now();
             {
                 // Between two pictures of a 60 fps fight (host/drop_log.h).
@@ -491,6 +512,7 @@ void GpuWindowPresenter::logPresent(long long queued_us,std::chrono::steady_cloc
     // Then the time it was presented for (its due time plus the usual GPU completion), its due time (the time asked for, or
     // when handed over), when this thread took it, and when its GPU work and copy were done.
     log<<"picture,"<<now_us<<','<<kind<<','<<us(flipped)<<','<<us(planned)<<','<<us(due)<<','<<us(started)<<','<<us(done)<<'\n';
+#ifdef _WIN32
     std::uint64_t last=0,shown=0;std::int64_t shown_qpc=0;
     if(!state_->wsi->get_dxgi_frame_statistics(last,shown,shown_qpc))return;
     log<<"present,"<<last<<','<<queued_us<<','<<now_us<<','<<std::chrono::duration_cast<std::chrono::microseconds>(done.time_since_epoch()).count()<<'\n';
@@ -501,6 +523,9 @@ void GpuWindowPresenter::logPresent(long long queued_us,std::chrono::steady_cloc
         log<<"shown,"<<shown<<','<<static_cast<long long>(static_cast<double>(shown_qpc)*1e6/static_cast<double>(frequency))<<'\n';
         logged_shown=shown;
     }
+#else
+    log<<"present,0,"<<queued_us<<','<<now_us<<','<<us(done)<<'\n';
+#endif
 }
 
 bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
@@ -512,17 +537,21 @@ bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
     // A minimized window has no area to present to (its swapchain cannot be made at its size): the picture is skipped,
     // and the game goes on; the next picture after the window is restored is shown. The "waiting for the other player"
     // line of an online battle repeats the last picture at its old size, which once stalled a minimized game.
-    if(IsIconic(static_cast<HWND>(window)))return false;
-    if(s.window!=static_cast<HWND>(window)) { // The first picture (or a new window): its swapchain.
+    if(minimized(static_cast<WindowHandle>(window)))return false;
+    if(s.window!=static_cast<WindowHandle>(window)) { // The first picture (or a new window): its swapchain.
         s.wsi.reset();
-        s.window=static_cast<HWND>(window);
+        s.window=static_cast<WindowHandle>(window);
         s.platform=std::make_unique<WindowPlatform>(s.window);
         s.platform->size(client_width,client_height);
         s.wsi=std::make_unique<Vulkan::WSI>();
         s.wsi->set_platform(s.platform.get());
         // Our pacer decides when a picture appears. A Vulkan swapchain must not wait for the display's refresh:
         // its present holds the device, so every renderer would wait with it.
+#ifdef _WIN32
         s.wsi->set_present_mode(Vulkan::PresentMode::UnlockedMaybeTear);
+#else
+        s.wsi->set_present_mode(variableRefresh()?Vulkan::PresentMode::UnlockedMaybeTear:Vulkan::PresentMode::UnlockedNoTearing);
+#endif
         s.wsi->set_backbuffer_format(Vulkan::BackbufferFormat::UNORM); // The picture's values as they are.
         s.wsi->set_extra_usage_flags(VK_IMAGE_USAGE_TRANSFER_DST_BIT);   // Pictures are copied in.
         s.wsi->set_end_frame_context_by_caller(true); // Ended in around_frame, presented after it (run).
@@ -546,6 +575,14 @@ bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
                         :waitForRefresh()?Vulkan::PresentMode::SyncToVBlank:Vulkan::PresentMode::UnlockedNoTearing;
         if(s.present_mode!=mode) {s.wsi->set_present_mode(mode);s.present_mode=mode;}
     }
+#ifndef _WIN32
+    // A Vulkan swapchain: the newest picture at the next refresh without a wait (MAILBOX), or at once with variable refresh.
+    // Where the driver has no such mode, Vulkan's FIFO, which every driver has, waits for the refresh.
+    else if(const auto mode=variableRefresh()?Vulkan::PresentMode::UnlockedMaybeTear
+                           :waitForRefresh()?Vulkan::PresentMode::SyncToVBlank:Vulkan::PresentMode::UnlockedNoTearing;s.present_mode!=mode) {
+        s.wsi->set_present_mode(mode);s.present_mode=mode;
+    }
+#endif
     s.platform->size(client_width,client_height);
     auto& device=*device_;
     if(!s.wsi->begin_frame())throw std::runtime_error("GPU presenter: the swapchain was lost");

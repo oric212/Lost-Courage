@@ -1,5 +1,6 @@
 // Where this program's own file lies: its folder holds `game` (the compiled C), and online battles compare the file.
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -20,3 +21,8 @@ inline std::filesystem::path programPath() {
     }
     throw std::runtime_error("Windows does not name this program's file");
 }
+#else
+#include <filesystem>
+
+inline std::filesystem::path programPath() {return std::filesystem::read_symlink("/proc/self/exe");}
+#endif

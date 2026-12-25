@@ -8,7 +8,12 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "host/utf8.h"
+#include "linux/desktop.h"
+#endif
 
 namespace clipboard {
 // The first connection code in `text`, as written there: a chat line such as "my code: SC07-3ZKY" gives "SC07-3ZKY".
@@ -52,9 +57,9 @@ inline std::string pastedInto(std::string typed,std::string_view clip,const std:
 // Text from the clipboard as the codes read it: ASCII kept; the invisible marks chat programs put around text dropped
 // (a Hebrew or Arabic chat wraps Latin text in direction marks; zero-width spaces, the byte order mark); other spaces
 // (no-break, thin) as spaces; any other character as '?'. At most 4,096 characters.
-inline std::string plainText(std::wstring_view wide) {
+template<class Text> std::string plainText(const Text& wide) {
     std::string out;
-    for(const wchar_t c:wide) {
+    for(const auto c:wide) {
         if(!c || out.size()>=4096)break;
         if(c<128)out+=char(c);
         else if((c>=0x200B && c<=0x200F) || (c>=0x202A && c<=0x202E) || (c>=0x2066 && c<=0x2069) || c==0xFEFF || c==0x061C)continue;
@@ -64,6 +69,7 @@ inline std::string plainText(std::wstring_view wide) {
     return out;
 }
 
+#ifdef _WIN32
 inline bool open(HWND owner) {
     for(int attempt=0;attempt<25;++attempt) {
         if(OpenClipboard(owner))return true;
@@ -95,11 +101,15 @@ inline std::string text(HWND owner) {
     if(!open(owner))return out;
     if(const HANDLE data=GetClipboardData(CF_UNICODETEXT)) {
         if(const auto* wide=static_cast<const wchar_t*>(GlobalLock(data))) {
-            out=plainText(wide);
+            out=plainText(std::wstring_view(wide));
             GlobalUnlock(data);
         }
     }
     CloseClipboard();
     return out;
 }
+#else
+inline bool copy(void*,std::string_view text) {return desktop::copyText(std::string(text));}
+inline std::string text(void*) {return plainText(charactersOf(desktop::clipboardText()));}
+#endif
 }

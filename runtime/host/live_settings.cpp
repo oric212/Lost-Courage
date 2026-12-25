@@ -1,4 +1,5 @@
 #include "host/live_settings.h"
+#include "host/environment.h"
 #include <cstring>
 #include <set>
 #include <stdexcept>
@@ -12,7 +13,7 @@ void put(const char* name,const char* value) {
     static std::set<std::string> ours;
     if(!ours.contains(name) && std::getenv(name))return;
     ours.insert(name);
-    _putenv_s(name,value?value:""); // An empty value removes it.
+    setVariable(name,value); // An empty value removes it.
 }
 }
 

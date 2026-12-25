@@ -12,14 +12,6 @@
 // Everything is drawn by this code with a system
 // font; no artwork of the console's menu is used.
 #pragma once
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include "host/utf8.h"
-#include <windows.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -27,13 +19,18 @@
 #include <ctime>
 #include <filesystem>
 #include <functional>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "host/display_frame.h"
 #include "host/logo_image.h"
 #include "host/menu_model.h"
+#include "host/local_time.h"
+#include "host/painter.h"
 
 class MenuRenderer {
+    using Font=Painter::Font;using Colour=Painter::Colour;
 public:
     ~MenuRenderer() {release();}
     MenuRenderer()=default;
@@ -61,7 +58,6 @@ public:
             ring(seconds);
         }
         else if(!over_game) {fan(seconds);cubes(seconds,screen.highlighted);}
-        SetBkMode(dc_,TRANSPARENT);
         const int w=int(width),h=int(height),unit=h/24;
         if(!first)clock(unit);
 
@@ -72,30 +68,30 @@ public:
         const std::string chosen_value=chosen.value?chosen.value():std::string();
         const int lines=int(count)+(chosen_value.empty()?0:1),room=h-unit*11,left=w*46/100,right=w*94/100;
         const int row=std::min(first?unit*4/3:unit*3/2,room/std::max(lines,1));
-        HFONT entry_font=entry_;
+        Font entry_font=entry_;
         if(row<unit*3/2 && !first)entry_font=listFont(row*2/3);
         int y=(first?h*55/100:h*52/100)-lines*row/2;
         if(first) {
             logo(w*25/100,h*4/100,w*50/100,h*24/100);
-            if(!heading.empty())textCentred(fit(heading,entry_,w*90/100),w/2,std::min(h*29/100,y-row-unit/2),entry_,RGB(240,222,70));
-        } else text(screen.title,left,y-unit*3/2-(row<unit*3/2?unit/2:0),title_,RGB(240,222,70));
+            if(!heading.empty())textCentred(fit(heading,entry_,w*90/100),w/2,std::min(h*29/100,y-row-unit/2),entry_,Painter::colour(240,222,70));
+        } else text(screen.title,left,y-unit*3/2-(row<unit*3/2?unit/2:0),title_,Painter::colour(240,222,70));
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
         for(unsigned n=0;n<count;++n,y+=row) {
             const auto& entry=screen.entries[n];
             const bool on=n==screen.highlighted;
             const bool usable=entry.usable();
-            const COLORREF colour=!usable?RGB(78,78,86):on?RGB(BYTE(96+30*pulse),BYTE(200+20*pulse),255):RGB(172,172,178);
+            const Colour colour=!usable?Painter::colour(78,78,86):on?Painter::colour(int(96+30*pulse),int(200+20*pulse),255):Painter::colour(172,172,178);
             const int mark=on && entry.adjust && !entry.confirm?unit*3/2:0;
             const std::string label=fit(entry.label,entry_font,right-left-mark);
             if(usable)text(label,left,y,entry_font,colour);else plainText(label,left,y,entry_font,colour);
             if(mark)arrowsMark(left+extent(label,entry_font)+unit*2/3,y+row/2-unit/8,unit);
             if(on && !chosen_value.empty()) {
                 y+=row;
-                text(fit(chosen_value,entry_font,right-left-unit),left+unit,y,entry_font,RGB(236,236,240));
+                text(fit(chosen_value,entry_font,right-left-unit),left+unit,y,entry_font,Painter::colour(236,236,240));
             }
         }
         const std::string& note=!prompt.empty()?prompt:chosen.note;
-        if(!note.empty())noteLines(note,!prompt.empty()?RGB(255,225,120):RGB(150,150,164));
+        if(!note.empty())noteLines(note,!prompt.empty()?Painter::colour(255,225,120):Painter::colour(150,150,164));
         // The buttons, as on the console: the cross at the left of the middle, the circle to its right.
         const int by=h-unit*3;
         hint(Symbol::Cross,"Enter",w*34/100,by,unit);
@@ -127,15 +123,15 @@ private:
         const int w=int(width_),h=int(height_);
         if(with_logo) {
             logo(w*34/100,h*3/100,w*32/100,h*15/100);
-            if(!heading.empty())textCentred(fit(heading,entry_,w*90/100),w/2,h*19/100,entry_,RGB(240,222,70));
+            if(!heading.empty())textCentred(fit(heading,entry_,w*90/100),w/2,h*19/100,entry_,Painter::colour(240,222,70));
             return h*27/100;
         }
-        if(!heading.empty())textCentred(fit(heading,title_,w*90/100),w/2,h*10/100,title_,RGB(240,222,70));
+        if(!heading.empty())textCentred(fit(heading,title_,w*90/100),w/2,h*10/100,title_,Painter::colour(240,222,70));
         return h*20/100;
     }
     // A note at the bottom, whole (the user, 2026-11-12: descriptions were cut off): wrapped at words onto as many lines as
     // it needs (two at most in practice), the last line where a single one stood.
-    void noteLines(const std::string& note,COLORREF colour) {
+    void noteLines(const std::string& note,Colour colour) {
         const int w=int(width_),h=int(height_),unit=h/24,room=w*90/100;
         std::vector<std::string> lines;std::string line;
         std::size_t at=0;
@@ -155,26 +151,26 @@ private:
     void darkFooter(const MenuScreen& screen,const std::string& prompt,bool back=true) {
         const int w=int(width_),h=int(height_),unit=h/24;
         const std::string& note=!prompt.empty()?prompt:screen.entries[screen.highlighted].note;
-        if(!note.empty())noteLines(note,!prompt.empty()?RGB(255,225,120):RGB(150,150,164));
+        if(!note.empty())noteLines(note,!prompt.empty()?Painter::colour(255,225,120):Painter::colour(150,150,164));
         const int by=h-unit*3;
         const bool tabs=!screen.tabs.empty();
         hint(Symbol::Cross,"Enter",w*(tabs?24:34)/100,by,unit);
         if(back)hint(Symbol::Circle,"Back",w*(tabs?44:58)/100,by,unit);
-        if(tabs)text("L1 / R1   Tabs",w*62/100,by-unit/12,hint_,RGB(226,226,232));
+        if(tabs)text("L1 / R1   Tabs",w*62/100,by-unit/12,hint_,Painter::colour(226,226,232));
     }
     // A screen's tabs (MenuScreen::tabs) across the page at `y`: the chosen one lit, with a bar under it; returns the row's
     // bottom.
     int tabBar(const MenuScreen& screen,int y,double seconds) {
         const int w=int(width_),h=int(height_),unit=h/24,t=std::max(unit/12,2);
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
-        HFONT font=listFont(unit*4/5);
+        Font font=listFont(unit*4/5);
         const int gap=unit*3/2;
         int total=-gap;
         for(const auto& name:screen.tabs)total+=extent(name,font)+gap;
         int x=w/2-total/2;
         for(unsigned n=0;n<screen.tabs.size();++n) {
             const bool on=n==screen.tab;const int tw=extent(screen.tabs[n],font);
-            text(screen.tabs[n],x,y,font,on?RGB(BYTE(120+30*pulse),BYTE(210+20*pulse),255):RGB(150,150,162));
+            text(screen.tabs[n],x,y,font,on?Painter::colour(int(120+30*pulse),int(210+20*pulse),255):Painter::colour(150,150,162));
             if(on)cutFill(x,y+unit*6/5,x+tw,y+unit*6/5+t,0,0x0060C8FFu,0.9);
             x+=tw+gap;
         }
@@ -186,7 +182,6 @@ private:
     // glow and a bar under its name), the other entries as rows under them.
     DisplayFrame cards(const MenuScreen& screen,double seconds,const std::string& prompt,const std::string& heading) {
         std::copy(haze_[0].begin(),haze_[0].end(),bits_);
-        SetBkMode(dc_,TRANSPARENT);
         const int w=int(width_),h=int(height_),unit=h/24;
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
         const int content=darkHeader(heading,true);
@@ -205,7 +200,7 @@ private:
             cutFill(x0,top,x1,y1,c,on?0x00142440u:0x000C0C14u,on?0.92:0.80);
             cutFill(x0+t,top+t,x1-t,top+ch*2/5,std::max(c-t,1),0x00FFFFFFu,on?0.06:0.035); // The light top.
             cutEdge(x0,top,x1,y1,c,t,on?0x0060C8FFu:0x0040404Cu,on?0.65+0.30*pulse:0.95);
-            const COLORREF colour=!usable?RGB(84,84,94):on?RGB(BYTE(120+30*pulse),BYTE(210+20*pulse),255):RGB(220,220,226);
+            const Colour colour=!usable?Painter::colour(84,84,94):on?Painter::colour(int(120+30*pulse),int(210+20*pulse),255):Painter::colour(220,220,226);
             int y=top+ch*14/100;
             textCentred(fit(entry.label,title_,cw-unit),(x0+x1)/2,y,title_,colour);
             y+=unit*3/2;
@@ -214,11 +209,11 @@ private:
             std::size_t at=0;
             while(at<=entry.card_text.size() && !entry.card_text.empty()) {
                 const auto end=std::min(entry.card_text.find('\n',at),entry.card_text.size());
-                textCentred(fit(entry.card_text.substr(at,end-at),note_,cw-unit),(x0+x1)/2,y,note_,!usable?RGB(84,84,94):on?RGB(196,206,220):RGB(150,150,162));
+                textCentred(fit(entry.card_text.substr(at,end-at),note_,cw-unit),(x0+x1)/2,y,note_,!usable?Painter::colour(84,84,94):on?Painter::colour(196,206,220):Painter::colour(150,150,162));
                 y+=unit;at=end+1;
             }
             if(const std::string value=entry.value?entry.value():std::string();!value.empty())
-                textCentred(fit(value,note_,cw-unit),(x0+x1)/2,y+unit/3,note_,usable?RGB(150,215,255):RGB(84,84,94));
+                textCentred(fit(value,note_,cw-unit),(x0+x1)/2,y+unit/3,note_,usable?Painter::colour(150,215,255):Painter::colour(84,84,94));
         }
         rowList(screen,rest,top+ch+unit,seconds,w*30/100,w*70/100);
         darkFooter(screen,prompt);
@@ -232,7 +227,7 @@ private:
         if(entries.empty())return;
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
         const int row=std::min(unit*3/2,(h-unit*6-kept-y)/std::max(int(entries.size()),1)),pad=unit/2,t=std::max(unit/12,2);
-        HFONT font=listFont(std::min(row*2/3,unit*4/5)); // Never larger than a full row's: one size from page to page.
+        Font font=listFont(std::min(row*2/3,unit*4/5)); // Never larger than a full row's: one size from page to page.
         for(const unsigned n:entries) {
             const auto& entry=screen.entries[n];
             const bool on=n==screen.highlighted,usable=entry.usable();
@@ -240,7 +235,7 @@ private:
                 cutFill(left,y,right,y+row-unit/8,unit/4,0x0060A8F0u,0.13+0.05*pulse);
                 cutFill(left,y+unit/6,left+t*2,y+row-unit/8-unit/6,0,0x0060C8FFu,0.9);
             }
-            const COLORREF colour=!usable?RGB(78,78,86):on?RGB(BYTE(120+30*pulse),BYTE(210+20*pulse),255):RGB(196,196,204);
+            const Colour colour=!usable?Painter::colour(78,78,86):on?Painter::colour(int(120+30*pulse),int(210+20*pulse),255):Painter::colour(196,196,204);
             const std::string value=entry.value?entry.value():std::string();
             const bool arrows=on && usable && entry.adjust && !entry.confirm;
             const int value_room=value.empty()?0:(right-left)*45/100;
@@ -250,7 +245,7 @@ private:
             if(!value.empty()) {
                 const std::string shown=fit(value,font,value_room);
                 const int vx=right-pad*2-extent(shown,font)-(arrows?unit:0);
-                text(shown,vx,ty,font,!usable?RGB(78,78,86):on?RGB(240,240,244):RGB(140,160,182));
+                text(shown,vx,ty,font,!usable?Painter::colour(78,78,86):on?Painter::colour(240,240,244):Painter::colour(140,160,182));
                 if(arrows)arrowsMark(right-pad*2-unit/3,y+(row-unit/8)/2-unit/8,unit*2/3);
             }
             y+=row;
@@ -262,7 +257,7 @@ private:
         const int unit=int(height_)/24,gap=unit/2,t=std::max(unit/12,2),height=unit*5/4,count=int(entries.size());
         const int width=(right-left-gap*(count-1))/count;
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
-        HFONT font=listFont(unit*4/5);
+        Font font=listFont(unit*4/5);
         for(int i=0;i<count;++i) {
             const auto& entry=screen.entries[entries[i]];
             const bool on=entries[i]==screen.highlighted;
@@ -270,14 +265,13 @@ private:
             cutFill(x0,y,x1,y+height,unit/4,on?0x0060A8F0u:0x00FFFFFFu,on?0.13+0.05*pulse:0.05);
             if(on)cutFill(x0+unit/4,y+height-t*2,x1-unit/4,y+height,0,0x0060C8FFu,0.9);
             textCentred(fit(entry.label,font,width-unit),(x0+x1)/2,y+height/2-unit*11/20,font,
-                        on?RGB(BYTE(120+30*pulse),BYTE(210+20*pulse),255):RGB(196,196,204));
+                        on?Painter::colour(int(120+30*pulse),int(210+20*pulse),255):Painter::colour(196,196,204));
         }
     }
     // A dark page of rows (the connect screens; the
     // in-game menu over the game, without the logo).
     DisplayFrame rows(const MenuScreen& screen,double seconds,const std::string& prompt,const std::string& heading,bool with_logo) {
         std::copy(haze_[0].begin(),haze_[0].end(),bits_);
-        SetBkMode(dc_,TRANSPARENT);
         const int w=int(width_);
         int y=darkHeader(heading,with_logo);
         if(!screen.tabs.empty())y=tabBar(screen,y-int(height_)/48,seconds);
@@ -293,89 +287,24 @@ private:
         return frame;
     }
 
-    // An item's icon centred at (cx, cy), `size` its half height; `seconds` turns a disc; `light` 0..1
-    // dims it into the background.
-    void icon(MenuIcon kind,int cx,int cy,int size,double seconds,double light,bool shadow) {
-        if(shadow)glowShadow(cx,cy+size*12/10,size);
-        switch(kind) {
-        case MenuIcon::Disc:spinningDisc(cx,cy,size,seconds,light);break;
-        case MenuIcon::Card:case MenuIcon::CardImage:card(cx,cy,size,light,kind==MenuIcon::CardImage);break;
-        case MenuIcon::NewCard:newCard(cx,cy,size,light);break;
-        case MenuIcon::NoDisc: {
-            // An empty place for a disc: a dashed circle around the hole.
-            const COLORREF colour=RGB(BYTE(64+(220-64)*light),BYTE(64+(220-64)*light),BYTE(68+(228-68)*light));
-            const HPEN pen=CreatePen(PS_DASH,1,colour);const HGDIOBJ old_pen=SelectObject(dc_,pen),old_brush=SelectObject(dc_,GetStockObject(NULL_BRUSH));
-            Ellipse(dc_,cx-size,cy-size,cx+size,cy+size);Ellipse(dc_,cx-size/6,cy-size/6,cx+size/6,cy+size/6);
-            SelectObject(dc_,old_pen);SelectObject(dc_,old_brush);DeleteObject(pen);
-            break;
-        }
-        case MenuIcon::None:break;
-        }
-    }
-    // A soft dark patch under a lifted icon.
-    void glowShadow(int cx,int cy,int size) {
-        const double rx=size*1.1,ry=size*0.28;
-        for(int y=int(cy-ry);y<=int(cy+ry);++y)for(int x=int(cx-rx);x<=int(cx+rx);++x) {
-            if(x<0 || y<0 || x>=int(width_) || y>=int(height_))continue;
-            const double d=std::hypot((x-cx)/rx,(y-cy)/ry);if(d>=1)continue;
-            auto& p=bits_[std::size_t(y)*width_+x];p=mix(p,0,0.35*(1-d)*(1-d));
-        }
-    }
-    // A memory card seen from the front: a dark body with a light rim and a label strip; an image of
-    // another program is shown with a question mark.
-    void card(int cx,int cy,int size,double light,bool unknown) {
-        const auto shade=[&](int r,int g,int b){return RGB(BYTE(64+(r-64)*light),BYTE(64+(g-64)*light),BYTE(68+(b-68)*light));};
-        const int hw=size*8/10,hh=size;
-        const HBRUSH body=CreateSolidBrush(shade(28,28,32));const HPEN rim=CreatePen(PS_SOLID,std::max(size/14,1),shade(150,150,160));
-        HGDIOBJ old_brush=SelectObject(dc_,body),old_pen=SelectObject(dc_,rim);
-        RoundRect(dc_,cx-hw,cy-hh,cx+hw,cy+hh,size/4,size/4);
-        SelectObject(dc_,old_brush);SelectObject(dc_,old_pen);DeleteObject(body);DeleteObject(rim);
-        // The label strip and the small coloured mark of a PS2 card.
-        const HBRUSH strip=CreateSolidBrush(shade(70,70,78));old_brush=SelectObject(dc_,strip);old_pen=SelectObject(dc_,GetStockObject(NULL_PEN));
-        Rectangle(dc_,cx-hw*7/10,cy-hh*6/10,cx+hw*7/10,cy+hh*2/10);
-        SelectObject(dc_,old_brush);DeleteObject(strip);
-        const HBRUSH mark=CreateSolidBrush(shade(40,90,200));old_brush=SelectObject(dc_,mark);
-        Rectangle(dc_,cx-hw*7/10,cy+hh*4/10,cx-hw*2/10,cy+hh*6/10);
-        SelectObject(dc_,old_brush);SelectObject(dc_,old_pen);DeleteObject(mark);
-        if(unknown)textCentred("?",cx,cy-hh*5/10,title_,shade(230,230,236));
-    }
-    // "New empty card": the outline of a card with a plus.
-    void newCard(int cx,int cy,int size,double light) {
-        const COLORREF colour=RGB(BYTE(64+(230-64)*light),BYTE(64+(230-64)*light),BYTE(68+(236-68)*light));
-        const int hw=size*8/10,hh=size;
-        const HPEN pen=CreatePen(PS_DASH,1,colour);HGDIOBJ old_pen=SelectObject(dc_,pen),old_brush=SelectObject(dc_,GetStockObject(NULL_BRUSH));
-        RoundRect(dc_,cx-hw,cy-hh,cx+hw,cy+hh,size/4,size/4);
-        SelectObject(dc_,old_pen);DeleteObject(pen);
-        const HPEN plus=CreatePen(PS_SOLID,std::max(size/8,2),colour);old_pen=SelectObject(dc_,plus);
-        MoveToEx(dc_,cx-hw/2,cy,nullptr);LineTo(dc_,cx+hw/2,cy);MoveToEx(dc_,cx,cy-hw/2,nullptr);LineTo(dc_,cx,cy+hw/2);
-        SelectObject(dc_,old_pen);SelectObject(dc_,old_brush);DeleteObject(plus);
-    }
-    HDC dc_=nullptr;HBITMAP bitmap_=nullptr;HGDIOBJ old_=nullptr;std::uint32_t* bits_=nullptr;unsigned width_=0,height_=0;
-    HFONT title_=nullptr,entry_=nullptr,note_=nullptr,hint_=nullptr;
-    HFONT list_=nullptr;int list_size_=0; // The smaller type of a long list (listFont).
+    std::optional<Painter> painter_;std::uint32_t* bits_=nullptr;unsigned width_=0,height_=0;
+    Font title_=nullptr,entry_=nullptr,note_=nullptr,hint_=nullptr;
+    Font list_=nullptr;int list_size_=0; // The smaller type of a long list (listFont).
     std::vector<std::uint32_t> haze_[3]; // The still part of the backgrounds: first screen, other screens, browser.
     std::filesystem::path logo_path_;LogoImage logo_;unsigned logo_box_w_=0,logo_box_h_=0;
 
     void release() {
-        for(HFONT font:{title_,entry_,note_,hint_,list_})if(font)DeleteObject(font);
+        for(const Font font:{title_,entry_,note_,hint_,list_})Painter::release(font);
         list_=nullptr;list_size_=0;
-        if(dc_) {SelectObject(dc_,old_);DeleteDC(dc_);}
-        if(bitmap_)DeleteObject(bitmap_);
-        dc_=nullptr;bitmap_=nullptr;title_=entry_=note_=hint_=nullptr;bits_=nullptr;
+        painter_.reset();title_=entry_=note_=hint_=nullptr;bits_=nullptr;
     }
     void prepare(unsigned width,unsigned height) {
-        if(width==width_ && height==height_ && dc_)return;
+        if(width==width_ && height==height_ && painter_)return;
         release();
         width_=width;height_=height;
-        BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(bi.bmiHeader);bi.bmiHeader.biWidth=LONG(width);bi.bmiHeader.biHeight=-LONG(height);
-        bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;
-        dc_=CreateCompatibleDC(nullptr);void* bits=nullptr;
-        bitmap_=CreateDIBSection(dc_,&bi,DIB_RGB_COLORS,&bits,nullptr,0);
-        if(!dc_ || !bitmap_)throw std::runtime_error("Menu drawing surface could not be created");
-        bits_=static_cast<std::uint32_t*>(bits);old_=SelectObject(dc_,bitmap_);
-        const auto font=[&](int size,int weight) {return CreateFontA(-size,0,0,0,weight,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,"Segoe UI");};
+        painter_.emplace(width,height);bits_=painter_->pixels();
         const int unit=int(height)/24;
-        title_=font(unit,FW_NORMAL);entry_=font(unit,FW_NORMAL);note_=font(std::max(unit*2/3,11),FW_NORMAL);hint_=font(std::max(unit*5/6,11),FW_NORMAL);
+        title_=Painter::font(unit);entry_=Painter::font(unit);note_=Painter::font(std::max(unit*2/3,11));hint_=Painter::font(std::max(unit*5/6,11));
         // The hazes: the first screen almost black with a faint light where the ring turns; the others
         // violet, lighter where the fan turns; both with fine grain.
         for(unsigned kind=0;kind<3;++kind) {
@@ -398,39 +327,35 @@ private:
         }
     }
     // The entries' type at `size` pixels, kept while the size stays.
-    HFONT listFont(int size) {
+    Font listFont(int size) {
         size=std::max(size,11);
         if(list_ && size==list_size_)return list_;
-        if(list_)DeleteObject(list_);
-        list_=CreateFontA(-size,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,"Segoe UI");
+        Painter::release(list_);
+        list_=Painter::font(size);
         list_size_=size;return list_;
     }
     // Text with a soft dark edge below and to the right.
-    void text(const std::string& s,int x,int y,HFONT font,COLORREF colour) {
-        SelectObject(dc_,font);const int offset=std::max(int(height_)/360,1);
-        const std::wstring wide=wideFromUtf8(s);
-        SetTextColor(dc_,RGB(0,0,0));TextOutW(dc_,x+offset,y+offset,wide.c_str(),int(wide.size()));
-        SetTextColor(dc_,colour);TextOutW(dc_,x,y,wide.c_str(),int(wide.size()));
+    void text(const std::string& s,int x,int y,Font font,Colour colour) {
+        const int offset=std::max(int(height_)/360,1);
+        painter_->text(s,x+offset,y+offset,font,Painter::colour(0,0,0));
+        painter_->text(s,x,y,font,colour);
     }
-    void plainText(const std::string& s,int x,int y,HFONT font,COLORREF colour) {
-        SelectObject(dc_,font);const std::wstring wide=wideFromUtf8(s);
-        SetTextColor(dc_,colour);TextOutW(dc_,x,y,wide.c_str(),int(wide.size()));
-    }
-    int extent(const std::string& s,HFONT font) {const std::wstring wide=wideFromUtf8(s);SelectObject(dc_,font);SIZE size{};GetTextExtentPoint32W(dc_,wide.c_str(),int(wide.size()),&size);return size.cx;}
+    void plainText(const std::string& s,int x,int y,Font font,Colour colour) {painter_->text(s,x,y,font,colour);}
+    int extent(const std::string& s,Font font) {return painter_->extent(s,font);}
     // `s`, or its beginning with three dots, within `width` pixels.
-    std::string fit(std::string s,HFONT font,int width) {
+    std::string fit(std::string s,Font font,int width) {
         if(extent(s,font)<=width)return s;
         // Whole characters go: a UTF-8 character's continuation bytes with their lead byte.
         while(s.size()>1 && extent(s+"...",font)>width) {while(s.size()>1 && (static_cast<unsigned char>(s.back())&0xC0)==0x80)s.pop_back();s.pop_back();}
         return s+"...";
     }
-    void textRight(const std::string& s,int right,int y,HFONT font,COLORREF colour) {text(s,right-extent(s,font),y,font,colour);}
-    void textCentred(const std::string& s,int centre,int y,HFONT font,COLORREF colour) {text(s,centre-extent(s,font)/2,y,font,colour);}
+    void textRight(const std::string& s,int right,int y,Font font,Colour colour) {text(s,right-extent(s,font),y,font,colour);}
+    void textCentred(const std::string& s,int centre,int y,Font font,Colour colour) {text(s,centre-extent(s,font)/2,y,font,colour);}
     void clock(int unit) {
-        const std::time_t now=std::time(nullptr);std::tm local{};localtime_s(&local,&now);
+        const std::time_t now=std::time(nullptr);const std::tm local=localTime(now);
         char date[32],time[32];std::strftime(date,sizeof date,"%m/%d/%Y",&local);std::strftime(time,sizeof time,"%I:%M:%S %p",&local);
-        text(date,int(width_)*7/100,unit*3/2,hint_,RGB(222,222,230));
-        textRight(time,int(width_)*93/100,unit*3/2,hint_,RGB(222,222,230));
+        text(date,int(width_)*7/100,unit*3/2,hint_,Painter::colour(222,222,230));
+        textRight(time,int(width_)*93/100,unit*3/2,hint_,Painter::colour(222,222,230));
     }
     // The logo, centred in the given box (kept scaled for the box until the window changes size).
     void logo(int x,int y,int box_w,int box_h) {
@@ -452,34 +377,22 @@ private:
             }
         }
     }
-    void triangle(int cx,int cy,int size,bool up,COLORREF colour) {
-        const POINT points[3]={{cx-size,cy+(up?size:-size)},{cx+size,cy+(up?size:-size)},{cx,cy+(up?-size:size)}};
-        polygon(points,3,colour);
-    }
-    void polygon(const POINT* points,int count,COLORREF colour) {
-        const HBRUSH brush=CreateSolidBrush(colour);const HGDIOBJ old_brush=SelectObject(dc_,brush),old_pen=SelectObject(dc_,GetStockObject(NULL_PEN));
-        Polygon(dc_,points,count);
-        SelectObject(dc_,old_brush);SelectObject(dc_,old_pen);DeleteObject(brush);
-    }
     // The mark beside an entry the arrows change: a dark grey disc with a light triangle each side.
     void arrowsMark(int cx,int cy,int unit) {
         const int r=unit/2;
-        const HBRUSH brush=CreateSolidBrush(RGB(70,70,82));const HGDIOBJ old_brush=SelectObject(dc_,brush),old_pen=SelectObject(dc_,GetStockObject(NULL_PEN));
-        Ellipse(dc_,cx-r,cy-r,cx+r,cy+r);
-        SelectObject(dc_,old_brush);SelectObject(dc_,old_pen);DeleteObject(brush);
+        painter_->disc(cx-r,cy-r,cx+r,cy+r,Painter::colour(70,70,82));
         const int s=r/2;
-        const POINT leftward[3]={{cx-s/3-s,cy},{cx-s/3,cy-s},{cx-s/3,cy+s}},rightward[3]={{cx+s/3+s,cy},{cx+s/3,cy-s},{cx+s/3,cy+s}};
-        polygon(leftward,3,RGB(210,210,220));polygon(rightward,3,RGB(210,210,220));
+        const Painter::Point leftward[3]={{cx-s/3-s,cy},{cx-s/3,cy-s},{cx-s/3,cy+s}},rightward[3]={{cx+s/3+s,cy},{cx+s/3,cy-s},{cx+s/3,cy+s}};
+        painter_->polygon(leftward,3,Painter::colour(210,210,220));painter_->polygon(rightward,3,Painter::colour(210,210,220));
     }
     // A button's symbol and its label.
     void hint(Symbol symbol,const char* label,int x,int y,int unit) {
         const int size=unit*3/10,cy=y+unit*3/7;
-        const COLORREF colour=symbol==Symbol::Cross?RGB(150,160,235):RGB(240,90,90);
-        const HPEN pen=CreatePen(PS_SOLID,std::max(unit/10,2),colour);const HGDIOBJ old_pen=SelectObject(dc_,pen),old_brush=SelectObject(dc_,GetStockObject(NULL_BRUSH));
-        if(symbol==Symbol::Cross) {MoveToEx(dc_,x-size,cy-size,nullptr);LineTo(dc_,x+size,cy+size);MoveToEx(dc_,x+size,cy-size,nullptr);LineTo(dc_,x-size,cy+size);}
-        else Ellipse(dc_,x-size,cy-size,x+size,cy+size);
-        SelectObject(dc_,old_pen);SelectObject(dc_,old_brush);DeleteObject(pen);
-        text(label,x+unit*2/3,y-unit/12,hint_,RGB(226,226,232));
+        const Colour colour=symbol==Symbol::Cross?Painter::colour(150,160,235):Painter::colour(240,90,90);
+        const int thick=std::max(unit/10,2);
+        if(symbol==Symbol::Cross) {painter_->line(x-size,cy-size,x+size,cy+size,thick,colour);painter_->line(x+size,cy-size,x-size,cy+size,thick,colour);}
+        else painter_->circle(x-size,cy-size,x+size,cy+size,thick,colour);
+        text(label,x+unit*2/3,y-unit/12,hint_,Painter::colour(226,226,232));
     }
     static std::uint32_t mix(std::uint32_t under,std::uint32_t over,double alpha) {
         const auto channel=[&](unsigned shift) {
@@ -517,38 +430,6 @@ private:
             const double depth=std::cos(angle+0.9); // Towards the viewer when positive.
             double x,y;at(angle,x,y);
             glow(x,y,height_*(0.040+0.010*depth),0.80+0.30*depth);
-        }
-    }
-    // A disc seen face on: a silver data side with rainbow reflections, fine grooves that turn with it,
-    // a clear inner ring and the hole; `opacity` 0..1.
-    void spinningDisc(double cx,double cy,double radius,double seconds,double opacity) {
-        const double spin=seconds*5.0,squash=1.0,c=1.0,s=0.0;
-        const int x0=std::max(int(cx-radius)-1,0),x1=std::min(int(cx+radius)+2,int(width_)),y0=std::max(int(cy-radius)-1,0),y1=std::min(int(cy+radius)+2,int(height_));
-        for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x) {
-            const double dx=x+0.5-cx,dy=y+0.5-cy;
-            const double u=(dx*c+dy*s)/squash,v=-dx*s+dy*c; // Back into the disc's own plane.
-            const double r=std::hypot(u,v)/radius;
-            if(r>1.0 || r<0.13)continue;
-            const double angle=std::atan2(v,u);
-            const double edge=std::min(1.0,(1.0-r)*radius*0.5)*std::min(1.0,(r-0.13)*radius*0.5); // Soft outer and inner edges.
-            auto& p=bits_[std::size_t(y)*width_+x];
-            if(r<0.34) {
-                // The clear hub: a faint grey ring, lighter at its middle band.
-                const double band=r>0.22 && r<0.30?0.55:0.30;
-                p=mix(p,0x00B8BCC8u,band*edge*opacity);continue;
-            }
-            // Silver, lit by two broad reflections fixed to the light, and colour bands that move with
-            // the grooves as the disc turns.
-            const double light=std::pow(std::abs(std::cos(angle-0.6)),6.0);
-            const double grooves=0.5+0.5*std::sin(angle*18.0-spin+r*40.0);
-            const double hue=std::fmod(r*3.0+angle/6.283185307+spin*0.02+10.0,1.0)*6.0;
-            const double rr=std::clamp(std::abs(hue-3.0)-1.0,0.0,1.0),gg=std::clamp(2.0-std::abs(hue-2.0),0.0,1.0),bb=std::clamp(2.0-std::abs(hue-4.0),0.0,1.0);
-            const double base=150+40*grooves*0.3;
-            const double rainbow=90*light;
-            const auto channel=[](double value){return std::uint32_t(std::clamp(value,0.0,255.0));};
-            const std::uint32_t colour=(channel(base+rainbow*rr+60*light)<<16)|(channel(base+6+rainbow*gg+60*light)<<8)|channel(base+18+rainbow*bb+60*light);
-            const double rim=r>0.97?0.6:1.0;
-            p=mix(p,colour,0.92*edge*rim*opacity);
         }
     }
     // The other screens: a fan of translucent bars turning around a dark sphere.
@@ -621,10 +502,8 @@ private:
             static constexpr int edges[12][2]={{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}};
             for(const auto& e:edges) {
                 const bool facing_viewer=pz[e[0]]+pz[e[1]]<0;
-                const COLORREF line=on?(facing_viewer?RGB(190,235,255):RGB(110,170,230)):(facing_viewer?RGB(236,232,252):RGB(150,146,190));
-                const HPEN pen=CreatePen(PS_SOLID,1,line);const HGDIOBJ old=SelectObject(dc_,pen);
-                MoveToEx(dc_,int(px[e[0]]),int(py[e[0]]),nullptr);LineTo(dc_,int(px[e[1]]),int(py[e[1]]));
-                SelectObject(dc_,old);DeleteObject(pen);
+                const Colour line=on?(facing_viewer?Painter::colour(190,235,255):Painter::colour(110,170,230)):(facing_viewer?Painter::colour(236,232,252):Painter::colour(150,146,190));
+                painter_->line(int(px[e[0]]),int(py[e[0]]),int(px[e[1]]),int(py[e[1]]),1,line);
             }
         }
     }

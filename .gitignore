@@ -1,5 +1,7 @@
 # Built or generated; the game itself is never committed.
 /build/
+/data/
+/saves/
 /disc/
 /user/
 __pycache__/

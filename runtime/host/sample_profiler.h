@@ -4,6 +4,7 @@
 // it, the number of samples and, for a place in another module, the program's code that called it. `tools/perf/profile_report.py` turns the offsets into function
 // names with the linker's map file. Callers inside the program are not noted.
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -138,3 +139,22 @@ private:
     std::vector<Sample> samples_;unsigned unwind_faults_=0;
     std::atomic<bool> stop_{false};std::thread sampler_;
 };
+#else
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+
+// Linux has a profiler of its own that does this from outside: `perf record -g -p <process>`.
+class SampleProfiler {
+public:
+    explicit SampleProfiler(const std::string&,bool=false) {say();}
+    static void sampleThisThreadIfNamed(const std::string&) {if(std::getenv("BT2_SAMPLE_THREAD"))say();}
+    static inline std::atomic<bool> window{true};
+private:
+    static void say() {
+        static std::atomic<bool> said{false};
+        if(!said.exchange(true))std::fprintf(stderr,"Sample profiler: Windows only; on Linux use perf record -g\n");
+    }
+};
+#endif

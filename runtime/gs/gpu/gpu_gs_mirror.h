@@ -22,6 +22,7 @@
 #include "host/display_frame.h"
 #include "host/window_presenter.h"
 #include <array>
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -30,6 +31,9 @@
 class GpuGsMirror {
 public:
     void attach(GsCommandSink& cpu,unsigned super_sampling=1);
+    // Without a graphics card (BT2_GPU_GS=off, tool runs that compare the game's logic): never attached. Nothing is drawn,
+    // and what the game reads back from GS memory is zero.
+    bool attached() const {return thread_!=nullptr;}
     // A second renderer on `primary`'s device fed by `cpu` (the in-between pictures of 60 fps battles, index 1). Its GS thread has thread index `thread_index`, and
     // so must the one thread that makes its other calls (GpuGsBackend::registerRenderThread).
     void attachShared(GsCommandSink& cpu,GpuGsMirror& primary,unsigned super_sampling=1,unsigned thread_index=1);
@@ -56,7 +60,7 @@ public:
     void queue(std::function<void()> task) {if(thread_)thread_->pushTask(std::move(task));else task();}
     bool presentHeldAt(unsigned slot,std::chrono::steady_clock::time_point at,char kind='M') {return gpu_.presentHeldAt(slot,at,kind);}
     // The frame's work is submitted before the second renderers stand still for the device's frame change.
-    void flip() {const auto hold=use();FrameProfile::Scope timed(frame_profile.flush);gpu_.awaitFrameChange();gpu_.endFrame();whileFollowersPaused([this]{gpu_.changeFrame();});}
+    void flip() {if(!attached())return;const auto hold=use();FrameProfile::Scope timed(frame_profile.flush);gpu_.awaitFrameChange();gpu_.endFrame();whileFollowersPaused([this]{gpu_.changeFrame();});}
     void keepState(unsigned slot) {const auto hold=use();gpu_.keepState(slot);}
     // `primary`'s kept state must be complete (made at its last flip).
     void takeState(const GpuGsMirror& primary,unsigned slot) {const auto hold=use();gpu_.takeState(primary.gpu_,slot);}
@@ -64,13 +68,13 @@ public:
     // game's thread does not wait.
     void keepOwnStateLater(unsigned slot) {queue([this,slot]{gpu_.keepOwnState(slot);});}
     void submit() {const auto hold=use();gpu_.submit();} // The work so far, without ending the frame (gpu_gs_backend.h).
-    void readFifo(std::span<std::uint8_t> out) {const auto hold=use();gpu_.readFifo(out);} // Local->host data, GPU-only mode.
-    void deferReadbacks() {const auto hold=use();gpu_.deferReadbacks();}
-    void followLoads(std::span<const std::uint8_t> ram) {gpu_.followLoads(ram);}
-    void noteLoads(std::uint64_t count,bool fight) {gpu_.noteLoads(count,fight);}
-    void stopFollowingLoads() {gpu_.stopFollowingLoads();} // As noteFight.
-    void noteFight(bool fight,bool loading) {gpu_.noteFight(fight,loading);} // gpu_gs_backend.h; thread-safe, no drain.
-    bool takeDeferredReadback(std::span<std::uint8_t> out) {const auto hold=use();return gpu_.takeDeferredReadback(out);}
+    void readFifo(std::span<std::uint8_t> out) {if(!attached()) {std::fill(out.begin(),out.end(),std::uint8_t(0));return;}const auto hold=use();gpu_.readFifo(out);} // Local->host data, GPU-only mode.
+    void deferReadbacks() {if(!attached())return;const auto hold=use();gpu_.deferReadbacks();}
+    void followLoads(std::span<const std::uint8_t> ram) {if(attached())gpu_.followLoads(ram);}
+    void noteLoads(std::uint64_t count,bool fight) {if(attached())gpu_.noteLoads(count,fight);}
+    void stopFollowingLoads() {if(attached())gpu_.stopFollowingLoads();} // As noteFight.
+    void noteFight(bool fight,bool loading) {if(attached())gpu_.noteFight(fight,loading);} // gpu_gs_backend.h; thread-safe, no drain.
+    bool takeDeferredReadback(std::span<std::uint8_t> out) {if(!attached()) {readFifo(out);return true;}const auto hold=use();return gpu_.takeDeferredReadback(out);}
     // GS memory as drawn so far (4 MB; the comparison with PCSX2, docs/plans/validation/PCSX2_COMPARISON_PLAN.md, step 7).
     std::vector<std::uint32_t> readVram() {const auto hold=use();const auto words=gpu_.readVram();return {words.begin(),words.end()};}
     void enableTimestamps() {const auto hold=use();gpu_.enableTimestamps();}

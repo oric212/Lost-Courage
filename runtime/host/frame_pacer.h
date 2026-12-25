@@ -7,15 +7,11 @@
 // the two clocks differ by a tiny amount, and running the fields a fraction of a percent faster or
 // slower follows the device without touching the sound.
 #pragma once
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
+#include "host/waiting.h"
 #include <cstdlib>
-#include <windows.h>
+#ifdef _WIN32
 #include <mmsystem.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -37,15 +33,16 @@ public:
     bool freeRun() const {return free_run || loading_run || starting_run;}
 
     FramePacer() {
+#ifdef _WIN32
         timeBeginPeriod(1);
-        // A timer that wakes within a fraction of a millisecond where the system has one (Windows 10 1803 on).
-        timer_=CreateWaitableTimerExW(nullptr,nullptr,0x00000002 /* high resolution */,TIMER_ALL_ACCESS);
+#endif
     }
     FramePacer(const FramePacer&)=delete;
     FramePacer& operator=(const FramePacer&)=delete;
     ~FramePacer() {
+#ifdef _WIN32
         timeEndPeriod(1);
-        if(timer_)CloseHandle(timer_);
+#endif
     }
 
     // The field just waited for something outside the game (an online battle's other player): the deadlines from the
@@ -124,17 +121,15 @@ private:
             static const bool spins=!std::getenv("BT2_PACER_SLEEP") && std::thread::hardware_concurrency()>=8;
             static const long set_window=std::getenv("BT2_PACER_SPIN_US")?std::stol(std::getenv("BT2_PACER_SPIN_US")):-1;
             const auto spin_window=set_window>=0?std::chrono::microseconds(set_window):wake;
-            if(spins && left<=spin_window) {YieldProcessor();continue;}
+            if(spins && left<=spin_window) {relaxCore();continue;}
             const auto sleep=spins?left-spin_window:left-std::chrono::microseconds(200); // Up to the spin, or near the target.
-            if(timer_ && sleep>std::chrono::microseconds(100)) {
-                LARGE_INTEGER due;due.QuadPart=-std::chrono::duration_cast<std::chrono::nanoseconds>(sleep).count()/100;
-                if(SetWaitableTimer(timer_,&due,0,nullptr,nullptr,FALSE))WaitForSingleObject(timer_,INFINITE);
-            } else if(!timer_ && left>std::chrono::milliseconds(2))Sleep(1);
-            else YieldProcessor(); // The last fraction of a millisecond.
+            if(timer_ && sleep>std::chrono::microseconds(100))timer_.wait(sleep);
+            else if(!timer_ && left>std::chrono::milliseconds(2))sleepMs(1);
+            else relaxCore(); // The last fraction of a millisecond.
         }
         waited_seconds+=std::chrono::duration<double>(Clock::now()-begin).count();
     }
-    HANDLE timer_=nullptr;Clock::time_point deadline_{},last_picture_{};bool started_=false,waited_=false;
+    PreciseTimer timer_;Clock::time_point deadline_{},last_picture_{};bool started_=false,waited_=false;
     Clock::duration period_{},late_{};
     std::array<Clock::duration,120> ready_{};std::size_t ready_next_=0,ready_count_=0; // When recent pictures were ready in their fields.
 };

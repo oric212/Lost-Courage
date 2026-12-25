@@ -71,11 +71,13 @@ void GpuGsMirror::drain() {
 }
 
 DisplayFrame GpuGsMirror::scanout(const std::array<std::uint64_t,15>& privileged,unsigned crt_mode,unsigned field) {
+    if(!attached())return {};
     vsync(privileged,crt_mode,field);
     return readback();
 }
 
 std::pair<unsigned,unsigned> GpuGsMirror::vsync(const std::array<std::uint64_t,15>& privileged,unsigned crt_mode,unsigned field) {
+    if(!attached())return {0,0};
     const auto hold=use();
     if(crt_mode!=2 && crt_mode!=3)throw std::runtime_error("GPU GS: unsupported SetGsCrt video mode");
     for(unsigned n=0;n<privileged.size();++n)gpu_.privileged(n,privileged[n]);
@@ -84,6 +86,7 @@ std::pair<unsigned,unsigned> GpuGsMirror::vsync(const std::array<std::uint64_t,1
 }
 
 GpuGsMirror::~GpuGsMirror() {
+    if(!attached())return;
     try {drain();} catch(const std::exception& e) {std::cerr<<"GPU GS: "<<e.what()<<std::endl;}
     if(primary_)std::erase(primary_->followers_,this);
     gpu_.closeWindowPresenter(); // Its thread pauses the GS thread.

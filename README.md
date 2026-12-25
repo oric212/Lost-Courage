@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-Windows-blue" alt="Windows">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue" alt="Windows and Linux">
   <img src="https://img.shields.io/badge/game%20code-C-2b7bd6" alt="Game code in C">
   <img src="https://img.shields.io/badge/status-in%20development-e08a1e" alt="In development">
   <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0">
@@ -72,20 +72,49 @@ Use a controller or the keyboard. Every button can be changed in the menu.
 
 You need:
 
-- Windows 10 or 11 (64-bit) and a graphics card with Vulkan
-- Visual Studio 2022 with the C++ tools, Python 3.12 or newer, and Docker (the image is named in `game/build.py`)
+- a graphics card with Vulkan
+- Python 3.12 or newer, and Docker (the image is named in `game/build.py`)
 - next to this folder: `bt2-decomp` (the C) and `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
 
-Put your `.iso` in the `disc` folder and run:
+| | Windows 10 or 11 (64-bit) | Linux (64-bit x86) |
+| :-- | :-- | :-- |
+| Compiler | Visual Studio 2022 with the C++ tools | GCC 11 or newer, CMake, Ninja, pkg-config |
+| Libraries | none | SDL 3.4 or newer, with its development files |
+
+On Linux, `BT2-Recomp` can be a copy of the folder built on Windows: only `game/generated` and `work` are read.
+
+Build on **Windows**:
 
 ```
 python game/build.py
 python tools/build/msvc.py cmake -S . -B build -G "Ninja Multi-Config"
 python tools/build/msvc.py cmake --build build --config Release --target bt2-native
+```
+
+Build on **Linux**:
+
+```
+python3 game/build.py
+cmake -S . -B build -G "Ninja Multi-Config"
+cmake --build build --config Release --target bt2-native
+```
+
+The first build takes a while. Put your `.iso` in the `data` folder and play:
+
+```
 python tools/run.py --play
 ```
 
-The first build takes a while. After that, the last line is all you need.
+### Your folders
+
+The first start makes them, next to this file:
+
+| Folder | What goes in |
+| :-- | :-- |
+| `data` | Your `.iso`, under any name: the game finds the right one by itself |
+| `data/textures` | HD texture packs, each in its own folder |
+| `saves` | Your memory cards, exported saves and backups. Copy this folder to keep them safe |
+| `user` | Your settings, and the messages of the last run |
 
 ## Tips
 
@@ -93,7 +122,7 @@ The first build takes a while. After that, the last line is all you need.
 keeps a copy of the save you had. **Export save** writes yours as a `.psu` file.
 
 **Add HD textures.** Put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
-in its own folder inside `user/textures`.
+in its own folder inside `data/textures`, then switch on **HD textures** in the menu.
 
 **Coming from BT2-Recomp?** Your settings and save are copied over at the first start. The originals stay as they are.
 

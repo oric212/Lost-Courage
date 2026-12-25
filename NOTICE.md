@@ -22,12 +22,13 @@ Changed here since (December 2026):
 
 ## Written for this project
 
-- `runtime/native/`, and in `runtime/host/`: `live_settings.*`, `save_files.*`, `save_screens.h`, `bt2_native.rc`
+- `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `bt2_native.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
 - `game/`, `CMakeLists.txt`
-- `tools/run.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`
+- `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/player_folders_test.py`
 - `assets/icons/bt2-native.ico`, drawn by `tools/build/make_icons.py`
 
 ## Not in this repository, but part of the built program
 
 - [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build
+- On Linux: [SDL 3](https://github.com/libsdl-org/SDL), the system's
 - The game's own code, made from your copy of the game

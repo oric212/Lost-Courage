@@ -18,7 +18,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 
 1. **Compile the C as it is.** GCC's x32 mode (`-mx32`) makes 64-bit code with 4-byte pointers, so every structure keeps its PS2 layout. The matching C stays the only source; what the PC needs differently stands behind `#ifdef`.
 2. **Use the PS2's addresses.** The runtime's 32 MB of game memory lie at 0x00100000 and up in the PC program too. A pointer then has the same value in the C and in the recompiled code, and the variables come from `config/symbols`.
-3. **Link the C into one block of its own,** loaded at a fixed address below 4 GB. The port's compiler (MSVC) has no such mode and never sees the C.
+3. **Link the C into one block of its own,** loaded at a fixed address below 4 GB. The port's own compiler never sees the C.
 4. **Connect both sides with generated stubs:**
    - recompiled code calls C: the port's `replaceFunction` puts a stub at the function's address
    - C calls recompiled code: a stub copies the argument registers into the port's CPU context
@@ -27,7 +27,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 5. **Every function has a switch,** C or recompiled: `BT2_GAME_OFF=<names, @file or all>`. When something breaks, halving the list finds the function. Functions that take a whole structure can only be switched all together.
 6. **Unnamed constants** (strings, tables) lie at 0x00190000, over PS2 code that nothing runs any more, where recompiled code and transfers can read them.
 
-The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresses), `game_block` (loads the block, passes arguments and results) and `bridge.asm` (changes stack and float mode). While C runs it uses the game's own stack.
+The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresses), `game_block` (loads the block, passes arguments and results) and `bridge.asm`, on Linux `bridge_linux.S` (changes stack and float mode). While C runs it uses the game's own stack.
 
 `game/build.py` adapts what the PS2 and its compiler do differently:
 
@@ -66,7 +66,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | The right English win lines for Super Saiyan 2 Goku | `adx.c` |
 
 - **Saving.** The game saves by itself where it used to ask, and only when something changed. It still asks before a new game overwrites a save. Seen: a new game, an option changed, the end of a story chapter (and that save loaded again), Options > Save. Not seen: the password screens, the tournament, Ultimate Battle Z, the shop. An online battle never saves.
-- **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `user/saves`.
+- **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `saves`.
 - **Struggle buttons, measured** (scripted presses against the computer). The player loses below and wins above about:
 
 | Level of the computer | Beam struggle | Clash |
@@ -139,8 +139,38 @@ Each step ends with a playable game and a commit.
 4. **The rest of the game's code:** the 14 functions for the hardware.
    *Done when* no recompiled function of the game's own code runs.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)).
-6. **Linux** (the user, 2026-12-25): support of our own, written from scratch later. Until then the program is for Windows only.
+6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
+   *Done when* it was played on a Linux PC: picture, sound, controller.
 
+## Linux
+
+Our own code. What each system does differently stands behind one interface, so the game's side is the same:
+
+| Part | Windows | Linux |
+| --- | --- | --- |
+| Into the C and back | `native/bridge.asm` | `native/bridge_linux.S` |
+| The game's threads | fibers | stacks of our own (`ee/retained_ee_stack.cpp`) |
+| Main RAM at the PS2's addresses; empty pointers | views of a section; exceptions | `memfd` mapped again; signals (`native/low_memory.cpp`, `native/game_block.cpp`) |
+| Window, keys, gamepads, sound, file window | Windows' own | SDL 3, in `linux/desktop.cpp` only |
+| Menus' text and shapes | GDI | `linux/truetype.cpp`, `linux/painter.h`; the font is the desktop's, or `BT2_FONT=<file>` |
+| The router's port for online battles | Windows' UPnP | `linux/upnp_port.cpp` |
+| Pictures without tearing | DXGI | Vulkan's MAILBOX, else its FIFO |
+
+- **Same numbers as MSVC:** no fused operations, wrapping integers, no type-based aliasing; `-frounding-math` where the rounding mode changes (`CMakeLists.txt`).
+- **Keys** keep Windows' numbers in the settings file, so the file works on both systems.
+- **A crash** writes its call stack to `user/crash-<date>.txt`.
+- **Not on Linux:** the sampling profiler (`perf` does it), a processor core kept for the game.
+- **Tests:** `ninja -C build bt2-linux-tests`, then `build/Release/bt2-linux-tests`. They need no desktop and no game.
+- **Without a graphics card:** `tools/run.py --battle 0,1,0 --no-pictures` runs the game and draws nothing, for comparisons.
+
+**Seen** (2026-12-26, Ubuntu 22.04 in a container, GCC 11, without a graphics card):
+
+- Two fights (600 pictures each) and the opening of episode 23: the game's memory is equal to the Windows program's at every field, and so are the fights' drawing packets from VU1.
+- 800 functions compared on their own calls: only `Fighter_ClearBonuses`, `Mem_Init` and `SceneModel_Create` differ, as on Windows.
+- Two copies online on one machine: 705 fields, 12 checks alike.
+- The settings menu's picture: the same layout as on Windows.
+
+**Not seen:** the game's picture in a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
 ## How it is checked
 
 - **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.

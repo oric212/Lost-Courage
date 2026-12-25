@@ -3,6 +3,7 @@
 // Read with the Windows imaging component and scaled with its high-quality filter to the size a
 // screen needs; without the file the screen has no logo.
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -48,3 +49,41 @@ struct LogoImage {
         return image;
     }
 };
+#else
+#include "linux/desktop.h"
+#include <algorithm>
+#include <cstdint>
+#include <filesystem>
+#include <vector>
+
+struct LogoImage {
+    unsigned width=0,height=0;
+    std::vector<std::uint32_t> bgra; // Premultiplied alpha.
+    bool empty() const {return bgra.empty();}
+
+    static LogoImage load(const std::filesystem::path& path,unsigned max_width,unsigned max_height) {
+        LogoImage image;
+        const auto from=max_width && max_height?desktop::readPng(path):desktop::Image{};
+        if(from.bgra.empty())return image;
+        const double scale=std::min(double(max_width)/from.width,double(max_height)/from.height);
+        image.width=std::max(1u,unsigned(from.width*scale+0.5));image.height=std::max(1u,unsigned(from.height*scale+0.5));
+        image.bgra.resize(std::size_t(image.width)*image.height);
+        // Every pixel is the mean of the part of the image it covers, each pixel there by its share.
+        const double step_x=double(from.width)/image.width,step_y=double(from.height)/image.height;
+        for(unsigned y=0;y<image.height;++y)for(unsigned x=0;x<image.width;++x) {
+            const double x0=x*step_x,x1=x0+step_x,y0=y*step_y,y1=y0+step_y;
+            double sum[4]{},area=0;
+            for(unsigned sy=unsigned(y0);sy<from.height && sy<y1;++sy)for(unsigned sx=unsigned(x0);sx<from.width && sx<x1;++sx) {
+                const double part=(std::min(x1,sx+1.0)-std::max(x0,double(sx)))*(std::min(y1,sy+1.0)-std::max(y0,double(sy)));
+                const std::uint32_t p=from.bgra[std::size_t(sy)*from.width+sx];
+                const double alpha=part*(p>>24)/255.0;
+                for(unsigned c=0;c<3;++c)sum[c]+=alpha*(p>>8*c&255);
+                sum[3]+=part*(p>>24);area+=part;
+            }
+            auto& out=image.bgra[std::size_t(y)*image.width+x];
+            for(unsigned c=0;c<4;++c)out|=std::uint32_t(std::clamp(sum[c]/area+0.5,0.0,255.0))<<8*c;
+        }
+        return image;
+    }
+};
+#endif

@@ -2,6 +2,7 @@
 // in-game menu and fast forward are available. tools/run.py --play starts the program so, with BT2_PLAYER_SETTINGS set to
 // the settings file; automated runs never set it.
 #pragma once
+#include "host/waiting.h"
 #include <array>
 #include "host/flight_recorder.h"
 #include "host/frame_rate_display.h"
@@ -186,7 +187,7 @@ public:
     // An online battle's line beside the frame rate (the connection, or a wait for the other player); `now`: shown at
     // once over the last picture, for a game that stands still meanwhile.
     // Keeps the window answering while the game stands still (the online session's end).
-    void pumpWindow() {window_.pump();Sleep(10);}
+    void pumpWindow() {window_.pump();sleepMs(10);}
     void onlineStatus(std::string text,bool now) {
         if(text==online_status_ && !now)return;
         online_status_=std::move(text);
@@ -236,7 +237,7 @@ private:
     OverlayResult menu(OverlayTest* test) {
         return runOverlay(settings,path_,window_,input_,picture_,[this]{changedNow();},
                           []{return std::optional(std::filesystem::path(live_settings::pack()).filename().string());},
-                          {card_folder,std::filesystem::path(path_).parent_path()/"saves"},test);
+                          {card_folder,card_folder.parent_path()},test);
     }
     void apply() {
         window_.setScaling(ViewerWindow::Scaling::Integer);

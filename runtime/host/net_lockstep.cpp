@@ -1,5 +1,6 @@
 #include "host/net_lockstep.h"
 #include "host/connection_code.h"
+#include "host/sockets.h"
 #include "host/stun.h"
 #include <algorithm>
 #include <charconv>
@@ -9,13 +10,6 @@
 #include <iostream>
 #include <random>
 #include <thread>
-#define NOMINMAX
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib,"ws2_32.lib")
-#ifndef SIO_UDP_CONNRESET
-#define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR,12)
-#endif
 
 // Packets: "BT2L", a kind byte, then little-endian fields.
 // 1 hello (joiner, every 100 ms): program u64, rules u32, stamp u32.
@@ -392,13 +386,12 @@ public:
     static constexpr unsigned hard_ports=256,probes_per_tick=25; // A tick is 100 ms: 250 probes a second.
     // One IPv6 socket that also carries IPv4 (as ::ffff:a.b.c.d), so both kinds of address work without a second port.
     UdpTransport(bool host,const std::vector<connection_code::Address>& targets,std::uint16_t port,bool stun,bool hard):host_(host),made_(Clock::now()) {
-        WSADATA data;
-        if(WSAStartup(MAKEWORD(2,2),&data))throw std::runtime_error("Online session: Winsock did not start");
+        if(!sockets::start())throw std::runtime_error("Online session: the network did not start");
         started_=true;
         main_=openSocket(host?port:0);
         if(main_==INVALID_SOCKET)throw error("port "+std::to_string(port)+" cannot be opened (another program may use it)");
         active_=main_;
-        sockaddr_in6 local{};int size=sizeof local;getsockname(main_,reinterpret_cast<sockaddr*>(&local),&size);
+        sockaddr_in6 local{};sockets::Length size=sizeof local;getsockname(main_,reinterpret_cast<sockaddr*>(&local),&size);
         port_=ntohs(local.sin6_port);
         for(const auto& t:targets) {
             Target at{};at.hard=t.changes_port;
@@ -422,7 +415,7 @@ public:
     ~UdpTransport() override {
         closeExtras(INVALID_SOCKET);
         if(main_!=INVALID_SOCKET)closesocket(main_);
-        if(started_)WSACleanup();
+        if(started_)sockets::end();
     }
     void send(std::span<const std::uint8_t> packet) override {
         if(has_peer_) {sendFrom(active_,peer_,packet);return;}
@@ -455,7 +448,7 @@ public:
             std::vector<WSAPOLLFD> polled;
             polled.push_back({main_,POLLRDNORM,0});
             for(const SOCKET s:extras_)polled.push_back({s,POLLRDNORM,0});
-            if(WSAPoll(polled.data(),ULONG(polled.size()),int(left.count()))<=0) {
+            if(sockets::poll(polled.data(),polled.size(),int(left.count()))<=0) {
                 if(Clock::now()>=deadline)return std::nullopt;
                 continue;
             }
@@ -469,14 +462,12 @@ public:
 private:
     static constexpr std::array<std::uint8_t,4> punch_magic{'B','T','2','P'};
     struct Target {sockaddr_in6 at{};bool hard=false;};
-    std::runtime_error error(const std::string& what) {return std::runtime_error("Online session: "+what+" (Winsock error "+std::to_string(WSAGetLastError())+")");}
+    std::runtime_error error(const std::string& what) {return std::runtime_error("Online session: "+what+" (network error "+std::to_string(sockets::lastError())+")");}
     static SOCKET openSocket(std::uint16_t port) {
         const SOCKET s=::socket(AF_INET6,SOCK_DGRAM,IPPROTO_UDP);
         if(s==INVALID_SOCKET)return s;
-        DWORD v6_only=0;setsockopt(s,IPPROTO_IPV6,IPV6_V6ONLY,reinterpret_cast<const char*>(&v6_only),sizeof v6_only);
-        // A datagram to a port nobody listens on would make the next receive fail; it is only a lost packet.
-        BOOL report=FALSE;DWORD returned=0;
-        WSAIoctl(s,SIO_UDP_CONNRESET,&report,sizeof report,nullptr,0,&returned,nullptr,nullptr);
+        int v6_only=0;setsockopt(s,IPPROTO_IPV6,IPV6_V6ONLY,reinterpret_cast<const char*>(&v6_only),sizeof v6_only);
+        sockets::ignoreRefusals(s);
         sockaddr_in6 local{};local.sin6_family=AF_INET6;local.sin6_addr=in6addr_any;local.sin6_port=htons(port);
         if(::bind(s,reinterpret_cast<sockaddr*>(&local),sizeof local)) {closesocket(s);return INVALID_SOCKET;}
         return s;
@@ -490,7 +481,7 @@ private:
         if(found->ai_family==AF_INET6)std::memcpy(&out,found->ai_addr,sizeof out);
         else {
             const auto* v4=reinterpret_cast<const sockaddr_in*>(found->ai_addr);
-            out.sin6_addr.u.Byte[10]=0xFF;out.sin6_addr.u.Byte[11]=0xFF;std::memcpy(&out.sin6_addr.u.Byte[12],&v4->sin_addr,4);
+            sockets::bytes(out.sin6_addr)[10]=0xFF;sockets::bytes(out.sin6_addr)[11]=0xFF;std::memcpy(&sockets::bytes(out.sin6_addr)[12],&v4->sin_addr,4);
         }
         freeaddrinfo(found);
         return true;
@@ -500,7 +491,7 @@ private:
     static bool isV4(const sockaddr_in6& a) {return IN6_IS_ADDR_V4MAPPED(&a.sin6_addr);}
     static std::string text(const sockaddr_in6& a) {
         char out[INET6_ADDRSTRLEN]{};
-        if(isV4(a))inet_ntop(AF_INET,&a.sin6_addr.u.Byte[12],out,sizeof out);
+        if(isV4(a))inet_ntop(AF_INET,&sockets::bytes(a.sin6_addr)[12],out,sizeof out);
         else inet_ntop(AF_INET6,&a.sin6_addr,out,sizeof out);
         return std::string(out)+":"+std::to_string(ntohs(a.sin6_port));
     }
@@ -511,9 +502,9 @@ private:
         if(probe==INVALID_SOCKET)return {};
         std::string out;
         sockaddr_in6 to{};to.sin6_family=AF_INET6;to.sin6_port=htons(53);inet_pton(AF_INET6,"2001:4860:4860::8888",&to.sin6_addr);
-        sockaddr_in6 local{};int size=sizeof local;
+        sockaddr_in6 local{};sockets::Length size=sizeof local;
         if(!::connect(probe,reinterpret_cast<sockaddr*>(&to),sizeof to) && !getsockname(probe,reinterpret_cast<sockaddr*>(&local),&size)
-           && (local.sin6_addr.u.Byte[0]&0xE0)==0x20) {
+           && (sockets::bytes(local.sin6_addr)[0]&0xE0)==0x20) {
             char found[INET6_ADDRSTRLEN]{};
             if(inet_ntop(AF_INET6,&local.sin6_addr,found,sizeof found))out=found;
         }
@@ -548,7 +539,7 @@ private:
     // returned. The first that gets through decides the address and socket the session uses.
     std::optional<std::vector<std::uint8_t>> take(SOCKET s) {
         std::vector<std::uint8_t> packet(1500);
-        sockaddr_in6 from{};int from_size=sizeof from;
+        sockaddr_in6 from{};sockets::Length from_size=sizeof from;
         const int size=::recvfrom(s,reinterpret_cast<char*>(packet.data()),int(packet.size()),0,reinterpret_cast<sockaddr*>(&from),&from_size);
         if(size<0)return std::nullopt;
         packet.resize(std::size_t(size));

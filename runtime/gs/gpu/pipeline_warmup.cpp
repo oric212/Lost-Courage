@@ -1,5 +1,6 @@
 // The compute pipelines BT2 draws with, compiled before the game's first frame (pipeline_warmup.h).
 #include "gs/gpu/pipeline_warmup.h"
+#include "host/environment.h"
 #include "device.hpp"
 #include "thread_id.hpp"
 #include <algorithm>
@@ -98,7 +99,7 @@ void install(Vulkan::Device& device) {
     // every super-sampling setting. On a cold driver cache it ran for over a minute on half the processor's threads
     // beside the game, and its compiles held up the game's own work (2026-12-08). A pipeline not listed is compiled
     // when a draw first needs it, once.
-    if(!record.path.empty() || !lines(known).empty())_putenv_s("PGS_SKIP_COMPILATION_TASKS","1"); // Read by paraLLEl-GS.
+    if(!record.path.empty() || !lines(known).empty())setVariable("PGS_SKIP_COMPILATION_TASKS","1"); // Read by paraLLEl-GS.
     device.on_compute_pipeline_built=[](const Vulkan::DeferredPipelineCompile& compile,Vulkan::CommandBuffer::CompileMode mode) {
         if(mode==Vulkan::CommandBuffer::CompileMode::AsyncThread)return;
         ++while_drawing;

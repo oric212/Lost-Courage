@@ -1,6 +1,10 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#ifdef _WIN32
 #include <Windows.h>
+#else
+#include <execinfo.h>
+#endif
 #include "probe/run_ahead_measure.h"
 #include "ee/ee_runtime.h"
 #include "ee/watched_memory.h"
@@ -21,7 +25,7 @@ struct Record {
     double processor_seconds=0;               // The game's thread's processor time over the fight frames (charged by clock
                                               // ticks: only the mean means something).
     std::map<std::size_t,unsigned> regions;   // Pages written, by MiB of guest memory, over all fight frames.
-    std::map<ULONG,std::pair<unsigned,unsigned>> chains; // The main thread's native call chain (hash): frames seen, depth.
+    std::map<unsigned long,std::pair<unsigned,unsigned>> chains; // The main thread's native call chain (hash): frames seen, depth.
     std::map<std::tuple<std::uint32_t,char,std::uint32_t>,unsigned> threads; // (id, state, guest pc): frames seen.
     double last_processor=-1;
     bool first=true;
@@ -60,8 +64,13 @@ void fightWait(EeRuntime& runtime) {
     r.pages.push_back(written);
     r.processor_seconds+=now-r.last_processor;r.last_processor=now;
     for(const auto offset:offsets)++r.regions[offset>>20];
-    void* frames[62];ULONG hash=0;
-    const auto depth=RtlCaptureStackBackTrace(0,62,frames,&hash);
+    void* frames[62];unsigned long hash=0;
+#ifdef _WIN32
+    const unsigned depth=RtlCaptureStackBackTrace(0,62,frames,&hash);
+#else
+    const unsigned depth=unsigned(backtrace(frames,62));
+    for(unsigned n=0;n<depth;++n)hash=hash*31+reinterpret_cast<unsigned long>(frames[n]);
+#endif
     auto& chain=r.chains[hash];++chain.first;chain.second=depth;
     for(const auto& t:runtime.threads) {
         if(t.deleted)continue;

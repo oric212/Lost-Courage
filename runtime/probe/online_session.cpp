@@ -1,3 +1,5 @@
+#include "host/environment.h"
+#include "host/program_path.h"
 #include "online_session.h"
 #include "native/game_block.h"
 #include "ee/ee_runtime.h"
@@ -45,8 +47,7 @@ struct Online {
 } online;
 
 void setSwitch(const char* name,const char* value) {
-    // Both the C library's copy and the process's (BT2_CARD_FOLDER is read with GetEnvironmentVariableW).
-    if(_putenv_s(name,value?value:"") || (!SetEnvironmentVariableA(name,value) && value))
+    if(!setVariable(name,value))
         throw std::runtime_error(std::string("Online session: cannot set ")+name);
 }
 
@@ -92,8 +93,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
     using namespace std::chrono_literals;
     MenuHost host(window,input);
     { // The logo, when there is one next to the program (host/logo_image.h).
-        wchar_t path[MAX_PATH];
-        if(const DWORD length=GetModuleFileNameW(nullptr,path,MAX_PATH);length && length<MAX_PATH)host.setLogo(std::filesystem::path(path).parent_path()/"assets"/"logo.png");
+        host.setLogo(programPath().parent_path()/"assets"/"logo.png");
     }
     const auto start=std::chrono::steady_clock::now();
     const auto cancel=[&host]{host.finished=true;};
@@ -182,10 +182,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
 
 // The running program, hashed: two different builds refuse each other.
 std::uint64_t programHash() {
-    wchar_t path[MAX_PATH];
-    const DWORD length=GetModuleFileNameW(nullptr,path,MAX_PATH);
-    if(!length || length==MAX_PATH)throw std::runtime_error("Online session: the program's path is not found");
-    std::ifstream in(path,std::ios::binary);
+    std::ifstream in(programPath(),std::ios::binary);
     if(!in)throw std::runtime_error("Online session: the program cannot be read");
     std::uint64_t hash=lockstep_hash_start;
     std::vector<char> chunk(1<<20);

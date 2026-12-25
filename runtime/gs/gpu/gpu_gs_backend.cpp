@@ -1,3 +1,6 @@
+#ifndef _WIN32
+#include "linux/desktop.h"
+#endif
 #include "gs/gpu/gpu_gs_backend.h"
 #include "gs/gpu/pipeline_warmup.h"
 #include "gs/gpu/hd_texture_image.h"
@@ -132,9 +135,13 @@ void GpuGsBackend::init(unsigned super_sampling) {
     // window presenter's thread (gpu_window_presenter.h); 3: the HD textures' loader (hd_texture_pack.h).
     state->context->set_num_thread_indices(4);
     // The surface extensions let the window presenter make a swapchain on this device.
-    const char* instance_extensions[]{"VK_KHR_surface","VK_KHR_win32_surface"};
+#ifdef _WIN32
+    const std::vector<const char*> instance_extensions{"VK_KHR_surface","VK_KHR_win32_surface"};
+#else
+    const auto instance_extensions=desktop::vulkanExtensions();
+#endif
     const char* device_extensions[]{"VK_KHR_swapchain"};
-    if(!state->context->init_instance_and_device(instance_extensions,2,device_extensions,1,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT))
+    if(!state->context->init_instance_and_device(instance_extensions.data(),unsigned(instance_extensions.size()),device_extensions,1,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT))
         throw std::runtime_error("GPU GS: no usable Vulkan device");
     state->device->set_context(*state->context);
     state->device->init_frame_contexts(frame_contexts);

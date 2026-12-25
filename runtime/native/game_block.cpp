@@ -1,11 +1,19 @@
+#ifdef _WIN32
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
+#else
+#include <csignal>
+#include <sys/mman.h>
+#include <ucontext.h>
+#include <unistd.h>
+#endif
 #include "native/game_block.h"
 #include "native/low_memory.h"
 #include "host/program_path.h"
 #include "ee/ee_runtime.h"
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
@@ -77,71 +85,173 @@ std::uint32_t callerOf(std::uint32_t block_address, std::uint32_t otherwise) {
     return after == starts.begin() ? otherwise : std::prev(after)->second;
 }
 
-// The PS2 can read and write below 64 KB, and the game does so when it follows an empty pointer; Windows cannot. Such an
+// The PS2 can read and write below 64 KB, and the game does so when it follows an empty pointer; the PC cannot. Such an
 // instruction of the C runs once with its base register moved to the uncached alias, where all of main RAM is.
-// The exceptions arrive on the game's stack, which Windows' normal handling does not accept: hence the vectored handler.
 constexpr std::uint32_t alias = 0x20000000;
-struct Step {bool on = false;unsigned number = 0;DWORD64 before = 0;bool repeats = false;};
+constexpr std::uint64_t trap_flag = 0x100; // The processor stops again after one instruction.
+struct Step {bool on = false;unsigned number = 0;std::uint64_t before = 0;bool repeats = false;};
 thread_local Step step;
 
-DWORD64& registerOf(CONTEXT& c, unsigned number) {return (&c.Rax)[number];} // Rax, Rcx, Rdx, Rbx, Rsp, Rbp, Rsi, Rdi, R8 to R15.
+// The processor where the C stopped: its registers in the order of their numbers (rax, rcx, rdx, rbx, rsp, rbp, rsi, rdi, r8 to r15).
+struct Stopped {std::array<std::uint64_t*, 16> registers;std::uint64_t rip;};
 
 void tell(const char* what, std::uint64_t rip, std::uint64_t address) {
     const auto function = callerOf(std::uint32_t(rip), 0);
     const auto name = names.find(function);
     char text[256];
-    const int length = std::snprintf(text, sizeof text, "The C %s address 0x%llx in %s (0x%x, block 0x%llx)\n", what, address,
-                                     name == names.end() ? "?" : name->second.c_str(), function, rip);
+    const int length = std::snprintf(text, sizeof text, "The C %s address 0x%llx in %s (0x%x, block 0x%llx)\n", what, static_cast<unsigned long long>(address),
+                                     name == names.end() ? "?" : name->second.c_str(), function, static_cast<unsigned long long>(rip));
+#ifdef _WIN32
     DWORD written;
     WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, DWORD(length), &written, nullptr);
+#else
+    if (write(STDERR_FILENO, text, std::size_t(length)) < 0) return;
+#endif
 }
 
-LONG CALLBACK onFault(EXCEPTION_POINTERS* info) {
-    auto& record = *info->ExceptionRecord;
-    auto& context = *info->ContextRecord;
-    if (record.ExceptionCode == EXCEPTION_SINGLE_STEP && step.on) {
-        auto& base = registerOf(context, step.number);
-        if (step.repeats) base -= alias;
-        else if (base == step.before + alias) base = step.before; // Otherwise the instruction loaded it.
-        step.on = false;
-        context.EFlags &= ~0x100u;
-        return EXCEPTION_CONTINUE_EXECUTION;
-    }
-    if (record.ExceptionCode != EXCEPTION_ACCESS_VIOLATION || context.Rip < block_base || context.Rip >= block_base + block_size)
-        return EXCEPTION_CONTINUE_SEARCH;
-    const std::uint64_t address = record.ExceptionInformation[1];
+// After the one instruction: the base register as it was. False: the stop is not ours.
+bool stepped(const Stopped& at) {
+    if (!step.on) return false;
+    auto& base = *at.registers[step.number];
+    if (step.repeats) base -= alias;
+    else if (base == step.before + alias) base = step.before; // Otherwise the instruction loaded it.
+    step.on = false;
+    return true;
+}
+
+// An address that cannot be reached: true when the instruction is to run again, for one step.
+bool redirected(const Stopped& at, std::uint64_t address, bool writes) {
+    if (at.rip < block_base || at.rip >= block_base + block_size) return false;
     int number = -1;
     bool repeats = false;
     if (address < 0x10000 && !step.on) {
-        const auto* at = reinterpret_cast<const std::uint8_t*>(context.Rip);
-        while (*at == 0x66 || *at == 0x67 || *at == 0xF2 || *at == 0xF3) ++at;
-        const unsigned rex = (*at & 0xF0) == 0x40 ? *at++ : 0;
-        if (*at == 0xA4 || *at == 0xA5 || *at == 0xAA || *at == 0xAB) { // movs, stos
-            number = std::uint32_t(context.Rdi) == address ? 7 : 6;
+        const auto* code = reinterpret_cast<const std::uint8_t*>(at.rip);
+        while (*code == 0x66 || *code == 0x67 || *code == 0xF2 || *code == 0xF3) ++code;
+        const unsigned rex = (*code & 0xF0) == 0x40 ? *code++ : 0;
+        if (*code == 0xA4 || *code == 0xA5 || *code == 0xAA || *code == 0xAB) { // movs, stos
+            number = std::uint32_t(*at.registers[7]) == address ? 7 : 6;
             repeats = true;
         } else {
-            if (*at == 0x0F) {++at;if (*at == 0x38 || *at == 0x3A) ++at;}
-            const unsigned modrm = *++at, mode = modrm >> 6, rm = modrm & 7;
+            if (*code == 0x0F) {++code;if (*code == 0x38 || *code == 0x3A) ++code;}
+            const unsigned modrm = *++code, mode = modrm >> 6, rm = modrm & 7;
             if (mode != 3 && rm != 4 && !(mode == 0 && rm == 5)) number = int(rm | (rex & 1) << 3);
             else if (mode != 3 && rm == 4) {
-                const unsigned sib = at[1];
+                const unsigned sib = code[1];
                 if ((sib & 7) != 5 || mode != 0) number = int((sib & 7) | (rex & 1) << 3);
             }
             if (number == 4) number = -1; // The stack's own.
         }
     }
     if (number < 0) {
-        tell(record.ExceptionInformation[0] ? "stopped, writing to" : "stopped, reading", context.Rip, address);
-        return EXCEPTION_CONTINUE_SEARCH;
+        tell(writes ? "stopped, writing to" : "stopped, reading", at.rip, address);
+        return false;
     }
     static std::set<std::uint64_t> told;
-    if (told.insert(context.Rip).second) tell(record.ExceptionInformation[0] ? "wrote to the PS2's" : "read the PS2's", context.Rip, address);
-    auto& base = registerOf(context, unsigned(number));
+    if (told.insert(at.rip).second) tell(writes ? "wrote to the PS2's" : "read the PS2's", at.rip, address);
+    auto& base = *at.registers[unsigned(number)];
     step = {true, unsigned(number), base, repeats};
     base += alias;
-    context.EFlags |= 0x100; // Stop again after this instruction.
+    return true;
+}
+
+#ifdef _WIN32
+// The exceptions arrive on the game's stack, which Windows' normal handling does not accept: hence the vectored handler.
+LONG CALLBACK onFault(EXCEPTION_POINTERS* info) {
+    const auto& record = *info->ExceptionRecord;
+    auto& context = *info->ContextRecord;
+    Stopped at{{}, context.Rip};
+    for (unsigned n = 0; n < 16; ++n) at.registers[n] = &(&context.Rax)[n];
+    if (record.ExceptionCode == EXCEPTION_SINGLE_STEP && stepped(at)) {
+        context.EFlags &= ~DWORD(trap_flag);
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (record.ExceptionCode != EXCEPTION_ACCESS_VIOLATION || !redirected(at, record.ExceptionInformation[1], record.ExceptionInformation[0] != 0))
+        return EXCEPTION_CONTINUE_SEARCH;
+    context.EFlags |= DWORD(trap_flag);
     return EXCEPTION_CONTINUE_EXECUTION;
 }
+void catchFaults() {AddVectoredExceptionHandler(1, onFault);}
+
+void* reserveBlock(std::size_t size) {
+    return VirtualAlloc(reinterpret_cast<void*>(std::uintptr_t(block_base)), size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+}
+void makeExecutable(void* block, std::size_t size) {
+    DWORD before;
+    if (!VirtualProtect(block, size, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");
+}
+// Writable while it lives.
+struct OpenSlot {
+    void* slot;DWORD before;
+    explicit OpenSlot(void* at) : slot(at) {
+        if (!VirtualProtect(slot, 16, PAGE_EXECUTE_READWRITE, &before)) throw std::runtime_error("A slot of the C cannot be changed");
+    }
+    ~OpenSlot() {
+        DWORD unused;
+        VirtualProtect(slot, 16, before, &unused);
+        FlushInstructionCache(GetCurrentProcess(), slot, 16);
+    }
+};
+#else
+// Signals must not arrive on the game's stack, where they would write into the game's memory: they get one of their own.
+struct sigaction segv_before, trap_before;
+
+void passOn(const struct sigaction& to, int number, siginfo_t* info, void* context) {
+    if (to.sa_flags & SA_SIGINFO) to.sa_sigaction(number, info, context);
+    else if (to.sa_handler != SIG_DFL && to.sa_handler != SIG_IGN) to.sa_handler(number);
+    else signal(number, SIG_DFL); // The instruction runs again and ends the program as it would have.
+}
+
+void onFault(int number, siginfo_t* info, void* pointer) {
+    auto& registers = static_cast<ucontext_t*>(pointer)->uc_mcontext.gregs;
+    static constexpr int order[16] = {REG_RAX, REG_RCX, REG_RDX, REG_RBX, REG_RSP, REG_RBP, REG_RSI, REG_RDI,
+                                      REG_R8, REG_R9, REG_R10, REG_R11, REG_R12, REG_R13, REG_R14, REG_R15};
+    Stopped at{{}, std::uint64_t(registers[REG_RIP])};
+    for (unsigned n = 0; n < 16; ++n) at.registers[n] = reinterpret_cast<std::uint64_t*>(&registers[order[n]]);
+    if (number == SIGTRAP) {
+        if (stepped(at)) registers[REG_EFL] &= ~greg_t(trap_flag);
+        else passOn(trap_before, number, info, pointer);
+    } else if ((info->si_code == SEGV_MAPERR || info->si_code == SEGV_ACCERR) && redirected(at, reinterpret_cast<std::uint64_t>(info->si_addr), (registers[REG_ERR] & 2) != 0)) {
+        registers[REG_EFL] |= greg_t(trap_flag);
+    } else passOn(segv_before, number, info, pointer);
+}
+
+void catchFaults() {
+    stack_t now{};
+    if (sigaltstack(nullptr, &now) == 0 && (now.ss_flags & SS_DISABLE)) { // The crash handler may have given one already.
+        static std::array<std::uint8_t, 128 * 1024> room;
+        stack_t own{};
+        own.ss_sp = room.data();
+        own.ss_size = room.size();
+        if (sigaltstack(&own, nullptr)) throw std::runtime_error("No stack for the signals of the C");
+    }
+    struct sigaction action{};
+    action.sa_sigaction = onFault;
+    action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    sigemptyset(&action.sa_mask);
+    if (sigaction(SIGSEGV, &action, &segv_before) || sigaction(SIGTRAP, &action, &trap_before)) throw std::runtime_error("The C's faults cannot be caught");
+}
+
+void* reserveBlock(std::size_t size) {
+    void* const wanted = reinterpret_cast<void*>(std::uintptr_t(block_base));
+    void* const at = mmap(wanted, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    if (at == wanted) return at;
+    if (at != MAP_FAILED) munmap(at, size);
+    return nullptr;
+}
+void makeExecutable(void* block, std::size_t size) {
+    if (mprotect(block, size, PROT_READ | PROT_EXEC)) throw std::runtime_error("The C cannot be made executable");
+}
+struct OpenSlot { // Writable while it lives; the C does not run meanwhile.
+    void* page;std::size_t bytes;
+    explicit OpenSlot(void* slot) {
+        const auto size = std::uintptr_t(sysconf(_SC_PAGESIZE)), at = reinterpret_cast<std::uintptr_t>(slot);
+        page = reinterpret_cast<void*>(at / size * size);
+        bytes = std::size_t((at + 16 + size - 1) / size * size - at / size * size);
+        if (mprotect(page, bytes, PROT_READ | PROT_WRITE | PROT_EXEC)) throw std::runtime_error("A slot of the C cannot be changed");
+    }
+    ~OpenSlot() {if (installed_in) mprotect(page, bytes, PROT_READ | PROT_EXEC);} // Before that the whole block is still being written.
+};
+#endif
 
 // A value as the PS2's registers carry it.
 std::uint64_t extended(std::uint64_t value, char kind) {
@@ -203,8 +313,7 @@ void callOut(NativeFrame* frame, Callout* call) {
 
 void turnSlot(const Function& function, std::uint32_t address, bool to_c) {
     auto* const slot = reinterpret_cast<std::uint8_t*>(std::uintptr_t(function.slot));
-    DWORD before, unused;
-    if (!VirtualProtect(slot, 16, PAGE_EXECUTE_READWRITE, &before)) throw std::runtime_error("A slot of the C cannot be changed");
+    const OpenSlot open(slot);
     if (to_c) {
         const std::uint8_t in[] = {0x41, 0xFF, 0x87, 184, 0, 0, 0, 0xE9}; // inc dword [r15 + calls]; jmp start
         const std::uint32_t distance = function.start - (function.slot + sizeof in + 4);
@@ -215,8 +324,6 @@ void turnSlot(const Function& function, std::uint32_t address, bool to_c) {
         std::memcpy(slot, out, sizeof out);
         std::memcpy(slot + 2, &address, 4);
     }
-    VirtualProtect(slot, 16, before, &unused);
-    FlushInstructionCache(GetCurrentProcess(), slot, 16);
 }
 
 // Stands for every installed function: the pc tells which.
@@ -286,8 +393,7 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
     }
     if (!low_memory::mapped()) throw std::runtime_error("The game's memory is not at the PS2's addresses, so the C cannot run");
     const auto size = std::size_t(code.tellg());
-    auto* const block = static_cast<std::uint8_t*>(VirtualAlloc(reinterpret_cast<void*>(std::uintptr_t(block_base)), size,
-                                                                MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+    auto* const block = static_cast<std::uint8_t*>(reserveBlock(size));
     if (!block) throw std::runtime_error("The C's address is taken");
     code.seekg(0);
     code.read(reinterpret_cast<char*>(block), std::streamsize(size));
@@ -346,11 +452,10 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
         if (const auto found = functions.find(address); found != functions.end() && found->second.slot && !found->second.whole)
             turnSlot(found->second, address, by == enter);
     };
-    DWORD before;
-    if (!VirtualProtect(block, size, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");
+    makeExecutable(block, size);
     installed_in = &runtime;
     block_size = size;
-    AddVectoredExceptionHandler(1, onFault);
+    catchFaults();
     std::cerr << "The game's C: " << replacements.size() << " functions" << std::endl;
     return replacements;
 }

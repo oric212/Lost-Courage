@@ -8,11 +8,15 @@
 // message loop, which Windows keeps while the window is dragged or resized), a debugger attached, and the PC asleep
 // (a check that comes far later than asked restarts the count).
 #pragma once
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #include <dbghelp.h>
+#else
+#include "linux/thread_stack.h"
+#endif
 #include "host/crash_handler.h"
 #include "host/stop_reasons.h"
 #include <atomic>
@@ -26,6 +30,14 @@ namespace detail {
 inline std::atomic<std::uint64_t>& beats() {static std::atomic<std::uint64_t> b{0};return b;}
 inline std::atomic<int>& paused() {static std::atomic<int> p{0};return p;}
 
+#ifdef _WIN32
+using Thread=HANDLE;
+inline Thread thisThread() {
+    HANDLE thread=nullptr;
+    DuplicateHandle(GetCurrentProcess(),GetCurrentThread(),GetCurrentProcess(),&thread,THREAD_ALL_ACCESS,FALSE,0);
+    return thread;
+}
+inline bool debugged() {return IsDebuggerPresent();}
 // The call stack of a suspended thread, as module + offset, most recent first.
 inline std::string stackOf(HANDLE thread) {
     std::string text;
@@ -47,11 +59,17 @@ inline std::string stackOf(HANDLE thread) {
     ResumeThread(thread);
     return text.empty()?"  (no frames)\n":text;
 }
+#else
+using thread_stack::Thread;
+inline Thread thisThread() {return thread_stack::current();}
+inline bool debugged() {return thread_stack::debugged();}
+inline std::string stackOf(Thread thread) {return thread_stack::of(thread);}
+#endif
 }
 
 // Once per field on the game thread: it made progress.
 inline void beat() {detail::beats().fetch_add(1,std::memory_order_relaxed);}
-// While one is alive, the game thread is waiting for the player or for Windows, not stalled.
+// While one is alive, the game thread is waiting for the player or for the system, not stalled.
 struct Paused {
     Paused() {detail::paused().fetch_add(1);}
     ~Paused() {detail::paused().fetch_sub(1);beat();}
@@ -61,8 +79,7 @@ struct Paused {
 // Watches the calling thread (the game thread) from now on: `limit` without a beat outside a Paused scope stops the
 // run. The count starts at the first beat (the start-up before it compiles pipelines and loads, and has no fields).
 inline void start(std::chrono::milliseconds limit) {
-    HANDLE game=nullptr;
-    DuplicateHandle(GetCurrentProcess(),GetCurrentThread(),GetCurrentProcess(),&game,THREAD_ALL_ACCESS,FALSE,0);
+    const detail::Thread game=detail::thisThread();
     std::thread([game,limit] {
         using Clock=std::chrono::steady_clock;
         const auto step=std::min<std::chrono::milliseconds>(limit/4,std::chrono::milliseconds(250));
@@ -74,7 +91,7 @@ inline void start(std::chrono::milliseconds limit) {
             const std::uint64_t beats=detail::beats().load();
             const bool asleep=now-checked>step*8+std::chrono::seconds(1); // This check came far later than asked.
             checked=now;
-            if(beats!=seen || !seen || asleep || detail::paused().load() || IsDebuggerPresent()) {seen=beats;last=now;continue;}
+            if(beats!=seen || !seen || asleep || detail::paused().load() || detail::debugged()) {seen=beats;last=now;continue;}
             if(now-last<limit)continue;
             const auto seconds=std::chrono::duration_cast<std::chrono::seconds>(now-last).count();
             std::string lines="Stall watchdog: no field for "+std::to_string(seconds)+" s after field "+std::to_string(beats)

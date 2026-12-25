@@ -1,8 +1,21 @@
 cmake_minimum_required(VERSION 3.21)
-project(BT2Native LANGUAGES CXX ASM_MASM)
+project(BT2Native LANGUAGES CXX)
 
-if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "BT2 Native needs MSVC (Visual Studio 2022) for x64.")
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT (MSVC OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")))
+    message(FATAL_ERROR "BT2 Native needs MSVC (Visual Studio 2022) for x64, or GCC or Clang on 64-bit x86 Linux.")
+endif()
+if(MSVC)
+    enable_language(ASM_MASM)
+else()
+    enable_language(ASM)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON) # The C lies at a fixed address (docs/plan.md): this program must not.
+    find_package(Threads REQUIRED)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3)
+    if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+        set(CMAKE_BUILD_TYPE Release)
+    endif()
+    set(CMAKE_CXX_FLAGS_RELEASE "-O2 -g1") # Names and lines for the crash reports' offsets.
 endif()
 
 # A checkout of BT2-Recomp in which the game's code was recompiled and the open-source parts were fetched
@@ -19,11 +32,19 @@ foreach(needed "${BT2_GENERATED_DIR}" "${BT2_LISTS}/extra-startup.cmake" "${BT2_
     endif()
 endforeach()
 
-string(REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+if(MSVC)
+    string(REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    set(BT2_COMPILE_OPTIONS $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /utf-8>)
+    set(BT2_DEBUG_SPEED /O2 /Ob2) # The debug build too: unoptimized, the game would be far below its speed.
+else()
+    # What MSVC does by itself: no fused operations, reads through other types, integers that wrap.
+    set(BT2_COMPILE_OPTIONS -march=x86-64-v2 $<$<COMPILE_LANGUAGE:CXX>:-Wall -ffp-contract=off -fno-strict-aliasing -fwrapv>)
+    set(BT2_DEBUG_SPEED -O2)
+endif()
 function(bt2_target target)
     target_compile_features(${target} PRIVATE cxx_std_20)
-    target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /utf-8>)
+    target_compile_options(${target} PRIVATE ${BT2_COMPILE_OPTIONS})
     target_include_directories(${target} PRIVATE runtime runtime/ee "${BT2_GENERATED_DIR}")
 endfunction()
 
@@ -87,10 +108,19 @@ if(EXISTS "${BT2_GENERATED}/vu1/vu1_native.cpp")
 else()
     list(APPEND BT2_RUNTIME_SOURCES runtime/vu/vu1_native_none.cpp) # Interprets the vector unit's programs.
 endif()
-list(APPEND BT2_RUNTIME_SOURCES runtime/native/low_memory.cpp runtime/native/game_block.cpp runtime/native/bridge.asm) # The C (docs/plan.md).
+list(APPEND BT2_RUNTIME_SOURCES runtime/native/low_memory.cpp runtime/native/game_block.cpp) # The C (docs/plan.md).
+if(MSVC)
+    list(APPEND BT2_RUNTIME_SOURCES runtime/native/bridge.asm)
+else()
+    list(APPEND BT2_RUNTIME_SOURCES runtime/native/bridge_linux.S)
+    set_source_files_properties(runtime/ee/ps2_fpu.cpp runtime/vu/vu1.cpp PROPERTIES COMPILE_OPTIONS -frounding-math)
+endif()
 add_library(bt2-runtime STATIC ${BT2_RUNTIME_SOURCES})
 bt2_target(bt2-runtime)
-target_compile_options(bt2-runtime PRIVATE $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Debug>>:/O2 /Ob2> $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Release>>:/Z7>)
+target_compile_options(bt2-runtime PRIVATE $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Debug>>:${BT2_DEBUG_SPEED}>)
+if(MSVC)
+    target_compile_options(bt2-runtime PRIVATE $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Release>>:/Z7>)
+endif()
 
 # The picture: paraLLEl-GS on the graphics card.
 set(PARALLEL_GS_STANDALONE ON CACHE BOOL "" FORCE)
@@ -116,7 +146,19 @@ set(BT2_GPU_SOURCES
     runtime/gs/gpu/pipeline_warmup.cpp)
 add_library(bt2-gpu STATIC ${BT2_GPU_SOURCES})
 bt2_target(bt2-gpu)
-target_link_libraries(bt2-gpu PRIVATE parallel-gs dwmapi PUBLIC winmm)
+target_link_libraries(bt2-gpu PRIVATE parallel-gs)
+if(MSVC)
+    target_link_libraries(bt2-gpu PRIVATE dwmapi PUBLIC winmm)
+else()
+    # The Linux desktop (runtime/linux).
+    add_library(bt2-desktop STATIC runtime/linux/desktop.cpp runtime/linux/truetype.cpp)
+    bt2_target(bt2-desktop)
+    target_link_libraries(bt2-desktop PUBLIC PkgConfig::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
+    target_link_libraries(bt2-gpu PUBLIC bt2-desktop PRIVATE bt2-runtime) # The order counts for the linker here.
+    foreach(target bt2-runtime bt2-gpu) # Their functions are not replaced from outside: calls inside a file may be inlined.
+        target_compile_options(${target} PRIVATE -fno-semantic-interposition)
+    endforeach()
+endif()
 
 # The recompiled game.
 include(cmake/start_functions.cmake)
@@ -126,11 +168,9 @@ add_library(bt2-recompiled OBJECT ${BT2_START_FUNCTIONS})
 set(BT2_PROGRAM_SOURCES
     runtime/gs/gpu/in_between_frames.cpp
     runtime/gs/gpu/same_output.cpp
-    runtime/host/bt2_native.rc
     runtime/host/live_settings.cpp
     runtime/host/net_lockstep.cpp
     runtime/host/save_files.cpp
-    runtime/host/upnp_port.cpp
     runtime/probe/call_ram.cpp
     runtime/probe/call_replay.cpp
     runtime/probe/call_set.cpp
@@ -152,6 +192,11 @@ set(BT2_PROGRAM_SOURCES
     runtime/probe/selected_bindings.cpp
     runtime/probe/sofdec_diff.cpp
     runtime/probe/startup_bindings.cpp)
+if(MSVC)
+    list(APPEND BT2_PROGRAM_SOURCES runtime/host/bt2_native.rc runtime/host/upnp_port.cpp)
+else()
+    list(APPEND BT2_PROGRAM_SOURCES runtime/linux/upnp_port.cpp)
+endif()
 add_executable(bt2-native ${BT2_PROGRAM_SOURCES})
 bt2_target(bt2-native)
 target_include_directories(bt2-native PRIVATE "${BT2_LISTS}")
@@ -182,11 +227,22 @@ bt2_target(bt2-recompiled)
 target_include_directories(bt2-recompiled PRIVATE "${BT2_LISTS}" ${BT2_KERNEL})
 target_include_directories(bt2-native PRIVATE ${BT2_KERNEL})
 target_compile_definitions(bt2-recompiled PRIVATE $<TARGET_PROPERTY:bt2-native,COMPILE_DEFINITIONS>)
-target_compile_options(bt2-recompiled PRIVATE $<$<CONFIG:Debug>:/O2 /Ob2>)
+target_compile_options(bt2-recompiled PRIVATE $<$<CONFIG:Debug>:${BT2_DEBUG_SPEED}>)
 target_precompile_headers(bt2-recompiled PRIVATE <array> <bit> <cstdint> <cstring> <stdexcept> <immintrin.h>)
 target_precompile_headers(bt2-native PRIVATE
     <algorithm> <array> <bit> <cstdint> <cstdlib> <cstring> <functional> <iostream> <map> <memory>
     <optional> <set> <span> <stdexcept> <string> <unordered_map> <vector> <immintrin.h>)
 
-target_link_libraries(bt2-native PRIVATE bt2-recompiled bt2-runtime bt2-gpu winmm xinput hid setupapi comdlg32 shell32 ole32)
-target_link_options(bt2-native PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)
+target_link_libraries(bt2-native PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
+if(MSVC)
+    target_link_libraries(bt2-native PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
+    target_link_options(bt2-native PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)
+else()
+    # Parts of the C++ library that a system may have older than the one compiled with come along.
+    target_link_options(bt2-native PRIVATE -static-libstdc++ -static-libgcc)
+
+    # Checks of runtime/linux and of the ways into the C, without the game: ninja bt2-linux-tests, then run it.
+    add_executable(bt2-linux-tests EXCLUDE_FROM_ALL runtime/linux/tests.cpp runtime/linux/upnp_port.cpp)
+    bt2_target(bt2-linux-tests)
+    target_link_libraries(bt2-linux-tests PRIVATE bt2-runtime bt2-desktop)
+endif()

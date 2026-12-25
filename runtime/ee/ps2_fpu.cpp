@@ -7,11 +7,19 @@
 #include <bit>
 #include <cfenv>
 #include <cmath>
+#include <type_traits>
 #include <cstdint>
 #include <immintrin.h>
-#include <intrin.h>
 #include <utility>
+#ifdef _MSC_VER
+#include <intrin.h>
 #pragma fenv_access(on)
+#define BT2_OUT_OF_LINE __declspec(noinline)
+#define BT2_WITH_FMA
+#else // Compiled with -frounding-math (CMakeLists.txt).
+#define BT2_OUT_OF_LINE __attribute__((noinline))
+#define BT2_WITH_FMA __attribute__((target("fma")))
+#endif
 
 namespace {
 float normalize(float value) {
@@ -19,6 +27,16 @@ float normalize(float value) {
     const auto exponent = bits & 0x7F800000u, sign = bits & 0x80000000u;
     if (!exponent) return std::bit_cast<float>(sign);
     if (exponent == 0x7F800000u) return std::bit_cast<float>(sign | 0x7F7FFFFFu);
+    return value;
+}
+// The value as the compiler must take it from here on: GCC and Clang would move an operation on registers across the
+// change of the rounding mode.
+template <class Value>
+Value fromHere(Value value) {
+#ifndef _MSC_VER
+    if constexpr (std::is_integral_v<Value>) asm volatile("" : "+r"(value));
+    else asm volatile("" : "+x"(value));
+#endif
     return value;
 }
 template <class Operation>
@@ -45,7 +63,7 @@ bool chopFromNearest(float rounded, float error, std::uint32_t smallest, float& 
     return true;
 }
 // A product through chop, out of line: inlined, its captured operands kept the fast path's values on the stack.
-__declspec(noinline) float chopMul(float a, float b) {return chop([&] { return a * b; });}
+BT2_OUT_OF_LINE float chopMul(float a, float b) {return chop([&] { return fromHere(a) * fromHere(b); });}
 float addTowardZero(float a, float b) {
     // Fast2Sum: with |a| >= |b|, b - (s - a) is the exact error of s = a + b. The magnitudes compare as integers (the
     // operands are normalized: no infinities or NaNs); std::fabs was a call under fenv_access.
@@ -58,12 +76,20 @@ float addTowardZero(float a, float b) {
     // signed zero; a sum rounded to an infinity was beyond the largest magnitude, which toward zero gives.
     return normalize(s);
 }
+// The exact value of a * b minus `product`.
+BT2_WITH_FMA float productError(float a, float b, float product) {
+    return _mm_cvtss_f32(_mm_fmadd_ss(_mm_set_ss(a), _mm_set_ss(b), _mm_set_ss(-product)));
+}
 const bool has_fma = [] {
+#ifndef _MSC_VER
+    return __builtin_cpu_supports("fma") != 0;
+#else
     int registers[4];
     __cpuid(registers, 1);
     // FMA3, and the system saving the AVX registers (OSXSAVE, then XCR0's SSE and AVX state).
     if ((registers[2] & (1 << 12)) == 0 || (registers[2] & (1 << 27)) == 0) return false;
     return (_xgetbv(0) & 6u) == 6u;
+#endif
 }();
 // The EE FPU's adder keeps a single guard bit: the operand of the smaller exponent loses its low (difference - 1)
 // bits before the addition, and becomes a signed zero from a difference of 25 (PCSX2's FPU recompiler, FPU_ADD_SUB;
@@ -103,7 +129,7 @@ float ps2_vu_sqrt(float value) {
     // VU0's SQRT and RSQRT's root round toward zero: to nearest broke the CPU opponent's distances against PCSX2
     // (docs/plans/ee/AI_VERIFICATION_PLAN.md).
     const float a = std::bit_cast<float>(std::bit_cast<std::uint32_t>(normalize(value)) & 0x7FFFFFFFu);
-    return chop([&] { return std::sqrt(a); });
+    return chop([&] { return std::sqrt(fromHere(a)); });
 }
 float ps2_fpu_mul(float left, float right) {
     const float a = normalize(left), b = normalize(right);
@@ -111,7 +137,7 @@ float ps2_fpu_mul(float left, float right) {
     if (has_fma) {
         // The product's exact error from a fused multiply-add.
         const float product = a * b;
-        const float error = _mm_cvtss_f32(_mm_fmadd_ss(_mm_set_ss(a), _mm_set_ss(b), _mm_set_ss(-product)));
+        const float error = productError(a, b, product);
         float result;
         if (chopFromNearest(product, error, 0x0C800000u, result)) return result;
     }
@@ -132,10 +158,10 @@ float ps2_vu_div(float left, float right) {
     if (b == 0.0f)
         return std::bit_cast<float>(((std::bit_cast<std::uint32_t>(a) ^ std::bit_cast<std::uint32_t>(b)) & 0x80000000u) | 0x7F7FFFFFu);
     // VU0's DIV rounds toward zero as its other operations (the same comparison: its quotients were the chopped ones).
-    return chop([&] { return a / b; });
+    return chop([&] { return fromHere(a) / fromHere(b); });
 }
 float ps2_fpu_cvt_s_w(std::int32_t value) {
-    return chop([&] { return static_cast<float>(value); });
+    return chop([&] { return static_cast<float>(fromHere(value)); });
 }
 std::int32_t ps2_fpu_cvt_w_s(float value) {
     const auto bits = std::bit_cast<std::uint32_t>(value);

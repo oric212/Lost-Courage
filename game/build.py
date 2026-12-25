@@ -6,6 +6,7 @@ Writes build/game/game.bin (the block, for address 0x04000000) and build/game/ga
 in a container with GCC; the source tree is only read.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -491,7 +492,8 @@ def main():
     marked = [n for f in (decomp / "config/symbols").glob("*.txt") for n in re.findall(r"(?m)^(\w+)\s*=.*type:func", f.read_text(encoding="utf8"))]
     found, adapters = signatures(decomp)
     (out / "job.json").write_text(json.dumps({"symbols": symbols(decomp), "signatures": found, "adapters": adapters, "files": files, "functions": marked}))
-    sys.exit(subprocess.run(["docker", "run", "--rm", "--network", "none", "-v", f"{decomp}:/decomp:ro", "-v", f"{ROOT}:/native:ro",
+    user = ["--user", f"{os.getuid()}:{os.getgid()}"] if os.name == "posix" else []  # On Linux the files would be root's.
+    sys.exit(subprocess.run(["docker", "run", "--rm", "--network", "none", *user, "-v", f"{decomp}:/decomp:ro", "-v", f"{ROOT}:/native:ro",
                              "-v", f"{out}:/out", IMAGE, "python3", "/native/game/build.py", "--inside"]).returncode)
 
 

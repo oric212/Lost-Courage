@@ -9,6 +9,7 @@
 // The game's thread adds the fields and is the only writer of the ring; the presenter's thread adds pictures through
 // atomics. A crash on another thread reads the ring as it stands (the newest entry may be half written).
 #pragma once
+#include "host/local_time.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -118,8 +119,7 @@ public:
         namespace fs=std::filesystem;
         std::error_code error;
         fs::create_directories(folder,error);
-        std::time_t now=std::time(nullptr);std::tm local{};
-        localtime_s(&local,&now);
+        std::time_t now=std::time(nullptr);const std::tm local=localTime(now);
         char name[64];std::strftime(name,sizeof name,"record-%Y-%m-%d-%H%M%S.txt",&local);
         const fs::path path=folder/name;
         {

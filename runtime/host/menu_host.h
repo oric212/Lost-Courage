@@ -9,6 +9,7 @@
 #include "host/menu_renderer.h"
 #include "host/settings.h"
 #include "host/viewer_window.h"
+#include "host/waiting.h"
 #include <array>
 #include <chrono>
 #include <cstring>
@@ -95,18 +96,22 @@ public:
             auto drawn=renderer_.draw(menu.screen(),width,height,double(ms())/1000.0,menu.depth()==1,prompt_,backdrop);
             if(close_after_ms)last_drawn=drawn;
             window_.present(drawn,title);
-            Sleep(15);
+            sleepMs(15);
         }
         return !window_.closed();
     }
 
     static std::string keyName(unsigned key) {
         if(!key)return "none";
+#ifdef _WIN32
         char name[64]{};
         UINT scan=MapVirtualKeyA(key,MAPVK_VK_TO_VSC);
         // The arrow and editing keys share scan codes with the number pad: mark them as the extended ones.
         if(key>=0x21 && key<=0x2E)scan|=0x100;
         if(scan && GetKeyNameTextA(LONG(scan<<16),name,sizeof name)>0)return name;
+#else
+        if(auto name=desktop::keyName(key);!name.empty())return name;
+#endif
         return "key "+std::to_string(key);
     }
     // `text` on the clipboard, owned by the window (host/clipboard.h); false when the clipboard stayed busy or the
@@ -275,14 +280,14 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     };
     samples.note="The resolution the game is drawn at.";
     screen.entries.push_back(samples);
-    MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in user/textures.");
+    MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
         // A pack that is not found says so where the setting is, not by a game without HD textures.
         const auto found=pack(); // Looked for once, when the screen opens.
         const bool there=found && !found->empty();
         hd.value=[&s,there]{return std::string(!s.hd_textures?"Off":there?"On":"On, no pack found");};
         if(there)hd.note="The pack \""+*found+"\".";
-        else hd.note="No pack in user/textures: put the pack's folder there.";
+        else hd.note="No pack in data/textures: put the pack's folder there.";
     }
     screen.entries.push_back(hd);
     screen.entries.push_back(toggle("Widescreen",s.widescreen,changed,"16:9. The fight HUD keeps its shape."));
