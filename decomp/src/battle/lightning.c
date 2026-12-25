@@ -183,7 +183,7 @@ u64 func_001F3918(void *entry, s32 arg1, s32 arg2);
 s32 func_001F39D8(void *entry);
 s32 Aura_IsShown(s32 side);
 s32 Aura_IsBurstGrowing(s32 side);
-s32 func_0019A878(s32 side);
+s32 DashAura_IsShown(s32 side);
 f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
 s32 func_00207F88(s32 side); /* bits about the fighter */
 void func_00208DE8(s32 side, f32 *pos, s32 node);
@@ -928,7 +928,7 @@ void Lightning_Add(Lightning *work, s32 side) {
         if (Aura_IsBurstGrowing(side) || work->boltNum <= 0 || rand() % 12 == 0) {
             num = 3;
         }
-    } else if (func_0019A878(side)) {
+    } else if (DashAura_IsShown(side)) {
         if (work->boltNum <= 0 || rand() % 6 == 0) {
             num = 3;
         }
@@ -987,7 +987,7 @@ void Lightning_Add(Lightning *work, s32 side) {
         nodeA = Lightning_GetParam(kind)->nodeA;
         nodeB = Lightning_GetParam(kind)->nodeB;
         rate = gLightning->param[kind].rateRange * RAND_FLOAT() + Lightning_GetParam(kind)->rate;
-        if (func_0019A878(side)) {
+        if (DashAura_IsShown(side)) {
             size = Lightning_GetParam(kind)->size * 1.4f * work->size;
         } else {
             size = Lightning_GetParam(kind)->size * work->size;
@@ -1048,7 +1048,7 @@ void Lightning_Add(Lightning *work, s32 side) {
             break;
         }
         sceVu0ScaleVector(ofs, dirA, size * 0.8f);
-        if (func_0019A878(side)) {
+        if (DashAura_IsShown(side)) {
             sparkSize = (RAND_FLOAT() * 0.25f + 0.7f) * 0.42f * work->size * 1.4f;
         } else {
             sparkSize = (RAND_FLOAT() * 0.25f + 0.7f) * 0.42f * work->size;

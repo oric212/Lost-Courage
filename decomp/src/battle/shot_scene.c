@@ -99,7 +99,7 @@ typedef struct {
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
 void ShotEvent_TellKeep(s32 side);
-void func_0019A7F0(s32 side, s32 arg1);
+void DashAura_Command(s32 side, s32 arg1);
 void func_0019F8D0(FlashParam *param);
 void func_001CE4D0(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
 void func_001D2288(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
@@ -422,18 +422,18 @@ void ShotScene_UpdateKind(EftTask *task) {
     switch (slot->def->kind) {
     case 0x9A:
         if (Shot_TestBits(slot->req.side, 0x10)) {
-            func_0019A7F0(slot->req.side, 0);
+            DashAura_Command(slot->req.side, 0);
         }
         if (Shot_TestBits(slot->req.side, 0x20)) {
-            func_0019A7F0(slot->req.side, 1);
+            DashAura_Command(slot->req.side, 1);
         }
         break;
     case 0x124:
         if (Shot_TestBits(slot->req.side, 4)) {
-            func_0019A7F0(slot->req.side, 0);
+            DashAura_Command(slot->req.side, 0);
         }
         if (Shot_TestBits(other, 4)) {
-            func_0019A7F0(slot->req.side, 1);
+            DashAura_Command(slot->req.side, 1);
         }
         break;
     case 0x116:

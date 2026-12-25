@@ -80,6 +80,7 @@ options:
     - config/symbols/corona.txt
     - config/symbols/body_fx.txt
     - config/symbols/rope.txt
+    - config/symbols/dash_aura.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
