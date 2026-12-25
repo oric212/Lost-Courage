@@ -156,6 +156,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1A5378 | 0x1A6358 | `src/battle/chara_burst.c` (a model with up to three rings that bursts out at a fighter) |
 | 0x1A6358 | 0x1A7818 | `src/battle/light_tail.c` (a band of light that trails behind something) |
 | 0x1A7818 | 0x1A9000 | `src/battle/struggle.c` (two attacks that push against each other) |
+| 0x1A9000 | 0x1AA2B0 | `src/battle/power_fx.c` (what is seen around a fighter who gathers power) |
 
 ## Landmarks in the game's code
 

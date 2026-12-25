@@ -101,6 +101,7 @@ Learned on BT2:
 - A float parameter that is multiplied in its argument register, while another one is saved first: the first result goes into a variable of its own, `h = height * scale;` (`LightTail_DrawGlow`).
 - `move a1,zero` ahead of `move a0,...` before a `memset` that clears a vector inside a parameter, or only registers around it: the vector is a union (`VuPoint`, `param.pos.f`), not an array or a structure. The compiler then schedules the arguments differently (`Struggle_AddFx`, `TwinFx_AddRings`, `CharaBurst_AddRings`).
 - One scratch register off behind a call whose result is not used: declare the called function with its return value (`Struggle_AddFx`).
+- A constant index kept in a register, with `base + index * 4` built from it, though nothing loops: the index is a variable of its own in that block (`s32 n = 4; work->ring[n]`), not a literal and not the counter of the loops before (`PowerFx_Update`).
 - An empty loop that counts down: ours drops every `for` without a body; `loop: i--; if (i >= 0) { goto loop; }` stays (`CharaBurstSet_Update`).
 - The image is shifted by 8 bytes behind new tables: let the next `data` piece begin right behind them, not at the next multiple of 16.
 - A body that jumps into the middle of its loop: the loop is a `for (;; part++)` whose exits are all `break` (`EffectHit_SphereVsChara`).
