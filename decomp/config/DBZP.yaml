@@ -176,6 +176,7 @@ options:
     - config/symbols/fighter_land.txt
     - config/symbols/fighter_blast.txt
     - config/symbols/fighter_throw.txt
+    - config/symbols/fighter_change.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

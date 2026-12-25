@@ -237,6 +237,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x22F0D0 | 0x230BB0 | `src/battle/fighter_land.c` (the states 0x22 to 0x2C, 0xD9, 0xE0 to 0xE4: getting up, landing, blasts that meet, by a guess) |
 | 0x230BB0 | 0x237088 | `src/battle/fighter_blast.c` (the states 0xAC to 0xD8: large attacks with ki, attacks in flight, by a guess) |
 | 0x237088 | 0x238200 | `src/battle/fighter_throw.c` (the states 0x73, 0x7E to 0x85: throws, by a guess) |
+| 0x238200 | 0x23BD28 | `src/battle/fighter_change.c` (the states 0x86, 0x2E to 0x39, 0xDA to 0xDF: changes of shape and place, joining, skills, by a guess) |
 
 ## Landmarks in the game's code
 

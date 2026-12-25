@@ -239,7 +239,7 @@ typedef struct {
     s32 unkB7C;
     s32 unkB80;
     s32 unkB84;
-    u8 unkB88[4];
+    s32 unkB88;
     s32 unkB8C;
     s32 unkB90;
     u8 unkB94[0x40];

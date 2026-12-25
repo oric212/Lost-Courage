@@ -391,3 +391,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`func_002314F8`).
 - `beqz` for `beqzl` in several functions of a block at once: the small helpers that they call stand in front of them in the same original file. That finds file borders: `fighter_blast.c` begins with the helpers at 0x230BB0.
 - One division check instead of two when a number is rounded up: `rest = x % 10; if (rest) { x = x - rest + 10; }`.
+- Two arms of a `switch` with the same end are merged, but not in the original: set the variable first in its arm, not last (`func_0023B1B8`).
+- A comparison `slti` with a value that no case seems to need: the higher cases exist and hold only `break` (`func_0023A258`).
