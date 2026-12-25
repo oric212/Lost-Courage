@@ -60,8 +60,8 @@ void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212AA0(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
 void func_00212DD8(Fighter *fighter, s32 num);
 void func_00215068(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, u8 hasPitch,
-                   f32 turnMax, f32 turnRate); /* turns it to where the other one will be */
+void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
+                   f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
 void func_00215E88(Fighter *fighter, s32 kind, f32 rate);
 void func_00216208(Fighter *fighter, f32 to, f32 step);
 void func_00216678(Fighter *fighter);
@@ -807,7 +807,7 @@ void func_002257A0(Fighter *fighter) {
             f32 yawStep = func_00240ED8(fighter, 0);
             f32 yawMax = func_00240F18(fighter, 0);
 
-            func_00215550(fighter, flight, yawStep, 0.0f, yawMax, 0.0f, 1, QUARTER_PI, 0.3f);
+            func_00215550(fighter, flight, yawStep, 0.0f, yawMax, 0.0f, QUARTER_PI, 0.3f, 1);
         } else {
             func_00215068(fighter, 5, 12, QUARTER_PI, 0.3f);
         }

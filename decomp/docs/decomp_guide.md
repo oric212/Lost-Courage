@@ -383,3 +383,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `c ? 0x2C : 0x2A` as a result can come out with its constants exchanged; two `return`s match then (`fighter_react.c`).
 - `li a0,A; li v1,B; movz v1,a0,v0; b`: `if (!f()) { return A; } return B;`, not `?:` or a variable (`fighter_guard.c`).
 - `addiu -1; sltiu 2`: `x == 1 || x == 2`; a `switch` gives `slti` and `blez` (`fighter_guard.c`).
+- `li; xor; movn` or `xori v0,v0,0` where ours has a plain `xori`: the arm sets its bits in several statements `mask |= bit;` (`func_00229240`, `func_00228118`).
+- `bnezl` around a choice: `if (!(x & bit)) { n = c ? A : B; } else { n = B; }`; the other order loads B in front (`func_00227A90`).
+- Two float zeros exchanged: another declaration stands between them (`func_0022B3A8`).
+- The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).

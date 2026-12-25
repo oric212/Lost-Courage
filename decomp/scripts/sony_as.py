@@ -73,6 +73,16 @@ LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*jal\s[^\n]*\n)"
 LOAD_JUMP = re.compile(r"(\.p2align 3,,7\n\$L\d+:\n\s*li\.s\s[^\n]*\n)(\s*(?:j|b)\s[^\n]*\n)")
 
 
+# The same in front of a branch (func_00227E60). Only the constant is held fast: the assembler fills the slot.
+LOAD_BRANCH = re.compile(r"(\.set\treorder\n)(\s*li\.s\s[^\n]*\n)(?=\s*(?:bne|beq)\s)")
+
+
+def keep_load_branch(m):
+    if ".set noat" in m.group(2):
+        return m.group(0)
+    return f"{m.group(1)}\t.set\tnoreorder\n{m.group(2)}\t.set\treorder\n"
+
+
 def keep_load(m):
     if ".set noat" in m.group(1):
         return m.group(0)
@@ -91,7 +101,8 @@ def main():
     with open(sys.argv[1], encoding="latin-1", newline="\n") as f:
         lines = f.read().split("\n")
     with open(sys.argv[1], "w", encoding="latin-1", newline="\n") as f:
-        f.write(LOAD_JUMP.sub(keep_load, LOAD_CALL.sub(keep_load, "\n".join(map(rewrite, lines)))))
+        text = LOAD_BRANCH.sub(keep_load_branch, "\n".join(map(rewrite, lines)))
+        f.write(LOAD_JUMP.sub(keep_load, LOAD_CALL.sub(keep_load, text)))
 
 
 if __name__ == "__main__":

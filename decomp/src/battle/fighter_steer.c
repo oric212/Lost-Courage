@@ -310,8 +310,8 @@ INCLUDE_ASM("asm/nonmatchings/battle/fighter_steer", func_00215068);
 /* Turns the fighter to the other one while the controller leads it around that one.
  * Not matching yet: the registers of `diff` and TURN_MIN are exchanged. */
 #ifdef NON_MATCHING
-void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, u8 hasPitch,
-                   f32 turnMax, f32 turnRate) {
+void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
+                   f32 turnMax, f32 turnRate, s32 hasPitch) {
     VuVec way;
     VuVec move;
     VuVec otherMove;

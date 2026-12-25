@@ -57,8 +57,8 @@ f32 func_002111E8(f32 angle);                  /* brings it between -pi and pi *
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212DD8(Fighter *fighter, s32 num);
 void func_00215068(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, u8 hasPitch,
-                   f32 turnMax, f32 turnRate); /* turns it to where the other one will be */
+void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
+                   f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
 void func_00215E30(Fighter *fighter, f32 yaw, f32 pitch);
 void func_00215E88(Fighter *fighter, s32 kind, f32 rate);
 void func_00216208(Fighter *fighter, f32 to, f32 step);
@@ -908,8 +908,8 @@ void func_0021B6A0(Fighter *fighter) {
         if (rate < 0.0f) {
             rate = 0.0f;
         }
-        func_00215550(fighter, flight, 0.10471975f, 0.10471975f, rate * 0.94247768f, rate * QUARTER_PI, 1, QUARTER_PI,
-                      1.0f);
+        func_00215550(fighter, flight, 0.10471975f, 0.10471975f, rate * 0.94247768f, rate * QUARTER_PI, QUARTER_PI,
+                      1.0f, 1);
     } else {
         func_00215068(fighter, 5, 13, TWO_PI, 1.0f);
     }
@@ -1058,7 +1058,7 @@ void func_0021BD30(Fighter *fighter) {
             f32 yawStep = func_00240ED8(fighter, 0);
             f32 yawMax = func_00240F18(fighter, 0);
 
-            func_00215550(fighter, flight, yawStep, 0.0f, yawMax, 0.0f, 1, QUARTER_PI, 0.3f);
+            func_00215550(fighter, flight, yawStep, 0.0f, yawMax, 0.0f, QUARTER_PI, 0.3f, 1);
         } else {
             func_00215068(fighter, 5, 12, QUARTER_PI, 0.3f);
         }

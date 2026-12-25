@@ -1,0 +1,7 @@
+# Bugs in the original game
+
+Mistakes of the original code that showed while it was decompiled. The C keeps them, because it must give the original bytes. Each entry says what the code does (seen in the matching code) and what was probably meant (a guess). Unused code and parameters without a use are not listed.
+
+- **Guarding: the same bit is tested twice** (`func_00224130`, `src/battle/fighter_guard.c`, states 0x3A to 0x40). While a fighter shows that a hit met its guard, bit 0x200 of word 4 starts that motion again. The `else if` behind it tests bit 0x200 once more, so its motion 0x10B never starts there; 0x400 was probably meant. The effect is probably small: further down the same function tests 0x400 and starts motion 0x10B itself.
+- **Restart of a battle: a shift instead of a test** (`Battle_Restart`, `src/battle/battle_main.c`). Whether fighter `i` is loaded anew depends, among other things, on `(gBattle->flags2 << (1 << i)) != 0`. That is true for both fighters with nearly any bit set; a test of one bit for each fighter was probably meant. The effect, as far as the code shows: a fighter can be loaded anew without need.
+- **Ribbons: the chosen colour is lost** (`Ribbon_GetColor`, `src/battle/ribbon.c`). The function gets the colour by value, so the five colours that it sets never reach `Ribbon_Draw`, which then draws in grey. Nothing that creates such a ribbon has been found, so the game probably never shows it.

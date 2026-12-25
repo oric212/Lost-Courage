@@ -63,7 +63,7 @@ typedef struct {
     VuVec pos;
     VuVec unk10;
     VuVec unk20;
-    u8 unk30[0x10];
+    VuVec unk30;
     VuVec unk40;
     VuVec unk50;
     u8 unk60[0x34];
@@ -78,7 +78,7 @@ typedef struct {
     u8 unkC4[0x10]; /* an f32 first */
     f32 unkD4;
     f32 unkD8;
-    u8 unkDC[4];
+    s32 unkDC;
 } FighterBody; /* 0xE0 */
 
 /* Attacks, counted by the kind of their number. */

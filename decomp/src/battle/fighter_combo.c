@@ -69,8 +69,8 @@ void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
 void func_00212DD8(Fighter *fighter, s32 num);
 void func_00215068(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, u8 hasPitch,
-                   f32 turnMax, f32 turnRate); /* turns it to where the other one will be */
+void func_00215550(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
+                   f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
 void func_00215E30(Fighter *fighter, f32 yaw, f32 pitch);
 void func_00215E88(Fighter *fighter, s32 kind, f32 rate);
 void func_00216208(Fighter *fighter, f32 to, f32 step);
@@ -522,8 +522,8 @@ void func_0021DA88(Fighter *fighter) {
         if (rate < 0.0f) {
             rate = 0.0f;
         }
-        func_00215550(fighter, flight, 0.10471975f, 0.10471975f, rate * 0.94247768f, rate * QUARTER_PI, 1, QUARTER_PI,
-                      1.0f);
+        func_00215550(fighter, flight, 0.10471975f, 0.10471975f, rate * 0.94247768f, rate * QUARTER_PI, QUARTER_PI,
+                      1.0f, 1);
     } else {
         func_00215068(fighter, 5, 13, TWO_PI, 1.0f);
     }
