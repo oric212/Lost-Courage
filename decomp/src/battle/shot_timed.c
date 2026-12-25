@@ -99,9 +99,18 @@ s32 Swarm_SetClips(EftTask *task, u8 isOn);
 s32 Comet_SetClips(EftTask *task, u8 isOn);
 s32 Trail_SetStart(EftTask *task, f32 *pos);
 s32 Trail_SetPos(EftTask *task, f32 *pos, u8 movesFirst);
+#ifdef BT2_PC
+/* Its own order: a PC passes the later arguments in one row, the PS2 numbers and floats apart. */
+void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
+                  f32 arg9, f32 angle, f32 turn, f32 arg12, s32 arg17, s32 arg18, s32 arg19, f32 arg13, f32 arg14,
+                  f32 arg15, f32 arg16);
+#define StageFx_AddB(a, pos, dir, from, to, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p) \
+    StageFx_AddB(a, pos, dir, from, to, b, c, d, e, f, g, h, i, n, o, p, j, k, l, m)
+#else
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
+#endif
 void EftDemo_SetBlur(f32 blur);
 void EftDemo_SetDir(f32 *dir);
 f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */

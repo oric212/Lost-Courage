@@ -62,9 +62,18 @@ typedef struct {
 void StageFx_AddSwirl(f32 *pos, f32 arg1, s32 arg2, f32 arg3, f32 arg4);
 void StageFx_AddFastSwirl(f32 *pos, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
 void StageFx_SetColor(f32 *color);
+#ifdef BT2_PC
+/* Its own order: a PC passes the later arguments in one row, the PS2 numbers and floats apart. */
+void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
+                  f32 arg9, f32 angle, f32 turn, f32 arg12, s32 arg17, s32 arg18, s32 arg19, f32 arg13, f32 arg14,
+                  f32 arg15, f32 arg16);
+#define StageFx_AddB(a, pos, dir, from, to, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p) \
+    StageFx_AddB(a, pos, dir, from, to, b, c, d, e, f, g, h, i, n, o, p, j, k, l, m)
+#else
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
+#endif
 s32 EftDemo_GetTarget(s32 side); /* the target */
 void Side_GetShakenPos(s32 side, f32 *pos);
 void Side_GetNodeMtx(s32 side, VuMtx mtx, s32 node);

@@ -16,7 +16,11 @@ void VifList_End(u64 *end);
 void Cur_SetUnit(void);
 void Cur_Move(Vec4 *offset);
 void Cur_TurnZ(f32 angle);
+#ifdef BT2_PC
+void Cur_MoveTurnZ(Vec4 *pos, f32 angle);
+#else
 void Cur_MoveTurnZ(Vec4 *pos);
+#endif
 void MtxStack_Reset(void);
 void Cur_Store(void *mtx);
 void Cur_Scale(f32 x, f32 y, f32 z);
@@ -356,7 +360,11 @@ void SpriteMtx_SetPos(Vec2 *pos, f32 unused) {
     Vec4 vec;
 
     vec = (Vec4){ pos->x, pos->y, 0.0f, 1.0f };
+#ifdef BT2_PC
+    Cur_MoveTurnZ(&vec, unused); /* On the PS2 the angle is still in its register. */
+#else
     Cur_MoveTurnZ(&vec);
+#endif
 }
 
 void SpriteMtx_Translate(Vec2 *offset) {

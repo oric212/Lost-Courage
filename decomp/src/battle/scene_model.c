@@ -16,7 +16,11 @@
 
 extern u8 gBattleFlagA8; /* the queue of files starts anew */
 
+#ifdef BT2_PC
+void CharaDraw_SetA8(PoseChara *chara, f32 value);
+#else
 void CharaDraw_SetA8(PoseChara *chara);
+#endif
 void CharaDraw_SetLightKind(PoseChara *chara, s32 kind);
 void CharaFace_Set(PoseChara *chara, s32 kind, s32 arg2);
 void CharaFace_SetFixed(PoseChara *chara, s32 kind);
@@ -281,9 +285,16 @@ s32 SceneModel_GetMotion(u16 idx, s32 *motion, f32 *time) {
     return 0;
 }
 
+/* The caller gives the value too; on the PS2 it is still in its register when CharaDraw_SetA8 is called. */
+#ifdef BT2_PC
+void SceneModel_SetDrawA8(u16 idx, f32 value) {
+    CharaDraw_SetA8(SceneModel_GetInline(idx), value);
+}
+#else
 void SceneModel_SetDrawA8(u16 idx) {
     CharaDraw_SetA8(SceneModel_GetInline(idx));
 }
+#endif
 
 void ModelLoad_Clear(void) {
     memset(&gSceneLoad, 0, sizeof(LoadWork));
