@@ -18,7 +18,7 @@ using NativeFunction=void(*)(std::uint8_t*,R5900Context*,PS2Runtime*);
 // with hi_lo_dead also HI, LO, HI1 and LO1): caller-saved registers the MIPS calling convention makes dead to every
 // caller, and the upper halves no 64-bit return value carries.
 struct NativeReplacement {std::uint32_t address;NativeFunction native,generated;std::uint32_t dead_registers,dead_upper_halves;bool hi_lo_dead;
-    bool float_result=false;std::string name={};}; // f0 holds the result (compared then); the name in reports.
+    bool float_result=false;std::string name={},kinds={};}; // f0 holds the result (compared then); the name in reports; the arguments (game/build.py, kind()).
 
 // Installs the replacements whose guest code matches (call after the image is loaded and the generated
 // functions are registered); returns how many were installed.

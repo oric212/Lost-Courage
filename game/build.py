@@ -12,12 +12,15 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ps2_asm  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE = "bt3-port-release:jammy"  # Any image with GCC (x32) and Python 3 does.
 BASE = 0x04000000
 FLAGS = ["-mx32", "-O2", "-std=gnu89", "-w", "-frounding-math", "-fno-strict-aliasing", "-fwrapv", "-ffp-contract=off", "-fno-math-errno",
          "-fno-pic", "-fcf-protection=none", "-fno-stack-protector", "-fno-asynchronous-unwind-tables", "-mno-red-zone",
-         "-ffixed-r15", *(f"-ffixed-xmm{n}" for n in range(12, 16)), "-mno-sse3", "-mindirect-branch=thunk-extern", "-fno-tree-loop-distribute-patterns", "-fno-common", 
+         "-ffixed-r15", *(f"-ffixed-xmm{n}" for n in range(11, 16)), "-ffixed-r13", "-ffixed-r14", "-mno-sse3", "-mindirect-branch=thunk-extern", "-fno-tree-loop-distribute-patterns", "-fno-common", 
          # The compiler's own results for constant arguments differ in the last bit from the game's math functions.
          *(f"-fno-builtin-{f}{end}" for end in ("", "f") for f in ("sin", "cos", "tan", "asin", "acos", "atan", "atan2", "exp", "log", "log10",
                                                                     "pow", "fmod", "floor", "ceil")),
@@ -29,7 +32,7 @@ FLAGS = ["-mx32", "-O2", "-std=gnu89", "-w", "-frounding-math", "-fno-strict-ali
 
 # The PS2's float unit, as runtime/ee/ps2_fpu.cpp models it for the recompiled code. The C runs with rounding toward zero
 # and denormals as zero, which makes multiplications right; the others are replaced in the compiler's assembly. None of
-# this touches the processor's flags, which may be in use around it. xmm12 to xmm15 are kept free for it.
+# this touches the processor's flags, which may be in use around it. xmm11 to xmm15 are kept free for it.
 FLOAT_MACROS = """
 .macro EE_ALIGN op src dst
     movss \\src, %xmm15
@@ -117,7 +120,7 @@ def rewrite_floats(text):
             new = f"EE_ALIGN {op} "
         elif op in ("divss", "sqrtss"):
             new = {"divss": "EE_DIV ", "sqrtss": "EE_SQRT "}[op]
-        elif op in ("cvttss2si", "cvttss2sil") and not dst.startswith("%r"):
+        elif op == "cvttss2sil" or op == "cvttss2si" and not re.match(r"%r(\w\w|\d+)$", dst):
             new = "EE_TO_INT "
         else:
             if op != "mulss":
@@ -165,7 +168,8 @@ def cut_constants(text):
             value = cut(value * read(other) if op == "*" else value / read(other))
         return write(value)
     # Several constants in a row are one only where no factor stands before or a call or index behind them.
-    chain = re.compile(rf"""("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|(?<![\w.])({VALUE})((?:\s*[*/]\s*{VALUE})+)?""")
+    string = r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'"""
+    chain = re.compile(rf"({string})|(?<![\w.])({VALUE})((?:\s*[*/]\s*{VALUE})+)?")
     out, end = [], 0
     for m in chain.finditer(text):
         before = text[max(0, m.start() - 40):m.start()].rstrip()[-1:] if m[3] else ""
@@ -187,9 +191,9 @@ def symbols(decomp):
 
 
 def kind(type_, stars, array):
-    """One letter for how a value travels: i, b, B, h, H (up to 32 bits), l (64), f (float), v (none), ? (not known)."""
+    """One letter for how a value travels: p (address), i, b, B, h, H (up to 32 bits), l (64), f (float), v (none), ? (not known)."""
     if stars or array or type_ in ("VuVec", "VuMtx", "VuPoint", "FxVec"):
-        return "i"
+        return "p"
     return {"void": "v", "f32": "f", "float": "f", "s64": "l", "u64": "l", "u128": "?", "double": "?", "u8": "b", "s8": "B",
             "char": "B", "u16": "h", "s16": "H", "s32": "i", "u32": "i", "int": "i"}.get(type_, "?")
 
@@ -213,10 +217,10 @@ def signatures(decomp):
                 if a in ("", "void"):
                     continue
                 if "(*" in a:
-                    sig += "i"
+                    sig += "p"
                     continue
                 m = re.match(r"^(\w+)\s*(\**)\s*(\w+)?\s*((?:\[[^]]*\])*)$", a)
-                k = "?" if not m else "i" if m[1] in pointers else kind(m[1], m[2], m[4])
+                k = "?" if not m else "p" if m[1] in pointers else kind(m[1], m[2], m[4])
                 sig += k
             if end == "{" or name not in found:
                 found[name] = sig
@@ -231,17 +235,22 @@ def inside(argv):
     syms, sigs, files = job["symbols"], job["signatures"], job["files"]
     tmp = Path("/tmp/game")
     tmp.mkdir()
+    untranslated = {}
 
     def compile_(name):
         o = tmp / (name.replace("/", "_") + ".o")
         r = subprocess.run(["gcc", *FLAGS, "-E", f"src/{name}.c", "-o", "-"], capture_output=True, text=True, cwd="/decomp")
         if r.returncode == 0:
             r = subprocess.run(["gcc", *(x for x in FLAGS if x != "-include" and not x.endswith("types_pc.h")), "-x", "cpp-output", "-S", "-",
-                                "-o", "-"], input=cut_constants(r.stdout), capture_output=True, text=True, cwd="/decomp")
+                                "-o", "-"], input=ps2_asm.prepare(cut_constants(r.stdout)), capture_output=True, text=True, cwd="/decomp")
         if r.returncode == 0:
             text, left = rewrite_floats(r.stdout)
             if left:
                 print(f"{name}: float operations not as on the PS2:", *sorted(left))
+            text, problems = ps2_asm.translate(text)
+            untranslated.update(problems)
+            for function, why in problems.items():
+                print(f"{name}: {function} has PS2 assembly that is not translated: {why}")
             o.with_suffix(".s").write_text(text)
             r = subprocess.run(["gcc", "-mx32", "-c", str(o.with_suffix(".s")), "-o", str(o)], capture_output=True, text=True)
         return name, str(o), r.returncode, r.stderr
@@ -269,8 +278,11 @@ def inside(argv):
     undefined -= functions.keys() | data
     assign, stubs, table, missing = [], [], [], []
     for s in sorted(data | undefined):
-        if s.startswith(("__x86_indirect_thunk_", "ee_")):
+        if s.startswith(("__x86_indirect_thunk_", "ee_", "ps2_")):
             continue
+        unnamed = re.match(r"(?:D|func)_([0-9A-F]{8})$", s)
+        if unnamed:
+            syms.setdefault(s, int(unnamed[1], 16))
         if s not in syms:
             missing.append(s)
         elif s in undefined and (s in sigs or s in job["functions"]):
@@ -279,8 +291,8 @@ def inside(argv):
             assign.append(f"{s} = {syms[s]:#x};")
     for s, name in sorted(functions.items()):
         sig = sigs.get(s, "?")
-        if s not in syms or "?" in sig or s in files[name]:
-            why = "no address" if s not in syms else "switched off" if s in files[name] else "its values are not of a kind the bridge passes"
+        if s not in syms or "?" in sig or s in files[name] or s in untranslated:
+            why = "no address" if s not in syms else "switched off" if s in files[name] else "its assembly" if s in untranslated else "its values are not of a kind the bridge passes"
             print(f"{name}: {s} stays recompiled ({why})")
             if s in syms:
                 stubs.append(s)
@@ -291,6 +303,8 @@ def inside(argv):
         return 1
     # A call to a recompiled function: its address in r11, then the runtime's entry (the word at the block's start).
     text = [".section .head,\"ax\"\n.globl native_callout_at\nnative_callout_at: .quad 0\n"
+            # The runtime calls C through here: the return address on the game's stack is then the same in every run.
+            "native_return_at: .quad 0\n .balign 16\n call *%%r11\n jmp *native_return_at\n"
             "indirect: cmp $%d,%%r11d\n jae 1f\n jmp *native_callout_at\n1: jmp *%%r11\n.text\n" % BASE]
     for s in stubs:
         text.append(f".globl stub_{s}\nstub_{s}: mov ${syms[s]},%r11d\n jmp *native_callout_at\n")
@@ -300,11 +314,11 @@ def inside(argv):
         text.append(f".globl __x86_indirect_thunk_{r}\n__x86_indirect_thunk_{r}:\n.globl __x86_indirect_thunk_{e}\n__x86_indirect_thunk_{e}: mov %{e},%r11d\n jmp indirect\n")
     for n in range(8, 15):
         text.append(f".globl __x86_indirect_thunk_r{n}\n__x86_indirect_thunk_r{n}: mov %r{n}d,%r11d\n jmp indirect\n")
-    (tmp / "stubs.s").write_text("".join(text) + FLOAT_CONSTANTS)
+    (tmp / "stubs.s").write_text("".join(text) + FLOAT_CONSTANTS + ps2_asm.CONSTANTS)
     subprocess.check_call(["gcc", "-mx32", "-c", str(tmp / "stubs.s"), "-o", str(tmp / "stubs.o")])
     # Variables lie where the PS2 has them: an assignment here goes before the C's own definition.
     (tmp / "game.ld").write_text("SECTIONS {\n . = %#x;\n .text : { *(.head) *(.text*) }\n . = ALIGN(0x1000);\n data_start = .;\n"
-                                 " .data : { *(.rodata*) *(.data*) *(.bss*) }\n . = ALIGN(16);\n .fill : { QUAD(0) QUAD(0) }\n"
+                                 " .data : { *(.rodata*) *(.data*) *(.lit4) *(.bss*) }\n . = ALIGN(16);\n .fill : { QUAD(0) QUAD(0) }\n"
                                  " /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame) }\n}\n%s\n" % (BASE, "\n".join(assign)))
     subprocess.check_call(["ld", "-m", "elf32_x86_64", "-T", str(tmp / "game.ld"), "-e", str(BASE), "-z", "noexecstack",
                            "-o", "/out/game.elf", str(tmp / "stubs.o"), *[d[1] for d in done]])

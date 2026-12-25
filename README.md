@@ -4,7 +4,7 @@ A PC version of **Dragon Ball Z: Budokai Tenkaichi 2** (PlayStation 2, USA, SLUS
 
 ## State
 
-Early, and for Windows only. The game starts and plays fights, but **nearly all of it still runs as recompiled code**. So far 49 functions run from C (random numbers, lists, rotations, curves), of about 7,500 in the decompilation. Compared call by call, and over one computer-against-computer fight, they do the same as the recompiled ones; the details are in the plan. The next steps are in [docs/plan.md](docs/plan.md).
+Early, and for Windows only. The game starts and plays fights, but **nearly all of it still runs as recompiled code**. So far 211 functions run from C (vectors and matrices, rotations, curves, random numbers, lists), of about 7,500 in the decompilation. Compared call by call, and over one computer-against-computer fight, they do the same as the recompiled ones; the details are in the plan. The next steps are in [docs/plan.md](docs/plan.md).
 
 To play the game today, use [BT2-Recomp](https://github.com/oric212/BT2-Recomp): it is finished and has settings, a launcher and online play. This project has none of these yet.
 

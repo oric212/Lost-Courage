@@ -110,7 +110,7 @@ void checkedCall(std::uint8_t* rdram,R5900Context* ctx,PS2Runtime* base) {
             <<ctx->hi<<'/'<<ctx->lo<<'/'<<ctx->hi1<<'/'<<ctx->lo1<<std::dec<<'\n';}
     for(unsigned r=0;r<32;++r) // f0 when it is the result, and the registers a callee keeps.
         if((r>=20 || (r==0 && checked.float_result)) && std::memcmp(&native.f[r],&ctx->f[r],4))
-            {++count;detail<<"  f"<<r<<" native "<<std::hexfloat<<native.f[r]<<" generated "<<ctx->f[r]<<std::defaultfloat<<'\n';}
+            {++count;detail<<"  f12 "<<entry.f[12]<<" f"<<r<<" native "<<std::hexfloat<<native.f[r]<<" generated "<<ctx->f[r]<<std::defaultfloat<<'\n';}
     if(count) {
         ++differing;
         out<<checked.name<<" call "<<calls<<" flip "<<rt.gs_display_flips<<" thread "<<rt.current_thread_id<<": "<<count<<" differences\n"<<detail.str();
@@ -131,12 +131,14 @@ void selfTest(std::uint8_t* rdram,const R5900Context& context,PS2Runtime* base) 
     const auto put=[&](std::uint32_t at,std::uint32_t value){std::memcpy(rdram+at,&value,4);};
     const std::vector<std::uint8_t> ram(rdram,rdram+EeRuntime::ram_size);
     for(const auto& [address,function]:all_checked) {
-        if(function.name.empty() || function.name=="init_by_array")continue; // Its second argument is a length.
+        if(function.name.empty())continue;
         for(unsigned run=0;run<runs;++run) {
             for(std::uint32_t at=area;at<area+8*step;at+=4)put(at,std::bit_cast<std::uint32_t>(number()));
             R5900Context ctx=context;
             ctx.pc=address; // It returns where the checked call does: the runtime keeps count of returns.
-            for(unsigned n=0;n<8;++n) {ctx.r[4+n].low=area+n*step;ctx.f[12+n]=number();}
+            for(unsigned n=0;n<8;++n) {ctx.r[4+n].low=area+n*step;ctx.f[12+n]=run%3==2?4*number():number();}
+            for(unsigned n=1,ints=0;n<function.kinds.size();++n) // Numbers may be counts: small ones.
+                if(function.kinds[n]!='f' && ints<8 && ++ints && function.kinds[n]!='p')ctx.r[3+ints].low=1+random()%4;
             if(function.name.starts_with("List_")) {
                 const std::uint32_t count=run%4; // Entries at area + 0x100, 0x200, 0x300; a new one at 0x400.
                 put(area,count?area+step:0);put(area+4,count?area+count*step:0);put(area+8,count);
@@ -151,6 +153,7 @@ void selfTest(std::uint8_t* rdram,const R5900Context& context,PS2Runtime* base) 
                 const auto partner="Quat_Pack"+function.name.substr(11);
                 for(const auto& [other,packs]:all_checked)if(packs.name==partner) {
                     R5900Context packing=ctx;packing.pc=other;packing.r[4].low=area+2*step;
+                    std::memcpy(rdram+area+2*step,rdram+area,16);
                     packs.generated(rdram,&packing,base);ctx.r[5].low=packing.r[2].low;
                 }
             } else if(run%2) {

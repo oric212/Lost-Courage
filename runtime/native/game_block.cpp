@@ -31,7 +31,16 @@ struct NativeFrame { // Its layout is known to bridge.asm.
     R5900Context* context;
     EeRuntime* runtime;
     std::uint32_t address; // The function's PS2 address.
+    std::uint8_t* vu0_memory;     // For the translated PS2 assembly (game/ps2_asm.py), like the context's offsets below.
+    std::uint32_t* vu0_random;
+    std::uint16_t* vu0_status;
+    std::uint8_t condition[8];
 };
+static_assert(offsetof(NativeFrame, context) == 128 && offsetof(NativeFrame, vu0_memory) == 152 && offsetof(NativeFrame, vu0_random) == 160
+    && offsetof(NativeFrame, vu0_status) == 168 && offsetof(NativeFrame, condition) == 176);
+static_assert(offsetof(R5900Context, r) == 0 && offsetof(R5900Context, f) == 584 && offsetof(R5900Context, vu0_vf) == 720
+    && offsetof(R5900Context, vu0_acc) == 1232 && offsetof(R5900Context, vu0_q) == 1248 && offsetof(R5900Context, vi) == 1280
+    && offsetof(R5900Context, vu0_clip_flags) == 1312);
 static_assert(offsetof(NativeFrame, function) == 88 && offsetof(NativeFrame, result) == 96 && offsetof(NativeFrame, callout) == 112);
 
 struct Callout { // Likewise.
@@ -63,6 +72,7 @@ std::uint64_t extended(std::uint64_t value, char kind) {
 
 extern "C" void native_enter(NativeFrame*);
 extern "C" void native_callout();
+extern "C" void native_return();
 
 // The PS2 passes the first eight integers in a0 to t3 and the first eight floats in f12 to f19, the rest in 8-byte
 // slots from sp up; System V passes six and eight, the rest in 8-byte slots above the return address.
@@ -112,6 +122,9 @@ void enter(std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
     frame.context = context;
     frame.runtime = static_cast<EeRuntime*>(base);
     frame.address = address;
+    frame.vu0_memory = frame.runtime->vu0_memory_.data();
+    frame.vu0_random = &frame.runtime->vu0_random_;
+    frame.vu0_status = &frame.runtime->vu0_status_flags_;
     const auto sp = std::uint32_t(context->r[29].low);
     std::uint64_t stack[16];
     unsigned ints = 0, floats = 0, from = 0, to = 0;
@@ -156,6 +169,8 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
     code.read(reinterpret_cast<char*>(block), std::streamsize(size));
     const auto entry = reinterpret_cast<std::uint64_t>(&native_callout);
     std::memcpy(block, &entry, 8);
+    const auto back = reinterpret_cast<std::uint64_t>(&native_return);
+    std::memcpy(block + 8, &back, 8);
 
     std::set<std::string> off;
     if (const char* names = std::getenv("BT2_GAME_OFF")) {
@@ -180,7 +195,7 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
         // Registers the calling convention leaves undefined after a call: at, v1, a0 to t7, t8, t9 (v0 without a result).
         std::uint32_t dead = 0x0300FFFAu;
         if (kinds[0] == 'v' || kinds[0] == 'f') dead |= 1u << 2;
-        replacements.push_back({address, enter, generated, dead, 1u << 2, true, kinds[0] == 'f', name});
+        replacements.push_back({address, enter, generated, dead, 1u << 2, true, kinds[0] == 'f', name, kinds});
     }
     DWORD before;
     if (!VirtualProtect(block, data, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");

@@ -5,3 +5,7 @@ sys/rand_mt
 sys/list
 sys/quat
 sys/hermite
+sys/vu0
+sys/mtx_stack
+sys/rand
+sys/mathf

@@ -10,6 +10,9 @@ frame_result        equ 96
 frame_result_float  equ 104
 frame_host_csr      equ 108
 frame_callout       equ 112
+block_call          equ 04000010h   ; game/build.py puts the call there.
+
+PUBLIC native_return
 
 .const
 align 4
@@ -61,7 +64,9 @@ offset_ = offset_ + 4
     ENDM
     mov r11d, [r15 + frame_function]
     mov esp, [r15 + frame_guest_sp]
-    call r11
+    mov eax, block_call
+    jmp rax                 ; It calls r11 and comes back below.
+native_return::
     mov [r15 + frame_result], rax
     movss dword ptr [r15 + frame_result_float], xmm0
     ldmxcsr dword ptr [r15 + frame_host_csr]

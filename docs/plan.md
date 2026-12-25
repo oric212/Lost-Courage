@@ -9,8 +9,9 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | Step | State |
 | --- | --- |
 | 1. Trial: 5 files, 49 functions | done |
-| 2. Vector math | next |
-| 3 to 5 | open |
+| 2. Vector math: 4 files, 162 functions | done |
+| 3. All other files | next: they all compile, but do not link yet |
+| 4 and 5 | open |
 
 ## How it works
 
@@ -35,6 +36,7 @@ The bridge is in `runtime/native/`: `low_memory` (main RAM at the PS2's addresse
 | Converting to a whole number stops at the limits | replaced, as above |
 | Constants are cut off, not rounded, also calculated ones (`1.0f / 511.0f`) | written into the preprocessed C as exact numbers; 159 of the 552 constants would be wrong |
 | The compiler must not work out `acosf(1.0f)` itself | its own math functions are off |
+| Assembly for the PS2 inside the C | `game/ps2_asm.py` translates it, instruction by instruction; the vector unit's registers are the runtime's, so recompiled code sees the same ones |
 
 Not handled, and reported by the script: 64-bit floats, and floats converted to 64-bit numbers.
 
@@ -42,7 +44,10 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 - **Float operations:** 20 million random cases give the same bits as the runtime's model of the PS2 (`runtime/ee/ps2_fpu.cpp`).
 - **Single functions:** see the table under "How it is checked".
-- **A whole fight** (`--battle 0,1,0`, 1,000 pictures, 2,385 fields): memory without the main stack is equal but for 58 fields. In those, 3 numbers of the swarm effect differ. They are bytes 8 to 15 of `SwarmParam`, the gap in front of `pos`, which the game copies from unused stack and never reads.
+- **A whole fight** (`--battle 0,1,0`, 1,000 pictures, 2,385 fields): memory without the main stack is equal but for numbers that the game copies from unused stack:
+  - bytes 8 to 15 of `SwarmParam`, the gap in front of `pos`, never read (fields 1792 to 1849)
+  - the fourth number of a vector in 37 entries of 0xD0 bytes, probably `AuraFlame` (from field 2180); nothing else changes after it
+- **Two runs with the C** agree on every field.
 - **Not played by hand yet,** and only this one fight was compared.
 
 ## Known difficulties
@@ -54,7 +59,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Game time.** The port counts calls and loops of the recompiled code to tell time in busy waits. C does not count; such loops need a hook.
 - **Waiting threads.** The port pauses a thread in the middle of a function; that has to work with C on the stack.
 - **64-bit arguments and prototypes that disagree.** The stubs need the right types; the cases are listed in bt2-decomp's `docs/open_questions.md`.
-- **PS2 assembly:** 142 functions in 25 files, 101 of them the vector math in `src/sys/vu0.c`. They stay recompiled until written for the PC.
+- **PS2 assembly that is not translated:** `Dma_WaitVif1`, `Dma_WaitVu1`, `File_VblankCallback`. They wait for or switch the hardware and stay recompiled.
 - **The 8 functions that do not match** stay recompiled until their C is tested.
 - **Values that the C leaves unset** (bt2-decomp's `docs/original_bugs.md`) need a value on the PC.
 - **The port's extras.** Some patch the game's instructions or hook single functions (widescreen, 60 fps, online). In C they have to be written into the function.
@@ -64,11 +69,10 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 Each step ends with a playable game and a commit.
 
 1. **Trial.** Done: `sys/mt19937`, `sys/rand_mt`, `sys/list`, `sys/quat`, `sys/hermite`.
-2. **Vector math.** `sys/vu0.c` and `sys/mtx_stack.c` for the PC, compared bit by bit.
-   *Done when* a fight's memory is equal, field by field, without the stacks.
-3. **All files without assembly,** in groups: shared parts, menus, story, fighters, effects, drawing.
+2. **Vector math.** Done: `sys/vu0`, `sys/mtx_stack`, `sys/rand`, `sys/mathf`.
+3. **All other files,** in groups: shared parts, menus, story, fighters, effects, drawing.
    *Done when* every group passes its comparison in fights, menus and story.
-4. **The rest of the game's code:** the other assembly functions and the 8 that do not match.
+4. **The rest of the game's code:** the 8 functions that do not match, and those the bridge cannot call yet.
    *Done when* no recompiled function of the game's own code runs.
 5. **Extras** connected again, one at a time.
 
@@ -81,6 +85,5 @@ Each step ends with a playable game and a commit.
 
 | Functions in C | Result |
 | --- | --- |
-| 46 of 49 | equal in 30 or 40 self-tests each |
+| 209 of 211 | equal in 5 to 9 self-tests each |
 | `List_AddBefore`, `List_AddAfter` | equal but for v0: they are declared to return a number and never set one |
-| `init_by_array` | not compared; the game was not seen calling it |
