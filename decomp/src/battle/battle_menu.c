@@ -623,33 +623,27 @@ u64 *Menu_DrawPart(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx, s32 r
     return pkt;
 }
 
-#ifdef NON_MATCHING
-/* The board behind a menu: a quarter of it is drawn four times, mirrored about the middle. */
+/* The board behind a menu: a quarter of it is drawn four times, mirrored about the middle. The middle takes `x` for its
+   height too, which is right only for a board in the middle of the screen, where both are 0x8000. */
 u64 *Menu_DrawBoard(u64 *pkt, s32 left, s32 right, s32 top, s32 bottom, s32 idx) {
     SpriteTexEntry *pic = &((SpriteTex *)gMenuWork->archive)->entry[35 + idx];
     s32 width = (right - left) / 2;
     s32 height = (bottom - top) / 2;
-    s32 addr = pic->addr;
-    s32 clut = pic->clutAddr;
+    s32 addr = pic->addr + 0x2A40;
+    s32 clut = pic->clutAddr + 0x2A00;
     s32 x = left + width;
     s32 y = top + height;
     u64 tex0;
 
-    x = GS_X(x);
-    y = GS_Y(y);
-    width <<= 4;
-    height <<= 4;
-    addr += 0x2A40;
-    clut += 0x2A00;
     pkt[0] = 0x4400000000008001;
     pkt[1] = 0x16F0;
     pkt += 2;
     pkt[0] = 0x156;
     pkt[1] = 0;
     pkt += 2;
-    tex0 = pic->tex0;
-    tex0 |= (u64)clut << 37;
-    tex0 |= addr;
+    x = GS_X(x);
+    y = GS_Y(y);
+    tex0 = pic->tex0 | ((u64)clut << 37) | addr;
     tex0 |= (u64)1 << 34;
     pkt[0] = tex0;
     pkt[1] = 0x3F80000080808080;
@@ -658,34 +652,31 @@ u64 *Menu_DrawBoard(u64 *pkt, s32 left, s32 right, s32 top, s32 bottom, s32 idx)
     pkt[1] = 0x5353;
     pkt += 2;
     pkt[0] = 0;
-    pkt[1] = GS_XYZ(x - width, y - height, 0x0FFFFFFF);
+    pkt[1] = GS_XYZ(x - (width << 4), y - (height << 4), 0x0FFFFFFF);
     pkt += 2;
-    pkt[0] = GS_UV(width, height);
-    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
-    pkt += 2;
-    pkt[0] = 0;
-    pkt[1] = GS_XYZ(x + width, y - height, 0x0FFFFFFF);
-    pkt += 2;
-    pkt[0] = GS_UV(width, height);
-    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt[0] = GS_UV(width << 4, height << 4);
+    pkt[1] = GS_XYZ(x, x, 0x0FFFFFFF);
     pkt += 2;
     pkt[0] = 0;
-    pkt[1] = GS_XYZ(x - width, y + height, 0x0FFFFFFF);
+    pkt[1] = GS_XYZ(x + (width << 4), y - (height << 4), 0x0FFFFFFF);
     pkt += 2;
-    pkt[0] = GS_UV(width, height);
-    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt[0] = GS_UV(width << 4, height << 4);
+    pkt[1] = GS_XYZ(x, x, 0x0FFFFFFF);
     pkt += 2;
     pkt[0] = 0;
-    pkt[1] = GS_XYZ(x + width, y + height, 0x0FFFFFFF);
+    pkt[1] = GS_XYZ(x - (width << 4), y + (height << 4), 0x0FFFFFFF);
     pkt += 2;
-    pkt[0] = GS_UV(width, height);
-    pkt[1] = GS_XYZ(x, y, 0x0FFFFFFF);
+    pkt[0] = GS_UV(width << 4, height << 4);
+    pkt[1] = GS_XYZ(x, x, 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = 0;
+    pkt[1] = GS_XYZ(x + (width << 4), y + (height << 4), 0x0FFFFFFF);
+    pkt += 2;
+    pkt[0] = GS_UV(width << 4, height << 4);
+    pkt[1] = GS_XYZ(x, x, 0x0FFFFFFF);
     pkt += 2;
     return pkt;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/battle_menu", Menu_DrawBoard);
-#endif
 
 u64 *Menu_DrawTree(u64 *pkt, Menu *menu) {
     s32 player = gMenuWork->player;

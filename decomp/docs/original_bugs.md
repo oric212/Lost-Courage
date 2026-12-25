@@ -418,3 +418,10 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** it tests the flags with `!= 0x80`, everywhere else single bits are tested.
 - **Probably meant:** `!(flags & 0x80)` (guess).
 - **Effect:** with other bits set the fighter sways all the same.
+
+### The corners in the middle of a menu board use the width as height
+
+- **Where:** `Menu_DrawBoard` (0x106F48), `src/battle/battle_menu.c`.
+- **What it does:** the corner that the four quarters share is `x, x`.
+- **Probably meant:** `x, y`.
+- **Effect:** none to see: the board is always centred, and both are the same there.

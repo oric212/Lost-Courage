@@ -251,7 +251,6 @@ u64 *HudRadar_WriteSearch(u64 *pkt, s32 side, f32 range) {
     return pkt;
 }
 
-#ifdef NON_MATCHING
 #define RADAR_FLAT_POINT(out, radius, num) { \
     f32 angle = step * (num) / 180.0f * PI; \
 \
@@ -268,7 +267,7 @@ u64 *HudRadar_WriteSearch(u64 *pkt, s32 side, f32 range) {
     pkt[0] = 0x140000000000801F; \
     pkt[1] = 5; \
     pkt += 2; \
-    for (i = 0; i < 30; i += 2) { \
+    for (i = 0; i < num; i += 2) { \
         RADAR_FLAT_POINT(pkt[0], radius, i); \
         RADAR_FLAT_POINT(pkt[1], radius, i + 1); \
         pkt += 2; \
@@ -305,7 +304,8 @@ u64 *HudRadar_WriteField(u64 *pkt, HudRadar *radar, f32 scale, f32 *eyePos) {
     s32 center[4] __attribute__((aligned(16)));
     VuVec dir;
     VuVec eye;
-    f32 step = 12.0f;
+    s32 num = 30; /* corners of a circle */
+    f32 step = 12.0f; /* degrees */
     s32 i;
 
     sceVu0CopyVector(eye, eyePos);
@@ -330,7 +330,7 @@ u64 *HudRadar_WriteField(u64 *pkt, HudRadar *radar, f32 scale, f32 *eyePos) {
     pkt[0] = 0x140000000000801F;
     pkt[1] = 5;
     pkt += 2;
-    for (i = 0; i < 30; i += 2) {
+    for (i = 0; i < num; i += 2) {
         RADAR_VIEW_POINT(pkt[0], i);
         RADAR_VIEW_POINT(pkt[1], i + 1);
         pkt += 2;
@@ -393,9 +393,6 @@ u64 *HudRadar_WriteField(u64 *pkt, HudRadar *radar, f32 scale, f32 *eyePos) {
     }
     return pkt;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/hud_radar", HudRadar_WriteField);
-#endif
 
 /* An arrow, or a box when the fighter is at the edge. */
 u64 *HudRadar_WriteMark(u64 *pkt, u64 color, s32 x, s32 y, f32 angle, f32 scale, s32 isBox) {

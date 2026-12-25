@@ -244,7 +244,6 @@ void HudHealth_SetBar(Sprite *dst, Sprite *frame, BattleHudState *state, s32 val
     dst[3].rect.x1 -= cut;
 }
 
-#ifdef NON_MATCHING
 void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
     FighterStats *stats = Side_GetGauge(fighter);
     BattleHudState *state = &hud->state[side];
@@ -347,16 +346,15 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
         Sprite_FitUv(lamp, 0);
         Sprite_Move(lamp, 71 + i * 9, 6);
     }
-    n = 21;
     i = 0;
     while (1) {
+        n = 21 + i;
         if (state->lampAlpha[i] > 0) {
             sprite[n] = sprite[14 + i];
             sprite[n].flags |= 0x10000;
             sprite[n].color.a = state->lampAlpha[i];
         }
         i++;
-        n++;
         if (i >= 7) {
             break;
         }
@@ -366,9 +364,6 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
     }
     Sprite_TransformNum(sprite, 1, 29);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/hud_gauge", HudHealth_Update);
-#endif
 
 void HudKi_Draw(s32 side) {
     BattleHudFiles *files = BattleHud_GetFiles();

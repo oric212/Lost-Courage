@@ -43,6 +43,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `fdiff.py` counts a few differing instructions but lists none: the call goes to another function with the same arguments (`Vec3_Sub`, not `sceVu0SubVector`, `KiDisc_CreateHeld`).
 - The link says `undefined reference` to a name that is no longer anywhere: a C file with `INCLUDE_ASM` is not assembled again when a symbol is renamed; delete its object under `build/src/`.
 - `fdiff.py` does not see strings either: two exchanged ones print `OK` (`DuelChara_Draw`). Only the image shows them.
+- An operand that seems wrong in the original may be wrong in the source: `x` in place of `y` in `Menu_DrawBoard` cost 1,300 shapes. Read the bytes literally first.
 
 ## Branches and conditions
 
@@ -187,6 +188,10 @@ How a loop is entered and left, its counters, lists.
 - Offsets -4 and 0 from a pointer in a loop: the source has a pointer to the second field, `s32 *y = &pos[i - 1].y` (`HudFrame_Update`).
 - An index that goes through an `s64` copy, `s64 n = i; ... (s32)n * 32`, becomes a counter or pointer of its own (`CharaShadow_DrawFrame`).
 - `addu` with a register whose value is a known constant, where ours has `addiu`: the code behind the loop stands inside it, in the block of the `break` (`TexParts_Read`).
+- The same value is loaded into the same register in several blocks, where ours takes others in some: the loops between them run to a variable, `s32 num = 30; i < num` (`HudRadar_WriteField`).
+- `move v1,zero; sw v1,n(sp)` for a counter on the stack, where ours has `sw zero`: it is set in its declaration as well as in the `for` (`Sprite_Write`).
+- Two pointers of a loop stepped in another order: an index made of the counter at the top of the body, `n = 21 + i`, not a second counter (`HudHealth_Update`).
+- The counter and the start of a strip have each other's register: `x` is a variable of its own, stepped by 32 at the end of the body (`GsReg_DrawVeil`, `Sprite_ClearScreenAlpha`).
 
 ## Exchanged registers
 
@@ -222,6 +227,8 @@ The same instructions, but two values have each other's register.
 - One variable used again for an unrelated value shifts the registers: the flags in the counter `n` (`HudFrame_SetFlames`), one variable for length, cosine, quotient and root (`Quat_PackDir32`), the parameter `up` as target of the last step (`Mtx_MakeFromDirDown`).
 - A value used in both arms, calculated again in each by an inline function (`Quat_Slerp`).
 - The constant 1 of a bit test in a variable of its own, `s32 hit = 1; isHit = result & hit;` (`RushBall_PostUpdate`), or a 1.0 that goes through one, `f32 on = 1.0f; isFront = on;` (`Emit_DrawSprites`).
+- Two saved registers with the same uses and length: join or split a `pkt += 2` that stands behind two arms (`ShockWave_CopyScreen`).
+- A light or pointer that both arms of the last `if` set: write it in both (`HudKi_Update`).
 
 ## Constants
 
@@ -369,6 +376,7 @@ Floats, rounding, division, the order of terms.
 - A screen position as `struct { s32 x, y, z, w; }` steps other pointers than an array of four (`FocusLine_DrawTris`).
 - An address that is calculated twice: two pointers to the same place, the second used from the middle on (`Thrown_Init`), or the field read again (`ArcFx_Jump`).
 - A pointer set to NULL and then set again (`Rope_PlaceModel`).
+- `base + 8` in a register of its own, then the offsets 1792 and 1796 from it: an array `s32 [n][2]`; with a structure the second number gets `base + 12` (`HudBlast_Update`).
 
 ## Bits, bytes and 64-bit values
 

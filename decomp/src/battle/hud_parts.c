@@ -58,7 +58,6 @@ s32 HudRadar_Run(void);
 s32 Side_GetShownDamage(s32 fighter);
 s32 Side_IsDamageNew(s32 fighter);
 
-#ifdef NON_MATCHING
 void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
     FighterStats *stats = Side_GetGauge(fighter);
     BattleHudState *state = &hud->state[side];
@@ -77,8 +76,8 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
     s32 flags;
     s32 x;
     s32 i;
-    s32 j;
     Sprite *bar;
+    Sprite *light;
 
     if (state->kiState != 2 && state->kiLast > stats->ki) {
         state->kiWait = 0;
@@ -127,13 +126,12 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 61);
     x = 64;
     if (Side_IsKiFilled(fighter)) {
-        for (j = 0; j < 5; j++) {
-            state->lightState[j] = 0;
+        for (i = 0; i < 5; i++) {
+            state->lightState[i] = 0;
         }
         isAll = 0;
     } else {
-        isAll = 1;
-        for (i = 0; i < 5; i++) {
+        for (i = 0, isAll = 1; i < 5; i++) {
             if (state->lightState[i] != 2) {
                 isAll = 0;
                 break;
@@ -229,9 +227,11 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
             Sprite_Move(&sprite[55 + i], x - 14, 21);
             state->lightAlpha[i] = MAX(state->lightAlpha[i] - 6, 0);
             if (state->lightAlpha[i] != 0) {
-                sprite[55 + i].color.a = state->lightAlpha[i];
+                light = &sprite[55 + i];
+                light->color.a = state->lightAlpha[i];
             } else {
-                sprite[55 + i].flags = 0;
+                light = &sprite[55 + i];
+                light->flags = 0;
             }
             state->lightState[i] = 0;
         }
@@ -242,9 +242,6 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
     }
     Sprite_TransformNum(sprite, 1, 61);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudKi_Update);
-#endif
 
 void HudBlast_Draw(s32 side) {
     BattleHudFiles *files = BattleHud_GetFiles();
@@ -300,7 +297,12 @@ void HudBlast_SetBar(Sprite *sprite, f32 part) {
     sprite[2].rect.y1 += cut;
 }
 
-#ifdef NON_MATCHING
+/* The places of the four signs, as `signPos` in BattleHudState; the code needs them as pairs of numbers. */
+typedef struct {
+    u8 unk0[0x708];
+    s32 signPos[4][2]; /* x, y */
+} HudSigns;
+
 void HudBlast_Update(BattleHud *hud, s32 side, s32 fighter) {
     BattleHudFiles *files = BattleHud_GetFiles();
     FighterStats *stats = Side_GetGauge(fighter);
@@ -342,9 +344,9 @@ void HudBlast_Update(BattleHud *hud, s32 side, s32 fighter) {
         HudBlast_SetBar(&sprite[10], rest / 100000.0f);
     }
     for (i = 0; i < 4; i++) {
-        if (state->signPos[i].x > 0) {
+        if (((HudSigns *)state)->signPos[i][0] > 0) {
             Sprite_InitTexture(&sprite[1 + i], 0, (SpriteTex *)files->unk8, 14 + i);
-            Sprite_Move(&sprite[1 + i], state->signPos[i].x + 7, (&state->signPos[i].x)[1] - 3);
+            Sprite_Move(&sprite[1 + i], ((HudSigns *)state)->signPos[i][0] + 7, ((HudSigns *)state)->signPos[i][1] - 3);
             if ((state->unk690[2] >> (i + 1)) & 1) {
                 sprite[1 + i].color.r = 22;
                 sprite[1 + i].color.g = 22;
@@ -359,9 +361,6 @@ void HudBlast_Update(BattleHud *hud, s32 side, s32 fighter) {
     }
     Sprite_TransformNum(sprite, 1, 15);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudBlast_Update);
-#endif
 
 void HudState_Slide(BattleHudState *state, s32 fighter) {
     Side_GetAliveNum(fighter);

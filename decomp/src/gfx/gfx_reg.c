@@ -266,11 +266,10 @@ void GsReg_FillPicture(s32 addr, s32 w, s32 h, s32 mask, u64 alpha, u64 color) {
 }
 
 /* Lays a half transparent grey over the screen. */
-/* 6 of 74 differ: the registers of the counter and of the right edge are exchanged. */
-#ifdef NON_MATCHING
 void GsReg_DrawVeil(void) {
     u64 *pkt;
     u64 *tag;
+    s32 x = 0;
     s32 i;
 
     if (Pad_GetMissing()) {
@@ -296,15 +295,13 @@ void GsReg_DrawVeil(void) {
         tag = pkt;
         pkt += 2;
         for (i = 0; i < 16; i++) {
-            pkt[0] = (u64)(0x7000 + i * 0x200) | 0x72000000;
-            pkt[1] = ((u64)i * 0x200 + 0x7200) | 0x8E000000;
+            pkt[0] = (u64)GS_X(x) | 0x72000000;
+            pkt[1] = (u64)GS_X(x + STRIP) | 0x8E000000;
             pkt += 2;
+            x += STRIP;
         }
         tag[0] = 0x2400000000008010;
         tag[1] = PKT_XYZ2_XYZ2;
         VifList_End(pkt);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/gfx_reg", GsReg_DrawVeil);
-#endif

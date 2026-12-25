@@ -829,7 +829,6 @@ segments:
       - [0x26C4F0, .rodata, battle/battle_phase]
       - [0x26C588, .rodata, battle/hud_env]
       - [0x26C688, .rodata, battle/hud_gauge]
-      - [0x26C720, rodata, cod/26C720] # HudHealth_Update's table, with it in assembly until it matches
       - [0x26C748, .rodata, battle/hud_parts]
       - [0x26C820, .rodata, battle/hud_combo] # a new source file: the tables before it are padded to 16
       - [0x26C958, .rodata, gfx/sprite]
@@ -1058,11 +1057,9 @@ segments:
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
       - [0x283E28, .lit4, battle/hud_gauge]
-      - [0x283E34, lit4, cod/283E34] # of HudKi_Update and HudBlast_Update, in assembly until they match
-      - [0x283E48, .lit4, battle/hud_parts]
+      - [0x283E34, .lit4, battle/hud_parts]
       - [0x283EB4, .lit4, battle/hud_combo]
-      - [0x283EFC, lit4, cod/283EFC] # of HudRadar_WriteField, in assembly until it matches
-      - [0x283F10, .lit4, battle/hud_radar]
+      - [0x283EFC, .lit4, battle/hud_radar]
       - [0x283F48, .lit4, battle/hud_center]
       - [0x284044, .lit4, battle/effect_hit]
       - [0x284070, .lit4, battle/stg_col]

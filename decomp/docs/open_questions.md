@@ -6,17 +6,6 @@ These are written in C, but the compiler gives other code than the original; the
 
 How to read an entry: "8 of 270" means that 8 of the function's 270 instructions differ. "Shapes" are variants of the C that were compared; the number says how much was tried.
 
-### Start-up and battle frame
-
-- **`Menu_DrawBoard`** (`src/battle/battle_menu.c`): 66 of 108 instructions, mostly their order. `Menu_DrawPart` matched when the texture word was put together in steps.
-
-### On-screen display
-
-- **`HudRadar_WriteField`** (`src/battle/hud_radar.c`): 10 of 689 instructions use other registers for the two coordinates of the middle. Its constants stay in the piece `cod/283EFC`.
-- **`Sprite_Write`, `Sprite_ClearScreenAlpha`** (`src/gfx/sprite.c`): 22 of 348 and 6 of 79 instructions differ, registers or neighbouring stores. In the second the counter and the constant of an address are exchanged; 322 forms of the loop were tried.
-- **`HudHealth_Update`** (`src/battle/hud_gauge.c`): 2 of 330 instructions, the order in which two pointers of its last loop are stepped.
-- **`HudKi_Update`, `HudBlast_Update`** (`src/battle/hud_parts.c`): 25 of 521 (registers) and 8 of 224. The second counts from `signPos[].x` where the original counts from `.y`, reached from `state + 8`; about 3,400 forms were tried.
-
 ### Hits, stage and computer opponent
 
 - **`Com_CheckHeight`** (`src/battle/com_move.c`): 46 of 588 instructions differ; the lowest floor and the highest ceiling have the registers of the two angles, and one address is calculated a step earlier. About 1,700 shapes were tried. Its constants stand in front of it as assembly.
@@ -72,14 +61,6 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Shadows, hair and scenes
 
 - **`CharaModel_MoveTex`** (`src/battle/chara_node.c`): 10 of 176; the order of some reads and masks.
-
-### Drawing over the whole screen, second part
-
-- **`ShockWave_CopyScreen`** (`src/gfx/shock_wave.c`): 33 of 310, registers. About 3,800 shapes were tried.
-
-### Drawing of the stage
-
-- **`GsReg_DrawVeil`** (`src/gfx/gfx_reg.c`): 6 of 74 instructions; the counter and the right edge have each other's register. About 2,300 shapes were tried.
 
 ### Further effects
 

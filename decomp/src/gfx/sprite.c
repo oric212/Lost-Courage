@@ -191,19 +191,17 @@ void Sprite_WriteCopy(Sprite *sprite, u8 isCentered) {
     VifList_End(packet);
 }
 
-#ifdef NON_MATCHING
 /* The flags from 0x10000 on and 0x10 choose another palette. */
 u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 unused, s32 unused2, s32 addr,
                   s32 clutAddr) {
     s32 pos[4][4];
     SpritePoint uv[4];
-    SpriteTexEntry *entry;
     u64 *tag;
     s32 half;
     s32 num;
     s32 tbp;
     s32 cbp;
-    s32 i;
+    s32 i = 0;
     s32 j;
 
     half = 8;
@@ -259,9 +257,8 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
                     packet[1] = 0x44;
                 }
             } else {
-                entry = &tex->entry[sprite[i].uv.tex];
-                tbp = entry->addr + addr;
-                cbp = entry->clutAddr + clutAddr;
+                tbp = tex->entry[sprite[i].uv.tex].addr + addr;
+                cbp = tex->entry[sprite[i].uv.tex].clutAddr + clutAddr;
                 if (sprite[i].flags & 0x10) {
                     cbp += 1;
                 }
@@ -290,12 +287,12 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
                     cbp += 2;
                 }
                 if (sprite[i].flags & SPRITE_DECAL) {
-                    packet[1] = entry->tex0;
+                    packet[1] = tex->entry[sprite[i].uv.tex].tex0;
                     packet[1] |= (u64)cbp << 37;
                     packet[1] |= (u64)tbp;
                     packet[1] |= 0xC00000000;
                 } else {
-                    packet[1] = entry->tex0;
+                    packet[1] = tex->entry[sprite[i].uv.tex].tex0;
                     packet[1] |= (u64)cbp << 37;
                     packet[1] |= (u64)tbp;
                     packet[1] |= 0x400000000;
@@ -338,9 +335,6 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
     tag[1] = 0x535353530671;
     return packet;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/sprite", Sprite_Write);
-#endif
 
 void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 clutAddr, s32 unused, s32 unused2) {
     if (tex != NULL && !Sprite_LoadTextures(tex, sprite, addr, clutAddr)) {
@@ -760,10 +754,10 @@ void Sprite_ClearAlpha(Sprite *sprite, u8 useCorners) {
     VifList_End(packet);
 }
 
-#ifdef NON_MATCHING
 void Sprite_ClearScreenAlpha(void) {
     u64 *packet;
     u64 *tag;
+    s32 x = 0;
     s32 i;
 
     packet = VifList_Begin();
@@ -782,9 +776,10 @@ void Sprite_ClearScreenAlpha(void) {
     tag = packet;
     packet += 2;
     for (i = 0; i < 16; i++) {
-        packet[0] = ((0x700 + i * 0x20) << 4) | (0x7200 << 16);
-        packet[1] = (u64)((i + 1) * 0x200 + 0x7000) | ((u64)0x8E00 << 16);
+        packet[0] = (u64)GS_X(x) | 0x72000000;
+        packet[1] = (u64)GS_X(x + 32) | 0x8E000000;
         packet += 2;
+        x += 32;
     }
     tag[0] = 0x2400000000008010;
     tag[1] = 0x55;
@@ -799,9 +794,6 @@ void Sprite_ClearScreenAlpha(void) {
     packet += 2;
     VifList_End(packet);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/sprite", Sprite_ClearScreenAlpha);
-#endif
 
 void Sprite_SetFlags(Sprite *sprite, s32 flags, u8 isAdded) {
     if (isAdded) {

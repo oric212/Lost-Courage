@@ -220,10 +220,7 @@ void ShockWave_DrawAll(Camera *camera, u8 isHalf, s32 side) {
     }
 }
 
-#ifdef NON_MATCHING
 /* The picture at half its size to block 0x2A00. */
-/* 33 of 310 instructions differ, nearly all in registers: isHalf and the constant 1 have each other's, `first * 32` is kept beside
-   `u`, and the choice between the two places in the texture is the other way round. */
 u64 *ShockWave_CopyScreen(u64 *pkt, u8 isHalf, s32 side) {
     s32 shift = 4;
     s32 first = 0;
@@ -256,32 +253,31 @@ u64 *ShockWave_CopyScreen(u64 *pkt, u8 isHalf, s32 side) {
     }
     PUT(0x4400000000008010, PKT_UV_XYZ2);
     for (i = 0; i < 16; i++) {
-        s32 u = first * 32 + i * 32;
-
         if (i == 0) {
-            if (side != 1) {
-                pkt[0] = first * 32 << shift;
-            } else {
+            if (side == 1) {
                 pkt[0] = (first * 32 + 3) << shift;
+            } else {
+                pkt[0] = (first * 32) << shift;
             }
             pkt[1] = (u64)(0x7800 + i * 0x100) | 0x78000000;
             pkt += 2;
             pkt[0] = (u64)((first * 32 + i * 32 + 32) << shift) | 0x1C000000;
             pkt[1] = (u64)((i * 16 + 0x790) << 4) | 0x88000000;
             pkt += 2;
-        } else if (i == 15) {
-            pkt[0] = u << shift;
-            pkt[1] = 0x78008700;
-            pkt += 2;
-            pkt[0] = (u64)((u + 31) << shift) | 0x1C000000;
-            pkt[1] = 0x88008800;
-            pkt += 2;
         } else {
-            pkt[0] = u << shift;
-            pkt[1] = (u64)(0x7800 + i * 0x100) | 0x78000000;
-            pkt += 2;
-            pkt[0] = (u64)((u + 32) << shift) | 0x1C000000;
-            pkt[1] = (u64)((i * 16 + 0x790) << 4) | 0x88000000;
+            if (i == 15) {
+                pkt[0] = (first * 32 + i * 32) << shift;
+                pkt[1] = 0x78008700;
+                pkt += 2;
+                pkt[0] = (u64)((first * 32 + i * 32 + 31) << shift) | 0x1C000000;
+                pkt[1] = 0x88008800;
+            } else {
+                pkt[0] = (first * 32 + i * 32) << shift;
+                pkt[1] = (u64)(0x7800 + i * 0x100) | 0x78000000;
+                pkt += 2;
+                pkt[0] = (u64)((first * 32 + i * 32 + 32) << shift) | 0x1C000000;
+                pkt[1] = (u64)((i * 16 + 0x790) << 4) | 0x88000000;
+            }
             pkt += 2;
         }
     }
@@ -304,9 +300,6 @@ u64 *ShockWave_CopyScreen(u64 *pkt, u8 isHalf, s32 side) {
     PUT(0, GS_CLAMP_1);
     return pkt;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/shock_wave", ShockWave_CopyScreen);
-#endif
 
 void ShockWave_Draw(u8 isHalf, s32 side) {
     ShockWave *wave;
