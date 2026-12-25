@@ -926,7 +926,7 @@ void Vu0Cur_RotEulerMulVec4(f32 *out, f32 *angles, f32 *in) {
 }
 
 /* The four below give 1 when every point lies on the drawing area (0 to 4096); coordinates get 4 bits of fraction. */
-s32 Vu0Cur_ProjectPoint(s32 *out, f32 *in) {
+s32 Vu0Cur_ProjectPoint(s32 *out, f32 *in, s32 unused) {
     u8 flags;
 
     __asm__ volatile(

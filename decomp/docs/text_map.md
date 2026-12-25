@@ -167,6 +167,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1B5688 | 0x1B77B8 | `src/battle/body_spark.c` (short upright strokes out of a fighter's limbs and in rings around the body; started with 0 or 1 for a beginning and an end) |
 | 0x1B77B8 | 0x1B8AA0 | `src/battle/soft_puff.c` (up to ten puffs drawn into the small copy of the picture: away from a place, towards it or around it; no caller found) |
 | 0x1B8AA0 | 0x1BCB48 | `src/battle/swarm.c` (up to 40 swarms of small parts, 700 in all, that fly from a place or gather at it; used by the shots, the auras and the charging) |
+| 0x1BCB48 | 0x1C0D18 | `src/battle/comet.c` (up to 10 groups of parts with tails, 200 parts and points in all; used by the shots, `ShotFx_Update4`) |
 
 ## Landmarks in the game's code
 

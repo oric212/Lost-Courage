@@ -114,7 +114,7 @@ void Vu0Cur_ScaleDiagUniform(f32 scale);
 void Vu0Second_MulVec4(f32 *out, f32 *in);
 void Vu0Cur_MulVec4(f32 *out, f32 *in);
 void Vu0Cur_RotEulerMulVec4(f32 *out, f32 *angles, f32 *in);
-s32 Vu0Cur_ProjectPoint(s32 *out, f32 *in);
+s32 Vu0Cur_ProjectPoint(s32 *out, f32 *in, s32 unused);
 s32 Vu0Cur_ProjectPoints(s32 *out, VuVec *in, s32 num, s32 unused);
 s32 Vu0Cur_ProjectPointStq(s32 *out, f32 *outSt, f32 *in, f32 *st);
 s32 Vu0Cur_ProjectPointsStq(s32 *out, VuVec *outSt, VuVec *in, VuVec *st, s32 num);

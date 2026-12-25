@@ -96,7 +96,7 @@ f32 Struggle_StartAt(f32 *pos);
 void Struggle_End(void);
 void Struggle_SetPos(f32 *pos);
 void Swarm_SetClips(void *task, s32 isOn);
-void func_001C0CB0(void *task, s32 isOn);
+void Comet_SetClips(void *task, s32 isOn);
 void func_001C7290(void *task, f32 *pos);
 void func_001C72E8(void *task, f32 *from, s32 isJump);
 void func_001D4678(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
@@ -201,7 +201,7 @@ void ShotTimed_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
             }
             if (i == 4) {
                 if (set->fx4[j] != NULL) {
-                    func_001C0CB0(set->fx4[j], 1);
+                    Comet_SetClips(set->fx4[j], 1);
                 }
             }
             if (i == 11) {

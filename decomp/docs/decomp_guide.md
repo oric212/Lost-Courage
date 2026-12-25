@@ -287,3 +287,8 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `slt x,(a register that is known to be 0),y; movz y,1,x` is `if (y < 1) y = 1;` on a whole number read before; as `y ? y : 1` it gives one `movz` (`Swarm_SetEnd`).
 - A pointer into a structure that is computed in the delay slot of the first branch was set above it: `start = &desc->start` among the declarations, not inside the `if` (`Swarm_UpdateSet`).
 - `product + part->x` and `part->x + product` choose different float registers; when only the numbers of the registers differ, swap the two sides (`Swarm_DrawStrips`).
+- A loop that is entered in its middle, with the end of its body in front of the first test, is a `for` whose body leaves through several tests of their own: `if (a) { isOff = 1; break; } if (b) { isOff = 1; break; }`. Joined with `||` the loop comes out in the usual order (`Comet_DrawRibbon`).
+- A counter that is only counted up and never read still had a reader in the source, one that the compiler dropped late: a test whose body sets a variable that is not used afterwards. Without the test the counter vanishes too. Its place decides the register of the counter (`Comet_DrawTailStrips`, at the end of the body).
+- `x & (1 << n)` tested at once becomes `(x >> n) & 1`; stored in a variable first, it stays a shift and an `and` (`Comet_SendTex`).
+- `return (flags & 1) && flags;` gives `sltu` and `movz` without a branch (`Comet_IsReady`).
+- When a constant is loaded anew in one branch and taken from a saved register after it, the statement that uses it stands once behind the branch, not in it (`part->move[3] = 1.0f` in `Comet_AddParts`).

@@ -198,17 +198,17 @@ void Swarm_SetOneView(void *task);
 void Swarm_SetLeaves(void *task, s32 isOn);
 void Swarm_SetKind(void *task, s32 isOn);
 void Swarm_SetClips(void *task, s32 isOn);
-void * func_001C08B8(Fx4Param *param);
-void func_001C0930(void *task);
-void func_001C0980(void *task);
-s32 func_001C09D0(void *task);
-void func_001C0A10(void *task, f32 *pos);
-void func_001C0A68(void *task, f32 *dir);
-void func_001C0B30(void *task, f32 size);
-s32 func_001C0B78(void *task, f32 time);
-s32 func_001C0BC0(void *task, f32 time);
-void func_001C0C08(void *task, s32 side);
-void func_001C0C60(void *task, s32 isOn);
+void * Comet_Create(Fx4Param *param);
+void Comet_Stop(void *task);
+void Comet_End(void *task);
+s32 Comet_IsReady(void *task);
+void Comet_SetPos(void *task, f32 *pos);
+void Comet_SetDir(void *task, f32 *dir);
+void Comet_SetScale(void *task, f32 size);
+s32 Comet_SetDelay(void *task, f32 time);
+s32 Comet_SetRest(void *task, f32 time);
+void Comet_SetOneView(void *task, s32 side);
+void Comet_SetKind(void *task, s32 isOn);
 void * func_001C7150(Fx2Param *param);
 void func_001C71C0(void *task);
 void func_001C71F0(void *task);
@@ -889,29 +889,29 @@ void ShotFx_Update4(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
         if (part->dirMode == 1) {
             Vec3_Scale(param.dir, param.dir, -1.0f);
         }
-        *task = func_001C08B8(&param);
-        func_001C0B78(*task, part->fadeIn);
-        func_001C0BC0(*task, part->fadeOut);
+        *task = Comet_Create(&param);
+        Comet_SetDelay(*task, part->fadeIn);
+        Comet_SetRest(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_001C0C08(*task, side);
+            Comet_SetOneView(*task, side);
         }
-        func_001C0C60(*task, 1);
+        Comet_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
-            func_001C0A10(*task, pos);
+            Comet_SetPos(*task, pos);
         }
         if (what & FX_SIZE) {
-            func_001C0B30(*task, size);
+            Comet_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_001C0A68(*task, dir);
+            Comet_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_001C0980(*task);
+            Comet_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001C0930(*task);
+            Comet_Stop(*task);
         }
     }
 }
@@ -1454,7 +1454,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             set->fx3 = NULL;
         }
         for (i = 0; i < 8; i++) {
-            if (!func_001C09D0(set->fx4[i])) {
+            if (!Comet_IsReady(set->fx4[i])) {
                 set->fx4[i] = NULL;
             }
         }

@@ -106,6 +106,7 @@ options:
     - config/symbols/body_spark.txt
     - config/symbols/soft_puff.txt
     - config/symbols/swarm.txt
+    - config/symbols/comet.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
