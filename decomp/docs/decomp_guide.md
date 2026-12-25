@@ -315,3 +315,6 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `addiu v0,sp,x; addu` for only the fourth member of a screen position: the element is `{ s32 at[3]; s32 w; }` without alignment (`Flash_DrawParts`).
 - A global pointer copied from one register to another right away: one local that is set from the global twice (`SideSwarm_Start`).
 - `li 1` in front of a `switch`, in the register of a later result: that variable starts at 1 (`SideSwarmFx_Update`).
+- A float that is calculated and compared but never used: the same clamp stands once more behind the loop (`StageFx_DrawListE`).
+- `x = c ? a : b` stores once, `x = b; if (c) x = a;` stores twice (`stage_rings.c`).
+- A constant step loaded before the field it is added to: the macro has the start value as an argument instead of reading the field (`StageFx_UpdateF`).

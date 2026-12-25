@@ -1,0 +1,50 @@
+// 0x1D5E30: all used parts of listE.
+StageFx_UpdateListE = 0x001D5E30; // type:func // guess
+// 0x1D5EA8: one part of listE.
+StageFx_UpdateE = 0x001D5EA8; // type:func // guess
+// 0x1D6088: draws listE.
+StageFx_DrawListE = 0x001D6088; // type:func // guess
+// 0x1D62E8: a free part of listF, or NULL.
+StageFx_AllocF = 0x001D62E8; // type:func // guess
+// 0x1D6348: fills one of listF and counts it in numF.
+StageFx_AddF = 0x001D6348; // type:func // guess
+// 0x1D6508: all used parts of listF.
+StageFx_UpdateListF = 0x001D6508; // type:func // guess
+// 0x1D6580: one part of listF: waits, grows, fades.
+StageFx_UpdateF = 0x001D6580; // type:func // guess
+// 0x1D6868: draws listF.
+StageFx_DrawListF = 0x001D6868; // type:func // guess
+// 0x1D6A50: a free part of listG, or NULL.
+StageFx_AllocG = 0x001D6A50; // type:func // guess
+// 0x1D6AB0: fills one of listG and counts it in numG.
+StageFx_AddG = 0x001D6AB0; // type:func // guess
+// 0x1D6BB8: all used parts of listG.
+StageFx_UpdateListG = 0x001D6BB8; // type:func // guess
+// 0x1D6C30: one part of listG, the same without a movement.
+StageFx_UpdateG = 0x001D6C30; // type:func // guess
+// 0x1D6E30: draws listG.
+StageFx_DrawListG = 0x001D6E30; // type:func // guess
+// 0x1D6F80: a free part of listH, or NULL.
+StageFx_AllocH = 0x001D6F80; // type:func // guess
+// 0x1D6FF0: fills one of listH and counts it in numH.
+StageFx_AddH = 0x001D6FF0; // type:func // guess
+// 0x1D7200: all used parts of listH.
+StageFx_UpdateListH = 0x001D7200; // type:func // guess
+// 0x1D7288: one part of listH: flies in a bend on the ground.
+StageFx_UpdateH = 0x001D7288; // type:func // guess
+// 0x1D7598: draws listH.
+StageFx_DrawListH = 0x001D7598; // type:func // guess
+// 0x1D7708: a free part of listI, or NULL.
+StageFx_AllocI = 0x001D7708; // type:func // guess
+// 0x1D7778: fills one of listI and counts it in numI.
+StageFx_AddI = 0x001D7778; // type:func // guess
+// 0x1D7988: all used parts of listI.
+StageFx_UpdateListI = 0x001D7988; // type:func // guess
+// 0x1D7A10: one part of listI: spreads and fades.
+StageFx_UpdateI = 0x001D7A10; // type:func // guess
+// 0x1D7B50: draws listI, tilted, fainter near the camera on a split screen.
+StageFx_DrawListI = 0x001D7B50; // type:func // guess
+// 0x1D7E50: one part of listC and one of listB behind the fighter, called in side state 2.
+StageFx_AddWake = 0x001D7E50; // type:func // guess
+// 0x1D8598: parts of listB along ten pairs of the fighter's nodes, called in side state 3.
+StageFx_AddLimbDust = 0x001D8598; // type:func // guess

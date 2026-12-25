@@ -30,16 +30,16 @@ void StageFx_UpdateListC(void);
 void StageFx_DrawListC(void);
 void StageFx_UpdateListD(void);
 void StageFx_DrawListD(void);
-void func_001D5E30(void);
-void func_001D6088(void);
-void func_001D6508(void);
-void func_001D6868(void);
-void func_001D6BB8(void);
-void func_001D6E30(void);
-void func_001D7200(void);
-void func_001D7598(void);
-void func_001D7988(void);
-void func_001D7B50(void);
+void StageFx_UpdateListE(void);
+void StageFx_DrawListE(void);
+void StageFx_UpdateListF(void);
+void StageFx_DrawListF(void);
+void StageFx_UpdateListG(void);
+void StageFx_DrawListG(void);
+void StageFx_UpdateListH(void);
+void StageFx_DrawListH(void);
+void StageFx_UpdateListI(void);
+void StageFx_DrawListI(void);
 void func_001DB940(s32 arg0, s32 arg1);
 void func_001DBDF8(void);
 
@@ -158,11 +158,11 @@ void StageFx_PostUpdate(EftTask *task) {
     StageFx_UpdateListB();
     StageFx_UpdateListC();
     StageFx_UpdateListD();
-    func_001D5E30();
-    func_001D6508();
-    func_001D6BB8();
-    func_001D7200();
-    func_001D7988();
+    StageFx_UpdateListE();
+    StageFx_UpdateListF();
+    StageFx_UpdateListG();
+    StageFx_UpdateListH();
+    StageFx_UpdateListI();
     func_001DB940(1, 0);
 }
 
@@ -174,11 +174,11 @@ void StageFx_Draw(EftTask *task) {
         StageFx_DrawListB();
         StageFx_DrawListC();
         StageFx_DrawListD();
-        func_001D6088();
-        func_001D6868();
-        func_001D6E30();
-        func_001D7598();
-        func_001D7B50();
+        StageFx_DrawListE();
+        StageFx_DrawListF();
+        StageFx_DrawListG();
+        StageFx_DrawListH();
+        StageFx_DrawListI();
     }
 }
 

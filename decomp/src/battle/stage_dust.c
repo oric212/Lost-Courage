@@ -20,8 +20,8 @@ void func_00208798(s32 side, f32 *pos);
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 s32 func_001D1B90(s32 side, f32 scale);
-void func_001D7E50(s32 side, f32 angle, f32 dist, f32 scale);
-void func_001D8598(s32 side, f32 scale);
+void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
+void StageFx_AddLimbDust(s32 side, f32 scale);
 f32 func_001DA640(VuPoint v); /* the length */
 s32 func_001DA8B8(VuMtx out, VuPoint up);
 void func_001DAA60(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, TexEntry *tex, u8 layer,
@@ -401,15 +401,15 @@ void StageFx_RunSide2(StageFxSide *side) {
         f32 dist = 80.0f;
         f32 scale = func_00208670(side->idx);
 
-        func_001D7E50(side->idx, 45.0f, dist, scale);
-        func_001D7E50(side->idx, -45.0f, dist, scale);
+        StageFx_AddWake(side->idx, 45.0f, dist, scale);
+        StageFx_AddWake(side->idx, -45.0f, dist, scale);
     }
     side->frame++;
 }
 
 void StageFx_RunSide3(StageFxSide *side) {
     if (side->frame % 4 == 0) {
-        func_001D8598(side->idx, func_00208670(side->idx));
+        StageFx_AddLimbDust(side->idx, func_00208670(side->idx));
     }
     side->frame++;
 }
