@@ -20,7 +20,7 @@ typedef struct {
     u8 isFound;
 } EffectStageCtx; /* 0x90 */
 
-void func_001A6028(f32 *pos, s32 side, s32 arg2, f32 scale, f32 *arg4, f32 *arg5);
+s32 CharaBurst_StartGuard(f32 *pos, s32 side, s32 colorIdx, f32 scale, f32 *to, f32 *from);
 void func_001A7840(f32 *pos, Effect *a, Effect *b);
 s32 func_001A7AA8(void);
 s32 func_00202088(s32 side, Effect *effect);
@@ -382,10 +382,10 @@ void EffectHit_CharaPass(void) {
                     }
                     if (func_002023D0(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x40, work->effect[i].hit.contact);
-                        func_001A6028(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
+                        CharaBurst_StartGuard(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202630(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x80, contact);
-                        func_001A6028(contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
+                        CharaBurst_StartGuard(contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
                     } else if (func_00202798(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x20, contact);
                     } else if (EftHit_IsMultiHit(effect)) {

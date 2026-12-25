@@ -96,6 +96,9 @@ Learned on BT2:
 - The result sits in `v0` from the start and other values go to `v1`, `a0`: one early `return 0;` for each check and `return 1;` at the end (`ScreenFlash_GetPhase`, `Streak_SetPos`).
 - Float constants loaded in another order in front of a loop: variables set there, in the order of the loads (`range = RAND_RANGE; round = TWO_PI;`, `Streak_AddParts`).
 - A function is `OK` in `fdiff.py`, but the image differs in it: a delay slot depends on whether a function before it is C or assembly. `INCLUDE_ASM` it until the other one matches (`Streak_Draw`).
+- Packets of register values: a `u64 *reg` and a shared `u64 value;` that is set before each store, both declared in a block of their own for each packet (`ScreenTex_DrawBack`, `ScreenPatch_Draw`). Coordinates: `(i * 32 + 0x700) << 4` and `0x7000 + (x << 4)` give different code.
+- An empty loop that counts down: ours drops every `for` without a body; `loop: i--; if (i >= 0) { goto loop; }` stays (`CharaBurstSet_Update`).
+- The image is shifted by 8 bytes behind new tables: let the next `data` piece begin right behind them, not at the next multiple of 16.
 - A body that jumps into the middle of its loop: the loop is a `for (;; part++)` whose exits are all `break` (`EffectHit_SphereVsChara`).
 - One instruction differs and the listing shows nothing: a branch goes to another label. If it skips `move v0,zero`, the source has `if (!test()) { return 0; }` (`EffectHit_SphereVsSphere`).
 - Calls at the end that are `jal` although nothing follows: an earlier branch ends with its own `return` (`EffectHit_HitCharaMulti`).

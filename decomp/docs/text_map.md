@@ -152,6 +152,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1A13B8 | 0x1A1780 | `src/battle/body_ring.c` (a ring at a fighter's body for half a second) |
 | 0x1A1780 | 0x1A2208 | `src/battle/back_puff.c` (puffs that fly off behind a fighter) |
 | 0x1A2208 | 0x1A4B58 | `src/battle/streak.c` (streaks that fly out of a point, or a glow there; used by ShotFx_Update3) |
+| 0x1A4B58 | 0x1A5378 | `src/battle/screen_patch.c` (a piece of the picture shown again through a mask) |
+| 0x1A5378 | 0x1A6358 | `src/battle/chara_burst.c` (a model with up to three rings that bursts out at a fighter) |
 
 ## Landmarks in the game's code
 
