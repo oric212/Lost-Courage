@@ -99,6 +99,7 @@ options:
     - config/symbols/ki_blast.txt
     - config/symbols/blast_obj.txt
     - config/symbols/charge_fx.txt
+    - config/symbols/ki_disc.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

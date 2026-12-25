@@ -40,11 +40,11 @@ typedef struct {
     void *hit[THING_NUM];
 } ShotTossWork; /* 0xAB0 */
 
-void *func_001AE300(s32 node, s32 side, s32 kind, f32 size, f32 arg4, u8 isSecond); /* puts a thing at a point */
-void func_001AE3E8(void *thing, ShotSlot *slot, f32 *dir, s32 arg3, f32 speed, f32 arg5, f32 time); /* throws it */
-s32 func_001AE4D0(void *thing); /* 0: it has ended */
-void func_001AE5C8(void *thing);
-void func_001AE5E8(void *thing);
+void *KiDisc_Create(s32 node, s32 side, s32 kind, f32 size, f32 arg4, u8 isSecond); /* puts a thing at a point */
+void KiDisc_Throw(void *thing, ShotSlot *slot, f32 *dir, s32 arg3, f32 speed, f32 arg5, f32 time); /* throws it */
+s32 KiDisc_IsAlive(void *thing); /* 0: it has ended */
+void KiDisc_Stop(void *thing);
+void KiDisc_SetLast(void *thing);
 void *func_001C1048(ShotSlot *slot, ShotFxGroup *group, f32 *pos, f32 *dir, f32 size, s32 side); /* what hits */
 s32 func_001C1210(void *hit); /* 0: it has ended */
 void func_001C1258(void *hit, s32 event);
@@ -197,7 +197,7 @@ void ShotToss_Update(EftTask *task) {
         switch (task->state) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
-                work->thing[0] = func_001AE300(Shot_GetAttrKind(slot->req.side, 2), slot->req.side, work->thingKind,
+                work->thing[0] = KiDisc_Create(Shot_GetAttrKind(slot->req.side, 2), slot->req.side, work->thingKind,
                                                work->thingSize, -1.0f, 1);
                 func_001C1258(work->hit[0], 2);
                 task->state = 1;
@@ -213,17 +213,17 @@ void ShotToss_Update(EftTask *task) {
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 func_001C1258(work->hit[work->cur], 0x40);
                 work->thing[work->cur] =
-                    func_001AE300(Shot_GetAttrKind(slot->req.side, 0x40), slot->req.side, work->thingKind,
+                    KiDisc_Create(Shot_GetAttrKind(slot->req.side, 0x40), slot->req.side, work->thingKind,
                                   work->thingSize, 0.05f,
                                   work->cur / 2 * 2 == work->cur - 1 ? work->isSecondA : work->isSecondB);
                 if (work->cur == work->num - 1) {
-                    func_001AE5E8(work->thing[work->cur]);
+                    KiDisc_SetLast(work->thing[work->cur]);
                 }
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 func_00208DE8(slot->req.side, pos, Shot_GetAttrKind(slot->req.side, 4));
                 EftAim_GetDirOnce(slot, work->dir, pos, slot->req.side);
-                func_001AE3E8(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
+                KiDisc_Throw(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
                               (f32)work->slot->state->time / 30.0f);
                 func_001C1258(work->hit[work->cur], 4);
                 work->cur++;
@@ -239,7 +239,7 @@ void ShotToss_Update(EftTask *task) {
         case 4:
             num = 0;
             for (i = 0; i < work->num; i++) {
-                if (!func_001AE4D0(work->thing[i])) {
+                if (!KiDisc_IsAlive(work->thing[i])) {
                     num++;
                 }
             }
@@ -271,7 +271,7 @@ void ShotToss_Update(EftTask *task) {
     for (i = 0; i < work->num; i++) {
         func_001C1480(work->hit[i], work->flags & SHOT_FLAG_ENDED);
         if (work->flags & SHOT_FLAG_ENDED) {
-            func_001AE5C8(work->thing[i]);
+            KiDisc_Stop(work->thing[i]);
             work->thing[i] = NULL;
         }
     }

@@ -34,7 +34,9 @@ struct EftTask {
     s32 unk20;
     EftGroup *group; /* 0x24 */
     EftClass *cls;
-    u8 unk2C[0xC];
+    u8 unk2C[4];
+    EftTask *next; /* 0x30 */
+    u8 unk34[4];
     void *work; /* 0x38 */
 };
 
