@@ -75,15 +75,15 @@ void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
 void func_001EC368(EftModel *model, s32 value);
-Rope *func_00195818(RopeParam *param);
-void func_00195840(Rope *rope);
-void func_00195880(Rope *rope);
-void func_001958C0(Rope *rope);
-void func_00195900(Rope *rope);
-s32 func_00195940(Rope *rope);
-s32 func_00195980(Rope *rope);
-s32 func_001959C8(Rope *rope);
-s32 func_00195A18(Rope *rope);
+Rope *Rope_Create(RopeParam *param);
+void Rope_End(Rope *rope);
+void Rope_Start(Rope *rope);
+void Rope_SetTumbles(Rope *rope);
+void Rope_Free(Rope *rope);
+s32 Rope_HasHit(Rope *rope);
+void Rope_Hold(Rope *rope);
+void Rope_Open(Rope *rope);
+s32 Rope_IsShown(Rope *rope);
 void func_00208798(s32 side, f32 *pos);
 void func_00208F98(s32 side, VuMtx out, s32 node);
 s32 func_0020B3D0(s32 side); /* the other side */
@@ -411,7 +411,7 @@ void ShotRope_AddRope(EftTask *task) {
         Mtx_MulVec4(param.dir.f, m, param.dir.f);
         param.unk40 = 0.3f;
     }
-    work->rope[work->ropeNum] = func_00195818(&param);
+    work->rope[work->ropeNum] = Rope_Create(&param);
     work->ropeNum++;
 }
 
@@ -421,7 +421,7 @@ void ShotRope_FreeRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_00195900(work->rope[i]);
+            Rope_Free(work->rope[i]);
             work->rope[i] = NULL;
         }
     }
@@ -435,7 +435,7 @@ u8 ShotRope_UpdateRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            if (func_00195A18(work->rope[i])) {
+            if (Rope_IsShown(work->rope[i])) {
                 isAny = 1;
             }
         }
@@ -450,7 +450,7 @@ u8 ShotRope_HasCaught(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            if (func_00195940(work->rope[i])) {
+            if (Rope_HasHit(work->rope[i])) {
                 isAny = 1;
             }
         }
@@ -465,7 +465,7 @@ u8 ShotRope_HoldRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_00195980(work->rope[i]);
+            Rope_Hold(work->rope[i]);
         }
     }
     return isAny;
@@ -478,7 +478,7 @@ u8 ShotRope_PullRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_001959C8(work->rope[i]);
+            Rope_Open(work->rope[i]);
         }
     }
     return isAny;
@@ -490,7 +490,7 @@ void ShotRope_EndRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_00195840(work->rope[i]);
+            Rope_End(work->rope[i]);
         }
     }
 }
@@ -501,7 +501,7 @@ void ShotRope_ThrowRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_00195880(work->rope[i]);
+            Rope_Start(work->rope[i]);
         }
     }
 }
@@ -512,7 +512,7 @@ void ShotRope_ShowRopes(EftTask *task) {
 
     for (i = 0; i < work->ropeNum; i++) {
         if (work->rope[i] != NULL) {
-            func_001958C0(work->rope[i]);
+            Rope_SetTumbles(work->rope[i]);
         }
     }
 }

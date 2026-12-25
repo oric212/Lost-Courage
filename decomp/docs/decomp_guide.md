@@ -233,6 +233,8 @@ Learned on BT2:
 - `c.lt.s 0,x` and then `c.lt.s x,0` in front of one block: `x > 0.0f || x < 0.0f`, not `x != 0.0f` (`Corona_UpdateParts`).
 - `addiu` of the link's address in both arms and one load behind them: `link = &part->next` stands in each arm (`Corona_UpdateParts`).
 - A quotient whose dividend and divisor have each other's register: both as locals, the divisor first (`Corona_UpdateSet`).
+- A formula with many products whose order nothing else explains: the products are locals of their own, in the order of the `mul.s` (`Rope_MakeTurn`).
+- `ldl` / `ldr` of a table on the stack: an initialised local array of `s32`; its piece of `.rodata` ends with the last entry, not at the next aligned address (`Rope_UpdateNodes`).
 - A global pointer read again in every turn of a loop, with only its address part kept: the code names the global each time (`CoronaPart_Add`).
 
 What the BT3 project found to matter most (its [guide](https://github.com/z3xox/Tenkaichi3Decomp/blob/main/docs/decomp_guide.md) has the full list):
