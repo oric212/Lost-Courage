@@ -356,3 +356,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Addresses added as (base + offset) + (index + k): an array inside `file->flight[idx]`, where `flight` is an array in the structure, not a pointer (`fighter_view.c`).
 - `slt v0,zero,x` with `movz`: `if (x < 1) x = 1;`, not `?:` (`fighter_hit.c`).
 - An integer argument prepared before the floats stands before them in the prototype.
+- `lui; and; sltiu 1` where ours has `sra; xori`: `if (x & bit) a = 0; else a = 1;`, not `!(x & bit)` (`fighter_fx.c`).
+- `andi 0xFF` behind two arms: `u8 x = c ? a : b ^ 1;`, not `if`/`else` (`fighter_fx.c`).
+- `mtc1 $zero` behind a call: the variable was set to 0 in front of the call (`FighterFx_AddFocusLines`).
+- 1/6 and 1/3 are written `0.16666668f` and `0.33333335f`: the compiler cuts `1.0f / 6.0f` off instead of rounding it.

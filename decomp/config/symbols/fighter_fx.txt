@@ -1,0 +1,60 @@
+// The marks and bits that the fighters turn into effects: named after the effects that each function calls.
+// 0x203E58: gives Aura_Command its commands and Aura_SetAlphaMax the share of the ki.
+FighterFx_UpdateAura = 0x00203E58; // type:func // guess
+// 0x204100: the same for DashAura_Command.
+FighterFx_UpdateDashAura = 0x00204100; // type:func // guess
+// 0x2042F8: calls EftStreak_AddBody.
+FighterFx_UpdateBodyStreaks = 0x002042F8; // type:func // guess
+// 0x2043A8: calls EftStreak_AddBurst for each part of the body that the motion names.
+FighterFx_UpdateBurstStreaks = 0x002043A8; // type:func // guess
+// 0x204478: fills a ShotRequest for Shot_Request.
+FighterFx_FireShot = 0x00204478; // type:func // guess
+// 0x2045B0: calls ChargeFx_Create or KiDisc_CreateHeld.
+FighterFx_StartCharge = 0x002045B0; // type:func // guess
+// 0x2046C8: fills an EffectBlast and fires it with KiBlast_Create and its neighbours.
+FighterFx_FireBlasts = 0x002046C8; // type:func // guess
+// 0x204C68: calls BodySpark_Start.
+FighterFx_UpdateBodySpark = 0x00204C68; // type:func // guess
+func_00204CD8 = 0x00204CD8; // type:func
+// 0x204E58: calls FocusLines_CreateScreen.
+FighterFx_AddFocusLines = 0x00204E58; // type:func // guess
+// 0x205020: calls the StageFx functions with a light.
+FighterFx_UpdateDust = 0x00205020; // type:func // guess
+// 0x205278: calls CharaBurst_Start and chooses a sound, by the strength of the attack.
+FighterFx_AddHitBurst = 0x00205278; // type:func // guess
+// 0x205800: calls CharaBurst_Start with 0x12.
+FighterFx_AddBurst12 = 0x00205800; // type:func // guess
+// 0x205860: calls CharaBurst_Start with 0xD.
+FighterFx_AddBurstD = 0x00205860; // type:func // guess
+// 0x2058C0: calls TwinFx_Start.
+FighterFx_StartTwinFx = 0x002058C0; // type:func // guess
+// 0x205920: calls BodyRing_Start.
+FighterFx_StartBodyRing = 0x00205920; // type:func // guess
+// 0x205978: calls SideSwarm_Start and SideSwarm_Stop.
+FighterFx_UpdateSideSwarm = 0x00205978; // type:func // guess
+// 0x205A78: calls SolarFlare_Start and SolarFlare_End.
+FighterFx_UpdateSolarFlare = 0x00205A78; // type:func // guess
+// 0x205AD8: CharaBurst_Start at the parts of the body that the motion names.
+FighterFx_AddMotionBurst = 0x00205AD8; // type:func // guess
+// 0x205E18: BodySpark_Start when the motion says so.
+FighterFx_StartMotionSpark = 0x00205E18; // type:func // guess
+func_00205E68 = 0x00205E68; // type:func
+// 0x205EE0: a sound number for each bit of the motion.
+FighterFx_PlayMotionSounds = 0x00205EE0; // type:func // guess
+func_00206240 = 0x00206240; // type:func
+// 0x206298: calls func_00212AA0, the shaking of the controller.
+FighterFx_ShakePad = 0x00206298; // type:func // guess
+func_002062F0 = 0x002062F0; // type:func
+func_00206420 = 0x00206420; // type:func
+func_00206450 = 0x00206450; // type:func
+// 0x206508: sets and clears bits 0x20 and 0x40 of the character.
+FighterFx_UpdateCharaFlags = 0x00206508; // type:func // guess
+func_002065B8 = 0x002065B8; // type:func
+// 0x206630: calls Water_AddSplash, Bubble_StartBurst and Water_SetWake.
+FighterFx_UpdateWater = 0x00206630; // type:func // guess
+// 0x2067F8: calls LimbFx_Start and LimbFx_Stop.
+FighterFx_UpdateLimbFx = 0x002067F8; // type:func // guess
+func_00206958 = 0x00206958; // type:func
+func_00206968 = 0x00206968; // type:func
+func_00206A58 = 0x00206A58; // type:func
+func_00206A98 = 0x00206A98; // type:func

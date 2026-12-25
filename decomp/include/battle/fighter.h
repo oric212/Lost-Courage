@@ -62,14 +62,17 @@ typedef struct {
 typedef struct {
     VuVec pos;
     VuVec unk10;
-    u8 unk20[0x20];
+    VuVec unk20;
+    u8 unk30[0x10];
     VuVec unk40;
     VuVec unk50;
     u8 unk60[0x34];
     f32 unk94;
     u8 unk98[0x1C];
     f32 unkB4;
-    u8 unkB8[0x1C];
+    u8 unkB8[8];
+    f32 unkC0;
+    u8 unkC4[0x10];
     f32 unkD4;
     u8 unkD8[8];
 } FighterBody; /* 0xE0 */
@@ -125,7 +128,10 @@ typedef struct {
     s32 unk8EC;
     f32 unk8F0;
     u8 unk8F4[12]; /* one bit for each part of the model */
-    u8 unk900[0x10];
+    f32 unk900;
+    u8 unk904[4];
+    u8 unk908;
+    u8 unk909[7];
     u8 unk910[0x40];
     VuVec startPos; /* 0x950 */
     VuVec startDir;
@@ -142,7 +148,11 @@ typedef struct {
     s32 unk9AC;
     f32 unk9B0;
     s32 unk9B4;
-    u8 unk9B8[0x78];
+    u8 unk9B8[0x48];
+    VuVec unkA00;
+    u8 unkA10[0x10];
+    s32 unkA20;
+    u8 unkA24[0xC];
     u8 unkA30[0x20];
     u8 unkA50[0x20];
     s32 unkA70;
@@ -229,7 +239,8 @@ typedef struct {
     s32 unk1460;
     u8 unk1464;
     u8 unk1465;
-    u8 unk1466[0xA];
+    u8 unk1466[6];
+    s32 unk146C;
     s32 unk1470;
     s32 unk1474;
     s32 unk1478;

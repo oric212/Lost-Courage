@@ -1,0 +1,1462 @@
+#include "common.h"
+#include "battle/battle_work.h"
+#include "battle/chara.h"
+#include "battle/effect.h"
+#include "battle/fighter.h"
+#include "battle/focus_lines.h"
+#include "battle/shot.h"
+#include "gfx/bubble.h"
+#include "gfx/water.h"
+#include "sys/adx.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/*
+ * What the fighters do shows here: bits of FighterInput.unk88 and marks in the character's motions start and end
+ * auras, blasts, bursts, dust, sounds and the shaking of the controller.
+ */
+
+#define PI 3.1415926f
+
+#define FX_BIT(n) (1LL << (n))
+
+/* The motion gives a mark at this time. */
+#define HAS_MARK(chara, mark) func_0025FBE8(chara, mark)
+
+/* Bits of a motion, func_001FA3A8. */
+#define MOTION_8 0x8
+#define MOTION_ON_OTHER 0x10 /* guess: what it does shows on the other fighter */
+
+/* FxChara.flags */
+#define CHARA_FLAG_2 0x2
+#define CHARA_FLAG_20 0x20
+#define CHARA_FLAG_40 0x40
+#define CHARA_FLAG_40000 0x40000
+
+/* EffectBlast.look, what a charge is made of. */
+#define LOOK_7 7
+#define LOOK_OBJ_A 0xE
+#define LOOK_OBJ_B 0xF
+#define LOOK_DISC 0x10
+#define LOOK_THROWN 0x11
+
+/* Points of the fighter. */
+#define NODE_FOOT_L 0xB /* guess */
+#define NODE_FOOT_R 0xF /* guess */
+#define NODE_2E 0x2E
+
+#define VOICE_VOLUME -40
+
+#define BLAST_TURN_MAX 0.75f
+#define BLAST_TURN_MIN 0.2f
+
+/* Another view of Chara. */
+typedef struct {
+    s32 unk0;
+    s32 num; /* of the character */
+    u8 unk8[0x9F8];
+    VuMtx mtx; /* 0xA00 */
+    u8 unkA40[0xB0];
+    s32 flags; /* 0xAF0 */
+} FxChara;
+
+#define FX_CHARA(fighter) ((FxChara *)(fighter)->chara)
+
+/* The hand of a fighter who prepares an attack, see charge_fx.c. */
+typedef struct {
+    VuVec pos;
+    s32 side; /* 0x10 */
+    s32 node;
+    s32 color;
+    f32 size;
+} ChargeFxParam; /* 0x20 */
+
+/* A part of the model. */
+typedef struct {
+    u8 unk0[0x30];
+    VuVec pos;
+} FxNode;
+
+s32 Aura_Command(s32 side, s32 command);
+void Aura_SetAlphaMax(s32 side, f32 alphaMax);
+void BlastObj_Create(EffectBlast *param);
+void BodyRing_Start(s32 side);
+s32 BodySpark_Start(s32 side, u8 kind);
+EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side);
+s32 ChargeFx_Create(ChargeFxParam *param);
+s32 DashAura_Command(s32 side, s32 command);
+s32 EftStreak_AddBody(s32 side);
+s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node);
+EftTask *KiBlast_Create(EffectBlast *param);
+s32 KiDisc_CreateHeld(s32 side, s32 node, s32 kind, u8 isRight);
+void KiDisc_ThrowHeld(EffectBlast *blast);
+void LimbFx_Start(f32 *pos, f32 *dir, s32 color, s32 side);
+void LimbFx_Stop(s32 side);
+void NodeSwarm_Begin(s32 side);
+void NodeSwarm_End(s32 side);
+void SideSwarm_Start(s32 side);
+void SideSwarm_Stop(s32 side);
+void SolarFlare_End(void);
+void SolarFlare_Start(s32 side);
+s32 StageFx_AddHitLit(s32 side, f32 *dir, u8 size, f32 light);
+s32 StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 light);
+s32 StageFx_AddStepLit(f32 *pos, f32 scale, f32 light);
+s32 StageFx_SetLimbDustLit(s32 side, u8 isOff, f32 light);
+s32 StageFx_SetWakeLit(s32 side, u8 isOff, f32 light);
+s32 StageFx_StartTimerLit(s32 side, f32 light);
+void Thrown_CreateBlast(EffectBlast *blast);
+void TwinFx_Start(s32 side, s32 color);
+void Voice_Play(s32 id, s32 volume);
+
+s32 func_001FA390(Fighter *fighter); /* its motion */
+f32 func_001FA308(Fighter *fighter);
+void func_001FBE80(Fighter *fighter, f32 power, f32 time);
+s32 func_00203D70(s32 strength); /* number of a sound, or -1 */
+void func_00203DE0(Fighter *fighter);
+f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+void func_00208DE8(s32 side, f32 *pos, s32 node);
+s32 func_0020A700(s32 side);
+s32 func_0020A758(s32 side);
+s32 func_0020A9C0(s32 side);
+void func_0020C9F8(s32 side, u8 arg1);
+void func_0020FC38(Fighter *fighter, s32 num); /* a sound */
+void func_00210000(f32 *pos, s32 id); /* a sound */
+void func_002100C0(Fighter *fighter, s32 num);
+void func_002102B0(f32 *pos, s32 id, f32 arg2, f32 arg3);
+void func_00210618(Fighter *fighter, s32 id);
+void func_002107B0(Fighter *fighter, f32 *pos); /* of the other fighter */
+void func_00210920(Fighter *fighter, f32 *way); /* to the other fighter */
+f32 func_00210A20(Fighter *fighter); /* how far away the other one is */
+f32 func_00210D10(Fighter *fighter);
+s32 func_00210D98(Fighter *fighter);
+s32 func_00210DD8(Fighter *fighter); /* side of the other one */
+f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
+s32 func_00211328(Fighter *fighter, s32 word, s32 bit); /* set in the last picture */
+void func_002115B0(Fighter *fighter, s32 word, s32 bit);
+s32 func_00212320(Fighter *fighter);
+s32 func_00212560(Fighter *fighter);
+s32 func_00212900(void);
+f32 func_00212970(void); /* 0 to 1, at random */
+s32 func_002129F0(s32 num);
+void func_00212A70(Fighter *fighter, f32 time);
+void func_00212AA0(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
+void func_00212DD8(Fighter *fighter, s32 arg1);
+f32 func_00217330(Fighter *fighter); /* height above the ground */
+s32 func_0023EFB8(Fighter *fighter); /* bits of its attack */
+s32 func_0023F298(Fighter *fighter);
+s32 func_0023F2B8(Fighter *fighter);
+s32 func_0023F410(Fighter *fighter);
+s32 func_0023F430(Fighter *fighter);
+s32 func_0023FDB8(Fighter *fighter);
+s32 func_0023FFF8(Fighter *fighter);
+f32 func_00240480(Fighter *fighter);
+f32 func_00240528(Fighter *fighter);
+f32 func_00240618(Fighter *fighter);
+s32 func_002406A8(Fighter *fighter);
+s32 func_00240960(Fighter *fighter);
+s32 func_002409C0(Fighter *fighter);
+s32 func_00240A20(Fighter *fighter);
+f32 func_00240A80(Fighter *fighter);
+f32 func_00240AE0(Fighter *fighter);
+s32 func_002411E0(Fighter *fighter, s32 arg1);
+f32 func_00241218(Fighter *fighter, s32 slot);
+f32 func_00241660(Fighter *fighter, s32 slot);
+f32 func_002416B0(Fighter *fighter, s32 slot);
+s32 func_002419C8(Fighter *fighter, s32 arg1);
+f32 func_00241AB0(Fighter *fighter, s32 slot);
+s32 func_00241C50(Fighter *fighter, s32 arg1);
+f32 func_00241FA0(Fighter *fighter, s32 slot);
+f32 func_00241FC0(Fighter *fighter, s32 slot);
+s32 func_0025FBE8(Chara *chara, s64 mark);
+s32 func_0025FC20(Chara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
+s32 func_0025FC68(s32 bit); /* from a part's bit to its number */
+s32 func_0025FD60(Chara *chara, s32 mark, s32 arg2, s32 arg3);
+void func_00260CB8(Chara *chara, f32 *pos, s32 node);
+void func_002667E8(Chara *chara);
+void func_002668D0(Chara *chara, s32 value, s32 max);
+void func_00267550(Chara *chara, s32 arg1, s32 arg2);
+FxNode *func_00269A40(Chara *chara, s32 node);
+s32 func_0026A1C0(s32 node); /* on which side of the body it is */
+f32 func_0026A220(Chara *chara);
+void func_0026A2B0(Chara *chara, f32 *dir, f32 max);
+s32 func_00276478(f32 *height); /* of the water */
+void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
+void func_00283770(s32 idx, f32 *dir, s32 arg2);
+void func_002837C0(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+void func_00283800(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+void func_00283840(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+f32 func_0029DFD0(f32 *v); /* length */
+void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
+void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
+f32 fabsf(f32 x); /* built in */
+
+/* The aura grows with the ki, or as the motion wants it. */
+void FighterFx_UpdateAura(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    s64 prev = fighter->prevInput.unk88;
+    s64 ended = prev & ~now;
+    s64 begun = now & ~prev;
+    FighterGauge *gauge = func_00202E80(fighter);
+    f32 rate;
+
+    if (gauge->kiMax > 0) {
+        rate = (f32)gauge->ki / gauge->kiMax;
+        if (rate < 0.5f) {
+            rate = 0.0f;
+        }
+    } else {
+        rate = 0.0f;
+    }
+    if (func_0023F410(fighter) & 0x10) {
+        rate = 0.0f;
+    }
+    if (FX_CHARA(fighter)->flags & CHARA_FLAG_40000) {
+        rate = 1.0f;
+    }
+    if (func_0020A758(fighter->side)) {
+        s32 flags = func_001FA3A8(func_001FA390(fighter));
+        s32 num = func_00212320(fighter);
+
+        if (flags & MOTION_ON_OTHER) {
+            if (func_002411E0(func_00211288(func_00210DD8(fighter)), num) & 0x4000) {
+                rate = 0.0f;
+                Aura_Command(fighter->side, 7);
+            }
+        } else if (func_002411E0(fighter, num) & 0x2000) {
+            rate = 0.0f;
+            Aura_Command(fighter->side, 7);
+        }
+    }
+    if (now & 0x10000) {
+        rate = 0.0f;
+        Aura_Command(fighter->side, 7);
+    }
+    if (rate > 0.0f) {
+        Aura_Command(fighter->side, 0);
+        Aura_SetAlphaMax(fighter->side, rate);
+    } else {
+        Aura_Command(fighter->side, 1);
+    }
+    if (!(func_0023F410(fighter) & 0x10)) {
+        if (begun & 0x40) {
+            Aura_Command(fighter->side, 2);
+            if (func_0023F430(fighter) & 0x100) {
+                NodeSwarm_Begin(fighter->side);
+            }
+        }
+        if (ended & 0x40) {
+            Aura_Command(fighter->side, 3);
+            if (func_0023F430(fighter) & 0x100) {
+                NodeSwarm_End(fighter->side);
+            }
+        }
+        if (now & 0x100) {
+            Aura_Command(fighter->side, 4);
+            if (func_0023F430(fighter) & 0x100) {
+                NodeSwarm_End(fighter->side);
+            }
+        }
+    }
+}
+
+/* The aura of a dash, and the light on the fighter that comes with it. */
+void FighterFx_UpdateDashAura(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    s64 prev = fighter->prevInput.unk88;
+    s64 ended = prev & ~now;
+    s64 begun = now & ~prev;
+    s32 a;
+    s32 b;
+    s32 c;
+
+    if (!(func_0023F410(fighter) & 0x10)) {
+        if (now & 0x20) {
+            DashAura_Command(fighter->side, 2);
+            Aura_Command(fighter->side, 5);
+        } else {
+            if (begun & 8) {
+                DashAura_Command(fighter->side, 0);
+                Aura_Command(fighter->side, 6);
+            }
+            if (ended & 8) {
+                DashAura_Command(fighter->side, 1);
+                Aura_Command(fighter->side, 5);
+            }
+        }
+    }
+    if (now & 0x400) {
+        fighter->unk900 += 0.16666668f;
+        if (fighter->unk900 > 1.0f) {
+            fighter->unk900 = 1.0f;
+        }
+    } else if (now & 0x800) {
+        fighter->unk900 = 1.0f;
+    } else {
+        fighter->unk900 -= 0.33333335f;
+        if (fighter->unk900 < 0.0f) {
+            fighter->unk900 = 0.0f;
+        }
+    }
+    a = fighter->unk900 * 8.0f;
+    b = fighter->unk900 * 32.0f;
+    c = fighter->unk900 * 128.0f;
+    func_002837C0(fighter->unk1538, 0x80, 0x80, 0x80, a);
+    func_00283800(fighter->unk1538, 0x80, 0x80, 0x80, b);
+    func_00283840(fighter->unk1538, 0x80, 0x80, 0x80, c);
+    if (now & 0x400) {
+        func_00283770(fighter->unk1538, func_002112C8(fighter)->unk20, 0);
+    }
+}
+
+/* Streaks along the body while it moves fast. */
+void FighterFx_UpdateBodyStreaks(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x1000) {
+        if (func_002112C8(fighter)->unkC0 > 0.01f) {
+            if (func_0029DFD0(func_002112C8(fighter)->unk50) / func_002112C8(fighter)->unkC0 > 0.5f) {
+                EftStreak_AddBody(fighter->side);
+            }
+        }
+    }
+}
+
+/* Streaks out of the parts of the body that the motion names. */
+void FighterFx_UpdateBurstStreaks(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 8)) {
+        s32 i;
+        s32 nodes = func_0025FC20(fighter->chara, 8);
+
+        for (i = 0; i < 0x13; i++) {
+            s32 bit = nodes & (1 << i);
+
+            if (bit) {
+                VuVec dir;
+                s32 node = func_0025FC68(bit);
+
+                func_00260CB8(fighter->chara, dir, node);
+                dir[3] = 0.0f;
+                sceVu0ApplyMatrix(dir, FX_CHARA(fighter)->mtx, dir);
+                EftStreak_AddBurst(fighter->side, dir, node);
+            }
+        }
+    }
+}
+
+/* Fires one of its large attacks. */
+void FighterFx_FireShot(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    s32 slot = -1;
+
+    if (now & FX_BIT(51)) {
+        slot = 0;
+    }
+    if (now & FX_BIT(52)) {
+        slot = 1;
+    }
+    if (now & FX_BIT(53)) {
+        slot = 2;
+    }
+    if (now & FX_BIT(54)) {
+        slot = 3;
+    }
+    if (now & FX_BIT(55)) {
+        slot = 4;
+    }
+    if (slot >= 0) {
+        ShotRequest req;
+
+        req.side = fighter->side;
+        req.unk8 = fighter->chara->coord.zone;
+        req.slot = slot;
+        switch (slot) {
+        case 0:
+        case 1:
+            req.size = func_00241FA0(fighter, slot);
+            req.time = 0.0f;
+            req.speed = func_00241FC0(fighter, slot);
+            req.unk18 = 0.0f;
+            break;
+        case 2:
+        case 3:
+        case 4:
+            req.size = func_00241AB0(fighter, slot);
+            req.time = func_00241218(fighter, slot);
+            req.speed = func_00241660(fighter, slot);
+            req.unk18 = func_002416B0(fighter, slot);
+            break;
+        }
+        Shot_Request(&req);
+    }
+}
+
+/* What is seen at its hand while it charges a blast. */
+void FighterFx_StartCharge(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x80000) {
+        s32 look = func_00240960(fighter);
+
+        if (func_00202E80(fighter)->unk2C) {
+            look = LOOK_7;
+        }
+        if (look == LOOK_THROWN) {
+        } else if (look == LOOK_DISC) {
+            s32 isRight = func_0026A1C0(fighter->unkA20) != 0;
+
+            KiDisc_CreateHeld(fighter->side, fighter->unkA20, func_002409C0(fighter) != 1, isRight);
+        } else if (look == LOOK_OBJ_A) {
+        } else if (look == LOOK_OBJ_B) {
+        } else {
+            ChargeFxParam param;
+
+            sceVu0CopyVector(param.pos, fighter->unkA00);
+            param.side = fighter->side;
+            param.node = fighter->unkA20;
+            param.color = func_002409C0(fighter);
+            param.size = func_00240A80(fighter);
+            if (param.node == 0x15) {
+                param.node = 0x1F;
+            }
+            if (param.node == 0x23) {
+                param.node = 0x2D;
+            }
+            ChargeFx_Create(&param);
+        }
+    }
+}
+
+/* Fires its small blasts. */
+void FighterFx_FireBlasts(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 4)) {
+        EffectBlast blast;
+        VuVec pos;
+        VuVec dir;
+        s32 spread = func_002406A8(fighter);
+        s32 node = func_0025FC68(func_0025FC20(fighter->chara, 4));
+        s32 num;
+        s32 i;
+
+        sceVu0CopyVector(pos, fighter->unkA00);
+        num = func_00240A20(fighter);
+        if (num < 1) {
+            num = 1;
+        }
+        blast.side = fighter->side;
+        blast.from = fighter->side;
+        blast.node = node;
+        blast.unk16 = fighter->chara->coord.zone;
+        blast.look = func_00240960(fighter);
+        blast.color = func_002409C0(fighter);
+        blast.kind = func_0023FDB8(fighter);
+        blast.time = func_00240618(fighter);
+        blast.speed = func_00240480(fighter);
+        blast.turn = func_00240528(fighter);
+        blast.size = func_00240A80(fighter);
+        blast.trailTime = func_00240AE0(fighter);
+        blast.unk34 = 1;
+        blast.hits = 1;
+        blast.isTied = (func_0023FFF8(fighter) & 0x20) != 0;
+        switch (blast.kind) {
+        case 1:
+        case 5:
+        case 9:
+            blast.power = 1;
+            break;
+        case 2:
+        case 6:
+        case 10:
+            blast.power = 2;
+            break;
+        case 3:
+        case 7:
+        case 11:
+            blast.power = 3;
+            break;
+        case 0:
+        case 4:
+        case 8:
+        default:
+            blast.power = 0;
+            break;
+        }
+        if (func_00202E80(fighter)->unk2C) {
+            switch (blast.kind) {
+            case 0:
+            case 4:
+            case 8:
+                blast.look = 0;
+                break;
+            default:
+                blast.look = LOOK_7;
+                break;
+            }
+        }
+        for (i = 0; i < num; i++) {
+            sceVu0CopyVector((f32 *)&blast, pos);
+            switch (spread) {
+            case 0:
+                if (!(func_00217330(fighter) > func_00207EE8(fighter->side) * 3.0f)) {
+                    ((f32 *)&blast)[0] += (func_00212970() - 0.5f) * 0.4f;
+                    ((f32 *)&blast)[1] += (func_00212970() - 1.0f) * 0.2f;
+                    ((f32 *)&blast)[2] += (func_00212970() - 0.5f) * 0.4f;
+                } else {
+                    ((f32 *)&blast)[0] += (func_00212970() - 0.5f) * 0.4f;
+                    ((f32 *)&blast)[1] += (func_00212970() - 0.5f) * 0.4f;
+                    ((f32 *)&blast)[2] += (func_00212970() - 0.5f) * 0.4f;
+                }
+                break;
+            case 1:
+                break;
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                if (func_00211310(fighter, 0, 1)) {
+                    f32 angle = func_00210A20(fighter) * 0.8f / blast.speed * blast.turn;
+
+                    angle *= 0.5f;
+                    if (angle > BLAST_TURN_MAX) {
+                        angle = BLAST_TURN_MAX;
+                    }
+                    if (angle < BLAST_TURN_MIN) {
+                        angle = BLAST_TURN_MIN;
+                    }
+                    if (spread == 2) {
+                        VuVec axis;
+
+                        axis[0] = pos[2];
+                        axis[1] = 0.0f;
+                        axis[2] = -pos[0];
+                        sceVu0Normalize(axis, axis);
+                        func_0029E038((f32 *)&blast, (f32 *)&blast, axis, angle);
+                    } else {
+                        s32 isBack = 0;
+
+                        switch (spread) {
+                        case 3:
+                            isBack = func_00211310(fighter, 5, 0x80) != 0;
+                            func_002115B0(fighter, 5, 0x80);
+                            break;
+                        case 4:
+                            isBack = 1;
+                            break;
+                        case 5:
+                            break;
+                        case 6:
+                            isBack = func_0026A1C0(node) == 0;
+                            break;
+                        }
+                        if (isBack) {
+                            func_0029E208((f32 *)&blast, (f32 *)&blast, -angle);
+                        } else {
+                            func_0029E208((f32 *)&blast, (f32 *)&blast, angle);
+                        }
+                    }
+                }
+                break;
+            }
+            if (blast.look == LOOK_THROWN) {
+                Thrown_CreateBlast(&blast);
+            } else if (blast.look == LOOK_DISC) {
+                KiDisc_ThrowHeld(&blast);
+            } else if (blast.look == LOOK_OBJ_A) {
+                BlastObj_Create(&blast);
+            } else if (blast.look == LOOK_OBJ_B) {
+                BlastObj_Create(&blast);
+            } else {
+                KiBlast_Create(&blast);
+            }
+            fighter->unk1448++;
+            fighter->unk146C++;
+        }
+        switch (blast.look) {
+        case LOOK_OBJ_A:
+        case LOOK_OBJ_B:
+            func_0020FC38(fighter, 1);
+            break;
+        default:
+            func_0020FC38(fighter, func_002129F0(2) + 0xF);
+            break;
+        }
+        switch (blast.kind) {
+        case 1:
+        case 2:
+        case 3:
+            break;
+        default:
+            func_00212DD8(fighter, 0xC);
+            break;
+        }
+        func_00212A70(fighter, 0.1f);
+        sceVu0ScaleVector(dir, pos, -1.0f);
+        func_0026A2B0(fighter->chara, dir, 3.0f);
+    }
+}
+
+void FighterFx_UpdateBodySpark(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+
+    if (now & 0x2000) {
+        BodySpark_Start(fighter->side, 0);
+    }
+    if (now & 0x4000) {
+        BodySpark_Start(fighter->side, 1);
+    }
+}
+
+void func_00204CD8(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    s64 prev = fighter->prevInput.unk88;
+
+    if (func_0020A758(fighter->side)) {
+        if (HAS_MARK(fighter->chara, 0x200)) {
+            func_002113C0(fighter, 7, 0x80, 1);
+        }
+        if (func_00211310(fighter, 2, 2)) {
+            s32 time = func_002419C8(fighter, func_00212320(fighter));
+
+            if (func_00212560(fighter) == time) {
+                func_002113C0(fighter, 7, 0x80, 0);
+            }
+        }
+    } else {
+        func_002113C0(fighter, 7, 0x80, 0);
+    }
+    if (func_00211310(fighter, 7, 0x80)) {
+        now |= 0x8000;
+    }
+    if (func_00211328(fighter, 7, 0x80)) {
+        prev |= 0x8000;
+    }
+    if (now & 0x8000) {
+        if (!(prev & 0x8000)) {
+            func_002822C8(0, 0, 0.2f);
+        }
+    } else if (prev & 0x8000) {
+        func_002822C8(0, 1, 0.2f);
+    }
+}
+
+/* Focus lines over the screen: the more it turned away from the other fighter, the longer. */
+void FighterFx_AddFocusLines(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x20000) {
+        FocusParam param;
+        f32 angle;
+
+        param = (FocusParam){ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0x80, 0x80, 0x80, 0x40 }, 1.0f, 800.0f, 1.5f, 0.0f, 50.0f,
+                              FOCUS_TURN_FIGHT, 48, fighter->side, 1, FOCUS_IN_SCREEN, 0, 0, 1 };
+        {
+            VuVec way;
+
+            angle = 0.0f;
+            func_00210920(fighter, way);
+            if (fabsf(way[0]) > 0.001f || fabsf(way[2]) > 0.001f) {
+                angle = func_002111E8(atan2f(way[0], way[2]) - fighter->unk150);
+            }
+            param.time = fabsf(angle) / PI * 0.5f + 0.3f;
+            param.dist = -20.0f - func_0029DFD0(way) * 0.1f;
+            if (param.dist < -50.0f) {
+                param.dist = -50.0f;
+            }
+            FocusLines_CreateScreen(&param);
+        }
+    }
+}
+
+/* Dust of the ground and splashes. */
+void FighterFx_UpdateDust(Fighter *fighter) {
+    f32 light = func_0026A220(fighter->chara);
+    s64 now;
+    s64 prev;
+    s64 begun;
+    s64 ended;
+    VuVec posA;
+    VuVec posB;
+    f32 height;
+
+    if (fighter->chara->contact.ground.flags & 0x30000065) {
+        fighter->input.unk88 &= ~0xFF00000000LL;
+    }
+    now = fighter->input.unk88;
+    prev = fighter->prevInput.unk88;
+    begun = now & ~prev;
+    ended = prev & ~now;
+    if (begun & FX_BIT(33)) {
+        StageFx_SetWakeLit(fighter->side, 0, light);
+    }
+    if (ended & FX_BIT(33)) {
+        StageFx_SetWakeLit(fighter->side, 1, light);
+    }
+    if (begun & FX_BIT(36)) {
+        StageFx_SetLimbDustLit(fighter->side, 0, light);
+    }
+    if (ended & FX_BIT(36)) {
+        StageFx_SetLimbDustLit(fighter->side, 1, light);
+    }
+    if (now & FX_BIT(37)) {
+        StageFx_AddHitLit(fighter->side, &fighter->chara->contact.ground.x, 2, light);
+    }
+    if (now & FX_BIT(38)) {
+        s32 isDry = 0;
+
+        height = 0.0f;
+        if (func_00276478(&height) && fighter->chara->contact.ground.y > height) {
+            isDry = 1;
+        }
+        if (isDry) {
+            StageFx_AddHitLit(fighter->side, &fighter->chara->contact.ground.x, 2, light);
+        } else {
+            StageFx_AddRingsLit(func_002112C8(fighter)->pos, &fighter->chara->contact.ground.x, fighter->side, light);
+        }
+    }
+    if (now & FX_BIT(34)) {
+        StageFx_StartTimerLit(fighter->side, light);
+    }
+    if (now & FX_BIT(35)) {
+        func_00208DE8(fighter->side, posA, NODE_FOOT_R);
+        posA[1] = fighter->chara->contact.ground.y;
+        func_00208DE8(fighter->side, posB, NODE_FOOT_L);
+        posB[1] = fighter->chara->contact.ground.y;
+        StageFx_AddStepLit(posA, func_00207EE8(fighter->side), light);
+        StageFx_AddStepLit(posB, func_00207EE8(fighter->side), light);
+    }
+}
+
+/* The burst and the sound of a hit. */
+void FighterFx_AddHitBurst(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    s32 sound = -1;
+    s32 burst = -1;
+
+    if (now & 0x200000) {
+        s32 isHeavy = 0;
+        s32 strength;
+
+        switch (func_0023F298(fighter)) {
+        case 1:
+            burst = 0;
+            break;
+        case 2:
+            burst = 1;
+            break;
+        case 3:
+            burst = 2;
+            break;
+        case 6:
+            burst = 4;
+            break;
+        case 7:
+            burst = 5;
+            break;
+        case 8:
+            burst = 6;
+            break;
+        case 11:
+            burst = func_0023F410(fighter) & 0x80 ? 0xB : 0xA;
+            break;
+        case 13:
+            burst = 0xF;
+            break;
+        case 15:
+            burst = 0x10;
+            break;
+        case 16:
+            burst = 0x11;
+            break;
+        }
+        strength = func_0023F2B8(fighter);
+        if (func_0023F410(fighter) & 0x40) {
+            isHeavy = 1;
+            if (!(FX_CHARA(fighter)->flags & CHARA_FLAG_2) || !(FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
+                isHeavy = 0;
+            }
+            if (func_0023EFB8(fighter) & 0x2000) {
+                isHeavy = 0;
+            }
+        }
+        if (isHeavy) {
+            sound = strength < 5 ? 0x4D : 0x36;
+        } else {
+            switch (strength) {
+            case 1:
+                sound = func_002129F0(2) + 2;
+                break;
+            case 2:
+                sound = 0x19;
+                break;
+            case 3:
+                sound = 0x22;
+                break;
+            case 4:
+                sound = 0x45;
+                break;
+            case 5:
+                sound = func_002129F0(2) + 9;
+                break;
+            case 6:
+                sound = 0x25;
+                break;
+            case 7:
+                sound = 0x26;
+                break;
+            case 8:
+                sound = 0x27;
+                break;
+            case 9:
+                sound = 0x49;
+                break;
+            case 10:
+                sound = 0x4E;
+                break;
+            case 11:
+                sound = 0x50;
+                break;
+            case 12:
+                sound = 0x4F;
+                break;
+            }
+        }
+    }
+    if (now & 0x400000) {
+        burst = 8;
+        if (func_0023F2B8(fighter) < 5) {
+            sound = func_002129F0(2) + 4;
+        } else {
+            sound = func_002129F0(2) + 0xC;
+        }
+    }
+    if (now & 0x2000000) {
+        burst = 0xD;
+        sound = 0x24;
+    }
+    if (now & 0x10000000) {
+        burst = 9;
+        sound = 0x42;
+    }
+    if (now & 0x4000000) {
+        if (func_0023F298(fighter) < 6) {
+            burst = 3;
+            sound = func_002129F0(2) + 0xC;
+        } else {
+            burst = 7;
+            sound = 0x24;
+        }
+    }
+    if (burst >= 0) {
+        if (now & 0xE0000000LL) {
+            VuVec pos;
+            VuVec other;
+            f32 dist;
+
+            func_002107B0(fighter, other);
+            dist = func_00210D10(fighter);
+            pos[0] = other[0] - sinf(func_002112C8(fighter)->unkB4) * dist;
+            pos[1] = func_002112C8(fighter)->pos[1];
+            dist = func_00210D10(fighter);
+            pos[2] = other[2] - cosf(func_002112C8(fighter)->unkB4) * dist;
+            pos[3] = 1.0f;
+            if (now & 0x40000000) {
+                pos[1] -= func_00207EE8(fighter->side) * 0.5f;
+            } else if (now & 0x80000000LL) {
+                pos[1] -= func_00207EE8(fighter->side);
+            }
+            CharaBurst_Start(burst, pos, fighter->side);
+        } else {
+            s32 order[8] = { 0x800, 0x100, 0x400, 0x80, 0x20, 8, 0x10, 4 };
+            s32 nodes = fighter->chara->attack.nodes;
+            s32 bit;
+            s32 i;
+
+            for (i = 0; i < 8; i++) {
+                bit = nodes & order[i];
+                if (bit) {
+                    break;
+                }
+            }
+            if (!bit) {
+                for (i = 0; i < 0x13; i++) {
+                    bit = nodes & (1 << i);
+                    if (bit) {
+                        break;
+                    }
+                }
+            }
+            if (bit) {
+                VuVec at;
+                VuVec plane;
+                VuVec front;
+                VuVec move;
+                f32 dist;
+
+                func_00208DE8(fighter->side, at, func_0025FC68(bit));
+                plane[0] = sinf(func_002112C8(fighter)->unk10[1]);
+                plane[1] = 0.0f;
+                plane[2] = cosf(func_002112C8(fighter)->unk10[1]);
+                sceVu0ScaleVector(move, plane, 5.0f);
+                sceVu0AddVector(front, func_002112C8(fighter)->pos, move);
+                plane[3] = -sceVu0InnerProduct(plane, front);
+                dist = sceVu0InnerProduct(plane, at) + plane[3];
+                if (dist < 0.0f) {
+                    sceVu0ScaleVector(move, plane, -dist);
+                    sceVu0AddVector(at, at, move);
+                }
+                at[3] = 1.0f;
+                CharaBurst_Start(burst, at, fighter->side);
+            }
+        }
+    }
+    if (sound >= 0) {
+        func_0020FC38(fighter, sound);
+    }
+}
+
+void FighterFx_AddBurst12(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x1000000) {
+        VuVec pos;
+
+        func_00208DE8(fighter->side, pos, NODE_2E);
+        CharaBurst_Start(0x12, pos, fighter->side);
+        func_0020FC38(fighter, 0x46);
+    }
+}
+
+void FighterFx_AddBurstD(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x8000000) {
+        VuVec pos;
+
+        func_00208DE8(fighter->side, pos, NODE_2E);
+        CharaBurst_Start(0xD, pos, fighter->side);
+        func_0020FC38(fighter, 0xA);
+    }
+}
+
+void FighterFx_StartTwinFx(Fighter *fighter) {
+    if (fighter->input.unk88 & FX_BIT(41)) {
+        s32 color = 0;
+
+        if (FX_CHARA(fighter)->num != 0x27) {
+            color = FX_CHARA(fighter)->num == 0x28;
+        }
+        TwinFx_Start(fighter->side, color);
+    }
+}
+
+void FighterFx_StartBodyRing(Fighter *fighter) {
+    if (fighter->input.unk88 & FX_BIT(42)) {
+        func_00210618(fighter, 0x3C25);
+        BodyRing_Start(fighter->side);
+    }
+}
+
+/* Character 0x2E: what flies around it, flickering while something hits it (guess). */
+void FighterFx_UpdateSideSwarm(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+    u8 isOn = 0;
+
+    if (FX_CHARA(fighter)->num == 0x2E) {
+        if (now & FX_BIT(43)) {
+            isOn = 1;
+        } else if (!(now & FX_BIT(44))) {
+            if (func_00211310(fighter, 0, 2)) {
+                isOn = func_00212900() & 3 ? fighter->unk908 : fighter->unk908 ^ 1;
+                if (func_00211310(fighter, 0, 0x100)) {
+                    isOn = 0;
+                }
+            }
+        }
+        if (isOn) {
+            if (!fighter->unk908) {
+                SideSwarm_Start(fighter->side);
+            }
+            fighter->unk908 = 1;
+        } else {
+            if (fighter->unk908 == 1) {
+                SideSwarm_Stop(fighter->side);
+            }
+            fighter->unk908 = 0;
+        }
+    }
+}
+
+void FighterFx_UpdateSolarFlare(Fighter *fighter) {
+    s64 now = fighter->input.unk88;
+
+    if (now & FX_BIT(56)) {
+        SolarFlare_Start(fighter->side);
+    }
+    if (now & FX_BIT(57)) {
+        SolarFlare_End();
+    }
+}
+
+/* Hits of a throw or a sequence: burst, sound and shaking (guess). */
+void FighterFx_AddMotionBurst(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 0x100)) {
+        s32 isShown = 1;
+
+        if (FX_CHARA(fighter)->flags & CHARA_FLAG_2) {
+            VuVec pos;
+
+            func_00208DE8(fighter->side, pos, func_0025FC68(func_0025FC20(fighter->chara, 0x100)));
+            CharaBurst_Start(0, pos, fighter->side);
+            func_001FBE80(fighter, 5.0f, 0.1f);
+            if ((func_0023F410(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
+                (FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
+                func_0020FC38(fighter, 0x4D);
+            } else {
+                func_0020FC38(fighter, func_002129F0(2) + 2);
+            }
+        }
+        if (func_001FA3A8(func_001FA390(fighter)) & MOTION_ON_OTHER) {
+            Fighter *other = func_00211288(func_00210DD8(fighter));
+
+            if (func_0020A700(other->side)) {
+                if (func_002411E0(other, func_00212320(other)) & 0x20000000) {
+                    isShown = 0;
+                } else {
+                    isShown = 1;
+                }
+            }
+            if (isShown) {
+                func_00212DD8(fighter, 0);
+            }
+        } else {
+            if (func_0020A700(fighter->side)) {
+                if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000000) {
+                    isShown = 0;
+                } else {
+                    isShown = 1;
+                }
+            }
+            if (isShown) {
+                func_00212DD8(func_00211288(func_00210DD8(fighter)), 0);
+            }
+        }
+    }
+    if (HAS_MARK(fighter->chara, 0x80)) {
+        s32 isShown = 1;
+
+        if (FX_CHARA(fighter)->flags & CHARA_FLAG_2) {
+            VuVec pos;
+
+            func_00208DE8(fighter->side, pos, func_0025FC68(func_0025FC20(fighter->chara, 0x80)));
+            CharaBurst_Start(6, pos, fighter->side);
+            func_001FBE80(fighter, 10.0f, 0.2f);
+        }
+        if ((func_0023F410(fighter) & 0x40) && (FX_CHARA(fighter)->flags & CHARA_FLAG_2) &&
+            (FX_CHARA(fighter)->flags & CHARA_FLAG_20)) {
+            func_0020FC38(fighter, 0x36);
+        } else {
+            func_0020FC38(fighter, 0x49);
+        }
+        if (func_001FA3A8(func_001FA390(fighter)) & MOTION_ON_OTHER) {
+            Fighter *other = func_00211288(func_00210DD8(fighter));
+
+            if (func_0020A700(other->side)) {
+                if (func_002411E0(other, func_00212320(other)) & 0x20000000) {
+                    isShown = 0;
+                } else {
+                    isShown = 1;
+                }
+            }
+            if (isShown) {
+                func_00212DD8(fighter, 1);
+            }
+        } else {
+            if (func_0020A700(fighter->side)) {
+                if (func_002411E0(fighter, func_00212320(fighter)) & 0x20000000) {
+                    isShown = 0;
+                } else {
+                    isShown = 1;
+                }
+            }
+            if (isShown) {
+                func_00212DD8(func_00211288(func_00210DD8(fighter)), 1);
+            }
+        }
+    }
+}
+
+void FighterFx_StartMotionSpark(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, FX_BIT(42))) {
+        BodySpark_Start(fighter->side, 0);
+    }
+}
+
+void func_00205E68(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 0x2000000)) {
+        func_002113C0(fighter, 9, 0x100000, 1);
+    }
+    if (HAS_MARK(fighter->chara, 0x4000000)) {
+        func_002113C0(fighter, 9, 0x100000, 0);
+    }
+}
+
+/* The sounds of a motion. */
+void FighterFx_PlayMotionSounds(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 0x10)) {
+        func_0020FC38(fighter, func_002129F0(3) + 0x28);
+    }
+    if (HAS_MARK(fighter->chara, 0x10000000)) {
+        func_0020FC38(fighter, 0x1E);
+    }
+    if (HAS_MARK(fighter->chara, 0x20000000)) {
+        func_0020FC38(fighter, func_002129F0(2));
+    }
+    if (HAS_MARK(fighter->chara, 0x40000000)) {
+        func_0020FC38(fighter, func_002129F0(3) + 6);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(35))) {
+        func_0020FC38(fighter, 0x20);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(36))) {
+        func_0020FC38(fighter, 0x4D);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(37))) {
+        func_0020FC38(fighter, 0x25);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(38))) {
+        s32 sound = 0x33;
+
+        if (func_0023F410(fighter) & 0x8000) {
+            sound = 0xB;
+        }
+        func_0020FC38(fighter, sound);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(40))) {
+        func_0020FC38(fighter, 0x30);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(41))) {
+        Voice_Play(0x3C26, VOICE_VOLUME);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(55))) {
+        Voice_Play(0x3C28, VOICE_VOLUME);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(47))) {
+        func_0020FC38(fighter, 0x48);
+    }
+    if (HAS_MARK(fighter->chara, 2)) {
+        if (!func_00211310(fighter, 4, 1) || func_00211310(fighter, 4, 8)) {
+            s32 sound = func_00203D70(func_0023F2B8(fighter));
+
+            if (sound >= 0) {
+                func_0020FC38(fighter, sound);
+            }
+        }
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(48))) {
+        func_0020FC38(fighter, 0x12);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(49))) {
+        func_0020FC38(fighter, 0x18);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(50))) {
+        func_0020FC38(fighter, 0x2C);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(51))) {
+        func_0020FC38(fighter, 0x1F);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(52))) {
+        func_0020FC38(fighter, 0x31);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(53))) {
+        func_0020FC38(fighter, func_002129F0(2) + 4);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(31))) {
+        func_002100C0(fighter, func_002129F0(2));
+    }
+}
+
+void func_00206240(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, FX_BIT(46))) {
+        func_001FBE80(fighter, 3.0f, 0.3f);
+    }
+}
+
+void FighterFx_ShakePad(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, FX_BIT(45))) {
+        func_00212AA0(fighter, 1.0f, 0.2f);
+    }
+}
+
+void func_002062F0(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, FX_BIT(56))) {
+        func_00267550(fighter->chara, 0, 0);
+        func_00267550(fighter->chara, 0xE, 0);
+        func_002113C0(fighter, 2, 0x200000, 1);
+        func_002113C0(fighter, 2, 0x400000, 0);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(57))) {
+        func_00267550(fighter->chara, 0, 0);
+        func_00267550(fighter->chara, 0xC, 0);
+        func_002113C0(fighter, 2, 0x200000, 0);
+        func_002113C0(fighter, 2, 0x400000, 1);
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(58))) {
+        func_00267550(fighter->chara, 0, 0);
+        func_002113C0(fighter, 2, 0x200000, 0);
+        func_002113C0(fighter, 2, 0x400000, 0);
+    }
+}
+
+void func_00206420(Fighter *fighter) {
+    if (fighter->input.unk88 & 0x800000) {
+        func_002667E8(fighter->chara);
+    }
+}
+
+void func_00206450(Fighter *fighter) {
+    s32 value = 0;
+
+    if (fighter->input.unk88 & 0x40000) {
+        s32 now = fighter->unk9B0 * 30000.0f;
+
+        if (now >= 30000) {
+            now = 29999;
+        }
+        if (now > 0) {
+            value = now;
+        }
+    }
+    if (!func_00211310(fighter, 0, 0x800)) {
+        s32 min = func_00202E80(fighter)->unk1C;
+
+        if (value < min) {
+            value = min;
+        }
+    }
+    if (value > 0) {
+        func_002668D0(fighter->chara, value, 30000);
+    }
+}
+
+void FighterFx_UpdateCharaFlags(Fighter *fighter) {
+    if (HAS_MARK(fighter->chara, 0x20)) {
+        FX_CHARA(fighter)->flags |= CHARA_FLAG_20;
+    }
+    if (HAS_MARK(fighter->chara, 0x40)) {
+        FX_CHARA(fighter)->flags &= ~CHARA_FLAG_20;
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(43))) {
+        FX_CHARA(fighter)->flags |= CHARA_FLAG_40;
+    }
+    if (HAS_MARK(fighter->chara, FX_BIT(44))) {
+        FX_CHARA(fighter)->flags &= ~CHARA_FLAG_40;
+    }
+}
+
+void func_002065B8(Fighter *fighter) {
+    if (!func_0020A9C0(fighter->side)) {
+        return;
+    }
+    switch (func_00241C50(fighter, func_00212320(fighter))) {
+    case 0x16:
+    case 0x17:
+        if (HAS_MARK(fighter->chara, 0x400)) {
+            func_0020C9F8(fighter->side, 1);
+        }
+        break;
+    }
+}
+
+/* Splashes when it enters or leaves the water, and the wake behind it. */
+void FighterFx_UpdateWater(Fighter *fighter) {
+    s32 isFast = 0;
+    u8 isChanged = func_00211310(fighter, 0, 0x100) ^ func_00211328(fighter, 0, 0x100);
+
+    if (isChanged == 1 && !func_00211310(fighter, 1, 0x20000)) {
+        VuVec pos;
+        f32 height;
+
+        if (func_00276478(&height)) {
+            pos[0] = func_002112C8(fighter)->pos[0];
+            pos[1] = height;
+            pos[2] = func_002112C8(fighter)->pos[2];
+            pos[3] = 1.0f;
+            Water_AddSplash(fighter->side, pos, func_002112C8(fighter)->unk50[1], 0);
+            if (func_00211310(fighter, 0, 0x100)) {
+                func_0020FC38(fighter, 0x3A);
+            } else {
+                func_0020FC38(fighter, 0x3B);
+            }
+            if (func_00211310(fighter, 0, 0x100)) {
+                Bubble_StartBurst(fighter->side);
+            }
+        }
+    }
+    if (func_00211310(fighter, 0, 0x200)) {
+        f32 x = func_002112C8(fighter)->unk50[0];
+        f32 z = func_002112C8(fighter)->unk50[2];
+
+        if (sqrtf(x * x + z * z) > 6.481481f) {
+            isFast = 1;
+        }
+    }
+    if (isFast) {
+        Water_SetWake(fighter->side, 0);
+    } else {
+        Water_SetWake(fighter->side, 1);
+    }
+}
+
+/* What trails behind a limb during a strike. */
+void FighterFx_UpdateLimbFx(Fighter *fighter) {
+    if (!(func_001FA3A8(func_001FA390(fighter)) & MOTION_8) || (func_00210D98(fighter) & 0x80)) {
+        return;
+    }
+    if (HAS_MARK(fighter->chara, 0x20000)) {
+        FxNode *node = func_00269A40(fighter->chara, func_0025FC68(func_0025FC20(fighter->chara, 0x20000)));
+        s32 color;
+
+        if (func_0023F430(fighter) & 0x80) {
+            color = 0;
+        } else {
+            color = 1;
+        }
+        LimbFx_Start(node->pos, func_002112C8(fighter)->unk20, color, fighter->side);
+    }
+    if (func_001FA308(fighter) > func_0025FD60(fighter->chara, 0x20000, 0, 0) &&
+        func_001FA308(fighter) < func_0025FD60(fighter->chara, 0x40000, 0, 1)) {
+        func_0020FC38(fighter, 0x51);
+    }
+    if (HAS_MARK(fighter->chara, 0x40000)) {
+        LimbFx_Stop(fighter->side);
+        func_0020FC38(fighter, 0x52);
+    }
+}
+
+void func_00206958(Fighter *fighter, u64 bits) {
+    fighter->input.unk88 |= bits;
+}
+
+void func_00206968(Fighter *fighter) {
+    func_00203DE0(fighter);
+    FighterFx_UpdateAura(fighter);
+    FighterFx_UpdateDashAura(fighter);
+    FighterFx_UpdateBodyStreaks(fighter);
+    FighterFx_UpdateBurstStreaks(fighter);
+    FighterFx_FireShot(fighter);
+    FighterFx_StartCharge(fighter);
+    FighterFx_FireBlasts(fighter);
+    FighterFx_UpdateBodySpark(fighter);
+    func_00204CD8(fighter);
+    FighterFx_AddFocusLines(fighter);
+    FighterFx_UpdateDust(fighter);
+    func_00206450(fighter);
+    FighterFx_StartBodyRing(fighter);
+    FighterFx_UpdateSideSwarm(fighter);
+    FighterFx_UpdateSolarFlare(fighter);
+    FighterFx_AddMotionBurst(fighter);
+    FighterFx_StartMotionSpark(fighter);
+    func_00205E68(fighter);
+    FighterFx_PlayMotionSounds(fighter);
+    func_00206240(fighter);
+    FighterFx_ShakePad(fighter);
+    func_002062F0(fighter);
+    FighterFx_UpdateCharaFlags(fighter);
+    func_002065B8(fighter);
+    FighterFx_UpdateWater(fighter);
+    FighterFx_UpdateLimbFx(fighter);
+}
+
+void func_00206A58(Fighter *fighter) {
+    FighterFx_AddHitBurst(fighter);
+    FighterFx_AddBurst12(fighter);
+    FighterFx_AddBurstD(fighter);
+    func_00206420(fighter);
+    FighterFx_StartTwinFx(fighter);
+}
+
+/* The same marks for a character that is not in the fight at this moment (guess): only flags, sounds and voices. */
+void func_00206A98(Chara *chara, Fighter *fighter) {
+    VuVec pos;
+    s32 flags;
+    s32 line;
+
+    if (HAS_MARK(chara, 0x2000000)) {
+        ((FxChara *)chara)->flags &= ~CHARA_FLAG_2;
+    }
+    if (HAS_MARK(chara, 0x4000000)) {
+        ((FxChara *)chara)->flags |= CHARA_FLAG_2;
+    }
+    if (HAS_MARK(chara, 0x20)) {
+        ((FxChara *)chara)->flags |= CHARA_FLAG_20;
+    }
+    if (HAS_MARK(chara, 0x40)) {
+        ((FxChara *)chara)->flags &= ~CHARA_FLAG_20;
+    }
+    if (HAS_MARK(chara, FX_BIT(43))) {
+        ((FxChara *)chara)->flags |= CHARA_FLAG_40;
+    }
+    if (HAS_MARK(chara, FX_BIT(44))) {
+        ((FxChara *)chara)->flags &= ~CHARA_FLAG_40;
+    }
+    sceVu0CopyVector(pos, chara->coord.pos);
+    if (HAS_MARK(chara, 0x10)) {
+        func_00210000(pos, rand() % 3 + 0x28);
+    }
+    if (HAS_MARK(chara, 0x10000000)) {
+        func_00210000(pos, 0x1E);
+    }
+    if (HAS_MARK(chara, 0x20000000)) {
+    }
+    if (HAS_MARK(chara, 0x40000000)) {
+    }
+    if (HAS_MARK(chara, FX_BIT(35))) {
+        func_00210000(pos, 0x20);
+    }
+    if (HAS_MARK(chara, FX_BIT(36))) {
+        func_00210000(pos, 0x4D);
+    }
+    if (HAS_MARK(chara, FX_BIT(37))) {
+        func_00210000(pos, 0x25);
+    }
+    if (HAS_MARK(chara, FX_BIT(38))) {
+        func_00210000(pos, 0x33);
+    }
+    if (HAS_MARK(chara, FX_BIT(40))) {
+        func_00210000(pos, 0x30);
+    }
+    if (HAS_MARK(chara, FX_BIT(47))) {
+        func_00210000(pos, 0x48);
+    }
+    if (HAS_MARK(chara, FX_BIT(31))) {
+        func_002102B0(pos, rand() % 2, 200.0f, 1500.0f);
+    }
+    line = -1;
+    flags = func_001FA3A8(func_001FA390(fighter));
+    if (flags & 0x20000000) {
+        line = 0x53;
+    }
+    if (flags & 0x40000000) {
+        line = 0x55;
+    }
+    if (flags & 0x4000000) {
+        line = 0x57;
+    }
+    if (flags & 0x8000000) {
+        line = 0x59;
+    }
+    if (flags & 0x10000000) {
+        line = 0x5B;
+    }
+    if (line >= 0) {
+        if (HAS_MARK(chara, 0x8000)) {
+            AdxSe_Play(fighter->side, FX_CHARA(fighter)->num, line, 0, 0);
+        }
+        if (HAS_MARK(chara, FX_BIT(39))) {
+            AdxSe_Play(fighter->side, FX_CHARA(fighter)->num, line + 1, 0, 0);
+        }
+    }
+    if (func_001FA390(fighter) == 0x1B6) {
+        line = -1;
+        if (HAS_MARK(chara, 0x8000)) {
+            line = 0x62;
+        }
+        if (HAS_MARK(chara, FX_BIT(39))) {
+            line = 0x63;
+        }
+        if (line >= 0) {
+            AdxSe_Play(fighter->side, ((FxChara *)chara)->num, line, 0, 0);
+            func_00267550(chara, 2, line);
+        }
+    }
+}

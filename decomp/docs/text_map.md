@@ -211,6 +211,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1F9A20 | 0x1FA3D0 | `src/battle/fighter_motion.c` (the motions of a fighter) |
 | 0x1FA3D0 | 0x1FCE88 | `src/battle/fighter_view.c` (the camera behind a fighter: place, shaking, flights) |
 | 0x1FCE88 | 0x1FF9F0 | `src/battle/fighter_hit.c` (what a hit does to both fighters; its beginning is a guess) |
+| 0x203E58 | 0x206E60 | `src/battle/fighter_fx.c` (starts and ends the effects of what the fighters do) |
 
 ## Landmarks in the game's code
 
