@@ -1,0 +1,268 @@
+#ifndef BATTLE_FIGHTER_H
+#define BATTLE_FIGHTER_H
+
+#include "battle/battle_work.h"
+#include "battle/chara.h"
+#include "sys/vu0.h"
+
+/* The fighters in play, see src/battle/fighter.c. */
+
+/* The strength of a fighter. */
+typedef struct {
+    s32 health;
+    s32 healthMax;
+    s32 unk8;
+    s32 ki; /* guess */
+    s32 kiMax;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    u8 unk28;
+    u8 unk29;
+    u8 unk2A;
+    u8 unk2B;
+    u8 unk2C;
+    s32 unk30[5];
+    u8 unk44[4];
+} FighterGauge; /* 0x48 */
+
+/* A fighter of the team. */
+typedef struct {
+    s32 chara; /* the number of the character and its costume (guess) */
+    s32 variant;
+    u8 unk8;
+    u8 unk9;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s64 unk28;
+    s32 unk30;
+    s32 unk34;
+    FighterGauge gauge; /* 0x38 */
+} FighterMember; /* 0x80 */
+
+/* What is added to one of its levels, twice of each kind. */
+typedef struct {
+    s8 unk0[2];
+    s8 unk2[2]; /* until its time is over */
+    s8 unk4[2];
+    s8 unk6[2];
+    s8 unk8[2];
+    s8 unkA;
+    s32 time[2]; /* 0xC */
+} FighterBonus; /* 0x14 */
+
+/* Where it is and how it moves; the last two states are kept. */
+typedef struct {
+    VuVec pos;
+    VuVec unk10;
+    u8 unk20[0x20];
+    VuVec unk40;
+    VuVec unk50;
+    u8 unk60[0x34];
+    f32 unk94;
+    u8 unk98[0x1C];
+    f32 unkB4;
+    u8 unkB8[0x1C];
+    f32 unkD4;
+    u8 unkD8[8];
+} FighterBody; /* 0xE0 */
+
+/* Attacks, counted by the kind of their number. */
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+} FighterHitCount; /* 0x28 */
+
+typedef struct {
+    u8 unk0[0x44];
+    u8 unk44[0x44];
+    s64 unk88;
+    u8 unk90[0x10];
+    u8 unkA0[0x10];
+    s32 unkB0;
+    s32 unkB4;
+    s32 unkB8;
+    s32 unkBC;
+    s32 unkC0;
+} FighterInput; /* 0xC8 */
+
+typedef struct {
+    u8 unk0[0x13C];
+    u8 unk13C[0x14];
+    f32 unk150;
+    u8 unk154[8];
+    f32 unk15C;
+    u8 unk160[0x90];
+    f32 unk1F0;
+    u8 unk1F4[0x10];
+    s32 unk204;
+    u8 unk208;
+    u8 unk209[0xA7];
+    FighterInput input; /* 0x2B0 */
+    FighterInput prevInput;
+    FighterInput oldInput; /* two pictures ago */
+    u8 unk508[8];
+    FighterBody body[3]; /* 0x510 */
+    u8 unk7B0[0x130];
+    s32 motion; /* 0x8E0 */
+    s32 nextMotion;
+    s32 oldMotion; /* guess */
+    s32 unk8EC;
+    f32 unk8F0;
+    u8 unk8F4[12]; /* one bit for each part of the model */
+    u8 unk900[0x10];
+    u8 unk910[0x40];
+    VuVec startPos; /* 0x950 */
+    VuVec startDir;
+    VuVec unk970;
+    u8 unk980[4];
+    s32 delay; /* 0x984 */
+    s32 nextDelay;
+    s32 unk98C;
+    s32 unk990;
+    s32 unk994;
+    u8 unk998[0xC];
+    s32 unk9A4;
+    u8 unk9A8[4];
+    s32 unk9AC;
+    u8 unk9B0[4];
+    s32 unk9B4;
+    u8 unk9B8[0x78];
+    u8 unkA30[0x20];
+    u8 unkA50[0x20];
+    s32 unkA70;
+    s32 unkA74;
+    s32 unkA78;
+    s32 unkA7C;
+    s32 unkA80;
+    u8 unkA84;
+    u8 unkA85;
+    f32 unkA88;
+    f32 unkA8C;
+    u8 unkA90[0x34];
+    s32 unkAC4[13];
+    FighterBonus bonus[4]; /* 0xAF8 */
+    s32 unkB48;
+    u8 unkB4C[8];
+    u8 unkB54;
+    u8 unkB55[7];
+    f32 unkB5C;
+    u8 unkB60[4];
+    f32 unkB64;
+    f32 unkB68;
+    u8 unkB6C[0xC];
+    s32 unkB78;
+    s32 unkB7C;
+    u8 unkB80[0xC];
+    s32 unkB8C;
+    s32 unkB90;
+    u8 unkB94[0x40];
+    u8 unkBD4;
+    u8 unkBD5[0xB];
+    VuVec unkBE0;
+    s32 unkBF0;
+    s32 unkBF4;
+    u8 unkBF8[8];
+    s32 unkC00;
+    s32 unkC04;
+    s32 unkC08;
+    s32 unkC0C;
+    u8 unkC10[0x40C];
+    f32 unk101C;
+    f32 unk1020;
+    u8 unk1024[0x140];
+    s32 unk1164;
+    u8 unk1168[4];
+    s32 unk116C;
+    u8 unk1170[4];
+    s32 unk1174;
+    s32 unk1178;
+    u8 unk117C[4];
+    s32 unk1180;
+    s32 memberNum;
+    s32 unk1188;
+    u8 unk118C[4];
+    FighterMember member[BATTLE_TEAM_MAX]; /* 0x1190 */
+    s32 order[BATTLE_TEAM_MAX]; /* 0x1410 */
+    s32 unk1424[2];
+    s32 unk142C;
+    u8 unk1430[4];
+    u8 unk1434;
+    u8 unk1435[3];
+    s32 unk1438; /* up to 0x1466: what it did in this battle (guess) */
+    s32 unk143C;
+    s32 unk1440;
+    s32 unk1444;
+    s32 unk1448;
+    s32 unk144C;
+    s32 unk1450;
+    s32 unk1454;
+    s32 unk1458;
+    s32 unk145C;
+    s32 unk1460;
+    u8 unk1464;
+    u8 unk1465;
+    u8 unk1466[0x42];
+    s32 unk14A8;
+    FighterHitCount hitCount[2]; /* 0x14AC: its attacks (guess), those that hit it */
+    u8 unk14FC[0x18];
+    s32 unk1514[6];
+    Chara *baseChara; /* 0x152C */
+    Chara *chara;
+    s32 side;
+    s32 unk1538;
+    s32 unk153C;
+    u32 *unk1540[3];
+    u8 unk154C[4];
+} Fighter; /* 0x1550 */
+
+typedef struct {
+    Fighter *fighter;
+    s32 num;
+    s32 flags;
+    s32 unkC;
+    s32 unk10;
+    u32 *unk14; /* parts of the battle's archive */
+    s32 unk18;
+    u32 *unk1C;
+    s32 frame; /* 0x20 */
+    s32 wait;
+    u8 unk28[8];
+    u8 unk30[0x40];
+} FighterSys; /* 0x70 */
+
+extern FighterSys *D_00387930;
+
+s32 func_001F91F8(Fighter *fighter);
+s32 func_001FA390(Fighter *fighter);
+s32 func_001FA3A8(s32 motion); /* its flags */
+FighterMember *func_00202DA0(Fighter *fighter, s32 idx);
+FighterMember *func_00202DC0(Fighter *fighter); /* the one in play */
+FighterMember *func_00202DD8(Fighter *fighter, s32 chara);
+FighterGauge *func_00202E60(Fighter *fighter, s32 idx);
+FighterGauge *func_00202E80(Fighter *fighter); /* of the one in play */
+s32 func_00203C58(Fighter *fighter, u64 mask);
+s32 func_0020A658(s32 side);
+s32 func_00211270(void); /* how many there are */
+Fighter *func_00211288(s32 side);
+FighterBody *func_002112C8(Fighter *fighter);
+s32 func_00211310(Fighter *fighter, s32 word, s32 bit);
+void func_002113C0(Fighter *fighter, s32 word, s32 bit, s32 isOn);
+s32 func_00217488(Fighter *fighter); /* what it does */
+
+#endif

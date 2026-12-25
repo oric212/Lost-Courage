@@ -350,3 +350,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - The offset is added before the index: `(gBattle->side + i)->x` instead of `gBattle->side[i].x` (`fighter.c`).
 - A global set in the delay slot of `memset`: `D = alloc(); memset(D, ...)`, not `D = memset(alloc(), ...)` (`fighter.c`).
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
+- Limiting and easing a variable matched only as macros on the variable, not as inline functions (`fighter_view.c`).
+- A compare whose result is not used: an `if`/`else` with the same statement in both arms (`fighter_view.c`).

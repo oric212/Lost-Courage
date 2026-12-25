@@ -206,7 +206,10 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1F3768 | 0x1F4278 | `src/battle/eft_tex.c` (the pictures of the effects on their way to the graphics chip) |
 | 0x1F4278 | 0x1F4AF0 | `src/battle/eft_demo.c` (the effects of the scenes 0x28E to 0x297) |
 | 0x1F4AF0 | 0x1F5958 | `src/battle/demo_shot.c` (the eleven attacks that these scenes show; perhaps a file for each) |
-| 0x1F5958 | 0x1F7FE0 | `src/battle/fighter.c` (the fighters in play; goes on behind it) |
+| 0x1F5958 | 0x1F9138 | `src/battle/fighter.c` (the fighters in play: set-up, update, end of a picture, results) |
+| 0x1F9138 | 0x1F9A20 | `src/battle/fighter_level.c` (the levels of a fighter and what is added to them) |
+| 0x1F9A20 | 0x1FA3D0 | `src/battle/fighter_motion.c` (the motions of a fighter) |
+| 0x1FA3D0 | 0x1FBE80 | `src/battle/fighter_view.c` (the camera behind a fighter) |
 
 ## Landmarks in the game's code
 

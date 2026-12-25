@@ -1,0 +1,33 @@
+// The levels of a fighter and what is added to them for a time. Named after what the functions do.
+// Clear or set the bytes at 0xAF8 that are added to the levels.
+Fighter_ClearBonus4 = 0x001F9138; // type:func // guess
+Fighter_ClearBonus6 = 0x001F9168; // type:func // guess
+Fighter_ClearBonus8 = 0x001F9198; // type:func // guess
+Fighter_ClearBonusA = 0x001F91C8; // type:func // guess
+func_001F91F8 = 0x001F91F8; // type:func
+Fighter_UpdateBonus = 0x001F92A0; // type:func // guess
+Fighter_SetBonus0 = 0x001F9388; // type:func // guess
+Fighter_SetBonusA = 0x001F93C0; // type:func // guess
+Fighter_SetBonus2 = 0x001F93F8; // type:func // guess
+Fighter_SetBonus4 = 0x001F9428; // type:func // guess
+Fighter_SetBonus6 = 0x001F9460; // type:func // guess
+Fighter_SetBonus8 = 0x001F9480; // type:func // guess
+Fighter_GetBonus = 0x001F94A0; // type:func // guess
+func_001F9530 = 0x001F9530; // type:func
+func_001F9568 = 0x001F9568; // type:func
+func_001F95C0 = 0x001F95C0; // type:func
+func_001F9618 = 0x001F9618; // type:func
+func_001F9670 = 0x001F9670; // type:func
+func_001F96A8 = 0x001F96A8; // type:func
+func_001F9700 = 0x001F9700; // type:func
+func_001F9758 = 0x001F9758; // type:func
+func_001F97A8 = 0x001F97A8; // type:func
+func_001F97F8 = 0x001F97F8; // type:func
+func_001F9848 = 0x001F9848; // type:func
+func_001F9898 = 0x001F9898; // type:func
+func_001F98D0 = 0x001F98D0; // type:func
+func_001F9908 = 0x001F9908; // type:func
+func_001F9940 = 0x001F9940; // type:func
+func_001F9978 = 0x001F9978; // type:func
+func_001F99B0 = 0x001F99B0; // type:func
+func_001F99E8 = 0x001F99E8; // type:func

@@ -1,15 +1,9 @@
 #include "common.h"
-#include "battle/eft_task.h"
-#include "battle/focus_lines.h"
-#include "battle/shot.h"
-#include "sys/lib.h"
-#include "sys/vu0.h"
-
-#include "common.h"
 #include "battle/battle_scene.h"
 #include "battle/battle_state.h"
 #include "battle/battle_work.h"
 #include "battle/chara.h"
+#include "battle/fighter.h"
 #include "battle/stg_col.h"
 #include "game/game_work.h"
 #include "game/save_data.h"
@@ -27,161 +21,6 @@
 
 #define BATTLE_FLAG_2000 0x2000
 #define BATTLE_FLAGS_NO_TIME 0x3800 /* the clock of the fight stands still (guess) */
-
-/* The strength of a fighter. */
-typedef struct {
-    s32 health;
-    s32 healthMax;
-    s32 unk8;
-    s32 ki; /* guess */
-    s32 kiMax;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    u8 unk28;
-    u8 unk29[3];
-    u8 unk2C;
-} FighterGauge; /* 0x30 */
-
-/* A fighter of the team. */
-typedef struct {
-    s32 chara; /* the number of the character and its costume (guess) */
-    s32 variant;
-    u8 unk8;
-    u8 unk9;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s64 unk28;
-    s32 unk30;
-    s32 unk34;
-    FighterGauge gauge; /* 0x38 */
-    u8 unk68[0x18];
-} FighterMember; /* 0x80 */
-
-/* Where it is and how it moves; the last two states are kept. */
-typedef struct {
-    VuVec pos;
-    VuVec unk10;
-    u8 unk20[0x94];
-    f32 unkB4;
-    u8 unkB8[0x1C];
-    f32 unkD4;
-    u8 unkD8[8];
-} FighterBody; /* 0xE0 */
-
-typedef struct {
-    u8 unk0[0x44];
-    u8 unk44[0x44];
-    s64 unk88;
-    u8 unk90[0x10];
-    u8 unkA0[0x10];
-    s32 unkB0;
-    s32 unkB4;
-    s32 unkB8;
-    s32 unkBC;
-    s32 unkC0;
-} FighterInput; /* 0xC8 */
-
-typedef struct {
-    u8 unk0[0x13C];
-    u8 unk13C[0x14];
-    f32 unk150;
-    u8 unk154[8];
-    f32 unk15C;
-    u8 unk160[0x90];
-    f32 unk1F0;
-    u8 unk1F4[0x10];
-    s32 unk204;
-    u8 unk208;
-    u8 unk209[0xA7];
-    FighterInput input; /* 0x2B0 */
-    FighterInput prevInput;
-    u8 unk440[0xD0];
-    FighterBody body[3]; /* 0x510 */
-    u8 unk7B0[0x13C];
-    s32 unk8EC;
-    u8 unk8F0[0x20];
-    u8 unk910[0x40];
-    VuVec startPos; /* 0x950 */
-    VuVec startDir;
-    VuVec unk970;
-    u8 unk980[4];
-    s32 delay; /* 0x984 */
-    s32 nextDelay;
-    s32 unk98C;
-    s32 unk990;
-    s32 unk994;
-    u8 unk998[0xC];
-    s32 unk9A4;
-    u8 unk9A8[4];
-    s32 unk9AC;
-    u8 unk9B0[0x80];
-    u8 unkA30[0x20];
-    u8 unkA50[0x74];
-    s32 unkAC4[13];
-    u8 unkAF8[0x50];
-    s32 unkB48;
-    u8 unkB4C[0x2C];
-    s32 unkB78;
-    s32 unkB7C;
-    u8 unkB80[0xC];
-    s32 unkB8C;
-    s32 unkB90;
-    u8 unkB94[0x40];
-    u8 unkBD4;
-    u8 unkBD5[0x1F];
-    s32 unkBF4;
-    u8 unkBF8[8];
-    s32 unkC00;
-    s32 unkC04;
-    s32 unkC08;
-    s32 unkC0C;
-    u8 unkC10[0x40C];
-    f32 unk101C;
-    f32 unk1020;
-    u8 unk1024[0x15C];
-    s32 unk1180;
-    s32 memberNum;
-    s32 unk1188;
-    u8 unk118C[4];
-    FighterMember member[BATTLE_TEAM_MAX]; /* 0x1190 */
-    s32 order[BATTLE_TEAM_MAX]; /* 0x1410 */
-    s32 unk1424[2];
-    s32 unk142C;
-    u8 unk1430[4];
-    u8 unk1434;
-    u8 unk1435[0xDF];
-    u8 unk1514[0x18];
-    Chara *baseChara; /* 0x152C */
-    Chara *chara;
-    s32 side;
-    s32 unk1538;
-    s32 unk153C;
-    u32 *unk1540[3];
-    u8 unk154C[4];
-} Fighter; /* 0x1550 */
-
-typedef struct {
-    Fighter *fighter;
-    s32 num;
-    s32 flags;
-    s32 unkC;
-    s32 unk10;
-    u32 *unk14; /* parts of the battle's archive */
-    s32 unk18;
-    u32 *unk1C;
-    s32 frame; /* 0x20 */
-    s32 wait;
-    u8 unk28[8];
-    u8 unk30[0x40];
-} FighterSys; /* 0x70 */
 
 /* Other views of shared structures. */
 typedef struct {
@@ -213,40 +52,49 @@ typedef struct {
 
 #define CHARA_STATE(fighter) ((CharaState *)(fighter)->chara)
 
-extern FighterSys *D_00387930;
+#define FIGHTERS_SWAPPED 0x1 /* FighterSys.flags */
+
+/* Another view of Chara. */
+typedef struct {
+    u8 unk0[0xAF0];
+    s32 flags;
+    u8 unkAF4[0x368];
+    u8 unkE5C;
+} CharaMarks;
+
+#define CHARA_MARKS(fighter) ((CharaMarks *)(fighter)->chara)
+
+/* What BattleResult holds behind its two words, for each side. */
+typedef struct {
+    s64 flags[2];
+    s32 unk10[4];
+    s32 unk20[2];
+    f32 health[2]; /* of the team, in percent */
+} ResultSides;
+
 extern CharaWork *D_00387A40;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
-s32 func_001F91F8(Fighter *fighter);
 void func_001F9AC8(Fighter *fighter, s32 arg1);
 void func_001F9D68(Fighter *fighter, f32 arg1);
 void func_001F9E90(Fighter *fighter);
 void func_001FA360(Fighter *fighter, f32 arg1);
 void func_001FA380(Fighter *fighter, f32 arg1);
-s32 func_001FA390(Fighter *fighter);
-s32 func_001FA3A8(s32 motion); /* its flags */
 f32 func_001FB810(Fighter *fighter);
 void func_001FB830(Fighter *fighter);
 void func_001FBEB0(Fighter *fighter);
 void func_00201F90(void);
 void func_00202078(Fighter *fighter);
-FighterMember *func_00202DA0(Fighter *fighter, s32 idx);
-FighterMember *func_00202DC0(Fighter *fighter); /* the one in play */
-FighterMember *func_00202DD8(Fighter *fighter, s32 chara);
-FighterGauge *func_00202E60(Fighter *fighter, s32 idx);
-FighterGauge *func_00202E80(Fighter *fighter); /* of the one in play */
 s32 func_00202FC8(Fighter *fighter, s32 chara);
 void func_00203040(Fighter *fighter, s32 chara);
 s32 func_00203188(Fighter *fighter);
 void func_002037C8(Fighter *fighter, s32 value);
 void func_00203810(Fighter *fighter, s32 value);
-s32 func_00203C58(Fighter *fighter, u64 mask);
 void func_00206968(Fighter *fighter);
 void func_00206EA0(Fighter *fighter);
 void func_00206F18(Fighter *fighter);
 void func_00207340(Fighter *fighter, s32 side);
 void func_00207630(Fighter *fighter, s32 side);
-s32 func_0020A658(s32 side);
 void func_0020D450(Fighter *fighter);
 void func_0020D860(Fighter *fighter);
 void func_0020DBC0(Fighter *fighter);
@@ -260,11 +108,6 @@ void func_0020E9A0(Fighter *fighter, f32 *pos, f32 *dir, s32 step);
 void func_0020F9D8(void);
 void func_00211028(Fighter *fighter);
 f32 func_002111E8(f32 angle);
-s32 func_00211270(void); /* how many there are */
-Fighter *func_00211288(s32 side);
-FighterBody *func_002112C8(Fighter *fighter);
-s32 func_00211310(Fighter *fighter, s32 word, s32 bit);
-void func_002113C0(Fighter *fighter, s32 word, s32 bit, s32 isOn);
 void func_002115D0(Fighter *fighter);
 void func_00211688(Fighter *fighter, s32 arg1);
 void func_00211908(Fighter *fighter);
@@ -279,7 +122,6 @@ void func_00212DB0(void);
 void func_00214A08(Fighter *fighter);
 void func_00216990(Fighter *fighter);
 void func_00216CF0(Fighter *fighter);
-s32 func_00217488(Fighter *fighter); /* what it does */
 void func_0023DE40(Fighter *fighter);
 s32 func_0023F498(Fighter *fighter);
 s32 func_0023F520(Fighter *fighter);
@@ -295,6 +137,30 @@ void func_00260D48(Chara *chara);
 void func_0026A360(Chara *chara, f32 *arg1);
 void func_0026A3B0(Chara *chara);
 void BodyHit_Update(void);
+void Fighter_UpdateShown(void);
+void Fighter_ClearBonusA(Fighter *fighter);
+void Fighter_SetBonusA(Fighter *fighter, s32 idx, s32 value, s32 isAdded);
+void func_001FBF58(Fighter *fighter);
+void func_00202BC8(void);
+void func_00206A58(Fighter *fighter);
+void func_00206F90(Fighter *fighter);
+s32 func_0020A700(s32 side);
+void func_0020EB10(Fighter *fighter, f32 *pos, s32 arg2, s32 arg3);
+void func_0020EB80(Fighter *fighter, f32 *pos, s32 arg2);
+void func_0020FCB0(Fighter *fighter);
+void func_0020FF28(Fighter *fighter);
+void func_00210110(Fighter *fighter);
+void func_00210360(Fighter *fighter);
+void func_00210410(Fighter *fighter);
+void func_00210670(Fighter *fighter);
+s32 func_00210DD8(Fighter *fighter); /* side of the other one */
+void func_00212AD8(Fighter *fighter);
+void func_00212DE0(Fighter *fighter);
+void func_00213050(Fighter *fighter);
+void func_002130B0(Fighter *fighter);
+void func_00213310(Fighter *fighter);
+void func_002134D0(Fighter *fighter);
+s32 func_0023F430(Fighter *fighter);
 
 /* Clears what belongs to one fight. */
 void Fighter_Clear(Fighter *fighter) {
@@ -1120,4 +986,315 @@ void Fighter_PostUpdate(void) {
         }
     }
     func_0020F9D8();
+}
+
+/* The last step of a picture: the state of now becomes the last one. */
+void func_001F7FE0(void) {
+    Fighter *fighter;
+    s32 i;
+
+    if (gBattle->flags & BATTLE_FLAG_100) {
+        return;
+    }
+    if (gBattle->flags & BATTLE_FLAG_2000) {
+        return;
+    }
+    func_00202BC8();
+    for (i = 0; i < func_00211270(); i++) {
+        if (!func_0020A658(i)) {
+            func_002115D0(func_00211288(i));
+        }
+    }
+    for (i = 0; i < func_00211270(); i++) {
+        if (!func_0020A658(i)) {
+            FighterBody *body;
+
+            fighter = func_00211288(i);
+            body = func_002112C8(fighter);
+            func_0020E9A0(fighter, body->pos, func_002112C8(fighter)->unk10, 6);
+        }
+    }
+    for (i = 0; i < func_00211270(); i++) {
+        if (func_0020A658(i)) {
+            continue;
+        }
+        fighter = func_00211288(i);
+        func_00206F90(fighter);
+        func_00206A58(fighter);
+        func_00212AD8(fighter);
+        func_0020EB10(fighter, func_002112C8(fighter)->unk40, 0, 1);
+        func_0020EB80(fighter, func_002112C8(fighter)->unk50, 0);
+        if (func_00202E80(fighter)->health < 20000) {
+            func_00202E80(fighter)->unk2B = 1;
+            if (func_00211310(fighter, 6, 0x10) && !func_00202E80(fighter)->unk28) {
+                func_00202E80(fighter)->unk28 = 1;
+                CHARA_MARKS(fighter)->flags |= 0x10000000;
+            }
+            if (!(func_0023F430(fighter) & 0x80) && fighter->unkAC4[5] <= 0 && fighter->unkAC4[6] <= 0 &&
+                !func_00211310(fighter, 0, 0x800)) {
+                func_00202E80(fighter)->unk29 = 1;
+            } else {
+                func_00202E80(fighter)->unk29 = 0;
+            }
+        } else {
+            func_00202E80(fighter)->unk29 = 0;
+            func_00202E80(fighter)->unk2B = 0;
+        }
+        func_002113C0(fighter, 11, 0x3F, 0);
+        fighter->body[2] = fighter->body[1];
+        fighter->oldInput = fighter->prevInput;
+    }
+    for (i = 0; i < func_00211270(); i++) {
+        if (func_0020A658(i)) {
+            continue;
+        }
+        fighter = func_00211288(i);
+        if (func_00211310(fighter, 6, 2)) {
+            if (!func_00211310(fighter, 9, 0x100000)) {
+                if (func_0020A700(fighter->side)) {
+                    func_0020EB10(fighter, func_00211288(func_00210DD8(fighter))->unkBE0, 1, 3);
+                } else {
+                    func_0020EB10(fighter, func_00211288(func_00210DD8(fighter))->unkBE0, 1, 4);
+                }
+            } else {
+                sceVu0CopyVector(func_00211288(func_00210DD8(fighter))->unkBE0, D_00344BE0);
+            }
+        } else {
+            sceVu0CopyVector(func_00211288(func_00210DD8(fighter))->unkBE0, D_00344BE0);
+        }
+        func_001FBF58(fighter);
+    }
+}
+
+/* Updates what follows from the fighters' state; while the fight stands still, only the part that goes on. */
+void func_001F8420(void) {
+    Fighter *fighter;
+    s32 i;
+
+    if (gBattle->flags & BATTLE_FLAG_100) {
+        for (i = 0; i < func_00211270(); i++) {
+            func_0020FF28(func_00211288(i));
+        }
+        return;
+    }
+    if (gBattle->flags & BATTLE_FLAG_2000) {
+        for (i = 0; i < func_00211270(); i++) {
+            func_0020FF28(func_00211288(i));
+        }
+        return;
+    }
+    for (i = 0; i < func_00211270(); i++) {
+        if (func_0020A658(i)) {
+            func_0020FF28(func_00211288(i));
+            continue;
+        }
+        fighter = func_00211288(i);
+        func_0020FCB0(fighter);
+        func_00210110(fighter);
+        func_00210670(fighter);
+        func_00210360(fighter);
+        func_00210410(fighter);
+        func_00212DE0(fighter);
+        func_00213050(fighter);
+        func_002130B0(fighter);
+        func_00213310(fighter);
+        func_002134D0(fighter);
+        if (func_00211310(fighter, 6, 8) || fighter->unkB78 > 0) {
+            CHARA_MARKS(fighter)->flags |= 0x2000000;
+        } else {
+            CHARA_MARKS(fighter)->flags &= ~0x2000000;
+        }
+        Fighter_ClearBonusA(fighter);
+        if (func_00202E80(fighter)->unk2C) {
+            CHARA_MARKS(fighter)->unkE5C = 1;
+            Fighter_SetBonusA(fighter, 0, -10, 1);
+            Fighter_SetBonusA(fighter, 1, -10, 1);
+            Fighter_SetBonusA(fighter, 2, -10, 1);
+            Fighter_SetBonusA(fighter, 3, -10, 1);
+        } else {
+            CHARA_MARKS(fighter)->unkE5C = 0;
+        }
+        if (D_00387930->flags & FIGHTERS_FLAG_8) {
+            Fighter_SetBonusA(fighter, 2, -20, 1);
+        }
+        if (func_00211310(fighter, 9, 0x20000000)) {
+            CHARA_MARKS(fighter)->flags |= 0x8000000;
+        } else {
+            CHARA_MARKS(fighter)->flags &= ~0x8000000;
+        }
+        if (func_00203C58(fighter, 0x40000000000)) {
+            CHARA_MARKS(fighter)->flags |= 0x80;
+        } else {
+            CHARA_MARKS(fighter)->flags &= ~0x80;
+        }
+    }
+    Fighter_UpdateShown();
+}
+
+/* Has no effect: what its loop did is gone. */
+void func_001F86F8(void) {
+    s32 i;
+
+    if (gBattle->flags & BATTLE_FLAG_2000) {
+        return;
+    }
+    for (i = 0; i < func_00211270(); i++) {
+        if (!func_0020A658(i)) {
+            func_00211288(i);
+        }
+    }
+}
+
+#define COPY_BIT(from, bit, to) \
+    if (func_00211310(from, 16, bit)) { \
+        *flags |= to; \
+    }
+
+/*
+ * Notes for each side what its fighter did in the battle, and how much health the team has left.
+ * 96 of 578 instructions differ: ours keeps the addresses of the results in other registers and steps other ones.
+ */
+#ifdef NON_MATCHING
+void func_001F8760(BattleResult *result) {
+    ResultSides *sides = (ResultSides *)result->unk8;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < func_00211270(); i++) {
+        Fighter *fighter = func_00211288(i);
+        Fighter *other = func_00211288(func_00210DD8(fighter));
+        s32 sum;
+        s32 health;
+        s32 healthMax;
+        s64 *flags = &sides->flags[i];
+
+        *flags = 0;
+        COPY_BIT(other, 1, 0x1)
+        COPY_BIT(other, 2, 0x2)
+        COPY_BIT(other, 4, 0x4)
+        COPY_BIT(other, 8, 0x8)
+        COPY_BIT(other, 0x10, 0x10)
+        COPY_BIT(other, 0x20, 0x20)
+        if (func_00211310(fighter, 16, 0x40) && func_00211310(fighter, 16, 0x80) &&
+            func_00211310(fighter, 16, 0x100) && func_00211310(fighter, 16, 0x200) &&
+            func_00211310(fighter, 16, 0x400)) {
+            *flags |= 0x800;
+        }
+        COPY_BIT(fighter, 0x800, 0x2000)
+        COPY_BIT(fighter, 0x1000, 0x4000)
+        COPY_BIT(fighter, 0x2000, 0x8000)
+        COPY_BIT(fighter, 0x4000, 0x10000)
+        COPY_BIT(fighter, 0x8000, 0x20000)
+        COPY_BIT(other, 0x10000, 0x80000)
+        COPY_BIT(fighter, 0x20000, 0x800000)
+        COPY_BIT(fighter, 0x40000, 0x1000000)
+        if (!func_00211310(fighter, 16, 0x80000) && (gBattle->side + i)->memberNum > 1) {
+            sides->flags[i] |= 0x2000000;
+        }
+        if (!func_00211310(fighter, 16, 0x100000)) {
+            *flags |= 0x8000000;
+        }
+        COPY_BIT(fighter, 0x200000, 0x20000000)
+        COPY_BIT(fighter, 0x400000, 0x40000000)
+        COPY_BIT(fighter, 0x800000, 0x80000000)
+        COPY_BIT(fighter, 0x1000000, 0x100000000)
+        COPY_BIT(fighter, 0x2000000, 0x200000000)
+        COPY_BIT(fighter, 0x4000000, 0x400000000)
+        COPY_BIT(other, 0x8000000, 0x800000000)
+        COPY_BIT(fighter, 0x10000000, 0x1000000000)
+        COPY_BIT(fighter, 0x20000000, 0x2000000000)
+        COPY_BIT(fighter, 0x40000000, 0x8000000000)
+        COPY_BIT(fighter, 0x80000000, 0x10000000000)
+        if (func_00202E80(fighter)->health == 1) {
+            *flags |= 0x40;
+        }
+        if (func_00211310(fighter, 0, 0x100)) {
+            *flags |= 0x80;
+        }
+        sum = 0;
+        for (j = 0; j < fighter->memberNum; j++) {
+            for (k = 0; k < 5; k++) {
+                sum += func_00202E60(fighter, j)->unk30[k];
+            }
+        }
+        if (fighter->unk1438 > 0 && fighter->unk1448 == 0 && fighter->unk144C == 0 && sum == 0) {
+            *flags |= 0x100;
+        }
+        if (fighter->unk143C + fighter->unk1440 >= 150) {
+            *flags |= 0x200;
+        }
+        if (other->unk1440 >= 30) {
+            *flags |= 0x10000000;
+        }
+        if (fighter->unk1444 >= 5) {
+            *flags |= 0x400;
+        }
+        if (fighter->unk1454 > 0) {
+            *flags |= 0x1000;
+        }
+        if (fighter->unk1438 == 0 && fighter->unk144C == 0 && fighter->unk1448 > 0 && sum == 0) {
+            *flags |= 0x40000;
+        }
+        if (fighter->unk1438 == 0 && fighter->unk1448 == 0 && fighter->unk144C == 0 && sum > 0) {
+            *flags |= 0x100000;
+        }
+        for (j = 0; j < fighter->memberNum; j++) {
+            if (func_00202E60(fighter, j)->unk30[0] > 0 && func_00202E60(fighter, j)->unk30[1] > 0 &&
+                func_00202E60(fighter, j)->unk30[2] > 0 && func_00202E60(fighter, j)->unk30[3] > 0 &&
+                func_00202E60(fighter, j)->unk30[4] > 0) {
+                *flags |= 0x200000;
+                break;
+            }
+        }
+        if (fighter->unk1438 <= fighter->unk1450 && fighter->unk1448 == 0 && sum == 0) {
+            *flags |= 0x400000;
+        }
+        if (fighter->unk1458 > 0) {
+            *flags |= 0x4000000;
+        }
+        if (!fighter->unk1464) {
+            *flags |= 0x4000000000000;
+        }
+        if (fighter->unk1465) {
+            *flags |= 0x8000000000000;
+        }
+        sides->unk10[i] = other->unk145C;
+        sides->unk20[i] = other->unk1460;
+        health = 0;
+        healthMax = 0;
+        for (j = 0; j < fighter->memberNum; j++) {
+            health += func_00202E60(fighter, j)->health;
+            healthMax += func_00202E60(fighter, j)->healthMax;
+        }
+        sides->health[i] = (f32)health / healthMax * 100.0f;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/battle/fighter", func_001F8760);
+#endif
+
+/* Lets the players steer each other's fighter, or their own again (guess). */
+void Fighter_SwapSides(void) {
+    Fighter *fighter;
+    s32 i;
+
+    D_00387930->flags ^= FIGHTERS_SWAPPED;
+    if (D_00387930->flags & FIGHTERS_SWAPPED) {
+        for (i = 0; i < func_00211270(); i++) {
+            fighter = func_00211288(i);
+            fighter->side = i;
+            fighter->unk1538 = i ^ 1;
+            fighter->unk153C = i ^ 1;
+            func_00207340(fighter, i ^ 1);
+        }
+    } else {
+        for (i = 0; i < func_00211270(); i++) {
+            fighter = func_00211288(i);
+            fighter->side = i;
+            fighter->unk1538 = i;
+            fighter->unk153C = i;
+            func_00207340(fighter, i);
+        }
+    }
 }

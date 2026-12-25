@@ -1,0 +1,14 @@
+// The camera behind a fighter. Named after what the functions do.
+// The camera's place and angles; the results are used by the functions behind 0x1FBE80.
+FighterView_GetWay = 0x001FA3D0; // type:func // guess
+FighterView_GetPitch = 0x001FA4F0; // type:func // guess
+func_001FA588 = 0x001FA588; // type:func
+func_001FA620 = 0x001FA620; // type:func
+FighterView_UpdateHeight = 0x001FA730; // type:func // guess
+func_001FA858 = 0x001FA858; // type:func
+func_001FADF8 = 0x001FADF8; // type:func
+func_001FAFD8 = 0x001FAFD8; // type:func
+func_001FB568 = 0x001FB568; // type:func
+func_001FB6A0 = 0x001FB6A0; // type:func
+func_001FB810 = 0x001FB810; // type:func
+func_001FB830 = 0x001FB830; // type:func

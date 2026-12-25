@@ -1,0 +1,35 @@
+// The motions of a fighter. Named after what the functions do.
+func_001F9A20 = 0x001F9A20; // type:func
+func_001F9AC8 = 0x001F9AC8; // type:func
+func_001F9C10 = 0x001F9C10; // type:func
+func_001F9C90 = 0x001F9C90; // type:func
+func_001F9D10 = 0x001F9D10; // type:func
+func_001F9D68 = 0x001F9D68; // type:func
+// Bit 0x10 of word 2 and the number at 0x8E4; func_001FA0A0 calls it at the end of a motion.
+Fighter_SetNextMotion = 0x001F9D78; // type:func // guess
+func_001F9DB8 = 0x001F9DB8; // type:func
+func_001F9DF8 = 0x001F9DF8; // type:func
+func_001F9E38 = 0x001F9E38; // type:func
+func_001F9E78 = 0x001F9E78; // type:func
+func_001F9E90 = 0x001F9E90; // type:func
+func_001F9F90 = 0x001F9F90; // type:func
+// Adds the speed to the place in the motion.
+Fighter_StepMotion = 0x001F9FB0; // type:func // guess
+Fighter_StepMotionTo = 0x001FA0A0; // type:func // guess
+Fighter_StepMotionLoop = 0x001FA110; // type:func // guess
+// Compare the last and the present place in the motion with one.
+Fighter_IsMotionAtRate = 0x001FA1D0; // type:func // guess
+Fighter_IsMotionAtFrame = 0x001FA230; // type:func // guess
+Fighter_IsMotionOver = 0x001FA288; // type:func // guess
+func_001FA2E0 = 0x001FA2E0; // type:func
+func_001FA308 = 0x001FA308; // type:func
+func_001FA318 = 0x001FA318; // type:func
+func_001FA340 = 0x001FA340; // type:func
+func_001FA350 = 0x001FA350; // type:func
+func_001FA360 = 0x001FA360; // type:func
+func_001FA370 = 0x001FA370; // type:func
+func_001FA380 = 0x001FA380; // type:func
+func_001FA390 = 0x001FA390; // type:func
+Fighter_GetNextMotion = 0x001FA398; // type:func // guess
+Fighter_GetOldMotion = 0x001FA3A0; // type:func // guess
+func_001FA3A8 = 0x001FA3A8; // type:func
