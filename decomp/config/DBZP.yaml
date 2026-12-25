@@ -90,6 +90,7 @@ options:
     - config/symbols/gather_ball.txt
     - config/symbols/body_ring.txt
     - config/symbols/back_puff.txt
+    - config/symbols/streak.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

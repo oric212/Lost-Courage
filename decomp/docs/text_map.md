@@ -151,6 +151,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1A0CA8 | 0x1A13B8 | `src/battle/gather_ball.c` (the ball that shot_gather.c lets grow above a fighter) |
 | 0x1A13B8 | 0x1A1780 | `src/battle/body_ring.c` (a ring at a fighter's body for half a second) |
 | 0x1A1780 | 0x1A2208 | `src/battle/back_puff.c` (puffs that fly off behind a fighter) |
+| 0x1A2208 | 0x1A4B58 | `src/battle/streak.c` (streaks that fly out of a point, or a glow there; used by ShotFx_Update3) |
 
 ## Landmarks in the game's code
 

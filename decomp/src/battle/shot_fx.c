@@ -188,16 +188,16 @@ s32 Corona_SetDelay(void *task, f32 time);
 s32 Corona_SetRest(void *task, f32 time);
 void Corona_SetOneView(void *task);
 void Corona_SetKind(void *task, s32 isOn);
-void * func_001A4818(Fx3Param *param);
-void func_001A4888(void *task);
-void func_001A48C0(void *task);
-s32 func_001A48F8(void *task);
-void func_001A4920(void *task, f32 *pos);
-void func_001A4968(void *task, f32 *dir);
-void func_001A4A20(void *task, f32 size);
-s32 func_001A4A58(void *task, f32 time);
-void func_001A4A90(void *task, f32 time);
-void func_001A4B20(void *task, s32 isOn);
+void * Streak_Create(Fx3Param *param);
+void Streak_Stop(void *task);
+void Streak_End(void *task);
+s32 Streak_IsReady(void *task);
+void Streak_SetPos(void *task, f32 *pos);
+void Streak_SetDir(void *task, f32 *dir);
+void Streak_SetScale(void *task, f32 size);
+s32 Streak_SetDelay(void *task, f32 time);
+void Streak_SetRest(void *task, f32 time);
+void Streak_SetKind(void *task, s32 isOn);
 void * func_001B3378(Fx7Param *param);
 void func_001B33E8(void *task);
 void func_001B3440(void *task);
@@ -887,28 +887,28 @@ void ShotFx_Update3(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
         param = (Fx3Param){ side, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx3.tex, fileA, fileB };
         Vec4_Copy(param.pos, pos);
         Vec4_Copy(param.dir, dir);
-        *task = func_001A4818(&param);
-        func_001A4A58(*task, part->fadeIn);
-        func_001A4A90(*task, part->fadeOut);
-        func_001A4B20(*task, 1);
+        *task = Streak_Create(&param);
+        Streak_SetDelay(*task, part->fadeIn);
+        Streak_SetRest(*task, part->fadeOut);
+        Streak_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale + 1.0f, pos);
             at[3] = 1.0f;
-            func_001A4920(*task, at);
+            Streak_SetPos(*task, at);
         }
         if (what & FX_SIZE) {
-            func_001A4A20(*task, size);
+            Streak_SetScale(*task, size);
         }
         if (what & FX_TURN) {
-            func_001A4968(*task, dir);
+            Streak_SetDir(*task, dir);
         }
         if (what & FX_FREE) {
-            func_001A48C0(*task);
+            Streak_End(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001A4888(*task);
+            Streak_Stop(*task);
         }
     }
 }
@@ -1485,7 +1485,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
         if (!func_001C7250(set->fx2)) {
             set->fx2 = NULL;
         }
-        if (!func_001A48F8(set->fx3)) {
+        if (!Streak_IsReady(set->fx3)) {
             set->fx3 = NULL;
         }
         for (i = 0; i < 8; i++) {
