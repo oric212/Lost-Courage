@@ -152,9 +152,6 @@ ModelNode *ModelNode_GetLast(ModelNode **list) {
     return last;
 }
 
-#ifdef NON_MATCHING
-/* The code is the original's; only our assembler moves the last `move` into the delay slot of `jr`, where the original
- * has a nop. */
 ModelNode *ModelNode_Alloc(void) {
     ModelNode *node;
 
@@ -170,9 +167,6 @@ ModelNode *ModelNode_Alloc(void) {
     }
     return node;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/chara_model", ModelNode_Alloc);
-#endif
 
 void CharaModel_FreeNodes(CharaModel *model) {
     ModelNode **list = &model->nodes.first;

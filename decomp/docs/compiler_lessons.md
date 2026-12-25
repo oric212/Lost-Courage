@@ -112,6 +112,9 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - Two flag tests that ours merges into one `andi 3`: nest the `if`s instead of `&&` (`UltimateRating_Init`).
 - The same assignment written in both arms is not the same as one behind the `if` (`Stage_Draw`).
 - `if (i >= 7) { break; }` and `if (i >= 7) break;` can give different code (`HudHealth_Update`).
+- A call with its own condition in each arm of an `if` is written out twice; a shared flag that is tested behind the `if` gives other registers (`StgCol_MoveFighter`).
+- `if (!a && !b) { ... } return 0;` and `if (a || b) return 0; ...` share their ends differently (`Battle_CheckEnd`).
+- `xori; bnez` for `x != 1` on a `u8`: the result goes into a variable that was set before (`Fighter_IsTouching`).
 
 ## `switch`
 
@@ -182,6 +185,7 @@ How a loop is entered and left, its counters, lists.
 - A plain `break` out of the main loop moved the whole loop; `if (a != DONE) { continue; } goto end;` did not (`DuelChara_Run`).
 - `for (i = 0; i < 1; i++)` leaves no code but separates the blocks: it turns `bnezl` into `bnez`, changes registers and what is moved out of loops (`main`, `GreetingMode_Run`, `ClipPoly_DrawCur`; inferred from the bytes).
 - Offsets -4 and 0 from a pointer in a loop: the source has a pointer to the second field, `s32 *y = &pos[i - 1].y` (`HudFrame_Update`).
+- An index that goes through an `s64` copy, `s64 n = i; ... (s32)n * 32`, becomes a counter or pointer of its own (`CharaShadow_DrawFrame`).
 
 ## Exchanged registers
 
@@ -216,6 +220,7 @@ The same instructions, but two values have each other's register.
 - A variable at the top that several blocks or cases share gets one register, a variable in each block others.
 - One variable used again for an unrelated value shifts the registers: the flags in the counter `n` (`HudFrame_SetFlames`), one variable for length, cosine, quotient and root (`Quat_PackDir32`), the parameter `up` as target of the last step (`Mtx_MakeFromDirDown`).
 - A value used in both arms, calculated again in each by an inline function (`Quat_Slerp`).
+- The constant 1 of a bit test in a variable of its own, `s32 hit = 1; isHit = result & hit;` (`RushBall_PostUpdate`), or a 1.0 that goes through one, `f32 on = 1.0f; isFront = on;` (`Emit_DrawSprites`).
 
 ## Constants
 
@@ -268,6 +273,7 @@ Where a constant is loaded, and how often.
 - A constant that the original calculated must be written as its product, `9.8f * 15.0f` or `1e-6f * 1e-6f`, since the compiler cuts decimals off (`rigid_body.c`).
 - Without small data (`-G0`, the overlay) a float is built from two halves in `$1`; `sony_as.py` does that when it gets `-G0`.
 - The compiler cuts floats off instead of rounding them, so a constant may need one digit more or a last digit one higher than printed: 1388.8889f. `fdiff.py` does not compare the constants, only the image does.
+- A float constant in a variable of its own that is set at the top gets no saved register, but it is loaded where it is used, into `$f1` (`Fighter_Turn`).
 
 ## Arithmetic
 
@@ -356,6 +362,9 @@ Floats, rounding, division, the order of terms.
 - `p->inner.array[i]` gives `addu`, then `addiu offset`; an array directly in the structure gives them the other way round (`ultimate_chara.c`).
 - `f[1 + i]` becomes one offset; a field followed by an array of its own (`s32 floor; s32 next[2];`) keeps `4(reg)`.
 - `base + 4` and `i * 4 + (offset - 4)` for two neighbouring arrays: they are one two-dimensional array (`UltimateRating_Step`).
+- A screen position as `struct { s32 x, y, z, w; }` steps other pointers than an array of four (`FocusLine_DrawTris`).
+- An address that is calculated twice: two pointers to the same place, the second used from the middle on (`Thrown_Init`), or the field read again (`ArcFx_Jump`).
+- A pointer set to NULL and then set again (`Rope_PlaceModel`).
 
 ## Bits, bytes and 64-bit values
 
@@ -447,6 +456,7 @@ Order of arguments, prototypes, tail calls.
 - An empty function (`jr ra`, `nop`) may stand unseen at the end of the one before it, and `fdiff.py` does not miss it; compare the size of `.text` (`tour_menu.c`).
 - Ordinary calls with a shared end where ours jumps with `j`: declare the function `s32` without a `return` (`StageSelect_Control`).
 - A last call stays `jal`: an early `return;` in front of the last `if` (`TourTable_DecideLast`). `return -1; end: return ret;` with `goto end` in `ItemFusion_FindResult`.
+- A wrong return type in a prototype, `void` where the function returns `s32`, changes the order of the instructions in front of the call and the registers (`ModelTest_Load`, `Battle_CheckSwitchMember`: `TaskQueue_Add`; `StgCol_MoveFighter`: `StageObj_Break`). Compare every prototype of a function that resists with the definition.
 
 ## Structures and the stack
 
@@ -508,6 +518,10 @@ Stores, loads and delay slots that stand elsewhere.
 - The four fields of a rectangle: `top`, `bottom = top + 64`, `left`, `right = left + 64` (`ItemList_Draw`, `TeamSelect_Draw`).
 - The order in which the fields of a rectangle are set decides more than their stores: `top` before `left` gave the registers of a whole loop (`StorySelect_Draw`). Try all orders first; it is quick.
 - Three `else if` arms with the whole code repeated in each let a later call's arguments move in front of the test.
+- Loads that stand later than ours, behind stores to a local structure: the pointer came in as an integer parameter, so the compiler cannot rule out that they overlap (`ChargeFx_Init`).
+- `li v0,1` stands early and is stored at once: the variable is set twice in the function, `on = 0` at the top and `on = 1` later (`ShotSweep_AddMark`, `ShotOrbit_AddBurst`).
+- A constant that is loaded before a copy or a loop: it sits in a variable that is set at its declaration (`ArcFx_Init`, `CharaBurst_Start`, `StageFx_AddColorBurst`).
+- Two neighbouring stores exchanged: `a = b = value` puts the store of `b` there (`Fighter_Restart`).
 
 ## Packets for the graphics chip
 

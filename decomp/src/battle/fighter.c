@@ -1147,7 +1147,7 @@ void func_001F86F8(void) {
 
 /*
  * Notes for each side what its fighter did in the battle, and how much health the team has left.
- * 96 of 578 instructions differ: ours keeps the addresses of the results in other registers and steps other ones.
+ * 64 of 580 instructions differ: the original steps a pointer through `flags`, ours adds the offset each time.
  */
 #ifdef NON_MATCHING
 void Fighter_FillResult(BattleResult *result) {
@@ -1185,7 +1185,7 @@ void Fighter_FillResult(BattleResult *result) {
         COPY_BIT(fighter, 0x20000, 0x800000)
         COPY_BIT(fighter, 0x40000, 0x1000000)
         if (!Fighter_IsBit(fighter, 16, 0x80000) && (gBattle->side + i)->memberNum > 1) {
-            sides->flags[i] |= 0x2000000;
+            ((s64 *)sides)[i] |= 0x2000000;
         }
         if (!Fighter_IsBit(fighter, 16, 0x100000)) {
             *flags |= 0x8000000;
@@ -1254,15 +1254,15 @@ void Fighter_FillResult(BattleResult *result) {
         if (fighter->isLessonDone) {
             *flags |= 0x8000000000000;
         }
-        sides->unk10[i] = other->mostDamage;
-        sides->unk20[i] = other->mostHits;
+        ((ResultSides *)result->unk8)->unk10[i] = other->mostDamage;
+        ((ResultSides *)result->unk8)->unk20[i] = other->mostHits;
         health = 0;
         healthMax = 0;
         for (j = 0; j < fighter->memberNum; j++) {
             health += Fighter_GetMemberGauge(fighter, j)->health;
             healthMax += Fighter_GetMemberGauge(fighter, j)->healthMax;
         }
-        sides->health[i] = (f32)health / healthMax * 100.0f;
+        result->unk30[i] = (f32)health / healthMax * 100.0f;
     }
 }
 #else

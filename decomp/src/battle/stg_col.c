@@ -318,20 +318,20 @@ s32 StgCol_PushCb(ColNode *node, PushWork *work) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 /* The fighter touches an unbroken object. */
 static inline void TouchObj(Chara *chara, CharaContact *contact, s32 obj, f32 *dir) {
     s32 kind = StageObj_GetKind(obj);
-    s32 isBreaking;
 
-    if (!Side_BreaksWeakObjects(chara->idx)) {
-        isBreaking = Side_BreaksObjects(chara->idx);
+    if (Side_BreaksWeakObjects(chara->idx)) {
+        if (kind & 0x100) {
+            StageObj_Break(obj, dir);
+            contact->flags |= 0x40;
+        }
     } else {
-        isBreaking = kind & 0x100;
-    }
-    if (isBreaking) {
-        StageObj_Break(obj, dir);
-        contact->flags |= 0x40;
+        if (Side_BreaksObjects(chara->idx)) {
+            StageObj_Break(obj, dir);
+            contact->flags |= 0x40;
+        }
     }
     if (contact->flags & 0x40) {
         if (kind & 0x800) {
@@ -403,9 +403,6 @@ s32 StgCol_MoveFighter(Chara *chara, PushWork *work, s32 zone, s32 num, f32 *ste
     sceVu0CopyVector(body->push, gVecZeroPoint);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/stg_col", StgCol_MoveFighter);
-#endif
 
 static inline void Sphere_SetRadius(ColSphere *sphere, f32 radius) {
     sphere->radius = radius;
