@@ -1,4 +1,5 @@
 #include "online_session.h"
+#include "native/game_block.h"
 #include "ee/ee_runtime.h"
 #include "ee/online_view.h"
 #include "host/connection_code.h"
@@ -195,7 +196,7 @@ std::uint64_t programHash() {
         in.read(chunk.data(),std::streamsize(chunk.size()));
         hash=lockstepHash(hash,std::span(reinterpret_cast<const std::uint8_t*>(chunk.data()),std::size_t(in.gcount())));
     }
-    return hash;
+    return hash ^ gameBlockHash(gameBlockFolder()); // The game's C is not in the program's file (native/game_block.h).
 }
 
 // After each field: the pace kept after a wait; in a player's game the connection line (the round trip with the frame

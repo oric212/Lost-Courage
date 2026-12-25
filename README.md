@@ -4,7 +4,7 @@ A PC version of **Dragon Ball Z: Budokai Tenkaichi 2** (PlayStation 2, USA, SLUS
 
 ## State
 
-Early, and for Windows only. The game starts and plays fights with **7,513 functions from C**, all but 14 of those written in the decompilation. In one computer-against-computer fight of 1,000 pictures this gives the same fighters, effects and drawing lists as the recompiled code; 1,612 functions were also compared call by call. Menus and the story have not been tested yet, and nobody has played it by hand. The next steps are in [docs/plan.md](docs/plan.md).
+For Windows only. The game runs with **7,513 functions from C**: all of its own code but 14 functions that drive the PS2's hardware. Fights, the menus' screens and the openings of all 25 story episodes were compared with the recompiled game and do the same. Widescreen, 60 fps, HD textures and online battles work. **Nobody has played it by hand yet**, and whole story parts are untested. The game's code runs about 1.6 times as fast as recompiled. Details and next steps: [docs/plan.md](docs/plan.md).
 
 To play the game today, use [BT2-Recomp](https://github.com/oric212/BT2-Recomp): it is finished and has settings, a launcher and online play. This project has none of these yet.
 
@@ -48,7 +48,7 @@ It takes the `.iso` in `disc/` or `../BT2-Recomp/rom/`. `python tools/run.py --h
 | `runtime/native/` | The bridge between the C and the rest |
 | `runtime/` | The rest of the runtime, from BT2-Recomp |
 | `tools/` | Building, running, checking |
-| `docs/plan.md` | The plan, its state and what was found |
+| `docs/plan.md` | The plan, its state, what was found, the speed |
 
 ## Credits and licence
 

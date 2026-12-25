@@ -10,9 +10,9 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | --- | --- |
 | 1. Trial | done |
 | 2. Vector math | done |
-| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared in one fight so far. Next: menus, story, other fights |
+| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared in 24 fights, the 25 episodes' openings and the main menu's screens. Next: whole story parts, playing by hand |
 | 4. What is left of the game's code | open |
-| 5. Extras | open |
+| 5. Extras | widescreen, 60 fps, HD textures, struggle buttons, Low input lag and online battles work; launcher and settings are not taken over |
 
 ## How it works
 
@@ -50,21 +50,37 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 - **Float operations:** 20 million random cases give the same bits as the runtime's model of the PS2 (`runtime/ee/ps2_fpu.cpp`).
 - **Single functions:** 1,612 were compared on their own calls in a fight. None differs in a way that matters: `Aura_TaskUpdate` (numbers that are never set), `Fighter_ClearBonuses` (a result that is never set), `Mem_Init` and `SceneModel_Create` (the library's own bookkeeping).
-- **A whole fight** (`--battle 0,1,0`, 1,000 pictures): the fighters, the effects and the drawing lists end up equal. What differs is what the game copies from unused stack, and counters of the sound and loading.
+- **24 fights** (48 fighters, 16 stages, 900 pictures each): fighters and effects end up equal. What differs is what the game copies from unused stack into drawing lists, and counters of sound and loading.
+- **The story:** the openings of all 25 episodes run and end equal but for the same leftovers; the menus' ten screens differ in 1 to 4 words.
+- **A recorded session** of the user (first fight, 5,300 pictures at their settings) draws the same pictures and in-between pictures.
+- **Mistakes found that way:** the old C of `Bolt_SetPoints` had wrong values (it matches the PS2's bytes since); the build script had sent `EdgeWall_DrawTri`'s calls to the wrong place, which ended two fights.
+- **Address 0.** The original reads through an empty pointer in places (`GscThread_Run` in episode 23). `game_block.cpp` catches that and gives the PS2's low memory; the log names the function.
+- **Online:** two copies on one PC stayed alike into a fight (3,201 fields, 54 checks). Before, addresses of the PC had leaked through unset values into the sound requests; `bridge.asm` clears them. Both players need the same build of the C, which is checked when they connect.
 - **One field less while loading:** the runtime tells time by counting calls, and the C makes others. So whole runs are compared by their memory at the end, no longer field by field.
-- **Not played by hand yet,** and only this one fight was compared.
+- **Not played by hand yet.**
 
 ## Known difficulties
 
 - **Stack.** The C needs more of the game's stack than the PS2 code did; the small stacks of side threads have to be watched.
-- **Address 0.** The PS2 can read there, Windows cannot: a function that follows an empty pointer crashes.
-- **The scratchpad** (0x70000000) is not at its address yet.
 - **Game time.** The slots count the calls between C functions; loops in C are not counted.
 - **Prototypes that disagree.** Three needed another C for the PC (`SceneModel_SetDrawA8`, `SpriteMtx_SetPos`, `StageFx_AddB`); the rest are harmless on the PC.
 - **Hardware.** 14 functions wait for or write to the PS2's hardware and stay recompiled: `game/files.txt` names them.
-- **The 8 functions that do not match the PS2's bytes** run from C as well. `Camera_MakeField` and `Bloom_Draw` were equal in 100 calls each; the fight does not use the other six, so they are untested.
 - **Values that the C leaves unset** (bt2-decomp's `docs/original_bugs.md`) need a value on the PC.
-- **The port's extras.** Some patch the game's instructions or hook single functions (widescreen, 60 fps, online). In C they have to be written into the function.
+- **Widescreen** changes nine numbers in the game's code and data; the C reads them from there (`patched.h` in bt2-decomp).
+- **Two test tools** (`BT2_RERUN_CHECK`, `BT2_RUN_AHEAD_MEASURE`) watch the game's memory in a way that excludes the PS2's addresses and do not run with the C.
+
+## Speed (2026-12-25)
+
+The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`; two runs each, which agreed within 2 %:
+
+| | With the C | The same program, recompiled | BT2-Recomp |
+| --- | --- | --- | --- |
+| Plain graphics (1x), pictures a second | 263 | 164 | 162 |
+| The user's settings (16x, HD, 60 fps), pictures a second | 120 | 120 | 120 |
+| Processor time at the user's settings | 100 s | 112 s | 111 s |
+| In a window at real speed: fields late | 0 of 7,712 | - | 1 of 7,713 |
+
+At the user's settings the graphics card sets the speed. The game's code itself is about 1.6 times as fast.
 
 ## Steps
 
@@ -74,7 +90,7 @@ Each step ends with a playable game and a commit.
 2. **Vector math.** Done.
 3. **All files.**
    *Done when* fights, menus and story pass their comparison.
-4. **The rest of the game's code:** the 14 functions for the hardware, and tests for the six that do not match and have not run yet.
+4. **The rest of the game's code:** the 14 functions for the hardware.
    *Done when* no recompiled function of the game's own code runs.
 5. **Extras** connected again, one at a time.
 

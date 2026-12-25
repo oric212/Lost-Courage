@@ -3,9 +3,11 @@
 #include <Windows.h>
 #include "native/game_block.h"
 #include "native/low_memory.h"
+#include "host/program_path.h"
 #include "ee/ee_runtime.h"
 #include <algorithm>
 #include <cstddef>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -62,6 +64,8 @@ struct Function {
 };
 std::unordered_map<std::uint32_t, Function> functions;
 EeRuntime* installed_in = nullptr;
+std::size_t block_size = 0;
+std::unordered_map<std::uint32_t, std::string> names; // By PS2 address.
 std::vector<std::pair<std::uint32_t, std::uint32_t>> starts; // Where each function's C begins, and its PS2 address; sorted.
 
 // The runtime gives some functions time when they ask for a file, told by the place of the call (ps2_runtime_dispatch.cpp).
@@ -71,6 +75,72 @@ constexpr Poll polls[] = {{0x100708, 0x2EF218, 0x1007F0}, {0x100CB8, 0x2EF218, 0
 std::uint32_t callerOf(std::uint32_t block_address, std::uint32_t otherwise) {
     const auto after = std::upper_bound(starts.begin(), starts.end(), std::pair{block_address, ~0u});
     return after == starts.begin() ? otherwise : std::prev(after)->second;
+}
+
+// The PS2 can read and write below 64 KB, and the game does so when it follows an empty pointer; Windows cannot. Such an
+// instruction of the C runs once with its base register moved to the uncached alias, where all of main RAM is.
+// The exceptions arrive on the game's stack, which Windows' normal handling does not accept: hence the vectored handler.
+constexpr std::uint32_t alias = 0x20000000;
+struct Step {bool on = false;unsigned number = 0;DWORD64 before = 0;bool repeats = false;};
+thread_local Step step;
+
+DWORD64& registerOf(CONTEXT& c, unsigned number) {return (&c.Rax)[number];} // Rax, Rcx, Rdx, Rbx, Rsp, Rbp, Rsi, Rdi, R8 to R15.
+
+void tell(const char* what, std::uint64_t rip, std::uint64_t address) {
+    const auto function = callerOf(std::uint32_t(rip), 0);
+    const auto name = names.find(function);
+    char text[256];
+    const int length = std::snprintf(text, sizeof text, "The C %s address 0x%llx in %s (0x%x, block 0x%llx)\n", what, address,
+                                     name == names.end() ? "?" : name->second.c_str(), function, rip);
+    DWORD written;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, DWORD(length), &written, nullptr);
+}
+
+LONG CALLBACK onFault(EXCEPTION_POINTERS* info) {
+    auto& record = *info->ExceptionRecord;
+    auto& context = *info->ContextRecord;
+    if (record.ExceptionCode == EXCEPTION_SINGLE_STEP && step.on) {
+        auto& base = registerOf(context, step.number);
+        if (step.repeats) base -= alias;
+        else if (base == step.before + alias) base = step.before; // Otherwise the instruction loaded it.
+        step.on = false;
+        context.EFlags &= ~0x100u;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (record.ExceptionCode != EXCEPTION_ACCESS_VIOLATION || context.Rip < block_base || context.Rip >= block_base + block_size)
+        return EXCEPTION_CONTINUE_SEARCH;
+    const std::uint64_t address = record.ExceptionInformation[1];
+    int number = -1;
+    bool repeats = false;
+    if (address < 0x10000 && !step.on) {
+        const auto* at = reinterpret_cast<const std::uint8_t*>(context.Rip);
+        while (*at == 0x66 || *at == 0x67 || *at == 0xF2 || *at == 0xF3) ++at;
+        const unsigned rex = (*at & 0xF0) == 0x40 ? *at++ : 0;
+        if (*at == 0xA4 || *at == 0xA5 || *at == 0xAA || *at == 0xAB) { // movs, stos
+            number = std::uint32_t(context.Rdi) == address ? 7 : 6;
+            repeats = true;
+        } else {
+            if (*at == 0x0F) {++at;if (*at == 0x38 || *at == 0x3A) ++at;}
+            const unsigned modrm = *++at, mode = modrm >> 6, rm = modrm & 7;
+            if (mode != 3 && rm != 4 && !(mode == 0 && rm == 5)) number = int(rm | (rex & 1) << 3);
+            else if (mode != 3 && rm == 4) {
+                const unsigned sib = at[1];
+                if ((sib & 7) != 5 || mode != 0) number = int((sib & 7) | (rex & 1) << 3);
+            }
+            if (number == 4) number = -1; // The stack's own.
+        }
+    }
+    if (number < 0) {
+        tell(record.ExceptionInformation[0] ? "stopped, writing to" : "stopped, reading", context.Rip, address);
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    static std::set<std::uint64_t> told;
+    if (told.insert(context.Rip).second) tell(record.ExceptionInformation[0] ? "wrote to the PS2's" : "read the PS2's", context.Rip, address);
+    auto& base = registerOf(context, unsigned(number));
+    step = {true, unsigned(number), base, repeats};
+    base += alias;
+    context.EFlags |= 0x100; // Stop again after this instruction.
+    return EXCEPTION_CONTINUE_EXECUTION;
 }
 
 // A value as the PS2's registers carry it.
@@ -192,6 +262,18 @@ void enter(std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
 }
 }
 
+std::filesystem::path gameBlockFolder() {
+    const char* const folder = std::getenv("BT2_GAME");
+    return folder ? std::filesystem::path(folder) : std::filesystem::path(programPath()).parent_path().parent_path() / "game";
+}
+
+std::uint64_t gameBlockHash(const std::filesystem::path& folder) {
+    std::ifstream in(folder / "game.bin", std::ios::binary);
+    std::string text(std::istreambuf_iterator<char>(in), {});
+    if (const char* names = std::getenv("BT2_GAME_OFF")) text += names;
+    return nativeCodeHash({reinterpret_cast<const std::uint8_t*>(text.data()), text.size()});
+}
+
 std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::filesystem::path& folder) {
     if (installed_in) throw std::runtime_error("The game's C is installed once");
     std::ifstream list(folder / "game.txt"), code(folder / "game.bin", std::ios::binary | std::ios::ate);
@@ -238,6 +320,7 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
         if (what != "function") continue;
         in >> function.slot >> function.start;
         starts.emplace_back(function.start, address);
+        names[address] = name;
         std::string file, passes;
         in >> file >> passes;
         function.whole = !passes.empty();
@@ -263,6 +346,8 @@ std::vector<NativeReplacement> installGameBlock(EeRuntime& runtime, const std::f
     DWORD before;
     if (!VirtualProtect(block, size, PAGE_EXECUTE_READ, &before)) throw std::runtime_error("The C cannot be made executable");
     installed_in = &runtime;
+    block_size = size;
+    AddVectoredExceptionHandler(1, onFault);
     std::cerr << "The game's C: " << replacements.size() << " functions" << std::endl;
     return replacements;
 }

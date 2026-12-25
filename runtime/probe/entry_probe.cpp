@@ -1484,8 +1484,7 @@ int main(int argc, char** argv) {
         // BT2_SOFDEC_DIFF=<file>:<calls>: what each picture decode changes (sofdec_diff.cpp).
         if (const char* diff = std::getenv("BT2_SOFDEC_DIFF")) installSofdecDiff(runtime, diff);
         // The decompiled C in place of recompiled functions (native/game_block.h); BT2_GAME: where the block lies.
-        auto replacements = installGameBlock(runtime, std::getenv("BT2_GAME") ? std::filesystem::path(std::getenv("BT2_GAME"))
-            : std::filesystem::path(argv[0]).parent_path().parent_path() / "game");
+        auto replacements = installGameBlock(runtime, gameBlockFolder());
         for (const auto& replacement : nativeReplacements()) replacements.push_back(replacement);
         if (const char* check = std::getenv("BT2_NATIVE_CHECK")) installNativeCheck(runtime, check, replacements);
         // BT2_ONLINE_VIEW=1|2 (online battles): the local player, whose view alone is shown full screen (ee/online_view.h).

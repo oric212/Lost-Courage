@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Replays BT2-Recomp's recorded session (its docs/guides/RECIPES.md, "The benchmark") without a window, as fast as it
+goes, and prints the time: python tools/perf/bench.py c|recompiled|recomp [pictures] [light|window]
+
+c: this program; recompiled: this program without the C; recomp: BT2-Recomp's own. The first fight ends at picture 5300,
+the third at 11000, the seventh at 24098. light: plain graphics, so
+the game's code counts for more; window: at real speed on the second screen, silent, with the dropped frames.
+Run one at a time. The logs go to build/bench/<name>/."""
+import ctypes
+import os
+import shutil
+import subprocess
+import sys
+import time
+from ctypes import wintypes
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RECOMP = ROOT.parent / "BT2-Recomp"
+RELEASE = RECOMP / "build/probe/Release"
+SESSION = RECOMP / "work/perf/bench60-20261215-115121"
+
+which, pictures, how = (sys.argv[1:] + ["5300", ""][len(sys.argv) - 2:])[:3]
+out = ROOT / "build/bench" / which
+shutil.rmtree(out, ignore_errors=True)
+out.mkdir(parents=True)
+shutil.copytree(RELEASE / "saves/Card 2", out / "card")
+env = {k: v for k, v in os.environ.items() if not k.startswith("BT2_")}
+env.update(
+    BT2_GPU_GS="on", BT2_HD_TEXTURES=str(RELEASE / "data/textures/SLUS-21441-texture pack 2"), BT2_HD_BUTTONS="xbox",
+    BT2_SUPER_SAMPLING="16", BT2_GAME_PATCHES="widescreen", BT2_SIXTY_FPS="1", BT2_DOF_STRENGTH="25", BT2_EDGE_FILTER="1",
+    BT2_FAST_LOADING="1", BT2_QUICK_START="1", BT2_LOW_INPUT_LAG="1", BT2_STRUGGLE_BUTTONS="1",
+    BT2_TEXTURE_OVERRIDES=str(RELEASE / "assets/struggle-buttons/xbox"), BT2_CARD_FOLDER=str(out / "card"),
+    BT2_PROFILE_TOTALS="1", BT2_FRAME_LIMIT=pictures, BT2_PAD_SCRIPT=(SESSION / "pad.txt").read_text().strip())
+if how == "light":
+    for name in ("BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_TEXTURE_OVERRIDES", "BT2_SIXTY_FPS", "BT2_EDGE_FILTER", "BT2_DOF_STRENGTH"):
+        del env[name]
+    env["BT2_SUPER_SAMPLING"] = "1"
+if how == "window":
+    env.update(BT2_VIEWER="1", BT2_VIEWER_CLOSE="1", BT2_AUDIO_DEVICE="1", BT2_MASTER_VOLUME="0", BT2_VARIABLE_REFRESH="1",
+               BT2_WINDOW_AT="-1780,300", BT2_LATENCY_LOG=str(out / "latency.log"))
+if which == "recompiled":
+    env["BT2_GAME_OFF"] = "all"
+program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/bt2-native.exe"
+disc = next((RECOMP / "rom").glob("*.iso"))
+start = time.perf_counter()
+with open(out / "run.log", "w") as log:
+    process = subprocess.Popen([str(program), str(out / "stop.json"), str(disc)], env=env, stdout=log, stderr=subprocess.STDOUT,
+                               cwd=RECOMP if which == "recomp" else ROOT)
+    code = process.wait()
+seconds = time.perf_counter() - start
+times = [wintypes.FILETIME() for _ in range(4)]
+ctypes.windll.kernel32.GetProcessTimes(wintypes.HANDLE(int(process._handle)), *map(ctypes.byref, times))
+processor = sum((t.dwHighDateTime << 32 | t.dwLowDateTime) / 1e7 for t in times[2:])
+print(f"{which}: exit {code}, {seconds:.1f} s, {int(pictures) / seconds:.0f} pictures/s, processor {processor:.1f} s")

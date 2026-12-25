@@ -62,6 +62,15 @@ offset_ = 0
     movss reg, dword ptr [r15 + frame_floats + offset_]
 offset_ = offset_ + 4
     ENDM
+    ; No address of the PC may stay behind in a register: the C saves some on the game's stack, unset variables take
+    ; them from there, and two games that play online would no longer be the same.
+    xor ebx, ebx
+    xor ebp, ebp
+    xor r10d, r10d
+    xor r12d, r12d
+    xorps xmm8, xmm8
+    xorps xmm9, xmm9
+    xorps xmm10, xmm10
     mov r11d, [r15 + frame_function]
     mov esp, [r15 + frame_guest_sp]
     mov eax, block_call
@@ -130,6 +139,17 @@ offset_ = offset_ + 4
     mov rax, [rsp + 80h]
     movss xmm0, dword ptr [rsp + 88h]
     mov rsp, [rsp + 70h]
+    xor ecx, ecx            ; As at the entry.
+    xor edx, edx
+    xor r8d, r8d
+    xor r9d, r9d
+    xor r10d, r10d
+    xor r11d, r11d
+    xorps xmm1, xmm1
+    xorps xmm2, xmm2
+    xorps xmm3, xmm3
+    xorps xmm4, xmm4
+    xorps xmm5, xmm5
     ret
 native_callout ENDP
 END

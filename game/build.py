@@ -29,7 +29,7 @@ FLAGS = ["-mx32", "-O2", "-std=gnu89", "-w", "-frounding-math", "-fno-strict-ali
          # Every call goes through the function's own name, so that a function can be switched to the recompiled one.
          "-fno-inline-small-functions", "-fno-inline-functions", "-fno-inline-functions-called-once", "-fno-partial-inlining", "-fno-ipa-cp",
          "-fno-ipa-sra", "-fno-ipa-ra", "-fno-ipa-icf", "-fno-ipa-pure-const", "-fno-ipa-modref", "-fno-ipa-vrp", "-fno-optimize-sibling-calls",
-         "-DBT2_PC", "-DPERMUTER", "-DNON_MATCHING", "-Iinclude", "-Isrc", "-include", "/native/game/types_pc.h"]
+         "-DBT2_PC", "-DPERMUTER", "-Iinclude", "-Isrc", "-include", "/native/game/types_pc.h"]
 
 
 # The PS2's float unit, as runtime/ee/ps2_fpu.cpp models it for the recompiled code. The C runs with rounding toward zero
@@ -342,7 +342,7 @@ def inside(argv):
             text = ps2_addresses(text, called)
             # A file may declare that a function takes the address of what it takes whole. On the PS2 that is the same.
             for f in job["adapters"]:
-                if f"slot_{f}" in text and (m := re.search(rf"(?m)^[\w \*]*\b{f}\(([^;{{]*)\);", source)) and given_address(m[1], job["adapters"][f][2]):
+                if f"slot_{f}" in text and (m := re.search(rf"(?m)^\w[\w \*]*\b{f}\(([^;{{]*)\);", source)) and given_address(m[1], job["adapters"][f][2]):
                     print(f"{name}: calls {f} with an address")
                     text = re.sub(rf"\bslot_{f}\b", f"adapter_{f}", text)
             o.with_suffix(".s").write_text(text)
