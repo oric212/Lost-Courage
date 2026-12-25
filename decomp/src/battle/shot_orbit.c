@@ -125,33 +125,31 @@ void ShotOrbit_AddBurst(EftTask *task) {
 INCLUDE_ASM("asm/nonmatchings/battle/shot_orbit", ShotOrbit_AddBurst);
 #endif
 
-#ifdef NON_MATCHING
-/* The two addresses of the loop are made and stepped in the other order. */
 s32 ShotOrbit_UpdateBursts(EftTask *task) {
     ShotOrbitWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 isAlive = 0;
-    ShotBurst *bursts = work->burst;
+    s32 isAny = 0;
     s32 i;
+    s32 last = 0;
 
     for (i = 0; i < BURST_NUM; i++) {
         f32 *pos = work->burst[i].pos;
 
-        if (bursts[i].isUsed) {
-            if (bursts[i].time <= 0.0f) {
+        if (work->burst[i].isUsed) {
+            if (work->burst[i].time <= 0.0f) {
                 HitSpark_Emit3(pos, slot->def->unkC);
-                bursts[i].isUsed = 0;
+                work->burst[i].isUsed = 0;
             } else {
-                bursts[i].time -= 1.0f;
-                isAlive = 1;
+                work->burst[i].time -= 1.0f;
+                isAny = 1;
             }
         }
+        if (i > last) { /* never read, but only so the loop counts upwards (guess) */
+            last = i;
+        }
     }
-    return isAlive;
+    return isAny;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_orbit", ShotOrbit_UpdateBursts);
-#endif
 
 void ShotOrbit_InitTurn(EftTask *task) {
     ShotOrbitWork *work = task->work;

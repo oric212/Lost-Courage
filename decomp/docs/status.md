@@ -15,8 +15,8 @@ Written 2026-12-25. Rewrite this file when the state changes.
 ## Open
 
 - Next: the module from 0x1C0D18 (`gp` variable 0x387894; a kind of shot like `src/battle/shot_orbs.c`), then the modules after it. All attack kinds have their C; how they are built is in [shot_kinds.md](shot_kinds.md).
-- State: 41.70 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 3,004 functions match; about 3,975 of the main executable are not begun.
-- 55 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
+- State: 41.72 % of the main executable's game code in C, `DBZP.BIN` 0 %; both images byte-identical. 3,006 functions match; about 3,973 of the main executable are not begun.
+- 53 functions are written in C but do not match yet ([open_questions.md](open_questions.md)); the build uses their original assembly. `main` is one of them and differs in one instruction.
 
 ## Decided by the user
 

@@ -120,12 +120,12 @@ INCLUDE_ASM("asm/nonmatchings/battle/shot_sweep", ShotSweep_AddMark);
 #endif
 
 /* 0: there are none left. */
-#ifdef NON_MATCHING
 s32 ShotSweep_UpdateMarks(EftTask *task) {
     ShotSweepWork *work = task->work;
     ShotSlot *slot = work->slot;
     s32 isAny = 0;
-    u32 i;
+    s32 i;
+    s32 last = 0;
 
     for (i = 0; i < MARK_NUM; i++) {
         f32 *pos = work->mark[i].pos;
@@ -139,12 +139,12 @@ s32 ShotSweep_UpdateMarks(EftTask *task) {
                 isAny = 1;
             }
         }
+        if (i > last) { /* never read, but only so the loop counts upwards (guess) */
+            last = i;
+        }
     }
     return isAny;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/shot_sweep", ShotSweep_UpdateMarks);
-#endif
 
 void ShotSweep_InitAim(EftTask *task) {
     ShotSweepWork *work = task->work;

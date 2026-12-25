@@ -292,3 +292,4 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `x & (1 << n)` tested at once becomes `(x >> n) & 1`; stored in a variable first, it stays a shift and an `and` (`Comet_SendTex`).
 - `return (flags & 1) && flags;` gives `sltu` and `movz` without a branch (`Comet_IsReady`).
 - When a constant is loaded anew in one branch and taken from a saved register after it, the statement that uses it stands once behind the branch, not in it (`part->move[3] = 1.0f` in `Comet_AddParts`).
+- A counted loop with a call that goes upwards with `slti` where ours counts down: the counter had one more reader that left no code, such as `if (i > last) last = i;` with a `last` nobody reads (`ShotSweep_UpdateMarks`, `ShotOrbit_UpdateBursts`).
