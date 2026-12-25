@@ -147,6 +147,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x19C3F8 | 0x19D848 | `src/battle/thrown.c` (the models that attacks throw, and a small blast shown as a model) |
 | 0x19D848 | 0x19F8D0 | `src/battle/hit_spark.c` (the sparks that fly out where a blow or a blast hits) |
 | 0x19F8D0 | 0x19FDC8 | `src/battle/screen_flash.c` (a colour over the whole picture that fades in, stays and fades out) |
+| 0x19FDC8 | 0x1A0CA8 | `src/battle/solar_flare.c` (the solar flare, a guess: a white picture and a growing light in front of the fighter) |
 
 ## Landmarks in the game's code
 

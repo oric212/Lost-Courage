@@ -169,6 +169,10 @@ Learned on BT2:
 - A callee that copies 16 or 64 bytes behind each of its pointer arguments onto its stack before it does anything: the parameters are structures passed by value (`EdgeWall_DrawTri`, `EdgeWall_DrawClipped`).
 - A value converted from the same field twice where ours does it once: something was stored through a separate pointer in between (`s16 *num = &wall->quadNum`).
 - `movn` where the original branches around one addition: both ways end in the same code, written twice (`if (x) { p += n; f(p); } else { f(p); }`, `WeatherPtcl_Draw`), or both ways load the value themselves (`Weather_Init`).
+- The address of a local taken before a loop and kept across it, or registers off by one all through: the code was written out twice, not shared by an inline function (`SolarFlare_UpdateFight`, `SolarFlare_UpdateScene`).
+- Values read back from the stack instead of from their registers for a call: a conversion to `u32` among the arguments splits the block; the parameters after it in the prototype are read again (`SolarFlare_Draw`: the texture coordinates come before the scale).
+- Rounding up: `s16 to = end == whole ? whole : (s16)(end + 1.0f);` with `s32 whole = (s16)end;` (`HitSpark_SetTracks`).
+- A tail call where the original has none: put the last call into `do { ... } while (0);` (`Thrown_Term`).
 - Two spilled locals whose stack places are swapped: swap their declarations (`WeatherPtcl_Move`).
 - `sll` and `dsll` for the same field of a packed register value: the macro does not cast its argument, `((a) << 24)`, and the callers give different types (`WeatherPtcl_Move`).
 - Several packets in one function whose pointer stays in `$v0`: each has a variable of its own in its own block. One variable for all moves to another register (`Snow_Draw`).
