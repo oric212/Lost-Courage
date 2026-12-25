@@ -99,7 +99,7 @@ void Swarm_SetClips(void *task, s32 isOn);
 void Comet_SetClips(void *task, s32 isOn);
 void Trail_SetStart(void *task, f32 *pos);
 void Trail_SetPos(void *task, f32 *from, s32 isJump);
-void func_001D4678(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
+void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
 void func_001F45C0(f32 blur);
@@ -681,7 +681,7 @@ void ShotTimed_AddArc(f32 *pos, f32 start, f32 scale, f32 radius, f32 rise, f32 
         sizeB *= scale;
         fade = RAND_FLOAT() * 0.3f + 0.5f;
         turn = RAND_FLOAT() * 360.0f;
-        func_001D4678(0, at, dir, colorA, colorB, curSpeed, 0.0f, sizeA, sizeB, sizeA * 1.2f, turn,
+        StageFx_AddB(0, at, dir, colorA, colorB, curSpeed, 0.0f, sizeA, sizeB, sizeA * 1.2f, turn,
                       (rand() & 1) ? 0.3f : -0.3f, -0.07f, 0.0f, fade, 0.0f, 1.0f, 0, 0xB, 0);
     }
 }

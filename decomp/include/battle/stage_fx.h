@@ -13,38 +13,172 @@
 #define STAGE_FX_D_NUM 18
 #define STAGE_FX_I_NUM 30
 
+#define STAGE_FX_E_NUM 30
+
+/* StageFxA.kind */
+#define STAGE_FX_A_PLAIN 0
+#define STAGE_FX_A_THROWN 1 /* leaves others on its way */
+#define STAGE_FX_A_TRAIL 2  /* what it leaves */
+#define STAGE_FX_A_FLASH 3
+
+/* A picture that faces the camera, flies and changes its colour. */
 typedef struct {
-    u8 unk0[0x99];
+    u8 unk0[0x10];
+    VuVec move;
+    VuPoint pos; /* 0x20 */
+    VuVec colorFrom;
+    VuVec color; /* 0x40 */
+    VuVec colorTo;
+    f32 accel; /* 0x60: up */
+    f32 drag;  /* the divisor of what the movement loses, 0: nothing */
+    f32 speed; /* 0x68 */
+    f32 size;
+    f32 sizeStep; /* 0x70 */
+    f32 sizeMax;
+    f32 angle; /* 0x78: in degrees */
+    f32 turn;
+    f32 rate; /* 0x80: from 1 to 0 */
+    f32 rateStep;
+    f32 age;   /* 0x88 */
+    f32 light; /* times the stage's colour */
+    u8 tex;    /* 0x90 */
+    u8 layer;
+    u8 kind;
+    s8 delay;
+    s32 colorIdx; /* 0x94: -1: none */
+    u8 leavesTrail;
     u8 isUsed; /* 0x99 */
     u8 unk9A[6];
 } StageFxA; /* 0xA0 */
 
 typedef struct {
     s32 idx;
-    s32 unk4;
+    u32 frame;
     u8 state; /* 0x8: 2 and 3 set by StageFx_SetKind */
     u8 unk9[3];
-    u32 mask; /* 0xC */
-    u8 unk10[4];
+    u32 mask;     /* 0xC: of the running times */
+    f32 timer[1]; /* 0x10 */
 } StageFxSide; /* 0x14 */
 
+/* The parts of the other lists wait, then fly and fade. */
+#define STAGE_FX_WAITS 0
+#define STAGE_FX_RUNS 1
+
+/* A cloud of dust that faces the camera. */
 typedef struct {
-    u8 unk0[0x90];
+    s32 side; /* the fighter it stays with, see `follows` */
+    VuVec pos;   /* 0x10 */
+    VuVec dir;   /* 0x20 */
+    VuVec color; /* 0x30: only the alpha is drawn */
+    VuVec colorTo;
+    VuVec colorStep; /* 0x50 */
+    f32 speed;       /* 0x60 */
+    f32 speedRate;
+    f32 size; /* 0x68 */
+    f32 sizeStep;
+    f32 sizeMax; /* 0x70: grows slower from here */
+    f32 angle;
+    f32 turn; /* 0x78 */
+    f32 rise;
+    f32 fadeTime; /* 0x80: how many pictures it takes to vanish */
+    f32 delay;
+    f32 light; /* 0x88 */
+    u8 state;
+    u8 follows;
+    u8 tex;
+    u8 layer;
     u8 isUsed; /* 0x90 */
-    u8 unk91[0xF];
+    u8 isShown;
+    u8 unk92[0xE];
 } StageFxB; /* 0xA0 */
 
+/* A ring that lies on the ground. */
 typedef struct {
-    u8 unk0[0x7B];
+    s32 side;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    VuPoint up; /* 0x30 */
+    f32 speed;  /* 0x40 */
+    f32 speedRate;
+    f32 size; /* 0x48 */
+    f32 sizeStep;
+    f32 sizeMax; /* 0x50 */
+    f32 unk54;
+    f32 alphaMax; /* 0x58 */
+    f32 alpha;
+    f32 alphaStep; /* 0x60 */
+    f32 rise;
+    f32 fadeTime; /* 0x68 */
+    f32 delay;
+    f32 light; /* 0x70 */
+    u8 unk74;
+    u8 unk75;
+    u8 unk76;
+    u8 state;
+    u8 follows; /* 0x78 */
+    u8 tex;
+    u8 layer;
     u8 isUsed; /* 0x7B */
-    u8 unk7C[4];
+    u8 isShown;
+    u8 unk7D[3];
 } StageFxC; /* 0x80 */
 
+/* A stone that leaves dust on its way. */
 typedef struct {
-    u8 unk0[0x5B];
+    VuPoint pos;
+    VuPoint move; /* 0x10 */
+    f32 speed;    /* 0x20 */
+    f32 speedRate;
+    f32 size; /* 0x28 */
+    f32 sizeStep;
+    f32 angle; /* 0x30 */
+    f32 turn;
+    f32 alpha; /* 0x38 */
+    f32 alphaStep;
+    f32 accel; /* 0x40: up */
+    f32 life;
+    f32 delay; /* 0x48 */
+    f32 light;
+    s32 frame; /* 0x50 */
+    u8 r;      /* 0x54: of the dust */
+    u8 g;
+    u8 b;
+    u8 state;
+    u8 tex; /* 0x58 */
+    u8 layer;
+    u8 leavesDust;
     u8 isUsed; /* 0x5B */
-    u8 unk5C[4];
+    u8 isShown;
+    u8 unk5D[3];
 } StageFxD; /* 0x60 */
+
+/* Like StageFxB, but it stands in the scene. */
+typedef struct {
+    VuVec pos;
+    VuVec dir; /* 0x10 */
+    VuVec up;  /* 0x20: guess */
+    VuVec color;
+    VuVec colorTo; /* 0x40 */
+    VuVec colorStep;
+    f32 speed; /* 0x60 */
+    f32 speedRate;
+    f32 size; /* 0x68 */
+    f32 sizeStep;
+    f32 sizeMax; /* 0x70 */
+    f32 angle;
+    f32 turn; /* 0x78 */
+    f32 rise;
+    f32 fadeTime; /* 0x80 */
+    f32 delay;
+    u8 unk88[4];
+    u8 state; /* 0x8C */
+    u8 unk8D;
+    s8 unk8E;
+    u8 unk8F;
+    u8 isUsed; /* 0x90 */
+    u8 isShown;
+    u8 unk92[0xE];
+} StageFxE; /* 0xA0 */
 
 typedef struct {
     u8 unk0[0x70];
@@ -56,7 +190,7 @@ typedef struct {
     StageFxB *listB;
     StageFxC *listC; /* 0x1408 */
     StageFxD *listD;
-    void *listE; /* 0x1410 */
+    StageFxE *listE; /* 0x1410 */
     void *listF;
     void *listG; /* 0x1418 */
     StageFxH *listH;

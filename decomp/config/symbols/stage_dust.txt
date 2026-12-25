@@ -1,0 +1,58 @@
+// 0x1D3088: the first list: moves, grows, turns and changes the colour of each part; frees it at rate 0.
+StageFx_UpdateListA = 0x001D3088; // type:func // guess
+// 0x1D3288: draws the first list.
+StageFx_DrawListA = 0x001D3288; // type:func // guess
+// 0x1D35A8: takes a part of the first list, sends it in a random direction.
+StageFx_AddA = 0x001D35A8; // type:func // guess
+// 0x1D38B0: the same with a distance at the start and kind 1, the only kind that sets leavesTrail.
+StageFx_AddThrownA = 0x001D38B0; // type:func // guess
+// 0x1D3BF8: kind 2, called by StageFx_LeaveTrails at the place of a thrown part.
+StageFx_AddTrail = 0x001D3BF8; // type:func // guess
+// 0x1D3E80: kind 3: stands still, grows for half a second.
+StageFx_AddFlash = 0x001D3E80; // type:func // guess
+// 0x1D40E0: walks the lists A and D and adds parts where their flags ask for it.
+StageFx_LeaveTrails = 0x001D40E0; // type:func // guess
+// 0x1D43B8: the two StageFxSide: what state 2 and 3 add, and a timer.
+StageFx_UpdateSides = 0x001D43B8; // type:func // guess
+// 0x1D4518: state 2: every sixth picture func_001D7E50 at 45 and -45 degrees.
+StageFx_RunSide2 = 0x001D4518; // type:func // guess
+// 0x1D45B8: state 3: every fourth picture func_001D8598.
+StageFx_RunSide3 = 0x001D45B8; // type:func // guess
+// 0x1D4608: a free part of listB, or NULL.
+StageFx_AllocB = 0x001D4608; // type:func // guess
+// 0x1D4678: fills one of listB and counts it in numB.
+StageFx_AddB = 0x001D4678; // type:func // guess
+// 0x1D49C8: all used parts of listB.
+StageFx_UpdateListB = 0x001D49C8; // type:func // guess
+// 0x1D4A50: one part of listB.
+StageFx_UpdateB = 0x001D4A50; // type:func // guess
+// 0x1D4C30: draws listB.
+StageFx_DrawListB = 0x001D4C30; // type:func // guess
+// 0x1D4E10: a free part of listC, or NULL.
+StageFx_AllocC = 0x001D4E10; // type:func // guess
+// 0x1D4E70: fills one of listC and counts it in numC.
+StageFx_AddC = 0x001D4E70; // type:func // guess
+// 0x1D5110: all used parts of listC.
+StageFx_UpdateListC = 0x001D5110; // type:func // guess
+// 0x1D5188: one part of listC.
+StageFx_UpdateC = 0x001D5188; // type:func // guess
+// 0x1D52E8: draws listC, turned to a direction of its own.
+StageFx_DrawListC = 0x001D52E8; // type:func // guess
+// 0x1D54E8: a free part of listD, or NULL.
+StageFx_AllocD = 0x001D54E8; // type:func // guess
+// 0x1D5548: fills one of listD and counts it in numD.
+StageFx_AddD = 0x001D5548; // type:func // guess
+// 0x1D5738: all used parts of listD.
+StageFx_UpdateListD = 0x001D5738; // type:func // guess
+// 0x1D57B0: one part of listD; every second picture it asks for dust.
+StageFx_UpdateD = 0x001D57B0; // type:func // guess
+// 0x1D5958: draws listD.
+StageFx_DrawListD = 0x001D5958; // type:func // guess
+// 0x1D5AB8: a free part of listE, or NULL.
+StageFx_AllocE = 0x001D5AB8; // type:func // guess
+// 0x1D5B18: fills one of listE and counts it in numE.
+StageFx_AddE = 0x001D5B18; // type:func // guess
+// The colours the parts of the first list go to, by StageFxA.colorIdx.
+gStageFxColorTo = 0x00342ED0; // size:0x70 // guess
+// The colours they start with.
+gStageFxColorFrom = 0x00342F40; // size:0x70 // guess

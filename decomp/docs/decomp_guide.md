@@ -305,3 +305,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `slt` instead of `sltu` against the number of entries of a table: the quotient of the two `sizeof` is cast to `s32` (`EftSets_Init`).
 - Pointers to the current and the last element, set at the top of the loop's body, fix the steps of its addresses (`Ribbon_Move`, `Ribbon_Draw`).
 - A constant that is loaded before the address of its target, together with the next call's argument, was a local variable like the ones beside it (`numI` in `StageFx_Init`).
+- Saved float registers rotated over a whole function: an integer parameter stands between or behind the floats in the prototype (`StageFx_AddA`).
+- A constant divisor loaded once for the division and once more for the check `break 7`: the literal stands twice in the source, `rand() % 360` each time, no variable (`stage_dust.c`).
+- Two `li 1` for two fields set together: one of them is `state++` in `case 0` (`stage_dust.c`).
+- Constants moved out of a loop come in the order of their first use; `f32 high = 96.0f;` right in front of its use changes that order (`stage_dust.c`).

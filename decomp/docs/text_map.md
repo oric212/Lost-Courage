@@ -175,6 +175,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1C7760 | 0x1C8758 | `src/battle/ribbon.c` (ribbons that fly after a target; no caller found) |
 | 0x1C8758 | 0x1C88E8 | `src/battle/eft_sets.c` (creates the 59 sets of effects of a battle) |
 | 0x1D28A8 | 0x1D3088 | `src/battle/stage_fx.c` (set-up of the ground's dust, stones and rings: nine lists of parts in one object; the functions around it, 0x1CDE48 to 0x1DBF28, create, move and draw them) |
+| 0x1D3088 | 0x1D5E30 | `src/battle/stage_dust.c` (the ground's lists A to E: coloured dust, clouds, rings and stones) |
 
 ## Landmarks in the game's code
 

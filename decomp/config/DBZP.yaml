@@ -114,6 +114,7 @@ options:
     - config/symbols/ribbon.txt
     - config/symbols/eft_sets.txt
     - config/symbols/stage_fx.txt
+    - config/symbols/stage_dust.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

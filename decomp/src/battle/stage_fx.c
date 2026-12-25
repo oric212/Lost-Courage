@@ -20,16 +20,16 @@ typedef struct {
 
 StageDustDesc *func_002768D8(s32 idx);
 
-void func_001D3088(void);
-void func_001D3288(void);
-void func_001D40E0(void);
-void func_001D43B8(void);
-void func_001D49C8(void);
-void func_001D4C30(void);
-void func_001D5110(void);
-void func_001D52E8(void);
-void func_001D5738(void);
-void func_001D5958(void);
+void StageFx_UpdateListA(void);
+void StageFx_DrawListA(void);
+void StageFx_LeaveTrails(void);
+void StageFx_UpdateSides(void);
+void StageFx_UpdateListB(void);
+void StageFx_DrawListB(void);
+void StageFx_UpdateListC(void);
+void StageFx_DrawListC(void);
+void StageFx_UpdateListD(void);
+void StageFx_DrawListD(void);
 void func_001D5E30(void);
 void func_001D6088(void);
 void func_001D6508(void);
@@ -149,15 +149,15 @@ void StageFx_Term(EftTask *task) {
 }
 
 void StageFx_Update(EftTask *task) {
-    func_001D40E0();
+    StageFx_LeaveTrails();
 }
 
 void StageFx_PostUpdate(EftTask *task) {
-    func_001D3088();
-    func_001D43B8();
-    func_001D49C8();
-    func_001D5110();
-    func_001D5738();
+    StageFx_UpdateListA();
+    StageFx_UpdateSides();
+    StageFx_UpdateListB();
+    StageFx_UpdateListC();
+    StageFx_UpdateListD();
     func_001D5E30();
     func_001D6508();
     func_001D6BB8();
@@ -170,10 +170,10 @@ void StageFx_Draw(EftTask *task) {
     if (gStageFx->isShown) {
         Mtx_Transpose(gStageFx->toView, (VuVec *)D_00387A34);
         gStageFx->toView[3][0] = gStageFx->toView[3][1] = gStageFx->toView[3][2] = 0.0f;
-        func_001D3288();
-        func_001D4C30();
-        func_001D52E8();
-        func_001D5958();
+        StageFx_DrawListA();
+        StageFx_DrawListB();
+        StageFx_DrawListC();
+        StageFx_DrawListD();
         func_001D6088();
         func_001D6868();
         func_001D6E30();
