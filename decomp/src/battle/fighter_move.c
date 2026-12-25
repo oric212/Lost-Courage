@@ -66,7 +66,7 @@ s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 Fighter_WasBit(Fighter *fighter, s32 word, s32 bit); /* set in the last picture */
 void Fighter_ReadPlace(Fighter *fighter);
-void Fighter_WritePlace(Fighter *fighter, s32 arg1);
+void Fighter_WritePlace(Fighter *fighter, u8 isMoved);
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
 s32 Fighter_CanAct(Fighter *fighter);
 s32 Fight_IsRingStage(void); /* the fight is on stage 4 */

@@ -63,7 +63,7 @@ s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 void FighterModel_SetMouth(Fighter *fighter, s32 arg1);
 s32 Fighter_GetOtherFlags38(Fighter *fighter);
 s32 Large_GetHealthSteal(Fighter *fighter, s32 attack);
-s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+s32 CharaMotion_HasMark(Chara *chara, u64 mark);
 void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
 void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 void AdxSe_Play(s32 side, s32 chara, s32 line, s32 volume, s32 pan);

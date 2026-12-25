@@ -121,13 +121,12 @@ s32 Swarm_SetRest(EftTask *task, f32 time);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
 void PicRef_Init(s32 *model);
 void PicRef_Free(s32 *model);
-s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Create(EftTask **pic, void *animFile, void *playerFile, s32 idx, s32 type, f32 scale, f32 *pos, TexSet *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetStopKind(s32 *model, s32 isOn);
 /* A picture that faces the camera. */
-void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
-                   f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
+void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1, s32 unused, u32 scale, s32 ctx, f32 angle, s32 layer, TexEntry *tex);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 Side_HasMotionMark(s32 side, u64 mask);
 s32 Side_GetModelView(s32 side); /* the target (guess) */

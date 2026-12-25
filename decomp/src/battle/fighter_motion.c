@@ -44,9 +44,9 @@ typedef struct {
 #define CHARA_MOVES(fighter) ((CharaMoves *)(fighter)->chara)
 
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
-void MotionFile_ClearMove(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void MotionFile_ClearMove(void *arg0, u8 isX, u8 isY, u8 isZ);
 void MotionFile_MoveToStart(void *arg0);
-void CharaMotion_Set(Chara *chara, s32 motion, s32 arg2);
+void CharaMotion_Set(Chara *chara, s32 motion, u8 isFromStart);
 void CharaMotion_SetMix(Chara *chara, s32 motion);
 void CharaMotion_Borrow(Chara *chara, Chara *other, s32 motion);
 void CharaMotion_UseMix(Chara *chara);

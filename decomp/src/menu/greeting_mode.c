@@ -18,7 +18,7 @@ s32 Greeting_Run(s32 part);
 s32 StorySelect_Run(s32 a);
 s32 SceneIntro_Run(s32 part);
 void func_00298158(s32 a);
-void Sound_LoadBank(s32 id, s32 a);
+void Sound_LoadBank(s32 file, u32 *data);
 void Sound_FreeBank(void);
 
 s32 GreetingMode_Run(void) {

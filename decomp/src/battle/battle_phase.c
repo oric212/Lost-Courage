@@ -38,7 +38,7 @@ void Side_StartLosePose(s32 side);
 s32 CamAnim_CheckOn(void);
 s32 CamAnim_IsSet(void);
 void CamAnim_Stop(void);
-void CamAnim_SetScaled(s32 a);
+void CamAnim_SetScaled(u8 isOn);
 void CamAnim_PlayChara(s32 side, s32 a);
 s32 CamAnim_PlayStage(s32 scene);
 void CharaFace_Set(PhaseChar *chara, s32 a, s32 line);

@@ -41,7 +41,7 @@ typedef struct {
 } ShotTossWork; /* 0xAB0 */
 
 void *KiDisc_Create(s32 node, s32 side, s32 kind, f32 size, f32 arg4, u8 isSecond); /* puts a thing at a point */
-void KiDisc_Throw(void *thing, ShotSlot *slot, f32 *dir, s32 arg3, f32 speed, f32 arg5, f32 time); /* throws it */
+void KiDisc_Throw(EftTask *task, ShotSlot *slot, f32 *dir, u8 hits, f32 speed, f32 turnMax, f32 time); /* throws it */
 s32 KiDisc_IsAlive(void *thing); /* 0: it has ended */
 void KiDisc_Stop(void *thing);
 void KiDisc_SetLast(void *thing);

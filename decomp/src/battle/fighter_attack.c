@@ -57,8 +57,7 @@ f32 Angle_Wrap(f32 angle);                  /* brings it between -pi and pi */
 void Fighter_ShakeLarge(Fighter *fighter, f32 power, f32 time);
 void Fighter_Say(Fighter *fighter, s32 num);
 void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
-                   f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
+void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, f32 turnMax, f32 turnRate, u8 hasPitch); /* turns it to where the other one will be */
 void Fighter_SetAngles(Fighter *fighter, f32 yaw, f32 pitch);
 void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate);
 void Fighter_Move(Fighter *fighter, f32 to, f32 step);
@@ -74,7 +73,7 @@ void Fighter_NoteCancelButton(Fighter *fighter);            /* keeps which butto
 void Fighter_SetChargeSpeed(Fighter *fighter);            /* sets the speed of a charge */
 s32 Fighter_GetNextWish(Fighter *fighter);             /* what it does without a wish (guess) */
 s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
-s32 Fighter_GetBlastState(Fighter *fighter, s32 idx, s32 arg2); /* the state for one of its blasts (guess) */
+s32 Fighter_GetBlastState(Fighter *fighter, s32 idx, u8 arg2); /* the state for one of its blasts (guess) */
 s32 Melee_GetVoice(Fighter *fighter);
 s32 CharaInfo_GetFlags34(Fighter *fighter); /* bits of what the character can do (guess) */
 s32 CharaInfo_GetRushBlast(Fighter *fighter);

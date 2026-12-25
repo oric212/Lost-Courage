@@ -38,7 +38,7 @@ s32 Fighter_GetOtherSide(Fighter *fighter);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time);
 void Tech_GetPlace(Fighter *fighter, s32 arg1, s32 arg2, f32 *pos, f32 *angles);
 s32 Large_GetFlags(Fighter *fighter, s32 attack);
-s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+s32 CharaMotion_HasMark(Chara *chara, u64 mark);
 void PoseChara_ResetSphere(Chara *chara);
 void CharaPose_MakeMatrix(Chara *chara);
 VuVec *CharaModel_GetNode(Chara *chara, s32 node); /* the vectors of a part of the model */

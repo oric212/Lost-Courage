@@ -165,7 +165,7 @@ s32 Swarm_SetOneView(EftTask *task);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
 void PicRef_Init(s32 *model);
 void PicRef_Free(s32 *model);
-s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, TexSet *tex, s32 side);
+s32 PicRef_Create(EftTask **pic, void *animFile, void *playerFile, s32 idx, s32 type, f32 scale, f32 *pos, TexSet *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */

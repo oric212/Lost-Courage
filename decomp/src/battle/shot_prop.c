@@ -85,12 +85,12 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void *EftObj_Create(ModelBuf *buf, void *file);
-void EftObj_Delete(void *model);
-void EftObj_Show(void *model, s32 isShown);
-void EftObj_SetFlag10(void *model, s32 arg1);
-void EftObj_SetMtx(void *model, VuMtx mtx);
-void ScreenFlash_Add(FlashParam *param);
+s32 EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(s32 idx);
+void EftObj_Show(s32 idx, u8 isShown);
+void EftObj_SetFlag10(s32 idx, u8 isOn);
+void EftObj_SetMtx(s32 idx, VuMtx mtx);
+EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 Side_IsInHitScene(s32 side);
 s32 Side_HasBlastHit(s32 side);

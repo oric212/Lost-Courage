@@ -94,7 +94,7 @@ void StoryWindows_HideHelp(void);
 void StoryWindows_ShowMapButton(void);
 void StoryWindows_HideMapButton(void);
 
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 s32 Bgm_GetStat(void);
 void Voice_Play(s32 id, s32 volume);
 void Voice_Stop(void);

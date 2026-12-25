@@ -71,7 +71,7 @@ typedef struct {
 
 void PicRef_Init(s32 *model);
 void PicRef_Free(s32 *model);
-void PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Create(EftTask **pic, void *animFile, void *playerFile, s32 idx, s32 type, f32 scale, f32 *pos, TexSet *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetPos(s32 *model, f32 *pos);

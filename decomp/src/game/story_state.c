@@ -4,7 +4,7 @@
 
 /* The story from its start to its end. */
 
-void Story_Loop(void);
+s32 Story_Loop(void);
 s32 Story_Begin(u8 a);
 s32 Story_End(void);
 

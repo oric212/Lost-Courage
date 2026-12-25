@@ -78,7 +78,7 @@ s32 Swarm_SetKind(EftTask *task, s32 kind);
 EftTask *Whirl_Create(BodyWhirlParam *param);
 void Whirl_Stop(EftTask *task);
 void Whirl_SetPos(EftTask *task, f32 *pos);
-void Whirl_SetKind(EftTask *task, s32 kind);
+s32 Whirl_SetKind(EftTask *task, s32 kind);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 Side_IsUsingBlast(s32 side);

@@ -106,7 +106,7 @@ s32 Large_GetFileA(Fighter *fighter, s32 arg1);
 s32 Small_GetTime(Fighter *fighter, s32 arg1);
 void Fighter_AddKi(Fighter *fighter, s32 value);
 f32 Fighter_GetHealthRate(Fighter *fighter);
-s32 Fight_IsRingStage(); /* takes the fighter (sic) */
+s32 Fight_IsRingStage(void); /* takes the fighter (sic) */
 s32 Fighter_HasMaxPowerSkill(Fighter *fighter, s32 arg1);
 s32 Melee_GetDamage(Fighter *fighter); /* the values of its attack */
 s32 Melee_GetKiGain(Fighter *fighter);

@@ -72,7 +72,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void ScreenFlash_Add(FlashParam *param);
+EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 s32 Side_IsInHitScene(s32 side);

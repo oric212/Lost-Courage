@@ -52,7 +52,7 @@ void EftHeap_Reset(s32 heap);
 void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 id);
-void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
+EftTask *ShotEvent_Start(ShotSlot *slot, s32 holdTime, s32 fireTime);
 s32 EftDemo_GetSide(void);
 void EftTask_DeleteGroup(EftTask *task);
 void EftTask_Free(EftTask *task);

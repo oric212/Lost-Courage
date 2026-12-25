@@ -50,8 +50,7 @@ void Fighter_NoteLesson(Fighter *fighter, s32 bits);
 s32 Fight_IsRingStage(void); /* the fight is on stage 4 */
 void Fighter_Say(Fighter *fighter, s32 num);
 void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
-                   f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
+void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, f32 turnMax, f32 turnRate, u8 hasPitch); /* turns it to where the other one will be */
 void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate);
 void Fighter_Move(Fighter *fighter, f32 to, f32 step);
 void Fighter_Fall(Fighter *fighter);

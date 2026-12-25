@@ -69,7 +69,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-s32 ScreenFlash_Add(FlashParam *param);
+EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 Side_GetAuraBits(s32 side);
 void Side_GetNodeMtx(s32 side, f32 *dir, s32 node);

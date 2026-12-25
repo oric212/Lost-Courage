@@ -93,11 +93,11 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void *EftObj_Create(ModelBuf *buf, void *file);
-void EftObj_Delete(void *model);
-void EftObj_Show(void *model, s32 isShown);
-void EftObj_SetFlag10(void *model, s32 arg1);
-void EftObj_SetMtx(void *model, VuMtx mtx);
+s32 EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(s32 idx);
+void EftObj_Show(s32 idx, u8 isShown);
+void EftObj_SetFlag10(s32 idx, u8 isOn);
+void EftObj_SetMtx(s32 idx, VuMtx mtx);
 void ShotEvent_TellHit(s32 side);
 f32 Side_GetHeight(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */

@@ -127,7 +127,7 @@ CharaEdit *gCharaEdit = NULL;
 
 extern s32 D_003876AC;
 
-s32 Voice_FadeOut(void);
+void Voice_FadeOut(void);
 void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);

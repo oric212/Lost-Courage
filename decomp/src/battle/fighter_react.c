@@ -66,13 +66,13 @@ s32 Fighter_GetOldState(Fighter *fighter);            /* the state before this o
 s32 FighterState_Join(s32 state, s32 subState);     /* both in one number */
 s32 Fighter_IsTouchingGround(Fighter *fighter, f32 angle); /* it comes against the ground */
 s32 Fighter_IsTouchingWall(Fighter *fighter, f32 angle); /* it comes against a wall */
-s32 Fighter_IsBackward(Fighter *fighter, s32 isKept);
+s32 Fighter_IsBackward(Fighter *fighter, u8 isKept);
 s32 Fighter_GetWish(Fighter *fighter, s32 mask); /* what its buttons ask for (guess) */
 s32 Fighter_GetNextWish(Fighter *fighter);           /* what it does without a wish (guess) */
 s32 Fighter_GetRiseState(Fighter *fighter);
 s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);
 s32 Fighter_GetReactState(Fighter *fighter, s32 arg1);
-s32 Fighter_GetRecoverWish(Fighter *fighter, s32 arg1);
+s32 Fighter_GetRecoverWish(Fighter *fighter, u8 isHeld);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
 s32 CharaInfo_GetFlags34(Fighter *fighter); /* bits of what the character can do (guess) */
 s32 CharaInfo_GetCounterKind(Fighter *fighter, s32 arg1);

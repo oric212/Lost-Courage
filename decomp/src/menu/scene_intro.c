@@ -57,7 +57,7 @@ SceneIntro *gSceneIntro = NULL;
 void Text_Draw(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 Voice_GetStat(void);
 

@@ -52,8 +52,8 @@ void Text_SetEdgeColorRgba(u8 r, u8 g, u8 b, u8 a);            /* color of the e
 void Text_SetBeginFunc(void *func);
 void Text_SetStepFunc(void *func);
 void TextIcon_SetTex(void *archive);
-void TextIcon_Begin(void);
-void TextIcon_Step(void);
+s32 TextIcon_Begin(s32 block);
+void TextIcon_Step(struct TextEntry *entry, u64 **pkt, s32 *x, s32 *y, u16 **text, s32 block);
 
 void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y, s32 unused) {
     s32 mode = gBattle->setup.unk10;

@@ -27,7 +27,7 @@ void HitSpark_Emit2(f32 *pos, s32 arg1);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 void HitSpark_EmitByDist(f32 *pos, s32 arg1);
 void BlastObj_SetStageTri(EftTask *task, ColTri *tri);
-void StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 scale);
+s32 StageFx_AddRingsLit(VuPoint *pos, VuPoint *dir, s32 side, f32 light);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
@@ -36,7 +36,7 @@ void EftTask_SetHitPos(EftTask *task, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
-void Stage_GetWater(f32 *height);
+s32 Stage_GetWater(f32 *height);
 s32 Stage_HasFx(s32 arg0);
 
 EffectWork *gEftHit = NULL;

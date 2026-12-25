@@ -81,11 +81,11 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
-void *EftObj_Create(ModelBuf *buf, void *file);
-void EftObj_Delete(void *model);
-void EftObj_Show(void *model, s32 isShown);
-void EftObj_SetFlag10(void *model, s32 arg1);
-void EftObj_SetMtx(void *model, VuMtx mtx);
+s32 EftObj_Create(ModelBuf *buf, void *file);
+void EftObj_Delete(s32 idx);
+void EftObj_Show(s32 idx, u8 isShown);
+void EftObj_SetFlag10(s32 idx, u8 isOn);
+void EftObj_SetMtx(s32 idx, VuMtx mtx);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 

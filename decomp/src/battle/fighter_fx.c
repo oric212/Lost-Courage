@@ -167,8 +167,8 @@ f32 Large_GetSize(Fighter *fighter, s32 slot);
 s32 Small_GetKind(Fighter *fighter, s32 arg1);
 f32 Small_GetSize(Fighter *fighter, s32 slot);
 f32 Small_GetSpeed(Fighter *fighter, s32 slot);
-s32 CharaMotion_HasMark(Chara *chara, s64 mark);
-s32 CharaMotion_GetMarkNodes(Chara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
+s32 CharaMotion_HasMark(Chara *chara, u64 mark);
+s32 CharaMotion_GetMarkNodes(Chara *chara, u64 mark); /* the parts of the body it is for, one bit for each */
 s32 NodeMask_GetNode(s32 bit); /* from a part's bit to its number */
 s32 CharaMotion_GetMark(Chara *chara, s32 mark, s32 arg2, s32 arg3);
 void CharaPose_GetMove(Chara *chara, f32 *pos, s32 node);
@@ -181,7 +181,7 @@ f32 CharaModel_GetLightRate(Chara *chara);
 void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 s32 Stage_GetWater(f32 *height); /* of the water */
 void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
-void DashBlur_SetDir(s32 idx, f32 *dir, s32 arg2);
+void DashBlur_SetDir(s32 side, f32 *dir, u8 isInView);
 void DashBlur_SetColorMiddle(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void DashBlur_SetColorRing(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void DashBlur_SetColorEdge(s32 idx, s32 r, s32 g, s32 b, u8 alpha);

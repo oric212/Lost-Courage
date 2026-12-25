@@ -51,12 +51,12 @@ typedef struct {
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 s32 GatherBall_Start(GatherParam *param);
-void GatherBall_Throw(s32 side);
+s32 GatherBall_Throw(s32 side);
 s32 GatherBall_IsActive(s32 side);
-void GatherBall_SetPos(s32 side, f32 *pos);
-void GatherBall_SetPower(s32 side, f32 power);
+s32 GatherBall_SetPos(s32 side, f32 *pos);
+s32 GatherBall_SetPower(s32 side, f32 power);
 f32 GatherBall_GetSize(s32 side); /* the ball's size (guess) */
-void GatherBall_GetOffset(s32 side, f32 *pos);
+s32 GatherBall_GetOffset(s32 side, f32 *ofs);
 void Side_GetShakenPos(s32 side, f32 *pos);
 f32 Side_GetPowerTime(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */

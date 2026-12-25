@@ -43,8 +43,8 @@ typedef struct {
 void TexFile_SendOne(void *tex, s32 idx, s32 block, s32 clutBlock);
 void VifList_Add(void *packet, s32 size);
 void Cur_Set(VuMtx mtx);
-void DrawProg_CallStage(void *model, f32 alpha);
-void DrawProg_BeginStage(void);
+u32 *DrawProg_CallStage(void *model, f32 alpha);
+u32 *DrawProg_BeginStage(void);
 void DrawProg_CallStill(void *model);
 void DrawProg_BeginStill(VuMtx mtx);
 void DrawProg_CallPlaced(void *model, VuMtx mtx);

@@ -100,7 +100,7 @@ extern OrbModelWork *gCharaModels;
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void Trail_SetPointMax(void *picture, s32 flags);
+s32 Trail_SetPointMax(EftTask *task, s32 num);
 void EftTask_SetResetKind(EftTask *task, s32 flags);
 void Side_GetShakenPos(s32 side, f32 *pos);
 void Side_GetAngles(s32 side, f32 *angles);

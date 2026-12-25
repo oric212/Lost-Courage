@@ -30,7 +30,7 @@ TourBracket *gTourBracket = NULL;
 s64 func_00339410(void);
 void *memcpy(void *dst, const void *src, u32 size);
 void Text_Draw(void);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 StageList_GetStage(u32 idx);
 u64 Items_AddParamsById(Item *item, ItemParam *param, s32 *slot, s32 *value, s32 max);

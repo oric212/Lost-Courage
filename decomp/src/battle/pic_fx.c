@@ -82,7 +82,7 @@ void PicAnim_DrawDirOwn(PicAnim *anim, f32 *dir, u8 isFront);
 void PicAnim_Stop(PicAnim *anim, s32 time); /* sets its last time */
 void PicAnim_SetPos2(PicAnim *anim, f32 *pos);
 void PicAnim_SetScale2(PicAnim *anim, f32 scale);
-void PicPlayer_Init(PicPlayer *player, void *file, TexSet *tex, u8 idx, f32 scale); /* the same for a player */
+s32 PicPlayer_Init(PicPlayer *player, PicClip *from, TexEntry *tex, u8 idx, f32 scale); /* the same for a player */
 void PicPlayer_Start(PicPlayer *player);
 s32 PicPlayer_Update(PicPlayer *player);
 void PicPlayer_Draw(PicPlayer *player);

@@ -56,9 +56,9 @@ typedef struct {
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 asinf(f32 x); /* arc sine */
-void *EftHeap_Alloc(void *heap, s32 size);
-void EftHeap_Free(void *heap, void *ptr);
-void *EftHeap_GetCur(void);
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
 
 void ShotRay_Update(EftTask *task);
 void ShotRay_Init(EftTask *task, void *param);

@@ -17,8 +17,7 @@
 s32 Side_IsInHitScene(s32 side);
 f32 Side_GetLightRate(s32 side);
 void Side_GetShakenPos(s32 side, f32 *pos);
-void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
-                   f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
+void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1, s32 unused, u32 scale, s32 ctx, f32 angle, s32 layer, TexEntry *tex);
 s32 StageFx_AddFork(s32 side, f32 scale);
 void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
 void StageFx_AddLimbDust(s32 side, f32 scale);

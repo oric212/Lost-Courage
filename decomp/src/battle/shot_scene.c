@@ -99,12 +99,12 @@ typedef struct {
 extern VuMtx *gCamera; /* the camera: from the world to the view */
 
 void ShotEvent_TellKeep(s32 side);
-void DashAura_Command(s32 side, s32 arg1);
-void ScreenFlash_Add(FlashParam *param);
-void StageFx_AddCloud(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
-void StageFx_AddRingsScaled(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
+s32 DashAura_Command(s32 side, s32 command);
+EftTask *ScreenFlash_Add(FlashParam *param);
+s32 StageFx_AddCloud(VuPoint *pos, f32 scale, f32 time, s32 way);
+s32 StageFx_AddRingsScaled(VuPoint *pos, VuPoint *dir, s32 side, f32 light, f32 sizeRate, f32 stepRate);
 void SeRepeat_Add(BurstParam *param);
-void FlatBeam_Create(BeamParam *param);
+void *FlatBeam_Create(BeamParam *param);
 s32 Side_GetCharaId(s32 side); /* who the fighter is (guess) */
 s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
 void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);

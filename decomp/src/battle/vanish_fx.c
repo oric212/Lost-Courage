@@ -219,10 +219,10 @@ s32 BtlScene_IsSideStopped(s32 side);
 void TexSet_Read8(VanishTexB *tex, void *file);
 void TexSet_Read16(VanishTexD *tex, void *file);
 f32 Side_GetHeight(s32 side); /* the height of the fighter */
-void Side_SetSideLight(s32 side, s32 isHidden); /* guess */
+void Side_SetSideLight(s32 side, u8 isOn); /* guess */
 void Side_ShowOnly(s32 side);
 void Side_ShowAll(void);
-void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
+s32 WarpRing_Add(s32 side, f32 *pos, f32 seconds, f32 radius, f32 speed, f32 width, f32 noise);
 void FxFade_Start(s32 a, f32 b, s32 c);
 
 /* pic_fx.c */

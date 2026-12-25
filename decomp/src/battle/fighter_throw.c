@@ -92,7 +92,7 @@ s32 Melee_GetKiSteal(Fighter *fighter); /* the ki that it takes over (guess) */
 s32 Melee_GetFlags(Fighter *fighter); /* bits of its attack */
 f32 Melee_GetTurn(Fighter *fighter);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
-s32 CharaMotion_GetMark(Chara *chara, s64 mark, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, u64 marks, s32 arg2, s32 arg3);
 f32 Stage_GetInnerRadius(void);        /* radius of the stage */
 s32 Stage_GetWater(f32 *height); /* of the water */
 void Quat_Unpack64(f32 *quat, u64 packed);

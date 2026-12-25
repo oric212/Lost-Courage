@@ -61,8 +61,7 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
-void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
-                   f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
+void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1, s32 unused, u32 scale, s32 ctx, f32 angle, s32 layer, TexEntry *tex);
 void Side_GetAngles(s32 side, f32 *angles);
 
 void BackPuff_Update(EftTask *task);

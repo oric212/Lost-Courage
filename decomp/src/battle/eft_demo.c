@@ -32,7 +32,7 @@ typedef struct {
     EftTask *lines; /* 0x60 */
 } EftDemoWork; /* 0x70 */
 
-void StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 light);
+s32 StageFx_AddRingsLit(VuPoint *pos, VuPoint *dir, s32 side, f32 light);
 void StageFx_AddSwirl(f32 *pos, f32 scale, s32 num, f32 sizeFrom, f32 sizeEnd);
 void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
@@ -40,11 +40,11 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void Vec4_Copy(f32 *out, f32 *in);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
-void DashBlur_SetDir(s32 a, f32 *dir, s32 b);
-void DashBlur_SetColorMiddle(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void DashBlur_SetColorRing(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void DashBlur_SetColorEdge(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+s32 WarpRing_Add(s32 side, f32 *pos, f32 seconds, f32 radius, f32 speed, f32 width, f32 noise);
+void DashBlur_SetDir(s32 side, f32 *dir, u8 isInView);
+void DashBlur_SetColorMiddle(s32 side, u8 r, u8 g, u8 b, s32 a);
+void DashBlur_SetColorRing(s32 side, u8 r, u8 g, u8 b, s32 a);
+void DashBlur_SetColorEdge(s32 side, u8 r, u8 g, u8 b, s32 a);
 
 DemoShot *EftDemo_GetList(s32 demo, s32 *num);
 void EftDemo_Update(EftTask *task);

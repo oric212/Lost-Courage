@@ -19,9 +19,9 @@
 
 #define NO_PART -1000
 
-void SceneModel_SetPos(s32 id, f32 *pos);
-void SceneModel_SetAngle(s32 id, f32 *angle);
-void SceneModel_Play(s32 id, s32 motion, s32 mode);
+void SceneModel_SetPos(u16 idx, f32 *pos);
+void SceneModel_SetAngle(u16 idx, f32 *angle);
+void SceneModel_Play(u16 idx, s32 motion, s32 mode);
 void SceneCam_SetFixed(f32 *pos, f32 *angle);
 void StageFile_GetView(s32 idx, f32 *pos, f32 *angle);
 f32 Stage_GetAngle(f32 x0, f32 z0, f32 x1, f32 z1);
@@ -35,8 +35,8 @@ s32 Side_GetFacedMask(void);
 s32 Side_GetTouchedMask(void);
 s32 Curtain_IsDone(s32 a);
 void Curtain_Start(s32 a, s32 b, f32 c);
-s32 Gsc_IsRunning(void *thread);
-void *Gsc_Start(void *script, s32 part);
+s32 Gsc_IsRunning(s32 id);
+s32 Gsc_Start(s32 scriptId, s32 part);
 void Demo_PlayBgm(void);
 void MapFigure_Init(s32 num);
 void MapFigure_Term(void);

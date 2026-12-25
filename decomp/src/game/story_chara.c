@@ -20,7 +20,7 @@ s32 NodeMask_GetNode(s32 mask);
 void CharaPose_GetMove(PoseChara *chara, f32 *out, s32 id);
 s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 CharaBurst_Start(s32 kind, f32 *pos, s32 side);
+void *CharaBurst_Start(u8 kind, f32 *pos, s32 side);
 s32 BodySpark_Start(s32 side, u8 kind);
 
 /* How loud a sound at a place is for the camera, and from which side it comes; both 0 to 127. */

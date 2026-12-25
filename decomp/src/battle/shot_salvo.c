@@ -61,7 +61,7 @@ typedef struct {
 f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
-void WarpRing_Add(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+s32 WarpRing_Add(s32 side, f32 *pos, f32 seconds, f32 radius, f32 speed, f32 width, f32 noise);
 
 void ShotSalvo_Init(EftTask *task, void *param);
 void ShotSalvo_Term(EftTask *task);

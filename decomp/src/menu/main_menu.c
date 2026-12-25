@@ -62,7 +62,7 @@ MainMenu *gMainMenu = NULL;
 
 s64 func_00339410(void);
 void Text_Draw(void);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 Voice_GetStat(void);
 void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);

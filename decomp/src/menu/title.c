@@ -156,7 +156,7 @@ void GameWork_Reset(void);
 void SaveData_Reset(SaveData *data);
 void ScreenOption_Apply(void);
 void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 
 #define SE_MOVE 0

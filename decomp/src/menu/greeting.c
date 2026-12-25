@@ -46,10 +46,10 @@ Greeting *gGreeting = NULL;
 void Text_Draw(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 Voice_GetStat(void);
-void ScreenVoice_Play(s32 a, s32 b, s32 c, s32 d, s32 line);
+void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);
 void ScreenVoice_Stop(void);
 s32 Greeting_Run(s32 a);
 

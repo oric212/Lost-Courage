@@ -67,7 +67,7 @@ typedef struct {
 Reward *gReward = NULL;
 
 void Bgm_Play(s32 id);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Adx_StopAll(void);
 void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);

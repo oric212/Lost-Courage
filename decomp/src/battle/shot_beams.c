@@ -92,7 +92,7 @@ typedef struct {
 
 void ShotEvent_TellKeep(s32 side);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
-void ScreenFlash_Add(FlashParam *param);
+EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);

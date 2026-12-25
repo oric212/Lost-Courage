@@ -83,7 +83,7 @@ s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 s32 Large_GetFlags(Fighter *fighter, s32 attack);
-s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+s32 CharaMotion_HasMark(Chara *chara, u64 mark);
 f32 Vec_Length(f32 *v); /* length */
 
 /* Volume and side of a sound at a place. */

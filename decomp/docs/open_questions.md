@@ -97,6 +97,15 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 - **`FighterView_GetBoth`** (`src/battle/fighter_view.c`): 17 of 356 instructions; the original multiplies by a 1.0 that ours folds, and float registers differ.
 - **`Large_GetReactB`, `Large_GetReact100000B`, `Small_GetReact100000`** (`src/battle/fighter_param.c`): one cause for all three. They return a value, or another one when it is 0. The original copies the address to a second register behind `bnez`; ours has `beqzl`. About 120 shapes were tried.
 
+## Prototypes that differ from the definition
+
+In these places the matching code needs another prototype than the function's definition has. On the PS2 this does no harm; a native build has to settle each one.
+
+- **Another number of arguments:** `Battle_Main`, `CharaDraw_SetA8`, `CharaList_GetColorNum`, `EftAim_TurnTo`, `EftDemo_StartLines`, `Fight_IsRingStage`, `Overlay_Main`, `PowerFx_BurstScene`, `SceneCam_Follow`, `SceneModel_Get`, `SceneModel_SetDrawA8`, `Side_IsAnyFrozen`, `StageFx_SetLimbDustLit`, `StageFx_SetWakeLit`, `StageFx_StartTimerLit`, `Story_Begin`, `Story_Main`.
+- **Another type, and the code depends on it:** `CharaMotion_GetMark` and `CharaMotion_HasMark` (32 or 64 bits), `DashBlur_SetColorEdge`, `DashBlur_SetColorMiddle`, `DashBlur_SetColorRing`, `Fighter_IsBit`, `Fighter_SlideAlongBorder`, `Fighter_TurnAround`, `FxFade_Start`, `Pad_GetMissing`, `Side_IsInView`, `TexSize_GetLog2`, `genrand_int32`, `init_genrand`.
+- **Structures passed under another type:** `Jet_SetDir`, `Jet_SetPos`, `PicRef_Create`, `ShotHit_Create`, `Sim_Add`, `StageFx_AddB`, `StageFx_AddFastSwirl`, `StageFx_AddSwirl`, `StageFx_DrawSprite`, `Whirl_SetPos`.
+- **A result that the function does not return:** `Bgm_FadeOut`, `Story_End`.
+
 ## The executables
 
 - **End of the game's code.** Between 0x2B24C8 and 0x2B30E0.

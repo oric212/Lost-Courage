@@ -50,7 +50,7 @@ s32 File_VblankCallback(s32 a);
 void Gfx_ShowFrame(void);
 void Gfx_WaitFrame(void);
 void GsReg_SetZbuf(s32 a, s32 b);
-void GsReg_FillRect(s32 x, s32 y, s32 w, s32 h, s32 a, u64 color);
+void GsReg_FillRect(s32 x, s32 y, s32 w, s32 h, u8 isBlended, u64 color);
 void VifList_Send(void);
 void VifList_Reset(void);
 

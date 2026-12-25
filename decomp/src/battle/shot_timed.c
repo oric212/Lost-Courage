@@ -95,10 +95,10 @@ void HitSpark_Emit2(f32 *pos, s32 arg1);
 f32 Struggle_StartAt(f32 *pos);
 void Struggle_End(void);
 void Struggle_SetPos(f32 *pos);
-void Swarm_SetClips(void *task, s32 isOn);
-void Comet_SetClips(void *task, s32 isOn);
-void Trail_SetStart(void *task, f32 *pos);
-void Trail_SetPos(void *task, f32 *from, s32 isJump);
+s32 Swarm_SetClips(EftTask *task, u8 isOn);
+s32 Comet_SetClips(EftTask *task, u8 isOn);
+s32 Trail_SetStart(EftTask *task, f32 *pos);
+s32 Trail_SetPos(EftTask *task, f32 *pos, u8 movesFirst);
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */

@@ -53,7 +53,7 @@ typedef struct {
 } CharaModel;
 
 NodeWork *CharaModel_GetNode(CharaModel *model, s32 node);
-void Chain_StepLink(CharaModel *model, ChainLink *link, Matrix parent, Matrix out);
+void Chain_StepLink(CharaModel *model, ChainLink *link, void *parent, void *out);
 
 void Chain_Init(CharaModel *model) {
     ChainLink *parent[CHAIN_LINKS];

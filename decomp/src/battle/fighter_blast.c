@@ -99,8 +99,7 @@ void Fighter_ShakeLarge(Fighter *fighter, f32 power, f32 time);
 void Fighter_ShakeSmall(Fighter *fighter, f32 time);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
 void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
-                        f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
+void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, f32 turnMax, f32 turnRate, u8 hasPitch); /* turns it to where the other one will be */
 void Fighter_SetAngles(Fighter *fighter, f32 yaw, f32 pitch);
 void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate);
 void Fighter_Move(Fighter *fighter, f32 to, f32 step);
@@ -121,7 +120,7 @@ s32 Large_GetKi(Fighter *fighter, s32 attack); /* its ki */
 s32 Large_GetHealthCost(Fighter *fighter, s32 attack);
 f32 Large_GetChargeTime(Fighter *fighter, s32 attack); /* seconds to charge it (guess) */
 f32 Large_GetFlySpeed(Fighter *fighter, s32 attack); /* the speed of a flight with it (guess) */
-s32 CharaMotion_GetMark(Chara *chara, s64 marks, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(Chara *chara, u64 marks, s32 arg2, s32 arg3);
 f32 Vec_Length(f32 *v); /* length */
 void Fighter_StartMotion(Fighter *fighter, s32 motion); /* starts a motion */
 void Fighter_SetMixMotion(Fighter *fighter, s32 motion); /* mixes a second motion in (guess) */
@@ -132,7 +131,7 @@ void Side_ShakeViewNear(f32 *pos, f32 near, f32 far, f32 power, f32 time);
 void Side_ShakePadNear(f32 *pos, f32 near, f32 far, f32 power, f32 time);
 s32 Tech_GetKind(Fighter *fighter, s32 attack); /* values of its attacks */
 s32 Tech_GetMotionNum(Fighter *fighter, s32 attack);
-s32 CharaMotion_HasMark(Chara *chara, s64 mark);
+s32 CharaMotion_HasMark(Chara *chara, u64 mark);
 void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 void FighterView_StartFlight(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lookWay, f32 *aim, f32 *aimWay,
                              s32 fromNode, s32 fromNodeEnd, s32 aimNode, s32 aimNodeEnd, f32 yaw, f32 yawWay,

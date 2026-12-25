@@ -125,7 +125,7 @@ void ScreenMouth_Reset(Movie *anim, MovieRef *part, s32 first);
 void ScreenText_DrawLines(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 isWide);
 s32 Voice_GetStat(void);
 void Voice_FadeOut(void);
-s32 Bgm_FadeOut(void);
+void Bgm_FadeOut(void);
 void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
@@ -133,7 +133,7 @@ void SpuMem_Push(void);
 void SpuMem_Pop(void);
 void Pad_Update(void);
 void Sound_Update(void);
-void Sound_LoadBank(s32 a, s32 b);
+void Sound_LoadBank(s32 file, u32 *data);
 void Sound_FreeBank(void);
 void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                 /* and money */

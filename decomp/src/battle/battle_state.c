@@ -87,7 +87,7 @@ void CharaModel_Load(s32 a, ModelTestChar *chara, ModelTestDesc *desc);
 void CharaModel_Free(ModelTestChar *chara, s32 a);
 void CharaWork_Init(s32 a);
 void CharaWork_Term(void);
-void CharaMotion_Play(ModelTestChar *chara, s32 a, s32 b, s32 c, s32 d);
+void CharaMotion_Play(ModelTestChar *chara, s32 a, s32 b, u8 isFromStart, u8 isExtra);
 void CharaMotion_SetSpeed(ModelTestChar *chara, f32 a);
 void SceneModel_UpdateAll(void);
 void ModelLoad_Clear(void);
@@ -105,7 +105,7 @@ void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
 void TaskQueue_Clear(void);
 void TaskQueue_Init(void);
 void TaskQueue_Term(void);
-void TaskQueue_Update(void);
+s32 TaskQueue_Update(void);
 s32 TaskQueue_Add(BattleTask *task, s32 (*func)(BattleTask *task), s32 a);
 
 ModelTest *gModelTest = NULL;

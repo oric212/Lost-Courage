@@ -34,7 +34,7 @@ typedef struct {
 } HudDrawEnv; /* 0x160 */
 
 s32 HudParts_Run(void);
-void HudPause_Draw(void);
+s32 HudPause_Draw(void);
 s32 HudCombo_Run(void);
 void TexFile_Fix(void *a, void *b, void *c);
 void VifList_Add(void *packet, s32 size);

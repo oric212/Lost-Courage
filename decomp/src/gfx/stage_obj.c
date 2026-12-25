@@ -10,7 +10,7 @@ typedef struct {
 f32 Camera_GetDepth(f32 *pos);
 s32 Battle_GetSetup18(void);
 void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin);
-void StageFx_AddCloudLit(f32 *pos, f32 scale, f32 time, s32 way, f32 light);
+s32 StageFx_AddCloudLit(VuPoint *pos, f32 scale, f32 time, s32 way, f32 light);
 s32 Water_AddPlainSplash(f32 *pos, f32 scale);
 void Side_ShakeViewNear(f32 *pos, f32, f32, f32, f32);
 void Side_ShakePadNear(f32 *pos, f32, f32, f32, f32);

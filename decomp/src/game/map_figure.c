@@ -86,7 +86,7 @@ s32 Aura_Command(s32 side, s32 command);
 void SideSwarm_Start(s32 side);
 void SideSwarm_Stop(s32 side);
 void BodyRing_Start(s32 side);
-void DashBlur_SetDir(s32 idx, f32 *dir, s32 arg2);
+void DashBlur_SetDir(s32 side, f32 *dir, u8 isInView);
 void DashBlur_SetColorMiddle(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void DashBlur_SetColorRing(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 void DashBlur_SetColorEdge(s32 idx, s32 r, s32 g, s32 b, u8 alpha);

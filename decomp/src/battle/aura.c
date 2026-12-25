@@ -398,7 +398,7 @@ s32 EftHeap_GetCur(void);
 void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 axisX, f32 axisY, f32 axisZ, f32 axisW, f32 angle,
                    s32 s, s32 t, s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexSet *tex);
 u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
-s32 EftTex_AddClut(TexEntry *entry);
+u64 EftTex_AddClut(TexEntry *entry);
 s32 Lightning_Start(s32 side);
 s32 Lightning_Stop(s32 side);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */

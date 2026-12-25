@@ -267,7 +267,7 @@ void Side_GetMoveDir(s32 side, f32 *dir);
 f32 Side_GetGroundY(s32 side); /* guess: height of the fighter's feet */
 s32 Side_IsUsingBlast(s32 side);
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
-void Stage_GetWater(f32 *height);
+s32 Stage_GetWater(f32 *height);
 s32 Stage_GetKind(void);
 void Mtx24_Get(VuMtx mtx);
 void func_00312F80(f32 *out, f32 *a, f32 *b, f32 rate);

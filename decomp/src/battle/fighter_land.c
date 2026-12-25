@@ -62,8 +62,7 @@ void Fighter_ShakeSmall(Fighter *fighter, f32 time);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time); /* shakes the controller (guess) */
 void Fighter_Say(Fighter *fighter, s32 num);
 void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate); /* turns it */
-void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
-                        f32 turnMax, f32 turnRate, s32 hasPitch); /* turns it to where the other one will be */
+void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax, f32 turnMax, f32 turnRate, u8 hasPitch); /* turns it to where the other one will be */
 void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate);
 void Fighter_Move(Fighter *fighter, f32 to, f32 step);
 void Fighter_Fall(Fighter *fighter);
@@ -72,7 +71,7 @@ s32 Fighter_GetNextState(Fighter *fighter); /* the state that is asked for, or -
 void Fighter_AimBody(Fighter *fighter, s32 motionDown, s32 motionUp, u8 isNew); /* bends it to the other one */
 s32 Fighter_GetIdleMotion(Fighter *fighter); /* the motion of a fighter that does nothing */
 f32 FighterPad_GetStickTurn(Fighter *fighter); /* how far the sticks turned */
-s32 Fighter_IsBackward(Fighter *fighter, s32 isKept);
+s32 Fighter_IsBackward(Fighter *fighter, u8 isKept);
 s32 Fighter_GetWish(Fighter *fighter, s32 mask); /* what its buttons ask for (guess) */
 s32 Fighter_GetNextWish(Fighter *fighter);           /* what it does without a wish (guess) */
 s32 Fighter_GetAttackWish(Fighter *fighter, s32 mask);

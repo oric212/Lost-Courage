@@ -25,7 +25,7 @@ void Gfx_InitField(void);
 void Gfx_InitBuffers(void);
 s64 func_00339410(void);
 
-void Sound_LoadBank(s32 a, s32 b);
+void Sound_LoadBank(s32 file, u32 *data);
 void Overlay_Main(s32 a);
 void Story_Main(s32 a);
 

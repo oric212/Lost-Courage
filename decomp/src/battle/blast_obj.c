@@ -112,18 +112,17 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftObj_Create(void *buf, void *file);
 void EftObj_Delete(s32 model);
-void EftObj_Show(s32 model, s32 isShown);
-void EftObj_SetFlag10(s32 model, s32 arg1);
+void EftObj_Show(s32 idx, u8 isShown);
+void EftObj_SetFlag10(s32 idx, u8 isOn);
 void EftObj_SetMtx(s32 model, VuMtx mtx);
 /* A picture that faces the camera. */
-void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
-                   f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
+void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1, s32 unused, u32 scale, s32 ctx, f32 angle, s32 layer, TexEntry *tex);
 void EftTask_SetResetKind(EftTask *task, s32 flags);
 void EftTexSet4_Send(PuffTex *tex, s32 arg1, s32 arg2);
 void TexSet_Read4(PuffTex *tex, void *file);
 void Side_GetShakenPos(s32 side, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void Side_GetDeflectDir(s16 side, f32 *dir);
+void Side_GetDeflectDir(s32 side, f32 *dir);
 s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 f32 FightRand_Float(void); /* a random number from 0 to 1 */

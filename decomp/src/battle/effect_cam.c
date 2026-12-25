@@ -28,7 +28,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 f32 Side_GetSceneTime(s32 side);
 s32 Side_IsUsingBlast(s32 side);
-void CamAnim_Set(s32 anim);
+void CamAnim_Set(void *anim);
 f32 CamAnim_GetEnd(void); /* length */
 f32 CamAnim_GetTime(void); /* time */
 void CamAnim_SetTime(f32 time);

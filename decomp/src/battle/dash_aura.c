@@ -288,7 +288,7 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
-s32 EftTex_AddClut(TexEntry *entry);
+u64 EftTex_AddClut(TexEntry *entry);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
 s32 Side_GetAuraColor(s32 side); /* the aura's colour */

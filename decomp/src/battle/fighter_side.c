@@ -169,7 +169,7 @@ void Fighter_GetOtherNodePos(Fighter *fighter, f32 *pos, s32 node); /* of the ot
 void Angle_Wrap3(f32 *out, f32 *in); /* brings three angles between -pi and pi */
 s32 Fighter_GetTechNum(Fighter *fighter);
 s32 Fighter_GetRushStep(Fighter *fighter);
-s32 Fighter_FindFusionPartner(Fighter *fighter, s32 idx, s32 arg2, s32 *out);
+s32 Fighter_FindFusionPartner(Fighter *fighter, s32 idx, s32 *chara, s32 *variant);
 f32 FightRand_Float(void);     /* 0 to 1, at random */
 s32 FightClock_Mod(s32 num);  /* the clock of the fight modulo that */
 s32 CharaInfo_GetFusionChara(Fighter *fighter, s32 idx);
@@ -177,9 +177,9 @@ s32 Large_GetFileA(Fighter *fighter, s32 arg1);
 s32 Large_GetFileB(Fighter *fighter, s32 arg1);
 s32 CamAnim_CheckOn(void);
 u8 CharaMotion_HasMark(SideChara *chara, s64 mark);
-s32 CharaMotion_GetMarkNodes(SideChara *chara, s64 mark); /* the parts of the body it is for, one bit for each */
+s32 CharaMotion_GetMarkNodes(SideChara *chara, u64 mark); /* the parts of the body it is for, one bit for each */
 s32 NodeMask_GetNode(s32 bit);                    /* from a part's bit to its number */
-s32 CharaMotion_GetMark(SideChara *chara, s32 arg1, s32 arg2, s32 arg3);
+s32 CharaMotion_GetMark(SideChara *chara, u64 marks, s32 arg2, s32 arg3);
 void PoseBody_PlaceSphere(SideChara *chara, CharaBody *body);
 void CharaPose_GetMove(SideChara *chara, f32 *pos, s32 node);
 SideNodeLook *CharaModel_FindPart(SideChara *chara, s32 node);
