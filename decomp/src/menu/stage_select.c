@@ -73,7 +73,7 @@ typedef struct {
 
 StageSelect *gStageSelect = NULL;
 
-s32 func_0024AF50(u32 idx); /* the battle's number of a stage */
+s32 StageList_GetStage(u32 idx); /* the battle's number of a stage */
 void TexFile_SendOne(PictureTex *tex, s32 idx, s32 block, s32 clutBlock);
 s64 func_00339410(void);    /* the time (guess) */
 
@@ -554,9 +554,9 @@ s32 StageSelect_Run(s32 part) {
             do {
                 idx = rand() % gStageSelect->stageNum;
             } while (gStageSelect->stage[idx] == STAGE_SINGLE_ONLY);
-            stage = func_0024AF50(gStageSelect->stage[idx]);
+            stage = StageList_GetStage(gStageSelect->stage[idx]);
         } else {
-            stage = func_0024AF50(gStageSelect->stage[gStageSelect->cursor]);
+            stage = StageList_GetStage(gStageSelect->stage[gStageSelect->cursor]);
         }
         Battle_SetSetup(mode, bgm, time, SAVED_RULES->value[RULE_REFEREE], rule, stage);
     }

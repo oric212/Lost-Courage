@@ -123,7 +123,7 @@ typedef struct {
     GlowColor *color;
 } GlowParam; /* 0x40 */
 
-s32 func_001264F0(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 void *ArcFx_Add(LightParam *param);
 s32 ArcFx_Stop(void *task);
 s32 ArcFx_SetPos(void *task, f32 *pos);
@@ -146,7 +146,7 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void TexSet_Read16(FxTexD *tex, void *file);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020AC48(s32 side); /* still in the state that prepares the attack */
+s32 Side_IsChargingShot(s32 side); /* still in the state that prepares the attack */
 
 void ChargeFx_Update(EftTask *task);
 void ChargeFx_Init(EftTask *task, s32 arg);
@@ -224,7 +224,7 @@ void ChargeFx_Update(EftTask *task) {
     ChargeFxWork *work = task->work;
     s32 i;
 
-    if (!func_001264F0(work->param.side)) {
+    if (!BtlScene_IsSideStopped(work->param.side)) {
         Side_GetNodePos(work->param.side, work->pos, work->param.node);
         for (i = 0; i < RING_NUM; i++) {
             Swarm_SetPos(work->ring[i], work->pos);
@@ -233,7 +233,7 @@ void ChargeFx_Update(EftTask *task) {
         ArcFx_SetPos(work->light, work->pos);
         Glow_SetPos(work->glow, work->pos);
         Glow_SetDir(work->glow, work->dir);
-        if (!func_0020AC48(work->param.side)) {
+        if (!Side_IsChargingShot(work->param.side)) {
             work->flags |= CHARGE_ENDS;
         }
     }

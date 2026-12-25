@@ -77,8 +77,8 @@ extern VuMtx *gCamera;
 
 void Voice_Play(s32 id, s32 volume);
 void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
-s32 func_002127C0(Fighter *fighter); /* the camera is that of the fighter (guess) */
-s32 func_00210D98(Fighter *fighter);
+s32 Fighter_IsViewed(Fighter *fighter); /* the camera is that of the fighter (guess) */
+s32 Fighter_GetOtherFlags38(Fighter *fighter);
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
@@ -133,12 +133,12 @@ void Fighter_AskSound(Fighter *fighter, s32 num) {
     }
 }
 
-void func_0020FC88(s32 id) {
+void Sound_StopBattle(s32 id) {
     Sound_Play(PLAY_SOUND | PLAY_STOP, id, 0, 0, 0);
 }
 
 /* Plays the sounds asked for and stops the lasting ones that are no longer asked for. */
-void func_0020FCB0(Fighter *fighter) {
+void Fighter_PlaySounds(Fighter *fighter) {
     s32 volume;
     s32 pan;
     u32 i;
@@ -157,7 +157,7 @@ void func_0020FCB0(Fighter *fighter) {
                     s32 range;
                     s32 pitch;
 
-                    if ((entry->flags & 2) && !func_002127C0(fighter)) {
+                    if ((entry->flags & 2) && !Fighter_IsViewed(fighter)) {
                         continue;
                     }
                     steps = entry->steps;
@@ -187,7 +187,7 @@ void func_0020FCB0(Fighter *fighter) {
 }
 
 /* Stops all lasting sounds of the fighter. */
-void func_0020FF28(Fighter *fighter) {
+void Fighter_StopSounds(Fighter *fighter) {
     u32 i;
     s32 j;
 
@@ -224,13 +224,13 @@ void Sound_PlayAt(f32 *pos, s32 id) {
 }
 
 /* Asks for a sound of the second kind. */
-void func_002100C0(Fighter *fighter, s32 num) {
+void Fighter_AskCry(Fighter *fighter, s32 num) {
     if ((u32)num < CRY_BYTES * 8) {
         SOUND(fighter)->cry[num / 8] |= 1 << (num % 8);
     }
 }
 
-void func_00210110(Fighter *fighter) {
+void Fighter_UpdateCries(Fighter *fighter) {
     s32 volume;
     s32 pan;
     u32 i;
@@ -248,7 +248,7 @@ void func_00210110(Fighter *fighter) {
                     s32 steps;
                     s32 range;
 
-                    if ((entry->flags & 2) && !func_002127C0(fighter)) {
+                    if ((entry->flags & 2) && !Fighter_IsViewed(fighter)) {
                         continue;
                     }
                     steps = entry->steps;
@@ -265,7 +265,7 @@ void func_00210110(Fighter *fighter) {
 }
 
 /* The same as Sound_PlayAt for the second kind. */
-void func_002102B0(f32 *pos, s32 id, f32 near, f32 far) {
+void Sound_PlayCryAt(f32 *pos, s32 id, f32 near, f32 far) {
     SoundEntry *entry = &CRIES[id];
     s32 volume;
     s32 pan;
@@ -282,7 +282,7 @@ void func_002102B0(f32 *pos, s32 id, f32 near, f32 far) {
 }
 
 /* The voice at the start of a special attack (guess). */
-void func_00210360(Fighter *fighter) {
+void Fighter_PlaySkillSounds(Fighter *fighter) {
     s32 voice = -1;
     s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
     s32 volume;
@@ -300,14 +300,14 @@ void func_00210360(Fighter *fighter) {
 
         Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
         kind = side + PLAY_VOICE;
-        if (fighter->input.unkBC >= 0) {
-            Sound_Play(kind, voice + fighter->input.unkBC, volume, pan, 0);
+        if (fighter->input.soundStep >= 0) {
+            Sound_Play(kind, voice + fighter->input.soundStep, volume, pan, 0);
         }
     }
 }
 
 /* The voices during it, at the marks of the motion. */
-void func_00210410(Fighter *fighter) {
+void Fighter_PlayBlastSounds(Fighter *fighter) {
     s32 voice = -1;
     s32 attack = 2;
     s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
@@ -339,7 +339,7 @@ void func_00210410(Fighter *fighter) {
         }
         if (CharaMotion_HasMark(fighter->chara, 0x20000)) {
             if (Large_GetFlags(fighter, attack) & 0x100) {
-                if (!(func_00210D98(fighter) & 0x80)) {
+                if (!(Fighter_GetOtherFlags38(fighter) & 0x80)) {
                     Sound_Play(kind, voice + 1, volume, pan, 0);
                 }
             } else {
@@ -348,7 +348,7 @@ void func_00210410(Fighter *fighter) {
         }
         if (CharaMotion_HasMark(fighter->chara, 0x40000)) {
             if (Large_GetFlags(fighter, attack) & 0x200) {
-                if (!(func_00210D98(fighter) & 0x80)) {
+                if (!(Fighter_GetOtherFlags38(fighter) & 0x80)) {
                     Sound_Play(kind, voice + 2, volume, pan, 0);
                 }
             } else {
@@ -362,7 +362,7 @@ void func_00210410(Fighter *fighter) {
 }
 
 /* Marks a line. */
-void func_00210618(Fighter *fighter, s32 id) {
+void Fighter_AskLine(Fighter *fighter, s32 id) {
     s32 idx = id - LINE_FIRST;
 
     if (idx < 0) {
@@ -378,7 +378,7 @@ static __inline__ s32 IsMarked(Fighter *fighter, s32 byte, s32 bit) {
 }
 
 /* Plays the marked ones, as loud as the fighter is near. */
-void func_00210670(Fighter *fighter) {
+void Fighter_PlayLines(Fighter *fighter) {
     s32 volume;
     s32 pan;
     s32 level;

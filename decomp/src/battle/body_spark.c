@@ -452,7 +452,7 @@ void BodySpark_UpdateSlots(void) {
 
 void BodySpark_SendTex(s32 arg0, s32 arg1) {
     if (gBodySpark->num != 0) {
-        func_001F3B10(gBodySpark->tex, arg0, arg1);
+        TexSet_Send(gBodySpark->tex, arg0, arg1);
     }
 }
 

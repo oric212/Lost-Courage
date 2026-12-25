@@ -17,11 +17,11 @@ typedef struct {
 
 f32 Fighter_GetMotionRate(ComChara *chara);
 f32 Fighter_GetMotionLength(ComChara *chara);
-f32 func_001FA350(ComChara *chara);
+f32 Fighter_GetMotionSpeed(ComChara *chara);
 s32 Fighter_GetMotion(ComChara *chara);
 ComMember *Fighter_GetCurMember(ComChara *chara);
-s32 func_0020A5C0(s32 side);
-s32 func_0020A658(s32 side);
+s32 Side_IsCharaChanged(s32 side);
+s32 Side_IsFrozen(s32 side);
 s32 func_0023FCE8(ComChara *chara, s32 level);
 s32 func_0023FD38(ComChara *chara, s32 level);
 s32 func_0023FD58(ComChara *chara, s32 level);
@@ -125,13 +125,13 @@ void Com_Update(void) {
         return;
     }
     for (i = 0; i < gCom->num; i++) {
-        if ((gBattle->side + i)->unk1C4 && !func_0020A658(i)) {
+        if ((gBattle->side + i)->unk1C4 && !Side_IsFrozen(i)) {
             ComWork *com = &gCom->work[i];
             ComChara *chara = Com_GetChara(com);
 
             com->speed = Fighter_GetCurMember(chara)->unk30;
             com->level = Fighter_GetCurMember(chara)->unk34;
-            if (func_0020A5C0(i)) {
+            if (Side_IsCharaChanged(i)) {
                 com->unk11D8 = func_0023FCE8(chara, com->level);
                 com->unk11DC = func_0023FD38(chara, com->level);
                 com->unk11E0 = func_0023FD58(chara, com->level);
@@ -162,7 +162,7 @@ f32 Com_GetMotionLength(ComWork *com) {
 }
 
 f32 Com_GetMotionSpeed(ComWork *com) {
-    return func_001FA350(Com_GetChara(com));
+    return Fighter_GetMotionSpeed(Com_GetChara(com));
 }
 
 f32 Com_GetMotionStep(ComWork *com) {

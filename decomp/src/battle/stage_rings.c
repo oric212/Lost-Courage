@@ -35,10 +35,10 @@ typedef struct {
     u8 isOnlyLong; /* nothing when it is short */
 } StageFxLimb;
 
-extern VuPoint D_00344BE0; /* 0, 0, 0, 1 */
+extern VuPoint gVecZeroPoint; /* 0, 0, 0, 1 */
 
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-void func_002088F0(s32 side, f32 *angles);
+void Side_GetAngles(s32 side, f32 *angles);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 StageFx_MakeLeanMtx(VuMtx out, VuPoint dir, VuPoint pos);
 f32 StageFx_GetLength(VuPoint v); /* the length */
@@ -725,7 +725,7 @@ void StageFx_DrawListI(void) {
                     }
                 }
                 Vec3_Lerp(dir.f, down, part->up, part->tilt);
-                StageFx_MakeLeanMtx(turn.m, dir, D_00344BE0);
+                StageFx_MakeLeanMtx(turn.m, dir, gVecZeroPoint);
                 SET_DRAW_COLOR(color, part->light, part->alpha, 128.0f, 128)
                 StageFx_DrawTurned(part->pos, turn, mtx, part->size, part->unk4C, 0.0f, part->unk50, color[0], color[1],
                               color[2], color[3] * rate, &gStageFx->tex.entry[part->tex], part->layer, 0.0f, 0.0f, 1.0f,
@@ -764,7 +764,7 @@ void StageFx_AddWake(s32 side, f32 angle, f32 angle2, f32 light) {
 
     Vec4_Set(down, 0.0f, -1.0f, 0.0f, 1.0f);
     yaw = RAND() * 0.3f - 0.15f;
-    func_002088F0(side, angles);
+    Side_GetAngles(side, angles);
     dir.f[0] = -Mathf_SinFast(angles[1] + yaw);
     dir.f[1] = 0.0f;
     dir.f[2] = -Mathf_CosFast(angles[1] + yaw);

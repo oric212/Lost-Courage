@@ -77,8 +77,8 @@ void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetPos(s32 *model, f32 *pos);
 void PicRef_SetScale(s32 *model, f32 scale);
 s32 EftDemo_GetTarget(s32 side); /* the target when both sides share the screen */
-void func_00208F18(s32 side, VuMtx out, s32 node);
-f32 func_0020A068(s32 side);
+void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);
+f32 Side_GetCharge(s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 side);
 
 void ShotFall_AddHit(EftTask *task);
@@ -190,7 +190,7 @@ void ShotFall_Update(EftTask *task) {
     s32 isNext = 0;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -215,7 +215,7 @@ void ShotFall_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             ShotFall_CountHold(work);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
@@ -289,7 +289,7 @@ void ShotFall_PostUpdate(EftTask *task) {
     ShotFallWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {
@@ -423,7 +423,7 @@ void ShotFall_UpdateFall(ShotFallWork *work) {
     if (slot->def->kind == KIND_FALL) {
         if (work->flyTime == FALL_TIME) {
             Mtx_StoreIdentity(mtx);
-            func_00208F18(other, mtx, NODE_TARGET);
+            Side_GetNodeMtx(other, mtx, NODE_TARGET);
             Side_GetNodePos(other, pos, NODE_TARGET);
             pos[0] = pos[0] + mtx[2][0] * FALL_DIST;
             pos[1] = pos[1] + mtx[2][1] * FALL_DIST;

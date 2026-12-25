@@ -180,22 +180,22 @@ typedef struct {
     ShotSlot *slot;
 } KiDiscParam; /* 0x60 */
 
-s32 func_001264F0(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 void PicRef_Init(s32 *light);
 void PicRef_Free(s32 *light);
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
-void func_001EC368(EftModel *model, s32 value);
+void EftModel_SetLayer(EftModel *model, s32 value);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
 void TexSet_Read16(EmitTexSet *tex, void *file);
 void Side_GetPos(s32 side, f32 *pos);
-void func_00208B40(s32 side, f32 *move);
+void Side_GetModelMove(s32 side, f32 *move);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020A440(s32 side); /* sees the other side */
-s32 func_0020A540(s32 side);
-s32 func_0020ABE0(s32 side);
+s32 Side_IsLockedOn(s32 side); /* sees the other side */
+s32 Side_IsCharaChanging(s32 side);
+s32 Side_IsHoldingShot(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
@@ -254,7 +254,7 @@ void KiDisc_Draw(EftTask *task);
 EftClass gKiDiscSetClass = { KiDiscSet_Update, KiDiscSet_Init, KiDiscSet_Term, NULL, KiDiscSet_Reset };
 EftClass gKiDiscClass = { KiDisc_Update, KiDisc_Init, KiDisc_Term, KiDisc_PostUpdate, KiDisc_Reset, KiDisc_Draw };
 
-extern VuVec D_00344BE0;
+extern VuVec gVecZeroPoint;
 
 KiDiscSet *gKiDisc = NULL;
 EftGroup *gKiDiscGroup = NULL;
@@ -470,7 +470,7 @@ void KiDiscSet_Init(EftTask *task, void *param) {
         TexSet_Read(gKiDisc->tex, BtlScene_GetCommonEntry(FILE_TEX));
         EftModel_Init(&gKiDisc->model, BtlScene_GetCommonEntry(FILE_MODEL));
         EftModel_SetTex(&gKiDisc->model, gKiDisc->tex);
-        func_001EC368(&gKiDisc->model, 1);
+        EftModel_SetLayer(&gKiDisc->model, 1);
         for (i = 0; i < 2; i++) {
             TexSet_Read(&gKiDisc->texSet[i], BtlScene_GetCommonEntry(texFile[i]));
             gKiDisc->file[i] = BtlScene_GetCommonEntry(file[i]);
@@ -554,13 +554,13 @@ void KiDisc_Update(EftTask *task) {
         switch (task->state) {
         case DISC_BEGIN:
         case DISC_HELD:
-            isOver = !func_0020ABE0(work->side);
-            if (func_0020A540(work->side)) {
+            isOver = !Side_IsHoldingShot(work->side);
+            if (Side_IsCharaChanging(work->side)) {
                 isOver = 1;
             }
             break;
         case DISC_FLIES:
-            isOver = func_0020A540(work->side) != 0;
+            isOver = Side_IsCharaChanging(work->side) != 0;
             break;
         }
         if (isOver && !(work->flags & DISC_IS_DROPPED)) {
@@ -571,10 +571,10 @@ void KiDisc_Update(EftTask *task) {
             task->state = DISC_ENDS;
             work->flags |= DISC_IS_DROPPED;
         }
-        if (((s32 (*)(void))func_00126528)()) {
+        if (((s32 (*)(void))BtlScene_IsAnyStopped)()) {
             return;
         }
-    } else if (func_001264F0(work->side)) {
+    } else if (BtlScene_IsSideStopped(work->side)) {
         return;
     }
     switch (task->state) {
@@ -694,7 +694,7 @@ void KiDisc_Start(EftTask *task, KiDiscParam *param) {
     sceVu0CopyVector(work->dir, param->dir);
     sceVu0Normalize(work->dir, work->dir);
     work->hits = param->hits;
-    isHoming = func_0020A440(work->side);
+    isHoming = Side_IsLockedOn(work->side);
     work->isHoming = isHoming;
     if (isHoming) {
         VuVec other;
@@ -952,7 +952,7 @@ void KiDisc_StartModel(KiDiscWork *work, f32 spin, f32 scale, f32 time, f32 dela
     model->flags = 0;
     model->delay = delay * FRAMES;
     model->isShown = 0;
-    func_001EC370(&model->model, work->kind);
+    EftModel_SetFrame(&model->model, work->kind);
     sceVu0UnitMatrix((f32(*)[4]) & model->model);
     sceVu0UnitMatrix(model->prevMtx);
     sceVu0CopyVector((f32 *)&model->model + 12, work->pos);
@@ -1013,7 +1013,7 @@ void KiDisc_UpdateModel(KiDiscWork *work) {
             sceVu0MulMatrix(rim, lean, rim);
             sceVu0ApplyMatrix(dir, rim, dir);
             rand();
-            DiscPuff_Add(&work->first, &work->last, work->side, D_00344BE0, dir, 5.5f, -4.0f,
+            DiscPuff_Add(&work->first, &work->last, work->side, gVecZeroPoint, dir, 5.5f, -4.0f,
                          (f32)rand() / range * 0.5f + 0.5f, 128.0f, 0.2f, 0.0f, work->kind, 0xFF, 0xFF, 0xFF, 0, 1);
         }
     }
@@ -1382,7 +1382,7 @@ void KiDisc_Home(KiDiscWork *work) {
     DiscModel *model = &work->model;
     s32 side;
 
-    if (func_0020A440(work->side)) {
+    if (Side_IsLockedOn(work->side)) {
         side = Side_GetOther(work->side);
     } else {
         side = -1;
@@ -1403,7 +1403,7 @@ void KiDisc_Home(KiDiscWork *work) {
         if (time > 15.0f) {
             time = 15.0f;
         }
-        func_00208B40(side, move);
+        Side_GetModelMove(side, move);
         sceVu0ScaleVector(ahead, move, time * 0.5f);
         sceVu0AddVector(at, at, ahead);
         sceVu0SubVector(diff, at, work->pos);

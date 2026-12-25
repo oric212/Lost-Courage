@@ -100,7 +100,7 @@ typedef struct {
     u8 unk8[8];
     Bolt bolt[BOLT_NUM]; /* 0x10 */
     LightningSpark spark[SPARK_NUM]; /* 0x5B0 */
-    s32 state; /* 0xE70: what func_00207F88 says about the fighter */
+    s32 state; /* 0xE70: what Side_GetAuraBits says about the fighter */
     s32 isOther; /* the side of the body for the next bolt */
     s32 boltNum;
     s32 orderIdx;
@@ -185,12 +185,12 @@ s32 Aura_IsShown(s32 side);
 s32 Aura_IsBurstGrowing(s32 side);
 s32 DashAura_IsShown(s32 side);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-s32 func_00207F88(s32 side); /* bits about the fighter */
+s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_00209888(s32 side);
-s32 func_0020A490(s32 side);
-s32 func_0020A508(s32 side);
-s32 func_0020A5C0(s32 side);
+s32 Side_IsInView(s32 side);
+s32 Side_IsCameraNear(s32 side);
+s32 Side_IsHidden(s32 side);
+s32 Side_IsCharaChanged(s32 side);
 void Mtx24_Get(VuMtx mtx);
 f32 asinf(f32 x); /* arc sine (guess) */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
@@ -1132,7 +1132,7 @@ void Lightning_SendTex(Lightning *work) {
 }
 
 void Lightning_ReadFighter(Lightning *work, s32 side) {
-    work->state = func_00207F88(side);
+    work->state = Side_GetAuraBits(side);
     work->size = Side_GetHeight(side) / FIGHTER_SIZE;
 }
 
@@ -1162,7 +1162,7 @@ void Lightning_TaskUpdate(EftTask *task) {
     s32 isBusy = 0;
     s32 i;
 
-    if (func_0020A5C0(param->side)) {
+    if (Side_IsCharaChanged(param->side)) {
         work->flags |= LIGHTNING_CHANGED;
     }
     if (work->flags & LIGHTNING_CHANGED) {
@@ -1215,10 +1215,10 @@ void Lightning_TaskDraw(EftTask *task) {
     LightningTaskParam *param = (LightningTaskParam *)&work->side;
     f32 alpha = 1.0f;
 
-    if (func_0020A508(param->side)) {
+    if (Side_IsHidden(param->side)) {
         return;
     }
-    if (func_00209888(param->side) && func_0020A490(param->side)) {
+    if (Side_IsInView(param->side) && Side_IsCameraNear(param->side)) {
         alpha = 0.3f;
     }
     Lightning_DrawBolts(work, alpha);

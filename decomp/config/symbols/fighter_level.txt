@@ -4,7 +4,8 @@ Fighter_ClearBonus4 = 0x001F9138; // type:func // guess
 Fighter_ClearBonus6 = 0x001F9168; // type:func // guess
 Fighter_ClearBonus8 = 0x001F9198; // type:func // guess
 Fighter_ClearBonusA = 0x001F91C8; // type:func // guess
-func_001F91F8 = 0x001F91F8; // type:func
+// Clears all five kinds of bonus and their times; Fighter_Clear calls it.
+Fighter_ClearBonuses = 0x001F91F8; // type:func // guess
 Fighter_UpdateBonus = 0x001F92A0; // type:func // guess
 Fighter_SetBonus0 = 0x001F9388; // type:func // guess
 Fighter_SetBonusA = 0x001F93C0; // type:func // guess
@@ -13,21 +14,39 @@ Fighter_SetBonus4 = 0x001F9428; // type:func // guess
 Fighter_SetBonus6 = 0x001F9460; // type:func // guess
 Fighter_SetBonus8 = 0x001F9480; // type:func // guess
 Fighter_GetBonus = 0x001F94A0; // type:func // guess
-func_001F9530 = 0x001F9530; // type:func
-func_001F9568 = 0x001F9568; // type:func
-func_001F95C0 = 0x001F95C0; // type:func
-func_001F9618 = 0x001F9618; // type:func
-func_001F9670 = 0x001F9670; // type:func
-func_001F96A8 = 0x001F96A8; // type:func
-func_001F9700 = 0x001F9700; // type:func
-func_001F9758 = 0x001F9758; // type:func
-func_001F97A8 = 0x001F97A8; // type:func
-func_001F97F8 = 0x001F97F8; // type:func
-func_001F9848 = 0x001F9848; // type:func
-func_001F9898 = 0x001F9898; // type:func
-func_001F98D0 = 0x001F98D0; // type:func
-func_001F9908 = 0x001F9908; // type:func
-func_001F9940 = 0x001F9940; // type:func
-func_001F9978 = 0x001F9978; // type:func
-func_001F99B0 = 0x001F99B0; // type:func
-func_001F99E8 = 0x001F99E8; // type:func
+// FighterMember.unkC, 0 to 49; its three tables are added to the ki that is charged and that comes back.
+Fighter_GetKiLevel = 0x001F9530; // type:func // guess
+// unk10 + bonus 0; its tables scale the damage from near and of small blasts.
+Fighter_GetAttackLevel = 0x001F9568; // type:func // guess
+// unk14 + bonus 1; its table scales the damage taken in Fighter_TakeHealth.
+Fighter_GetDefenseLevel = 0x001F95C0; // type:func // guess
+// unk18 + bonus 2; its table scales Move_GetSpeed.
+Fighter_GetSpeedLevel = 0x001F9618; // type:func // guess
+// unk1C, without a bonus; its table is added to the gain of the blast stock (gauge unk14).
+Fighter_GetStockLevel = 0x001F9670; // type:func // guess
+// unk20 + bonus 3; scales the damage of the large attacks 2 and 3.
+Fighter_GetBlastLevel = 0x001F96A8; // type:func // guess
+// unk24 + bonus 3; scales the damage of attack 4, the third large one.
+Fighter_GetUltimateLevel = 0x001F9700; // type:func // guess
+// Ki in each picture that its level adds to CharaInfo_GetKiGain and GetKiGainFast.
+Fighter_GetLevelKiGain = 0x001F9758; // type:func // guess
+// What its level adds to CharaInfo_GetKiRefill.
+Fighter_GetLevelKiRefill = 0x001F97A8; // type:func // guess
+// What its level adds to the ki that comes back while bit 0x4000 (out of ki) is set.
+Fighter_GetLevelTiredKiGain = 0x001F97F8; // type:func // guess
+// What its level adds to the blast stock in each picture.
+Fighter_GetLevelStockGain = 0x001F9848; // type:func // guess
+// Hundredths, by the attack level: damage of attacks from near.
+Fighter_GetMeleeRate = 0x001F9898; // type:func // guess
+// Hundredths, by the attack level: only Melee_GetKiDamage uses it.
+Fighter_GetKiDamageRate = 0x001F98D0; // type:func // guess
+// Hundredths, by the attack level: damage of small blasts, guarded or not.
+Fighter_GetShotRate = 0x001F9908; // type:func // guess
+// Hundredths, by the defense level: Fighter_TakeHealth multiplies the damage taken by it.
+Fighter_GetDefenseRate = 0x001F9940; // type:func // guess
+// Hundredths, by the speed level: Move_GetSpeed multiplies by it.
+Fighter_GetSpeedRate = 0x001F9978; // type:func // guess
+// Hundredths: damage of the large attacks 2 and 3.
+Fighter_GetBlastRate = 0x001F99B0; // type:func // guess
+// Hundredths: damage of the large attack 4.
+Fighter_GetUltimateRate = 0x001F99E8; // type:func // guess

@@ -488,7 +488,7 @@ void WeatherPtcl_Move(WeatherPtcl *ptcl, WeatherView *view, s32 num) {
 }
 
 void WeatherPtcl_Update(EftTask *task) {
-    func_001F3B10(&gWeather->tex, 1, 0);
+    TexSet_Send(&gWeather->tex, 1, 0);
 }
 
 void WeatherPtcl_Stub(EftTask *task) {

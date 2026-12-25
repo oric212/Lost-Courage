@@ -10,7 +10,7 @@
 
 typedef struct {
     u8 unk0[0xB8C];
-    s32 unkB8C;
+    s32 dazzledTime;
     u8 unkB90[0x980];
     s32 unk1510;
 } ComChara;
@@ -26,16 +26,16 @@ typedef struct {
 } ComClock;
 
 ComGauge *Fighter_GetGauge(ComChara *chara);
-f32 func_00203AC8(ComChara *chara);
-f32 func_00203B10(ComChara *chara);
-s32 func_0020C730(s32 side);
-s32 func_0020C780(s32 side);
-s32 func_0020C7D0(s32 side);
-s32 func_0020C820(s32 side);
+f32 Fighter_GetHealthRate(ComChara *chara);
+f32 Fighter_GetKiRate(ComChara *chara);
+s32 Side_GetAttackBonus(s32 side);
+s32 Side_GetDefenseBonus(s32 side);
+s32 Side_GetSpeedBonus(s32 side);
+s32 Side_GetBlastBonus(s32 side);
 s32 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
-s32 func_00212878(ComChara *chara);
+s32 Fight_IsRingStage(ComChara *chara);
 f32 Fighter_GetGroundDist(ComChara *chara);
-s32 func_0023BD30(ComChara *chara);
+s32 Fighter_CanSwitch(ComChara *chara);
 s32 Fighter_CanBlast(ComChara *chara, s32 arg1);
 s32 Fighter_CanUseSkill(ComChara *chara, s32 arg1);
 s32 Fighter_CanTransform(ComChara *chara, s32 arg1);
@@ -150,22 +150,22 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 14:
-        if (func_00203AC8(chara) >= rate) {
+        if (Fighter_GetHealthRate(chara) >= rate) {
             return 1;
         }
         return 0;
     case 15:
-        if (func_00203AC8(chara) < rate) {
+        if (Fighter_GetHealthRate(chara) < rate) {
             return 1;
         }
         return 0;
     case 16:
-        if (func_00203B10(chara) >= rate) {
+        if (Fighter_GetKiRate(chara) >= rate) {
             return 1;
         }
         return 0;
     case 17:
-        if (func_00203B10(chara) < rate) {
+        if (Fighter_GetKiRate(chara) < rate) {
             return 1;
         }
         return 0;
@@ -210,12 +210,12 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 26:
-        if (func_00203AC8(chara) >= state->target.health) {
+        if (Fighter_GetHealthRate(chara) >= state->target.health) {
             return 1;
         }
         return 0;
     case 27:
-        if (func_00203AC8(chara) < state->target.health) {
+        if (Fighter_GetHealthRate(chara) < state->target.health) {
             return 1;
         }
         return 0;
@@ -622,7 +622,7 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 109:
-        BOOL(func_00212878(chara));
+        BOOL(Fight_IsRingStage(chara));
     case 110:
         BOOL(Com_CheckFlag(com, 0, 0x400000));
     case 111:
@@ -687,7 +687,7 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 136:
         BOOL(state->threat.unk10 + state->threat.beam > 0);
     case 137:
-        BOOL(func_0023BD30(chara));
+        BOOL(Fighter_CanSwitch(chara));
     case 138:
         BOOL(Fighter_CanTransform(chara, 0));
     case 139:
@@ -707,10 +707,10 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 146:
         BOOL(state->target.flags & 1);
     case 147:
-        num = func_0020C730(com->side);
-        num += func_0020C780(com->side);
-        num += func_0020C7D0(com->side);
-        num += func_0020C820(com->side);
+        num = Side_GetAttackBonus(com->side);
+        num += Side_GetDefenseBonus(com->side);
+        num += Side_GetSpeedBonus(com->side);
+        num += Side_GetBlastBonus(com->side);
         BOOL(num > 0);
     case 148:
         BOOL(state->target.flags & 2);
@@ -719,7 +719,7 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 150:
         BOOL(Com_CheckFlag(com, 0, 1));
     case 151:
-        BOOL(chara->unkB8C <= 0 && !Fighter_IsBit(chara, 0, 1));
+        BOOL(chara->dazzledTime <= 0 && !Fighter_IsBit(chara, 0, 1));
     case 152:
         BOOL(Com_CheckFlag(com, 0, 2));
     case 153:

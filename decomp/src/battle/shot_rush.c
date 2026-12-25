@@ -92,7 +92,7 @@ void EftMath_GetToOpponent(s32 side, f32 *out); /* from the fighter to the oppon
 f32 EftMath_GetFighterDistSq(void); /* square of the distance between the fighters */
 f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void Side_GetPos(s32 side, f32 *pos);
-s32 func_0020A440(s32 side);
+s32 Side_IsLockedOn(s32 side);
 void *Fighter_Get(s32 side); /* the fighter in play */
 f32 Fighter_GetGroundDist(void *chara); /* height above the ground */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
@@ -518,7 +518,7 @@ void ShotRush_Init(EftTask *task, void *param) {
     work->size = state->size;
     work->unk1C = work->baseSize;
     ShotFx_Init(&group->fx, &work->fx);
-    if (func_0020A440(work->slot->req.side)) {
+    if (Side_IsLockedOn(work->slot->req.side)) {
         work->isWide = 1;
     }
 }
@@ -545,7 +545,7 @@ void ShotRush_Update(EftTask *task) {
     s32 isShown;
     s32 i;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -651,7 +651,7 @@ void ShotRush_Update(EftTask *task) {
 void ShotRush_PostUpdate(EftTask *task) {
     ShotRushWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

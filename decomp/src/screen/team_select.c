@@ -821,13 +821,13 @@ s32 TeamSelect_Run(void) {
                 if (i == 0) {
                     flags = Items_AddParams(gTeamSelect->item, gTeamSelect->param,
                                             gSaveData->chara[gTeamSelect->team[0][j].save].item, value, 20);
-                    health = info[gTeamSelect->team[0][j].id].unk0 + func_0024B7F0(value[0]);
+                    health = info[gTeamSelect->team[0][j].id].unk0 + Chara_GetHealthBonus(value[0]);
                 } else {
                     SaveSlot slot[EDIT_SLOTS];
 
                     TeamSelect_GetSlots(slot, j);
                     flags = Items_AddParams(gTeamSelect->item, gTeamSelect->param, slot, value, 125);
-                    health = info[gTeamSelect->team[1][j].id].unk0 + func_0024B7F0(value[0]);
+                    health = info[gTeamSelect->team[1][j].id].unk0 + Chara_GetHealthBonus(value[0]);
                 }
                 chara = gTeamSelect->team[i][j].id * 9 + gTeamSelect->team[i][j].color;
                 Battle_SetMember(&Battle_GetSide(i)->member[j], chara, 0,

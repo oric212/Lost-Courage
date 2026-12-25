@@ -553,7 +553,7 @@ void CharaDraw_DrawParts(DrawChara *chara, DrawView *view, s32 mode, u64 tex0, s
                     }
                     packet = DrawProg_CallChara(mesh);
                     COPY_PART(packet);
-                    sceVu0NormalLightMatrix(packet->light, view->light, D_00344BE0, D_00344BE0);
+                    sceVu0NormalLightMatrix(packet->light, view->light, gVecZeroPoint, gVecZeroPoint);
                     CopyVec(packet->color, view->color);
                     CopyVec(packet->unk180, D_00344730[0]);
                     Mtx24_Get(packet->unkF0);

@@ -299,7 +299,7 @@ void CharaDraw_SetGlow(DrawChara *chara, DrawView *view) {
         GlowPoint *point;
         s32 i;
 
-        sceVu0NormalLightMatrix(work.light, view->light, D_00344BE0, D_00344BE0);
+        sceVu0NormalLightMatrix(work.light, view->light, gVecZeroPoint, gVecZeroPoint);
         work.unkC0[3] = 0.5f;
         for (i = 0; i < file->pointNum; i++) {
             DrawPart *part;

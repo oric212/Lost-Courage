@@ -179,10 +179,10 @@ s32 rand(void);
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3F28(FxTexB *tex, void *file);
+void TexSet_Read8(FxTexB *tex, void *file);
 void TexSet_Read16(FxTexD *tex, void *file);
-f32 func_0020A150(void); /* who pushes harder, -1 to 1 (guess) */
-s32 func_0020A830(s32 side); /* the fighter still pushes (guess) */
+f32 Side_GetBeamShift(void); /* who pushes harder, -1 to 1 (guess) */
+s32 Side_IsInBeamStruggle(s32 side); /* the fighter still pushes (guess) */
 void ShotEvent_TellDone(s32 side);
 void ScreenFlash_Add(FlashInit *param);
 void *Jet_Create(JetParam *param);
@@ -493,7 +493,7 @@ void Struggle_UpdateBeams(EftTask *task) {
     f32 radius;
 
     work->time++;
-    if (!func_0020A830(0) || !func_0020A830(1)) {
+    if (!Side_IsInBeamStruggle(0) || !Side_IsInBeamStruggle(1)) {
         work->flags |= STRUGGLE_ENDS;
     }
     if (work->flags & STRUGGLE_ENDS) {
@@ -504,7 +504,7 @@ void Struggle_UpdateBeams(EftTask *task) {
     }
     a = &work->param.effect[0];
     b = &work->param.effect[1];
-    work->rate = (func_0020A150() + 1.0f) * 0.5f;
+    work->rate = (Side_GetBeamShift() + 1.0f) * 0.5f;
     if (work->rate < 0.0f) {
         work->rate = 0.0f;
     }
@@ -553,7 +553,7 @@ void Struggle_InitFiles(void) {
     files->size = (f32 *)BtlScene_GetCommonEntry(FILE_SIZE);
     kind = &files->kind[0];
     kind->jet.texFile = BtlScene_GetCommonEntry(FILE_JET_TEX);
-    func_001F3F28(&kind->jet.tex, kind->jet.texFile);
+    TexSet_Read8(&kind->jet.tex, kind->jet.texFile);
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(FILE_JET_DESC);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(FILE_JET_COLOR);
     kind->ring.texFile = BtlScene_GetCommonEntry(FILE_RING_TEX);

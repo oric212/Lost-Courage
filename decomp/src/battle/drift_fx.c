@@ -39,7 +39,7 @@ typedef struct {
 
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-s32 func_001264F0(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, s32 width, s32 height, s32 arg8, s32 arg9,
                    s32 argA, s32 argB, s32 argC, s32 argD, TexSet *tex);
 
@@ -75,7 +75,7 @@ void DriftSet_Term(EftTask *task) {
 
 void DriftSet_Update(EftTask *task) {
     if (task->group->first != NULL) {
-        func_001F3B10(&gDriftSet->tex, 1, 0);
+        TexSet_Send(&gDriftSet->tex, 1, 0);
     }
 }
 
@@ -101,7 +101,7 @@ void DriftFx_Update(EftTask *task) {
     DriftWork *work = task->work;
     VuVec step;
 
-    if (!func_001264F0(*work->param.side)) {
+    if (!BtlScene_IsSideStopped(*work->param.side)) {
         Vec4_Scale(step, work->move, DRIFT_SPEED);
         Vec4_Add(work->pos, work->pos, step);
         if (--work->param.time <= 0) {

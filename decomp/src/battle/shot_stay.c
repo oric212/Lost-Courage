@@ -47,7 +47,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 
 void ShotStay_Init(EftTask *task, void *param);
 void ShotStay_Term(EftTask *task);
@@ -169,7 +169,7 @@ void ShotStay_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -198,7 +198,7 @@ void ShotStay_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -262,7 +262,7 @@ void ShotStay_Update(EftTask *task) {
 void ShotStay_PostUpdate(EftTask *task) {
     ShotStayWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

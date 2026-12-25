@@ -92,8 +92,8 @@ void EftObj_SetFlag10(void *model, s32 arg1);
 void EftObj_SetMtx(void *model, VuMtx mtx);
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 
 void ShotProp_Init(EftTask *task, void *param);
@@ -282,7 +282,7 @@ void ShotProp_StartCamera(EftTask *task) {
     ShotPropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
         EftCamArg arg;
 
         arg = (EftCamArg){ (s32)group->camFile, slot->req.side, slot->def->kind };
@@ -326,7 +326,7 @@ void ShotProp_Update(EftTask *task) {
     ShotSlot *slot = work->slot;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotProp_StartCamera(task);
@@ -356,7 +356,7 @@ void ShotProp_Update(EftTask *task) {
     ShotFx_CheckEnd(&work->fx);
     ShotProp_UpdateFx(slot->req.side, task, &group->fx);
     isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         ShotProp_Flash(task);
         ShotProp_Burst(task);
         ShotProp_UpdateBlur(task);
@@ -371,7 +371,7 @@ void ShotProp_Update(EftTask *task) {
 void ShotProp_PostUpdate(EftTask *task) {
     ShotPropWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

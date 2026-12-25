@@ -8,10 +8,10 @@
 
 BattleViewWork *gBattleView = NULL;
 
-void func_002097A8(s32 side, f32 *pos, f32 *shakenPos, f32 *angle, f32 *unk290);
-s32 func_00209848(s32 side);
-f32 func_00209AC0(s32 side);
-s32 func_00209B08(s32 side);
+void Side_GetCamera(s32 side, f32 *pos, f32 *shakenPos, f32 *angle, f32 *unk290);
+s32 Side_IsCameraBlocked(s32 side);
+f32 Side_GetCameraRate(s32 side);
+s32 Side_GetViewOrder(s32 side);
 void GsReg_SetScissor(s32 left, s32 right, s32 top, s32 bottom);
 void Cur_SetUnit(void); /* the current matrix becomes the unit matrix */
 void Cur_Store(VuMtx mtx); /* stores it */
@@ -167,10 +167,10 @@ void BattleView_Update(s32 side) {
         BattleView_SetProj(gBattleView->cur, gBattleView->cur->idx == 0);
     }
     gBattleView->cur->side = side;
-    func_002097A8(side, gBattleView->cur->pos, gBattleView->cur->shakenPos, gBattleView->cur->angle, gBattleView->cur->unk290);
-    gBattleView->cur->isShaken = func_00209848(side);
-    gBattleView->cur->unk2C4 = func_00209AC0(side);
-    gBattleView->cur->order = func_00209B08(side);
+    Side_GetCamera(side, gBattleView->cur->pos, gBattleView->cur->shakenPos, gBattleView->cur->angle, gBattleView->cur->unk290);
+    gBattleView->cur->isShaken = Side_IsCameraBlocked(side);
+    gBattleView->cur->unk2C4 = Side_GetCameraRate(side);
+    gBattleView->cur->order = Side_GetViewOrder(side);
     if (gBattleView->cur->isShaken) {
         Camera_SetView(&gBattleView->cur->camera, gBattleView->cur->shakenPos, gBattleView->cur->angle);
         Camera_Use(&gBattleView->cur->camera, gBattleView->cur->shakenPos);

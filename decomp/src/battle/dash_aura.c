@@ -39,7 +39,7 @@
 #define TWO_PI 6.2831853f
 #define RAND_FLOAT() ((f32)rand() / 2147483600.0f)
 
-/* What func_00209C18 says about the way of the fighter. */
+/* What Side_GetDashDir says about the way of the fighter. */
 #define DIR_UP 3
 #define DIR_DOWN 4
 #define DIR_BODY 5 /* along the body (guess) */
@@ -290,18 +290,18 @@ s32 EftHeap_GetCur(void);
 u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
 s32 EftTex_AddClut(TexEntry *entry);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-s32 func_00207F88(s32 side); /* bits about the fighter */
-s32 func_00207FC0(s32 side); /* the aura's colour */
-void func_002088F0(s32 side, f32 *angles);
-void func_00208B40(s32 side, f32 *move);
-void func_00208BE0(s32 side, f32 *dir);
-f32 func_00208D50(s32 side);
+s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
+s32 Side_GetAuraColor(s32 side); /* the aura's colour */
+void Side_GetAngles(s32 side, f32 *angles);
+void Side_GetModelMove(s32 side, f32 *move);
+void Side_GetMoveDir(s32 side, f32 *dir);
+f32 Side_GetSpeedY(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_00209888(s32 side);
-s32 func_00209C18(s32 side);
-s32 func_0020A490(s32 side);
-s32 func_0020A508(s32 side);
-s32 func_0020A5C0(s32 side);
+s32 Side_IsInView(s32 side);
+s32 Side_GetDashDir(s32 side);
+s32 Side_IsCameraNear(s32 side);
+s32 Side_IsHidden(s32 side);
+s32 Side_IsCharaChanged(s32 side);
 f32 asinf(f32 x); /* arc sine */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max);
 
@@ -393,16 +393,16 @@ void DashAura_GetMtx(VuMtx out, s32 side, s32 dir) {
 
     Mtx_StoreIdentity(out);
     if (dir != DIR_BODY) {
-        func_00208BE0(side, way);
+        Side_GetMoveDir(side, way);
         if (dir == DIR_UP) {
-            way[1] += func_00208D50(side) + -1.0f;
+            way[1] += Side_GetSpeedY(side) + -1.0f;
         } else if (dir == DIR_DOWN) {
-            way[1] += func_00208D50(side) + 1.0f;
+            way[1] += Side_GetSpeedY(side) + 1.0f;
         }
         Vec3_Normalize(way, way);
         angle[0] = asinf(way[1]);
         Mtx_RotateX(out, out, angle[0]);
-        func_002088F0(side, angle);
+        Side_GetAngles(side, angle);
         angle[1] += PI;
         if (angle[1] > PI) {
             angle[1] -= TWO_PI;
@@ -434,7 +434,7 @@ void DashAura_GetWind(f32 *out, s32 side) {
     Vec4_Sub(diff, center, foot);
     Vec3_Normalize(diff, diff);
     Vec4_Scale(diff, diff, dist);
-    func_00208B40(side, out);
+    Side_GetModelMove(side, out);
     Vec3_Scale(out, out, gDashFlameSetting->moveRate);
     func_00312A28(out, out, -0.5f, 0.5f);
     Vec4_Add(out, out, diff);
@@ -838,7 +838,7 @@ void DashAura_Begin(DashAura *aura, DashParam *param) {
     s32 j;
 
     aura->flags = AURA_ON;
-    aura->dir = func_00209C18(param->side);
+    aura->dir = Side_GetDashDir(param->side);
     aura->state = 0;
     aura->param = *param;
     aura->alphaEnd = 48.0f / 255.0f;
@@ -1333,9 +1333,9 @@ void DashAura_SetColor(DashAura *aura, s32 side, s32 color, s32 bits) {
 }
 
 void DashAura_SetFighter(DashAura *aura, s32 side) {
-    s32 bits = func_00207F88(side);
+    s32 bits = Side_GetAuraBits(side);
 
-    DashAura_SetColor(aura, side, func_00207FC0(side), bits);
+    DashAura_SetColor(aura, side, Side_GetAuraColor(side), bits);
     aura->scale = Side_GetHeight(side) / 19.35f;
 }
 
@@ -1363,7 +1363,7 @@ void DashAura_TaskUpdate(EftTask *task) {
     DashAura *aura = task->work;
     DashParam *param = &aura->param;
 
-    if (func_0020A5C0(param->side)) {
+    if (Side_IsCharaChanged(param->side)) {
         aura->flags |= AURA_10;
     }
     DashAura_SetFighter(aura, param->side);
@@ -1401,10 +1401,10 @@ void DashAura_TaskDraw(EftTask *task) {
     DashParam *param = &aura->param;
     f32 alpha = 1.0f;
 
-    if (func_0020A508(param->side)) {
+    if (Side_IsHidden(param->side)) {
         return;
     }
-    if (func_00209888(param->side) && func_0020A490(param->side)) {
+    if (Side_IsInView(param->side) && Side_IsCameraNear(param->side)) {
         alpha = 0.3f;
     }
     Vu0Cur_Push();

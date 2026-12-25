@@ -102,7 +102,7 @@ s32 ColTree_Visit(void *mesh, ColBox *box, void *work, ColFunc func);
 ColPoly *ColMesh_GetPoly(void *mesh, s32 idx);
 void ColMesh_GetVerts(void *mesh, ColPoly *poly, f32 *a, f32 *b, f32 *c);
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 extern VuVec D_00344C60; /* 0, 1, 0, 1 */
 
 #endif

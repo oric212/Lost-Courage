@@ -17,14 +17,14 @@
 #define SIDE_LIMBS 3
 
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-void func_00208798(s32 side, f32 *pos);
-void func_002088F0(s32 side, f32 *angles);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetAngles(s32 side, f32 *angles);
 void StageFx_AddLimbClouds(s32 side, VuPoint dir, f32 scale, f32 light);
 void StageFx_AddWakeAt(VuPoint pos, VuPoint dir, f32 angle, f32 dist, f32 size, f32 light);
 void StageFx_AddColorClouds(VuPoint pos, s32 arg1, s8 arg2, f32 arg3);
 void StageFx_MakeQuat(f32 *quat, VuPoint from, VuPoint to); /* the turn from one direction to another */
 void StageFx_QuatToMtx(VuMtx out, VuPoint quat);
-extern VuPoint D_00344BE0; /* zero */
+extern VuPoint gVecZeroPoint; /* zero */
 
 void StageFx_AddA(VuPoint pos, s32 delay, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
                   f32 turn, f32 accel, f32 drag, s32 alpha, f32 time, f32 light, s32 colorIdx);
@@ -384,17 +384,17 @@ s32 StageFx_AddScreenDust(VuPoint *pos) {
     start = ANY_ANGLE();
     step = 120.0f;
     for (i = 0; i < 3; i++) {
-        StageFx_AddG(*pos, D_00344BE0, start + step * i, 0.0f, TEX_RING, 0, 1.0f);
+        StageFx_AddG(*pos, gVecZeroPoint, start + step * i, 0.0f, TEX_RING, 0, 1.0f);
     }
     start = ANY_ANGLE();
     step = 120.0f;
     for (i = 0; i < 3; i++) {
-        StageFx_AddF(*pos, D_00344BE0, 4.0f, -4.0f, start + step * i, 0.1f, TEX_DUST, 0, 1.0f);
+        StageFx_AddF(*pos, gVecZeroPoint, 4.0f, -4.0f, start + step * i, 0.1f, TEX_DUST, 0, 1.0f);
     }
     start = ANY_ANGLE();
     step = 72.0f;
     for (i = 0; i < 5; i++) {
-        StageFx_AddF(*pos, D_00344BE0, 12.0f, -4.0f, start + step * i, 0.1f, TEX_DUST, 0, 1.0f);
+        StageFx_AddF(*pos, gVecZeroPoint, 12.0f, -4.0f, start + step * i, 0.1f, TEX_DUST, 0, 1.0f);
     }
     return 1;
 }
@@ -426,7 +426,7 @@ s32 StageFx_AddScreenDust(VuPoint *pos) {
         f32 course; \
         f32 courseStep; \
 \
-        func_00208798(side, pos.f); \
+        Side_GetShakenPos(side, pos.f); \
         pos.v.y -= Side_GetHeight(side) * SIZE_RATE * 1.2f; \
         speed = RAND() + 4.0f; \
         size = RAND() + 2.0f; \
@@ -702,8 +702,8 @@ s32 StageFx_AddFork(s32 side, f32 light) {
 
     CHECK_KIND()
     dist = 80.0f;
-    func_002088F0(side, angles.f);
-    func_00208798(side, pos.f);
+    Side_GetAngles(side, angles.f);
+    Side_GetShakenPos(side, pos.f);
     SET_FLAT_DIR(dir, angles.v.y)
     StageFx_AddWakeAt(pos, dir, 45.0f, dist, Side_GetHeight(side), light);
     StageFx_AddWakeAt(pos, dir, -45.0f, dist, Side_GetHeight(side), light);

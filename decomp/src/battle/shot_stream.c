@@ -59,7 +59,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_0020A068(s32 side);
+f32 Side_GetCharge(s32 side);
 f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
@@ -276,7 +276,7 @@ void ShotStream_Update(EftTask *task) {
     s32 isAlive;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -303,7 +303,7 @@ void ShotStream_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -366,7 +366,7 @@ void ShotStream_PostUpdate(EftTask *task) {
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

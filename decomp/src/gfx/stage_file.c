@@ -32,7 +32,7 @@ void StageFile_GetView(s32 idx, f32 *pos, f32 *angle) {
     Stage_GetView(idx, pos, angle);
 }
 
-ScenePlace D_00344A40[] = {
+ScenePlace gStoryViews[] = {
     { { -47.0f, 0.0f, 48.8f, 1.0f }, { 0.0f, 169.3f, 0.0f, 1.0f } },
     { { 1.2f, 0.0f, 44.3f, 1.0f }, { 0.0f, 179.3f, 0.0f, 1.0f } },
     { { -30.8f, 0.0f, 18.8f, 1.0f }, { 0.0f, 169.3f, 0.0f, 1.0f } },
@@ -40,7 +40,7 @@ ScenePlace D_00344A40[] = {
     { { 43.0f, 0.0f, 44.3f, 1.0f }, { 0.0f, 213.3f, 0.0f, 1.0f } },
 };
 
-ScenePlace D_00344AE0[] = {
+ScenePlace gRandomViews[] = {
     { { 35.3f, 0.0f, -46.3f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } },
     { { -0.5f, 0.0f, -46.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } },
     { { -48.0f, 0.0f, -55.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } },
@@ -49,7 +49,7 @@ ScenePlace D_00344AE0[] = {
     { { 43.0f, 0.0f, 19.4f, 1.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } },
 };
 
-void func_00272CC8(f32 *pos, f32 *angle) {
+void StageFile_GetStoryView(f32 *pos, f32 *angle) {
     StoryRun *run = &gStory.run;
     s32 idx = 0;
 
@@ -115,18 +115,18 @@ void func_00272CC8(f32 *pos, f32 *angle) {
             }
             break;
     }
-    sceVu0CopyVector(pos, D_00344A40[idx].pos);
-    sceVu0CopyVector(angle, D_00344A40[idx].angle);
+    sceVu0CopyVector(pos, gStoryViews[idx].pos);
+    sceVu0CopyVector(angle, gStoryViews[idx].angle);
     angle[0] = angle[0] / 180.0f * STAGE_PI;
     angle[1] = angle[1] / 180.0f * STAGE_PI;
     angle[2] = angle[2] / 180.0f * STAGE_PI;
 }
 
-void func_00272E10(f32 *pos, f32 *angle) {
+void StageFile_GetRandomView(f32 *pos, f32 *angle) {
     s32 idx = rand() % 6;
 
-    sceVu0CopyVector(pos, D_00344AE0[idx].pos);
-    sceVu0CopyVector(angle, D_00344AE0[idx].angle);
+    sceVu0CopyVector(pos, gRandomViews[idx].pos);
+    sceVu0CopyVector(angle, gRandomViews[idx].angle);
 }
 
 s32 Stage_GetFileId(void) {

@@ -5,7 +5,7 @@
 
 /* Films from the disc (CRI Sofdec), shown over the whole screen until they end or START is pressed. */
 
-s32 func_0024B7F0(s32 n);
+s32 Chara_GetHealthBonus(s32 n);
 void Film_Play(const char *name);
 void Film_PlayOpening(void);
 void Film_PlayEnding(void);

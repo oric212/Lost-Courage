@@ -18,7 +18,7 @@ f32 atan2f(f32 y, f32 x);
 f32 sqrtf(f32 x);
 void StgGround_Probe(s32 zone, ColBox *box, StageGround *ground, f32 top);
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 VuVec D_00344BA0 = { 0.0f, 0.0f, 0.0f, 1.0f }; /* the last ones, for when there is no stage */
 VuVec D_00344BB0 = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -409,13 +409,13 @@ s32 Stage_GetViewOrOrigin(s32 idx, f32 *pos, f32 *angle) {
     StageInfo *info;
 
     if (D_00387AB0 == NULL || (gBattle->flags & BATTLE_FLAG_2000) || (info = D_00387AB0->info) == NULL) {
-        sceVu0CopyVector(pos, D_00344BE0);
-        sceVu0CopyVector(angle, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
+        sceVu0CopyVector(angle, gVecZeroPoint);
         return -1;
     }
     if (Stage_GetView(idx, pos, angle) < 0) {
-        sceVu0CopyVector(pos, D_00344BE0);
-        sceVu0CopyVector(angle, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
+        sceVu0CopyVector(angle, gVecZeroPoint);
     }
     return 1;
 }

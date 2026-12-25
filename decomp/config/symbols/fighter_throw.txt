@@ -1,18 +1,35 @@
 // The states 0x73 and 0x7E to 0x85 of a fighter: throws (guess).
-func_00237088 = 0x00237088; // type:func
-func_00237138 = 0x00237138; // type:func
-func_002371B8 = 0x002371B8; // type:func
-func_002373E8 = 0x002373E8; // type:func
-func_002374D8 = 0x002374D8; // type:func
-func_002374E0 = 0x002374E0; // type:func
-func_00237870 = 0x00237870; // type:func
-func_002379B8 = 0x002379B8; // type:func
-func_00237A28 = 0x00237A28; // type:func
-func_00237A48 = 0x00237A48; // type:func
-func_00237B90 = 0x00237B90; // type:func
-func_00237D40 = 0x00237D40; // type:func
-func_00237DD0 = 0x00237DD0; // type:func
-func_00237E20 = 0x00237E20; // type:func
-func_00237EC0 = 0x00237EC0; // type:func
-func_00238198 = 0x00238198; // type:func
-func_002381F8 = 0x002381F8; // type:func
+// Called by the states 0x80 and 0x84: turns it to the angles thrownYaw and thrownPitch, at which it is thrown.
+FighterThrown_TurnAway = 0x00237088; // type:func // guess
+// States 0x73, 0x7E and 0x82: reaches for the other fighter; motions 0xA3 and 0x19F, then the grab.
+FighterThrowReach_Begin = 0x00237138; // type:func // guess
+// A grab that is thrown off (word 4, 0x8000000) goes on with motion 0xAC; buttons cancel 0xA3.
+FighterThrowReach_Update = 0x002371B8; // type:func // guess
+// When it has got it, goes on to 0x7F, 0x83 or, with flag 0x200 of the character, 0x85.
+FighterThrowReach_GetNext = 0x002373E8; // type:func // guess
+// Does nothing.
+FighterThrowReach_End = 0x002374D8; // type:func // guess
+// States 0x7F and 0x83: it has the other fighter; sets the damage, the health and ki that it steals, and the camera.
+FighterThrow_Begin = 0x002374E0; // type:func // guess
+// Plays the throw; nothing can hit it.
+FighterThrow_Update = 0x00237870; // type:func // guess
+// Ends with the motion.
+FighterThrow_GetNext = 0x002379B8; // type:func // guess
+// Lets the turn of the motion count (bit 0x100 of word 2).
+FighterThrow_End = 0x00237A28; // type:func // guess
+// States 0x80 and 0x84: reactions 0x12 and 0x14, the fighter that is thrown; the counterpart of 0x7F and 0x83.
+FighterThrown_Begin = 0x00237A48; // type:func // guess
+// Plays its motion; when it is let go it turns the way it is thrown.
+FighterThrown_Update = 0x00237B90; // type:func // guess
+// Its next state comes from the reaction in throwReact.
+FighterThrown_GetNext = 0x00237D40; // type:func // guess
+// Turns it the way it is thrown if that has not happened.
+FighterThrown_End = 0x00237DD0; // type:func // guess
+// State 0x85: in place of 0x7F for characters with flag 0x200; the counterpart of state 0x86.
+FighterDropThrow_Begin = 0x00237E20; // type:func // guess
+// Jumps up with the other fighter, falls until the ground is near, lands.
+FighterDropThrow_Update = 0x00237EC0; // type:func // guess
+// Ends with the motion.
+FighterDropThrow_GetNext = 0x00238198; // type:func // guess
+// Does nothing.
+FighterDropThrow_End = 0x002381F8; // type:func // guess

@@ -27,13 +27,13 @@
 
 s32 Fighter_GetMotion(Fighter *fighter);
 f32 Fighter_GetMotionFrame(Fighter *fighter);
-s32 func_00203310(Fighter *fighter, s32 value, s32 bits); /* gives the damage */
-void func_002037C8(Fighter *fighter, s32 value);
-void func_00203810(Fighter *fighter, s32 value);
-s32 func_00203918(Fighter *fighter, s32 value);
+s32 Fighter_TakeHealth(Fighter *fighter, s32 value, s32 bits); /* gives the damage */
+void Fighter_AddHealth(Fighter *fighter, s32 value);
+void Fighter_AddKi(Fighter *fighter, s32 value);
+s32 Fighter_DrainKi(Fighter *fighter, s32 value);
 f32 Side_GetHeight(s32 side); /* the height of the fighter */
-f32 func_0020A2F8(s32 side);
-s32 func_0020A758(s32 side);
+f32 Side_GetSceneTime(s32 side);
+s32 Side_IsInHitScene(s32 side);
 s32 Fighter_GetOtherSide(Fighter *fighter);
 void Fighter_Shake(Fighter *fighter, f32 power, f32 time);
 void Tech_GetPlace(Fighter *fighter, s32 arg1, s32 arg2, f32 *pos, f32 *angles);
@@ -60,7 +60,7 @@ f32 Angle_Wrap(f32 angle) {
     return angle;
 }
 
-void func_00211220(f32 *out, f32 *in) {
+void Angle_Wrap3(f32 *out, f32 *in) {
     out[0] = Angle_Wrap(in[0]);
     out[1] = Angle_Wrap(in[1]);
     out[2] = Angle_Wrap(in[2]);
@@ -78,7 +78,7 @@ Fighter *Fighter_Get(s32 side) {
 }
 
 /* The same with the sides exchanged while a flag is set. */
-Fighter *func_002112A0(s32 side) {
+Fighter *Fighter_GetOfView(s32 side) {
     s32 idx = (gFighterSys->flags & 1) ? side == 0 : side;
 
     return &gFighterSys->fighter[idx];
@@ -89,7 +89,7 @@ FighterBody *Fighter_GetBody(Fighter *fighter) {
 }
 
 /* The state before; the one before that while a bit is set. */
-FighterBody *func_002112D0(Fighter *fighter) {
+FighterBody *Fighter_GetOldBody(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 1, 0x100)) {
         return &fighter->body[2];
     }
@@ -101,7 +101,7 @@ s32 Fighter_IsBit(Fighter *fighter, s32 word, s32 bit) {
 }
 
 /* Was it set before? */
-s32 func_00211328(Fighter *fighter, s32 word, s32 bit) {
+s32 Fighter_WasBit(Fighter *fighter, s32 word, s32 bit) {
     s32 old;
 
     if (fighter->input.unk44[word] & bit) {
@@ -113,7 +113,7 @@ s32 func_00211328(Fighter *fighter, s32 word, s32 bit) {
 }
 
 /* Is it set now and was not before? */
-s32 func_00211360(Fighter *fighter, s32 word, s32 bit) {
+s32 Fighter_IsBitNew(Fighter *fighter, s32 word, s32 bit) {
     s32 bits[2];
 
     bits[0] = fighter->input.unk0[word];
@@ -135,7 +135,7 @@ void Fighter_SetBit(Fighter *fighter, s32 word, s32 bit, s32 isOn) {
 }
 
 /* Collects what the player does until all of the current group is done (guess: a lesson of the training). */
-void func_00211418(Fighter *fighter, s32 bits) {
+void Fighter_NoteLesson(Fighter *fighter, s32 bits) {
     s32 kind[KIND_NUM] = {
         0x7, 0x38, 0xC0, 0x300, 0x400, 0x800, 0x1000,
         0x6000, 0x18000, 0x20000, 0x40000, 0x80000, 0x100000, 0x200000,
@@ -146,27 +146,27 @@ void func_00211418(Fighter *fighter, s32 bits) {
         if (Fighter_IsBit(fighter, 0, 0x400000)) {
             if ((u32)gGameWork->unk478.unkC < KIND_NUM) {
                 bits &= kind[gGameWork->unk478.unkC];
-                bits &= ~fighter->unk1468;
+                bits &= ~fighter->lessonBits;
                 fighter->input.unkC0 |= bits;
-                fighter->unk1468 |= bits;
-                if (fighter->unk1468 == kind[gGameWork->unk478.unkC]) {
-                    fighter->unk1465 = 1;
+                fighter->lessonBits |= bits;
+                if (fighter->lessonBits == kind[gGameWork->unk478.unkC]) {
+                    fighter->isLessonDone = 1;
                 }
             }
         }
     }
 }
 
-void func_002115B0(Fighter *fighter, s32 word, s32 bit) {
+void Fighter_FlipBit(Fighter *fighter, s32 word, s32 bit) {
     fighter->input.unk0[word] ^= bit;
 }
 
 /* Takes the place and the angles from the model. */
-void func_002115D0(Fighter *fighter) {
+void Fighter_ReadPlace(Fighter *fighter) {
     VuVec *node;
 
     sceVu0SubVector(Fighter_GetBody(fighter)->pos, fighter->chara->coord.unk20, BODY_60(Fighter_GetBody(fighter)));
-    sceVu0CopyVector(Fighter_GetBody(fighter)->unk10, (f32 *)fighter->chara->coord.unk10);
+    sceVu0CopyVector(Fighter_GetBody(fighter)->angle, (f32 *)fighter->chara->coord.unk10);
     node = CharaModel_GetNode(fighter->chara, NODE_ROOT);
     sceVu0CopyVector(BODY_70(Fighter_GetBody(fighter)), node[8]);
     sceVu0CopyVector(BODY_80(Fighter_GetBody(fighter)), node[9]);
@@ -174,13 +174,13 @@ void func_002115D0(Fighter *fighter) {
 }
 
 /* Gives them to the model. */
-void func_00211688(Fighter *fighter, u8 isMoved) {
+void Fighter_WritePlace(Fighter *fighter, u8 isMoved) {
     VuVec old;
     s32 isTurned;
 
     sceVu0CopyVector(old, fighter->chara->coord.pos);
     sceVu0AddVector(fighter->chara->coord.pos, Fighter_GetBody(fighter)->pos, BODY_60(Fighter_GetBody(fighter)));
-    sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, Fighter_GetBody(fighter)->unk10);
+    sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, Fighter_GetBody(fighter)->angle);
     isTurned = 0;
     if (!Fighter_IsBit(fighter, 2, 2)) {
         isTurned = 1;
@@ -217,9 +217,9 @@ void func_00211688(Fighter *fighter, u8 isMoved) {
 }
 
 /* Keeps the place, to come back to it. */
-void func_00211828(Fighter *fighter) {
+void Fighter_SaveStart(Fighter *fighter) {
     sceVu0CopyVector(fighter->startPos, Fighter_GetBody(fighter)->pos);
-    sceVu0CopyVector(fighter->startDir, Fighter_GetBody(fighter)->unk10);
+    sceVu0CopyVector(fighter->startDir, Fighter_GetBody(fighter)->angle);
     if (fighter->chara->body.oldSphere != NULL) {
         sceVu0CopyVector(fighter->unk970, fighter->chara->body.oldSphere->pos);
     } else {
@@ -227,18 +227,18 @@ void func_00211828(Fighter *fighter) {
     }
 }
 
-void func_00211898(Fighter *fighter, f32 *pos, f32 *angles, f32 *center) {
+void Fighter_SetStart(Fighter *fighter, f32 *pos, f32 *angles, f32 *center) {
     sceVu0CopyVector(fighter->startPos, pos);
     sceVu0CopyVector(fighter->startDir, angles);
     sceVu0CopyVector(fighter->unk970, center);
 }
 
-void func_002118F0(Fighter *fighter, f32 *center) {
+void Fighter_SetStartCenter(Fighter *fighter, f32 *center) {
     sceVu0CopyVector(fighter->unk970, center);
 }
 
 /* Lets the place that the camera looks at (guess) follow the body. */
-void func_00211908(Fighter *fighter) {
+void Fighter_UpdateLook(Fighter *fighter) {
     if (!(gBattle->flags & 0x3800)) {
         VuVec move;
         VuVec way;
@@ -253,7 +253,7 @@ void func_00211908(Fighter *fighter) {
 }
 
 /* Deals the damage of throws and of attacks that take health or ki, bit by bit. */
-void func_002119D0(void) {
+void Fighter_DealPartDamage(void) {
     s32 i;
 
     for (i = 0; i < Fighter_GetNum(); i++) {
@@ -262,7 +262,7 @@ void func_002119D0(void) {
         s32 isDue;
         s32 frame;
 
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
@@ -286,21 +286,21 @@ void func_002119D0(void) {
                 attack = 4;
                 break;
             }
-            if (fighter->unk9C8 > 0 && fighter->unk9D0 > 0) {
+            if (fighter->hitDamageLeft > 0 && fighter->hitsLeft > 0) {
                 s32 isShown;
 
-                if (fighter->unk9D0 >= 2) {
-                    func_00203310(other, fighter->unk9CC, fighter->unk9D4);
-                    fighter->unk9C8 -= fighter->unk9CC;
+                if (fighter->hitsLeft >= 2) {
+                    Fighter_TakeHealth(other, fighter->hitDamageStep, fighter->hitDamageBits);
+                    fighter->hitDamageLeft -= fighter->hitDamageStep;
                     Fighter_Shake(fighter, 1.0f, 0.1f);
                     Fighter_Shake(other, 1.0f, 0.1f);
                 } else {
-                    func_00203310(other, fighter->unk9C8, fighter->unk9D4);
-                    fighter->unk9C8 = 0;
+                    Fighter_TakeHealth(other, fighter->hitDamageLeft, fighter->hitDamageBits);
+                    fighter->hitDamageLeft = 0;
                     Fighter_Shake(fighter, 1.0f, 0.3f);
                     Fighter_Shake(other, 1.0f, 0.3f);
                 }
-                fighter->unk9D0--;
+                fighter->hitsLeft--;
                 isShown = 1;
                 if (attack >= 0) {
                     if (Large_GetFlags(fighter, attack) & 0x20000000) {
@@ -320,58 +320,58 @@ void func_002119D0(void) {
             isDue = 1;
             frame = Fighter_GetMotionFrame(fighter);
         }
-        if (func_0020A758(fighter->side)) {
+        if (Side_IsInHitScene(fighter->side)) {
             isDue = 1;
-            frame = func_0020A2F8(fighter->side);
+            frame = Side_GetSceneTime(fighter->side);
         }
         if (isDue && fighter->unk9F0 < frame) {
-            if (fighter->unk9DC > 0) {
-                s32 value = fighter->unk9E0;
+            if (fighter->healthStealLeft > 0) {
+                s32 value = fighter->healthStealStep;
 
-                if (value < fighter->unk9DC) {
-                    fighter->unk9DC -= value;
+                if (value < fighter->healthStealLeft) {
+                    fighter->healthStealLeft -= value;
                 } else {
-                    value = fighter->unk9DC;
-                    fighter->unk9DC = 0;
+                    value = fighter->healthStealLeft;
+                    fighter->healthStealLeft = 0;
                 }
-                func_002037C8(fighter, func_00203310(other, value, fighter->unk9D4 | 0xB));
+                Fighter_AddHealth(fighter, Fighter_TakeHealth(other, value, fighter->hitDamageBits | 0xB));
                 other->unkB78 = 10;
             }
-            if (fighter->unk9E8 > 0) {
-                s32 value = fighter->unk9EC;
+            if (fighter->kiStealLeft > 0) {
+                s32 value = fighter->kiStealStep;
 
-                if (value < fighter->unk9E8) {
-                    fighter->unk9E8 -= value;
+                if (value < fighter->kiStealLeft) {
+                    fighter->kiStealLeft -= value;
                 } else {
-                    value = fighter->unk9E8;
-                    fighter->unk9E8 = 0;
+                    value = fighter->kiStealLeft;
+                    fighter->kiStealLeft = 0;
                 }
-                func_00203810(fighter, func_00203918(other, value));
+                Fighter_AddKi(fighter, Fighter_DrainKi(other, value));
                 other->unkB78 = 10;
             }
         }
         if (Fighter_IsBit(fighter, 5, 0x100)) {
-            if (fighter->unk9C8 > 0) {
-                func_00203310(other, fighter->unk9C8, fighter->unk9D4);
+            if (fighter->hitDamageLeft > 0) {
+                Fighter_TakeHealth(other, fighter->hitDamageLeft, fighter->hitDamageBits);
             }
-            fighter->unk9C4 = 0;
-            fighter->unk9C8 = 0;
-            fighter->unk9D0 = 0;
-            fighter->unk9CC = 0;
-            fighter->unk9D4 = 0;
-            fighter->unk9D8 = 0;
-            fighter->unk9DC = 0;
-            fighter->unk9E0 = 0;
-            fighter->unk9E4 = 0;
-            fighter->unk9E8 = 0;
-            fighter->unk9EC = 0;
+            fighter->hitDamage = 0;
+            fighter->hitDamageLeft = 0;
+            fighter->hitsLeft = 0;
+            fighter->hitDamageStep = 0;
+            fighter->hitDamageBits = 0;
+            fighter->healthSteal = 0;
+            fighter->healthStealLeft = 0;
+            fighter->healthStealStep = 0;
+            fighter->kiSteal = 0;
+            fighter->kiStealLeft = 0;
+            fighter->kiStealStep = 0;
             fighter->unk9F0 = 0;
         }
     }
 }
 
 /* Puts the fighter on one of the stage's places. */
-void func_00211D80(Fighter *fighter, s32 kind) {
+void Fighter_PutAtStart(Fighter *fighter, s32 kind) {
     VuVec pos;
     VuVec angles;
     s32 zone = 0;
@@ -388,14 +388,14 @@ void func_00211D80(Fighter *fighter, s32 kind) {
         break;
     }
     sceVu0CopyVector(Fighter_GetBody(fighter)->pos, pos);
-    sceVu0CopyVector(Fighter_GetBody(fighter)->unk10, angles);
+    sceVu0CopyVector(Fighter_GetBody(fighter)->angle, angles);
     sceVu0CopyVector(fighter->chara->coord.pos, pos);
     sceVu0CopyVector(fighter->chara->coord.unk20, pos);
     sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, angles);
     fighter->chara->coord.zone = zone;
-    Fighter_GetBody(fighter)->unkB4 = angles[1];
-    Fighter_GetBody(fighter)->unkB0 = 0.0f;
-    Fighter_GetBody(fighter)->unkC0 = 0.0f;
+    Fighter_GetBody(fighter)->yaw = angles[1];
+    Fighter_GetBody(fighter)->pitch = 0.0f;
+    Fighter_GetBody(fighter)->speed = 0.0f;
     BODY_C4(Fighter_GetBody(fighter)) = 0.0f;
     fighter->unk180[0] = pos[0];
     fighter->unk180[1] = pos[1] - Side_GetHeight(fighter->side);
@@ -405,7 +405,7 @@ void func_00211D80(Fighter *fighter, s32 kind) {
 }
 
 /* Asks for a place from the file of an attack: of the fighter's own or of the other one's. */
-void func_00211F08(Fighter *fighter, s32 arg1, s32 arg2, u8 isOwn) {
+void Fighter_AskPlace(Fighter *fighter, s32 arg1, s32 arg2, u8 isOwn) {
     VuVec pos;
     VuVec angles;
 
@@ -424,14 +424,14 @@ void func_00211F08(Fighter *fighter, s32 arg1, s32 arg2, u8 isOwn) {
     sceVu0CopyVector(fighter->chara->coord.pos, pos); \
     sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, angles); \
     fighter->chara->coord.zone = zone_; \
-    Fighter_GetBody(fighter)->unkB4 = angles[1]; \
-    Fighter_GetBody(fighter)->unkB0 = 0.0f; \
+    Fighter_GetBody(fighter)->yaw = angles[1]; \
+    Fighter_GetBody(fighter)->pitch = 0.0f; \
     fighter->unk150 = angles[1]; \
     PoseChara_ResetSphere(fighter->chara); \
     CharaPose_MakeMatrix(fighter->chara);
 
 /* To the place that was asked for. */
-void func_00211FC8(Fighter *fighter) {
+void Fighter_GoToAskedPlace(Fighter *fighter) {
     VuVec pos;
     VuVec angles;
     s32 zone;
@@ -445,7 +445,7 @@ void func_00211FC8(Fighter *fighter) {
     }
 }
 
-void func_002120A8(Fighter *fighter) {
+void Fighter_GoToStartAgain(Fighter *fighter) {
     VuVec pos;
     VuVec angles;
     s32 zone;
@@ -457,7 +457,7 @@ void func_002120A8(Fighter *fighter) {
     }
 }
 
-void func_00212170(Fighter *fighter) {
+void Fighter_GoToStartAlone(Fighter *fighter) {
     VuVec pos;
     VuVec angles;
     s32 zone;
@@ -470,7 +470,7 @@ void func_00212170(Fighter *fighter) {
 }
 
 /* Back to the place that was kept. */
-void func_00212240(Fighter *fighter) {
+void Fighter_GoBackToStart(Fighter *fighter) {
     VuVec pos;
     VuVec angles;
     s32 zone;

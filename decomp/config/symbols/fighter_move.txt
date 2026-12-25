@@ -1,21 +1,37 @@
 // How the fighters move: ground, water, the borders of the stage.
-func_0020D450 = 0x0020D450; // type:func
-func_0020D7E8 = 0x0020D7E8; // type:func
-func_0020D860 = 0x0020D860; // type:func
-func_0020DB08 = 0x0020DB08; // type:func
-func_0020DBC0 = 0x0020DBC0; // type:func
-func_0020DE38 = 0x0020DE38; // type:func
-func_0020DEA0 = 0x0020DEA0; // type:func
-func_0020E0E8 = 0x0020E0E8; // type:func
-func_0020E1D0 = 0x0020E1D0; // type:func
-func_0020E440 = 0x0020E440; // type:func
-func_0020E478 = 0x0020E478; // type:func
+// Finds the ground and the water below the fighter and sets the bits of word 0.
+Fighter_UpdateGround = 0x0020D450; // type:func // guess
+// Bit 1/0x80 and two distances: asks for Fighter_Circle, fully beyond the second one.
+Fighter_SetCircling = 0x0020D7E8; // type:func // guess
+// Keeps the distance to the other while the fighter moves sideways.
+Fighter_Circle = 0x0020D860; // type:func // guess
+// Distance that counts as close: both sizes and 30 or 40.
+Fighter_GetCloseDist = 0x0020DB08; // type:func // guess
+// Sets the lock-on (bit 0/1) and whether the other is close (bit 1/1).
+Fighter_UpdateLock = 0x0020DBC0; // type:func // guess
+// Turns the model around x by the body's lean (0xD4).
+Fighter_ApplyLean = 0x0020DE38; // type:func // guess
+// Brings the holder and the held one together at the hand.
+Fighter_JoinHeld = 0x0020DEA0; // type:func // guess
+// Bit 0/0x400: the stage lies between the two fighters.
+Fighter_UpdateSight = 0x0020E0E8; // type:func // guess
+// Counts down 0x1164 to 0x1178: how long a pressed button still counts for the next action.
+Fighter_UpdateButtonTimes = 0x0020E1D0; // type:func // guess
+// Adds a vector to the body's push (0xA0).
+Fighter_AddPush = 0x0020E440; // type:func // guess
+// Fighter_AddPush with a direction and a speed.
+Fighter_PushDir = 0x0020E478; // type:func // guess
 Fighter_PushYaw = 0x0020E4B0; // type:func // guess
-func_0020E520 = 0x0020E520; // type:func
+// Bit 0/0x2000 for the fighters whose opponent has half of its ki or more.
+Fighter_UpdateKiSense = 0x0020E520; // type:func // guess
 Fighter_KeepInStage = 0x0020E6B8; // type:func // guess
-func_0020E998 = 0x0020E998; // type:func
+// Clears the mask of the kept places and angles.
+Fighter_ForgetPlaces = 0x0020E998; // type:func // guess
 Fighter_KeepPlace = 0x0020E9A0; // type:func // guess
 Fighter_GetOldPos = 0x0020EA40; // type:func // guess
-func_0020EAA8 = 0x0020EAA8; // type:func
-func_0020EB10 = 0x0020EB10; // type:func
-func_0020EB80 = 0x0020EB80; // type:func
+// Kept angles of a step, or the present ones when that step was not kept.
+Fighter_GetOldAngles = 0x0020EAA8; // type:func // guess
+// Way between two kept places.
+Fighter_GetOldWay = 0x0020EB10; // type:func // guess
+// Way from a kept place to the present one.
+Fighter_GetWaySince = 0x0020EB80; // type:func // guess

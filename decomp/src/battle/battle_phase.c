@@ -28,13 +28,13 @@ typedef struct {
 extern PhaseChar **gCharaModels;
 
 s32 rand(void);
-s32 func_0020ADA0(s32 side);
-s32 func_0020B328(s32 side);
-s32 func_0020BF00(s32 side);
-void func_0020CDC8(s32 side);
-void func_0020CE20(s32 side);
-void func_0020CE78(s32 side);
-void func_0020CF28(s32 side);
+s32 Side_IsPosing(s32 side);
+s32 Side_IsBodyChanged(s32 side);
+s32 Side_HasLessonAction(s32 side);
+void Side_StartIntro(s32 side);
+void Side_EndIntro(s32 side);
+void Side_StartWinPose(s32 side);
+void Side_StartLosePose(s32 side);
 s32 CamAnim_CheckOn(void);
 s32 CamAnim_IsSet(void);
 void CamAnim_Stop(void);
@@ -160,7 +160,7 @@ s32 BattlePhaseTalk_Begin(BattlePhaseArg *arg) {
 s32 BattlePhaseTalk_Update(BattlePhaseArg *arg) {
     switch (arg->work.step) {
         case 0:
-            func_0020CDC8(arg->work.talk.side[0]);
+            Side_StartIntro(arg->work.talk.side[0]);
             Timer_Start(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
             CamAnim_PlayChara(arg->work.talk.side[0], 0);
             AdxSe_Play(arg->work.talk.side[0], arg->work.talk.chara[0], arg->work.talk.line[0], 0, 0);
@@ -168,7 +168,7 @@ s32 BattlePhaseTalk_Update(BattlePhaseArg *arg) {
             arg->work.step++;
             break;
         case 2:
-            func_0020CDC8(arg->work.talk.side[1]);
+            Side_StartIntro(arg->work.talk.side[1]);
             Timer_Start(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
             CamAnim_PlayChara(arg->work.talk.side[1], 0);
             AdxSe_Play(arg->work.talk.side[1], arg->work.talk.chara[1], arg->work.talk.line[1], 0, 0);
@@ -187,7 +187,7 @@ s32 BattlePhaseTalk_Next(BattlePhaseArg *arg) {
     switch (arg->work.step) {
         case 0:
         case 1:
-            if (func_0020ADA0(arg->work.talk.side[0])) {
+            if (Side_IsPosing(arg->work.talk.side[0])) {
                 if (AdxSe_GetStat(arg->work.talk.side[0]) == 5) {
                     CrossFade_Start(1.0f);
                     arg->work.step++;
@@ -199,7 +199,7 @@ s32 BattlePhaseTalk_Next(BattlePhaseArg *arg) {
             break;
         case 2:
         case 3:
-            if (func_0020ADA0(arg->work.talk.side[1])) {
+            if (Side_IsPosing(arg->work.talk.side[1])) {
                 if (AdxSe_GetStat(arg->work.talk.side[1]) == 5) {
                     CrossFade_Start(1.0f);
                     arg->work.step++;
@@ -224,8 +224,8 @@ s32 BattlePhaseTalk_Next(BattlePhaseArg *arg) {
 s32 BattlePhaseTalk_End(BattlePhaseArg *arg) {
     CrossFade_Start(1.0f);
     CamAnim_Stop();
-    func_0020CE20(arg->work.talk.side[0]);
-    func_0020CE20(arg->work.talk.side[1]);
+    Side_EndIntro(arg->work.talk.side[0]);
+    Side_EndIntro(arg->work.talk.side[1]);
     return 1;
 }
 
@@ -244,9 +244,9 @@ s32 BattlePhaseWin_Begin(BattlePhaseArg *arg) {
     lines = winner->lines;
     loserLines = loser->lines;
     if (BattleResult_PlayerWon()) {
-        if (lines == NULL || loserLines == NULL || func_0020B328(side) || func_0020B328(other)) {
+        if (lines == NULL || loserLines == NULL || Side_IsBodyChanged(side) || Side_IsBodyChanged(other)) {
             arg->work.talk.side[0] = side;
-            if (func_0020B328(side)) {
+            if (Side_IsBodyChanged(side)) {
                 arg->work.talk.chara[0] = 22;
             } else {
                 arg->work.talk.chara[0] = winner->chara;
@@ -267,7 +267,7 @@ s32 BattlePhaseWin_Begin(BattlePhaseArg *arg) {
         BattleHud_ShowWin();
     } else {
         arg->work.talk.side[0] = other;
-        if (func_0020B328(other)) {
+        if (Side_IsBodyChanged(other)) {
             arg->work.talk.chara[0] = 22;
         } else {
             arg->work.talk.chara[0] = loser->chara;
@@ -287,11 +287,11 @@ s32 BattlePhaseWin_Update(BattlePhaseArg *arg) {
     switch (arg->work.step) {
         case 0:
             if (BattleResult_PlayerWon()) {
-                func_0020CE78(arg->work.talk.side[0]);
+                Side_StartWinPose(arg->work.talk.side[0]);
                 CamAnim_PlayChara(arg->work.talk.side[0], 1);
                 CamAnim_SetScaled(1);
             } else {
-                func_0020CF28(arg->work.talk.side[0]);
+                Side_StartLosePose(arg->work.talk.side[0]);
                 CamAnim_PlayChara(arg->work.talk.side[0], 2);
             }
             Timer_Start(&arg->work.talk.timer, 10.0f, 0.0f, 1.0f);
@@ -311,7 +311,7 @@ s32 BattlePhaseWin_Next(BattlePhaseArg *arg) {
     switch (arg->work.step) {
         case 0:
         case 1:
-            if (func_0020ADA0(arg->work.talk.side[0])) {
+            if (Side_IsPosing(arg->work.talk.side[0])) {
                 if (AdxSe_GetStat(arg->work.talk.side[0]) == 5) {
                     arg->work.step = 2;
                 } else if (Timer_Step(&arg->work.talk.timer)) {
@@ -360,7 +360,7 @@ s32 BattlePhaseFight_Next(BattlePhaseArg *arg) {
             Battle_SetWinner(8, 0x10);
         }
     } else {
-        if (gBattle->setup.mode == 4 && func_0020BF00(0)) {
+        if (gBattle->setup.mode == 4 && Side_HasLessonAction(0)) {
             BattleHud_ShowUnk119630();
         }
         if (!BattleMenu_Update(arg->players->pausedBy, 0)) {

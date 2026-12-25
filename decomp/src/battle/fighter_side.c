@@ -154,25 +154,25 @@ typedef struct {
 extern SideView *gBattleView;
 extern SideExtraWork *gMapFigures;
 extern CharaWork *gCharaModels;
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
-void func_00209018(s32 side, f32 *pos, s32 node);
-s32 func_00209B08(s32 side);
-s32 func_0020A700(s32 side);
-s32 func_0020A758(s32 side);
-s32 func_0020A830(s32 side);
-s32 func_0020A908(s32 side);
-s32 func_00203188(Fighter *fighter);
+void Side_GetNodeMove(s32 side, f32 *pos, s32 node);
+s32 Side_GetViewOrder(s32 side);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_IsInBeamStruggle(s32 side);
+s32 Side_IsInClash(s32 side);
+s32 Fighter_GetNextMember(Fighter *fighter);
 void Fighter_GetWayToOther(Fighter *fighter, f32 *way); /* to the other fighter */
 s32 Fighter_GetOtherSide(Fighter *fighter);            /* side of the other one */
-void func_00210F30(Fighter *fighter, f32 *pos, s32 node); /* of the other fighter */
-void func_00211220(f32 *out, f32 *in); /* brings three angles between -pi and pi */
-s32 func_00212320(Fighter *fighter);
-s32 func_00212560(Fighter *fighter);
-s32 func_00212690(Fighter *fighter, s32 idx, s32 arg2, s32 *out);
+void Fighter_GetOtherNodePos(Fighter *fighter, f32 *pos, s32 node); /* of the other fighter */
+void Angle_Wrap3(f32 *out, f32 *in); /* brings three angles between -pi and pi */
+s32 Fighter_GetTechNum(Fighter *fighter);
+s32 Fighter_GetRushStep(Fighter *fighter);
+s32 Fighter_FindFusionPartner(Fighter *fighter, s32 idx, s32 arg2, s32 *out);
 f32 FightRand_Float(void);     /* 0 to 1, at random */
 s32 FightClock_Mod(s32 num);  /* the clock of the fight modulo that */
-s32 func_0023F4C0(Fighter *fighter, s32 idx);
+s32 CharaInfo_GetFusionChara(Fighter *fighter, s32 idx);
 s32 Large_GetFileA(Fighter *fighter, s32 arg1);
 s32 Large_GetFileB(Fighter *fighter, s32 arg1);
 s32 CamAnim_CheckOn(void);
@@ -192,14 +192,14 @@ s32 MapFigure_GetState(SideExtra *extra);
 SideExtra *MapFigure_Get(s32 side);
 s32 Fighter_GetBonus(Fighter *fighter, s32 kind); /* the bonus on one of its levels (guess) */
 void FighterView_Shake(Fighter *fighter, f32 power, f32 time);
-s32 func_00203118(Fighter *fighter);
-s32 func_00203BE0(Fighter *fighter); /* no health left */
-f32 func_0020DB08(Fighter *fighter, s32 kind);
-s32 func_00211328(Fighter *fighter, s32 word, s32 bit); /* set now and in the last picture */
-s32 func_00211360(Fighter *fighter, s32 word, s32 bit);
+s32 Fighter_CountLiving(Fighter *fighter);
+s32 Fighter_IsHealthEmpty(Fighter *fighter); /* no health left */
+f32 Fighter_GetCloseDist(Fighter *fighter, s32 kind);
+s32 Fighter_WasBit(Fighter *fighter, s32 word, s32 bit); /* set now and in the last picture */
+s32 Fighter_IsBitNew(Fighter *fighter, s32 word, s32 bit);
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
-void func_00212A18(Fighter *fighter, f32 power, f32 time);
-void func_00212A70(Fighter *fighter, f32 time);
+void Fighter_ShakeLarge(Fighter *fighter, f32 power, f32 time);
+void Fighter_ShakeSmall(Fighter *fighter, f32 time);
 s32 Fighter_CanBlast(Fighter *fighter, s32 kind);
 s32 Fighter_CanUseSkill(Fighter *fighter, s32 kind);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
@@ -213,7 +213,7 @@ SideChara *Side_GetChara(s32 side) {
     return SIDE_CHARAS->chara[side];
 }
 
-s32 func_00207EC0(s32 side) {
+s32 Side_GetCharaId(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -249,7 +249,7 @@ f32 func_00207F38(s32 side) {
     return 0.0f;
 }
 
-f32 func_00207F60(s32 side) {
+f32 Side_GetBodyRadius(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -258,7 +258,7 @@ f32 func_00207F60(s32 side) {
     return 0.0f;
 }
 
-s32 func_00207F88(s32 side) {
+s32 Side_GetAuraBits(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -271,7 +271,7 @@ s32 func_00207F88(s32 side) {
 }
 
 /* The colour of its aura (guess). */
-s32 func_00207FC0(s32 side) {
+s32 Side_GetAuraColor(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -286,7 +286,7 @@ s32 func_00207FC0(s32 side) {
     return 0;
 }
 
-s32 func_00208008(s32 side, s32 idx) {
+s32 Side_GetFormChara(s32 side, s32 idx) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -299,7 +299,7 @@ s32 func_00208008(s32 side, s32 idx) {
 }
 
 /* The number of a member of the team. */
-s32 func_00208060(s32 side, s32 idx) {
+s32 Side_GetMemberChara(s32 side, s32 idx) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -311,20 +311,20 @@ s32 func_00208060(s32 side, s32 idx) {
     return 0;
 }
 
-s32 func_002080E0(s32 side) {
+s32 Side_GetNextMemberChara(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 idx = 0;
 
         if (fighter->memberNum > 0) {
-            idx = func_00203188(fighter);
+            idx = Fighter_GetNextMember(fighter);
         }
-        return func_00208060(side, idx);
+        return Side_GetMemberChara(side, idx);
     }
     return 0;
 }
 
-s32 func_00208158(s32 side, s32 idx) {
+s32 Side_GetFusionChara(s32 side, s32 idx) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -337,7 +337,7 @@ s32 func_00208158(s32 side, s32 idx) {
 }
 
 /* One of six characters. */
-s32 func_002081A8(s32 side) {
+s32 Side_GetRandomChara(s32 side) {
     u8 table[6][2] = { { 0, 3 }, { 4, 1 }, { 9, 1 }, { 79, 1 }, { 8, 1 }, { 111, 0 } };
     SideChara *chara = Side_GetChara(side);
 
@@ -354,7 +354,7 @@ s32 func_002081A8(s32 side) {
 }
 
 /* Which character it changes into with what it does now; the three get its number without the costume. */
-s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c) {
+s32 Side_GetNewChara(s32 side, s32 *a, s32 *b, s32 *c) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 chara = 0;
@@ -362,47 +362,47 @@ s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c) {
 
         switch (Fighter_GetState(fighter)) {
             case 0x2E:
-                chara = func_00208008(side, 0);
+                chara = Side_GetFormChara(side, 0);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x2F:
-                chara = func_00208008(side, 1);
+                chara = Side_GetFormChara(side, 1);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x30:
-                chara = func_00208008(side, 2);
+                chara = Side_GetFormChara(side, 2);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x31:
-                chara = func_00208008(side, 3);
+                chara = Side_GetFormChara(side, 3);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x32:
             case 0x33:
                 kind = 22;
-                chara = func_002080E0(side);
-                if (!Fighter_GetMemberGauge(fighter, func_00203188(fighter))->unk2C) {
+                chara = Side_GetNextMemberChara(side);
+                if (!Fighter_GetMemberGauge(fighter, Fighter_GetNextMember(fighter))->isBodyChanged) {
                     kind = chara / CHARA_COSTUMES;
                 }
                 break;
             case 0x34:
             case 0x37:
-                chara = func_00208158(side, 0);
+                chara = Side_GetFusionChara(side, 0);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x35:
             case 0x38:
-                chara = func_00208158(side, 1);
+                chara = Side_GetFusionChara(side, 1);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0x36:
             case 0x39:
-                chara = func_00208158(side, 2);
+                chara = Side_GetFusionChara(side, 2);
                 kind = chara / CHARA_COSTUMES;
                 break;
             case 0xC3:
                 kind = -1;
-                chara = func_002081A8(side);
+                chara = Side_GetRandomChara(side);
                 break;
         }
         if (a != NULL) {
@@ -419,45 +419,45 @@ s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c) {
     return 0;
 }
 
-s32 func_00208470(s32 side, s32 idx) {
+s32 Side_GetPartnerChara(s32 side, s32 idx) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 costume;
-        s32 chara = func_0023F4C0(fighter, idx);
+        s32 chara = CharaInfo_GetFusionChara(fighter, idx);
 
-        func_00212690(fighter, idx, 0, &costume);
+        Fighter_FindFusionPartner(fighter, idx, 0, &costume);
         return chara * CHARA_COSTUMES + costume;
     }
     return 0;
 }
 
-s32 func_00208508(s32 side) {
+s32 Side_GetCurPartnerChara(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         switch (Fighter_GetState(Fighter_Get(side))) {
             case 0x34:
             case 0x37:
-                return func_00208470(side, 0);
+                return Side_GetPartnerChara(side, 0);
             case 0x35:
             case 0x38:
-                return func_00208470(side, 1);
+                return Side_GetPartnerChara(side, 1);
             case 0x36:
             case 0x39:
-                return func_00208470(side, 2);
+                return Side_GetPartnerChara(side, 2);
         }
     }
     return 0;
 }
 
-s32 func_002085C8(s32 side) {
+s32 Side_GetAttackModel(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 idx;
         s32 file[2];
 
-        if (!func_0020A758(side)) {
+        if (!Side_IsInHitScene(side)) {
             return 0;
         }
-        idx = func_00212320(fighter);
+        idx = Fighter_GetTechNum(fighter);
         file[0] = Large_GetFileA(fighter, idx);
         file[1] = Large_GetFileB(fighter, idx);
         if (((SideChara *)fighter->chara)->unk4 != file[0]) {
@@ -468,7 +468,7 @@ s32 func_002085C8(s32 side) {
     return 0;
 }
 
-f32 func_00208670(s32 side) {
+f32 Side_GetLightRate(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -478,7 +478,7 @@ f32 func_00208670(s32 side) {
 }
 
 /* Its radius (guess). */
-f32 func_002086B0(s32 side) {
+f32 Side_GetRadius(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -492,7 +492,7 @@ f32 func_002086B0(s32 side) {
     return 0.0f;
 }
 
-s32 func_00208700(s32 side) {
+s32 Side_GetRecoverKi(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -504,15 +504,15 @@ s32 func_00208700(s32 side) {
     return 0;
 }
 
-u32 *func_00208738(s32 side, s32 idx) {
+u32 *Side_GetShotFile(s32 side, s32 idx) {
     return Side_GetChara(side)->unk940[idx];
 }
 
-u32 *func_00208768(s32 side, s32 idx) {
+u32 *Side_GetTechParam(s32 side, s32 idx) {
     return Side_GetChara(side)->unk960[idx];
 }
 
-void func_00208798(s32 side, f32 *pos) {
+void Side_GetShakenPos(s32 side, f32 *pos) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -523,7 +523,7 @@ void func_00208798(s32 side, f32 *pos) {
         if (chara != NULL) {
             sceVu0CopyVector(pos, chara->pos);
         } else {
-            sceVu0CopyVector(pos, D_00344BE0);
+            sceVu0CopyVector(pos, gVecZeroPoint);
         }
     }
 }
@@ -538,47 +538,47 @@ void Side_GetPos(s32 side, f32 *pos) {
         if (chara != NULL) {
             sceVu0CopyVector(pos, chara->pos);
         } else {
-            sceVu0CopyVector(pos, D_00344BE0);
+            sceVu0CopyVector(pos, gVecZeroPoint);
         }
     }
 }
 
 /* Its angles. */
-void func_002088F0(s32 side, f32 *angles) {
+void Side_GetAngles(s32 side, f32 *angles) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        sceVu0CopyVector(angles, Fighter_GetBody(Fighter_Get(side))->unk10);
+        sceVu0CopyVector(angles, Fighter_GetBody(Fighter_Get(side))->angle);
     } else {
         SideChara *chara = Side_GetChara(side);
 
         if (chara != NULL) {
             sceVu0CopyVector(angles, chara->angles);
         } else {
-            sceVu0CopyVector(angles, D_00344BE0);
+            sceVu0CopyVector(angles, gVecZeroPoint);
         }
     }
 }
 
-void func_00208980(s32 side, f32 *angles) {
+void Side_GetMotionAngles(s32 side, f32 *angles) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
-        sceVu0CopyVector(angles, Fighter_GetBody(fighter)->unk10);
+        sceVu0CopyVector(angles, Fighter_GetBody(fighter)->angle);
         sceVu0AddVector(angles, angles, BODY_90(Fighter_GetBody(fighter)));
-        func_00211220(angles, angles);
+        Angle_Wrap3(angles, angles);
     } else {
         SideChara *chara = Side_GetChara(side);
 
         if (chara != NULL) {
             sceVu0CopyVector(angles, chara->angles);
         } else {
-            sceVu0CopyVector(angles, D_00344BE0);
+            sceVu0CopyVector(angles, gVecZeroPoint);
         }
     }
 }
 
-f32 func_00208A48(s32 side) {
+f32 Side_GetYaw(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        return Fighter_GetBody(Fighter_Get(side))->unkB4;
+        return Fighter_GetBody(Fighter_Get(side))->yaw;
     } else {
         SideChara *chara = Side_GetChara(side);
 
@@ -590,36 +590,36 @@ f32 func_00208A48(s32 side) {
 }
 
 /* How it moves. */
-void func_00208AA0(s32 side, f32 *move) {
+void Side_GetMove(s32 side, f32 *move) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->unk40);
+        sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->step);
     } else if (gMapFigures != NULL && IS_EXTRA(side)) {
         sceVu0CopyVector(move, MapFigure_Get(side)->unk130);
     } else {
-        func_00209018(side, move, 0);
+        Side_GetNodeMove(side, move, 0);
     }
 }
 
-void func_00208B40(s32 side, f32 *move) {
+void Side_GetModelMove(s32 side, f32 *move) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->unk50);
+        sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->move);
     } else if (gMapFigures != NULL && IS_EXTRA(side)) {
         sceVu0CopyVector(move, MapFigure_Get(side)->unk140);
     } else {
-        func_00209018(side, move, 0);
+        Side_GetNodeMove(side, move, 0);
     }
 }
 
 /* The direction in which it moves. */
-void func_00208BE0(s32 side, f32 *dir) {
+void Side_GetMoveDir(s32 side, f32 *dir) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        sceVu0CopyVector(dir, (f32 *)Fighter_GetBody(Fighter_Get(side))->unk30);
+        sceVu0CopyVector(dir, (f32 *)Fighter_GetBody(Fighter_Get(side))->moveDir);
     } else if (gMapFigures != NULL && IS_EXTRA(side)) {
         sceVu0Normalize(dir, MapFigure_Get(side)->unk130);
     } else {
         f32 length;
 
-        func_00209018(side, dir, 0);
+        Side_GetNodeMove(side, dir, 0);
         length = Vec_Length(dir);
         if (length > 0.0001f) {
             sceVu0ScaleVector(dir, dir, 1.0f / length);
@@ -628,20 +628,20 @@ void func_00208BE0(s32 side, f32 *dir) {
 }
 
 /* How fast it moves. */
-f32 func_00208CC8(s32 side) {
+f32 Side_GetSpeed(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        return Fighter_GetBody(Fighter_Get(side))->unkC0;
+        return Fighter_GetBody(Fighter_Get(side))->speed;
     } else if (gMapFigures != NULL && IS_EXTRA(side)) {
         return MapFigure_Get(side)->unk154;
     } else {
         VuVec move;
 
-        func_00209018(side, move, 0);
+        Side_GetNodeMove(side, move, 0);
         return Vec_Length(move);
     }
 }
 
-f32 func_00208D50(s32 side) {
+f32 Side_GetSpeedY(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return *(f32 *)Fighter_GetBody(Fighter_Get(side))->unkC4;
     } else if (gMapFigures != NULL && IS_EXTRA(side)) {
@@ -651,7 +651,7 @@ f32 func_00208D50(s32 side) {
 }
 
 /* The height of the ground below. */
-f32 func_00208DC0(s32 side) {
+f32 Side_GetGroundY(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -666,7 +666,7 @@ void Side_GetNodePos(s32 side, f32 *pos, s32 node) {
     SideNode *part;
 
     if (chara == NULL) {
-        sceVu0CopyVector(pos, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
         return;
     }
     part = CharaModel_GetNode(chara, node);
@@ -677,23 +677,23 @@ void Side_GetNodePos(s32 side, f32 *pos, s32 node) {
     sceVu0CopyVector(pos, part->mtx[3]);
 }
 
-void func_00208E88(s32 side, f32 *out, s32 node) {
+void Side_GetNodeOffset(s32 side, f32 *out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNode *part;
 
     if (chara == NULL) {
-        sceVu0CopyVector(out, D_00344BE0);
+        sceVu0CopyVector(out, gVecZeroPoint);
         return;
     }
     part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
-        sceVu0CopyVector(out, D_00344BE0);
+        sceVu0CopyVector(out, gVecZeroPoint);
         return;
     }
     sceVu0CopyVector(out, part->unk80);
 }
 
-void func_00208F18(s32 side, VuMtx out, s32 node) {
+void Side_GetNodeMtx(s32 side, VuMtx out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNode *part;
 
@@ -709,7 +709,7 @@ void func_00208F18(s32 side, VuMtx out, s32 node) {
     sceVu0CopyMatrix(out, part->mtx);
 }
 
-void func_00208F98(s32 side, VuMtx out, s32 node) {
+void Side_GetNodeParentMtx(s32 side, VuMtx out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNode *part;
 
@@ -725,33 +725,33 @@ void func_00208F98(s32 side, VuMtx out, s32 node) {
     sceVu0CopyMatrix(out, part->mtx40);
 }
 
-void func_00209018(s32 side, f32 *pos, s32 node) {
+void Side_GetNodeMove(s32 side, f32 *pos, s32 node) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara == NULL) {
-        sceVu0CopyVector(pos, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
         return;
     }
     CharaPose_GetMove(chara, pos, node);
 }
 
-void func_00209080(s32 side, f32 *out, s32 node) {
+void Side_GetNodeTurn(s32 side, f32 *out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNode *part;
 
     if (chara == NULL) {
-        sceVu0CopyVector(out, D_00344BE0);
+        sceVu0CopyVector(out, gVecZeroPoint);
         return;
     }
     part = CharaModel_GetNode(chara, node);
     if (part == NULL) {
-        sceVu0CopyVector(out, D_00344BE0);
+        sceVu0CopyVector(out, gVecZeroPoint);
         return;
     }
     sceVu0CopyVector(out, part->unk90);
 }
 
-f32 func_00209110(s32 side, s32 node) {
+f32 Side_GetPartRadius(s32 side, s32 node) {
     SideChara *chara = Side_GetChara(side);
     f32 value = 0.0f;
 
@@ -766,7 +766,7 @@ f32 func_00209110(s32 side, s32 node) {
     return value;
 }
 
-void func_00209160(s32 side, f32 *out, s32 node) {
+void Side_GetPartCenter(s32 side, f32 *out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNodeLook *part;
 
@@ -791,7 +791,7 @@ void func_00209160(s32 side, f32 *out, s32 node) {
     out[3] = part->unk40[3];
 }
 
-void func_002091F8(s32 side, f32 *out, s32 node) {
+void Side_GetPartHalf(s32 side, f32 *out, s32 node) {
     SideChara *chara = Side_GetChara(side);
     SideNodeLook *part;
 
@@ -817,13 +817,13 @@ void func_002091F8(s32 side, f32 *out, s32 node) {
     } else { \
         f32 rate = sqrtf(1.0f - sine * sine); \
 \
-        dir[0] = rate * sinf(Fighter_GetBody(fighter)->unk10[1]); \
+        dir[0] = rate * sinf(Fighter_GetBody(fighter)->angle[1]); \
         dir[1] = sine; \
-        dir[2] = rate * cosf(Fighter_GetBody(fighter)->unk10[1]); \
+        dir[2] = rate * cosf(Fighter_GetBody(fighter)->angle[1]); \
     }
 
 /* The direction from a point to a part of the other fighter, not steeper than between two angles. */
-void func_00209268(s32 side, f32 *dir, f32 *pos, s32 node, f32 low, f32 high) {
+void Side_GetAimDir(s32 side, f32 *dir, f32 *pos, s32 node, f32 low, f32 high) {
     VuVec target;
     VuVec way;
     VuVec axis;
@@ -831,23 +831,23 @@ void func_00209268(s32 side, f32 *dir, f32 *pos, s32 node, f32 low, f32 high) {
     f32 length;
 
     if (gFighterSys == NULL || side < 0 || side >= BATTLE_SIDES) {
-        sceVu0CopyVector(dir, D_00344BE0);
+        sceVu0CopyVector(dir, gVecZeroPoint);
         return;
     }
     fighter = Fighter_Get(side);
-    func_00210F30(fighter, target, node);
+    Fighter_GetOtherNodePos(fighter, target, node);
     sceVu0SubVector(dir, target, pos);
     length = Vec_Length(dir);
     if (length < 0.0001f) {
-        dir[0] = sinf(Fighter_GetBody(fighter)->unk10[1]);
+        dir[0] = sinf(Fighter_GetBody(fighter)->angle[1]);
         dir[1] = 0.0f;
-        dir[2] = cosf(Fighter_GetBody(fighter)->unk10[1]);
+        dir[2] = cosf(Fighter_GetBody(fighter)->angle[1]);
         dir[3] = 0.0f;
         return;
     }
     sceVu0ScaleVector(dir, dir, 1.0f / length);
     Fighter_GetWayToOther(fighter, way);
-    if (func_0020A700(side) && (fabsf(dir[0]) > 0.0001f || fabsf(dir[2]) > 0.0001f)) {
+    if (Side_IsUsingBlast(side) && (fabsf(dir[0]) > 0.0001f || fabsf(dir[2]) > 0.0001f)) {
         axis[0] = dir[2];
         axis[1] = 0.0f;
         axis[2] = -dir[0];
@@ -871,25 +871,25 @@ void func_00209268(s32 side, f32 *dir, f32 *pos, s32 node, f32 low, f32 high) {
     dir[3] = 0.0f;
 }
 
-void func_002096C0(s32 side, f32 *dir, f32 *pos) {
-    func_00209268(side, dir, pos, NODE_BODY, -0.78539816f, 0.78539816f);
+void Side_GetBodyAimDir(s32 side, f32 *dir, f32 *pos) {
+    Side_GetAimDir(side, dir, pos, NODE_BODY, -0.78539816f, 0.78539816f);
 }
 
-void func_002096E0(s32 side, f32 *out) {
+void Side_GetShotDir(s32 side, f32 *out) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         do {
-            sceVu0CopyVector(out, Fighter_Get(side)->unkA00);
+            sceVu0CopyVector(out, Fighter_Get(side)->shotDir);
         } while (0);
     }
 }
 
 /* The sphere around its body; gives the radius. */
-f32 func_00209730(s32 side, f32 *pos) {
+f32 Side_GetBodySphere(s32 side, f32 *pos) {
     SideChara *chara = Side_GetChara(side);
     CharaBody body;
 
     if (chara == NULL) {
-        sceVu0CopyVector(pos, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
         return 0.0f;
     }
     body.sphere = (ColSphere *)&body.unk4[0xC];
@@ -900,7 +900,7 @@ f32 func_00209730(s32 side, f32 *pos) {
 }
 
 /* Its camera. */
-void func_002097A8(s32 side, f32 *a, f32 *b, f32 *c, f32 *d) {
+void Side_GetCamera(s32 side, f32 *a, f32 *b, f32 *c, f32 *d) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -913,30 +913,30 @@ void func_002097A8(s32 side, f32 *a, f32 *b, f32 *c, f32 *d) {
     }
 }
 
-s32 func_00209848(s32 side) {
+s32 Side_IsCameraBlocked(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_Get(side)->unk1F8;
     }
     return 0;
 }
 
-s32 func_00209888(s32 side) {
+s32 Side_IsInView(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 mine;
         s32 others;
 
-        if (func_0020A830(side)) {
+        if (Side_IsInBeamStruggle(side)) {
             return 0;
         }
-        if (func_0020A908(side)) {
+        if (Side_IsInClash(side)) {
             return 0;
         }
         if (CamAnim_CheckOn()) {
             return 1;
         }
-        mine = func_00209B08(side);
-        others = func_00209B08(Fighter_GetOtherSide(fighter));
+        mine = Side_GetViewOrder(side);
+        others = Side_GetViewOrder(Fighter_GetOtherSide(fighter));
         if (mine > others) {
             return 1;
         }
@@ -950,7 +950,7 @@ s32 func_00209888(s32 side) {
     return 0;
 }
 
-s32 func_00209970(s32 side) {
+s32 Side_IsCameraFlying(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         if (Fighter_IsBit(Fighter_Get(side), 14, 0x2000)) {
             return 1;
@@ -959,7 +959,7 @@ s32 func_00209970(s32 side) {
     return 0;
 }
 
-s32 func_002099C0(s32 side) {
+s32 Side_IsCloseUp(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -985,23 +985,23 @@ s32 func_002099C0(s32 side) {
 }
 
 /* The same for any of the two. */
-s32 func_00209A78(void) {
+s32 Side_IsAnyCloseUp(void) {
     if (gFighterSys != NULL) {
-        if (func_002099C0(0) || func_002099C0(1)) {
+        if (Side_IsCloseUp(0) || Side_IsCloseUp(1)) {
             return 1;
         }
     }
     return 0;
 }
 
-f32 func_00209AC0(s32 side) {
+f32 Side_GetCameraRate(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_Get(side)->unk1F4;
     }
     return 1.0f;
 }
 
-s32 func_00209B08(s32 side) {
+s32 Side_GetViewOrder(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1015,14 +1015,14 @@ s32 func_00209B08(s32 side) {
     return 0;
 }
 
-f32 func_00209B88(s32 side) {
+f32 Side_GetViewTurn(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_Get(side)->unk170;
     }
     return 0.0f;
 }
 
-void func_00209BC8(s32 side, f32 *pos) {
+void Side_GetCenter(s32 side, f32 *pos) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         do {
             sceVu0CopyVector(pos, Fighter_Get(side)->unk1C0);
@@ -1030,7 +1030,7 @@ void func_00209BC8(s32 side, f32 *pos) {
     }
 }
 
-s32 func_00209C18(s32 side) {
+s32 Side_GetDashDir(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         switch (Fighter_GetState(Fighter_Get(side))) {
             case 0x10:
@@ -1060,7 +1060,7 @@ s32 func_00209C18(s32 side) {
     return 0;
 }
 
-f32 func_00209D20(s32 side) {
+f32 Side_GetPowerTime(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         f32 value = *(f32 *)&Fighter_Get(side)->unkAC4[0];
 
@@ -1076,15 +1076,15 @@ f32 func_00209D20(s32 side) {
 #define RAND_AROUND(max) (FightRand_Float() * ((max) * 2.0f) - (max)) /* -max to max */
 
 /* A direction in which something flies away from it, by its motion. */
-void func_00209D78(s32 side, f32 *dir) {
+void Side_GetDeflectDir(s32 side, f32 *dir) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         VuVec right;
         VuVec front;
 
-        front[0] = sinf(Fighter_GetBody(fighter)->unk10[1]);
+        front[0] = sinf(Fighter_GetBody(fighter)->angle[1]);
         front[1] = 0.0f;
-        front[2] = cosf(Fighter_GetBody(fighter)->unk10[1]);
+        front[2] = cosf(Fighter_GetBody(fighter)->angle[1]);
         front[3] = 0.0f;
         right[0] = front[2];
         right[1] = 0.0f;
@@ -1125,14 +1125,14 @@ void func_00209D78(s32 side, f32 *dir) {
     }
 }
 
-f32 func_0020A068(s32 side) {
+f32 Side_GetCharge(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_Get(side)->unkA30[0][0];
     }
     return 0.0f;
 }
 
-s32 func_0020A0A8(s32 side) {
+s32 Side_HasWarpedUp(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         if (Fighter_IsBit(Fighter_Get(side), 7, 0x200)) {
             return 1;
@@ -1141,37 +1141,37 @@ s32 func_0020A0A8(s32 side) {
     return 0;
 }
 
-f32 func_0020A0F8(s32 side) {
+f32 Side_GetBeamPush(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_Get(side)->unkA30[0][2];
     }
     return 0.0f;
 }
 
-s32 func_0020A138(void) {
+s32 Side_GetBeamPower(void) {
     if (gFighterSys != NULL) {
         return ((SideSys *)gFighterSys)->unk48;
     }
     return 0;
 }
 
-f32 func_0020A150(void) {
+f32 Side_GetBeamShift(void) {
     if (gFighterSys != NULL) {
         return ((SideSys *)gFighterSys)->unk4C;
     }
     return 0.0f;
 }
 
-s32 func_0020A168(s32 side) {
+s32 Side_GetPresses(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return *(s32 *)&Fighter_Get(side)->unkA30[0][3];
     }
     return 0;
 }
 
-f32 func_0020A1A8(s32 side) {
+f32 Side_GetBlindRate(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
-        f32 rate = Fighter_Get(side)->unkB90 / 90.0f;
+        f32 rate = Fighter_Get(side)->blindTime / 90.0f;
 
         if (rate > 1.0f) {
             rate = 1.0f;
@@ -1181,7 +1181,7 @@ f32 func_0020A1A8(s32 side) {
     return 0.0f;
 }
 
-s32 func_0020A218(s32 side, u64 mark) {
+s32 Side_HasMotionMark(s32 side, u64 mark) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1191,7 +1191,7 @@ s32 func_0020A218(s32 side, u64 mark) {
 }
 
 /* The parts of the body that a mark of the motion is for, one bit for each. */
-s32 func_0020A258(s32 side, u64 mark) {
+s32 Side_GetMarkNodes(s32 side, u64 mark) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1201,7 +1201,7 @@ s32 func_0020A258(s32 side, u64 mark) {
 }
 
 /* The number of that part. */
-s32 func_0020A2A0(s32 side, u64 mark) {
+s32 Side_GetMarkNode(s32 side, u64 mark) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1216,20 +1216,20 @@ s32 func_0020A2A0(s32 side, u64 mark) {
     return 0;
 }
 
-f32 func_0020A3B8(s32 side);
+f32 Side_GetMotionTime(s32 side);
 
 /* The time of its motion with those before it. */
-f32 func_0020A2F8(s32 side) {
+f32 Side_GetSceneTime(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
         s32 num;
         f32 time;
         s32 i;
 
-        if (!func_0020A758(side)) {
-            return func_0020A3B8(side);
+        if (!Side_IsInHitScene(side)) {
+            return Side_GetMotionTime(side);
         }
-        num = func_00212560(fighter);
+        num = Fighter_GetRushStep(fighter);
         time = ((SideChara *)fighter->chara)->animTime;
         for (i = 0; i < num; i++) {
             time += fighter->unkA90[i + 1] + 1.0f;
@@ -1239,7 +1239,7 @@ f32 func_0020A2F8(s32 side) {
     return 0.0f;
 }
 
-f32 func_0020A3B8(s32 side) {
+f32 Side_GetMotionTime(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1248,7 +1248,7 @@ f32 func_0020A3B8(s32 side) {
     return 0.0f;
 }
 
-s32 func_0020A3E0(s32 side, s32 arg1, s32 arg2) {
+s32 Side_GetMotionMark(s32 side, s32 arg1, s32 arg2) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1257,7 +1257,7 @@ s32 func_0020A3E0(s32 side, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 func_0020A440(s32 side) {
+s32 Side_IsLockedOn(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 1)) {
             return 1;
@@ -1266,18 +1266,18 @@ s32 func_0020A440(s32 side) {
     return 0;
 }
 
-s32 func_0020A490(s32 side) {
+s32 Side_IsCameraNear(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (gBattleView[fighter->unk1538].unk2C4 < 0.6f && gBattleView[fighter->unk1538].side == side) {
+        if (gBattleView[fighter->viewIdx].unk2C4 < 0.6f && gBattleView[fighter->viewIdx].side == side) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020A508(s32 side) {
+s32 Side_IsHidden(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -1286,7 +1286,7 @@ s32 func_0020A508(s32 side) {
     return 0;
 }
 
-s32 func_0020A540(s32 side) {
+s32 Side_IsCharaChanging(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1297,7 +1297,7 @@ s32 func_0020A540(s32 side) {
     return 0;
 }
 
-s32 func_0020A5C0(s32 side) {
+s32 Side_IsCharaChanged(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1310,7 +1310,7 @@ s32 func_0020A5C0(s32 side) {
 }
 
 /* Whether it stands still for some pictures. */
-s32 func_0020A658(s32 side) {
+s32 Side_IsFrozen(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         if (Fighter_Get(side)->delay > 0) {
             return 1;
@@ -1319,12 +1319,12 @@ s32 func_0020A658(s32 side) {
     return 0;
 }
 
-s32 func_0020A6A0(void) {
+s32 Side_IsAnyFrozen(void) {
     s32 i;
 
     if (gFighterSys != NULL) {
         for (i = 0; i < Fighter_GetNum(); i++) {
-            if (func_0020A658(i)) {
+            if (Side_IsFrozen(i)) {
                 return 1;
             }
         }
@@ -1332,7 +1332,7 @@ s32 func_0020A6A0(void) {
     return 0;
 }
 
-s32 func_0020A700(s32 side) {
+s32 Side_IsUsingBlast(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         if (Motion_GetFlags(Fighter_GetMotion(Fighter_Get(side))) & 0x40) {
             return 1;
@@ -1341,7 +1341,7 @@ s32 func_0020A700(s32 side) {
     return 0;
 }
 
-s32 func_0020A758(s32 side) {
+s32 Side_IsInHitScene(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         switch (Fighter_GetState(Fighter_Get(side))) {
             case 0xC1:
@@ -1356,7 +1356,7 @@ s32 func_0020A758(s32 side) {
     return 0;
 }
 
-s32 func_0020A7D0(s32 side) {
+s32 Side_IsRushing(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         switch (Fighter_GetState(Fighter_Get(side))) {
             case 0xB8:
@@ -1374,7 +1374,7 @@ s32 func_0020A7D0(s32 side) {
     return 0;
 }
 
-s32 func_0020A830(s32 side) {
+s32 Side_IsInBeamStruggle(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         switch (Fighter_GetState(Fighter_Get(side))) {
             case 0xE0:
@@ -1387,18 +1387,18 @@ s32 func_0020A830(s32 side) {
     return 0;
 }
 
-s32 func_0020A890(s32 side) {
+s32 Side_IsBeamBoosted(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (func_0020A830(side) && Fighter_IsBit(fighter, 7, 0x40000)) {
+        if (Side_IsInBeamStruggle(side) && Fighter_IsBit(fighter, 7, 0x40000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020A908(s32 side) {
+s32 Side_IsInClash(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_GetState(Fighter_Get(side)) == 0xE4) {
             return 1;
@@ -1407,7 +1407,7 @@ s32 func_0020A908(s32 side) {
     return 0;
 }
 
-s32 func_0020A960(s32 side) {
+s32 Side_IsThrowing(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         switch (Fighter_GetState(Fighter_Get(side))) {
         case 0x7F:
@@ -1418,7 +1418,7 @@ s32 func_0020A960(s32 side) {
     return 0;
 }
 
-s32 func_0020A9C0(s32 side) {
+s32 Side_IsUsingSkill(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         switch (Fighter_GetMotion(Fighter_Get(side))) {
         case 0x11A:
@@ -1429,7 +1429,7 @@ s32 func_0020A9C0(s32 side) {
     return 0;
 }
 
-s32 func_0020AA20(s32 side) {
+s32 Side_IsHit(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Motion_GetFlags(Fighter_GetMotion(Fighter_Get(side))) & 0x10) {
             return 1;
@@ -1438,7 +1438,7 @@ s32 func_0020AA20(s32 side) {
     return 0;
 }
 
-s32 func_0020AA78(s32 side) {
+s32 Side_BreaksWeakObjects(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1452,7 +1452,7 @@ s32 func_0020AA78(s32 side) {
     return 0;
 }
 
-s32 func_0020AB00(s32 side) {
+s32 Side_BreaksObjects(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1463,7 +1463,7 @@ s32 func_0020AB00(s32 side) {
     return 0;
 }
 
-s32 func_0020AB90(s32 side) {
+s32 Side_HasBlastHit(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 7, 0x20)) {
             return 1;
@@ -1472,7 +1472,7 @@ s32 func_0020AB90(s32 side) {
     return 0;
 }
 
-s32 func_0020ABE0(s32 side) {
+s32 Side_IsHoldingShot(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         switch (Fighter_GetState(Fighter_Get(side))) {
         case 0x88:
@@ -1485,7 +1485,7 @@ s32 func_0020ABE0(s32 side) {
 }
 
 /* Still in the state that prepares the attack (guess). */
-s32 func_0020AC48(s32 side) {
+s32 Side_IsChargingShot(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 5, 0x400)) {
             return 1;
@@ -1494,7 +1494,7 @@ s32 func_0020AC48(s32 side) {
     return 0;
 }
 
-s32 func_0020AC98(s32 side) {
+s32 Side_IsChargingKi(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1505,7 +1505,7 @@ s32 func_0020AC98(s32 side) {
     return 0;
 }
 
-s32 func_0020AD28(s32 side) {
+s32 Side_IsKiBursting(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1516,7 +1516,7 @@ s32 func_0020AD28(s32 side) {
     return 0;
 }
 
-s32 func_0020ADA0(s32 side) {
+s32 Side_IsPosing(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1537,7 +1537,7 @@ s32 func_0020ADA0(s32 side) {
 /* No health left. */
 s32 Side_IsOut(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (func_00203BE0(Fighter_Get(side))) {
+        if (Fighter_IsHealthEmpty(Fighter_Get(side))) {
             return 1;
         }
     }
@@ -1572,7 +1572,7 @@ s32 Side_IsMemberOut(s32 side, s32 idx) {
     return 0;
 }
 
-s32 func_0020AF80(s32 side) {
+s32 Side_StopsTime(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 9, 0x200000)) {
             return 1;
@@ -1581,7 +1581,7 @@ s32 func_0020AF80(s32 side) {
     return 0;
 }
 
-s32 func_0020AFD0(s32 side) {
+s32 Side_IsNearOther(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 1, 1)) {
             return 1;
@@ -1590,7 +1590,7 @@ s32 func_0020AFD0(s32 side) {
     return 0;
 }
 
-s32 func_0020B020(s32 side) {
+s32 Side_IsMaxPower(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 0x800)) {
             return 1;
@@ -1599,16 +1599,16 @@ s32 func_0020B020(s32 side) {
     return 0;
 }
 
-s32 func_0020B070(s32 side) {
+s32 Side_IsStunned(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (Fighter_Get(side)->unkB74 > 0) {
+        if (Fighter_Get(side)->stunTime > 0) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020B0B8(s32 side) {
+s32 Side_SensesOther(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 0x2000)) {
             return 1;
@@ -1617,7 +1617,7 @@ s32 func_0020B0B8(s32 side) {
     return 0;
 }
 
-s32 func_0020B108(s32 side) {
+s32 Side_IsExhausted(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 0x4000)) {
             return 1;
@@ -1627,7 +1627,7 @@ s32 func_0020B108(s32 side) {
 }
 
 /* For either of the two. */
-s32 func_0020B158(void) {
+s32 Side_IsStageBetween(void) {
     if (gFighterSys != NULL) {
         if (Fighter_IsBit(Fighter_Get(0), 0, 0x400) || Fighter_IsBit(Fighter_Get(1), 0, 0x400)) {
             return 1;
@@ -1637,7 +1637,7 @@ s32 func_0020B158(void) {
 }
 
 /* The blade is swung (guess). */
-s32 func_0020B1C0(s32 side) {
+s32 Side_IsBladeOn(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara == NULL) {
@@ -1652,7 +1652,7 @@ s32 func_0020B1C0(s32 side) {
     return 0;
 }
 
-s32 func_0020B218(s32 side) {
+s32 Side_IsRingOut(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 0x8000)) {
             return 1;
@@ -1661,7 +1661,7 @@ s32 func_0020B218(s32 side) {
     return 0;
 }
 
-s32 func_0020B268(s32 side) {
+s32 Side_IsUnderWater(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0, 0x100)) {
             return 1;
@@ -1671,28 +1671,28 @@ s32 func_0020B268(s32 side) {
 }
 
 /* At most half of its health is left, and FighterGauge.unk28 is set. */
-s32 func_0020B2B8(s32 side) {
+s32 Side_IsBattered(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         FighterGauge *gauge = Fighter_GetGauge(Fighter_Get(side));
 
         if (gauge->health > gauge->healthMax / 2) {
             return 0;
         }
-        return gauge->unk28 != 0;
+        return gauge->isBattered != 0;
     }
     return 0;
 }
 
-s32 func_0020B328(s32 side) {
+s32 Side_IsBodyChanged(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (Fighter_GetGauge(Fighter_Get(side))->unk2C) {
+        if (Fighter_GetGauge(Fighter_Get(side))->isBodyChanged) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020B378(s32 side) {
+s32 Side_IsInFastCombo(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_GetState(Fighter_Get(side)) == 0x6F) {
             return 1;
@@ -1719,19 +1719,19 @@ s32 Side_GetOther(s32 side) {
 }
 
 /* The target (guess). */
-s32 func_0020B498(s32 side) {
+s32 Side_GetModelView(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (fighter->unk142C >= 0) {
-            return fighter->unk1430;
+        if (fighter->modelIdx >= 0) {
+            return fighter->modelChara;
         }
     }
     return -1;
 }
 
 /* How much of the wait is left, 0 to 1. */
-f32 func_0020B4E8(void) {
+f32 Side_GetWaitRate(void) {
     if (gFighterSys != NULL) {
         f32 rate = gFighterSys->wait / TIME_SCALE;
 
@@ -1746,7 +1746,7 @@ f32 func_0020B4E8(void) {
     return 1.0f;
 }
 
-void func_0020B550(s32 side, f32 *a, f32 *b) {
+void Side_GetMoveStick(s32 side, f32 *a, f32 *b) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1759,7 +1759,7 @@ void func_0020B550(s32 side, f32 *a, f32 *b) {
     }
 }
 
-void func_0020B5C0(s32 side, f32 *a, f32 *b) {
+void Side_GetLeftStick(s32 side, f32 *a, f32 *b) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1772,7 +1772,7 @@ void func_0020B5C0(s32 side, f32 *a, f32 *b) {
     }
 }
 
-void func_0020B630(s32 side, f32 *a, f32 *b) {
+void Side_GetRightStick(s32 side, f32 *a, f32 *b) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1785,144 +1785,144 @@ void func_0020B630(s32 side, f32 *a, f32 *b) {
     }
 }
 
-s32 func_0020B6A0(s32 side) {
+s32 Side_GetShownHits(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->shownNum;
     }
     return 0;
 }
 
-s32 func_0020B6E0(s32 side) {
+s32 Side_GetShownDamage(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->shownValue;
     }
     return 0;
 }
 
-s32 func_0020B720(s32 side) {
+s32 Side_GetHits(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->num;
     }
     return 0;
 }
 
-s32 func_0020B760(s32 side) {
+s32 Side_GetDamage(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->value;
     }
     return 0;
 }
 
-s32 func_0020B7A0(s32 side) {
+s32 Side_GetDamageTime(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->time;
     }
     return 0;
 }
 
-s32 func_0020B7E0(s32 side) {
+s32 Side_IsDamageNew(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->isNew;
     }
     return 0;
 }
 
-s32 func_0020B820(s32 side) {
+s32 Side_IsDamageGuarded(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return DAMAGE(Fighter_Get(side))->isGuarded;
     }
     return 0;
 }
 
-s32 func_0020B860(s32 side) {
+s32 Side_AsksPressCircle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 1)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 1)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020B8E8(s32 side) {
+s32 Side_AsksPressCross(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 2)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 2)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020B970(s32 side) {
+s32 Side_AsksPressTriangle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 4)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 4)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020B9F8(s32 side) {
+s32 Side_AsksPressSquare(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 8)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 8)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BA80(s32 side) {
+s32 Side_AsksHoldCircle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 0x8000)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 0x8000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BB08(s32 side) {
+s32 Side_AsksHoldCross(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 0x10000)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 0x10000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BB90(s32 side) {
+s32 Side_AsksHoldTriangle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 0x20000)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 0x20000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BC18(s32 side) {
+s32 Side_AsksHoldSquare(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (!Fighter_IsDown(fighter) && !func_0020A658(side) && Fighter_IsBit(fighter, 0xF, 0x40000)) {
+        if (!Fighter_IsDown(fighter) && !Side_IsFrozen(side) && Fighter_IsBit(fighter, 0xF, 0x40000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BCA0(s32 side) {
+s32 Side_AsksTurnStick(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -1933,7 +1933,7 @@ s32 func_0020BCA0(s32 side) {
     return 0;
 }
 
-s32 func_0020BD10(s32 side) {
+s32 Side_KeepsRadar(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0xF, 0x20)) {
             return 1;
@@ -1942,16 +1942,16 @@ s32 func_0020BD10(s32 side) {
     return 0;
 }
 
-s32 func_0020BD60(s32 side) {
+s32 Side_IsFirstHit(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (func_00211360(Fighter_Get(side), 0x10, 0x4000000)) {
+        if (Fighter_IsBitNew(Fighter_Get(side), 0x10, 0x4000000)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BDB0(s32 side) {
+s32 Side_HasCounterHit(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 4, 0x20)) {
             return 1;
@@ -1961,11 +1961,11 @@ s32 func_0020BDB0(s32 side) {
 }
 
 /* Only since this picture. */
-s32 func_0020BE00(s32 side) {
+s32 Side_IsMaxPowerNew(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (Fighter_IsBit(fighter, 0, 0x800) && !func_00211328(fighter, 0, 0x800)) {
+        if (Fighter_IsBit(fighter, 0, 0x800) && !Fighter_WasBit(fighter, 0, 0x800)) {
             return 1;
         }
     }
@@ -1973,18 +1973,18 @@ s32 func_0020BE00(s32 side) {
 }
 
 /* Only since this picture. */
-s32 func_0020BE80(s32 side) {
+s32 Side_IsLockOnNew(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        if (Fighter_IsBit(fighter, 0, 1) && !func_00211328(fighter, 0, 1)) {
+        if (Fighter_IsBit(fighter, 0, 1) && !Fighter_WasBit(fighter, 0, 1)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_0020BF00(s32 side) {
+s32 Side_HasLessonAction(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_Get(side)->input.unkC0) {
             return 1;
@@ -2002,7 +2002,7 @@ s32 func_0020BF48(s32 side) {
     return 0;
 }
 
-s32 func_0020BF98(s32 side) {
+s32 Side_IsInScene(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0xF, 0x100000)) {
             return 1;
@@ -2011,7 +2011,7 @@ s32 func_0020BF98(s32 side) {
     return 0;
 }
 
-s32 func_0020BFE8(s32 side) {
+s32 Side_IsKiFilled(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (Fighter_IsBit(Fighter_Get(side), 0xD, 0x20)) {
             return 1;
@@ -2021,8 +2021,8 @@ s32 func_0020BFE8(s32 side) {
 }
 
 /* Which of five bits is set, or -1. */
-s32 func_0020C038(s32 side) {
-    if (gFighterSys != NULL && (u32)side < BATTLE_SIDES && !func_0020A658(side)) {
+s32 Side_GetUsedTech(s32 side) {
+    if (gFighterSys != NULL && (u32)side < BATTLE_SIDES && !Side_IsFrozen(side)) {
         Fighter *fighter = Fighter_Get(side);
 
         if (Fighter_IsBit(fighter, 0xF, 0x400)) {
@@ -2044,28 +2044,28 @@ s32 func_0020C038(s32 side) {
     return -1;
 }
 
-f32 func_0020C108(s32 side) {
+f32 Side_GetSearchAngle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return Fighter_Get(side)->unk101C;
+        return Fighter_Get(side)->searchAngle;
     }
     return 0.0f;
 }
 
 f32 func_0020C148(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return func_0020DB08(Fighter_Get(side), 1);
+        return Fighter_GetCloseDist(Fighter_Get(side), 1);
     }
     return 0.0f;
 }
 
-f32 func_0020C198(s32 side) {
+f32 Side_GetNearDist(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return func_0020DB08(Fighter_Get(side), 2);
+        return Fighter_GetCloseDist(Fighter_Get(side), 2);
     }
     return 0.0f;
 }
 
-f32 func_0020C1E8(s32 side) {
+f32 Side_GetChargeRate(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -2076,8 +2076,8 @@ f32 func_0020C1E8(s32 side) {
             case 0xB1:
                 return fighter->unkA30[0][0];
             }
-            if (fighter->unkA10[3] < fighter->unk9B0) {
-                return fighter->unk9B0;
+            if (fighter->unkA10[3] < fighter->chargeRate) {
+                return fighter->chargeRate;
             }
             return fighter->unkA10[3];
         }
@@ -2086,14 +2086,14 @@ f32 func_0020C1E8(s32 side) {
 }
 
 /* In bars of ki. */
-f32 func_0020C288(s32 side) {
+f32 Side_GetHitPower(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return Fighter_Get(side)->unk9B4 / (f32)KI_UNIT;
+        return Fighter_Get(side)->powerUp / (f32)KI_UNIT;
     }
     return 0.0f;
 }
 
-s32 func_0020C2E0(s32 side) {
+s32 Side_GetMemberChoice(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
@@ -2107,7 +2107,7 @@ s32 func_0020C2E0(s32 side) {
     return 0;
 }
 
-s32 func_0020C360(s32 side) {
+s32 Side_IsSkillALocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (!Fighter_CanUseSkill(Fighter_Get(side), 0)) {
             return 1;
@@ -2116,7 +2116,7 @@ s32 func_0020C360(s32 side) {
     return 0;
 }
 
-s32 func_0020C3B8(s32 side) {
+s32 Side_IsSkillBLocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (!Fighter_CanUseSkill(Fighter_Get(side), 1)) {
             return 1;
@@ -2125,7 +2125,7 @@ s32 func_0020C3B8(s32 side) {
     return 0;
 }
 
-s32 func_0020C410(s32 side) {
+s32 Side_IsBlastALocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (!Fighter_CanBlast(Fighter_Get(side), 2)) {
             return 1;
@@ -2134,7 +2134,7 @@ s32 func_0020C410(s32 side) {
     return 0;
 }
 
-s32 func_0020C468(s32 side) {
+s32 Side_IsBlastBLocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (!Fighter_CanBlast(Fighter_Get(side), 3)) {
             return 1;
@@ -2143,7 +2143,7 @@ s32 func_0020C468(s32 side) {
     return 0;
 }
 
-s32 func_0020C4C0(s32 side) {
+s32 Side_IsUltimateLocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         if (!Fighter_CanBlast(Fighter_Get(side), 4)) {
             return 1;
@@ -2152,9 +2152,9 @@ s32 func_0020C4C0(s32 side) {
     return 0;
 }
 
-s32 func_0020C518(s32 side) {
+s32 Side_IsChangeLocked(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        if (Fighter_GetGauge(Fighter_Get(side))->unk2C) {
+        if (Fighter_GetGauge(Fighter_Get(side))->isBodyChanged) {
             return 1;
         }
     }
@@ -2168,40 +2168,40 @@ s32 Side_GetMemberNum(s32 side) {
     return 1;
 }
 
-s32 func_0020C5A8(s32 side) {
+s32 Side_GetSwitchGauge(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return Fighter_Get(side)->unk1188;
+        return Fighter_Get(side)->switchGauge;
     }
     return 0;
 }
 
 /* The one in play, by its place in the team. */
-s32 func_0020C5E8(s32 side) {
+s32 Side_GetCurMember(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        return fighter->order[fighter->unk1180];
+        return fighter->order[fighter->curMember];
     }
     return 0;
 }
 
-s32 func_0020C638(s32 side) {
+s32 Side_GetNextMember(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        return fighter->order[fighter->unk118C];
+        return fighter->order[fighter->nextMember];
     }
     return 0;
 }
 
-s32 func_0020C688(s32 side) {
+s32 Side_GetAliveNum(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        return func_00203118(Fighter_Get(side));
+        return Fighter_CountLiving(Fighter_Get(side));
     }
     return 0;
 }
 
-s32 func_0020C6D0(s32 side) {
+s32 Side_IsSwitching(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         switch (Fighter_GetState(Fighter_Get(side))) {
         case 0x32:
@@ -2212,91 +2212,91 @@ s32 func_0020C6D0(s32 side) {
     return 0;
 }
 
-s32 func_0020C730(s32 side) {
+s32 Side_GetAttackBonus(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetBonus(Fighter_Get(side), 0);
     }
     return 0;
 }
 
-s32 func_0020C780(s32 side) {
+s32 Side_GetDefenseBonus(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetBonus(Fighter_Get(side), 1);
     }
     return 0;
 }
 
-s32 func_0020C7D0(s32 side) {
+s32 Side_GetSpeedBonus(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetBonus(Fighter_Get(side), 2);
     }
     return 0;
 }
 
-s32 func_0020C820(s32 side) {
+s32 Side_GetBlastBonus(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetBonus(Fighter_Get(side), 3);
     }
     return 0;
 }
 
-s32 func_0020C870(void) {
+s32 Side_IsFigureLeaving(void) {
     if (gMapFigures != NULL) {
         return gMapFigures->unk9;
     }
     return 0;
 }
 
-s32 func_0020C888(void) {
+s32 Side_IsFigureGone(void) {
     if (gMapFigures != NULL) {
         return gMapFigures->unk8;
     }
     return 0;
 }
 
-s32 func_0020C8A0(void) {
+s32 Side_IsEnemyTouched(void) {
     if (gMapFigures != NULL) {
         return gMapFigures->unkA;
     }
     return 0;
 }
 
-s32 func_0020C8B8(void) {
+s32 Side_CanFigureTalk(void) {
     if (gMapFigures != NULL) {
         return MapFigure_Get(0)->unk21;
     }
     return 0;
 }
 
-s32 func_0020C8E8(void) {
+s32 Side_GetMapPoint(void) {
     if (gMapFigures != NULL) {
         return MapFigure_GetPoint();
     }
     return -1;
 }
 
-s32 func_0020C918(void) {
+s32 Side_FindMapPoint(void) {
     if (gMapFigures != NULL) {
         return MapFigure_FindPoint(MapFigure_Get(0));
     }
     return -1;
 }
 
-s32 func_0020C950(void) {
+s32 Side_GetFacedMask(void) {
     if (gMapFigures != NULL) {
         return MapFigure_Get(0)->unk18;
     }
     return 0;
 }
 
-s32 func_0020C980(void) {
+s32 Side_GetTouchedMask(void) {
     if (gMapFigures != NULL) {
         return MapFigure_Get(0)->unk14;
     }
     return 0;
 }
 
-void func_0020C9B0(s32 side, u8 isOn) {
+void Side_SetSideLight(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2304,7 +2304,7 @@ void func_0020C9B0(s32 side, u8 isOn) {
     }
 }
 
-void func_0020C9F8(s32 side, u8 isOn) {
+void Side_SetFadeLight(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2312,7 +2312,7 @@ void func_0020C9F8(s32 side, u8 isOn) {
     }
 }
 
-void func_0020CA40(s32 side, u8 isOn) {
+void Side_SetShown(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2325,7 +2325,7 @@ void func_0020CA40(s32 side, u8 isOn) {
 }
 
 /* Sets the bit of this one only. */
-void func_0020CA90(s32 side) {
+void Side_ShowOnly(s32 side) {
     s32 i;
 
     for (i = 0; i < gCharaModels->num; i++) {
@@ -2342,7 +2342,7 @@ void func_0020CA90(s32 side) {
 }
 
 /* Sets it for all. */
-void func_0020CB20(void) {
+void Side_ShowAll(void) {
     s32 i;
 
     for (i = 0; i < gCharaModels->num; i++) {
@@ -2354,7 +2354,7 @@ void func_0020CB20(void) {
     }
 }
 
-void func_0020CB88(s32 side, u8 isOn) {
+void Side_SetArmHidden(s32 side, u8 isOn) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2366,7 +2366,7 @@ void func_0020CB88(s32 side, u8 isOn) {
     }
 }
 
-s32 func_0020CBD8(s32 side) {
+s32 Side_IsArmHidden(s32 side) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2375,19 +2375,19 @@ s32 func_0020CBD8(s32 side) {
     return 0;
 }
 
-void func_0020CC10(s32 side) {
+void Side_EndGather(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 7, 1, 1);
     }
 }
 
-void func_0020CC68(s32 side) {
+void Side_EndFire(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 7, 2, 1);
     }
 }
 
-void func_0020CCC0(s32 side) {
+void Side_EndFollow(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 7, 8, 1);
     }
@@ -2399,62 +2399,62 @@ void func_0020CD18(s32 side) {
     }
 }
 
-void func_0020CD70(s32 side) {
+void Side_StartBeamStruggle(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 7, 0x400, 1);
     }
 }
 
-void func_0020CDC8(s32 side) {
+void Side_StartIntro(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 1, 1);
     }
 }
 
-void func_0020CE20(s32 side) {
+void Side_EndIntro(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 2, 1);
     }
 }
 
-void func_0020CE78(s32 side) {
+void Side_StartWinPose(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 4, 1);
     }
 }
 
-void func_0020CED0(s32 side) {
+void Side_EndWinPose(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 8, 1);
     }
 }
 
-void func_0020CF28(s32 side) {
+void Side_StartLosePose(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 0x10, 1);
     }
 }
 
-void func_0020CF80(s32 side) {
+void Side_EndLosePose(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter_SetBit(Fighter_Get(side), 0xB, 0x20, 1);
     }
 }
 
-void func_0020CFD8(s32 side, f32 power, f32 time) {
+void Side_ShakeView(s32 side, f32 power, f32 time) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         FighterView_Shake(Fighter_Get(side), power, time);
     }
 }
 
 /* The same for all near a point, less with the distance. */
-void func_0020D048(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
+void Side_ShakeViewNear(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
     VuVec diff;
     s32 i;
 
     if (gFighterSys != NULL) {
         for (i = 0; i < Fighter_GetNum(); i++) {
-            if (!func_0020A658(i)) {
+            if (!Side_IsFrozen(i)) {
                 Fighter *fighter = Fighter_Get(i);
                 f32 dist;
 
@@ -2476,20 +2476,20 @@ void func_0020D048(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
     }
 }
 
-void func_0020D178(s32 side, f32 power, f32 time) {
+void Side_ShakePad(s32 side, f32 power, f32 time) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        func_00212A18(Fighter_Get(side), power, time);
+        Fighter_ShakeLarge(Fighter_Get(side), power, time);
     }
 }
 
-void func_0020D1E8(s32 side, f32 time) {
+void Side_ShakePadSmall(s32 side, f32 time) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        func_00212A70(Fighter_Get(side), time);
+        Fighter_ShakeSmall(Fighter_Get(side), time);
     }
 }
 
 /* Both for all near a point, less with the distance. */
-void func_0020D240(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
+void Side_ShakePadNear(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
     VuVec diff;
     s32 i;
 
@@ -2506,15 +2506,15 @@ void func_0020D240(f32 *pos, f32 near, f32 far, f32 power, f32 time) {
             if (rate > 1.0f) {
                 rate = 1.0f;
             }
-            func_00212A18(fighter, power * rate, time * rate);
+            Fighter_ShakeLarge(fighter, power * rate, time * rate);
             if (rate > 0.5f) {
-                func_00212A70(fighter, time * rate);
+                Fighter_ShakeSmall(fighter, time * rate);
             }
         }
     }
 }
 
-void func_0020D3B0(s32 side, f32 *dir, f32 max) {
+void Side_PushModel(s32 side, f32 *dir, f32 max) {
     SideChara *chara = Side_GetChara(side);
 
     if (chara != NULL) {
@@ -2522,8 +2522,8 @@ void func_0020D3B0(s32 side, f32 *dir, f32 max) {
     }
 }
 
-void func_0020D408(s32 side, s32 value) {
+void Side_SetSoundStep(s32 side, s32 value) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
-        Fighter_Get(side)->input.unkBC = value;
+        Fighter_Get(side)->input.soundStep = value;
     }
 }

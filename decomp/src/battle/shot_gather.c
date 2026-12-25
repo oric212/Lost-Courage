@@ -57,8 +57,8 @@ void GatherBall_SetPos(s32 side, f32 *pos);
 void GatherBall_SetPower(s32 side, f32 power);
 f32 GatherBall_GetSize(s32 side); /* the ball's size (guess) */
 void GatherBall_GetOffset(s32 side, f32 *pos);
-void func_00208798(s32 side, f32 *pos);
-f32 func_00209D20(s32 side);
+void Side_GetShakenPos(s32 side, f32 *pos);
+f32 Side_GetPowerTime(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 
 void ShotGather_Init(EftTask *task, void *param);
@@ -138,9 +138,9 @@ void ShotGather_Init(EftTask *task, void *param) {
         VuVec to;
         GatherParam gather;
 
-        work->power = func_00209D20(slot->req.side);
+        work->power = Side_GetPowerTime(slot->req.side);
         Stage_GetStartPos(work->slot->req.side, work->pos);
-        func_00208798(Side_GetOther(work->slot->req.side), to);
+        Side_GetShakenPos(Side_GetOther(work->slot->req.side), to);
         Vec3_Sub(work->dir, to, work->pos);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
@@ -150,13 +150,13 @@ void ShotGather_Init(EftTask *task, void *param) {
         GatherBall_Start(&gather);
         GatherBall_SetPower(work->slot->req.side, work->power);
     } else {
-        work->power = func_00209D20(slot->req.side);
+        work->power = Side_GetPowerTime(slot->req.side);
         if (!GatherBall_IsActive(work->slot->req.side)) {
             work->ballSize = work->power * 8.0f;
         } else {
             work->ballSize = GatherBall_GetSize(work->slot->req.side);
         }
-        func_00208798(work->slot->req.side, work->pos);
+        Side_GetShakenPos(work->slot->req.side, work->pos);
         work->pos[1] -= work->ballSize * 6.0f + 20.0f;
         EftAim_GetDir(work->dir, work->pos, work->slot->req.side);
         GatherBall_SetPos(work->slot->req.side, work->pos);
@@ -184,12 +184,12 @@ void ShotGather_Update(EftTask *task) {
     ShotSlot *slot = work->slot;
     s32 isShown = 0;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (slot->def->kind == KIND_GATHER) {
         ShotFx_TellFighter(slot->req.side, slot);
-        work->power = func_00209D20(work->slot->req.side);
+        work->power = Side_GetPowerTime(work->slot->req.side);
         GatherBall_SetPower(work->slot->req.side, work->power);
         work->ballSize = GatherBall_GetSize(slot->req.side);
         GatherBall_GetOffset(slot->req.side, work->ballPos);
@@ -241,7 +241,7 @@ void ShotGather_Update(EftTask *task) {
 void ShotGather_PostUpdate(EftTask *task) {
     ShotGatherWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

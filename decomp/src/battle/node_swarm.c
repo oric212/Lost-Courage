@@ -116,16 +116,16 @@ typedef struct {
 
 u32 *BtlScene_GetCommonEntry(s32 idx);
 void TexSet_Read16(EmitTexSet *tex, void *file);
-s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
+s32 Side_GetCharaId(s32 side); /* who the fighter is (guess) */
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_00208F18(s32 side, VuMtx out, s32 node);
-s32 func_0020A700(s32 side);
-s32 func_0020A9C0(s32 side);
-s32 func_0020AA20(s32 side);
-s32 func_0020AA78(s32 side);
-s32 func_0020AC98(s32 side);
-s32 func_0020AD28(s32 side);
+void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsUsingSkill(s32 side);
+s32 Side_IsHit(s32 side);
+s32 Side_BreaksWeakObjects(s32 side);
+s32 Side_IsChargingKi(s32 side);
+s32 Side_IsKiBursting(s32 side);
 EftTask *Swarm_Create(SwarmParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_IsReady(EftTask *task);
@@ -227,22 +227,22 @@ void NodeSwarm_Update(EftTask *task) {
     NodeSwarmWork *work = task->work;
     s32 isActive;
 
-    if (!func_0020AC98(work->side)) {
+    if (!Side_IsChargingKi(work->side)) {
         work->flags |= NODE_STOPS;
     }
-    if (func_0020AD28(work->side)) {
+    if (Side_IsKiBursting(work->side)) {
         work->flags |= NODE_STOPS;
     }
-    if (func_0020A700(work->side)) {
+    if (Side_IsUsingBlast(work->side)) {
         work->flags |= NODE_STOPS;
     }
-    if (func_0020A9C0(work->side)) {
+    if (Side_IsUsingSkill(work->side)) {
         work->flags |= NODE_STOPS;
     }
-    if (func_0020AA78(work->side)) {
+    if (Side_BreaksWeakObjects(work->side)) {
         work->flags |= NODE_STOPS;
     }
-    if (func_0020AA20(work->side)) {
+    if (Side_IsHit(work->side)) {
         work->flags |= NODE_STOPS;
     }
     switch (task->state) {
@@ -312,7 +312,7 @@ void NodeSwarm_Move(EftTask *task) {
     NodeSwarmDesc *desc = work->desc;
     s32 i;
 
-    func_00208F18(work->side, mtx, 0x2F);
+    Side_GetNodeMtx(work->side, mtx, 0x2F);
     work->center[3] = 1.0f;
     Mtx_MulVec4(work->center, mtx, desc->center);
     for (i = 0; i < NODE_BODY_NUM; i++) {
@@ -533,16 +533,16 @@ void NodeSwarm_Begin(s32 side) {
     if (gNodeSwarm == NULL) {
         return;
     }
-    switch (func_00207EC0(side)) {
+    switch (Side_GetCharaId(side)) {
     case 0x3D:
     case 0x3E:
     case 0x3F:
     case 0x40:
-        param.kind = func_00207EC0(side) - 0x3D;
+        param.kind = Side_GetCharaId(side) - 0x3D;
         break;
     case 0x56:
     case 0x57:
-        param.kind = func_00207EC0(side) - 0x52;
+        param.kind = Side_GetCharaId(side) - 0x52;
         break;
     default:
         return;

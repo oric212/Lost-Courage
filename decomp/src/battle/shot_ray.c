@@ -243,7 +243,7 @@ void ShotRay_Update(EftTask *task) {
     ShotRayWork *work = task->work;
     ShotSlot *slot = work->param.slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (work->delay <= 0.0f) {
@@ -290,7 +290,7 @@ void ShotRay_PostUpdate(EftTask *task) {
     ShotRayWork *work = task->work;
     ShotSlot *slot = work->param.slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

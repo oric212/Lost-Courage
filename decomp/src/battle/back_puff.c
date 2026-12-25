@@ -63,7 +63,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
 void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
-void func_002088F0(s32 side, f32 *angles);
+void Side_GetAngles(s32 side, f32 *angles);
 
 void BackPuff_Update(EftTask *task);
 void BackPuff_Init(EftTask *task, void *param);
@@ -110,7 +110,7 @@ void BackPuff_Term(EftTask *task) {
 
 void BackPuff_Update(EftTask *task) {
     if (task->group->first != NULL) {
-        func_001F3B10(&gBackPuff->tex, 1, 0);
+        TexSet_Send(&gBackPuff->tex, 1, 0);
     }
 }
 
@@ -125,7 +125,7 @@ void BackPuff_TaskInit(EftTask *task, void *param) {
         VuVec angles;
         VuVec dir = { 0.0f, 0.0f, 1.0f, 1.0f };
 
-        func_002088F0(puff->param.side, angles);
+        Side_GetAngles(puff->param.side, angles);
         dir[0] = -sinf(angles[1]);
         dir[1] = 0.0f;
         dir[2] = -cosf(angles[1]);

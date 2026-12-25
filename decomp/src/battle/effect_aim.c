@@ -30,11 +30,11 @@ extern AimViewWork *gBattleView;
 
 s32 EftDemo_GetTarget(s32 side); /* the target when both sides share the screen */
 void Side_GetNodePos(s32 side, f32 *pos, s32 point);
-void func_00208B40(s32 side, f32 *speed);
-s32 func_0020A440(s32 side); /* sees the other side */
+void Side_GetModelMove(s32 side, f32 *speed);
+s32 Side_IsLockedOn(s32 side); /* sees the other side */
 s32 Side_GetOther(s32 side); /* the other side */
-void func_002096C0(s32 side, f32 *dir, f32 *pos);
-void func_002088F0(s32 side, f32 *angle);
+void Side_GetBodyAimDir(s32 side, f32 *dir, f32 *pos);
+void Side_GetAngles(s32 side, f32 *angle);
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void *BtlView_Get(void) {
@@ -49,10 +49,10 @@ s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side) {
         Side_GetNodePos(EftDemo_GetTarget(side), target, AIM_POINT);
         Vec3_Sub(dir, target, pos);
         Vec3_Normalize(dir, dir);
-    } else if (func_0020A440(side)) {
-        func_002096C0(side, dir, pos);
+    } else if (Side_IsLockedOn(side)) {
+        Side_GetBodyAimDir(side, dir, pos);
     } else {
-        func_002088F0(side, angle);
+        Side_GetAngles(side, angle);
         dir[0] = sinf(angle[1]);
         dir[1] = 0.0f;
         dir[2] = cosf(angle[1]);
@@ -70,12 +70,12 @@ s32 EftAim_GetDirOnce(AimEffect *effect, f32 *dir, f32 *pos, s32 side) {
         Side_GetNodePos(EftDemo_GetTarget(side), target, AIM_POINT);
         Vec3_Sub(dir, target, pos);
         Vec3_Normalize(dir, dir);
-    } else if (func_0020A440(side)) {
+    } else if (Side_IsLockedOn(side)) {
         if (effect != NULL) {
             if (effect->param->aimsOnce == 0) {
-                func_002096C0(side, dir, pos);
+                Side_GetBodyAimDir(side, dir, pos);
             } else if (!(effect->flags & AIM_FLAG_SET)) {
-                func_002096C0(side, dir, pos);
+                Side_GetBodyAimDir(side, dir, pos);
                 Vec4_Copy(effect->dir, dir);
                 effect->flags |= AIM_FLAG_SET;
             } else {
@@ -83,7 +83,7 @@ s32 EftAim_GetDirOnce(AimEffect *effect, f32 *dir, f32 *pos, s32 side) {
             }
         }
     } else {
-        func_002088F0(side, angle);
+        Side_GetAngles(side, angle);
         dir[0] = sinf(angle[1]);
         dir[1] = 0.0f;
         dir[2] = cosf(angle[1]);
@@ -114,7 +114,7 @@ void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTur
         other = Side_GetOther(side);
     }
     Vec3_Normalize(dir, dir);
-    if (!func_0020A440(side)) {
+    if (!Side_IsLockedOn(side)) {
         Vec4_Copy(out, dir);
         return;
     }
@@ -125,7 +125,7 @@ void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTur
     if (ahead > AIM_TIME_MAX) {
         ahead = AIM_TIME_MAX;
     }
-    func_00208B40(other, move);
+    Side_GetModelMove(other, move);
     Vec4_Scale(lead, move, ahead * 0.5f);
     Vec4_Add(target, target, lead);
     Vec4_Sub(diff, target, pos);

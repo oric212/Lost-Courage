@@ -1,15 +1,25 @@
 // Sounds and voices of the fighters.
 Sound_GetVolumePan = 0x0020FAD0; // type:func // guess
 Fighter_AskSound = 0x0020FC38; // type:func // guess
-func_0020FC88 = 0x0020FC88; // type:func
-func_0020FCB0 = 0x0020FCB0; // type:func
-func_0020FF28 = 0x0020FF28; // type:func
+// Stops a lasting sound of the fight: PLAY_SOUND and PLAY_STOP.
+Sound_StopBattle = 0x0020FC88; // type:func // guess
+// Plays, goes on with and stops the sounds that the fighter asked for.
+Fighter_PlaySounds = 0x0020FCB0; // type:func // guess
+// PLAY_STOP for every sound of the fighter that still runs.
+Fighter_StopSounds = 0x0020FF28; // type:func // guess
 Sound_PlayAt = 0x00210000; // type:func // guess
-func_002100C0 = 0x002100C0; // type:func
-func_00210110 = 0x00210110; // type:func
-func_002102B0 = 0x002102B0; // type:func
-func_00210360 = 0x00210360; // type:func
-func_00210410 = 0x00210410; // type:func
+// Sets a bit in cry: asks for a sound of the second kind, as Fighter_AskSound for the first.
+Fighter_AskCry = 0x002100C0; // type:func // guess
+// Plays the sounds of the second kind (PLAY_CRY) that were asked for.
+Fighter_UpdateCries = 0x00210110; // type:func // guess
+// The same as Sound_PlayAt with PLAY_CRY.
+Sound_PlayCryAt = 0x002102B0; // type:func // guess
+// Voice at the start of a special attack, by the flags 0x20000000 and 0x40000000 of the motion.
+Fighter_PlaySkillSounds = 0x00210360; // type:func // guess
+// Voices of a large attack at the motion marks 0x10000 to 0x80000.
+Fighter_PlayBlastSounds = 0x00210410; // type:func // guess
 // The voice lines that both players hear (guess).
-func_00210618 = 0x00210618; // type:func
-func_00210670 = 0x00210670; // type:func
+// Asks for a spoken line, files 0x3C1B and up.
+Fighter_AskLine = 0x00210618; // type:func // guess
+// Plays the line that was asked for.
+Fighter_PlayLines = 0x00210670; // type:func // guess

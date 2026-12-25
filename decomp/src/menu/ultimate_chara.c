@@ -75,7 +75,7 @@ UltimateChara *gUltimateChara = NULL;
 
 extern s32 D_003876AC;
 
-s32 func_0024B6C8(s32 chara); /* how many colours the player has for a character */
+s32 CharaList_GetColorNum(s32 chara); /* how many colours the player has for a character */
 
 #define SIDE gUltimateChara->side
 #define LIST_IDX(n) (gUltimateChara->row[n] * LIST_COLUMNS + gUltimateChara->column[n])
@@ -404,8 +404,8 @@ void UltimateChara_Draw(void) {
         MovieRef on;
 
         for (i = 0; i < SIDES; i++) {
-            pos.x = func_0024B6C8(gUltimateChara->loaded[i]) < 3 ? 25 : 0;
-            pos.y = func_0024B6C8(gUltimateChara->loaded[i]) < 4 ? 14 : 0;
+            pos.x = CharaList_GetColorNum(gUltimateChara->loaded[i]) < 3 ? 25 : 0;
+            pos.y = CharaList_GetColorNum(gUltimateChara->loaded[i]) < 4 ? 14 : 0;
             movie = &gUltimateChara->movie[4 + i];
             Movie_FindClip(movie, "mc_select_color_on", &on);
             Movie_SetClipPos(movie, &on, pos.x + gUltimateChara->color[i] % COLOR_COLUMNS * 50,
@@ -416,7 +416,7 @@ void UltimateChara_Draw(void) {
                 Movie_FindClip(movie, name, &on);
                 Movie_SetClipRect(movie, &on, &color[j]);
                 Movie_SetClipPos(movie, &on, pos.x, pos.y);
-                if (j < func_0024B6C8(gUltimateChara->loaded[i])) {
+                if (j < CharaList_GetColorNum(gUltimateChara->loaded[i])) {
                     Movie_ChangeClip(movie, &on, MOVIE_CLIP_SHOW);
                 } else {
                     Movie_ChangeClip(movie, &on, MOVIE_CLIP_HIDE);
@@ -533,7 +533,7 @@ void UltimateChara_Talk(void) {
 }
 
 #define COLOR gUltimateChara->color[SIDE]
-#define COLOR_NUM func_0024B6C8(gUltimateChara->loaded[SIDE])
+#define COLOR_NUM CharaList_GetColorNum(gUltimateChara->loaded[SIDE])
 #define TYPE gUltimateChara->type[SIDE]
 #define FORM gUltimateChara->form[SIDE]
 #define LAST_FORM gUltimateChara->lastForm[SIDE][LIST_IDX(SIDE)]

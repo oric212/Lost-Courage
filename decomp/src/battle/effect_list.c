@@ -31,8 +31,8 @@ void StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 scale);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F3710(EftTask *task, s32 flag);
-void func_001F3720(EftTask *task, f32 *pos);
+void EftTask_AddHit(EftTask *task, s32 flag);
+void EftTask_SetHitPos(EftTask *task, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
@@ -137,8 +137,8 @@ void EftHit_SetTaskFlag(u32 idx, s32 flag, f32 *pos) {
         return;
     }
     if (effect->task != NULL) {
-        func_001F3710(effect->task, flag);
-        func_001F3720(effect->task, pos);
+        EftTask_AddHit(effect->task, flag);
+        EftTask_SetHitPos(effect->task, pos);
     }
 }
 

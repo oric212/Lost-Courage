@@ -74,11 +74,11 @@ typedef struct {
 
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-s32 func_0020B498(s32 side); /* the target (guess) */
+s32 Side_GetModelView(s32 side); /* the target (guess) */
 
 void ShotFlash_Init(EftTask *task, void *param);
 void ShotFlash_Term(EftTask *task);
@@ -201,7 +201,7 @@ void ShotFlash_Update(EftTask *task) {
     s32 isShown;
     VuVec target = { 0.0f };
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -228,7 +228,7 @@ void ShotFlash_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -243,7 +243,7 @@ void ShotFlash_Update(EftTask *task) {
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
                 Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
-                Side_GetNodePos(func_0020B498(slot->req.side), target, NODE_TARGET);
+                Side_GetNodePos(Side_GetModelView(slot->req.side), target, NODE_TARGET);
                 Vec4_Sub(work->dir, target, work->pos);
                 Vec3_Normalize(work->dir, work->dir);
                 Vec3_Scale(work->move, work->dir, work->speed);
@@ -267,7 +267,7 @@ void ShotFlash_Update(EftTask *task) {
             break;
         }
     }
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         if (Shot_TestBits(Side_GetOther(slot->req.side), 0x40)) {
             BurstParam burst;
 
@@ -292,7 +292,7 @@ void ShotFlash_Update(EftTask *task) {
     }
     ShotFx_CheckEnd(&work->fx);
     ShotFlash_UpdateFx(slot->req.side, task, &group->fx, 0);
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
         EftCamArg arg;
 
         arg = (EftCamArg){ (s32)group->camFile, slot->req.side, slot->def->kind };
@@ -316,7 +316,7 @@ void ShotFlash_Update(EftTask *task) {
 void ShotFlash_PostUpdate(EftTask *task) {
     ShotFlashWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

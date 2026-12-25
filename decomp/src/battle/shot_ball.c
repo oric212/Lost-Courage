@@ -48,7 +48,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
@@ -180,7 +180,7 @@ void ShotBall_Update(EftTask *task) {
     s32 isNext = 0;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -207,7 +207,7 @@ void ShotBall_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -304,7 +304,7 @@ void ShotBall_Update(EftTask *task) {
 void ShotBall_PostUpdate(EftTask *task) {
     ShotBallWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

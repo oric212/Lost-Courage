@@ -27,12 +27,12 @@ s8 sMenuButtons[19][2] = {
 
 f32 sMenuLight = 1.0f;
 
-s32 func_0020C360(s32 fighter);
-s32 func_0020C3B8(s32 fighter);
-s32 func_0020C410(s32 fighter);
-s32 func_0020C468(s32 fighter);
-s32 func_0020C4C0(s32 fighter);
-s32 func_0020C518(s32 fighter);
+s32 Side_IsSkillALocked(s32 fighter);
+s32 Side_IsSkillBLocked(s32 fighter);
+s32 Side_IsBlastALocked(s32 fighter);
+s32 Side_IsBlastBLocked(s32 fighter);
+s32 Side_IsUltimateLocked(s32 fighter);
+s32 Side_IsChangeLocked(s32 fighter);
 void GsReg_SetZbuf(s32 a, s32 b);
 void Text_DrawFrom(s32 value);
 s32 Text_GetNum(void);
@@ -332,28 +332,28 @@ s32 Menu_IsSkillLocked(s32 kind, s32 num, s32 fighter) {
     case 0:
         switch (num) {
         case 0:
-            isLocked = func_0020C360(fighter);
+            isLocked = Side_IsSkillALocked(fighter);
             break;
         case 1:
-            isLocked = func_0020C3B8(fighter);
+            isLocked = Side_IsSkillBLocked(fighter);
             break;
         }
         break;
     case 1:
         switch (num) {
         case 0:
-            isLocked = func_0020C410(fighter);
+            isLocked = Side_IsBlastALocked(fighter);
             break;
         case 1:
-            isLocked = func_0020C468(fighter);
+            isLocked = Side_IsBlastBLocked(fighter);
             break;
         }
         break;
     case 2:
-        isLocked = func_0020C4C0(fighter);
+        isLocked = Side_IsUltimateLocked(fighter);
         break;
     case 7:
-        isLocked = func_0020C518(fighter);
+        isLocked = Side_IsChangeLocked(fighter);
         break;
     case 3:
     case 4:

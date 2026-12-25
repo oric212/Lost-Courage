@@ -47,9 +47,9 @@ typedef struct {
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3738(EftTask *task, s32 flags);
-void func_00208798(s32 side, f32 *pos);
-s32 func_0020A0A8(s32 side);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
+void Side_GetShakenPos(s32 side, f32 *pos);
+s32 Side_HasWarpedUp(s32 side);
 
 void GatherBall_Update(EftTask *task);
 void GatherBall_Init(EftTask *task, void *param);
@@ -109,7 +109,7 @@ void GatherBall_TaskInit(EftTask *task, void *param) {
     ball->size = ball->power * 8.0f;
     Vec4_Set(ball->ofs, 0.0f, 0.0f, 0.0f, 1.0f);
     ShotFx_Init(ball->param.group, &ball->fx);
-    func_001F3738(task, ball->param.side == 0 ? 0x800 : 0x1000);
+    EftTask_SetResetKind(task, ball->param.side == 0 ? 0x800 : 0x1000);
 }
 
 void GatherBall_TaskTerm(EftTask *task) {
@@ -125,8 +125,8 @@ void GatherBall_TaskUpdate(EftTask *task) {
     s32 isShown = 0;
 
     if (!(gBattle->flags & BATTLE_FLAG_100)) {
-        if (func_0020A0A8(ball->param.side) && !(ball->flags & BALL_LIFTED)) {
-            func_00208798(ball->param.side, ball->param.pos);
+        if (Side_HasWarpedUp(ball->param.side) && !(ball->flags & BALL_LIFTED)) {
+            Side_GetShakenPos(ball->param.side, ball->param.pos);
             ball->param.pos[1] -= ball->swing * 6.0f + 20.0f;
             ball->flags |= BALL_LIFTED;
         }

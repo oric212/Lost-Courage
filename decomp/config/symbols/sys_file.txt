@@ -31,13 +31,13 @@ gFileQueue = 0x00387F80; // size:0x618
 gAdxDvdFsParam = 0x003B0530; // size:0x14
 gAdxFcacheParam = 0x003B0548; // size:0x10
 
-// ADXT players created by File_Init. Se: two of them, indexed by player side (func_00101608). Bgm and Map: the roles
+// ADXT players created by File_Init. Se: two of them, indexed by player side (AdxSe_Play). Bgm and Map: the roles
 // BT3 gives its first two players; Bgm has the largest buffer.
 gAdxSe = 0x00387F00; // size:0x8 // guess
 gAdxVoice = 0x00387F08; // size:0x4 // guess
 gAdxBgm = 0x00387F18; // size:0x4 // guess
 gAdxMap = 0x00387F1C; // size:0x4 // guess
 
-// 0x28BAA8(size): returns a buffer; the most called allocator. 0x28BB60(ptr): frees it (func_001020F0 clears the pointer).
+// 0x28BAA8(size): returns a buffer; the most called allocator. 0x28BB60(ptr): frees it (Battle_FreeFaces clears the pointer).
 Mem_Alloc = 0x0028BAA8; // type:func
 Mem_Free = 0x0028BB60; // type:func

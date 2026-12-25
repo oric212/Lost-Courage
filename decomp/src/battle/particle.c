@@ -192,7 +192,7 @@ void TexSet_Read16(EmitTexSet *tex, void *file);
 u64 EftTex_Add(TexEntry *entry, s32 arg1, s32 arg2);
 f32 EftMath_Lerp(f32 a, f32 b, f32 t);
 void Side_GetPos(s32 side, f32 *pos);
-f32 func_00208DC0(s32 side);
+f32 Side_GetGroundY(s32 side);
 void EftMath_TurnY(f32 *out, f32 *in); /* a quarter turn around y */
 void Stage_GetLightDir(f32 *dir); /* the direction of the light */
 
@@ -379,7 +379,7 @@ s32 Track_Update(Track *track, s16 time) {
 
                 Side_GetPos(follow->u.follow.side, pos);
                 if (follow->u.follow.onGround) {
-                    pos[1] = func_00208DC0(follow->u.follow.side);
+                    pos[1] = Side_GetGroundY(follow->u.follow.side);
                 }
                 move[0] = pos[0] - follow->u.follow.last.x;
                 move[1] = pos[1] - follow->u.follow.last.y;

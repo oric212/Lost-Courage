@@ -19,10 +19,8 @@ void sceFsReset(void);
 s32 sceCdInit(s32 mode);
 s32 sceCdMmode(s32 media);
 
-typedef struct {
-    u8 stat, second, minute, hour, pad, day, month, year;
-} sceCdCLOCK;
-s32 sceCdReadClock(sceCdCLOCK *clock);
+/* Starts a module built into the executable; *result is what its start returned. */
+s32 Iop_LoadCdPatch(s32 *result);
 
 void sceGsResetGraph(s32 mode, s32 inter, s32 omode, s32 ffmode);
 void sceGsResetPath(void);

@@ -100,7 +100,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 - **`Fighter_FillResult`** (`src/battle/fighter.c`, fills in the results of a fight): 96 of 578 instructions; the compiler steps the pointers into the results differently. About 77 shapes were tried.
 - **`FighterView_GetBoth`** (`src/battle/fighter_view.c`): 17 of 356 instructions; the original multiplies by a 1.0 that ours folds, and float registers differ.
-- **`func_00241820`, `func_002418A0`, `func_00241ED0`** (`src/battle/fighter_param.c`): one cause for all three. They return a value, or another one when it is 0. The original copies the address to a second register behind `bnez`; ours has `beqzl`. About 120 shapes were tried.
+- **`Large_GetReactB`, `Large_GetReact100000B`, `Small_GetReact100000`** (`src/battle/fighter_param.c`): one cause for all three. They return a value, or another one when it is 0. The original copies the address to a second register behind `bnez`; ours has `beqzl`. About 120 shapes were tried.
 
 ## The executables
 

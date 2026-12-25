@@ -118,13 +118,13 @@ void Text_SetNum(s32 num);
 TextEntry *Text_Add(s32 value, s32 digits, s32 x, s32 y, s32 lineX, s32 kind);
 void Font_Set(s32 idx, FontFile *file);
 s32 Glyph_Draw(u64 **pkt, TextEntry *entry, s32 x, s32 y, u16 ch, u32 color);
-s32 func_002A2AC8(s32 y);
-f32 func_002A2AD0(f32 scale);
+s32 Text_FitY(s32 y);
+f32 Text_FitScaleY(f32 scale);
 
 void func_002A0610(void) {
 }
 
-void func_002A0618(s32 a) {
+void Text_InitDefault(s32 a) {
     Text_Init(a, 120);
 }
 
@@ -881,16 +881,16 @@ TextEntry *Text_Add(s32 value, s32 digits, s32 x, s32 y, s32 lineX, s32 kind) {
     entry->step = style->step;
     entry->block = -1;
     if (!(entry->flags & 1)) {
-        entry->y = func_002A2AC8(entry->y);
-        entry->top = func_002A2AC8(entry->top);
-        entry->bottom = func_002A2AC8(entry->bottom);
+        entry->y = Text_FitY(entry->y);
+        entry->top = Text_FitY(entry->top);
+        entry->bottom = Text_FitY(entry->bottom);
     }
     if (!(entry->flags & 4)) {
-        entry->spaceY = func_002A2AC8(entry->spaceY);
-        entry->edgeY = func_002A2AC8(entry->edgeY);
+        entry->spaceY = Text_FitY(entry->spaceY);
+        entry->edgeY = Text_FitY(entry->edgeY);
     }
     if (!(entry->flags & 2)) {
-        entry->scaleY = func_002A2AD0(entry->scaleY);
+        entry->scaleY = Text_FitScaleY(entry->scaleY);
     }
     return entry;
 }
@@ -1070,11 +1070,11 @@ s32 Glyph_Draw(u64 **pkt, TextEntry *entry, s32 x, s32 y, u16 ch, u32 color) {
     return (s32)(GLYPH_SIZE(glyph->u) * entry->scaleX) + gFontSpace + entry->spaceX;
 }
 
-s32 func_002A2AC8(s32 y) {
+s32 Text_FitY(s32 y) {
     return y;
 }
 
-f32 func_002A2AD0(f32 scale) {
+f32 Text_FitScaleY(f32 scale) {
     return scale;
 }
 

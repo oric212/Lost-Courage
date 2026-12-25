@@ -90,7 +90,7 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-s32 func_0020AB90(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 void ShotEvent_TellHit(s32 side);
@@ -408,7 +408,7 @@ void ShotDebris_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -492,7 +492,7 @@ void ShotDebris_Update(EftTask *task) {
     ShotDebris_UpdatePieces(task);
     ShotFx_CheckEnd(&work->fx);
     ShotDebris_UpdateFx(slot->req.side, task, &group->fx);
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAM)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAM)) {
         EftCamArg arg = { (s32)group->camFile, slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -516,7 +516,7 @@ void ShotDebris_PostUpdate(EftTask *task) {
     ShotDebrisWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

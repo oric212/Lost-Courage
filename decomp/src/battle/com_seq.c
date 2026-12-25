@@ -25,11 +25,11 @@ typedef struct {
 
 s32 Motion_GetFlags(s32 motion); /* its flags */
 ComGauge *Fighter_GetGauge(ComChara *chara);
-s32 func_00203B88(ComChara *chara);
+s32 Fighter_IsKiFull(ComChara *chara);
 f32 Side_GetHeight(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
-s32 func_0020A658(s32 side);
-s32 func_0023F430(ComChara *chara);
+s32 Side_IsFrozen(s32 side);
+s32 CharaInfo_GetFlags38(ComChara *chara);
 s32 Large_GetKi(ComChara *chara, s32 arg1);
 
 u8 Com_StartNext(ComWork *com, s32 motion);
@@ -333,8 +333,8 @@ u8 Com_IsInterrupted(ComWork *com, u16 flags) {
         if (Com_CheckFlag(com, 8, 1)) {
             return 1;
         }
-        if (func_0023F430(Com_GetChara(com)) & 0x80) {
-            if (!func_00203B88(Com_GetChara(com))) {
+        if (CharaInfo_GetFlags38(Com_GetChara(com)) & 0x80) {
+            if (!Fighter_IsKiFull(Com_GetChara(com))) {
                 return 1;
             }
         }
@@ -520,7 +520,7 @@ u8 Com_RunSeq(ComWork *com) {
         if (seq->step >= stepNum) {
             seq->step = -1;
         }
-    } else if (!Com_IsMotion(com, Com_GetMotion(com), seq->motion, 0x10) && !func_0020A658(com->side)) {
+    } else if (!Com_IsMotion(com, Com_GetMotion(com), seq->motion, 0x10) && !Side_IsFrozen(com->side)) {
         s32 waitMax = 30;
 
         seq->wait++;

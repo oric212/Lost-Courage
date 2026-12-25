@@ -367,7 +367,7 @@ s32 FighterPad_GetIdleTime(Fighter *fighter, s32 action) {
     return FighterPad_GetTime(action, PAD(fighter)->idleTime, PAD(fighter)->map);
 }
 
-s32 func_00207D18(Fighter *fighter, s32 action) {
+s32 FighterPad_GetPressTime(Fighter *fighter, s32 action) {
     return FighterPad_GetTime(action, PAD(fighter)->pressTime, PAD(fighter)->map);
 }
 
@@ -375,22 +375,22 @@ s32 func_00207D18(Fighter *fighter, s32 action) {
 s32 FighterPad_IsPushed(Fighter *fighter, s32 kind) {
     switch (kind) {
         case 0:
-            if (!FighterPad_IsReleased(fighter, 0) || func_00207D18(fighter, 0) >= PUSH_SHORT) {
+            if (!FighterPad_IsReleased(fighter, 0) || FighterPad_GetPressTime(fighter, 0) >= PUSH_SHORT) {
                 return 0;
             }
             return 1;
         case 1:
-            if (!FighterPad_IsHeld(fighter, 0) || func_00207D18(fighter, 0) != PUSH_LONG) {
+            if (!FighterPad_IsHeld(fighter, 0) || FighterPad_GetPressTime(fighter, 0) != PUSH_LONG) {
                 return 0;
             }
             return 1;
         case 2:
-            if (!FighterPad_IsReleased(fighter, 1) || func_00207D18(fighter, 1) >= PUSH_SHORT || FighterPad_IsHeld(fighter, 7)) {
+            if (!FighterPad_IsReleased(fighter, 1) || FighterPad_GetPressTime(fighter, 1) >= PUSH_SHORT || FighterPad_IsHeld(fighter, 7)) {
                 return 0;
             }
             return 1;
         case 3:
-            if (!FighterPad_IsHeld(fighter, 1) || func_00207D18(fighter, 1) != PUSH_LONG || FighterPad_IsHeld(fighter, 7)) {
+            if (!FighterPad_IsHeld(fighter, 1) || FighterPad_GetPressTime(fighter, 1) != PUSH_LONG || FighterPad_IsHeld(fighter, 7)) {
                 return 0;
             }
             return 1;
@@ -400,34 +400,34 @@ s32 FighterPad_IsPushed(Fighter *fighter, s32 kind) {
     return 0;
 }
 
-f32 func_00207E60(Fighter *fighter) {
+f32 FighterPad_GetLeftX(Fighter *fighter) {
     return PAD(fighter)->now.leftX;
 }
 
-f32 func_00207E68(Fighter *fighter) {
+f32 FighterPad_GetLeftY(Fighter *fighter) {
     return PAD(fighter)->now.leftY;
 }
 
-f32 func_00207E70(Fighter *fighter) {
+f32 FighterPad_GetRightX(Fighter *fighter) {
     return PAD(fighter)->now.rightX;
 }
 
-f32 func_00207E78(Fighter *fighter) {
+f32 FighterPad_GetRightY(Fighter *fighter) {
     return PAD(fighter)->now.rightY;
 }
 
-f32 func_00207E80(Fighter *fighter) {
+f32 FighterPad_GetMoveX(Fighter *fighter) {
     return PAD(fighter)->now.x;
 }
 
-f32 func_00207E88(Fighter *fighter) {
+f32 FighterPad_GetMoveY(Fighter *fighter) {
     return PAD(fighter)->now.y;
 }
 
-f32 func_00207E90(Fighter *fighter) {
+f32 FighterPad_GetMoveSize(Fighter *fighter) {
     return PAD(fighter)->now.size;
 }
 
-f32 func_00207E98(Fighter *fighter) {
+f32 FighterPad_GetRightSize(Fighter *fighter) {
     return PAD(fighter)->now.rightSize;
 }

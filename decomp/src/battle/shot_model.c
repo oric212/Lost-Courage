@@ -66,8 +66,8 @@ void EftObj_Delete(void *model);
 void EftObj_Show(void *model, s32 isShown);
 void EftObj_SetFlag10(void *model, s32 arg1);
 void EftObj_SetMtx(void *model, VuMtx mtx);
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-void func_0020CB88(s32 side, s32 isOn);
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
+void Side_SetArmHidden(s32 side, s32 isOn);
 f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
@@ -241,7 +241,7 @@ void ShotModel_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -269,7 +269,7 @@ void ShotModel_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
@@ -289,7 +289,7 @@ void ShotModel_Update(EftTask *task) {
                 Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
                 EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
-                func_0020CB88(slot->req.side, 1);
+                Side_SetArmHidden(slot->req.side, 1);
                 task->state = 3;
             }
             break;
@@ -335,7 +335,7 @@ void ShotModel_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_0020CB88(slot->req.side, 0);
+        Side_SetArmHidden(slot->req.side, 0);
         EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
@@ -348,7 +348,7 @@ void ShotModel_Update(EftTask *task) {
 void ShotModel_PostUpdate(EftTask *task) {
     ShotModelWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

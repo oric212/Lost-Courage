@@ -153,7 +153,7 @@ s32 Bgm_FadeOut(void);
 void Voice_FadeOut(void);
 s32 Voice_GetStat(void);
 void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);
-s32 func_0024B6C8(u32 chara);
+s32 CharaList_GetColorNum(u32 chara);
 s32 sprintf(char *dst, const char *format, ...);
 
 #define SIDE gTourChara->side
@@ -162,7 +162,7 @@ s32 sprintf(char *dst, const char *format, ...);
 #define IDX IDX_OF(SIDE)
 #define ENTRY ENTRY_OF(SIDE)
 #define FORM gTourChara->forms2[SIDE][IDX]
-#define COLOR_NUM func_0024B6C8(ENTRY.id)
+#define COLOR_NUM CharaList_GetColorNum(ENTRY.id)
 #define FACE_TEX(id) ((ScreenTex *)ARCHIVE_PART(gTourChara->faces, (id) + 1))
 
 void TourChara_SetFaces(s32 side) {
@@ -904,7 +904,7 @@ void TourChara_Control(s32 *isOn) {
                             if (gTourChara->list[SIDE][idx].num != 0) {
                                 id = gTourChara->list[SIDE][idx].list[rand() % gTourChara->list[SIDE][idx].num];
                             }
-                            gTourChara->color[SIDE] = rand() % func_0024B6C8(id);
+                            gTourChara->color[SIDE] = rand() % CharaList_GetColorNum(id);
                             ADD_ENTRANT(id, gTourChara->type[SIDE], idx);
                             END_ENTRANT();
                         } else {

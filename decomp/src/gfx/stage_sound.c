@@ -16,7 +16,7 @@ typedef struct {
 } StageSound; /* 0x20 */
 
 void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch);
-f32 func_0020B4E8(void);
+f32 Side_GetWaitRate(void);
 void Map_Play(s32 id);
 void Map_Stop(void);
 void Map_SetVolume(s32 volume);
@@ -130,7 +130,7 @@ void StageSound_Update4(void) {
         StageSound_SetVolume(0.2f);
         return;
     }
-    level = func_0020B4E8() * 1.25f;
+    level = Side_GetWaitRate() * 1.25f;
     level += 0.3f;
     if (level > 1.0f) {
         level = 1.0f;

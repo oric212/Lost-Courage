@@ -330,7 +330,7 @@ void ShotRelay_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -458,7 +458,7 @@ void ShotRelay_PostUpdate(EftTask *task) {
     ShotRelayWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

@@ -284,7 +284,7 @@ s32 ShotRay_SetDelay(EftTask *task, f32 delay);
 
 s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side);
 EftTask *EftTask_GetOwner(EftTask *task); /* the task that owns the group (guess) */
-s32 func_001264F0(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void DashBlur_SetDir(s32 a, f32 *dir, s32 b);
 void DashBlur_SetColorMiddle(s32 a, s32 r, s32 g, s32 b, s32 alpha);

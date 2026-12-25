@@ -20,17 +20,17 @@ extern ComboChar **gCharaModels;
 void Timer_Start(HudTimer *timer, f32 seconds, f32 start, f32 end);
 s32 Timer_Step(HudTimer *timer); /* 1: is over */
 void Menu_DrawName(s32 x, s32 y, s32 idx, f32 part, s32 isRight);
-s32 func_0020A168(s32 fighter);
-s32 func_0020B6A0(s32 fighter);
-s32 func_0020B6E0(s32 fighter);
-s32 func_0020B720(s32 fighter);
-s32 func_0020B7A0(s32 fighter);
-s32 func_0020B7E0(s32 fighter);
-s32 func_0020BD60(s32 fighter);
-s32 func_0020BDB0(s32 fighter);
-s32 func_0020BE00(s32 fighter);
-s32 func_0020BE80(s32 fighter);
-s32 func_0020C038(s32 fighter);
+s32 Side_GetPresses(s32 fighter);
+s32 Side_GetShownHits(s32 fighter);
+s32 Side_GetShownDamage(s32 fighter);
+s32 Side_GetHits(s32 fighter);
+s32 Side_GetDamageTime(s32 fighter);
+s32 Side_IsDamageNew(s32 fighter);
+s32 Side_IsFirstHit(s32 fighter);
+s32 Side_HasCounterHit(s32 fighter);
+s32 Side_IsMaxPowerNew(s32 fighter);
+s32 Side_IsLockOnNew(s32 fighter);
+s32 Side_GetUsedTech(s32 fighter);
 void MtxStack_Push(void); /* keeps the matrix */
 void MtxStack_Pop(s32 num);
 
@@ -228,19 +228,19 @@ void HudMessage_Draw(Sprite *sprite) {
 }
 
 s32 HudMessage_Run(Sprite *dst, HudCombo *combo, s32 fighter, s32 side) {
-    if (func_0020BDB0(fighter)) {
+    if (Side_HasCounterHit(fighter)) {
         HudMessage_Start(combo, fighter, side, 0);
     }
-    if (func_0020BE00(fighter)) {
+    if (Side_IsMaxPowerNew(fighter)) {
         HudMessage_Start(combo, fighter, side, 1);
     }
-    if (func_0020BE80(fighter)) {
+    if (Side_IsLockOnNew(fighter)) {
         HudMessage_Start(combo, fighter, side, 2);
     }
-    if (func_0020BD60(fighter)) {
+    if (Side_IsFirstHit(fighter)) {
         HudMessage_Start(combo, fighter, side, 3);
     }
-    switch (func_0020C038(fighter)) {
+    switch (Side_GetUsedTech(fighter)) {
     case 0:
         HudMessage_Start(combo, fighter, side, 4);
         break;
@@ -280,9 +280,9 @@ f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter) {
 
     SpriteTex_GetSize((SpriteTex *)files->unk4, 2, &width, &height);
     x = -(f32)width;
-    num = func_0020B6E0(fighter);
+    num = Side_GetShownDamage(fighter);
     if (!combo->isDamageShown) {
-        if (num > 0 || func_0020B7E0(fighter)) {
+        if (num > 0 || Side_IsDamageNew(fighter)) {
             combo->isDamageShown = 1;
         }
         if (!combo->isDamageShown) {
@@ -290,8 +290,8 @@ f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter) {
             return 32.0f;
         }
     }
-    num = func_0020B6E0(fighter);
-    if (!func_0020B7A0(fighter)) {
+    num = Side_GetShownDamage(fighter);
+    if (!Side_GetDamageTime(fighter)) {
         combo->damagePos.x -= 29.999999f;
         if (combo->damagePos.x < x) {
             combo->damagePos.x = x;
@@ -304,7 +304,7 @@ f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter) {
             combo->damagePos.x = 0.0f;
         }
     }
-    if (func_0020B7E0(fighter)) {
+    if (Side_IsDamageNew(fighter)) {
         Timer_Start(&combo->damageTimer, 0.1f, 0.0f, 1.0f);
     }
     if (Timer_Step(&combo->damageTimer) && combo->damageTimer.value == 1.0f) {
@@ -348,7 +348,7 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
 
     SpriteTex_GetSize((SpriteTex *)files->unk4, 2, &width, &height);
     x = -(f32)width;
-    num = func_0020B720(fighter);
+    num = Side_GetHits(fighter);
     if (!combo->isHitsShown) {
         if (num >= 2) {
             combo->isHitsShown = 1;
@@ -358,8 +358,8 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
             return 32.0f;
         }
     }
-    num = func_0020B6A0(fighter);
-    isHit = func_0020B7A0(fighter);
+    num = Side_GetShownHits(fighter);
+    isHit = Side_GetDamageTime(fighter);
     if (!isHit || num == 1 || num == 0) {
         combo->hitsPos.x -= 29.999999f;
         num = combo->hits;
@@ -375,7 +375,7 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
         }
     }
     combo->hits = num;
-    if (func_0020B7E0(fighter)) {
+    if (Side_IsDamageNew(fighter)) {
         Timer_Start(&combo->hitsTimer, 0.1f, 0.0f, 1.0f);
     }
     if (Timer_Step(&combo->hitsTimer) && combo->hitsTimer.value == 1.0f) {
@@ -410,7 +410,7 @@ f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter) {
     return 32.0f;
 }
 
-f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter) {
+f32 HudCombo_DrawPresses(u8 isLeft, HudCombo *combo, s32 fighter) {
     BattleHudFiles *files = BattleHud_GetFiles();
     Sprite sprite[4];
     Vec2 pos;
@@ -422,7 +422,7 @@ f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter) {
 
     SpriteTex_GetSize((SpriteTex *)files->unk4, 2, &width, &height);
     x = -(f32)width;
-    num = func_0020A168(fighter);
+    num = Side_GetPresses(fighter);
     if (!combo->isUnk2Shown) {
         if (num >= 2) {
             combo->isUnk2Shown = 1;
@@ -432,7 +432,7 @@ f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter) {
             return 32.0f;
         }
     }
-    num = func_0020A168(fighter);
+    num = Side_GetPresses(fighter);
     if (num == 0 || num == 1) {
         combo->unk24.x -= 29.999999f;
         num = combo->unk8;
@@ -534,7 +534,7 @@ s32 HudCombo_Run(void) {
         combo->pos.y += 32.0f;
         MtxStack_Push();
         SpriteMtx_Translate(&combo->pos);
-        combo->pos.y += HudCombo_DrawUnk8(i == 0, combo, BattleHud_GetUnk91F0(i));
+        combo->pos.y += HudCombo_DrawPresses(i == 0, combo, BattleHud_GetUnk91F0(i));
         MtxStack_Pop(1);
     }
     return 0;

@@ -8,23 +8,23 @@ What the code does is certain, since it is seen in matching functions. What was 
 
 ### Guarding tests the same bit twice
 
-- **Where:** `func_00224130`, `src/battle/fighter_guard.c`, states 0x3A to 0x40.
+- **Where:** `FighterGuard_Update`, `src/battle/fighter_guard.c`, states 0x3A to 0x40.
 - **What it does:** while a fighter shows that a hit met its guard, bit 0x200 of word 4 starts that motion again. The `else if` behind it tests bit 0x200 once more, so motion 0x10B never starts there.
 - **Probably meant:** bit 0x400.
 - **Effect:** probably small. Further down, the same function tests 0x400 and starts the motion itself.
 
 ### Repeated ki shots ask for the wrong states
 
-- **Where:** `func_002338B8`, `src/battle/fighter_blast.c`, states 0xB5 to 0xB7.
+- **Where:** `FighterRepeatBlast_GetNext`, `src/battle/fighter_blast.c`, states 0xB5 to 0xB7.
 - **What it does:** when bit 0x4000000 of word 4 is set, the fighter's own state chooses the next one. The code compares it with 0xAC to 0xAE, which it never is here.
 - **Probably meant:** 0xB5 to 0xB7. The code looks copied from the states 0xAC to 0xAE.
 - **Effect:** the change to state 0xCD, 0xCE or 0xCF never happens.
 
 ### A strong ki shot ignores the angle to the opponent
 
-- **Where:** `func_0023C798`, `src/battle/fighter_wish.c`, the choice of state 0x88.
+- **Where:** `Fighter_GetAttackWish`, `src/battle/fighter_wish.c`, the choice of state 0x88.
 - **What it does:** it measures whether the opponent stands far to the side, then returns 0x88 in both cases.
-- **Probably meant:** `func_00217518(0x41, 0x88)` for the far case, as the same function does for the states 0x49 and 0x87.
+- **Probably meant:** `FighterState_Join(0x41, 0x88)` for the far case, as the same function does for the states 0x49 and 0x87.
 - **Effect:** the fighter probably does not turn to the opponent before this shot.
 
 ## Battle and effects
@@ -45,7 +45,7 @@ What the code does is certain, since it is seen in matching functions. What was 
 
 ### Fast throws come out slow
 
-- **Where:** `func_002430C8` and `func_00243408`, `src/battle/body_sim.c`, bodies that are thrown over the stage.
+- **Where:** `Sim_Throw` and `Sim_ThrowAt`, `src/battle/body_sim.c`, bodies that are thrown over the stage.
 - **What it does:** when the squared speed is above 1200, the speed is multiplied by 1200 divided by the squared speed.
 - **Probably meant:** the square root of that factor, which would hold the speed at the limit.
 - **Effect:** above the limit, a faster throw comes out slower.
@@ -103,8 +103,8 @@ Seen in the code, but it is not known whether the game can get there.
 
 ### Coming back after vanishing: a motion without its case
 
-- **Where:** `func_0022FA88`, `src/battle/fighter_land.c`, state 0xD9.
-- **What it does:** the motion that follows comes from `func_00217DC0`, which can also return 0x1A4 for some characters in flight. The `switch` knows only 0, 1, 0x32 and 0x33.
+- **Where:** `FighterWarpAway_Update`, `src/battle/fighter_land.c`, state 0xD9.
+- **What it does:** the motion that follows comes from `Fighter_GetIdleMotion`, which can also return 0x1A4 for some characters in flight. The `switch` knows only 0, 1, 0x32 and 0x33.
 - **Probably meant:** a case for 0x1A4 as well.
 - **Effect:** with 0x1A4 the state would never say that it is over.
 

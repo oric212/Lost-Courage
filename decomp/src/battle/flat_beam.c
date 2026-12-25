@@ -74,7 +74,7 @@ typedef struct {
     u64 tex0; /* 0xC0 */
 } FlatBeamWork; /* 0xD0 */
 
-void func_001F3F28(FlatBeamTex *tex, void *file);
+void TexSet_Read8(FlatBeamTex *tex, void *file);
 
 void FlatBeam_UseTex(FlatBeamWork *work, FlatBeamTex *tex, s32 image, s32 clut);
 void FlatBeam_SendTex(FlatBeamWork *work, FlatBeamParam *param);
@@ -310,7 +310,7 @@ void FlatBeamMain_Init(EftTask *task, void *param) {
         FlatBeamMain *beam = gFlatBeam;
 
         beam->file = BtlScene_GetCommonEntry(0x112);
-        func_001F3F28(&beam->tex, beam->file);
+        TexSet_Read8(&beam->tex, beam->file);
     }
     gFlatBeamGroup = EftTask_MakeGroup(task, BEAM_MAX, sizeof(FlatBeamWork));
 }

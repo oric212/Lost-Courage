@@ -1,35 +1,69 @@
 // The states 0x86, 0x2E to 0x39 and 0xDA to 0xDF of a fighter: changes of shape and place, joining, skills (guess).
-func_00238200 = 0x00238200; // type:func
-func_00238310 = 0x00238310; // type:func
-func_00238538 = 0x00238538; // type:func
-func_002386F8 = 0x002386F8; // type:func
-func_00238718 = 0x00238718; // type:func
-func_00238908 = 0x00238908; // type:func
-func_00238DB0 = 0x00238DB0; // type:func
-func_00238E18 = 0x00238E18; // type:func
-func_00238E80 = 0x00238E80; // type:func
-func_00239088 = 0x00239088; // type:func
-func_00239698 = 0x00239698; // type:func
-func_002396E8 = 0x002396E8; // type:func
-func_00239750 = 0x00239750; // type:func
-func_00239B48 = 0x00239B48; // type:func
-func_0023A248 = 0x0023A248; // type:func
-func_0023A250 = 0x0023A250; // type:func
-func_0023A258 = 0x0023A258; // type:func
-func_0023A490 = 0x0023A490; // type:func
-func_0023A9A0 = 0x0023A9A0; // type:func
-func_0023A9F8 = 0x0023A9F8; // type:func
-func_0023AAA0 = 0x0023AAA0; // type:func
-func_0023B0C8 = 0x0023B0C8; // type:func
-func_0023B1B8 = 0x0023B1B8; // type:func
-func_0023B330 = 0x0023B330; // type:func
-func_0023B5C0 = 0x0023B5C0; // type:func
-func_0023B648 = 0x0023B648; // type:func
-func_0023B6D0 = 0x0023B6D0; // type:func
-func_0023B7E8 = 0x0023B7E8; // type:func
-func_0023BBD8 = 0x0023BBD8; // type:func
-func_0023BC28 = 0x0023BC28; // type:func
-func_0023BC30 = 0x0023BC30; // type:func
-func_0023BC60 = 0x0023BC60; // type:func
-func_0023BCF8 = 0x0023BCF8; // type:func
-func_0023BD28 = 0x0023BD28; // type:func
+// Begin of state 0x86: thrown down by the other.
+FighterThrownDown_Begin = 0x00238200; // type:func // guess
+// State 0x86 in each picture.
+FighterThrownDown_Update = 0x00238310; // type:func // guess
+// State that follows 0x86, or -1.
+FighterThrownDown_GetNext = 0x00238538; // type:func // guess
+// End of state 0x86.
+FighterThrownDown_End = 0x002386F8; // type:func // guess
+// Begin of the states 0x2E to 0x31, one for each transformation of Fighter_CanTransform.
+FighterTransform_Begin = 0x00238718; // type:func // guess
+// The states 0x2E to 0x31 in each picture.
+FighterTransform_Update = 0x00238908; // type:func // guess
+// State that follows 0x2E to 0x31, or -1.
+FighterTransform_GetNext = 0x00238DB0; // type:func // guess
+// End of the states 0x2E to 0x31.
+FighterTransform_End = 0x00238E18; // type:func // guess
+// Begin of state 0x32: the fighter leaves for another member of the team.
+FighterSwitchOut_Begin = 0x00238E80; // type:func // guess
+// State 0x32 in each picture.
+FighterSwitchOut_Update = 0x00239088; // type:func // guess
+// State that follows 0x32, or -1.
+FighterSwitchOut_GetNext = 0x00239698; // type:func // guess
+// End of state 0x32.
+FighterSwitchOut_End = 0x002396E8; // type:func // guess
+// Begin of state 0x33: it is beaten and the next member of the team flies in.
+FighterSwitchIn_Begin = 0x00239750; // type:func // guess
+// State 0x33 in each picture.
+FighterSwitchIn_Update = 0x00239B48; // type:func // guess
+// State that follows 0x33, or -1.
+FighterSwitchIn_GetNext = 0x0023A248; // type:func // guess
+// End of state 0x33.
+FighterSwitchIn_End = 0x0023A250; // type:func // guess
+// Begin of the states 0x34 to 0x39, one for each fusion of Fighter_CanFuse.
+FighterFusion_Begin = 0x0023A258; // type:func // guess
+// The states 0x34 to 0x39 in each picture.
+FighterFusion_Update = 0x0023A490; // type:func // guess
+// State that follows 0x34 to 0x39, or -1.
+FighterFusion_GetNext = 0x0023A9A0; // type:func // guess
+// End of the states 0x34 to 0x39.
+FighterFusion_End = 0x0023A9F8; // type:func // guess
+// Gives the fighter what a skill does: gauges and the times in 0xAC4.
+Fighter_ApplySkill = 0x0023AAA0; // type:func // guess
+// Counts down the times in 0xAC4.
+Fighter_CountSkillTimes = 0x0023B0C8; // type:func // guess
+// Begin of the states 0xDA and 0xDB: a skill with its motion.
+FighterSkill_Begin = 0x0023B1B8; // type:func // guess
+// The states 0xDA and 0xDB in each picture.
+FighterSkill_Update = 0x0023B330; // type:func // guess
+// State that follows 0xDA and 0xDB, or -1.
+FighterSkill_GetNext = 0x0023B5C0; // type:func // guess
+// End of the states 0xDA and 0xDB.
+FighterSkill_End = 0x0023B648; // type:func // guess
+// Begin of the states 0xDC and 0xDD: vanishes and appears behind the other.
+FighterSkillWarp_Begin = 0x0023B6D0; // type:func // guess
+// The states 0xDC and 0xDD in each picture.
+FighterSkillWarp_Update = 0x0023B7E8; // type:func // guess
+// State that follows 0xDC and 0xDD, or -1.
+FighterSkillWarp_GetNext = 0x0023BBD8; // type:func // guess
+// End of the states 0xDC and 0xDD.
+FighterSkillWarp_End = 0x0023BC28; // type:func // guess
+// Begin of the states 0xDE and 0xDF: a skill that works at once.
+FighterSkillInstant_Begin = 0x0023BC30; // type:func // guess
+// The states 0xDE and 0xDF in each picture.
+FighterSkillInstant_Update = 0x0023BC60; // type:func // guess
+// State that follows 0xDE and 0xDF, or -1.
+FighterSkillInstant_GetNext = 0x0023BCF8; // type:func // guess
+// End of the states 0xDE and 0xDF.
+FighterSkillInstant_End = 0x0023BD28; // type:func // guess

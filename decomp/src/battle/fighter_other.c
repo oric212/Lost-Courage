@@ -15,18 +15,18 @@
 #define LOOK_POS(fighter) ((f32 *)&(fighter)->unk910[0])
 #define LOOK_HEIGHT(fighter) (*(f32 *)&(fighter)->unk910[0x20])
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 f32 Side_GetHeight(s32 side); /* the height of the fighter */
-f32 func_002086B0(s32 side); /* its radius (guess) */
-s32 func_0020A700(s32 side);
+f32 Side_GetRadius(s32 side); /* its radius (guess) */
+s32 Side_IsUsingBlast(s32 side);
 void Fighter_GetOldPos(Fighter *fighter, f32 *out, s32 step);
-void func_0020EAA8(Fighter *fighter, f32 *out, s32 step);
-f32 func_00210C40(Fighter *fighter);
+void Fighter_GetOldAngles(Fighter *fighter, f32 *out, s32 step);
+f32 Fighter_GetMidHeightDiff(Fighter *fighter);
 f32 Angle_Wrap(f32 angle);
 s32 Fighter_IsDown(Fighter *fighter);
-s32 func_0023F430(Fighter *fighter);
-s32 func_0023F440(Fighter *fighter);
+s32 CharaInfo_GetFlags38(Fighter *fighter);
+s32 CharaInfo_GetSize(Fighter *fighter);
 VuVec *CharaModel_GetNode(Chara *chara, s32 node); /* the vectors of a part of the model */
 f32 Vec_Length(f32 *v); /* length */
 f32 asinf(f32 x); /* arc sine (guess) */
@@ -43,36 +43,36 @@ static __inline__ Fighter *GetOther(Fighter *fighter) {
 }
 
 /* Where it was seven pictures ago (guess). */
-void func_002107B0(Fighter *fighter, f32 *pos) {
+void Fighter_GetOtherPos(Fighter *fighter, f32 *pos) {
     Fighter_GetOldPos(GetOther(fighter), pos, 7);
 }
 
-void func_00210808(Fighter *fighter, f32 *pos, s32 step) {
+void Fighter_GetOtherOldPos(Fighter *fighter, f32 *pos, s32 step) {
     Fighter_GetOldPos(GetOther(fighter), pos, step);
 }
 
-void func_00210868(Fighter *fighter, f32 *angle) {
-    func_0020EAA8(GetOther(fighter), angle, 7);
+void Fighter_GetOtherAngles(Fighter *fighter, f32 *angle) {
+    Fighter_GetOldAngles(GetOther(fighter), angle, 7);
 }
 
-void func_002108C0(Fighter *fighter, f32 *angle, s32 step) {
-    func_0020EAA8(GetOther(fighter), angle, step);
+void Fighter_GetOtherOldAngles(Fighter *fighter, f32 *angle, s32 step) {
+    Fighter_GetOldAngles(GetOther(fighter), angle, step);
 }
 
 /* The way to it. */
 void Fighter_GetWayToOther(Fighter *fighter, f32 *way) {
     VuVec pos;
 
-    func_002107B0(fighter, pos);
+    Fighter_GetOtherPos(fighter, pos);
     sceVu0SubVector(way, pos, Fighter_GetBody(fighter)->pos);
 }
 
-void func_00210970(Fighter *fighter, f32 *out) {
-    sceVu0CopyVector(out, Fighter_GetBody(GetOther(fighter))->unk40);
+void Fighter_GetOtherStep(Fighter *fighter, f32 *out) {
+    sceVu0CopyVector(out, Fighter_GetBody(GetOther(fighter))->step);
 }
 
-void func_002109C8(Fighter *fighter, f32 *out) {
-    sceVu0CopyVector(out, Fighter_GetBody(GetOther(fighter))->unk50);
+void Fighter_GetOtherMove(Fighter *fighter, f32 *out) {
+    sceVu0CopyVector(out, Fighter_GetBody(GetOther(fighter))->move);
 }
 
 /* How far away it is. */
@@ -84,7 +84,7 @@ f32 Fighter_GetOtherDist(Fighter *fighter) {
 }
 
 /* The same without the height. */
-f32 func_00210A48(Fighter *fighter) {
+f32 Fighter_GetOtherFlatDist(Fighter *fighter) {
     VuVec way;
 
     Fighter_GetWayToOther(fighter, way);
@@ -92,7 +92,7 @@ f32 func_00210A48(Fighter *fighter) {
 }
 
 /* How far the fighter must turn to face it. */
-f32 func_00210A98(Fighter *fighter) {
+f32 Fighter_GetOtherYaw(Fighter *fighter) {
     VuVec way;
     f32 angle;
 
@@ -101,11 +101,11 @@ f32 func_00210A98(Fighter *fighter) {
         return 0.0f;
     }
     angle = atan2f(way[0], way[2]);
-    return Angle_Wrap(angle - Angle_Wrap(Fighter_GetBody(fighter)->unk10[1] + Fighter_GetBody(fighter)->unk94));
+    return Angle_Wrap(angle - Angle_Wrap(Fighter_GetBody(fighter)->angle[1] + Fighter_GetBody(fighter)->unk94));
 }
 
 /* The angle up or down to it. */
-f32 func_00210B40(Fighter *fighter) {
+f32 Fighter_GetOtherPitch(Fighter *fighter) {
     VuVec way;
     f32 length;
     f32 angle;
@@ -121,13 +121,13 @@ f32 func_00210B40(Fighter *fighter) {
 }
 
 /* The same from middle to middle. */
-f32 func_00210BB0(Fighter *fighter) {
+f32 Fighter_GetOtherMidPitch(Fighter *fighter) {
     VuVec way;
     f32 length;
     f32 angle;
 
     Fighter_GetWayToOther(fighter, way);
-    way[1] += func_00210C40(fighter);
+    way[1] += Fighter_GetMidHeightDiff(fighter);
     length = Vec_Length(way);
     angle = 0.0f;
     if (length > 0.001f) {
@@ -138,7 +138,7 @@ f32 func_00210BB0(Fighter *fighter) {
 }
 
 /* How much higher the fighter's own middle is. */
-f32 func_00210C40(Fighter *fighter) {
+f32 Fighter_GetMidHeightDiff(Fighter *fighter) {
     Fighter *other = GetOther(fighter);
 
     return Side_GetHeight(fighter->side) * 0.5f - Side_GetHeight(other->side) * 0.5f;
@@ -148,16 +148,16 @@ f32 func_00210CC8(Fighter *fighter) {
     return CHARA_FA8(GetOther(fighter)->chara);
 }
 
-f32 func_00210D10(Fighter *fighter) {
-    return func_002086B0(GetOther(fighter)->side);
+f32 Fighter_GetOtherRadius(Fighter *fighter) {
+    return Side_GetRadius(GetOther(fighter)->side);
 }
 
-f32 func_00210D50(Fighter *fighter) {
+f32 Fighter_GetOtherHeight(Fighter *fighter) {
     return CHARA_FAC(GetOther(fighter)->chara);
 }
 
-s32 func_00210D98(Fighter *fighter) {
-    return func_0023F430(GetOther(fighter));
+s32 Fighter_GetOtherFlags38(Fighter *fighter) {
+    return CharaInfo_GetFlags38(GetOther(fighter));
 }
 
 s32 Fighter_GetOtherSide(Fighter *fighter) {
@@ -165,7 +165,7 @@ s32 Fighter_GetOtherSide(Fighter *fighter) {
 }
 
 /* What it does. */
-s32 func_00210E18(Fighter *fighter) {
+s32 Fighter_GetOtherState(Fighter *fighter) {
     Fighter *other = GetOther(fighter);
 
     if (Fighter_IsBit(fighter, 9, 2)) {
@@ -174,35 +174,35 @@ s32 func_00210E18(Fighter *fighter) {
     return Fighter_GetState(other);
 }
 
-f32 func_00210EA0(Fighter *fighter) {
+f32 Fighter_GetOtherLookHeight(Fighter *fighter) {
     return LOOK_HEIGHT(GetOther(fighter));
 }
 
-void func_00210EE0(Fighter *fighter, f32 *pos) {
+void Fighter_GetOtherLookPos(Fighter *fighter, f32 *pos) {
     sceVu0CopyVector(pos, LOOK_POS(GetOther(fighter)));
 }
 
 /* Where a part of its body is. */
-void func_00210F30(Fighter *fighter, f32 *pos, s32 idx) {
+void Fighter_GetOtherNodePos(Fighter *fighter, f32 *pos, s32 idx) {
     VuVec *node = CharaModel_GetNode(GetOther(fighter)->chara, idx);
 
     if (node == NULL) {
-        sceVu0CopyVector(pos, D_00344BE0);
+        sceVu0CopyVector(pos, gVecZeroPoint);
     } else {
         sceVu0CopyVector(pos, node[NODE_POS]);
     }
 }
 
-void func_00210FB8(Fighter *fighter, f32 *pos) {
-    func_00210F30(fighter, pos, NODE_BODY);
+void Fighter_GetOtherEyePos(Fighter *fighter, f32 *pos) {
+    Fighter_GetOtherNodePos(fighter, pos, NODE_BODY);
 }
 
-void func_00210FD0(Fighter *fighter, f32 *pos) {
+void Fighter_GetOtherSpherePos(Fighter *fighter, f32 *pos) {
     sceVu0CopyVector(pos, GetOther(fighter)->chara->body.sphere->pos);
 }
 
 /* Notes what the other one does, as bits of word 10. */
-void func_00211028(Fighter *fighter) {
+void Fighter_NoteOther(Fighter *fighter) {
     Fighter *other = GetOther(fighter);
 
     Fighter_SetBit(fighter, 10, -1, 0);
@@ -215,10 +215,10 @@ void func_00211028(Fighter *fighter) {
     if (Fighter_IsBit(other, 3, 0x800)) {
         Fighter_SetBit(fighter, 10, 8, 1);
     }
-    if (func_0020A700(other->side)) {
+    if (Side_IsUsingBlast(other->side)) {
         Fighter_SetBit(fighter, 10, 0x10, 1);
     }
-    if (func_0023F440(other) == 4) {
+    if (CharaInfo_GetSize(other) == 4) {
         Fighter_SetBit(fighter, 10, 0x20, 1);
     }
     if (Fighter_IsDown(other)) {
@@ -230,7 +230,7 @@ void func_00211028(Fighter *fighter) {
     if (other->unkAC4[11] > 0) {
         Fighter_SetBit(fighter, 10, 0x100, 1);
     }
-    if (func_00203C58(other, 0x40000)) {
+    if (Fighter_HasItemFlag(other, 0x40000)) {
         Fighter_SetBit(fighter, 10, 0x200, 1);
     }
 }

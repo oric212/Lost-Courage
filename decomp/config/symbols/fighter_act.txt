@@ -1,32 +1,61 @@
 // Helpers of the states, and the states 0x49 to 0x4F.
-func_002175B0 = 0x002175B0; // type:func
-func_00217630 = 0x00217630; // type:func
-func_00217690 = 0x00217690; // type:func
-func_002177A8 = 0x002177A8; // type:func
-func_002179A8 = 0x002179A8; // type:func
-func_00217A78 = 0x00217A78; // type:func
-func_00217BD0 = 0x00217BD0; // type:func
-func_00217CB8 = 0x00217CB8; // type:func
-func_00217DC0 = 0x00217DC0; // type:func
-func_00217E58 = 0x00217E58; // type:func
-func_00218128 = 0x00218128; // type:func
-func_002181F0 = 0x002181F0; // type:func
-func_002182A8 = 0x002182A8; // type:func
-func_00218328 = 0x00218328; // type:func
-func_002183F0 = 0x002183F0; // type:func
-func_00218540 = 0x00218540; // type:func
-func_00218560 = 0x00218560; // type:func
-func_00218580 = 0x00218580; // type:func
-func_00218758 = 0x00218758; // type:func
-func_00218838 = 0x00218838; // type:func
-func_002188C8 = 0x002188C8; // type:func
+// Direction of the stick as an angle in the stage.
+Fighter_GetStickYaw = 0x002175B0; // type:func // guess
+// Speed of a jump that reaches a height.
+Fighter_GetJumpSpeed = 0x00217630; // type:func // guess
+// Speed of a fall or rise that covers a height, on top of another speed.
+Fighter_GetReachSpeed = 0x00217690; // type:func // guess
+// Bends the body up or down to the other: mixes in one of two motions.
+Fighter_AimBody = 0x002177A8; // type:func // guess
+// Widens the angle and distance (0x101C, 0x1020) of the field of view in state 0x42.
+Fighter_WidenSearch = 0x002179A8; // type:func // guess
+// Whether the other is inside that field of view.
+Fighter_CanSeeOther = 0x00217A78; // type:func // guess
+// Whether it stands on something: the stage or the other fighter.
+Fighter_IsOnSomething = 0x00217BD0; // type:func // guess
+// Turns to the other once at the start of a hit, and jumps to its height.
+Melee_FaceOther = 0x00217CB8; // type:func // guess
+// Motion of standing: 0, 1, 0x32, 0x33 or 0x1A4 by place and health.
+Fighter_GetIdleMotion = 0x00217DC0; // type:func // guess
+// How far the sticks turned since the last picture, the larger of both.
+FighterPad_GetStickTurn = 0x00217E58; // type:func // guess
+// One of nine abilities in the flags 0x34, only while bit 0/0x800 (max power) is set.
+Fighter_HasMaxPowerSkill = 0x00218128; // type:func // guess
+// Makes the lean (0xD4) smaller when the other is near.
+Fighter_LimitLean = 0x002181F0; // type:func // guess
+// Keeps which of the first four buttons is pressed (0x9C0).
+Fighter_NoteCancelButton = 0x002182A8; // type:func // guess
+// The stick points away from where the fighter goes, in the middle of the motion.
+Fighter_IsStickReversed = 0x00218328; // type:func // guess
+// Whether it comes against the ground or a wall within an angle.
+Fighter_IsTouching = 0x002183F0; // type:func // guess
+// Fighter_IsTouching with 1: only the ground.
+Fighter_IsTouchingGround = 0x00218540; // type:func // guess
+// Fighter_IsTouching with 0: only walls.
+Fighter_IsTouchingWall = 0x00218560; // type:func // guess
+// What comes at it within a time: 0 nothing, 1 or 2 a blast, 3 a technique.
+Fighter_GetThreat = 0x00218580; // type:func // guess
+// Whether there is room for one more of its blasts.
+Fighter_CanAddBlast = 0x00218758; // type:func // guess
+// Chooses between the front and back variant of the reaction motions.
+Fighter_IsBackward = 0x00218838; // type:func // guess
+// Sets the speed of the motion from 0x9B4, between two values of the character.
+Fighter_SetChargeSpeed = 0x002188C8; // type:func // guess
 // State 0x49: 0x343D70 in gFighterStates; enter, step, next, leave.
-func_00218948 = 0x00218948; // type:func
-func_00218A38 = 0x00218A38; // type:func
-func_00218C18 = 0x00218C18; // type:func
-func_002190D8 = 0x002190D8; // type:func
+// Begin of state 0x49, the row of up to ten hits (0x998 counts them).
+FighterCombo_Begin = 0x00218948; // type:func // guess
+// State 0x49 in each picture.
+FighterCombo_Update = 0x00218A38; // type:func // guess
+// State that follows 0x49, or -1.
+FighterCombo_GetNext = 0x00218C18; // type:func // guess
+// End of state 0x49.
+FighterCombo_End = 0x002190D8; // type:func // guess
 // States 0x4A to 0x4F, the same four functions for all six.
-func_00219128 = 0x00219128; // type:func
-func_00219220 = 0x00219220; // type:func
-func_00219558 = 0x00219558; // type:func
-func_002198A8 = 0x002198A8; // type:func
+// Begin of the states 0x4A to 0x4F, the charged hits.
+FighterSmash_Begin = 0x00219128; // type:func // guess
+// The states 0x4A to 0x4F in each picture.
+FighterSmash_Update = 0x00219220; // type:func // guess
+// State that follows 0x4A to 0x4F, or -1.
+FighterSmash_GetNext = 0x00219558; // type:func // guess
+// End of the states 0x4A to 0x4F.
+FighterSmash_End = 0x002198A8; // type:func // guess

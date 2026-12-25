@@ -105,13 +105,13 @@ void StageFx_AddCloud(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
 void StageFx_AddRingsScaled(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
 void SeRepeat_Add(BurstParam *param);
 void FlatBeam_Create(BeamParam *param);
-s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
-s32 func_00207F88(s32 side); /* bits about the fighter */
-void func_00208F18(s32 side, VuMtx out, s32 node);
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+s32 Side_GetCharaId(s32 side); /* who the fighter is (guess) */
+s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
+void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0020D3B0(s32 side, f32 *dir, f32 value);
+void Side_PushModel(s32 side, f32 *dir, f32 value);
 void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
 
 ShotRay *ShotScene_GetFreeRay(ShotSceneWork *work);
@@ -404,7 +404,7 @@ void ShotScene_StartCam(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (func_0020AB90(slot->req.side) && ShotScene_GetCamFile(slot)) {
+    if (Side_HasBlastHit(slot->req.side) && ShotScene_GetCamFile(slot)) {
         EftCamArg arg = { (s32)ShotScene_GetCamFile(slot), slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -497,7 +497,7 @@ void ShotScene_UpdateKind(EftTask *task) {
             VuVec ofs;
             BeamParam param;
 
-            func_00208F18(slot->req.side, mtx, 0x36);
+            Side_GetNodeMtx(slot->req.side, mtx, 0x36);
             Vec4_Set(dir.f, -mtx[2][0], -mtx[2][1], -mtx[2][2], 1.0f);
             Vec3_Normalize(dir.f, dir.f);
             Vec4_Set(pos.f, mtx[3][0], mtx[3][1], mtx[3][2], 1.0f);
@@ -528,7 +528,7 @@ void ShotScene_Init(EftTask *task, void *param) {
     if (group->hasFx) {
         ShotFx_Init(&group->fx, &work->fx);
     }
-    if (func_00207F88(Side_GetOther(work->slot->req.side)) & 0x80) {
+    if (Side_GetAuraBits(Side_GetOther(work->slot->req.side)) & 0x80) {
         work->flags |= FLAG_LESS_FX;
     }
 }
@@ -554,7 +554,7 @@ void ShotScene_Update(EftTask *task) {
     s32 isShown = 0;
     s32 isAlive;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotScene_StartCam(task);
@@ -594,7 +594,7 @@ void ShotScene_Update(EftTask *task) {
             VuVec push;
 
             Vec4_Scale(push, work->dir, -1.0f);
-            func_0020D3B0(slot->req.side, push, 4.0f);
+            Side_PushModel(slot->req.side, push, 4.0f);
         }
         switch (slot->def->kind) {
         case 0x84:
@@ -650,7 +650,7 @@ void ShotScene_Update(EftTask *task) {
         ShotScene_UpdateFx(slot->req.side, task, &group->fx);
         isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
     }
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         ShotScene_UpdateFlash(task);
         ShotScene_UpdateBursts(task);
         ShotScene_UpdateBlur(task);
@@ -675,7 +675,7 @@ void ShotScene_Update(EftTask *task) {
 void ShotScene_PostUpdate(EftTask *task) {
     ShotSceneWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -905,151 +905,151 @@ void *ShotScene_GetCamFile(ShotSlot *slot) {
 
     switch (slot->def->kind) {
     case 0x66:
-        if (func_00207EC0(slot->req.side) == 0xE) {
+        if (Side_GetCharaId(slot->req.side) == 0xE) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x18) {
+        if (Side_GetCharaId(slot->req.side) == 0x18) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
-        if (func_00207EC0(slot->req.side) == 0x1D) {
+        if (Side_GetCharaId(slot->req.side) == 0x1D) {
             file = BtlScene_GetPackEntry(slot->file, 0x6);
         }
-        if (func_00207EC0(slot->req.side) == 0x2D) {
+        if (Side_GetCharaId(slot->req.side) == 0x2D) {
             file = BtlScene_GetPackEntry(slot->file, 0x7);
         }
-        if (func_00207EC0(slot->req.side) == 0x36) {
+        if (Side_GetCharaId(slot->req.side) == 0x36) {
             file = BtlScene_GetPackEntry(slot->file, 0x8);
         }
-        if (func_00207EC0(slot->req.side) == 0x37) {
+        if (Side_GetCharaId(slot->req.side) == 0x37) {
             file = BtlScene_GetPackEntry(slot->file, 0x9);
         }
-        if (func_00207EC0(slot->req.side) == 0x38) {
+        if (Side_GetCharaId(slot->req.side) == 0x38) {
             file = BtlScene_GetPackEntry(slot->file, 0xA);
         }
-        if (func_00207EC0(slot->req.side) == 0x3B) {
+        if (Side_GetCharaId(slot->req.side) == 0x3B) {
             file = BtlScene_GetPackEntry(slot->file, 0xB);
         }
-        if (func_00207EC0(slot->req.side) == 0x51) {
+        if (Side_GetCharaId(slot->req.side) == 0x51) {
             file = BtlScene_GetPackEntry(slot->file, 0xC);
         }
-        if (func_00207EC0(slot->req.side) == 0x58) {
+        if (Side_GetCharaId(slot->req.side) == 0x58) {
             file = BtlScene_GetPackEntry(slot->file, 0xD);
         }
-        if (func_00207EC0(slot->req.side) == 0x5A) {
+        if (Side_GetCharaId(slot->req.side) == 0x5A) {
             file = BtlScene_GetPackEntry(slot->file, 0xE);
         }
         break;
     case 0x67:
-        if (func_00207EC0(slot->req.side) == 0xD) {
+        if (Side_GetCharaId(slot->req.side) == 0xD) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x14) {
+        if (Side_GetCharaId(slot->req.side) == 0x14) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
-        if (func_00207EC0(slot->req.side) == 0x27) {
+        if (Side_GetCharaId(slot->req.side) == 0x27) {
             file = BtlScene_GetPackEntry(slot->file, 0x6);
         }
-        if (func_00207EC0(slot->req.side) == 0x52) {
+        if (Side_GetCharaId(slot->req.side) == 0x52) {
             file = BtlScene_GetPackEntry(slot->file, 0x7);
         }
         break;
     case 0x11A:
-        if (func_00207EC0(slot->req.side) == 0x7A) {
+        if (Side_GetCharaId(slot->req.side) == 0x7A) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x7B) {
+        if (Side_GetCharaId(slot->req.side) == 0x7B) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
         break;
     case 0x11C:
-        if (func_00207EC0(slot->req.side) == 0x6) {
+        if (Side_GetCharaId(slot->req.side) == 0x6) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x76) {
+        if (Side_GetCharaId(slot->req.side) == 0x76) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
         break;
     case 0x11D:
-        if (func_00207EC0(slot->req.side) == 0x32) {
+        if (Side_GetCharaId(slot->req.side) == 0x32) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x6E) {
+        if (Side_GetCharaId(slot->req.side) == 0x6E) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
         break;
     case 0x121:
-        if (func_00207EC0(slot->req.side) == 0x25) {
+        if (Side_GetCharaId(slot->req.side) == 0x25) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x65) {
+        if (Side_GetCharaId(slot->req.side) == 0x65) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
         break;
     case 0x122:
-        if (func_00207EC0(slot->req.side) == 0x34) {
+        if (Side_GetCharaId(slot->req.side) == 0x34) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x35) {
+        if (Side_GetCharaId(slot->req.side) == 0x35) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
         break;
     case 0x123:
-        if (func_00207EC0(slot->req.side) == 0x12) {
+        if (Side_GetCharaId(slot->req.side) == 0x12) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x4C) {
+        if (Side_GetCharaId(slot->req.side) == 0x4C) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
-        if (func_00207EC0(slot->req.side) == 0x4F) {
+        if (Side_GetCharaId(slot->req.side) == 0x4F) {
             file = BtlScene_GetPackEntry(slot->file, 0x6);
         }
         break;
     case 0x128:
-        if (func_00207EC0(slot->req.side) == 0x1) {
+        if (Side_GetCharaId(slot->req.side) == 0x1) {
             file = BtlScene_GetPackEntry(slot->file, 0x4);
         }
-        if (func_00207EC0(slot->req.side) == 0x2) {
+        if (Side_GetCharaId(slot->req.side) == 0x2) {
             file = BtlScene_GetPackEntry(slot->file, 0x5);
         }
-        if (func_00207EC0(slot->req.side) == 0x4B) {
+        if (Side_GetCharaId(slot->req.side) == 0x4B) {
             file = BtlScene_GetPackEntry(slot->file, 0x6);
         }
         break;
     case 0x132:
-        if (func_00207EC0(slot->req.side) == 0x3D) {
+        if (Side_GetCharaId(slot->req.side) == 0x3D) {
             file = BtlScene_GetPackEntry(slot->file, 0x1D);
         }
-        if (func_00207EC0(slot->req.side) == 0x3F) {
+        if (Side_GetCharaId(slot->req.side) == 0x3F) {
             file = BtlScene_GetPackEntry(slot->file, 0x1E);
         }
-        if (func_00207EC0(slot->req.side) == 0x57) {
+        if (Side_GetCharaId(slot->req.side) == 0x57) {
             file = BtlScene_GetPackEntry(slot->file, 0x1F);
         }
-        if (func_00207EC0(slot->req.side) == 0x73) {
+        if (Side_GetCharaId(slot->req.side) == 0x73) {
             file = BtlScene_GetPackEntry(slot->file, 0x20);
         }
         break;
     case 0x15A:
-        if (func_00207EC0(slot->req.side) == 0x30) {
+        if (Side_GetCharaId(slot->req.side) == 0x30) {
             file = BtlScene_GetPackEntry(slot->file, 0x3B);
         }
-        if (func_00207EC0(slot->req.side) == 0x35) {
+        if (Side_GetCharaId(slot->req.side) == 0x35) {
             file = BtlScene_GetPackEntry(slot->file, 0x3C);
         }
         break;
     case 0x15E:
-        if (func_00207EC0(slot->req.side) == 0x32) {
+        if (Side_GetCharaId(slot->req.side) == 0x32) {
             file = BtlScene_GetPackEntry(slot->file, 0x18);
         }
-        if (func_00207EC0(slot->req.side) == 0x6E) {
+        if (Side_GetCharaId(slot->req.side) == 0x6E) {
             file = BtlScene_GetPackEntry(slot->file, 0x19);
         }
         break;
     case 0x166:
-        if (func_00207EC0(slot->req.side) == 0x3) {
+        if (Side_GetCharaId(slot->req.side) == 0x3) {
             file = BtlScene_GetPackEntry(slot->file, 0x23);
         }
-        if (func_00207EC0(slot->req.side) == 0x4B) {
+        if (Side_GetCharaId(slot->req.side) == 0x4B) {
             file = BtlScene_GetPackEntry(slot->file, 0x24);
         }
         break;

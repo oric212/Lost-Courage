@@ -45,7 +45,7 @@ typedef struct {
     EftTask *orb[7];
 } ShotOrbsWork; /* 0xAC0 */
 
-void func_00208F18(s32 side, VuMtx mtx, s32 node);
+void Side_GetNodeMtx(s32 side, VuMtx mtx, s32 node);
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -131,7 +131,7 @@ void ShotOrbs_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (!(work->flags & FLAG_STARTED)) {
@@ -230,7 +230,7 @@ void ShotOrbs_Update(EftTask *task) {
 void ShotOrbs_PostUpdate(EftTask *task) {
     ShotOrbsWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -293,7 +293,7 @@ void ShotOrbs_AddOrb(EftTask *task) {
         VuVec pos;
         VuMtx mtx;
 
-        func_00208F18(slot->req.side, mtx, NODE_BACK);
+        Side_GetNodeMtx(slot->req.side, mtx, NODE_BACK);
         Side_GetNodePos(slot->req.side, pos, NODE_BACK);
         param.pos.f[0] = pos[0];
         param.pos.f[1] = pos[1];

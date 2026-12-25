@@ -46,10 +46,16 @@ Items_SumParams = 0x0024B210; // type:func // guess
 Items_AddExp = 0x0024B248; // type:func // guess
 ScreenOption_Apply = 0x0024B4C8; // type:func // guess
 Items_CanCarry = 0x0024B4F0; // type:func // guess
-func_0024AF50 = 0x0024AF50; // type:func
+// The battle's number of a stage from its place in the menu.
+StageList_GetStage = 0x0024AF50; // type:func // guess
 func_0024B000 = 0x0024B000; // type:func
-func_0024B3D8 = 0x0024B3D8; // type:func
-func_0024B468 = 0x0024B468; // type:func
-func_0024B598 = 0x0024B598; // type:func
-func_0024B6C8 = 0x0024B6C8; // type:func
-func_0024B730 = 0x0024B730; // type:func
+// Number of chapters of a story.
+StoryList_GetChapterNum = 0x0024B3D8; // type:func // guess
+// Sum of the chapters of all stories before it: its first place in the save data.
+StoryList_GetFirstChapter = 0x0024B468; // type:func // guess
+// Whether the player has done what an entry asks for; opens the courses of the tower.
+ScreenGoal_IsDone = 0x0024B598; // type:func // guess
+// How many colours of a character can be chosen, 2 and more by the save data.
+CharaList_GetColorNum = 0x0024B6C8; // type:func // guess
+// The two characters are the same or list each other as partner.
+CharaList_AreRelated = 0x0024B730; // type:func // guess

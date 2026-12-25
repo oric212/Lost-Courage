@@ -101,10 +101,10 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void Trail_SetPointMax(void *picture, s32 flags);
-void func_001F3738(EftTask *task, s32 flags);
-void func_00208798(s32 side, f32 *pos);
-void func_002088F0(s32 side, f32 *angles);
-void func_00208F18(s32 side, VuMtx mtx, s32 node);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetAngles(s32 side, f32 *angles);
+void Side_GetNodeMtx(s32 side, VuMtx mtx, s32 node);
 s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void CharaModel_Load(s32 idx, OrbModel *model, OrbModelDesc *desc);
@@ -262,8 +262,8 @@ void Orb_Init(EftTask *task, void *param) {
     Vec4_Copy(work->next, work->pos);
     work->height = 6.5f;
     speed = RAND_FLOAT() * 1.5f + 2.5f;
-    func_00208798(arg->side, center);
-    func_00208F18(arg->side, mtx, 0x30);
+    Side_GetShakenPos(arg->side, center);
+    Side_GetNodeMtx(arg->side, mtx, 0x30);
     Mtx_RotateY(mtx, mtx, PI);
     sideways = (arg->idx - 2) * -5.0f - 2.5f;
     center[0] += mtx[2][0] * back + mtx[0][0] * sideways;
@@ -287,7 +287,7 @@ void Orb_Init(EftTask *task, void *param) {
     work->aim[3] = 1.0f;
     work->group = work->param.group;
     ShotFx_Init(work->group, &work->fx);
-    func_001F3738(task, arg->side == 0 ? 0x800 : 0x1000);
+    EftTask_SetResetKind(task, arg->side == 0 ? 0x800 : 0x1000);
 }
 
 void Orb_Term(EftTask *task) {
@@ -307,7 +307,7 @@ void Orb_Update(EftTask *task) {
     s32 isShown;
     s32 flags;
 
-    if (func_001264F0(work->param.side)) {
+    if (BtlScene_IsSideStopped(work->param.side)) {
         return;
     }
     work->frame++;
@@ -583,7 +583,7 @@ void Orb_TurnWithFighter(f32 *dir, s32 side, f32 rate) {
     VuVec front;
     VuVec angles;
 
-    func_002088F0(side, angles);
+    Side_GetAngles(side, angles);
     front[0] = sinf(angles[1]);
     front[1] = 0.0f;
     front[2] = cosf(angles[1]);
@@ -602,7 +602,7 @@ void Orb_AimAtOpponent(OrbWork *work) {
     f32 rate;
 
     EftAim_GetDir(work->dir, work->pos, work->param.side);
-    func_00208F18(work->param.side, mtx, 0x30);
+    Side_GetNodeMtx(work->param.side, mtx, 0x30);
     up = RAND_FLOAT() * 0.4f;
     sideways = RAND_FLOAT() * 0.8f - 0.4f;
     Side_GetNodePos(Side_GetOther(work->param.side), target, NODE_FRONT);

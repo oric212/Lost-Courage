@@ -16,7 +16,7 @@
 
 CharaModelWork *gCharaModels = NULL;
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 void PoseBody_Init(CharaModel *model);
 void CharaFace_Reset(CharaModel *model);
@@ -442,13 +442,13 @@ void CharaModel_Setup(CharaModel *model) {
         CharaSway_Init(model);
     }
     CharaModel_SetDraw(model, 0);
-    sceVu0CopyVector(coord->pos, D_00344BE0);
-    sceVu0CopyVector(coord->unk20, D_00344BE0);
-    sceVu0CopyVector(coord->angle, D_00344BE0);
+    sceVu0CopyVector(coord->pos, gVecZeroPoint);
+    sceVu0CopyVector(coord->unk20, gVecZeroPoint);
+    sceVu0CopyVector(coord->angle, gVecZeroPoint);
     sceVu0UnitMatrix(coord->mtx);
-    sceVu0CopyVector(unkD20[0], D_00344BE0);
-    sceVu0CopyVector(unkD20[1], D_00344BE0);
-    sceVu0CopyVector(unkD20[2], D_00344BE0);
+    sceVu0CopyVector(unkD20[0], gVecZeroPoint);
+    sceVu0CopyVector(unkD20[1], gVecZeroPoint);
+    sceVu0CopyVector(unkD20[2], gVecZeroPoint);
     coord->unk54 = 1.0f;
     *(f32 *)&unkD60[0x24] = 1.0f;
     model->unkBE8 = 2.0f;
@@ -529,9 +529,9 @@ void CharaModel_Change(CharaModel *model, ModelData *data, ModelTex *tex) {
         CharaModel_NumberColors(model, draw->slot);
         CharaModel_LoadColors(model, draw->slot);
     }
-    sceVu0CopyVector(coord->pos, D_00344BE0);
-    sceVu0CopyVector(coord->unk20, D_00344BE0);
-    sceVu0CopyVector(coord->angle, D_00344BE0);
+    sceVu0CopyVector(coord->pos, gVecZeroPoint);
+    sceVu0CopyVector(coord->unk20, gVecZeroPoint);
+    sceVu0CopyVector(coord->angle, gVecZeroPoint);
     sceVu0UnitMatrix(coord->mtx);
     coord->unk20[0] = model->idx == 0 ? 1.0f : -1.0f;
     coord->unk20[1] = 0.0f;

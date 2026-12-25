@@ -71,11 +71,11 @@ typedef struct {
 
 s32 ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-s32 func_00207F88(s32 side);
-void func_00208F18(s32 side, f32 *dir, s32 node);
-s32 func_0020AB90(s32 side);
+s32 Side_GetAuraBits(s32 side);
+void Side_GetNodeMtx(s32 side, f32 *dir, s32 node);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0020D3B0(s32 side, f32 *dir, f32 value);
+void Side_PushModel(s32 side, f32 *dir, f32 value);
 
 static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 bit) {
     return nodes->flags & (1 << bit);
@@ -164,7 +164,7 @@ void ShotTwin_Init(EftTask *task, void *param) {
     work->speed = state->speed;
     work->size = state->size;
     ShotFx_Init(&group->fx, &work->fx);
-    if (func_00207F88(Side_GetOther(work->slot->req.side)) & 0x80) {
+    if (Side_GetAuraBits(Side_GetOther(work->slot->req.side)) & 0x80) {
         work->flags |= FLAG_NO_HIT_FX;
     }
 }
@@ -194,10 +194,10 @@ void ShotTwin_Update(EftTask *task) {
     s32 i;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
-    if (func_0020AB90(slot->req.side) && ShotTwin_GetCamFile(slot)) {
+    if (Side_HasBlastHit(slot->req.side) && ShotTwin_GetCamFile(slot)) {
         EftCamArg arg = { (s32)ShotTwin_GetCamFile(slot), slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -249,7 +249,7 @@ void ShotTwin_Update(EftTask *task) {
             VuVec push;
 
             Vec4_Scale(push, work->dir, -1.0f);
-            func_0020D3B0(slot->req.side, push, 4.0f);
+            Side_PushModel(slot->req.side, push, 4.0f);
         }
         ShotTwin_UpdateHit(task);
         break;
@@ -285,7 +285,7 @@ void ShotTwin_Update(EftTask *task) {
         VuVec dir;
         ShotRayParam unused; /* takes room on the stack */
 
-        func_00208F18(slot->req.side, dir, NODE_SIDE);
+        Side_GetNodeMtx(slot->req.side, dir, NODE_SIDE);
         Vec3_Scale(ofs, dir, 1.0f);
         Vec3_Add(left, work->path, ofs);
         Vec3_Scale(ofs, dir, -1.0f);
@@ -315,7 +315,7 @@ void ShotTwin_Update(EftTask *task) {
 void ShotTwin_PostUpdate(EftTask *task) {
     ShotTwinWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -438,7 +438,7 @@ void ShotTwin_AddRays(EftTask *task) {
     ShotRayParam unused; /* takes room on the stack */
 
     EftAim_GetDir(work->dir, work->path, slot->req.side);
-    func_00208F18(slot->req.side, dir, NODE_SIDE);
+    Side_GetNodeMtx(slot->req.side, dir, NODE_SIDE);
     Vec3_Scale(ofs, dir, 1.0f);
     Vec3_Add(left, work->path, ofs);
     Vec3_Scale(ofs, dir, -1.0f);

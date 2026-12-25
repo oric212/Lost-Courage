@@ -2,20 +2,31 @@
 // The camera's place and angles; the results are used by the functions behind 0x1FBE80.
 FighterView_GetWay = 0x001FA3D0; // type:func // guess
 FighterView_GetPitch = 0x001FA4F0; // type:func // guess
-func_001FA588 = 0x001FA588; // type:func
-func_001FA620 = 0x001FA620; // type:func
+// The part of its way that the camera goes in one picture, larger when it is far from its goal.
+FighterView_GetRate = 0x001FA588; // type:func // guess
+// Moves the kept rate slowly to that of FighterView_GetRate; bits of word 14 force smaller ones.
+FighterView_StepRate = 0x001FA620; // type:func // guess
 FighterView_UpdateHeight = 0x001FA730; // type:func // guess
-func_001FA858 = 0x001FA858; // type:func
-func_001FADF8 = 0x001FADF8; // type:func
+// Place, angles and target of the camera in a flight; counts its time down and ends it.
+FighterView_StepFlight = 0x001FA858; // type:func // guess
+// The camera while no opponent is held in view (bit 1 of word 0 clear); FighterView_GetBoth is the other case.
+FighterView_GetAlone = 0x001FADF8; // type:func // guess
 FighterView_GetBoth = 0x001FAFD8; // type:func // guess
-func_001FB568 = 0x001FB568; // type:func
-func_001FB6A0 = 0x001FB6A0; // type:func
-func_001FB810 = 0x001FB810; // type:func
-func_001FB830 = 0x001FB830; // type:func
+// Moves the camera back behind a plane at the fighter's node 0x30; only for the two views from behind.
+FighterView_KeepBehind = 0x001FB568; // type:func // guess
+// Turns the camera to the opponent, more the nearer that one is; when the stage was in the way.
+FighterView_TurnToOther = 0x001FB6A0; // type:func // guess
+// atan of the body's radius: the largest angle beside the fighter, kept as swingMax.
+FighterView_GetSwingMax = 0x001FB810; // type:func // guess
+// Turns the camera by the opponent's direction or the right stick, chooses one of the three distances.
+FighterView_Steer = 0x001FB830; // type:func // guess
 FighterView_Shake = 0x001FBE80; // type:func // guess
-func_001FBEB0 = 0x001FBEB0; // type:func
+// Bits 1, 2, 4, 8 of word 14 stop or start the camera's animations (cam_anim.c), 2 to 8 those of the fusion.
+FighterView_PlayAnims = 0x001FBEB0; // type:func // guess
 FighterView_Update = 0x001FBF58; // type:func // guess
 FighterView_StartFlight = 0x001FC3B0; // type:func // guess
-func_001FC5A0 = 0x001FC5A0; // type:func
-func_001FC880 = 0x001FC880; // type:func
+// FighterView_StartFlight from where the camera is, also out of another flight; used by the throw.
+FighterView_StartFlightFromHere = 0x001FC5A0; // type:func // guess
+// Starts flight idx of the character's file (Chara 0x988); 0 to 2 for the large attacks, 3 for another.
+FighterView_StartCharaFlight = 0x001FC880; // type:func // guess
 FighterView_EndFlight = 0x001FCD80; // type:func // guess

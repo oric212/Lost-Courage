@@ -1,22 +1,38 @@
 // What a motion belongs to, the clock of the fight, random numbers, shaking of the controller.
-func_00212320 = 0x00212320; // type:func
-func_00212408 = 0x00212408; // type:func
-func_00212560 = 0x00212560; // type:func
-func_002125D8 = 0x002125D8; // type:func
-func_00212638 = 0x00212638; // type:func
-func_00212690 = 0x00212690; // type:func
-func_002127C0 = 0x002127C0; // type:func
+// The technique in use, 0 to 4, by the states 0xDE to 0xE2 or the motion's flags; -1: none.
+Fighter_GetTechNum = 0x00212320; // type:func // guess
+// Large_GetDamage or Large_GetGuardDamage with charge, bits and skills.
+Fighter_GetLargeDamage = 0x00212408; // type:func // guess
+// Which of the five motions of a large attack (0x133, 0x155, 0x177 and those of the one hit) runs.
+Fighter_GetRushStep = 0x00212560; // type:func // guess
+// States 0x2E to 0x31 as 0 to 3: the index for CharaInfo's transformations.
+Fighter_GetFormIdx = 0x002125D8; // type:func // guess
+// States 0x34 to 0x39 as 0 to 2: the index for CharaInfo's fusions.
+Fighter_GetFusionIdx = 0x00212638; // type:func // guess
+// Looks for a living member who is one of the six partners of this fusion; Fighter_CanFuse asks it.
+Fighter_FindFusionPartner = 0x00212690; // type:func // guess
+// The screen is split or the current view is that of the fighter; sounds marked with 2 play only then.
+Fighter_IsViewed = 0x002127C0; // type:func // guess
 Fighter_IsDown = 0x002127F8; // type:func // guess
-func_00212820 = 0x00212820; // type:func
-func_00212878 = 0x00212878; // type:func
-func_00212890 = 0x00212890; // type:func
-func_002128D8 = 0x002128D8; // type:func
-func_002128F0 = 0x002128F0; // type:func
-func_00212900 = 0x00212900; // type:func
+// Not out of health, not out of ki (0x4000), not stunned (stunTime); asked before most actions.
+Fighter_CanAct = 0x00212820; // type:func // guess
+// Stage 4: small, square, whoever is below its top cannot come back up, knocked further with less health; so the ring-outs (guess).
+Fight_IsRingStage = 0x00212878; // type:func // guess
+// Lengthens FighterSys.wait after a hard hit or attack, up to 150 pictures, only on that stage.
+Fight_AddRingWait = 0x00212890; // type:func // guess
+// Sets start and current value of FightRand_Float.
+FightRand_SetSeed = 0x002128D8; // type:func // guess
+// Returns the start value.
+FightRand_GetSeed = 0x002128F0; // type:func // guess
+// The same step as FightRand_Float, returned as the bits of the float.
+FightRand_Bits = 0x00212900; // type:func // guess
 FightRand_Float = 0x00212970; // type:func // guess
-func_002129E0 = 0x002129E0; // type:func
+// FighterSys.frame, which FightClock_Mod takes the rest of.
+FightClock_GetFrame = 0x002129E0; // type:func // guess
 FightClock_Mod = 0x002129F0; // type:func // guess
-func_00212A18 = 0x00212A18; // type:func
-func_00212A70 = 0x00212A70; // type:func
+// Power and time of the large motor; half of Fighter_Shake.
+Fighter_ShakeLarge = 0x00212A18; // type:func // guess
+// Time of the small motor; the other half of Fighter_Shake.
+Fighter_ShakeSmall = 0x00212A70; // type:func // guess
 Fighter_Shake = 0x00212AA0; // type:func // guess
 Fighter_UpdateShake = 0x00212AD8; // type:func // guess

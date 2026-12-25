@@ -27,14 +27,25 @@ Gsc_ReadConst = 0x002A0388; // type:func // guess
 Gsc_FindCmd = 0x002A03C0; // type:func // guess
 // 0x2A0588(file, id): steps over parts with the head "GSAC" to the one with that number.
 Gsc_FindPart = 0x002A0588; // type:func // guess
-func_002A0100 = 0x002A0100; // type:func
-func_002A01A8 = 0x002A01A8; // type:func
-func_002A02B8 = 0x002A02B8; // type:func
-func_002A02C0 = 0x002A02C0; // type:func
-func_002A02E0 = 0x002A02E0; // type:func
-func_002A03F0 = 0x002A03F0; // type:func
-func_002A0410 = 0x002A0410; // type:func
-func_002A0450 = 0x002A0450; // type:func
-func_002A04E8 = 0x002A04E8; // type:func
-func_002A0508 = 0x002A0508; // type:func
-func_002A0548 = 0x002A0548; // type:func
+// Letter of an option in the arguments of a command.
+Gsc_GetOption = 0x002A0100; // type:func // guess
+// Number of options in the arguments.
+Gsc_CountOptions = 0x002A01A8; // type:func // guess
+// Number << 16: the id of a script.
+Gsc_MakeGroup = 0x002A02B8; // type:func // guess
+// Id of a thread from that of the script and its number.
+Gsc_MakeId = 0x002A02C0; // type:func // guess
+// Steps over the words of a command.
+Gsc_GetNextCmd = 0x002A02E0; // type:func // guess
+// A script from the list of the free ones.
+Gsc_GetFreeScript = 0x002A03F0; // type:func // guess
+// Puts a script into the list of the used ones.
+Gsc_UseScript = 0x002A0410; // type:func // guess
+// Puts a script back into the list of the free ones.
+Gsc_FreeScript = 0x002A0450; // type:func // guess
+// A thread from the list of the free ones.
+Gsc_GetFreeThread = 0x002A04E8; // type:func // guess
+// Puts a thread into the list of the used ones.
+Gsc_UseThread = 0x002A0508; // type:func // guess
+// Puts a thread back into the list of the free ones; at its end or by Gsc_Stop.
+Gsc_FreeThread = 0x002A0548; // type:func // guess

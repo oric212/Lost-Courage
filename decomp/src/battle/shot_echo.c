@@ -271,7 +271,7 @@ void ShotEcho_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotFx_TellFighter(slot->req.side, slot);
@@ -381,7 +381,7 @@ void ShotEcho_Update(EftTask *task) {
 void ShotEcho_PostUpdate(EftTask *task) {
     ShotEchoWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

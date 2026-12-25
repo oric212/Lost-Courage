@@ -26,7 +26,7 @@ typedef struct {
     VuVec pos;     /* 0x280 */
 } FreeCam; /* 0x290 */
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 FreeCam *gFreeCam = NULL;
 
@@ -54,8 +54,8 @@ void FreeCam_InitCamera(Camera *camera) {
 
 void FreeCam_Reset(void) {
     FreeCam_InitCamera(&gFreeCam->camera);
-    sceVu0CopyVector(gFreeCam->target, D_00344BE0);
-    sceVu0CopyVector(gFreeCam->angle, D_00344BE0);
+    sceVu0CopyVector(gFreeCam->target, gVecZeroPoint);
+    sceVu0CopyVector(gFreeCam->angle, gVecZeroPoint);
     gFreeCam->dist = 10.0f;
     gFreeCam->minDist = 5.0f;
     gFreeCam->maxDist = 500.0f;

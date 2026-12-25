@@ -14,8 +14,8 @@ s32 Gsc_SkipConst(void); /* only if the next word is a value: 1 */
 void Gsc_Rewind(void);                      /* back to the first value */
 s8 Gsc_HasOption(s8 letter);               /* 1 if it is there; then its values are the next ones */
 s8 Gsc_FindOption(s8 letter, s32 idx);     /* the same for an option that stands there several times */
-s8 func_002A0100(s32 idx);                  /* the letter of the option with that number */
-s8 func_002A01A8(void);                     /* how many options */
+s8 Gsc_GetOption(s32 idx);                  /* the letter of the option with that number */
+s8 Gsc_CountOptions(void);                     /* how many options */
 s8 Gsc_CountOption(s8 letter);
 
 #endif

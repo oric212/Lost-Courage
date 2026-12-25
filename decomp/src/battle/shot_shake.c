@@ -52,8 +52,8 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_0020A068(s32 side);
-void func_00208B40(s32 side, f32 *move);
+f32 Side_GetCharge(s32 side);
+void Side_GetModelMove(s32 side, f32 *move);
 s32 Side_GetOther(s32 side); /* the other side */
 void Vec_TurnAround(f32 *out, f32 *v, f32 *axis, f32 angle);
 f32 asinf(f32 x); /* arc sine (guess) */
@@ -108,7 +108,7 @@ f32 ShotShake_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 s
     if (ahead > AIM_TIME_MAX) {
         ahead = AIM_TIME_MAX;
     }
-    func_00208B40(other, move);
+    Side_GetModelMove(other, move);
     Vec4_Scale(lead, move, ahead * 0.5f);
     Vec4_Add(target, target, lead);
     Vec4_Sub(diff, target, pos);
@@ -244,7 +244,7 @@ void ShotShake_Update(EftTask *task) {
     VuMtx mtx = { { 0.0f } };
     s32 isNext = 0;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotFx_TellFighter(slot->req.side, slot);
@@ -273,7 +273,7 @@ void ShotShake_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
             Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
@@ -392,7 +392,7 @@ void ShotShake_PostUpdate(EftTask *task) {
     ShotShakeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

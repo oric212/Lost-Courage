@@ -1,29 +1,57 @@
 // The states 8 to 0x10 of a fighter: flight, a walk, a jump, dashes.
-func_002289D0 = 0x002289D0; // type:func
-func_00228AC0 = 0x00228AC0; // type:func
-func_00229240 = 0x00229240; // type:func
-func_00229460 = 0x00229460; // type:func
-func_00229468 = 0x00229468; // type:func
-func_002294D8 = 0x002294D8; // type:func
-func_00229678 = 0x00229678; // type:func
-func_002298B0 = 0x002298B0; // type:func
-func_002298B8 = 0x002298B8; // type:func
-func_00229968 = 0x00229968; // type:func
-func_00229CE0 = 0x00229CE0; // type:func
-func_0022A128 = 0x0022A128; // type:func
-func_0022A130 = 0x0022A130; // type:func
-func_0022A178 = 0x0022A178; // type:func
-func_0022A2D8 = 0x0022A2D8; // type:func
-func_0022A380 = 0x0022A380; // type:func
-func_0022A388 = 0x0022A388; // type:func
-func_0022A3D8 = 0x0022A3D8; // type:func
-func_0022A568 = 0x0022A568; // type:func
-func_0022A5C8 = 0x0022A5C8; // type:func
-func_0022A5D0 = 0x0022A5D0; // type:func
-func_0022A6D0 = 0x0022A6D0; // type:func
-func_0022AE78 = 0x0022AE78; // type:func
-func_0022B210 = 0x0022B210; // type:func
-func_0022B218 = 0x0022B218; // type:func
-func_0022B3A8 = 0x0022B3A8; // type:func
-func_0022BBE0 = 0x0022BBE0; // type:func
-func_0022BEF8 = 0x0022BEF8; // type:func
+// State 8: asked for by Fighter_GetWish in place of 7 when a target is there and near (bit 1 of words 0 and 1).
+FighterTargetMove_Begin = 0x002289D0; // type:func // guess
+// Moves around the other fighter with its face to it, slower when it is close.
+FighterTargetMove_Update = 0x00228AC0; // type:func // guess
+// Every attack and wish; ends with the motion that stops.
+FighterTargetMove_GetNext = 0x00229240; // type:func // guess
+// Does nothing.
+FighterTargetMove_End = 0x00229460; // type:func // guess
+// State 9: motion 0x2B, off the ground.
+FighterJump_Begin = 0x00229468; // type:func // guess
+// Sets the speed upwards at the picture of CharaInfo_GetJumpFrame.
+FighterJump_Update = 0x002294D8; // type:func // guess
+// Jump attacks and shots, flight with button 4; then the fall 0xA.
+FighterJump_GetNext = 0x00229678; // type:func // guess
+// Does nothing.
+FighterJump_End = 0x002298B0; // type:func // guess
+// State 0xA: in the air without flight, motions 0x2C up, 0x2D down, 0x2E landing.
+FighterJumpFall_Begin = 0x002298B8; // type:func // guess
+// Lands when the ground is near, with dust and a sound; heavy characters shake the ground.
+FighterJumpFall_Update = 0x00229968; // type:func // guess
+// Jump attacks and shots, flight with button 4; ends with the landing.
+FighterJumpFall_GetNext = 0x00229CE0; // type:func // guess
+// Does nothing.
+FighterJumpFall_End = 0x0022A128; // type:func // guess
+// State 0xB: asked for by state 0x56 when it has thrown the other fighter up; flies after it.
+FighterLiftChase_Begin = 0x0022A130; // type:func // guess
+// Flies at the other fighter until it stands against something.
+FighterLiftChase_Update = 0x0022A178; // type:func // guess
+// Buttons ask for the row 0x59, the throw 0x7E or the hit 0x6D.
+FighterLiftChase_GetNext = 0x0022A2D8; // type:func // guess
+// Does nothing.
+FighterLiftChase_End = 0x0022A380; // type:func // guess
+// State 0xC: button 4 in the dash for characters that cannot rise freely (flag 0x1000), in place of the rise 0x11.
+FighterHighJump_Begin = 0x0022A388; // type:func // guess
+// Rises with speed 0x10, slower up to the end of the motion.
+FighterHighJump_Update = 0x0022A3D8; // type:func // guess
+// Ends with the motion.
+FighterHighJump_GetNext = 0x0022A568; // type:func // guess
+// Does nothing.
+FighterHighJump_End = 0x0022A5C8; // type:func // guess
+// States 0xD and 0xE: button 3; Fighter_GetDashWish picks 0xE at the other fighter and 0xD where the stick points.
+FighterShortDash_Begin = 0x0022A5D0; // type:func // guess
+// Dashes between the least and the longest time of Move_GetTime, then stops; button 3 brakes.
+FighterShortDash_Update = 0x0022A6D0; // type:func // guess
+// Dash attack 0x63, dash shots 0x8B and 0x8C, a new dash out of the brake motion 0x20.
+FighterShortDash_GetNext = 0x0022AE78; // type:func // guess
+// Does nothing.
+FighterShortDash_End = 0x0022B210; // type:func // guess
+// States 0xF and 0x10: buttons 7 and 3; 0x10 flies at the other fighter, 0xF where the stick points.
+FighterLongDash_Begin = 0x0022B218; // type:func // guess
+// Flies on as long as there is ki, with an aura; button 3 brakes.
+FighterLongDash_Update = 0x0022B3A8; // type:func // guess
+// 0x10 leads to the attacks 0x5E to 0x62 and 0x6E and to the dashes up and down.
+FighterLongDash_GetNext = 0x0022BBE0; // type:func // guess
+// Does nothing.
+FighterLongDash_End = 0x0022BEF8; // type:func // guess

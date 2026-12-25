@@ -23,16 +23,16 @@ typedef struct {
 s32 CharaBurst_StartGuard(f32 *pos, s32 side, s32 colorIdx, f32 scale, f32 *to, f32 *from);
 f32 Struggle_Start(f32 *pos, Effect *a, Effect *b);
 s32 Struggle_IsOn(void);
-s32 func_00202088(s32 side, Effect *effect);
-s32 func_002023D0(s32 side, Effect *effect);
-s32 func_00202630(s32 side, Effect *effect);
-s32 func_00202798(s32 side, Effect *effect);
-s32 func_002029C8(s32 side, Effect *effect);
-s32 func_00202AA8(s32 side, Effect *effect);
-s32 func_0020B158(void);
-void func_0020CD70(s32 side);
-void func_0020D048(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
-void func_0020D240(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
+s32 FighterHit_EvadeEffect(s32 side, Effect *effect);
+s32 FighterHit_DeflectEffect(s32 side, Effect *effect);
+s32 FighterHit_ReflectEffect(s32 side, Effect *effect);
+s32 FighterHit_AbsorbEffect(s32 side, Effect *effect);
+s32 FighterHit_GuardEffect(s32 side, Effect *effect);
+s32 FighterHit_TakeEffect(s32 side, Effect *effect);
+s32 Side_IsStageBetween(void);
+void Side_StartBeamStruggle(s32 side);
+void Side_ShakeViewNear(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
+void Side_ShakePadNear(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
 void Sound_PlayAt(f32 *pos, s32 id);
 s32 Fighter_Get(s32 side);
 void Fighter_SetBit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -222,7 +222,7 @@ s32 EffectHit_SphereVsChara(Chara *chara, EffectHit *hit) {
     }
     part = body->part;
     for (;; part++) {
-        if (ColSphere_VsMovingSphere(sphere, &part->sphere, hit->move, D_00344BE0, &time)) {
+        if (ColSphere_VsMovingSphere(sphere, &part->sphere, hit->move, gVecZeroPoint, &time)) {
             if (time <= 0.000001f || time >= 1.0f) {
                 if (ColSphere_VsSphere(sphere, &part->sphere)) {
                     sceVu0CopyVector(hit->pos, sphere->pos);
@@ -268,7 +268,7 @@ s32 EffectHit_BeamVsChara(Chara *chara, EffectHit *hit) {
     ColSphere_Set(&start, beam->from, beam->radius);
     part = body->part;
     for (;; part++) {
-        if (ColSphere_VsMovingSphere(&start, &part->sphere, hit->move, D_00344BE0, &time)) {
+        if (ColSphere_VsMovingSphere(&start, &part->sphere, hit->move, gVecZeroPoint, &time)) {
             if (time <= 0.000001f || time >= 1.0f) {
                 if (ColSphere_VsSphere(&start, &part->sphere)) {
                     sceVu0CopyVector(hit->pos, start.pos);
@@ -305,11 +305,11 @@ s32 EffectHit_NoneVsChara(Chara *chara, EffectHit *hit) {
 }
 
 void EffectHit_HitChara(Effect *effect, s32 side, s32 idx) {
-    if (func_002029C8(side, effect)) {
+    if (FighterHit_GuardEffect(side, effect)) {
         if (EftHit_RearmImpact(effect)) {
             EftHit_SetTaskFlag(idx, 2, effect->hit.contact);
         }
-    } else if (func_00202AA8(side, effect)) {
+    } else if (FighterHit_TakeEffect(side, effect)) {
         if (EftHit_RearmImpact(effect)) {
             EftHit_SetTaskFlag(idx, 1, effect->hit.contact);
         }
@@ -336,7 +336,7 @@ void EffectHit_HitCharaMulti(Effect *effect, s32 side, s32 idx) {
         if (!EftHit_HasDefFlag20(effect)) {
             EftHit_SetTaskFlag(idx, 0x8000, effect->hit.contact);
         }
-    } else if (func_002029C8(side, effect)) {
+    } else if (FighterHit_GuardEffect(side, effect)) {
         EftHit_IncHitCount(effect);
         EftHit_SetCountA(effect, 0);
         if (!EftHit_HasDefFlag20(effect)) {
@@ -345,7 +345,7 @@ void EffectHit_HitCharaMulti(Effect *effect, s32 side, s32 idx) {
         if (EftHit_RearmImpact(effect)) {
             EftHit_SetTaskFlag(idx, 2, effect->hit.contact);
         }
-    } else if (func_00202AA8(side, effect)) {
+    } else if (FighterHit_TakeEffect(side, effect)) {
         EftHit_IncHitCount(effect);
         EftHit_SetCountA(effect, 0);
         if (!EftHit_HasDefFlag20(effect)) {
@@ -377,16 +377,16 @@ void EffectHit_CharaPass(void) {
 
                 if (isNear) {
                     work->effect[i].hit.flags |= 2;
-                    if (func_00202088(side, effect)) {
+                    if (FighterHit_EvadeEffect(side, effect)) {
                         continue;
                     }
-                    if (func_002023D0(side, effect)) {
+                    if (FighterHit_DeflectEffect(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x40, work->effect[i].hit.contact);
                         CharaBurst_StartGuard(work->effect[i].hit.contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
-                    } else if (func_00202630(side, effect)) {
+                    } else if (FighterHit_ReflectEffect(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x80, contact);
                         CharaBurst_StartGuard(contact, side, effect->unk4, 1.0f, effect->pos, effect->prevPos);
-                    } else if (func_00202798(side, effect)) {
+                    } else if (FighterHit_AbsorbEffect(side, effect)) {
                         EftHit_SetTaskFlag(i, 0x20, contact);
                     } else if (EftHit_IsMultiHit(effect)) {
                         EffectHit_HitCharaMulti(effect, side, i);
@@ -579,15 +579,15 @@ void EffectHit_ClashPass(void) {
                                 EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                             }
                             if (result & 4) {
-                                if (func_0020B158()) {
+                                if (Side_IsStageBetween()) {
                                     EftHit_SetTaskFlag(i, 8, work->effect[i].hit.pos);
                                     EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                                 } else if (BattleState_GetPhase() >= 4) {
                                     EftHit_SetTaskFlag(i, 8, work->effect[i].hit.pos);
                                     EftHit_SetTaskFlag(j, 8, work->effect[j].hit.pos);
                                 } else {
-                                    func_0020CD70(0);
-                                    func_0020CD70(1);
+                                    Side_StartBeamStruggle(0);
+                                    Side_StartBeamStruggle(1);
                                     if (!Struggle_IsOn()) {
                                         EftHit_SetTaskFlag(i, 0x100, work->effect[i].hit.pos);
                                         EftHit_SetTaskFlag(j, 0x100, work->effect[j].hit.pos);
@@ -753,8 +753,8 @@ void EffectHit_StagePass(void) {
                     EftHit_NotifyBlastTask(i, &effect->hit.tri);
                     EffectHit_PlayStageSound(effect);
                     if (effect->type == 1) {
-                        func_0020D048(effect->pos, 100.0f, 1500.0f, 3.0f, 0.5f);
-                        func_0020D240(effect->pos, 100.0f, 1000.0f, 1.0f, 0.3f);
+                        Side_ShakeViewNear(effect->pos, 100.0f, 1500.0f, 3.0f, 0.5f);
+                        Side_ShakePadNear(effect->pos, 100.0f, 1000.0f, 1.0f, 0.3f);
                     }
                 }
             }

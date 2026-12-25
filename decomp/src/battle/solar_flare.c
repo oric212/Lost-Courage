@@ -114,7 +114,7 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void TexSet_Read16(FxTexD *tex, void *file);
-void func_001F3E78(FxTexA *tex, void *file);
+void TexSet_Read4(FxTexA *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_SetRest(EftTask *task, f32 time);
@@ -129,8 +129,8 @@ void PicRef_SetStopKind(s32 *model, s32 isOn);
 void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020A218(s32 side, u64 mask);
-s32 func_0020B498(s32 side); /* the target (guess) */
+s32 Side_HasMotionMark(s32 side, u64 mask);
+s32 Side_GetModelView(s32 side); /* the target (guess) */
 void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
 EftTask *ScreenFlash_Add(FlashParam *param);
 s32 ScreenFlash_GetPhase(EftTask *task);
@@ -245,7 +245,7 @@ void SolarFlareSet_Init(EftTask *task, void *param) {
     files->ringDesc = (RingDesc *)BtlScene_GetCommonEntry(FILE_RING_DESC);
     files->ringColor = (RingColor *)BtlScene_GetCommonEntry(FILE_RING_COLOR);
     files->rayTexFile = BtlScene_GetCommonEntry(FILE_RAY_TEX);
-    func_001F3E78(&files->rayTex, files->rayTexFile);
+    TexSet_Read4(&files->rayTex, files->rayTexFile);
     files->rayTable = (RayTable *)BtlScene_GetCommonEntry(FILE_RAY_TABLE);
     TexSet_Read(&gSolarFlareSet->star, BtlScene_GetCommonEntry(FILE_STAR_TEX));
     gSolarFlareSet->group = EftTask_MakeGroup(task, 1, sizeof(SolarFlare));
@@ -285,15 +285,15 @@ void SolarFlare_UpdateFight(EftTask *task) {
     if (BtlScene_IsTimeStopped()) {
         return;
     }
-    target = func_0020B498(flare->side);
+    target = Side_GetModelView(flare->side);
     if (target != -1) {
         flare->flags &= ~FLARE_AT_TARGET;
-        if (func_0020A218(target, BIT_FLARE)) {
+        if (Side_HasMotionMark(target, BIT_FLARE)) {
             flare->target = target;
             flare->flags |= FLARE_AT_TARGET;
         }
     }
-    if (func_0020A218(flare->side, BIT_FLARE) || (flare->flags & FLARE_AT_TARGET)) {
+    if (Side_HasMotionMark(flare->side, BIT_FLARE) || (flare->flags & FLARE_AT_TARGET)) {
         VuVec pos;
         VuVec mid;
         VuMtx eye;

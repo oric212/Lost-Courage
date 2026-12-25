@@ -83,15 +83,15 @@ extern List gGscFreeThreads __attribute__((aligned(16)));
 GscFunc Gsc_FindCmd(s32 id);
 s32 Gsc_GetIdGroup(s32 id);
 void *Gsc_FindPart(void *file, s32 id, s32 a);
-s32 func_002A02B8(s32 group);
-s32 func_002A02C0(s32 group, s32 num);
-GscWord *func_002A02E0(GscWord *cmd);  /* the command behind it */
-GscScript *func_002A03F0(void);        /* a free script */
-void func_002A0410(GscScript *script); /* is loaded now */
-void func_002A0450(GscScript *script); /* is free again, with its threads */
-GscThread *func_002A04E8(void);        /* a free thread */
-void func_002A0508(GscThread *thread); /* runs now */
-void func_002A0548(GscThread *thread); /* is free again */
+s32 Gsc_MakeGroup(s32 group);
+s32 Gsc_MakeId(s32 group, s32 num);
+GscWord *Gsc_GetNextCmd(GscWord *cmd);  /* the command behind it */
+GscScript *Gsc_GetFreeScript(void);        /* a free script */
+void Gsc_UseScript(GscScript *script); /* is loaded now */
+void Gsc_FreeScript(GscScript *script); /* is free again, with its threads */
+GscThread *Gsc_GetFreeThread(void);        /* a free thread */
+void Gsc_UseThread(GscThread *thread); /* runs now */
+void Gsc_FreeThread(GscThread *thread); /* is free again */
 
 void GscThread_Run(GscThread *thread);
 GscScript *Gsc_FindScript(s32 id);
@@ -215,7 +215,7 @@ void GscThread_Run(GscThread *thread) {
         cmd = thread->cmd;
         switch ((s32)GSC_KIND(cmd)) {
             case GSC_END:
-                func_002A0548(thread);
+                Gsc_FreeThread(thread);
                 goesOn = 0;
                 break;
             case GSC_FORK:
@@ -246,7 +246,7 @@ void GscThread_Run(GscThread *thread) {
                 }
                 if (isOver || GscThread_Call(thread, func, GSC_CALL_STEP)) {
                     GscThread_Call(thread, func, GSC_CALL_END);
-                    thread->cmd = func_002A02E0(thread->cmd);
+                    thread->cmd = Gsc_GetNextCmd(thread->cmd);
                     thread->flags = 0;
                     thread->time = 0;
                 } else {
@@ -262,12 +262,12 @@ INCLUDE_ASM("asm/nonmatchings/game/gsc", GscThread_Run);
 #endif
 
 s32 Gsc_Load(void *file) {
-    GscScript *script = func_002A03F0();
+    GscScript *script = Gsc_GetFreeScript();
     GscPart *part;
     u8 *end;
     u8 *end2;
 
-    script->id = func_002A02B8(gGscLoadNum);
+    script->id = Gsc_MakeGroup(gGscLoadNum);
     script->startNum = 0;
     gGscLoadNum++;
     script->file = file;
@@ -281,7 +281,7 @@ s32 Gsc_Load(void *file) {
     end2 += part->dataOfs;
     part = (GscPart *)(end2 + sizeof(GscPart));
     script->consts = part;
-    func_002A0410(script);
+    Gsc_UseScript(script);
     return script->id;
 }
 
@@ -289,7 +289,7 @@ void Gsc_Unload(s32 id) {
     GscScript *script = Gsc_FindScript(id);
 
     if (script != NULL) {
-        func_002A0450(script);
+        Gsc_FreeScript(script);
     }
 }
 
@@ -353,10 +353,10 @@ s32 Gsc_StartFirst(s32 script) {
 
 s32 Gsc_Start(s32 scriptId, s32 part) {
     GscScript *script = Gsc_FindScript(scriptId);
-    GscThread *thread = func_002A04E8();
+    GscThread *thread = Gsc_GetFreeThread();
 
     thread->part = part;
-    thread->id = func_002A02C0(scriptId, script->startNum);
+    thread->id = Gsc_MakeId(scriptId, script->startNum);
     script->startNum++;
     thread->consts = script->consts;
     thread->cmd = Gsc_FindPart(script->code, part, 1);
@@ -364,7 +364,7 @@ s32 Gsc_Start(s32 scriptId, s32 part) {
     thread->flags = 0;
     thread->time = 0;
     thread->child = 0;
-    func_002A0508(thread);
+    Gsc_UseThread(thread);
     return thread->id;
 }
 
@@ -372,7 +372,7 @@ void Gsc_Stop(s32 id) {
     GscThread *thread = Gsc_FindThread(id);
 
     if (thread != NULL) {
-        func_002A0548(thread);
+        Gsc_FreeThread(thread);
     }
 }
 
@@ -446,7 +446,7 @@ void Gsc_PrintScript(GscScript *script) {
         cmd = (GscWord *)PART_DATA(part);
         while (GSC_KIND(cmd) != GSC_END) {
             Gsc_PrintCmd(cmd, consts);
-            cmd = func_002A02E0(cmd);
+            cmd = Gsc_GetNextCmd(cmd);
         }
         part = GscPart_GetNext(part);
     }
@@ -464,7 +464,7 @@ void Gsc_PrintCmds(GscScript *script, s32 id) {
             if (GSC_KIND(cmd) == GSC_CMD && cmd->h.id == id) {
                 Gsc_PrintCmd(cmd, consts);
             }
-            cmd = func_002A02E0(cmd);
+            cmd = Gsc_GetNextCmd(cmd);
         }
         part = GscPart_GetNext(part);
     }

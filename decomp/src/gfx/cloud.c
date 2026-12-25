@@ -135,11 +135,11 @@ void Cloud_Draw(void) {
         mtx[3][1] = 0.0f;
         mtx[3][2] = 0.0f;
     }
-    func_001EC3A0(&gCloud->model, 1);
+    EftModel_SetClamp(&gCloud->model, 1);
     EftModel_SetRange(&gCloud->model, gCloud->range);
     EftModel_SetScroll(&gCloud->model, gCloud->s, gCloud->t);
     EftModel_SetMtx(&gCloud->model, mtx);
-    func_001EC488(&gCloud->model, 1);
+    EftModel_Write(&gCloud->model, 1);
 }
 
 /* Puts the pictures one behind the other and writes their places into the registers. */
@@ -201,5 +201,5 @@ void Cloud_Load(void) {
     TexSet_Read(&gCloud->tex, tex);
     EftModel_Init(&gCloud->model, data);
     EftModel_SetTex(&gCloud->model, &gCloud->tex);
-    func_001EC378(&gCloud->model, 1);
+    EftModel_SetClip(&gCloud->model, 1);
 }

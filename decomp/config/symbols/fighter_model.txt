@@ -1,11 +1,21 @@
 // The model that a fighter carries besides its own (guess).
-func_00206E60 = 0x00206E60; // type:func
-func_00206EA0 = 0x00206EA0; // type:func
-func_00206F18 = 0x00206F18; // type:func
-func_00206F90 = 0x00206F90; // type:func
-func_00206FE0 = 0x00206FE0; // type:func
-func_00207068 = 0x00207068; // type:func
-func_002070D8 = 0x002070D8; // type:func
-func_00207158 = 0x00207158; // type:func
-func_002071B0 = 0x002071B0; // type:func
-func_00207208 = 0x00207208; // type:func
+// Remembers the loaded model of the scene (modelIdx) as the one that the fighter uses besides its own.
+FighterModel_Set = 0x00206E60; // type:func // guess
+// Frees this model and its files, clears the fields.
+FighterModel_Free = 0x00206EA0; // type:func // guess
+// Puts it at the fighter's place and calculates its pose, in each picture.
+FighterModel_Update = 0x00206F18; // type:func // guess
+// FighterFx_UpdateChara for this model.
+FighterModel_UpdateFx = 0x00206F90; // type:func // guess
+// Gives it a motion of its files (433 and up); hides it when there is none.
+FighterModel_SetMotion = 0x00206FE0; // type:func // guess
+// Moves its motion on by its speed; 1 at the end.
+FighterModel_StepMotion = 0x00207068; // type:func // guess
+// Copies place and angles into it.
+FighterModel_SetPlace = 0x002070D8; // type:func // guess
+// Draw flag 2, which every pass of chara_draw.c asks for.
+FighterModel_SetShown = 0x00207158; // type:func // guess
+// Draw flag 0x10, which the pass between CharaReg_BeginShadow asks for in chara_draw.c.
+FighterModel_SetShadow = 0x002071B0; // type:func // guess
+// CharaFace_Set with kind 2 and a voice line, as Fighter_UpdateVoice does for the fighter.
+FighterModel_SetMouth = 0x00207208; // type:func // guess

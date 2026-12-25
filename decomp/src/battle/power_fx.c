@@ -164,16 +164,16 @@ typedef struct {
     void *color;
 } LightParam; /* 0x40 */
 
-s32 func_001264F0(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3F28(FxTexB *tex, void *file);
+void TexSet_Read8(FxTexB *tex, void *file);
 void TexSet_Read16(FxTexD *tex, void *file);
 f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020AC98(s32 side);
-s32 func_0020AD28(s32 side);
+s32 Side_IsChargingKi(s32 side);
+s32 Side_IsKiBursting(s32 side);
 void WarpRing_Add(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 void *Jet_Create(JetParam *param);
 void Jet_Stop(void *task);
@@ -223,7 +223,7 @@ s32 PowerFx_IsWanted(s32 side) {
     if (BtlScene_IsWholeScreen()) {
         isWanted = scene->v.isOn;
     } else {
-        isWanted = func_0020AC98(side);
+        isWanted = Side_IsChargingKi(side);
     }
     return isWanted;
 }
@@ -235,7 +235,7 @@ s32 PowerFx_IsBurstWanted(s32 side) {
     if (BtlScene_IsWholeScreen()) {
         isWanted = scene->v.isBurst;
     } else {
-        isWanted = func_0020AD28(side);
+        isWanted = Side_IsKiBursting(side);
     }
     return isWanted;
 }
@@ -352,7 +352,7 @@ void PowerFx_Update(EftTask *task) {
     s32 isAlive = 0;
     s32 i;
 
-    if (!func_001264F0(work->side)) {
+    if (!BtlScene_IsSideStopped(work->side)) {
         kind = &files->kind[work->kind];
         Side_GetNodePos(work->side, work->pos, NODE_BODY);
         Side_GetNodePos(work->side, work->rootPos, NODE_ROOT);
@@ -478,7 +478,7 @@ void PowerFxSet_Init(EftTask *task, void *param) {
     files->data = (PowerData *)BtlScene_GetCommonEntry(FILE_DATA);
     kind = &files->kind[0];
     kind->jet.texFile = BtlScene_GetCommonEntry(0x3E);
-    func_001F3F28(&kind->jet.tex, kind->jet.texFile);
+    TexSet_Read8(&kind->jet.tex, kind->jet.texFile);
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(0x3F);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(0x40);
     kind->ring.texFile = BtlScene_GetCommonEntry(0x3B);
@@ -497,7 +497,7 @@ void PowerFxSet_Init(EftTask *task, void *param) {
     kind->lightColor = BtlScene_GetCommonEntry(0x3A);
     kind = &files->kind[1];
     kind->jet.texFile = BtlScene_GetCommonEntry(0x47);
-    func_001F3F28(&kind->jet.tex, kind->jet.texFile);
+    TexSet_Read8(&kind->jet.tex, kind->jet.texFile);
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(0x48);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(0x49);
     kind->ring.texFile = BtlScene_GetCommonEntry(0x44);
@@ -541,7 +541,7 @@ void PowerFxSet_Update(EftTask *task) {
         return;
     }
     for (i = 0; i < gPowerFx->charNum; i++) {
-        if (func_0020AC98(i) == 1 && !gPowerFx->isOn[i]) {
+        if (Side_IsChargingKi(i) == 1 && !gPowerFx->isOn[i]) {
             PowerParam param;
 
             param.side = i;

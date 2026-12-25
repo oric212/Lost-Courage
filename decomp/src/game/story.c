@@ -154,7 +154,7 @@ void PostFx_Init(void);
 void PostFx_Term(void);
 void PostFx_Update(void);
 void PostFx_DrawStage(void);
-void func_002810B0(void);
+void PostFx_UpdateFade(void);
 void PostFx_DrawViews(void);
 void PostFx_DrawLast(void);
 void Curtain_Reset(void);
@@ -187,7 +187,7 @@ void TaskQueue_Term(void);
 void TaskQueue_Add(void *task, s32 (*func)(), s32 a);
 s32 rand(void);
 
-extern VuVec D_00344BE0;
+extern VuVec gVecZeroPoint;
 extern s32 gDemoCmds[]; /* the commands of the scripts */
 
 void Story_FreeScene(void);
@@ -335,7 +335,7 @@ void StoryMap_MakeMtx(VuMtx out, VuMtx view, f32 *pos, f32 zoom, f32 scale, f32 
         angle[1] = 0.0f;
         angle[2] = 0.0f;
         angle[3] = 0.0f;
-        Cur_MoveTurn(D_00344BE0, angle);
+        Cur_MoveTurn(gVecZeroPoint, angle);
     }
     if (pos != NULL) {
         move[0] = -pos[0];
@@ -1139,7 +1139,7 @@ void Story_RunScene(void) {
         CharaDraw_Update();
         CharaDraw_SetViews(0, -1, 0.0f);
         CharaDraw_Draw(0);
-        func_002810B0();
+        PostFx_UpdateFade();
         if (Stage_IsUsed()) {
             BtlScene_Draw(1);
             Packet_Send();

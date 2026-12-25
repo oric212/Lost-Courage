@@ -156,7 +156,7 @@ void PostFx_DrawStage(void) {
     FxFade_Draw(&gPostFx->fade);
 }
 
-void func_002810B0(void) {
+void PostFx_UpdateFade(void) {
     if (!gPostFx->isOff) {
         func_00282260(&gPostFx->fade);
     }

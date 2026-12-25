@@ -13,7 +13,7 @@ typedef struct {
     s32 num;
     s32 enemy[5]; /* in the table of UltimateEnemy */
     s32 bgm;   /* 0x18: from 1 on */
-    s32 stage; /* for func_0024AF50 */
+    s32 stage; /* for StageList_GetStage */
 } UltimateTeam; /* 0x20 */
 
 typedef struct {
@@ -63,8 +63,8 @@ typedef struct {
 s32 UltimateSave_Run(s32 part);
 s32 UltimateRating_Run(s32 part);
 s32 UltimateClimb_Run(s32 part);
-s32 func_0024AF50(u32 idx);
-s32 func_0024B7F0(s32 n);
+s32 StageList_GetStage(u32 idx);
+s32 Chara_GetHealthBonus(s32 n);
 u64 Items_AddParamsById(Item *item, ItemParam *param, s32 *slot, s32 *value, s32 max);
 void ScreenText_DrawNumber(Movie *movie, MovieRef *ref, s32 dx, s32 dy, s32 value, s32 align);
 
@@ -94,7 +94,7 @@ void ScreenText_DrawNumber(Movie *movie, MovieRef *ref, s32 dx, s32 dy, s32 valu
                     if (ULTIMATE.flags & bit) {                                                                      \
                         flags = Items_AddParams((work)->item, (work)->param, gSaveData->chara[ULTIMATE.idx[j]].item, \
                                                 value, 20);                                                          \
-                        health = info[ULTIMATE.chara[j]].unk0 + func_0024B7F0(value[0]);                             \
+                        health = info[ULTIMATE.chara[j]].unk0 + Chara_GetHealthBonus(value[0]);                             \
                     } else {                                                                                         \
                         flags = 0;                                                                                   \
                         for (k = 0; k < 8; k++) {                                                                    \
@@ -114,7 +114,7 @@ void ScreenText_DrawNumber(Movie *movie, MovieRef *ref, s32 dx, s32 dy, s32 valu
                                                                                                                      \
                     flags = Items_AddParamsById((work)->item, (work)->param, enemy->level[ULTIMATE.level].item,      \
                                                 value, 125);                                                         \
-                    health = info[enemy->chara].unk0 + func_0024B7F0(value[0]);                                      \
+                    health = info[enemy->chara].unk0 + Chara_GetHealthBonus(value[0]);                                      \
                     (work)->exp += Items_SumParams(value);                                                           \
                     chara = enemy->chara * 9 + enemy->color;                                                         \
                     Battle_SetMember(&Battle_GetSide(1)->member[j], chara, 0, enemy->level[ULTIMATE.level].unk0,     \
@@ -125,7 +125,7 @@ void ScreenText_DrawNumber(Movie *movie, MovieRef *ref, s32 dx, s32 dy, s32 valu
             }                                                                                                        \
         }                                                                                                            \
         Battle_SetSetup(2, team->bgm - 1, 0, 1, (work)->course[ULTIMATE.course].kind == COURSE_SINGLE ? 2 : 0,       \
-                        func_0024AF50(team->stage));                                                                 \
+                        StageList_GetStage(team->stage));                                                                 \
     }
 
 #endif

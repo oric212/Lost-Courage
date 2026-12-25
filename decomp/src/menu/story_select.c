@@ -101,8 +101,8 @@ StorySelect *gStorySelect = NULL;
 #define CUR_STORY (gStorySelect->story[gStorySelect->cursor])
 #define PLAY_LINE() ScreenVoice_Play(gStorySelect->voices, 0x33FA, 0x3813, 0, gStorySelect->line)
 
-s32 func_0024B3D8(u32 idx); /* number of the story's chapters, plus 1 */
-s32 func_0024B468(u32 idx); /* where they begin in gSaveData->cleared */
+s32 StoryList_GetChapterNum(u32 idx); /* number of the story's chapters, plus 1 */
+s32 StoryList_GetFirstChapter(u32 idx); /* where they begin in gSaveData->cleared */
 s64 func_00339410(void);
 s32 sprintf(char *buf, const char *format, ...);
 void Sound_Update(void);
@@ -357,12 +357,12 @@ void StorySelect_Init(s32 part) {
     for (i = 0; i < STORIES; i++) {
         if (i != STORY_NO_CHAPTERS) {
             gStorySelect->chapterNum[i] = 1;
-            for (j = 0; j < func_0024B3D8(i) - 1; j++) {
+            for (j = 0; j < StoryList_GetChapterNum(i) - 1; j++) {
                 if (gSaveData->cleared[first + j]) {
                     gStorySelect->chapterNum[i]++;
                 }
             }
-            first += func_0024B3D8(i);
+            first += StoryList_GetChapterNum(i);
         }
     }
     gStorySelect->chapter[CUR_STORY] = gGameWork->unk2C.chapter;
@@ -512,7 +512,7 @@ void StorySelect_Draw(void) {
 
             sprintf(name, "mc_da4_cleamark_%d", i);
             Movie_FindClip(movie, name, &ref);
-            mark = gSaveData->cleared[func_0024B468(CUR_STORY) + gStorySelect->chapterTop[CUR_STORY] + i];
+            mark = gSaveData->cleared[StoryList_GetFirstChapter(CUR_STORY) + gStorySelect->chapterTop[CUR_STORY] + i];
             if (mark) {
                 rect.top = (mark - 1) / 2 * 32;
                 rect.left = (mark - 1) % 2 * 32;
@@ -581,7 +581,7 @@ void StorySelect_Draw(void) {
         Movie_FindClip(movie, "mc_da_5_dummy", &ref);
         StorySelect_DrawName(movie, &ref, levelPos.x + 6, levelPos.y, gStorySelect->names,
                              gStorySelect->nameFirst + gStorySelect->chapter[CUR_STORY], 0, 0xFEE33280, 0x40);
-        mark = gSaveData->cleared[func_0024B468(CUR_STORY) + gStorySelect->chapter[CUR_STORY]];
+        mark = gSaveData->cleared[StoryList_GetFirstChapter(CUR_STORY) + gStorySelect->chapter[CUR_STORY]];
         Movie_FindClip(movie, "mc_da5_cleamark", &ref);
         if (mark) {
             rect.top = (mark - 1) / 2 * 32;

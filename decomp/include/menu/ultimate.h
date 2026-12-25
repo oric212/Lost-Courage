@@ -87,7 +87,7 @@ typedef struct {
 #define ULTIMATE_GAME ((UltimateGame *)gGameWork)
 
 typedef struct {
-    s32 goal; /* what has to be done before the course is open: func_0024B598 */
+    s32 goal; /* what has to be done before the course is open: ScreenGoal_IsDone */
     s32 stage;
     s32 battles; /* 8 */
     s32 kind;
@@ -135,7 +135,7 @@ typedef struct {
 #define VOICE_IS_OVER 5 /* Voice_GetStat */
 
 s32 sprintf(char *dst, const char *format, ...); /* sprintf */
-s32 func_0024B598(UltimateCourse *course, s32 idx);   /* whether a course is open */
+s32 ScreenGoal_IsDone(UltimateCourse *course, s32 idx);   /* whether a course is open */
 void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);
 void ScreenVoice_Stop(void);
 void ScreenMouth_Update(Movie *movie, MovieRef *ref, s32 *frame, s32 first);

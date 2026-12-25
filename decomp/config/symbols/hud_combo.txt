@@ -8,9 +8,10 @@ HudMessage_Update = 0x00111690; // type:func // guess
 HudMessage_Start = 0x00111A98; // type:func // guess
 HudMessage_Draw = 0x00111B10; // type:func // guess
 HudMessage_Run = 0x00111B50; // type:func // guess
-// Five digits; its number (func_0020B6E0) is shown for the side that attacks.
+// Five digits; its number (Side_GetShownDamage) is shown for the side that attacks.
 HudCombo_DrawDamage = 0x00111D00; // type:func // guess
-// Two digits, from two on; its number is func_0020B720.
+// Two digits, from two on; its number is Side_GetHits.
 HudCombo_DrawHits = 0x00111FE8; // type:func // guess
-HudCombo_DrawUnk8 = 0x001122D8; // type:func // guess
+// The number of button presses while two attacks clash (state 0xE4).
+HudCombo_DrawPresses = 0x001122D8; // type:func // guess
 HudCombo_Run = 0x001125B0; // type:func // guess

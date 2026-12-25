@@ -240,16 +240,16 @@ void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
 void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
-void func_001F3738(EftTask *task, s32 flags);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
 u64 EftTex_AddImage(FxTexD *tex, s32 arg1, s32 arg2);
 s32 EftTex_AddClut(TexEntry *entry);
-void func_001F3F28(FxTexB *tex, void *file);
+void TexSet_Read8(FxTexB *tex, void *file);
 void TexSet_Read16(FxTexD *tex, void *file);
-s32 func_00207EC0(s32 side);
+s32 Side_GetCharaId(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_00209D78(s16 side, f32 *dir);
-s32 func_0020A440(s32 side); /* sees the other side */
-s32 func_0020A540(s32 side);
+void Side_GetDeflectDir(s16 side, f32 *dir);
+s32 Side_IsLockedOn(s32 side); /* sees the other side */
+s32 Side_IsCharaChanging(s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 side);
 void *Jet_Create(JetParam *param);
 void Jet_Stop(void *task);
@@ -405,12 +405,12 @@ void KiBlast_TurnBack(EftTask *task, KiBlastWork *work) {
 
     Vec3_Lerp(work->pos, task->pos, work->prevPos, 0.7f);
     if (task->hit & HIT_TURNED_BACK) {
-        func_00209D78(work->blast.side ^ 1, dir);
+        Side_GetDeflectDir(work->blast.side ^ 1, dir);
         Vec4_Copy(work->dir, dir);
         work->blast.side ^= 1;
         work->flags = (work->flags & ~BLAST_AIMS) | BLAST_TURNED_BACK;
     } else if (task->hit & HIT_REFLECTED) {
-        func_00209D78(work->blast.side ^ 1, dir);
+        Side_GetDeflectDir(work->blast.side ^ 1, dir);
         Vec4_Copy(work->dir, dir);
         work->blast.side ^= 1;
         work->time = work->blast.time;
@@ -489,7 +489,7 @@ void KiBlast_Init(EftTask *task, void *arg) {
     work->color = param->color;
     work->sprite = 0;
     work->modelIdx = 0;
-    if (func_0020A440(work->blast.side)) {
+    if (Side_IsLockedOn(work->blast.side)) {
         work->flags |= BLAST_AIMS;
     }
     for (i = 0; i < MODEL_NUM; i++) {
@@ -527,7 +527,7 @@ void KiBlast_Init(EftTask *task, void *arg) {
             work->parts |= PART_RING;
             break;
     }
-    if ((gBattle->flags & BATTLE_FLAG_2) && func_00207EC0(work->blast.side) == 0x42 &&
+    if ((gBattle->flags & BATTLE_FLAG_2) && Side_GetCharaId(work->blast.side) == 0x42 &&
         (work->flags & BLAST_IS_MODEL)) {
         work->parts &= ~PART_JET;
     }
@@ -642,7 +642,7 @@ void KiBlast_Init(EftTask *task, void *arg) {
         Swarm_SetDelay(work->ring, 3.0f);
         Swarm_SetKind(work->ring, 0);
     }
-    func_001F3738(task, 0x2000);
+    EftTask_SetResetKind(task, 0x2000);
 }
 
 void KiBlast_Term(EftTask *task) {
@@ -660,14 +660,14 @@ void KiBlast_Update(EftTask *task) {
     KiBlastWork *work = task->work;
     EffectBlast *blast = &work->blast;
 
-    if (func_0020A540(blast->side)) {
+    if (Side_IsCharaChanging(blast->side)) {
         work->flags |= BLAST_FREED;
     }
     if (work->flags & BLAST_FREED) {
         if (!(work->flags & BLAST_OVER)) {
             work->flags |= BLAST_OVER;
         }
-    } else if (!((s32 (*)(void))func_00126528)()) {
+    } else if (!((s32 (*)(void))BtlScene_IsAnyStopped)()) {
         if (blast->isTied) {
             Side_GetNodePos(blast->side, work->from, blast->node);
         }
@@ -858,7 +858,7 @@ void KiBlastSet_Init(EftTask *task, void *param) {
     files->trailColor = (TrailColor *)BtlScene_GetCommonEntry(0xC9);
     for (i = 0; i < JET_NUM; i++) {
         files->jet[i].texFile = BtlScene_GetCommonEntry(0xDE + i);
-        func_001F3F28(&files->jet[i].tex, files->jet[i].texFile);
+        TexSet_Read8(&files->jet[i].tex, files->jet[i].texFile);
         files->jetDesc[i] = (JetDesc *)BtlScene_GetCommonEntry(0xE1 + i);
         files->jetColor[i] = (JetColor *)BtlScene_GetCommonEntry(0xE4 + i);
     }

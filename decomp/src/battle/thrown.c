@@ -114,13 +114,13 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
-void func_001EC368(EftModel *model, s32 value);
+void EftModel_SetLayer(EftModel *model, s32 value);
 void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
 u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
 u64 EftTex_AddClut(TexEntry *entry);
-s32 func_0020A440(s32 side); /* sees the other side */
-s32 func_0020A540(s32 side);
+s32 Side_IsLockedOn(s32 side); /* sees the other side */
+s32 Side_IsCharaChanging(s32 side);
 f32 asinf(f32 x); /* arc sine */
 
 void Thrown_Update(EftTask *task);
@@ -151,7 +151,7 @@ void ThrownSet_Init(EftTask *task, void *param) {
     TexSet_Read(&gThrown->tex, gThrown->texFile);
     EftModel_Init(&gThrown->model, gThrown->modelFile);
     EftModel_SetTex(&gThrown->model, &gThrown->tex);
-    func_001EC370(&gThrown->model, 0);
+    EftModel_SetFrame(&gThrown->model, 0);
     gThrown->group = EftTask_MakeGroup(task, THROWN_MAX, sizeof(ThrownWork));
 }
 
@@ -226,10 +226,10 @@ void Thrown_Init(EftTask *task, void *arg) {
 void Thrown_Update(EftTask *task) {
     ThrownWork *work = task->work;
     s32 isShown = 0;
-    s32 isPaused = func_00126528((s32)task); /* the side belongs there */
+    s32 isPaused = BtlScene_IsAnyStopped((s32)task); /* the side belongs there */
 
     if (!(work->flags & THROWN_IS_SHOT)) {
-        if (func_0020A540(work->side) && !(work->flags & THROWN_OVER)) {
+        if (Side_IsCharaChanging(work->side) && !(work->flags & THROWN_OVER)) {
             work->flags |= THROWN_OVER;
         }
     }
@@ -284,7 +284,7 @@ void Thrown_Update(EftTask *task) {
 void Thrown_PostUpdate(EftTask *task) {
     ThrownWork *work = task->work;
 
-    if (func_001264F0(work->side)) {
+    if (BtlScene_IsSideStopped(work->side)) {
         return;
     }
     if ((u16)task->result & 1) {
@@ -304,7 +304,7 @@ void Thrown_PostUpdate(EftTask *task) {
 void Thrown_Draw(EftTask *task) {
     ThrownWork *work = task->work;
 
-    func_001EC368(&work->model, 1);
+    EftModel_SetLayer(&work->model, 1);
     EftModel_SetColor(&work->model, work->color[0], work->color[1], work->color[2], work->color[3]);
     if (!(work->flags & THROWN_OVER)) {
         EftModel_Draw(&work->model);
@@ -351,7 +351,7 @@ void Thrown_Move(ThrownWork *work) {
         work->scale += work->scaleStep2;
     }
     Vec4_Clamp(work->color, work->color, 0.0f, 255.0f);
-    if (work->blast.turn > 0.0f && func_0020A440(work->side)) {
+    if (work->blast.turn > 0.0f && Side_IsLockedOn(work->side)) {
         EftAim_TurnTo(work->dir, work->pos, work->dir, work->blast.side, work->speed, work->blast.turn);
         Vec4_Copy(move, work->dir);
         work->pitch = Mathf_WrapAngle(asinf(-move[1]));

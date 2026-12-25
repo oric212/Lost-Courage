@@ -68,7 +68,7 @@ typedef struct {
     u32 unk90[0x1C];
 } __attribute__((aligned(16))) FilmFade; /* 0x100 */
 
-s32 func_0024B7F0(s32 n) {
+s32 Chara_GetHealthBonus(s32 n) {
     return (n - 1) * 2500;
 }
 

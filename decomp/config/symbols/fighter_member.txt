@@ -1,39 +1,71 @@
 // The members of a team, their health and ki.
 Fighter_GetMember = 0x00202DA0; // type:func // guess
 Fighter_GetCurMember = 0x00202DC0; // type:func // guess
-func_00202DD8 = 0x00202DD8; // type:func
+// Member of the team with a given character, or NULL.
+Fighter_FindMember = 0x00202DD8; // type:func // guess
 Fighter_GetMemberGauge = 0x00202E60; // type:func // guess
 Fighter_GetGauge = 0x00202E80; // type:func // guess
-func_00202EA0 = 0x00202EA0; // type:func
-func_00202FC8 = 0x00202FC8; // type:func
-func_00203040 = 0x00203040; // type:func
-func_00203110 = 0x00203110; // type:func
-func_00203118 = 0x00203118; // type:func
-func_00203188 = 0x00203188; // type:func
-func_002031E0 = 0x002031E0; // type:func
-func_00203280 = 0x00203280; // type:func
-func_00203310 = 0x00203310; // type:func
-func_002037C8 = 0x002037C8; // type:func
-func_00203810 = 0x00203810; // type:func
+// Fills the next member of the team and counts it.
+Fighter_AddMember = 0x00202EA0; // type:func // guess
+// Place of the member with a given character.
+Fighter_FindMemberPlace = 0x00202FC8; // type:func // guess
+// Takes a member out of the team; those behind it move up.
+Fighter_RemoveMember = 0x00203040; // type:func // guess
+// Stores the index of the member that fights.
+Fighter_SetCurMember = 0x00203110; // type:func // guess
+// Number of members of the team with health left, the present one included.
+Fighter_CountLiving = 0x00203118; // type:func // guess
+// Index of the member chosen to come next; chooses one if there is none.
+Fighter_GetNextMember = 0x00203188; // type:func // guess
+// Moves the choice of the member to switch to onwards.
+Fighter_ChooseNextMember = 0x002031E0; // type:func // guess
+// Moves the choice of the member to switch to backwards.
+Fighter_ChoosePrevMember = 0x00203280; // type:func // guess
+// Takes damage from the health, counts the hits, notes the cause of a knock-out.
+Fighter_TakeHealth = 0x00203310; // type:func // guess
+// Adds to the health, up to the maximum.
+Fighter_AddHealth = 0x002037C8; // type:func // guess
+// Adds to the ki, up to the maximum.
+Fighter_AddKi = 0x00203810; // type:func // guess
 Fighter_HasKi = 0x00203858; // type:func // guess
 Fighter_TakeKi = 0x00203888; // type:func // guess
-func_00203918 = 0x00203918; // type:func
-func_00203968 = 0x00203968; // type:func
-func_002039E0 = 0x002039E0; // type:func
-func_00203A10 = 0x00203A10; // type:func
-func_00203A48 = 0x00203A48; // type:func
-func_00203A90 = 0x00203A90; // type:func
-func_00203AC8 = 0x00203AC8; // type:func
-func_00203B10 = 0x00203B10; // type:func
-func_00203B58 = 0x00203B58; // type:func
-func_00203B88 = 0x00203B88; // type:func
-func_00203BB8 = 0x00203BB8; // type:func
-func_00203BE0 = 0x00203BE0; // type:func
-func_00203C08 = 0x00203C08; // type:func
-func_00203C30 = 0x00203C30; // type:func
-func_00203C58 = 0x00203C58; // type:func
-func_00203C88 = 0x00203C88; // type:func
-func_00203CC0 = 0x00203CC0; // type:func
-func_00203D08 = 0x00203D08; // type:func
-func_00203D70 = 0x00203D70; // type:func
-func_00203DE0 = 0x00203DE0; // type:func
+// Takes ki, sets the max power gauge to 0, returns how much ki it was; fighter_work.c gives it to the other.
+Fighter_DrainKi = 0x00203918; // type:func // guess
+// Adds to the blast stock (gauge 0x14), up to its maximum.
+Fighter_AddStock = 0x00203968; // type:func // guess
+// Whether the blast stock is enough for a cost.
+Fighter_HasStock = 0x002039E0; // type:func // guess
+// Takes the cost of a skill or a transformation from the blast stock.
+Fighter_TakeStock = 0x00203A10; // type:func // guess
+// Adds to the gauge 0x1C, up to 30000.
+Fighter_AddMaxPower = 0x00203A48; // type:func // guess
+// Takes from the gauge 0x1C, down to 0.
+Fighter_TakeMaxPower = 0x00203A90; // type:func // guess
+// Health divided by its maximum.
+Fighter_GetHealthRate = 0x00203AC8; // type:func // guess
+// Ki divided by its maximum.
+Fighter_GetKiRate = 0x00203B10; // type:func // guess
+// Health is at its maximum.
+Fighter_IsHealthFull = 0x00203B58; // type:func // guess
+// Ki is at its maximum.
+Fighter_IsKiFull = 0x00203B88; // type:func // guess
+// The gauge 0x1C is at 30000.
+Fighter_IsMaxPowerFull = 0x00203BB8; // type:func // guess
+// No health left; Side_IsOut uses it.
+Fighter_IsHealthEmpty = 0x00203BE0; // type:func // guess
+// No ki left.
+Fighter_IsKiEmpty = 0x00203C08; // type:func // guess
+// The gauge 0x1C is at 0.
+Fighter_IsMaxPowerEmpty = 0x00203C30; // type:func // guess
+// Tests a bit of the current member's item flags (0x28).
+Fighter_HasItemFlag = 0x00203C58; // type:func // guess
+// Clears a bit of the current member's item flags (0x28).
+Fighter_ClearItemFlag = 0x00203C88; // type:func // guess
+// Gauge of the member of a side that fights.
+Side_GetGauge = 0x00203CC0; // type:func // guess
+// Gauge of the member of a side that comes next.
+Side_GetNextGauge = 0x00203D08; // type:func // guess
+// Number of a hit sound from its kind, partly by chance.
+Melee_PickSound = 0x00203D70; // type:func // guess
+// Bits 1, 2 and 4 of the effect bits call VanishFx_Create, _End and _Forget.
+FighterFx_UpdateVanish = 0x00203DE0; // type:func // guess

@@ -66,8 +66,8 @@ void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 sp
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
                    s32 arg18, s32 arg19); /* a particle */
 s32 EftDemo_GetTarget(s32 side); /* the target */
-void func_00208798(s32 side, f32 *pos);
-void func_00208F18(s32 side, VuMtx mtx, s32 node);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetNodeMtx(s32 side, VuMtx mtx, s32 node);
 
 s32 ShotPress_GetNode(s32 side, s32 bits, ShotSlot *slot);
 void ShotPress_Fly(EftTask *task);
@@ -162,7 +162,7 @@ void ShotPress_Fire(EftTask *task) {
     sceVu0SubVector(dir, end, start);
     sceVu0Normalize(dir, dir);
     dir[3] = 1.0f;
-    func_00208F18(slot->req.side, mtx, NODE_FACING);
+    Side_GetNodeMtx(slot->req.side, mtx, NODE_FACING);
     dir[0] = -mtx[2][0];
     dir[1] = -0.4f - mtx[2][1];
     dir[2] = -mtx[2][2];
@@ -218,7 +218,7 @@ void ShotPress_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -296,7 +296,7 @@ void ShotPress_Update(EftTask *task) {
 void ShotPress_PostUpdate(EftTask *task) {
     ShotPressWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -359,7 +359,7 @@ void ShotPress_Fly(EftTask *task) {
     s32 other = EftDemo_GetTarget(slot->req.side);
 
     work->time++;
-    func_00208798(other, target);
+    Side_GetShakenPos(other, target);
     pos[0] = work->pos[0];
     pos[1] = target[1] - 10.0f;
     pos[2] = work->pos[2];

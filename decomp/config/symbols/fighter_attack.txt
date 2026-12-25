@@ -1,45 +1,93 @@
 // The states 0x50 to 0x65, 0x76 to 0x78 and 0x7B to 0x7D of a fighter: attacks from near and in flight.
-func_00219908 = 0x00219908; // type:func
-func_00219B38 = 0x00219B38; // type:func
-func_00219D68 = 0x00219D68; // type:func
-func_00219F18 = 0x00219F18; // type:func
-func_00219F58 = 0x00219F58; // type:func
-func_00219FC8 = 0x00219FC8; // type:func
-func_0021A2A8 = 0x0021A2A8; // type:func
-func_0021A3E0 = 0x0021A3E0; // type:func
-func_0021A3E8 = 0x0021A3E8; // type:func
-func_0021A450 = 0x0021A450; // type:func
-func_0021A730 = 0x0021A730; // type:func
-func_0021A880 = 0x0021A880; // type:func
-func_0021A888 = 0x0021A888; // type:func
-func_0021A958 = 0x0021A958; // type:func
-func_0021AAE0 = 0x0021AAE0; // type:func
-func_0021AC60 = 0x0021AC60; // type:func
-func_0021AC68 = 0x0021AC68; // type:func
-func_0021ACA8 = 0x0021ACA8; // type:func
-func_0021ADD8 = 0x0021ADD8; // type:func
-func_0021AE30 = 0x0021AE30; // type:func
-func_0021AE38 = 0x0021AE38; // type:func
-func_0021AEE0 = 0x0021AEE0; // type:func
-func_0021B048 = 0x0021B048; // type:func
-func_0021B3C0 = 0x0021B3C0; // type:func
-func_0021B3C8 = 0x0021B3C8; // type:func
-func_0021B408 = 0x0021B408; // type:func
-func_0021B520 = 0x0021B520; // type:func
-func_0021B600 = 0x0021B600; // type:func
-func_0021B608 = 0x0021B608; // type:func
-func_0021B6A0 = 0x0021B6A0; // type:func
-func_0021BAA0 = 0x0021BAA0; // type:func
-func_0021BC98 = 0x0021BC98; // type:func
-func_0021BCD8 = 0x0021BCD8; // type:func
-func_0021BD30 = 0x0021BD30; // type:func
-func_0021C100 = 0x0021C100; // type:func
-func_0021C2A0 = 0x0021C2A0; // type:func
-func_0021C2A8 = 0x0021C2A8; // type:func
-func_0021C2E8 = 0x0021C2E8; // type:func
-func_0021C3C0 = 0x0021C3C0; // type:func
-func_0021C4A0 = 0x0021C4A0; // type:func
-func_0021C4A8 = 0x0021C4A8; // type:func
-func_0021C5F8 = 0x0021C5F8; // type:func
-func_0021C938 = 0x0021C938; // type:func
-func_0021CAE8 = 0x0021CAE8; // type:func
+// States 0x50 to 0x55, the big forms of 0x4A to 0x4F: Fighter_GetAttackWish picks them (isBig) with button 7 held and
+// a skill of word 0 bit 0x800.
+FighterBigSmash_Begin = 0x00219908; // type:func // guess
+// Draws back, holds, hits; bit 0x10000 of word 9 and no way to cancel it.
+FighterBigSmash_Update = 0x00219B38; // type:func // guess
+// After a hit (the other one in state 0x99) asks for the long dash 0x10 or the vanishing hit 0x70.
+FighterBigSmash_GetNext = 0x00219D68; // type:func // guess
+// Counts a long dash or vanishing hit that follows, longDashNum and vanishNum.
+FighterBigSmash_End = 0x00219F18; // type:func // guess
+// State 0x56, up and button 1: a charged hit after which the other fighter is thrown up (its state 0x95).
+FighterLiftSmash_Begin = 0x00219F58; // type:func // guess
+// Motions 0x4D to 0x4F: draws back, holds as long as the button is held, hits; other buttons cancel it.
+FighterLiftSmash_Update = 0x00219FC8; // type:func // guess
+// While the other one is in state 0x95, button 3 asks for state 0xB, which flies after it.
+FighterLiftSmash_GetNext = 0x0021A2A8; // type:func // guess
+// Does nothing.
+FighterLiftSmash_End = 0x0021A3E0; // type:func // guess
+// States 0x57 and 0x58, down and button 1: a charged hit that puts the other fighter into state 0x96; also asked for
+// on landing.
+FighterGroundSmash_Begin = 0x0021A3E8; // type:func // guess
+// Motions 0x50 to 0x52: draws back, holds as long as the button is held, hits; other buttons cancel it.
+FighterGroundSmash_Update = 0x0021A450; // type:func // guess
+// While the other one is in state 0x96, goes on to the hits 0x78 or 0x49.
+FighterGroundSmash_GetNext = 0x0021A730; // type:func // guess
+// Does nothing.
+FighterGroundSmash_End = 0x0021A880; // type:func // guess
+// State 0x59: five hits in a row, motions 0x48 to 0x4C counted by rowNum; first asked for by state 0xB, which flew
+// after the other one.
+FighterAirCombo_Begin = 0x0021A888; // type:func // guess
+// Plays the hit and falls back to waiting when no next hit is asked for.
+FighterAirCombo_Update = 0x0021A958; // type:func // guess
+// Button 0 asks for the next hit, button 1 for the last one, state 0x5A.
+FighterAirCombo_GetNext = 0x0021AAE0; // type:func // guess
+// Does nothing.
+FighterAirCombo_End = 0x0021AC60; // type:func // guess
+// State 0x5A, button 1 in the row of state 0x59: one last hit, motion 0x5F, then 0x61.
+FighterAirFinish_Begin = 0x0021AC68; // type:func // guess
+// Draws back and hits, with a voice, without a charge.
+FighterAirFinish_Update = 0x0021ACA8; // type:func // guess
+// Only the end of motion 0x61 ends it.
+FighterAirFinish_GetNext = 0x0021ADD8; // type:func // guess
+// Does nothing.
+FighterAirFinish_End = 0x0021AE30; // type:func // guess
+// States 0x5B to 0x5D, 0x76, 0x77, 0x7B to 0x7D: the motions of the charged hits without the held one (motion + 2).
+// They follow other hits or a counter.
+FighterQuickSmash_Begin = 0x0021AE38; // type:func // guess
+// Steps from drawing back straight to the hit.
+FighterQuickSmash_Update = 0x0021AEE0; // type:func // guess
+// 0x76 leads to 0x77, 0x7B to 0x7C to 0x7D; 0x5D (after the power combo) can go over into a blast.
+FighterQuickSmash_GetNext = 0x0021B048; // type:func // guess
+// Does nothing.
+FighterQuickSmash_End = 0x0021B3C0; // type:func // guess
+// State 0x78: hit asked for by the states 0x57 and 0x58 after they have hit, for characters with flag 0x2000.
+FighterGroundFollow_Begin = 0x0021B3C8; // type:func // guess
+// Motion 0x53, then 0x55, without a charge.
+FighterGroundFollow_Update = 0x0021B408; // type:func // guess
+// Button 1 asks for state 0x79, the next of this row.
+FighterGroundFollow_GetNext = 0x0021B520; // type:func // guess
+// Does nothing.
+FighterGroundFollow_End = 0x0021B600; // type:func // guess
+// States 0x5E to 0x62: asked for by the long dash 0x10 when button 0 is held, one for each direction of the stick.
+FighterLongDashSmash_Begin = 0x0021B608; // type:func // guess
+// Goes on flying with the speed of the long dash and takes ki while it is charged, then hits.
+FighterLongDashSmash_Update = 0x0021B6A0; // type:func // guess
+// After a hit goes on to the combo 0x49, a long dash 0x10 or the vanishing hit 0x70.
+FighterLongDashSmash_GetNext = 0x0021BAA0; // type:func // guess
+// Counts a long dash or vanishing hit that follows, longDashNum and vanishNum.
+FighterLongDashSmash_End = 0x0021BC98; // type:func // guess
+// State 0x63: asked for by the short dash 0xD, 0xE with button 0; charged in flight.
+FighterShortDashSmash_Begin = 0x0021BCD8; // type:func // guess
+// Motions 0x77 to 0x79 with the speed of the short dash; other buttons cancel the charge.
+FighterShortDashSmash_Update = 0x0021BD30; // type:func // guess
+// After a hit goes on to the combo 0x49 or the hit 0x76.
+FighterShortDashSmash_GetNext = 0x0021C100; // type:func // guess
+// Does nothing.
+FighterShortDashSmash_End = 0x0021C2A0; // type:func // guess
+// State 0x64: the hit of 0x63 without its charge; the short dash asks for it behind the dart 0x1E.
+FighterDartHit_Begin = 0x0021C2A8; // type:func // guess
+// Plays motion 0x79 only; stops when it has hit.
+FighterDartHit_Update = 0x0021C2E8; // type:func // guess
+// After a hit button 0 asks for the combo 0x49.
+FighterDartHit_GetNext = 0x0021C3C0; // type:func // guess
+// Does nothing.
+FighterDartHit_End = 0x0021C4A0; // type:func // guess
+// State 0x65: button 0 in the jump 9 or the fall 0xA; dives at the other fighter, pitch -81 to -27 degrees.
+FighterJumpSmash_Begin = 0x0021C4A8; // type:func // guess
+// Motions 0x7A to 0x7C: draws back, holds, hits; other buttons set the bit that ends it.
+FighterJumpSmash_Update = 0x0021C5F8; // type:func // guess
+// Cancelled it goes back to the fall 0xA; else the combo 0x49, or 0x57 on the ground.
+FighterJumpSmash_GetNext = 0x0021C938; // type:func // guess
+// Does nothing.
+FighterJumpSmash_End = 0x0021CAE8; // type:func // guess

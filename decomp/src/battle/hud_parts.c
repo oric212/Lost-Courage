@@ -34,33 +34,33 @@ extern HudChar **gCharaModels;
 
 void Timer_Start(HudTimer *timer, f32 seconds, f32 start, f32 end);
 s32 Timer_Step(HudTimer *timer); /* 1: is over */
-s32 func_0020B108(s32 fighter);
-s32 func_00208700(s32 fighter);
-s32 func_0020BFE8(s32 fighter);
-s32 func_0020C688(s32 fighter);
-s32 func_0020C6D0(s32 fighter);
-s32 func_0020C730(s32 fighter);
-s32 func_0020C820(s32 fighter);
-s32 func_0020C780(s32 fighter);
-s32 func_0020C7D0(s32 fighter);
-s32 func_0020B020(s32 fighter);
-s32 func_0020C2E0(s32 fighter);
-s32 func_0020C638(s32 fighter);
+s32 Side_IsExhausted(s32 fighter);
+s32 Side_GetRecoverKi(s32 fighter);
+s32 Side_IsKiFilled(s32 fighter);
+s32 Side_GetAliveNum(s32 fighter);
+s32 Side_IsSwitching(s32 fighter);
+s32 Side_GetAttackBonus(s32 fighter);
+s32 Side_GetBlastBonus(s32 fighter);
+s32 Side_GetDefenseBonus(s32 fighter);
+s32 Side_GetSpeedBonus(s32 fighter);
+s32 Side_IsMaxPower(s32 fighter);
+s32 Side_GetMemberChoice(s32 fighter);
+s32 Side_GetNextMember(s32 fighter);
 s32 rand(void);
-HudPart *func_00203D08(s32 fighter);
-s32 func_0020C5A8(s32 fighter);
-s32 func_0020A5C0(s32 fighter);
+HudPart *Side_GetNextGauge(s32 fighter);
+s32 Side_GetSwitchGauge(s32 fighter);
+s32 Side_IsCharaChanged(s32 fighter);
 f32 sinf(f32 angle); /* sine */
 void MtxStack_Push(void); /* keeps the matrix */
 void MtxStack_Pop(s32 num);
 s32 HudWarning_Run(void);
 s32 HudRadar_Run(void);
-s32 func_0020B6E0(s32 fighter);
-s32 func_0020B7E0(s32 fighter);
+s32 Side_GetShownDamage(s32 fighter);
+s32 Side_IsDamageNew(s32 fighter);
 
 #ifdef NON_MATCHING
 void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
-    FighterStats *stats = func_00203CC0(fighter);
+    FighterStats *stats = Side_GetGauge(fighter);
     BattleHudState *state = &hud->state[side];
     Sprite *sprite = BattleHud_GetSide(side)->ki;
     s32 bars;
@@ -119,14 +119,14 @@ void HudKi_Update(BattleHud *hud, s32 side, s32 fighter) {
         rest = max;
         bars--;
     }
-    if (func_0020B108(fighter)) {
-        litNum = func_00208700(fighter) / max;
+    if (Side_IsExhausted(fighter)) {
+        litNum = Side_GetRecoverKi(fighter) / max;
     } else {
         litNum = 0;
     }
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 61);
     x = 64;
-    if (func_0020BFE8(fighter)) {
+    if (Side_IsKiFilled(fighter)) {
         for (j = 0; j < 5; j++) {
             state->lightState[j] = 0;
         }
@@ -303,7 +303,7 @@ void HudBlast_SetBar(Sprite *sprite, f32 part) {
 #ifdef NON_MATCHING
 void HudBlast_Update(BattleHud *hud, s32 side, s32 fighter) {
     BattleHudFiles *files = BattleHud_GetFiles();
-    FighterStats *stats = func_00203CC0(fighter);
+    FighterStats *stats = Side_GetGauge(fighter);
     BattleHudState *state = &hud->state[side];
     Sprite *sprite = BattleHud_GetSide(side)->blast;
     s32 num;
@@ -364,9 +364,9 @@ INCLUDE_ASM("asm/nonmatchings/battle/hud_parts", HudBlast_Update);
 #endif
 
 void HudState_Slide(BattleHudState *state, s32 fighter) {
-    func_0020C688(fighter);
+    Side_GetAliveNum(fighter);
     state->isShown = 1;
-    if (func_0020C6D0(fighter)) {
+    if (Side_IsSwitching(fighter)) {
         state->isShown = 0;
     }
     if (state->isShown) {
@@ -383,7 +383,7 @@ void HudState_Slide(BattleHudState *state, s32 fighter) {
 }
 
 void HudState_GetSigns(BattleHudState *state, s32 fighter) {
-    FighterStats *stats = func_00203CC0(fighter);
+    FighterStats *stats = Side_GetGauge(fighter);
     s32 time;
 
     state->unk690[0] = 0;
@@ -393,7 +393,7 @@ void HudState_GetSigns(BattleHudState *state, s32 fighter) {
         state->unk690[0]++;
         state->unk690[1] |= 1;
     }
-    time = func_0020C730(fighter);
+    time = Side_GetAttackBonus(fighter);
     if (time != 0) {
         state->unk690[0]++;
         state->unk690[1] |= 2;
@@ -401,7 +401,7 @@ void HudState_GetSigns(BattleHudState *state, s32 fighter) {
             state->unk690[2] |= 2;
         }
     }
-    time = func_0020C820(fighter);
+    time = Side_GetBlastBonus(fighter);
     if (time != 0) {
         state->unk690[0]++;
         state->unk690[1] |= 4;
@@ -409,7 +409,7 @@ void HudState_GetSigns(BattleHudState *state, s32 fighter) {
             state->unk690[2] |= 4;
         }
     }
-    time = func_0020C780(fighter);
+    time = Side_GetDefenseBonus(fighter);
     if (time != 0) {
         state->unk690[0]++;
         state->unk690[1] |= 8;
@@ -417,7 +417,7 @@ void HudState_GetSigns(BattleHudState *state, s32 fighter) {
             state->unk690[2] |= 8;
         }
     }
-    time = func_0020C7D0(fighter);
+    time = Side_GetSpeedBonus(fighter);
     if (time != 0) {
         state->unk690[0]++;
         state->unk690[1] |= 16;
@@ -428,7 +428,7 @@ void HudState_GetSigns(BattleHudState *state, s32 fighter) {
 }
 
 void HudState_WarnHealth(BattleHudState *state, s32 fighter) {
-    FighterStats *stats = func_00203CC0(fighter);
+    FighterStats *stats = Side_GetGauge(fighter);
 
     if (stats->health < 10000) {
         if (state->healthTimer.value == 0.0f) {
@@ -453,10 +453,10 @@ void HudState_WarnHealth(BattleHudState *state, s32 fighter) {
 }
 
 void HudShake_Hit(HudShake *shake, s32 fighter) {
-    s32 damage = func_0020B6E0(fighter);
+    s32 damage = Side_GetShownDamage(fighter);
     f32 power;
 
-    if (func_0020B7E0(fighter)) {
+    if (Side_IsDamageNew(fighter)) {
         memset(shake, 0, sizeof(HudShake));
         power = 0.25f;
         if (damage < 10000) {
@@ -588,7 +588,7 @@ void HudFrame_Update(BattleHud *hud, s32 side, s32 fighter) {
     if (state->shake.x != 0.0f && state->shake.y != 0.0f) {
         Sprite_MoveAll(sprite, 0, state->shake.x, state->shake.y);
     }
-    if (func_0020B020(fighter)) {
+    if (Side_IsMaxPower(fighter)) {
         state->flameAlpha += 16;
         if (state->flameAlpha > 128) {
             state->flameAlpha = 128;
@@ -650,7 +650,7 @@ s32 HudPortrait_Update(BattleHud *hud, s32 side, s32 fighter) {
 
 void HudTeam_Slide(BattleHudState *state, s32 fighter) {
     BattleSide *side = &gBattle->side[fighter];
-    s32 num = func_0020C688(fighter);
+    s32 num = Side_GetAliveNum(fighter);
 
     if (side->memberNum == 1) {
         state->isTeamShown = 0;
@@ -663,15 +663,15 @@ void HudTeam_Slide(BattleHudState *state, s32 fighter) {
     } else {
         state->isTeamShown = 1;
     }
-    if (func_0020C6D0(fighter)) {
+    if (Side_IsSwitching(fighter)) {
         state->isTeamShown = 0;
     }
     if (state->isTeamShown) {
         state->teamX += 32;
         if (state->teamX > 0) {
-            if (func_0020C2E0(fighter)) {
+            if (Side_GetMemberChoice(fighter)) {
                 state->faceAngle = 0.001f;
-                state->unk73C = func_0020C2E0(fighter);
+                state->unk73C = Side_GetMemberChoice(fighter);
             }
             state->unk740 += 0.13962633f;
             if (state->unk740 > 3.1415926f) {
@@ -727,7 +727,7 @@ void HudTeam_Update(BattleHud *hud, s32 side, s32 unused) {
 
 void HudFace_Draw(s32 side, s32 fighter) {
     BattleHudSide *sprites = BattleHud_GetSide(side);
-    s32 member = func_0020C638(fighter);
+    s32 member = Side_GetNextMember(fighter);
     SpriteTex *tex;
 
     if (member >= 0) {
@@ -801,14 +801,14 @@ void HudSign_SetBar(Sprite *dst, s32 kind, s32 x, s32 y, f32 part) {
 }
 
 void HudSign_Update(BattleHud *hud, s32 side, s32 fighter) {
-    HudPart *part = func_00203D08(fighter);
+    HudPart *part = Side_GetNextGauge(fighter);
     Sprite *sprite = BattleHud_GetSide(side)->sign;
     BattleHudState *state = &hud->state[side];
 
     Sprite_SetFlagsNum(sprite, SPRITE_END, 0, 12);
     HudSign_SetBar(&sprite[0], 0, 52, 68, (f32)part->value / (f32)part->max);
-    HudSign_SetBar(&sprite[5], 1, 52, 74, func_0020C5A8(fighter) / 100000.0f);
-    if (func_0020C5A8(fighter) == 100000) {
+    HudSign_SetBar(&sprite[5], 1, 52, 74, Side_GetSwitchGauge(fighter) / 100000.0f);
+    if (Side_GetSwitchGauge(fighter) == 100000) {
         if (state->signStep == 0) {
             Timer_Start(&state->signTimer, 0.7f, 1.0f, 0.2f);
             state->signStep++;
@@ -862,7 +862,7 @@ void HudArrow_Update(BattleHud *hud, s32 side, s32 unused) {
 }
 
 void HudState_Update(BattleHudState *state, s32 fighter) {
-    if (func_0020A5C0(fighter)) {
+    if (Side_IsCharaChanged(fighter)) {
         HudState_Reset(state, fighter);
     }
     HudState_WarnHealth(state, fighter);

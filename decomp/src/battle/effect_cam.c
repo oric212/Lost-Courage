@@ -26,8 +26,8 @@ extern CharFiles *gCharaModels;
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-f32 func_0020A2F8(s32 side);
-s32 func_0020A700(s32 side);
+f32 Side_GetSceneTime(s32 side);
+s32 Side_IsUsingBlast(s32 side);
 void CamAnim_Set(s32 anim);
 f32 CamAnim_GetEnd(void); /* length */
 f32 CamAnim_GetTime(void); /* time */
@@ -99,11 +99,11 @@ void EftCam_Update(void) {
         return;
     }
     if (gEftCam->side != -1) {
-        if (func_0020A700(gEftCam->side)) {
+        if (Side_IsUsingBlast(gEftCam->side)) {
             if (gEftCam->arg.unk8 == 0x61) {
-                time = func_0020A2F8(gEftCam->side) + 1.0f;
+                time = Side_GetSceneTime(gEftCam->side) + 1.0f;
             } else {
-                time += func_0020A2F8(gEftCam->side);
+                time += Side_GetSceneTime(gEftCam->side);
             }
         }
     } else {

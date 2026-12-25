@@ -38,9 +38,9 @@ typedef struct {
     f32 faceAngle;
     u8 unk154[0x1318];
     s32 unk146C;
-    s32 unk1470;
-    s32 unk1474;
-    s32 unk1478;
+    s32 blastsTaken;
+    s32 blastsGuarded;
+    s32 blastsDeflected;
     s32 unk147C[8];
     s32 unk149C;
     s32 unk14A0;
@@ -59,23 +59,23 @@ f32 Fighter_GetMotionFrame(ComChara *chara);
 f32 Fighter_GetMotionRate(ComChara *chara);
 s32 Fighter_GetMotion(ComChara *chara);
 s32 Motion_GetFlags(s32 motion); /* its flags */
-FighterStats *func_00203CC0(s32 side);
+FighterStats *Side_GetGauge(s32 side);
 f32 Side_GetHeight(s32 side);
-f32 func_002086B0(s32 side); /* guess: radius of the fighter */
-f32 func_00208DC0(s32 side);
-s32 func_0020A7D0(s32 side);
-s32 func_0020C730(s32 side);
-s32 func_0020C780(s32 side);
-s32 func_0020C7D0(s32 side);
-s32 func_0020C820(s32 side);
-void func_002107B0(ComChara *chara, f32 *pos); /* of the other fighter */
-void func_00210868(ComChara *chara, f32 *pos);
-void func_002109C8(ComChara *chara, f32 *move);
+f32 Side_GetRadius(s32 side); /* guess: radius of the fighter */
+f32 Side_GetGroundY(s32 side);
+s32 Side_IsRushing(s32 side);
+s32 Side_GetAttackBonus(s32 side);
+s32 Side_GetDefenseBonus(s32 side);
+s32 Side_GetSpeedBonus(s32 side);
+s32 Side_GetBlastBonus(s32 side);
+void Fighter_GetOtherPos(ComChara *chara, f32 *pos); /* of the other fighter */
+void Fighter_GetOtherAngles(ComChara *chara, f32 *pos);
+void Fighter_GetOtherMove(ComChara *chara, f32 *move);
 f32 Fighter_GetOtherDist(ComChara *chara);
-f32 func_00210A98(ComChara *chara);
-f32 func_00210BB0(ComChara *chara);
-f32 func_00210C40(ComChara *chara);
-f32 func_00210D10(ComChara *chara);
+f32 Fighter_GetOtherYaw(ComChara *chara);
+f32 Fighter_GetOtherMidPitch(ComChara *chara);
+f32 Fighter_GetMidHeightDiff(ComChara *chara);
+f32 Fighter_GetOtherRadius(ComChara *chara);
 s32 Fighter_GetOtherSide(ComChara *chara); /* side of the other fighter */
 ComChara *Fighter_Get(s32 side);
 ComBody *Fighter_GetBody(ComChara *chara);
@@ -133,7 +133,7 @@ void Com_LookForThreat(ComWork *com) {
         if (speed < 0.001f) {
             continue;
         }
-        dist -= func_002086B0(com->side);
+        dist -= Side_GetRadius(com->side);
         dist -= EftHit_GetRadiusA(effect);
         if (dist < 0.0f) {
             dist = 0.0f;
@@ -185,8 +185,8 @@ u8 Com_SeesTarget(ComWork *com) {
         return 0;
     }
     chara = Com_GetChara(com);
-    side = func_00210A98(chara);
-    up = func_00210BB0(chara);
+    side = Fighter_GetOtherYaw(chara);
+    up = Fighter_GetOtherMidPitch(chara);
     side = fabsf(side);
     dist = Fighter_GetOtherDist(chara);
     if (side < 0.69813165f && fabsf(up) < 0.5235987f && dist < 800.0f) {
@@ -200,10 +200,10 @@ void Com_UpdateTargetPos(ComWork *com) {
     ComChara *chara = Com_GetChara(com);
     f32 speed;
 
-    func_002107B0(chara, target->pos);
-    func_00210868(chara, target->unk20);
+    Fighter_GetOtherPos(chara, target->pos);
+    Fighter_GetOtherAngles(chara, target->unk20);
     sceVu0SubVector(target->dir, target->pos, Fighter_GetBody(chara)->pos);
-    target->dir[1] += func_00210C40(chara);
+    target->dir[1] += Fighter_GetMidHeightDiff(chara);
     target->dist = Vec_Length(target->dir);
     if (target->dist > 0.0001f) {
         sceVu0ScaleVector(target->dir, target->dir, 1.0f / target->dist);
@@ -213,8 +213,8 @@ void Com_UpdateTargetPos(ComWork *com) {
         target->dir[2] = cosf(Fighter_GetBody(chara)->angle);
         target->dir[3] = 0.0f;
     }
-    target->dist -= func_002086B0(chara->side);
-    target->dist -= func_00210D10(chara);
+    target->dist -= Side_GetRadius(chara->side);
+    target->dist -= Fighter_GetOtherRadius(chara);
     if (target->dist < 0.0f) {
         target->dist = 0.0f;
     }
@@ -233,7 +233,7 @@ void Com_UpdateTargetPos(ComWork *com) {
         target->faceAngle -= 2.0f * PI;
     }
     target->upAngle = -asinf(target->dir[1]);
-    func_002109C8(chara, target->move);
+    Fighter_GetOtherMove(chara, target->move);
     target->speed = Vec_Length(target->move);
     speed = sceVu0InnerProduct(target->dir, Fighter_GetBody(chara)->move);
     speed -= sceVu0InnerProduct(target->dir, target->move);
@@ -242,12 +242,12 @@ void Com_UpdateTargetPos(ComWork *com) {
     } else {
         target->time = 100000.0f;
     }
-    target->height = func_00208DC0(Fighter_GetOtherSide(chara)) - target->pos[1];
+    target->height = Side_GetGroundY(Fighter_GetOtherSide(chara)) - target->pos[1];
 }
 
 void Com_UpdateTargetStats(ComWork *com) {
     ComTarget *target = &com->state.target;
-    FighterStats *stats = func_00203CC0(Fighter_GetOtherSide(Com_GetChara(com)));
+    FighterStats *stats = Side_GetGauge(Fighter_GetOtherSide(Com_GetChara(com)));
 
     target->health = (f32)stats->health / stats->unk4;
     target->ki = (f32)stats->ki / stats->kiMax;
@@ -275,10 +275,10 @@ void Com_UpdateTargetFlags(ComWork *com) {
     if (Fighter_IsBit(other, 0, 0x400)) {
         target->flags |= 0x20;
     }
-    num = func_0020C730(other->side);
-    num += func_0020C780(other->side);
-    num += func_0020C7D0(other->side);
-    num += func_0020C820(other->side);
+    num = Side_GetAttackBonus(other->side);
+    num += Side_GetDefenseBonus(other->side);
+    num += Side_GetSpeedBonus(other->side);
+    num += Side_GetBlastBonus(other->side);
     if (num > 0) {
         target->flags |= 2;
     }
@@ -298,9 +298,9 @@ void Com_UpdateTargetHits(ComWork *com) {
     ComChara *other = Fighter_Get(Fighter_GetOtherSide(chara));
 
     if (chara->unk146C != 0) {
-        target->unk88[0] = (f32)other->unk1470 / chara->unk146C;
-        target->unk88[1] = (f32)other->unk1474 / chara->unk146C;
-        target->unk88[2] = (f32)other->unk1478 / chara->unk146C;
+        target->unk88[0] = (f32)other->blastsTaken / chara->unk146C;
+        target->unk88[1] = (f32)other->blastsGuarded / chara->unk146C;
+        target->unk88[2] = (f32)other->blastsDeflected / chara->unk146C;
     } else {
         target->unk88[0] = 0.0f;
         target->unk88[1] = 0.0f;
@@ -432,7 +432,7 @@ void Com_UpdateTargetAttack(ComWork *com) {
     if (Motion_GetFlags(Fighter_GetMotion(other)) & 0x8000) {
         target->isBlast = 1;
     }
-    if (func_0020A7D0(other->side)) {
+    if (Side_IsRushing(other->side)) {
         target->isBlast = 1;
     }
     if (Fighter_IsBit(other, 5, 0x800)) {

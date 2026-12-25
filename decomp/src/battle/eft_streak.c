@@ -73,10 +73,10 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-void func_00208B40(s32 side, f32 *move);
-void func_00208BE0(s32 side, f32 *move);
+void Side_GetModelMove(s32 side, f32 *move);
+void Side_GetMoveDir(s32 side, f32 *move);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-f32 func_00209110(s32 side, s32 node);
+f32 Side_GetPartRadius(s32 side, s32 node);
 void Mtx24_Get(VuMtx mtx);
 
 void EftStreak_Init(EftTask *task, void *param);
@@ -146,7 +146,7 @@ s32 EftStreak_AddBody(s32 side) {
     if (gEftStreak == NULL) {
         return 0;
     }
-    func_00208BE0(side, move);
+    Side_GetMoveDir(side, move);
     Vec4_Scale(dir.f, move, -1.0f);
     Vec3_Normalize(dir.f, dir.f);
     Vec3_Cross(axisX, dir.f, up);
@@ -211,7 +211,7 @@ s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node) {
         return 0;
     }
     min = 0.8f;
-    size = func_00209110(side, node) * 0.4f;
+    size = Side_GetPartRadius(side, node) * 0.4f;
     if (size < min) {
         size = Side_GetHeight(side) * SIZE_RATE * min;
     }
@@ -261,7 +261,7 @@ s32 EftStreak_AddBurstNum(s32 side, f32 *dir, s32 node, s32 num, f32 unused, f32
         return 0;
     }
     min = 0.8f;
-    size = func_00209110(side, node) * 0.4f;
+    size = Side_GetPartRadius(side, node) * 0.4f;
     if (size < min) {
         size = Side_GetHeight(side) * SIZE_RATE * min;
     }
@@ -430,7 +430,7 @@ s32 EftStreak_Move(Streak *streak) {
     VuVec speed;
 
     if (streak->flags & 1) {
-        func_00208B40(streak->side, speed);
+        Side_GetModelMove(streak->side, speed);
         Vec4_Scale(move, speed, Side_GetHeight(streak->side) * SIZE_RATE * 0.2f);
         Vec4_Add(streak->pos, streak->pos, move);
         Vec4_Scale(move, speed, -((RAND_FLOAT() * 0.8f + 0.8f) * (Side_GetHeight(streak->side) * SIZE_RATE)));
@@ -709,7 +709,7 @@ void EftStreak_DrawTri(s32 *posA, s32 *posB, s32 *posC, f32 *stA, f32 *stB, f32 
 
 void EftStreak_SendTex(s32 arg0, s32 arg1) {
     if (gEftStreak->streakNum + gEftStreak->lineNum) {
-        func_001F3B10(&gEftStreak->tex, arg0, arg1);
+        TexSet_Send(&gEftStreak->tex, arg0, arg1);
         gEftStreak->isTexSent = 1;
     } else {
         gEftStreak->isTexSent = 0;

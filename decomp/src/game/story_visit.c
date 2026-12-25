@@ -29,10 +29,10 @@ void ModelLoad_FreeDesc(s32 idx);
 void ModelLoad_FreeFrom(s32 idx);
 void ModelLoad_FreeAll(void);
 s32 Shop_Run(void);
-s32 func_0020C870(void);
-s32 func_0020C8B8(void);
-s32 func_0020C950(void);
-s32 func_0020C980(void);
+s32 Side_IsFigureLeaving(void);
+s32 Side_CanFigureTalk(void);
+s32 Side_GetFacedMask(void);
+s32 Side_GetTouchedMask(void);
 s32 Curtain_IsDone(s32 a);
 void Curtain_Start(s32 a, s32 b, f32 c);
 s32 Gsc_IsRunning(void *thread);
@@ -147,14 +147,14 @@ s32 StoryVisit_CheckTalk(void) {
     StoryRun *run = &gStory.run;
     StoryWindows *windows = &gStory.windows;
     s32 num = StoryVisit_CountCharas();
-    s32 near = func_0020C950();
-    s32 touched = func_0020C980();
+    s32 near = Side_GetFacedMask();
+    s32 touched = Side_GetTouchedMask();
     s32 i;
 
     if (run->thread != NULL) {
         return 1;
     }
-    if (func_0020C8B8()) {
+    if (Side_CanFigureTalk()) {
         for (i = 0; i < num; i++) {
             if (!StoryVisit_IsShown(i + VISIT_FIRST)) {
                 continue;
@@ -289,7 +289,7 @@ s32 StoryVisit_IsOver(void) {
             if (StoryMenu_Update()) {
                 Curtain_Start(0, 0, 1.0f);
                 run->step = STORY_STEP_FADE;
-            } else if (func_0020C870()) {
+            } else if (Side_IsFigureLeaving()) {
                 scene->next = 4;
                 scene->nextFile = run->nextFile;
                 windows->isOff = 1;

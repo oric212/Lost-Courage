@@ -16,7 +16,7 @@
 #define HEALTH_WIDTH 143
 #define KI_WIDTH 23
 
-s32 func_0020B760(s32 fighter); /* 1: is being hit, guess */
+s32 Side_GetDamage(s32 fighter); /* 1: is being hit, guess */
 
 void HudState_Reset(BattleHudState *state, s32 unused) {
     state->unk690[0] = 0;
@@ -246,7 +246,7 @@ void HudHealth_SetBar(Sprite *dst, Sprite *frame, BattleHudState *state, s32 val
 
 #ifdef NON_MATCHING
 void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
-    FighterStats *stats = func_00203CC0(fighter);
+    FighterStats *stats = Side_GetGauge(fighter);
     BattleHudState *state = &hud->state[side];
     Sprite *sprite = BattleHud_GetSide(side)->health;
     s32 color[10] = {
@@ -268,7 +268,7 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
     Sprite_Move(sprite, 64, 10);
     switch (state->healthState) {
     case 0:
-        if (func_0020B760(fighter)) {
+        if (Side_GetDamage(fighter)) {
             state->healthState = 1;
         }
         if (state->healthLast == stats->health) {
@@ -278,7 +278,7 @@ void HudHealth_Update(BattleHud *hud, s32 side, s32 fighter) {
         }
         break;
     case 1:
-        if (!func_0020B760(fighter)) {
+        if (!Side_GetDamage(fighter)) {
             state->healthState = 2;
         }
         break;

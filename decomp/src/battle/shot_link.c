@@ -69,10 +69,10 @@ typedef struct {
 
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0020D3B0(s32 side, f32 *dir, f32 value);
+void Side_PushModel(s32 side, f32 *dir, f32 value);
 
 void ShotNullSlot_Init(EftTask *task, void *param);
 void ShotNullSlot_Term(EftTask *task);
@@ -263,10 +263,10 @@ void ShotLink_Update(EftTask *task) {
     s32 other = Side_GetOther(slot->req.side);
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
         EftCamArg arg = { (s32)group->camFile, slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -310,7 +310,7 @@ void ShotLink_Update(EftTask *task) {
             VuVec push;
 
             Vec4_Scale(push, work->dir, -1.0f);
-            func_0020D3B0(slot->req.side, push, 4.0f);
+            Side_PushModel(slot->req.side, push, 4.0f);
         }
         if (Shot_TestBits(slot->req.side, 0x10)) {
             work->flags |= FLAG_MISSED;
@@ -373,7 +373,7 @@ void ShotLink_Update(EftTask *task) {
     if (isNext) {
         task->state++;
     }
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         ShotLink_UpdateBlur(task);
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
@@ -388,7 +388,7 @@ void ShotLink_Update(EftTask *task) {
 void ShotLink_PostUpdate(EftTask *task) {
     ShotLinkWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

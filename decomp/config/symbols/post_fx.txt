@@ -9,7 +9,8 @@ PostFx_Term = 0x00280DE8; // type:func // guess
 PostFx_Update = 0x00280E30; // type:func // guess
 PostFx_DrawModels = 0x00280E90; // type:func // guess
 PostFx_DrawStage = 0x00280F18; // type:func // guess
-func_002810B0 = 0x002810B0; // type:func
+// Calls FxFade's function 0x282260 (empty) unless the effects are off.
+PostFx_UpdateFade = 0x002810B0; // type:func // guess
 PostFx_DrawViews = 0x002810E8; // type:func // guess
 PostFx_DrawLast = 0x00281360; // type:func // guess
 PostFx_ClearTrail = 0x002813C0; // type:func // guess

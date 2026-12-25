@@ -71,7 +71,7 @@ s32 Overlay_Load(s32 idx) {
     }
 
 int main(void) {
-    sceCdCLOCK clock;
+    s32 result;
     s32 i;
 
     sceSifInitRpc(0);
@@ -100,7 +100,7 @@ int main(void) {
     LOAD_MODULE("cdrom0:\\IRX\\SOUNDS.IRX;1");
     LOAD_MODULE("cdrom0:\\IRX\\CRI_ADXI.IRX;1");
     sceSifInitIopHeap();
-    sceCdReadClock(&clock);
+    Iop_LoadCdPatch(&result);
     Dma_Init();
     sceGsResetPath();
     sceGsResetGraph(0, 1, 2, 1);
@@ -116,11 +116,11 @@ int main(void) {
     Gfx_InitScreen();
     Gfx_InitField();
     for (i = 0; i < 1; i++) {
-        if (sceCdReadClock(&clock) < 0) {
+        if (Iop_LoadCdPatch(&result) < 0) {
             return 0;
         }
     }
-    if (*(s32 *)&clock.stat != 0) {
+    if (result != 0) {
         return 0;
     }
     Gfx_InitBuffers();

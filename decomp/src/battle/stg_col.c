@@ -27,8 +27,8 @@ typedef struct {
     ColPoly poly;
 } PushWork; /* 0x70 */
 
-s32 func_0020AA78(s32 idx);
-s32 func_0020AB00(s32 idx);
+s32 Side_BreaksWeakObjects(s32 idx);
+s32 Side_BreaksObjects(s32 idx);
 void PoseBody_Place(Chara *chara, s32 kind);
 void CharaPose_MakeMatrix(Chara *chara);
 void CharaPose_MakeNodes(Chara *chara);
@@ -237,7 +237,7 @@ s32 StgCol_TraceSphere(s32 zone, ColCapsule *path, f32 *pos, f32 *time, ColTri *
     if (work.sweep.length > 0.0f) {
         sceVu0ScaleVector(work.sweep.dir, work.sweep.move, 1.0f / work.sweep.length);
     } else {
-        sceVu0CopyVector(work.sweep.dir, D_00344BE0);
+        sceVu0CopyVector(work.sweep.dir, gVecZeroPoint);
     }
     work.time = work.sweep.length;
     StgCol_SetModeAll();
@@ -324,8 +324,8 @@ static inline void TouchObj(Chara *chara, CharaContact *contact, s32 obj, f32 *d
     s32 kind = StageObj_GetKind(obj);
     s32 isBreaking;
 
-    if (!func_0020AA78(chara->idx)) {
-        isBreaking = func_0020AB00(chara->idx);
+    if (!Side_BreaksWeakObjects(chara->idx)) {
+        isBreaking = Side_BreaksObjects(chara->idx);
     } else {
         isBreaking = kind & 0x100;
     }
@@ -400,7 +400,7 @@ s32 StgCol_MoveFighter(Chara *chara, PushWork *work, s32 zone, s32 num, f32 *ste
         }
         return 1;
     }
-    sceVu0CopyVector(body->push, D_00344BE0);
+    sceVu0CopyVector(body->push, gVecZeroPoint);
     return 0;
 }
 #else
@@ -449,7 +449,7 @@ void StgCol_UpdateFighter(Chara *chara, u8 isReset) {
         length = sqrtf(sceVu0InnerProduct(move, move));
     } else {
         work.sphere = *sphere;
-        sceVu0CopyVector(move, D_00344BE0);
+        sceVu0CopyVector(move, gVecZeroPoint);
         length = 0.0f;
     }
     if (body->stageRadius < 4.0f) {

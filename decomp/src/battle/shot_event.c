@@ -64,14 +64,14 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-s32 func_0020A218(s32 side, u64 mask);
-s32 func_0020A700(s32 side);
-s32 func_0020A758(s32 side);
-s32 func_0020A9C0(s32 side);
-s32 func_0020AA20(s32 side);
-s32 func_0020AB90(s32 side);
-void func_0020CC10(s32 side);
-s32 func_001264F0(s32 side);
+s32 Side_HasMotionMark(s32 side, u64 mask);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_IsUsingSkill(s32 side);
+s32 Side_IsHit(s32 side);
+s32 Side_HasBlastHit(s32 side);
+void Side_EndGather(s32 side);
+s32 BtlScene_IsSideStopped(s32 side);
 
 void ShotEventMain_Init(EftTask *task, void *param);
 void ShotEventMain_Term(EftTask *task);
@@ -209,7 +209,7 @@ void ShotEvent_Update(EftTask *task) {
     ShotSlot *slot = work->param.slot;
 
     work->flags &= ~FLAG_DRAWN;
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (ShotEvent_IsScene(slot)) {
@@ -233,7 +233,7 @@ void ShotEvent_Draw(EftTask *task) {
         return;
     }
     work->flags |= FLAG_DRAWN;
-    if (ShotEvent_IsScene(slot) || func_001264F0(slot->req.side)) {
+    if (ShotEvent_IsScene(slot) || BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (event->told & TELL_HIT) {
@@ -249,7 +249,7 @@ void ShotEvent_Draw(EftTask *task) {
     }
     if (work->flags & FLAG_HELD) {
         if (--work->param.holdTime <= 0) {
-            func_0020CC10(slot->req.side);
+            Side_EndGather(slot->req.side);
             work->flags &= ~FLAG_HELD;
         }
     }
@@ -327,25 +327,25 @@ void ShotEvent_UpdateScene(EftTask *task) {
     ShotEventSide *event;
     s32 i;
 
-    if (func_0020AB90(slot->req.side)) {
+    if (Side_HasBlastHit(slot->req.side)) {
         work->flags |= FLAG_SCENE;
     }
     if (work->flags & FLAG_SCENE) {
         work->time++;
     }
-    if (!func_0020A700(slot->req.side)) {
+    if (!Side_IsUsingBlast(slot->req.side)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_STOP;
         EftTask_End(task);
         return;
     }
-    if ((work->flags & FLAG_SCENE) && !func_0020A758(slot->req.side)) {
+    if ((work->flags & FLAG_SCENE) && !Side_IsInHitScene(slot->req.side)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_STOP;
         EftTask_End(task);
         return;
     }
-    if (func_0020A218(slot->req.side, MOTION_END)) {
+    if (Side_HasMotionMark(slot->req.side, MOTION_END)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_END;
         EftTask_End(task);
@@ -353,21 +353,21 @@ void ShotEvent_UpdateScene(EftTask *task) {
     }
     for (i = 0; i < gShotEvent->num; i++) {
         event = &gShotEvent->side[i];
-        if (func_0020A218(i, MOTION_HOLD)) {
+        if (Side_HasMotionMark(i, MOTION_HOLD)) {
             event->bits |= EVENT_HOLD;
             work->flags |= FLAG_HELD;
         }
-        if (func_0020A218(i, MOTION_FIRE)) {
+        if (Side_HasMotionMark(i, MOTION_FIRE)) {
             event->bits |= EVENT_FIRE;
             work->flags |= FLAG_FIRED;
         }
-        if (func_0020A218(i, MOTION_10)) {
+        if (Side_HasMotionMark(i, MOTION_10)) {
             event->bits |= EVENT_10;
         }
-        if (func_0020A218(i, MOTION_20)) {
+        if (Side_HasMotionMark(i, MOTION_20)) {
             event->bits |= EVENT_20;
         }
-        if (func_0020A218(i, MOTION_HAND)) {
+        if (Side_HasMotionMark(i, MOTION_HAND)) {
             event->bits |= EVENT_HAND;
         }
     }
@@ -391,22 +391,22 @@ u64 ShotEvent_GetBits(ShotEventTask *work) {
     u64 bits = 0;
 
     if (!work->isTimed) {
-        if (func_0020A218(slot->req.side, MOTION_HOLD)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_HOLD)) {
             bits |= MOTION_HOLD;
         }
-        if (func_0020A218(slot->req.side, MOTION_FIRE)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_FIRE)) {
             bits |= MOTION_FIRE;
         }
-        if (func_0020A218(slot->req.side, MOTION_END)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_END)) {
             bits |= MOTION_END;
         }
-        if (func_0020A218(slot->req.side, MOTION_10)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_10)) {
             bits |= MOTION_10;
         }
-        if (func_0020A218(slot->req.side, MOTION_20)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_20)) {
             bits |= MOTION_20;
         }
-        if (func_0020A218(slot->req.side, MOTION_HAND)) {
+        if (Side_HasMotionMark(slot->req.side, MOTION_HAND)) {
             bits |= MOTION_HAND;
         }
     } else {
@@ -436,19 +436,19 @@ u64 ShotEvent_IsBroken(s32 side) {
     if (BtlScene_IsWholeScreen()) {
         return 0;
     }
-    return func_0020AA20(side);
+    return Side_IsHit(side);
 }
 
 u64 ShotEvent_IsGoing(s32 side) {
     if (BtlScene_IsWholeScreen()) {
         return 1;
     }
-    return func_0020A9C0(side);
+    return Side_IsUsingSkill(side);
 }
 
 u64 ShotEvent_IsHeld(s32 side) {
     if (BtlScene_IsWholeScreen()) {
         return 1;
     }
-    return func_0020A700(side);
+    return Side_IsUsingBlast(side);
 }

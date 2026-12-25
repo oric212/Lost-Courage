@@ -34,27 +34,27 @@ typedef struct {
 
 extern RadarView *gBattleView;
 extern RadarChar **gCharaModels;
-extern s32 D_00344BE0[];
+extern s32 gVecZeroPoint[];
 
 s32 VifList_Begin();
 void VifList_End(u64 *end);
-s32 func_00208980(s32 side, f32 *rot);
-f32 func_00209B88(s32 side);
-s32 func_0020A440(s32 side);
-s32 func_0020A658(s32 side);
-s32 func_0020A758(s32 side);
-s32 func_0020A830(s32 side);
-s32 func_0020A908(s32 side);
-s32 func_0020A960(s32 side);
-s32 func_0020AF80(s32 side);
-s32 func_0020B0B8(s32 side);
-s32 func_0020B378(s32 side);
-s32 func_0020BD10(s32 side);
-f32 func_0020C108(s32 side);
-f32 func_0020C198(s32 side);
-f32 func_0020C1E8(s32 side);
-f32 func_0020C288(s32 side);
-s32 func_0020C6D0(s32 side);
+s32 Side_GetMotionAngles(s32 side, f32 *rot);
+f32 Side_GetViewTurn(s32 side);
+s32 Side_IsLockedOn(s32 side);
+s32 Side_IsFrozen(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_IsInBeamStruggle(s32 side);
+s32 Side_IsInClash(s32 side);
+s32 Side_IsThrowing(s32 side);
+s32 Side_StopsTime(s32 side);
+s32 Side_SensesOther(s32 side);
+s32 Side_IsInFastCombo(s32 side);
+s32 Side_KeepsRadar(s32 side);
+f32 Side_GetSearchAngle(s32 side);
+f32 Side_GetNearDist(s32 side);
+f32 Side_GetChargeRate(s32 side);
+f32 Side_GetHitPower(s32 side);
+s32 Side_IsSwitching(s32 side);
 u32 DropItem_GetPos(f32 *pos, s32 side);
 f32 Stage_GetInnerRadius(void);
 u64 TexSize_GetLog2(s32 size);
@@ -109,8 +109,8 @@ void HudRadar_MakeViewMtx(VuMtx out, f32 *dir, f32 *pos) {
 }
 
 f32 HudRadar_GetSearchAngle(s32 side) {
-    if (func_0020A440(side)) {
-        return -func_00209B88(side);
+    if (Side_IsLockedOn(side)) {
+        return -Side_GetViewTurn(side);
     }
     return 0.0f;
 }
@@ -508,7 +508,7 @@ u64 *HudRadar_WriteFighter(u64 *pkt, HudRadar *radar, s32 side, s32 other, u8 is
     f32 range;
     f32 dist;
 
-    func_00208980(side, rot);
+    Side_GetMotionAngles(side, rot);
     isBox = isTurned == 0;
     front[0] = sinf(rot[1]);
     front[1] = 0.0f;
@@ -593,7 +593,7 @@ void HudRadar_UpdateEnemyRing(HudRadar *radar, s32 side, s32 other) {
     f32 dist;
     f32 range;
 
-    if (func_0020B0B8(side)) {
+    if (Side_SensesOther(side)) {
         from[0] = (s32)(*gCharaModels)[side].pos[0];
         from[1] = 0.0f;
         from[2] = (s32)(*gCharaModels)[side].pos[2];
@@ -695,7 +695,7 @@ void HudRadar_UpdateOwnRing(HudRadar *radar, s32 side, s32 other) {
     VuVec from;
     VuVec out;
 
-    if (func_0020A440(other)) {
+    if (Side_IsLockedOn(other)) {
         from[0] = (s32)(*gCharaModels)[side].pos[0];
         from[1] = 0.0f;
         from[2] = (s32)(*gCharaModels)[side].pos[2];
@@ -802,7 +802,7 @@ void HudRadar_MakeMtx(VuMtx out, VuMtx view, f32 *pos, f32 scale, f32 radius, f3
     angle[1] = atan2f(view[2][0], view[0][0]);
     angle[2] = 0.0f;
     angle[3] = 0.0f;
-    Cur_MoveTurn(D_00344BE0, angle);
+    Cur_MoveTurn(gVecZeroPoint, angle);
     offset[0] = -pos[0];
     offset[1] = -pos[1];
     offset[2] = -pos[2];
@@ -819,14 +819,14 @@ void HudRadar_Update(HudRadar *radar, s32 side) {
     radar->range = 800.0f;
     radar->far = 319.99997f;
     radar->border = 10.0f;
-    radar->near = func_0020C198(side);
+    radar->near = Side_GetNearDist(side);
     radar->unk10 = Stage_GetInnerRadius();
-    if (!func_0020BD10(side)) {
+    if (!Side_KeepsRadar(side)) {
         sceVu0CopyVector(radar->pos, (*gCharaModels)[side].pos);
         sceVu0CopyMatrix(radar->view, view->view);
     }
     radar->pos[1] = 0.0f;
-    if (func_0020A440(side)) {
+    if (Side_IsLockedOn(side)) {
         dist = HudRadar_GetDistance(0, 1);
     } else {
         dist = radar->range;
@@ -847,11 +847,11 @@ void HudRadar_DrawField(HudRadar *radar, s32 side) {
     pkt = HudRadar_WriteBack(pkt);
     pkt = HudRadar_WriteGrid(pkt, radar->scale);
     pkt = HudRadar_WriteField(pkt, radar, radar->scale, radar->pos);
-    pkt = HudRadar_WriteSearch(pkt, side, func_0020C108(side));
+    pkt = HudRadar_WriteSearch(pkt, side, Side_GetSearchAngle(side));
     if (radar->own.isShown) {
         pkt = HudRadar_WriteRing(pkt, radar->own.pos, radar->own.radius, radar->own.end, radar->own.color, 0x30);
     }
-    if (func_0020A440(side)) {
+    if (Side_IsLockedOn(side)) {
         pkt = HudRadar_WriteFighter(pkt, radar, other, side, 1, radar->scale);
     } else if (radar->enemy.isShown) {
         pkt = HudRadar_WriteRing(pkt, radar->enemy.pos, radar->enemy.radius, radar->enemy.end, radar->enemy.color, 0x70);
@@ -904,13 +904,13 @@ void HudRadar_SetSprites(BattleHud *hud, s32 idx, s32 side, s32 x, s32 y) {
     sprite[2].flags |= SPRITE_CONTEXT2;
     sprite[2].uv.tex = 1;
     sprite[4] = sprite[0];
-    height = func_0020C1E8(side);
+    height = Side_GetChargeRate(side);
     SpriteUv_Set(&sprite[6].uv, 0, 0, 16, 64, 2);
     Sprite_FitUv(&sprite[6], 0);
     Sprite_Move(&sprite[6], sprite[0].rect.x0 + 100, sprite[0].rect.y0 + 34);
     sprite[7] = sprite[6];
     sprite[7].flags |= 0x20000;
-    speed = func_0020C288(side);
+    speed = Side_GetHitPower(side);
     if (speed == 0.0f) {
         radar->pulse = 0.0f;
     } else {
@@ -971,10 +971,10 @@ void HudRadar_DrawAll(void) {
     s32 num = (gBattle->flags & BATTLE_FLAG_SPLIT) ? 2 : 1;
     s32 i;
 
-    if (func_0020A758(0) || func_0020A758(1) || func_0020A830(0) || func_0020A830(1) || func_0020A908(0) ||
-        func_0020A908(1) || func_0020C6D0(0) || func_0020C6D0(1) || func_0020B378(0) || func_0020B378(1) ||
-        func_0020A960(0) || func_0020A960(1) || func_0020A658(0) || func_0020A658(1) || func_0020AF80(0) ||
-        func_0020AF80(1)) {
+    if (Side_IsInHitScene(0) || Side_IsInHitScene(1) || Side_IsInBeamStruggle(0) || Side_IsInBeamStruggle(1) || Side_IsInClash(0) ||
+        Side_IsInClash(1) || Side_IsSwitching(0) || Side_IsSwitching(1) || Side_IsInFastCombo(0) || Side_IsInFastCombo(1) ||
+        Side_IsThrowing(0) || Side_IsThrowing(1) || Side_IsFrozen(0) || Side_IsFrozen(1) || Side_StopsTime(0) ||
+        Side_StopsTime(1)) {
         return;
     }
     SpriteTex_Reset((SpriteTex *)files->unk10);

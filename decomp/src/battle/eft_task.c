@@ -18,14 +18,14 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 
-void func_001F2D30(EftGroup *group);
-EftGroup *func_001F30A8(EftTask *owner, u32 num, u32 workSize);
-void func_001F3288(EftGroup *group);
-EftTask *func_001F3308(EftGroup *group, EftClass *cls, void *param);
+void EftGroup_Update(EftGroup *group);
+EftGroup *EftGroup_Create(EftTask *owner, u32 num, u32 workSize);
+void EftGroup_Delete(EftGroup *group);
+EftTask *EftGroup_AddFirst(EftGroup *group, EftClass *cls, void *param);
 EftTask *EftTask_AddBehind(EftTask *task, EftClass *cls, void *param);
 EftTask *EftTask_AddBefore(EftTask *task, EftClass *cls, void *param);
 void EftTask_Init(EftTask *task, EftClass *cls, void *param);
-void func_001F35D8(EftGroup *group);
+void EftGroup_Clear(EftGroup *group);
 void EftTask_End(EftTask *task);
 void EftTask_Free(EftTask *task);
 
@@ -37,11 +37,11 @@ EftGroup *gEftTaskRoot = NULL; /* the first group */
 EftTask *gEftTaskCur = NULL; /* the task that is updated */
 
 void EftTask_UpdateRoot(void) {
-    func_001F2D30(gEftTaskRoot);
+    EftGroup_Update(gEftTaskRoot);
 }
 
 /* Updates all tasks of a group and of the groups below. */
-void func_001F2D30(EftGroup *group) {
+void EftGroup_Update(EftGroup *group) {
     EftTask *task = group->first;
     EftTask *next;
 
@@ -57,13 +57,13 @@ void func_001F2D30(EftGroup *group) {
         if (EftTask_IsEnding(task)) {
             EftTask_Free(task);
         } else if (task->group != NULL) {
-            func_001F2D30(task->group);
+            EftGroup_Update(task->group);
         }
         task = next;
     }
 }
 
-void func_001F2DE0(EftGroup *group) {
+void EftGroup_PostUpdate(EftGroup *group) {
     EftTask *task = group->first;
     EftTask *next;
 
@@ -73,14 +73,14 @@ void func_001F2DE0(EftGroup *group) {
         }
         next = task->next;
         if (!EftTask_IsEnding(task) && task->group != NULL) {
-            func_001F2DE0(task->group);
+            EftGroup_PostUpdate(task->group);
         }
         task = next;
     }
 }
 
 /* `kind`: 0 or the bit that a task must have. */
-void func_001F2E60(EftGroup *group, s32 kind) {
+void EftGroup_Reset(EftGroup *group, s32 kind) {
     EftTask *task = group->first;
     EftTask *next;
 
@@ -106,13 +106,13 @@ void func_001F2E60(EftGroup *group, s32 kind) {
         if (EftTask_IsEnding(task)) {
             EftTask_Free(task);
         } else if (task->group != NULL) {
-            func_001F2E60(task->group, kind);
+            EftGroup_Reset(task->group, kind);
         }
         task = next;
     }
 }
 
-void func_001F2F90(EftGroup *group) {
+void EftGroup_Draw(EftGroup *group) {
     EftTask *task = group->first;
     EftTask *next;
 
@@ -122,28 +122,28 @@ void func_001F2F90(EftGroup *group) {
         }
         next = task->next;
         if (!EftTask_IsEnding(task) && task->group != NULL) {
-            func_001F2F90(task->group);
+            EftGroup_Draw(task->group);
         }
         task = next;
     }
 }
 
 void EftTask_InitRoot(s32 num, s32 workSize) {
-    gEftTaskRoot = func_001F30A8(NULL, num, workSize);
+    gEftTaskRoot = EftGroup_Create(NULL, num, workSize);
 }
 
 /* Gives a task a group of its own. */
 EftGroup *EftTask_MakeGroup(EftTask *owner, s32 num, s32 workSize) {
-    return owner->group = func_001F30A8(owner, num, workSize);
+    return owner->group = EftGroup_Create(owner, num, workSize);
 }
 
 EftGroup *EftTask_MakeCurGroup(s32 num, s32 workSize) {
-    gEftTaskCur->group = func_001F30A8(gEftTaskCur, num, workSize);
+    gEftTaskCur->group = EftGroup_Create(gEftTaskCur, num, workSize);
     return gEftTaskCur->group;
 }
 
 /* Makes a group with `num` free tasks. */
-EftGroup *func_001F30A8(EftTask *owner, u32 num, u32 workSize) {
+EftGroup *EftGroup_Create(EftTask *owner, u32 num, u32 workSize) {
     EftGroup *group;
     EftTask *task;
     u8 *work;
@@ -197,19 +197,19 @@ EftGroup *func_001F30A8(EftTask *owner, u32 num, u32 workSize) {
 }
 
 void EftTask_TermRoot(void) {
-    func_001F3288(gEftTaskRoot);
+    EftGroup_Delete(gEftTaskRoot);
     gEftTaskRoot = NULL;
 }
 
 /* Frees the group of a task. */
-void func_001F3258(EftTask *owner) {
-    func_001F3288(owner->group);
+void EftTask_DeleteGroup(EftTask *owner) {
+    EftGroup_Delete(owner->group);
     owner->group = NULL;
 }
 
-void func_001F3288(EftGroup *group) {
+void EftGroup_Delete(EftGroup *group) {
     if (group != NULL) {
-        func_001F35D8(group);
+        EftGroup_Clear(group);
         if (group->work != NULL) {
             EftHeap_Free(EftHeap_GetCur(), group->work);
         }
@@ -219,7 +219,7 @@ void func_001F3288(EftGroup *group) {
 }
 
 /* The first task of an empty group. */
-EftTask *func_001F3308(EftGroup *group, EftClass *cls, void *param) {
+EftTask *EftGroup_AddFirst(EftGroup *group, EftClass *cls, void *param) {
     EftTask *task = group->free;
 
     group->first = group->last = task;
@@ -232,11 +232,11 @@ EftTask *func_001F3308(EftGroup *group, EftClass *cls, void *param) {
 }
 
 /* A new task in front of all others. */
-EftTask *func_001F3358(EftGroup *group, EftClass *cls, void *param) {
+EftTask *EftGroup_AddFront(EftGroup *group, EftClass *cls, void *param) {
     EftTask *task;
 
     if (group->first == NULL) {
-        task = func_001F3308(group, cls, param);
+        task = EftGroup_AddFirst(group, cls, param);
     } else {
         task = EftTask_AddBefore(group->first, cls, param);
     }
@@ -248,7 +248,7 @@ EftTask *EftTask_Add(EftGroup *group, EftClass *cls, void *param) {
     EftTask *task;
 
     if (group->last == NULL) {
-        task = func_001F3308(group, cls, param);
+        task = EftGroup_AddFirst(group, cls, param);
     } else {
         task = EftTask_AddBehind(group->last, cls, param);
     }
@@ -268,7 +268,7 @@ EftTask *EftTask_AddBehind(EftTask *task, EftClass *cls, void *param) {
         return NULL;
     }
     if (group->first == NULL) {
-        return func_001F3308(group, cls, param);
+        return EftGroup_AddFirst(group, cls, param);
     }
     added->next = task->next;
     added->prev = task;
@@ -297,7 +297,7 @@ EftTask *EftTask_AddBefore(EftTask *task, EftClass *cls, void *param) {
         return NULL;
     }
     if (group->first == NULL) {
-        return func_001F3308(group, cls, param);
+        return EftGroup_AddFirst(group, cls, param);
     }
     added->next = task;
     added->prev = task->prev;
@@ -330,7 +330,7 @@ void EftTask_Init(EftTask *task, EftClass *cls, void *param) {
 }
 
 /* Frees all tasks of a group. */
-void func_001F35D8(EftGroup *group) {
+void EftGroup_Clear(EftGroup *group) {
     while (group->first != NULL) {
         EftTask_Free(group->first);
     }
@@ -357,8 +357,8 @@ void EftTask_Free(EftTask *task) {
         task->cls->term(task);
     }
     if (task->group != NULL) {
-        func_001F35D8(task->group);
-        func_001F3288(task->group);
+        EftGroup_Clear(task->group);
+        EftGroup_Delete(task->group);
         task->group = NULL;
     }
     if (task == home->first) {
@@ -375,15 +375,15 @@ void EftTask_Free(EftTask *task) {
     home->free = task;
 }
 
-void func_001F3710(EftTask *task, s32 flags) {
+void EftTask_AddHit(EftTask *task, s32 flags) {
     task->hit |= flags;
 }
 
-void func_001F3720(EftTask *task, f32 *pos) {
+void EftTask_SetHitPos(EftTask *task, f32 *pos) {
     sceVu0CopyVector(task->pos, pos);
 }
 
-void func_001F3738(EftTask *task, s32 flags) {
+void EftTask_SetResetKind(EftTask *task, s32 flags) {
     task->hit |= flags;
 }
 

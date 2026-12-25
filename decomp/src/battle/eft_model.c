@@ -62,43 +62,43 @@ void EftModel_Copy(EftModel *model, EftModel *from) {
     *model = *from;
 }
 
-void func_001EC368(EftModel *model, s32 value) {
+void EftModel_SetLayer(EftModel *model, s32 value) {
     model->layer = value;
 }
 
-void func_001EC370(EftModel *model, s32 value) {
+void EftModel_SetFrame(EftModel *model, s32 value) {
     model->frame = value;
 }
 
-void func_001EC378(EftModel *model, u8 isOn) {
+void EftModel_SetClip(EftModel *model, u8 isOn) {
     model->flags &= ~MODEL_CLIPS;
     if (isOn) {
         model->flags |= MODEL_CLIPS;
     }
 }
 
-void func_001EC3A0(EftModel *model, u8 isOn) {
+void EftModel_SetClamp(EftModel *model, u8 isOn) {
     model->flags &= ~MODEL_CLAMPS;
     if (isOn) {
         model->flags |= MODEL_CLAMPS;
     }
 }
 
-void func_001EC3C8(EftModel *model, u8 isOn) {
+void EftModel_SetDepthWrite(EftModel *model, u8 isOn) {
     model->flags &= ~MODEL_WRITES_DEPTH;
     if (isOn) {
         model->flags |= MODEL_WRITES_DEPTH;
     }
 }
 
-void func_001EC3F0(EftModel *model, u8 isOn) {
+void EftModel_SetFarFirst(EftModel *model, u8 isOn) {
     model->flags &= ~MODEL_FAR_FIRST;
     if (isOn) {
         model->flags |= MODEL_FAR_FIRST;
     }
 }
 
-void func_001EC418(EftModel *model, s32 value) {
+void EftModel_SetOffset(EftModel *model, s32 value) {
     model->offset = value;
 }
 
@@ -128,7 +128,7 @@ void EftModel_Draw(EftModel *model) {
     }
 }
 
-void func_001EC488(EftModel *model, u8 isBlended) {
+void EftModel_Write(EftModel *model, u8 isBlended) {
     if (model->flags & MODEL_CLIPS) {
         EftModel_WriteClipped(model, isBlended);
     } else {

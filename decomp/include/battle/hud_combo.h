@@ -11,7 +11,7 @@ void HudMessage_Draw(Sprite *sprite);
 s32 HudMessage_Run(Sprite *dst, HudCombo *combo, s32 fighter, s32 side);
 f32 HudCombo_DrawDamage(u8 isLeft, HudCombo *combo, s32 fighter);
 f32 HudCombo_DrawHits(u8 isLeft, HudCombo *combo, s32 fighter);
-f32 HudCombo_DrawUnk8(u8 isLeft, HudCombo *combo, s32 fighter);
+f32 HudCombo_DrawPresses(u8 isLeft, HudCombo *combo, s32 fighter);
 s32 HudCombo_Run(void);
 
 #endif

@@ -249,11 +249,11 @@ void SwirlSet_SetDelay(void *task, f32 time);
 void SwirlSet_SetRest(void *task, f32 time);
 void SwirlSet_SetOneView(void *task);
 
-void func_001F3E78(FxTexA *tex, void *file);
-void func_001F3F28(FxTexB *tex, void *file);
+void TexSet_Read4(FxTexA *tex, void *file);
+void TexSet_Read8(FxTexB *tex, void *file);
 void TexSet_Read16(FxTexD *tex, void *file);
 s32 EftDemo_IsOn(void);
-void func_0020D408(s32 side, s32 value);
+void Side_SetSoundStep(s32 side, s32 value);
 f32 asinf(f32 x); /* arc sine (guess) */
 
 /* `end`: 0 where the line begins, 1 where it ends. */
@@ -287,7 +287,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     if (group->sort[0].num) {
         file = 7;
         group->fx0.texFile = BtlScene_GetPackEntry(slot->file, 5);
-        func_001F3E78(&group->fx0.tex, group->fx0.texFile);
+        TexSet_Read4(&group->fx0.tex, group->fx0.texFile);
         group->fx0File = BtlScene_GetPackEntry(slot->file, 6);
     }
     if (group->sort[1].num) {
@@ -329,7 +329,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[6].num) {
         group->fx6.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3F28(&group->fx6.tex, group->fx6.texFile);
+        TexSet_Read8(&group->fx6.tex, group->fx6.texFile);
         for (i = 0; i < group->sort[6].num; i++) {
             group->fx6A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx6B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -345,7 +345,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[9].num) {
         group->fx9.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3F28(&group->fx9.tex, group->fx9.texFile);
+        TexSet_Read8(&group->fx9.tex, group->fx9.texFile);
         for (i = 0; i < group->sort[6].num; i++) {
             group->fx9A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx9B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -1690,6 +1690,6 @@ void ShotFx_TellFighter(s32 side, ShotSlot *slot) {
         }
     }
     if (value >= 0) {
-        func_0020D408(side, value);
+        Side_SetSoundStep(side, value);
     }
 }

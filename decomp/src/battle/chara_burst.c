@@ -169,7 +169,7 @@ s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scal
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
-void func_002088F0(s32 side, f32 *angles);
+void Side_GetAngles(s32 side, f32 *angles);
 void func_003129D8(VuMtx out, VuMtx in, f32 *angles);
 
 void CharaBurstSet_Update(EftTask *task);
@@ -530,7 +530,7 @@ EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
         param.dir[2] = cosf(angle);
     }
     memset(angles, 0, sizeof(VuVec));
-    func_002088F0(side, angles);
+    Side_GetAngles(side, angles);
     sceVu0UnitMatrix(mtx);
     func_003129D8(mtx, mtx, angles);
     sceVu0ApplyMatrix(param.dir, mtx, param.dir);

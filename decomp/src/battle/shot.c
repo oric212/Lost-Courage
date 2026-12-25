@@ -54,16 +54,16 @@ s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 id);
 void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
 s32 EftDemo_GetSide(void);
-void func_001F3258(EftTask *task);
+void EftTask_DeleteGroup(EftTask *task);
 void EftTask_Free(EftTask *task);
-u32 *func_00208738(s32 side, s32 idx);
-s32 func_0020A218(s32 side, u64 mask);
-s32 func_0020A258(s32 side, u64 mask);
-s32 func_0020A2A0(s32 side, u64 mask);
-s32 func_0020A700(s32 side);
-s32 func_0020A9C0(s32 side);
-void func_0020CC68(s32 side);
-void func_0020CCC0(s32 side);
+u32 *Side_GetShotFile(s32 side, s32 idx);
+s32 Side_HasMotionMark(s32 side, u64 mask);
+s32 Side_GetMarkNodes(s32 side, u64 mask);
+s32 Side_GetMarkNode(s32 side, u64 mask);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsUsingSkill(s32 side);
+void Side_EndFire(s32 side);
+void Side_EndFollow(s32 side);
 
 extern EftClass gShotNullSlotClass, gShotNullClass, gShotLinkSlotClass, gShotLinkClass, gShotVolleySlotClass;
 extern EftClass gShotVolleyClass, gShotBallSlotClass, gShotBallClass, gShotRingSlotClass, gShotRingClass;
@@ -256,8 +256,8 @@ s32 Shot_TestBits(s32 id, s32 bits) {
 s32 Shot_GetAttrValue(s32 side, s32 bits) {
     u64 mask = Shot_GetAttrMask(bits);
 
-    if (func_0020A218(side, mask)) {
-        return func_0020A258(side, mask);
+    if (Side_HasMotionMark(side, mask)) {
+        return Side_GetMarkNodes(side, mask);
     }
     return 0;
 }
@@ -276,8 +276,8 @@ s32 Shot_GetAttrKind(s32 side, s32 bits) {
         return 0x36;
     }
     mask = Shot_GetAttrMask(bits);
-    if (func_0020A218(side, mask)) {
-        return func_0020A2A0(side, mask);
+    if (Side_HasMotionMark(side, mask)) {
+        return Side_GetMarkNode(side, mask);
     }
     return 0;
 }
@@ -337,11 +337,11 @@ s32 Shot_GetAttrPair(s32 side, s32 bits, s32 *kindA, s32 *kindB) {
 }
 
 void Shot_SetHeldFlagA(s32 side) {
-    func_0020CC68(side);
+    Side_EndFire(side);
 }
 
 void Shot_SetHeldFlagB(s32 side) {
-    func_0020CCC0(side);
+    Side_EndFollow(side);
 }
 
 void Shot_Request(ShotRequest *req) {
@@ -435,7 +435,7 @@ void ShotChar_Update(EftTask *task) {
     }
     for (i = 0; i < gShot->num; i++) {
         chara = &gShot->chara[i];
-        if (!func_0020A700(i) && !func_0020A9C0(i)) {
+        if (!Side_IsUsingBlast(i) && !Side_IsUsingSkill(i)) {
             chara->curSlot = -1;
         }
     }
@@ -499,7 +499,7 @@ void ShotChar_StopSlots(s32 side) {
 
     for (i = 0; i < SHOT_SLOT_NUM; i++, slot++) {
         if (slot->task != NULL) {
-            func_001F3258(slot->task);
+            EftTask_DeleteGroup(slot->task);
             EftTask_Free(slot->task);
             slot->task = NULL;
         }
@@ -610,7 +610,7 @@ u32 *ShotFile_Get(s32 side, s32 idx) {
     if (BtlScene_IsWholeScreen()) {
         return gShotFile[side][idx];
     }
-    return func_00208738(side, idx);
+    return Side_GetShotFile(side, idx);
 }
 
 void ShotFile_Set(s32 side, s32 idx, u32 *file) {

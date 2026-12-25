@@ -14,17 +14,17 @@
 
 /* What each level gives; the first entry is for the highest one. */
 typedef struct {
-    s16 unk0[LEVELS];
-    s16 unk64[LEVELS];
-    s16 unkC8[LEVELS];
-    s16 unk12C[LEVELS];
-    s16 unk190[LEVELS];
-    s16 unk1F4[LEVELS];
-    u8 unk258[LEVELS];
-    u8 unk28A[LEVELS];
-    s16 unk2BC[LEVELS];
-    s16 unk320[LEVELS];
-    s16 unk384[LEVELS];
+    s16 kiGain[LEVELS];
+    s16 kiRefill[LEVELS];
+    s16 tiredKiGain[LEVELS];
+    s16 meleeRate[LEVELS];
+    s16 kiDamageRate[LEVELS];
+    s16 shotRate[LEVELS];
+    u8 defenseRate[LEVELS];
+    u8 speedRate[LEVELS];
+    s16 stockGain[LEVELS];
+    s16 blastRate[LEVELS];
+    s16 ultimateRate[LEVELS];
 } FighterLevels; /* 0x3E8 */
 
 #define LEVEL_TABLES ((FighterLevels *)gFighterSys->unk1C)
@@ -72,7 +72,7 @@ void Fighter_ClearBonusA(Fighter *fighter) {
 }
 
 /* Clears all of them. */
-s32 func_001F91F8(Fighter *fighter) {
+s32 Fighter_ClearBonuses(Fighter *fighter) {
     s32 i;
     s32 j;
 
@@ -174,114 +174,114 @@ s32 Fighter_GetBonus(Fighter *fighter, s32 idx) {
         level = 0; \
     }
 
-s32 func_001F9530(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unkC;
+s32 Fighter_GetKiLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->kiLevel;
 
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F9568(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk10;
+s32 Fighter_GetAttackLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->attackLevel;
 
     level += Fighter_GetBonus(fighter, 0);
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F95C0(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk14;
+s32 Fighter_GetDefenseLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->defenseLevel;
 
     level += Fighter_GetBonus(fighter, 1);
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F9618(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk18;
+s32 Fighter_GetSpeedLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->speedLevel;
 
     level += Fighter_GetBonus(fighter, 2);
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F9670(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk1C;
+s32 Fighter_GetStockLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->stockLevel;
 
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F96A8(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk20;
+s32 Fighter_GetBlastLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->blastLevel;
 
     level += Fighter_GetBonus(fighter, 3);
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F9700(Fighter *fighter) {
-    s32 level = Fighter_GetCurMember(fighter)->unk24;
+s32 Fighter_GetUltimateLevel(Fighter *fighter) {
+    s32 level = Fighter_GetCurMember(fighter)->ultimateLevel;
 
     level += Fighter_GetBonus(fighter, 3);
     LIMIT_LEVEL(level)
     return level;
 }
 
-s32 func_001F9758(Fighter *fighter) {
-    return LEVEL_TABLES->unk0[LEVELS - 1 - func_001F9530(fighter)] / FRAMES;
+s32 Fighter_GetLevelKiGain(Fighter *fighter) {
+    return LEVEL_TABLES->kiGain[LEVELS - 1 - Fighter_GetKiLevel(fighter)] / FRAMES;
 }
 
-s32 func_001F97A8(Fighter *fighter) {
-    return LEVEL_TABLES->unk64[LEVELS - 1 - func_001F9530(fighter)] / FRAMES;
+s32 Fighter_GetLevelKiRefill(Fighter *fighter) {
+    return LEVEL_TABLES->kiRefill[LEVELS - 1 - Fighter_GetKiLevel(fighter)] / FRAMES;
 }
 
-s32 func_001F97F8(Fighter *fighter) {
-    return LEVEL_TABLES->unkC8[LEVELS - 1 - func_001F9530(fighter)] / FRAMES;
+s32 Fighter_GetLevelTiredKiGain(Fighter *fighter) {
+    return LEVEL_TABLES->tiredKiGain[LEVELS - 1 - Fighter_GetKiLevel(fighter)] / FRAMES;
 }
 
-s32 func_001F9848(Fighter *fighter) {
-    return LEVEL_TABLES->unk2BC[LEVELS - 1 - func_001F9670(fighter)] / FRAMES;
+s32 Fighter_GetLevelStockGain(Fighter *fighter) {
+    return LEVEL_TABLES->stockGain[LEVELS - 1 - Fighter_GetStockLevel(fighter)] / FRAMES;
 }
 
-s32 func_001F9898(Fighter *fighter) {
-    s32 level = func_001F9568(fighter);
+s32 Fighter_GetMeleeRate(Fighter *fighter) {
+    s32 level = Fighter_GetAttackLevel(fighter);
 
-    return LEVEL_TABLES->unk12C[LEVELS - 1 - level];
+    return LEVEL_TABLES->meleeRate[LEVELS - 1 - level];
 }
 
-s32 func_001F98D0(Fighter *fighter) {
-    s32 level = func_001F9568(fighter);
+s32 Fighter_GetKiDamageRate(Fighter *fighter) {
+    s32 level = Fighter_GetAttackLevel(fighter);
 
-    return LEVEL_TABLES->unk190[LEVELS - 1 - level];
+    return LEVEL_TABLES->kiDamageRate[LEVELS - 1 - level];
 }
 
-s32 func_001F9908(Fighter *fighter) {
-    s32 level = func_001F9568(fighter);
+s32 Fighter_GetShotRate(Fighter *fighter) {
+    s32 level = Fighter_GetAttackLevel(fighter);
 
-    return LEVEL_TABLES->unk1F4[LEVELS - 1 - level];
+    return LEVEL_TABLES->shotRate[LEVELS - 1 - level];
 }
 
-s32 func_001F9940(Fighter *fighter) {
-    s32 level = func_001F95C0(fighter);
+s32 Fighter_GetDefenseRate(Fighter *fighter) {
+    s32 level = Fighter_GetDefenseLevel(fighter);
 
-    return LEVEL_TABLES->unk258[LEVELS - 1 - level];
+    return LEVEL_TABLES->defenseRate[LEVELS - 1 - level];
 }
 
-s32 func_001F9978(Fighter *fighter) {
-    s32 level = func_001F9618(fighter);
+s32 Fighter_GetSpeedRate(Fighter *fighter) {
+    s32 level = Fighter_GetSpeedLevel(fighter);
 
-    return LEVEL_TABLES->unk28A[LEVELS - 1 - level];
+    return LEVEL_TABLES->speedRate[LEVELS - 1 - level];
 }
 
-s32 func_001F99B0(Fighter *fighter) {
-    s32 level = func_001F96A8(fighter);
+s32 Fighter_GetBlastRate(Fighter *fighter) {
+    s32 level = Fighter_GetBlastLevel(fighter);
 
-    return LEVEL_TABLES->unk320[LEVELS - 1 - level];
+    return LEVEL_TABLES->blastRate[LEVELS - 1 - level];
 }
 
-s32 func_001F99E8(Fighter *fighter) {
-    s32 level = func_001F9700(fighter);
+s32 Fighter_GetUltimateRate(Fighter *fighter) {
+    s32 level = Fighter_GetUltimateLevel(fighter);
 
-    return LEVEL_TABLES->unk384[LEVELS - 1 - level];
+    return LEVEL_TABLES->ultimateRate[LEVELS - 1 - level];
 }

@@ -261,11 +261,11 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
-void func_00208798(s32 side, f32 *pos);
-void func_00208AA0(s32 side, f32 *move);
-void func_00208BE0(s32 side, f32 *dir);
-f32 func_00208DC0(s32 side); /* guess: height of the fighter's feet */
-s32 func_0020A700(s32 side);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetMove(s32 side, f32 *move);
+void Side_GetMoveDir(s32 side, f32 *dir);
+f32 Side_GetGroundY(s32 side); /* guess: height of the fighter's feet */
+s32 Side_IsUsingBlast(s32 side);
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void Stage_GetWater(f32 *height);
 s32 Stage_GetKind(void);
@@ -274,7 +274,7 @@ void func_00312F80(f32 *out, f32 *a, f32 *b, f32 rate);
 
 extern WaterWork *gWater;
 extern WaterCamera *gCamera;
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 void Water_LoadTexture(void);
 void Water_Init(EftTask *task, void *param);
@@ -470,10 +470,10 @@ s32 Water_AddBurst(s32 side, s32 num, f32 delay) {
         return 0;
     }
     Water_GetHeight(&height);
-    if (func_00208DC0(side) < height) {
+    if (Side_GetGroundY(side) < height) {
         return 0;
     }
-    func_00208798(side, pos);
+    Side_GetShakenPos(side, pos);
     if (Water_GetHeight(&surface)) {
         pos[1] = surface + -1.0f;
     }
@@ -694,10 +694,10 @@ void Water_Term(EftTask *task) {
 }
 
 void Water_Update(EftTask *task) {
-    if (func_0020A700(0) == 0) {
+    if (Side_IsUsingBlast(0) == 0) {
         gWater->beamWait[0] = 0;
     }
-    if (func_0020A700(1) == 0) {
+    if (Side_IsUsingBlast(1) == 0) {
         gWater->beamWait[1] = 0;
     }
     WaterWake_Update();
@@ -727,8 +727,8 @@ void Water_Draw(EftTask *task) {
     WaterSplash_Draw(gWater->firstSplash);
     WaterTrail_Draw(gWater->firstTrail);
     WaterRing_Draw(gWater->firstRing);
-    WaterSheet_Draw(gWater->firstSheet, D_00344BE0);
-    WaterDrop_Draw(gWater->firstDrop, D_00344BE0);
+    WaterSheet_Draw(gWater->firstSheet, gVecZeroPoint);
+    WaterDrop_Draw(gWater->firstDrop, gVecZeroPoint);
     WaterSpiral_Draw(gWater->firstSpiral);
     Vu0Cur_Pop();
 }
@@ -763,12 +763,12 @@ void WaterWake_Update(void) {
         if (!wake->isOn) {
             continue;
         }
-        func_00208798(wake->side, pos);
+        Side_GetShakenPos(wake->side, pos);
         if (Water_GetHeight(&height)) {
             pos[1] = height + -1.0f;
         }
-        func_00208BE0(wake->side, dir);
-        func_00208AA0(wake->side, move);
+        Side_GetMoveDir(wake->side, dir);
+        Side_GetMove(wake->side, move);
         move[1] = 0.0f;
         power = sqrtf(Water_GetLength(move)) * 0.26f;
         if (power < 0.9f) {
@@ -943,7 +943,7 @@ void WaterSplash_Add(WaterSplash **first, WaterSplash **last, f32 *pos, s32 shee
         sizeSpeed *= scale;
         gravity = scale * gravity;
 
-        WaterSheet_Add(&splash->firstSheet, &splash->lastSheet, D_00344BE0, dist, up, base + step * i, pitch,
+        WaterSheet_Add(&splash->firstSheet, &splash->lastSheet, gVecZeroPoint, dist, up, base + step * i, pitch,
                        0.0f, 0.8f, 0.65f, speed, 0x8C, 0x8C, 0x8C, 3, 0, 0.0f,
                        sizeSpeed, -5.0f, gravity, high + 1.0f, 1.2f, life, 0.0f, 0x102);
     }
@@ -960,7 +960,7 @@ void WaterSplash_Add(WaterSplash **first, WaterSplash **last, f32 *pos, s32 shee
         sizeSpeed *= scale;
         gravity = scale * gravity;
 
-        WaterSheet_Add(&splash->firstSheet, &splash->lastSheet, D_00344BE0, dist, up, base + step * i, pitch,
+        WaterSheet_Add(&splash->firstSheet, &splash->lastSheet, gVecZeroPoint, dist, up, base + step * i, pitch,
                        0.0f, 0.9f, 0.75f, speed, 0x8C, 0x8C, 0x8C, 3, 0, 0.0f,
                        sizeSpeed, -5.0f, gravity, high + 1.2f, 0.7f, life, 0.1f, 0x101);
     }
@@ -978,7 +978,7 @@ void WaterSplash_Add(WaterSplash **first, WaterSplash **last, f32 *pos, s32 shee
         sizeSpeed *= scale;
         gravity = scale * gravity;
 
-        WaterDrop_Add(&splash->firstDrop, &splash->lastDrop, D_00344BE0, base + step * i, pitch, speed,
+        WaterDrop_Add(&splash->firstDrop, &splash->lastDrop, gVecZeroPoint, base + step * i, pitch, speed,
                       RAND_FLOAT() * 360.0f, 0.0f, size, sizeSpeed, -5.0f, 0x80, 0x80, 0x80, 4, 0, gravity, life, 0.0f,
                       0x106);
     }
@@ -996,7 +996,7 @@ void WaterSplash_Add(WaterSplash **first, WaterSplash **last, f32 *pos, s32 shee
         sizeSpeed *= scale;
         gravity = scale * gravity;
 
-        WaterDrop_Add(&splash->firstDrop, &splash->lastDrop, D_00344BE0, base + step * i, pitch, speed,
+        WaterDrop_Add(&splash->firstDrop, &splash->lastDrop, gVecZeroPoint, base + step * i, pitch, speed,
                       RAND_FLOAT() * 360.0f, 0.0f, size, sizeSpeed, -5.0f, 0x80, 0x80, 0x80, 1, 0, gravity, life, 0.0f,
                       0xA);
     }
@@ -1229,8 +1229,8 @@ s32 WaterTrail_Update(WaterTrail *trail) {
 
 void WaterTrail_Draw(WaterTrail *trail) {
     for (; trail != NULL; trail = trail->next) {
-        WaterDrop_Draw(trail->firstDrop, D_00344BE0);
-        WaterSheet_Draw(trail->firstSheet, D_00344BE0);
+        WaterDrop_Draw(trail->firstDrop, gVecZeroPoint);
+        WaterSheet_Draw(trail->firstSheet, gVecZeroPoint);
         WaterRing_Draw(trail->firstRing);
     }
 }
@@ -1268,7 +1268,7 @@ void WaterDrop_Add(WaterDrop **first, WaterDrop **last, f32 *pos, f32 dirAngle, 
         return;
     }
     LIST_ADD(drop)
-    sceVu0CopyVector(drop->pos, D_00344BE0);
+    sceVu0CopyVector(drop->pos, gVecZeroPoint);
     sceVu0CopyVector(drop->start, pos);
     drop->angle = angle;
     drop->angleSpeed = angleSpeed;
@@ -1716,7 +1716,7 @@ void WaterSheet_Draw(WaterSheet *first, f32 *offset) {
     for (sheet = first; sheet != NULL; sheet = sheet->next) {
         if (sheet->flags & PART_MOVES) {
             func_00312F80(dir, up, sheet->dir, sheet->tilt);
-            Water_MakeFacing(mtx, dir, D_00344BE0);
+            Water_MakeFacing(mtx, dir, gVecZeroPoint);
             sceVu0AddVector(pos, sheet->pos, offset);
             pos[3] = 1.0f;
             Water_DrawStrip(pos, mtx, view, sheet->angle, sheet->size, sheet->height, 0.0f, sheet->width,
@@ -1918,7 +1918,7 @@ void WaterSpiral_Draw(WaterSpiral *first) {
     for (spiral = first; spiral != NULL; spiral = spiral->next) {
         if (spiral->isVisible) {
             func_00312F80(dir, up, spiral->dir, spiral->tilt);
-            Water_MakeFacing(mtx, dir, D_00344BE0);
+            Water_MakeFacing(mtx, dir, gVecZeroPoint);
             Water_DrawStrip(spiral->pos, mtx, view, spiral->angle, spiral->size, spiral->height, 0.0f, spiral->width,
                             spiral->color[0], spiral->color[1], spiral->color[2], 0x40, spiral->alpha,
                             &gWater->tex.entry[spiral->tex], spiral->layer);
@@ -2360,7 +2360,7 @@ void Water_DrawStrip(f32 *pos, VuMtx mtx, VuMtx view, f32 angle, f32 size, f32 t
 
 void Water_BindTexture(s32 arg0, s32 arg1) {
     if (gWater->dropNum + gWater->ringNum + gWater->sheetNum != 0) {
-        func_001F3B10(&gWater->tex, arg0, arg1);
+        TexSet_Send(&gWater->tex, arg0, arg1);
     }
 }
 

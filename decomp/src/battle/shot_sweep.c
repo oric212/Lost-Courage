@@ -279,7 +279,7 @@ void ShotSweep_Update(EftTask *task) {
     s32 isShown;
     s32 isAny;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -373,7 +373,7 @@ void ShotSweep_Update(EftTask *task) {
 void ShotSweep_PostUpdate(EftTask *task) {
     ShotSweepWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if (task->hit & 4) {

@@ -36,7 +36,7 @@ s32 SndRpc_CloseBank(void);
 void SndRpc_Queue(s32 bank, s32 se, s32 volume, s32 pan, s32 e);
 void SndRpc_SendQueue(void);
 s32 func_00297828(s32 a, s32 b);
-s32 func_00297858(s32 a);
+s32 SndRpc_SetStereo(s32 a);
 s32 func_00297880(s32 a);
 void SndRpc_StopAll(void);
 s32 func_002978E0(s32 a);

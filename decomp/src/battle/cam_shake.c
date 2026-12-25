@@ -5,7 +5,7 @@
 
 /* Shaking of a camera, and the stage between a camera and what it looks at. */
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 /* A slot is free, or its shaking weaker and shorter. Nothing is done where a stronger one is found first. */
 void CamShake_Add(CamShake *shake, f32 power, f32 time) {
@@ -46,8 +46,8 @@ void CamShake_GetOffset(CamShake *shake, f32 *pos, f32 *angle) {
             power = shake->power[i];
         }
     }
-    sceVu0CopyVector(pos, D_00344BE0);
-    sceVu0CopyVector(angle, D_00344BE0);
+    sceVu0CopyVector(pos, gVecZeroPoint);
+    sceVu0CopyVector(angle, gVecZeroPoint);
     if (power > 0.0f) {
         f32 size = time * 0.05f * power;
 

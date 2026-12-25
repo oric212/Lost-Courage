@@ -72,9 +72,9 @@ typedef struct {
 
 EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+s32 Side_GetCharaId(s32 side); /* who the fighter is (guess) */
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 
 s32 ShotCine_GetNode(s32 side, s32 bits, ShotSlot *slot);
@@ -222,10 +222,10 @@ void ShotCine_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
-    if (func_0020AB90(slot->req.side) && ShotCine_GetCamFile(slot)) {
+    if (Side_HasBlastHit(slot->req.side) && ShotCine_GetCamFile(slot)) {
         EftCamArg arg = { (s32)ShotCine_GetCamFile(slot), slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -293,7 +293,7 @@ void ShotCine_Update(EftTask *task) {
     ShotFx_CheckEnd(&work->fx);
     ShotCine_UpdateFx(slot->req.side, task, &group->fx);
     isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         ShotCine_UpdateFlashes(task);
         ShotCine_UpdateBlur(task);
     }
@@ -316,7 +316,7 @@ void ShotCine_Update(EftTask *task) {
 void ShotCine_PostUpdate(EftTask *task) {
     ShotCineWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -369,10 +369,10 @@ void *ShotCine_GetCamFile(ShotSlot *slot) {
     void *file = NULL;
 
     if (slot->def->kind == KIND_BY_FIGHTER) {
-        if (func_00207EC0(slot->req.side) == 3) {
+        if (Side_GetCharaId(slot->req.side) == 3) {
             file = BtlScene_GetPackEntry(slot->file, 0x23);
         }
-        if (func_00207EC0(slot->req.side) == 0x4B) {
+        if (Side_GetCharaId(slot->req.side) == 0x4B) {
             file = BtlScene_GetPackEntry(slot->file, 0x24);
         }
         return file;

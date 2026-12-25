@@ -18,14 +18,23 @@ FighterPad_GetTime = 0x00207C90; // type:func // guess
 FighterPad_GetHeldTime = 0x00207CC8; // type:func // guess
 // 0x207CF0: times that it counts while it is up.
 FighterPad_GetIdleTime = 0x00207CF0; // type:func // guess
-func_00207D18 = 0x00207D18; // type:func
+// FighterPad.pressTime of an action: pictures since it was pressed.
+FighterPad_GetPressTime = 0x00207D18; // type:func // guess
 // 0x207D40: let go within 7 pictures, or held for exactly 6.
 FighterPad_IsPushed = 0x00207D40; // type:func // guess
-func_00207E60 = 0x00207E60; // type:func
-func_00207E68 = 0x00207E68; // type:func
-func_00207E70 = 0x00207E70; // type:func
-func_00207E78 = 0x00207E78; // type:func
-func_00207E80 = 0x00207E80; // type:func
-func_00207E88 = 0x00207E88; // type:func
-func_00207E90 = 0x00207E90; // type:func
-func_00207E98 = 0x00207E98; // type:func
+// FighterPad.now.leftX.
+FighterPad_GetLeftX = 0x00207E60; // type:func // guess
+// FighterPad.now.leftY.
+FighterPad_GetLeftY = 0x00207E68; // type:func // guess
+// FighterPad.now.rightX; turns the camera.
+FighterPad_GetRightX = 0x00207E70; // type:func // guess
+// FighterPad.now.rightY; the distance of the camera.
+FighterPad_GetRightY = 0x00207E78; // type:func // guess
+// now.x: the way to go, from the left stick or the directional buttons.
+FighterPad_GetMoveX = 0x00207E80; // type:func // guess
+// now.y, the same; negative is up.
+FighterPad_GetMoveY = 0x00207E88; // type:func // guess
+// now.size, 0 to 1; multiplied with the speed of the movement.
+FighterPad_GetMoveSize = 0x00207E90; // type:func // guess
+// now.rightSize, 0 to 1.
+FighterPad_GetRightSize = 0x00207E98; // type:func // guess

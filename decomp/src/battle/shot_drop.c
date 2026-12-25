@@ -103,8 +103,8 @@ void Thrown_SetEvents(EftTask *thrown, s32 what);
 void Thrown_SetCanHit(EftTask *thrown, u8 isOn);
 void Thrown_SetAngles(EftTask *thrown, f32 *angles);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-f32 func_0020A068(s32 side);
-s32 func_0020AB90(s32 side);
+f32 Side_GetCharge(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 
 extern VuMtx *gCamera; /* the camera */
@@ -273,7 +273,7 @@ void ShotDrop_Update(EftTask *task) {
     s32 isNext = 0;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -300,7 +300,7 @@ void ShotDrop_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -347,7 +347,7 @@ void ShotDrop_Update(EftTask *task) {
             break;
         }
     }
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
         EftCamArg arg = { (s32)group->camFile, slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -382,7 +382,7 @@ void ShotDrop_Update(EftTask *task) {
 void ShotDrop_PostUpdate(EftTask *task) {
     ShotDropWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {
@@ -431,7 +431,7 @@ void ShotDropSlot_Init(EftTask *task, void *param) {
     TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
-    func_001EC370(group->model, 0);
+    EftModel_SetFrame(group->model, 0);
     EftTask_MakeGroup(task, 2, sizeof(ShotDropWork));
 }
 

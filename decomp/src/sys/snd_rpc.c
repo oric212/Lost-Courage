@@ -114,7 +114,7 @@ s32 func_00297828(s32 a, s32 b) {
     return SndRpc_Call(0x50, &gSndArg);
 }
 
-s32 func_00297858(s32 a) {
+s32 SndRpc_SetStereo(s32 a) {
     gSndArg.value[0] = a;
     return SndRpc_Call(0x60, &gSndArg);
 }

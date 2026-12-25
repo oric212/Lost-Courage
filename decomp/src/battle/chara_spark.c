@@ -20,10 +20,10 @@ typedef struct {
     s32 time[2];
 } CharaSpark; /* 0x8 */
 
-s32 func_00207EC0(s32 side); /* who the fighter is */
+s32 Side_GetCharaId(s32 side); /* who the fighter is */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020A218(s32 side, u64 mask);
-s32 func_0020A960(s32 side);
+s32 Side_HasMotionMark(s32 side, u64 mask);
+s32 Side_IsThrowing(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 void HitSpark_Emit2(f32 *pos, s32 idx);
 
@@ -53,13 +53,13 @@ void CharaSpark_Update(EftTask *task) {
     if (gBattle->flags & SPARK_BATTLE_FLAGS) {
         for (i = 0; i < 2; i++) {
             if (CharaSpark_IsChara(i)) {
-                if (func_0020A960(i)) {
+                if (Side_IsThrowing(i)) {
                     s32 isOn = 0;
 
-                    if (func_0020A218(i, 0x80)) {
+                    if (Side_HasMotionMark(i, 0x80)) {
                         isOn = 1;
                     }
-                    if (func_0020A218(i, 0x100)) {
+                    if (Side_HasMotionMark(i, 0x100)) {
                         isOn = 1;
                     }
                     if (isOn) {
@@ -82,7 +82,7 @@ void CharaSpark_Update(EftTask *task) {
 s32 CharaSpark_IsChara(s32 side) {
     s32 isChara = 0;
 
-    switch (func_00207EC0(side)) {
+    switch (Side_GetCharaId(side)) {
     case SPARK_CHARA_A:
     case SPARK_CHARA_B:
         isChara = 1;

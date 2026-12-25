@@ -60,14 +60,14 @@ void EftTex_Send(TexEntry *entry, s32 block, s32 clut);
 
 EftTexList *gEftTexList = NULL;
 
-void func_001F3768(void) {
+void EftTex_Init(void) {
     gEftTexList = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftTexList));
     memset(gEftTexList, 0, sizeof(EftTexList));
     gEftTexList->nextBlock = TEX_BLOCK_START;
     gEftTexList->nextClut = TEX_CLUT_START;
 }
 
-void func_001F37C0(void) {
+void EftTex_Term(void) {
     if (gEftTexList != NULL) {
         EftHeap_Free(EftHeap_GetCur(), gEftTexList);
         gEftTexList = NULL;
@@ -185,11 +185,11 @@ typedef struct {
         } \
     }
 
-void func_001F3B10(TexSet *set, s32 tcc, s32 tfx) {
+void TexSet_Send(TexSet *set, s32 tcc, s32 tfx) {
     TEX_SET_SEND(set, tcc, tfx);
 }
 
-void func_001F3B90(EftTexSet4 *set, s32 tcc, s32 tfx) {
+void EftTexSet4_Send(EftTexSet4 *set, s32 tcc, s32 tfx) {
     TEX_SET_SEND(set, tcc, tfx);
 }
 
@@ -220,7 +220,7 @@ void EftTex_SendAll(void) {
     }
 }
 
-void func_001F3D98(void) {
+void EftTex_Clear(void) {
     gEftTexList->nextBlock = TEX_BLOCK_START;
     gEftTexList->nextClut = TEX_CLUT_START;
     gEftTexList->num = 0;
@@ -252,11 +252,11 @@ void TexSet_Read(TexSet *set, void *file) {
     TEX_SET_READ(set, 32, file);
 }
 
-void func_001F3E78(EftTexSet4 *set, void *file) {
+void TexSet_Read4(EftTexSet4 *set, void *file) {
     TEX_SET_READ(set, 4, file);
 }
 
-void func_001F3F28(EftTexSet8 *set, void *file) {
+void TexSet_Read8(EftTexSet8 *set, void *file) {
     TEX_SET_READ(set, 8, file);
 }
 

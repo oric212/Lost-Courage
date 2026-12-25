@@ -1,6 +1,7 @@
 // Texts in the game's own fonts.
 func_002A0610 = 0x002A0610; // type:func
-func_002A0618 = 0x002A0618; // type:func
+// Text_Init(a, 120).
+Text_InitDefault = 0x002A0618; // type:func // guess
 // 0x2A0630(a, max): takes two fonts (parts 1 and 2 of the battle's archive 0x542, checked against "Fnt4"), and memory for
 // `max` texts and two stacks; sets the usual style. 0x2A0780 frees it.
 Text_Init = 0x002A0630; // type:func // guess
@@ -103,8 +104,10 @@ Text_Add = 0x002A21A8; // type:func // guess
 Font_Set = 0x002A2358; // type:func // guess
 // 0x2A2420(packet, entry, x, y, character, color): two corners for each copy, first the edge, then the character.
 Glyph_Draw = 0x002A2420; // type:func // guess
-func_002A2AC8 = 0x002A2AC8; // type:func
-func_002A2AD0 = 0x002A2AD0; // type:func
+// Returns y unchanged; applied to every height unless a flag forbids it.
+Text_FitY = 0x002A2AC8; // type:func // guess
+// Returns the scale unchanged; applied to the scale in height in the same places.
+Text_FitScaleY = 0x002A2AD0; // type:func // guess
 func_002A2AD8 = 0x002A2AD8; // type:func
 func_002A2AE0 = 0x002A2AE0; // type:func
 func_002A2AE8 = 0x002A2AE8; // type:func

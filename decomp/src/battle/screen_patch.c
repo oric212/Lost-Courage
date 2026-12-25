@@ -361,7 +361,7 @@ void ScreenPatch_Term(EftTask *task) {
 
 void ScreenPatch_Update(EftTask *task) {
     if (gScreenPatch->mask != NULL) {
-        func_001F3B10(gScreenPatch->mask, 1, 0);
+        TexSet_Send(gScreenPatch->mask, 1, 0);
     }
 }
 

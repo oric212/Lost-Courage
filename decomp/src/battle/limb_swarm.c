@@ -143,8 +143,8 @@ s32 Swarm_SetTex(EftTask *task, EmitTexSet *tex, s32 image, s32 clut);
 s32 Swarm_SetLeaves(EftTask *task, u8 isOn);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-s32 func_00207FC0(s32 side); /* the aura's colour */
-void func_002088F0(s32 side, f32 *angles);
+s32 Side_GetAuraColor(s32 side); /* the aura's colour */
+void Side_GetAngles(s32 side, f32 *angles);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 
 void LimbSwarmMain_Update(EftTask *task);
@@ -353,7 +353,7 @@ void LimbSwarm_Move(EftTask *task) {
     s32 j;
 
     Mtx_StoreIdentity(turn);
-    func_002088F0(work->side, angles);
+    Side_GetAngles(work->side, angles);
     Mtx_RotateZXY(turn, turn, angles);
     Mtx_MulVec4(work->dir, turn, work->dir);
     for (i = 0; i < LIMB_KIND_NUM; i++) {
@@ -640,7 +640,7 @@ void LimbSwarm_Begin(s32 side, s32 color) {
             return;
         }
     }
-    param.color = func_00207FC0(side);
+    param.color = Side_GetAuraColor(side);
     if (param.color == 7) {
         param.color = 0;
     }

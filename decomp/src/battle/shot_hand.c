@@ -74,8 +74,8 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-s32 func_0020AB90(s32 side);
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 void ShotEvent_TellHit(s32 side);
 void *EftObj_Create(ModelBuf *buf, void *file);
@@ -290,7 +290,7 @@ void ShotHand_Update(EftTask *task) {
     s32 isNext = 0;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -317,7 +317,7 @@ void ShotHand_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -348,7 +348,7 @@ void ShotHand_Update(EftTask *task) {
                 Vec4_Copy(work->prevPos, work->pos);
                 Vec4_Copy(work->pos, work->modelPos);
             }
-            if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_TOLD)) {
+            if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_TOLD)) {
                 ShotEvent_TellHit(slot->req.side);
                 work->flags |= FLAG_TOLD;
             }
@@ -388,7 +388,7 @@ void ShotHand_Update(EftTask *task) {
 void ShotHand_PostUpdate(EftTask *task) {
     ShotHandWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
 }

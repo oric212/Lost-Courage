@@ -66,7 +66,7 @@ typedef struct {
     s32 count; /* 0xD30 */
 } ShotSurroundWork; /* 0xD40 */
 
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
@@ -329,7 +329,7 @@ void ShotSurround_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -357,7 +357,7 @@ void ShotSurround_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
             Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
@@ -421,7 +421,7 @@ void ShotSurround_PostUpdate(EftTask *task) {
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {

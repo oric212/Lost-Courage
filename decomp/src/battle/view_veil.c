@@ -48,7 +48,7 @@ typedef struct {
 
 extern PacketLink *gPacketList;
 
-f32 func_0020A1A8(s32 side); /* how strong the veil is, 0 to 1 */
+f32 Side_GetBlindRate(s32 side); /* how strong the veil is, 0 to 1 */
 
 void ViewVeil_Init(EftTask *task, void *param);
 void ViewVeil_Term(EftTask *task);
@@ -77,8 +77,8 @@ void ViewVeil_Update(EftTask *task) {
             gViewVeil->flags &= ~VEIL_HIDDEN;
         }
     }
-    gViewVeil->alpha[0] = func_0020A1A8(0) * 255.0f;
-    gViewVeil->alpha[1] = func_0020A1A8(1) * 255.0f;
+    gViewVeil->alpha[0] = Side_GetBlindRate(0) * 255.0f;
+    gViewVeil->alpha[1] = Side_GetBlindRate(1) * 255.0f;
 }
 
 void ViewVeil_Draw(EftTask *task) {

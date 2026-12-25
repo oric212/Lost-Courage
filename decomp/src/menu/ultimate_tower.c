@@ -289,7 +289,7 @@ void UltimateTower_Init(s32 part) {
     gUltimateTower->fighters = (UltimateFighters *)(ARCHIVE_PART(gUltimateTower->archive, 23) + 1);
     gUltimateTower->level = 1;
     for (i = 0; i < ULTIMATE_COURSES; i++) {
-        if (func_0024B598(gUltimateTower->info, i)) {
+        if (ScreenGoal_IsDone(gUltimateTower->info, i)) {
             if (ULTIMATE.course == i) {
                 gUltimateTower->cursor = gUltimateTower->num;
             }

@@ -93,9 +93,9 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 s32 EftHeap_GetCur(void);
 void EftHeap_Free(s32 heap, void *mem);
-void func_001F3738(EftTask *task, s32 flags);
-s32 func_0020A700(s32 side);
-s32 func_0020A830(s32 side);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsInBeamStruggle(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
@@ -278,7 +278,7 @@ void FocusLines_Init(EftTask *task, void *arg) {
     work->pauseKind = 2;
     FocusLines_Start(work, param);
     if (param->side == 0 || param->side == 1) {
-        func_001F3738(task, param->side == 0 ? 0x800 : 0x1000);
+        EftTask_SetResetKind(task, param->side == 0 ? 0x800 : 0x1000);
     }
 }
 
@@ -338,9 +338,9 @@ void FocusLines_Update(EftTask *task) {
         }
         break;
     case FOCUS_TURN_FIGHT:
-        isOver = func_0020A700(work->side);
+        isOver = Side_IsUsingBlast(work->side);
         if (Side_GetOther(work->side) >= 0) {
-            isOver += func_0020A700(Side_GetOther(work->side));
+            isOver += Side_IsUsingBlast(Side_GetOther(work->side));
         }
         if (isOver) {
             work->time = -1.0f;
@@ -375,7 +375,7 @@ void FocusLines_TaskDraw(EftTask *task) {
 }
 
 void FocusSet_ClearSent(void) {
-    func_001F3B10(&gFocus->tex, 1, 0);
+    TexSet_Send(&gFocus->tex, 1, 0);
 }
 
 void FocusLines_Start(FocusWork *work, FocusParam *param) {
@@ -450,7 +450,7 @@ void FocusLines_Draw(FocusWork *work) {
         if (!EftCam_IsActive() && !BtlScene_IsCharInView(work->side)) {
             return;
         }
-        if (func_0020A830(work->side)) {
+        if (Side_IsInBeamStruggle(work->side)) {
             return;
         }
     }

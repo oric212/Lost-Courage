@@ -1,9 +1,11 @@
 // The step of a fighter through its states, its counters and gauges.
 Fighter_TakeMotionTurn = 0x00213660; // type:func // guess
-func_00213738 = 0x00213738; // type:func
+// Sets or clears bits 2, 4, 8 of word 1 and 0x10 of word 5 by the state: dashes and what comes out of them.
+Fighter_UpdateMoveBits = 0x00213738; // type:func // guess
 Fighter_UpdateHover = 0x00213B10; // type:func // guess
 Fighter_CountTimes = 0x00213D98; // type:func // guess
-func_00214128 = 0x00214128; // type:func
+// Bits 0x200 to 0x2000 of the model's flags give health, ki, blast stock or max power, then they are cleared.
+Fighter_TakeItems = 0x00214128; // type:func // guess
 Fighter_UpdateGauges = 0x002142A8; // type:func // guess
 Fighter_UpdateState = 0x00214A08; // type:func // guess
 // 229 states of four functions each, used by the functions that change and advance the state.

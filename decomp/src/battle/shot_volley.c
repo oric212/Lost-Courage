@@ -85,14 +85,14 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
 
 EftTask *Thrown_Create(CloudParam *param);
 void Thrown_SetEvents(EftTask *cloud, s32 value);
 void Thrown_Land(EftTask *cloud);
 void Thrown_SetHitFlag10(EftTask *cloud);
 s32 Thrown_IsReady(EftTask *cloud);
-void func_002088F0(s32 side, f32 *angle);
+void Side_GetAngles(s32 side, f32 *angle);
 
 void ShotVolley_Init(EftTask *task, void *param);
 void ShotVolley_Term(EftTask *task);
@@ -203,7 +203,7 @@ void ShotVolley_SendCloud(EftTask *task, s32 idx) {
         VuMtx turn;
 
         Mtx_StoreIdentity(turn);
-        func_002088F0(work->slot->req.side, angle);
+        Side_GetAngles(work->slot->req.side, angle);
         Mtx_RotateY(turn, turn, -angle[1]);
         Vec3_Sub(param.dir, work->hand, work->aim);
         Mtx_MulVec4(param.dir, turn, param.dir);
@@ -254,7 +254,7 @@ void ShotVolley_Update(EftTask *task) {
     s32 isShown;
     s32 i;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     for (i = 0; i < work->max; i++) {
@@ -287,7 +287,7 @@ void ShotVolley_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
             Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
@@ -363,7 +363,7 @@ void ShotVolley_PostUpdate(EftTask *task) {
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {
@@ -411,7 +411,7 @@ void ShotVolleySlot_Init(EftTask *task, void *param) {
     TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
-    func_001EC370(group->model, 0);
+    EftModel_SetFrame(group->model, 0);
     EftTask_MakeGroup(task, 3, sizeof(ShotVolleyWork));
 }
 

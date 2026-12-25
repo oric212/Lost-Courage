@@ -79,7 +79,7 @@ void *Gsc_GetConst(GscState *state, s32 kind);
 void *Gsc_ReadConst(GscState *state, s32 kind);
 s32 Gsc_IsConst(void);
 s32 Gsc_GetIdGroup(s32 id);
-void func_002A0548(GscItem *item);
+void Gsc_FreeThread(GscItem *item);
 
 static inline u32 Gsc_SwapBytes(u32 x) {
     u32 outer = (x >> 24) | (x << 24);
@@ -165,7 +165,7 @@ s8 Gsc_FindOption(s8 letter, s32 idx) {
     return isFound;
 }
 
-s8 func_002A0100(s32 idx) {
+s8 Gsc_GetOption(s32 idx) {
     GscState *state = gGscThread;
     s8 letter = 0;
     u32 kind;
@@ -192,7 +192,7 @@ s8 func_002A0100(s32 idx) {
     return letter;
 }
 
-s8 func_002A01A8(void) {
+s8 Gsc_CountOptions(void) {
     GscState *state = gGscThread;
     s8 num = 0;
     GscWord *word = state->cmd + state->cmd->b.id + 1;
@@ -230,11 +230,11 @@ s32 Gsc_IsConst(void) {
     return (gGscThread->cur->word & 0xF) == GSC_CONST;
 }
 
-s32 func_002A02B8(s32 group) {
+s32 Gsc_MakeGroup(s32 group) {
     return group << 16;
 }
 
-s32 func_002A02C0(s32 group, s32 num) {
+s32 Gsc_MakeId(s32 group, s32 num) {
     return group | (num & 0xFFFF);
 }
 
@@ -242,7 +242,7 @@ s32 Gsc_GetIdGroup(s32 id) {
     return id & 0xFFFF0000;
 }
 
-GscWord *func_002A02E0(GscWord *cmd) {
+GscWord *Gsc_GetNextCmd(GscWord *cmd) {
     s32 num = cmd->b.id;
     s32 size;
     GscWord *word = cmd + num + 1;
@@ -292,23 +292,23 @@ void *Gsc_FindCmd(s32 id) {
     return func;
 }
 
-GscItem *func_002A03F0(void) {
+GscItem *Gsc_GetFreeScript(void) {
     return List_GetFirst(&gGscFreeScripts);
 }
 
-void func_002A0410(GscItem *item) {
+void Gsc_UseScript(GscItem *item) {
     List_Remove(&gGscFreeScripts, item);
     List_AddLast(&gGscLoaded, item);
 }
 
-void func_002A0450(GscItem *item) {
+void Gsc_FreeScript(GscItem *item) {
     GscItem *cur = List_GetFirst(&gGscRunning);
     GscItem *next;
 
     while (cur != NULL) {
         next = List_GetNext(cur);
         if (Gsc_GetIdGroup(cur->id) == item->id) {
-            func_002A0548(cur);
+            Gsc_FreeThread(cur);
         }
         cur = next;
     }
@@ -316,16 +316,16 @@ void func_002A0450(GscItem *item) {
     List_AddLast(&gGscFreeScripts, item);
 }
 
-GscItem *func_002A04E8(void) {
+GscItem *Gsc_GetFreeThread(void) {
     return List_GetFirst(&gGscFreeThreads);
 }
 
-void func_002A0508(GscItem *item) {
+void Gsc_UseThread(GscItem *item) {
     List_Remove(&gGscFreeThreads, item);
     List_AddFirst(&gGscRunning, item);
 }
 
-void func_002A0548(GscItem *item) {
+void Gsc_FreeThread(GscItem *item) {
     List_Remove(&gGscRunning, item);
     List_AddLast(&gGscFreeThreads, item);
 }

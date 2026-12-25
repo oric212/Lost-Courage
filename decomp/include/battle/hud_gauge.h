@@ -15,7 +15,7 @@ typedef struct {
     s32 power; /* fills the energy bars a second time */
 } FighterStats;
 
-FighterStats *func_00203CC0(s32 fighter);
+FighterStats *Side_GetGauge(s32 fighter);
 
 void HudState_Reset(BattleHudState *state, s32 unused);
 void *Battle_GetFaceFile(s32 side, s32 member);

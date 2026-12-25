@@ -10,8 +10,10 @@ BtlScene_Draw = 0x001263D0; // type:func
 BtlScene_GetCommonEntry = 0x00126460; // type:func // guess
 BtlScene_GetPackEntry = 0x00126488; // type:func
 BtlScene_IsTimeStopped = 0x001264A8; // type:func // guess
-func_001264F0 = 0x001264F0; // type:func
-func_00126528 = 0x00126528; // type:func
+// 1 while the fighter of a side has a delay or BATTLE_FLAG_100 is set.
+BtlScene_IsSideStopped = 0x001264F0; // type:func // guess
+// 1 while some fighter stands still or BATTLE_FLAG_100 is set.
+BtlScene_IsAnyStopped = 0x00126528; // type:func // guess
 BtlScene_IsWholeScreen = 0x00126560; // type:func // guess
 BtlScene_SetCharCount = 0x00126578; // type:func // guess
 BtlScene_GetCharCount = 0x00126580; // type:func // guess
@@ -29,9 +31,12 @@ BtlScene_RequestStageChange = 0x001268A0; // type:func // guess
 BtlScene_IsStageChangeRequested = 0x001268B8; // type:func // guess
 BtlScene_ClearStageChangeRequest = 0x001268D0; // type:func // guess
 BtlScene_CheckStageChange = 0x001268E8; // type:func // guess
-func_00126AD0 = 0x00126AD0; // type:func
-func_00126B00 = 0x00126B00; // type:func
-func_00126B08 = 0x00126B08; // type:func
+// init of the class gBtlSceneGroupClass: makes the group of 5 tasks and has the layers created in it.
+BtlScene_InitGroup = 0x00126AD0; // type:func // guess
+// term of the class gBtlSceneGroupClass; empty.
+BtlScene_TermGroup = 0x00126B00; // type:func // guess
+// update of the class gBtlSceneGroupClass; empty.
+BtlScene_UpdateGroup = 0x00126B08; // type:func // guess
 BtlScene_CreateLayers = 0x00126B10; // type:func
 BtlScene_FreeLayers = 0x00126C00; // type:func
 BtlScene_UpdateRecords = 0x00126CC8; // type:func
@@ -104,3 +109,5 @@ gBtlSceneCharCount = 0x00387704; // size:0x4 // guess
 gEftCam = 0x00387708; // size:0x4
 gEftHit = 0x0038770C; // size:0x4
 gEftHitArena = 0x00387710; // size:0x4
+// Class of the group of the scene: its functions are BtlScene_UpdateGroup, _InitGroup and _TermGroup.
+gBtlSceneGroupClass = 0x0033FFE0; // size:0x18 // guess

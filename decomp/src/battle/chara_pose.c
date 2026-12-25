@@ -10,7 +10,7 @@
 
 #define PIC_TIME 0.0166666666f /* a picture (guess) */
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 s32 memcmp(void *a, void *b, u32 size);
 void CharaShadow_Init(void);
@@ -266,8 +266,8 @@ void MotionTrack_Get(MotionTrack *track, f32 *pos, f32 *turn, u16 *key, f32 time
                 break;
             }
             if (*key == 0) {
-                sceVu0CopyVector(turn, D_00344BE0);
-                sceVu0CopyVector(pos, D_00344BE0);
+                sceVu0CopyVector(turn, gVecZeroPoint);
+                sceVu0CopyVector(pos, gVecZeroPoint);
                 break;
             }
             *key = 0;
@@ -343,7 +343,7 @@ void MotionTrack_GetTurn(MotionTrack *track, f32 *turn, u16 *key, f32 time) {
                 break;
             }
             if (*key == 0) {
-                sceVu0CopyVector(turn, D_00344BE0);
+                sceVu0CopyVector(turn, gVecZeroPoint);
                 break;
             }
             *key = 0;
@@ -1324,7 +1324,7 @@ void CharaPose_KeepRest(PoseChara *chara, u8 isRelative) {
     if (isRelative) {
         sceVu0CopyVector(start, CharaModel_GetNode(chara, part->id)->pos);
     } else {
-        sceVu0CopyVector(start, D_00344BE0);
+        sceVu0CopyVector(start, gVecZeroPoint);
     }
     while (1) {
         PoseNode *node = CharaModel_GetNode(chara, part->id);
@@ -1344,7 +1344,7 @@ void CharaPose_GetMove(PoseChara *chara, f32 *out, s32 id) {
     VuVec pos;
 
     if (node == NULL) {
-        sceVu0CopyVector(out, D_00344BE0);
+        sceVu0CopyVector(out, gVecZeroPoint);
     } else {
         sceVu0ApplyMatrix(pos, chara->coord.inverse, node->mtx[3]);
         sceVu0SubVector(out, pos, node->restPos);

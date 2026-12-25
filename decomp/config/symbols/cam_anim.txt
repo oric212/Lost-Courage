@@ -40,8 +40,11 @@ CamAnim_SetScaled = 0x0025ADB0; // type:func // guess
 CamAnim_ClearFixed = 0x0025ADC0; // type:func // guess
 // 0x25ADD0(side, idx), 0x25AE48, 0x25AEB8, 0x25AF28(side): recordings of a fighter's file.
 CamAnim_PlayChara = 0x0025ADD0; // type:func // guess
-func_0025AE48 = 0x0025AE48; // type:func
-func_0025AEB8 = 0x0025AEB8; // type:func
-func_0025AF28 = 0x0025AF28; // type:func
-// one of func_00276940's; returns whether there is one
+// Plays motion 0x1B5 for the camera; bit 14/2 of a fusion.
+CamAnim_PlayFusionHere = 0x0025AE48; // type:func // guess
+// Plays motion 0x1B6 for the camera; bit 14/4 of a fusion.
+CamAnim_PlayFusionThere = 0x0025AEB8; // type:func // guess
+// Plays motion 0x1B7 for the camera; bit 14/8 of a fusion.
+CamAnim_PlayFusionEnd = 0x0025AF28; // type:func // guess
+// one of StageFile_GetPart's; returns whether there is one
 CamAnim_PlayStage = 0x0025AF98; // type:func // guess

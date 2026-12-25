@@ -215,13 +215,13 @@ typedef struct {
 
 extern PacketLink *gPacketList;
 
-s32 func_001264F0(s32 side);
-void func_001F3F28(VanishTexB *tex, void *file);
+s32 BtlScene_IsSideStopped(s32 side);
+void TexSet_Read8(VanishTexB *tex, void *file);
 void TexSet_Read16(VanishTexD *tex, void *file);
 f32 Side_GetHeight(s32 side); /* the height of the fighter */
-void func_0020C9B0(s32 side, s32 isHidden); /* guess */
-void func_0020CA90(s32 side);
-void func_0020CB20(void);
+void Side_SetSideLight(s32 side, s32 isHidden); /* guess */
+void Side_ShowOnly(s32 side);
+void Side_ShowAll(void);
 void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
 void FxFade_Start(s32 a, f32 b, s32 c);
 
@@ -364,7 +364,7 @@ void VanishMain_Term(EftTask *task) {
 void VanishMain_Update(EftTask *task) {
     VanishSet_ClearSent();
     if (task->group->first != NULL) {
-        func_001F3B10(&gVanish->tex, 1, 0);
+        TexSet_Send(&gVanish->tex, 1, 0);
     }
 }
 
@@ -383,9 +383,9 @@ void VanishFx_Term(EftTask *task) {
     VanishParam *param = &work->param;
     s32 i;
 
-    func_0020C9B0(param->side, 0);
+    Side_SetSideLight(param->side, 0);
     FxFade_Start(1, 0.0f, 1);
-    func_0020CB20();
+    Side_ShowAll();
     StageEft_SetVisible(1);
     Side_GetNodePos(param->side, pos, 3);
     WarpRing_Add(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
@@ -427,8 +427,8 @@ void VanishFx_Update(EftTask *task) {
             VanishFx_StopParts(task);
             StageEft_SetVisible(0);
             FxFade_Start(1, 0.0f, 0);
-            func_0020CA90(param->side);
-            func_0020C9B0(param->side, 1);
+            Side_ShowOnly(param->side);
+            Side_SetSideLight(param->side, 1);
             VanishFx_StartLight(work);
             task->state++;
         }
@@ -670,7 +670,7 @@ void VanishFx_UpdateParts(EftTask *task) {
     VanishFiles *files;
     s32 i;
 
-    if (func_001264F0(param->side)) {
+    if (BtlScene_IsSideStopped(param->side)) {
         return;
     }
     files = &set->files[work->look];
@@ -765,7 +765,7 @@ void VanishSet_Load(void) {
 
     set->desc = (VanishDesc *)BtlScene_GetCommonEntry(0x5C);
     files->jetFile = BtlScene_GetCommonEntry(0x3E);
-    func_001F3F28(&files->jetTex, files->jetFile);
+    TexSet_Read8(&files->jetTex, files->jetFile);
     files->jetDesc = (VanishJetDesc *)BtlScene_GetCommonEntry(0x58);
     files->jetColor = (VanishJetColor *)BtlScene_GetCommonEntry(0x59);
     files->swarmFile = BtlScene_GetCommonEntry(0x55);

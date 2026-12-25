@@ -74,10 +74,10 @@ void Sound_Update(void) {
 
 void Sound_SetStereo(s32 isStereo) {
     if (isStereo) {
-        func_00297858(1);
+        SndRpc_SetStereo(1);
         ADXT_SetOutputMono(0);
     } else {
-        func_00297858(0);
+        SndRpc_SetStereo(0);
         ADXT_SetOutputMono(1);
     }
 }

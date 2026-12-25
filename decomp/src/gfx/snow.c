@@ -180,7 +180,7 @@ void Snow_Term(EftTask *task) {
 }
 
 void Snow_Update(EftTask *task) {
-    func_001F3B10(&gSnow->tex, 1, 0);
+    TexSet_Send(&gSnow->tex, 1, 0);
     if (!(gBattle->flags & 0x100)) {
         StageSnow *stage = gSnow->stage;
         VuVec wind = { 0.4f, 0.0f, 0.4f, 0.0f };

@@ -12,9 +12,9 @@ s32 Battle_GetSetup18(void);
 void DropItem_Drop(f32 *pos, f32 *speed, f32 *spin);
 void StageFx_AddCloudLit(f32 *pos, f32 scale, f32 time, s32 way, f32 light);
 s32 Water_AddPlainSplash(f32 *pos, f32 scale);
-void func_0020D048(f32 *pos, f32, f32, f32, f32);
-void func_0020D240(f32 *pos, f32, f32, f32, f32);
-void func_002102B0(f32 *pos, s32 id, f32, f32);
+void Side_ShakeViewNear(f32 *pos, f32, f32, f32, f32);
+void Side_ShakePadNear(f32 *pos, f32, f32, f32, f32);
+void Sound_PlayCryAt(f32 *pos, s32 id, f32, f32);
 s32 Sim_Add(f32 *pos, f32 radius, void *contacts);
 void Sim_Throw(s32 id, f32 *dir, s32 kind);
 void Sim_Remove(s32 id);
@@ -286,7 +286,7 @@ s32 StageObj_Break(s32 idx, f32 *dir) {
     max = 1500.0f;
     min = radius + min;
     max = radius + max;
-    func_002102B0(pos, 8, min, max);
+    Sound_PlayCryAt(pos, 8, min, max);
     if (obj->kind & 0x70) {
         f32 strength = 0.0f;
         f32 time = 0.0f;
@@ -331,8 +331,8 @@ s32 StageObj_Break(s32 idx, f32 *dir) {
             near += radius;
             far += radius;
             farPad += radius;
-            func_0020D048(pos, near, far, strength, time);
-            func_0020D240(pos, near, farPad, padStrength, padTime);
+            Side_ShakeViewNear(pos, near, far, strength, time);
+            Side_ShakePadNear(pos, near, farPad, padStrength, padTime);
         }
     }
     return 1;

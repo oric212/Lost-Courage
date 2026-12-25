@@ -112,20 +112,20 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F3B10(BubbleTex *tex, s32 arg1, s32 arg2);
+void TexSet_Send(BubbleTex *tex, s32 arg1, s32 arg2);
 void TexSet_Read(BubbleTex *tex, void *file);
 f32 Side_GetHeight(s32 side);
-void func_00208798(s32 side, f32 *pos);
-void func_00208AA0(s32 side, f32 *speed);
-void func_00208BE0(s32 side, f32 *dir);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetMove(s32 side, f32 *speed);
+void Side_GetMoveDir(s32 side, f32 *dir);
 void Side_GetNodePos(s32 side, f32 *pos, s32 bone);
-s32 func_0020B268(s32 side);
+s32 Side_IsUnderWater(s32 side);
 void Mtx24_Get(VuMtx mtx);
 f32 Vec_Length(f32 *v); /* the length */
 
 extern VuMtx *gCamera; /* the camera: from the world to the view */
 extern BubbleView *gBattleView;
-extern VuVec D_00344BE0;
+extern VuVec gVecZeroPoint;
 extern BubbleWork *gBubble;
 
 static __inline__ u8 BubbleSide_HasTrail(BubbleSide *side) {
@@ -166,7 +166,7 @@ s32 Bubble_StartBurst(s32 side) {
     if (work->flags & SIDE_IS_BURST) {
         return 0;
     }
-    func_00208AA0(side, speed);
+    Side_GetMove(side, speed);
     amount = Vec_Length(speed) * 5.0f;
     work->side = side;
     if (amount < 40.0f) {
@@ -256,7 +256,7 @@ void Bubble_EmitBody(s32 side, s32 chance, s32 view) {
     s32 i;
     s32 j;
 
-    func_00208AA0(side, dir);
+    Side_GetMove(side, dir);
     dist = Side_GetHeight(side) * 0.25f;
     if (dist < 6.0f) {
         dist = 6.0f;
@@ -315,8 +315,8 @@ void Bubble_EmitBurst(s32 side, s32 num) {
     f32 dist;
     s32 i;
 
-    func_00208798(side, center);
-    func_00208BE0(side, speed);
+    Side_GetShakenPos(side, center);
+    Side_GetMoveDir(side, speed);
     for (i = 0; i < num; i++) {
         size = RAND_FLOAT() * 4.5f + 3.0f;
         rise = RAND_FLOAT() * -0.2f - 0.2f;
@@ -363,7 +363,7 @@ void Bubble_EmitView(s32 view) {
         tex = 1;
         size = RAND_FLOAT() * 1.5f + 1.5f;
     }
-    Bubble_Add(pos, D_00344BE0, 0.0f, size, 128.0f, 0.0f, -0.3f, 0.0f, RAND_FLOAT() * 3.1415927f, 0.1f,
+    Bubble_Add(pos, gVecZeroPoint, 0.0f, size, 128.0f, 0.0f, -0.3f, 0.0f, RAND_FLOAT() * 3.1415927f, 0.1f,
                0.25f, -1.0f, 0x80, 0x80, 0x80, -1, view, tex, 0);
 }
 
@@ -421,7 +421,7 @@ void Bubble_UpdateViews(void) {
                 gBubble->timer[i] -= 1.0f;
                 Bubble_EmitView(i);
             }
-            if (!(u8)(side[i].flags & SIDE_HAS_TRAIL) && func_0020B268(side[i].side)) {
+            if (!(u8)(side[i].flags & SIDE_HAS_TRAIL) && Side_IsUnderWater(side[i].side)) {
                 Bubble_EmitBody(side[i].side, 120, i);
             }
         }
@@ -721,6 +721,6 @@ void Bubble_DrawQuad(f32 *pos, VuMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b,
 
 void Bubble_BindTexture(s32 arg0, s32 arg1) {
     if (gBubble->num != 0) {
-        func_001F3B10(gBubble->tex, arg0, arg1);
+        TexSet_Send(gBubble->tex, arg0, arg1);
     }
 }

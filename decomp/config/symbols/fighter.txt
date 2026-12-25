@@ -2,7 +2,7 @@
 Fighter_Clear = 0x001F5958; // type:func // guess
 Fighter_InitAll = 0x001F5A98; // type:func // guess
 Fighter_InitChanged = 0x001F5FD8; // type:func // guess
-Fighter_InitRestored = 0x001F63D8; // type:func // guess
+Fighter_InitTransformed = 0x001F63D8; // type:func // guess
 // Adds the values of two members up.
 Fighter_InitFused = 0x001F65E8; // type:func // guess
 Fighter_Restart = 0x001F6980; // type:func // guess
@@ -14,8 +14,10 @@ Fighter_UpdateShown = 0x001F6F48; // type:func // guess
 Fighter_UpdateTouch = 0x001F70D0; // type:func // guess
 Fighter_Update = 0x001F71B0; // type:func // guess
 Fighter_PostUpdate = 0x001F7860; // type:func // guess
-func_001F7FE0 = 0x001F7FE0; // type:func
-func_001F8420 = 0x001F8420; // type:func
+// Runs behind Fighter_PostUpdate in Battle_Update: this picture's place, bits and body become the old ones, then the view.
+Fighter_FinishUpdate = 0x001F7FE0; // type:func // guess
+// Calls the sounds and voices of each fighter, behind them the marks of the model and bonus A; goes on in part while the fight stands still.
+Fighter_UpdateSounds = 0x001F8420; // type:func // guess
 func_001F86F8 = 0x001F86F8; // type:func
 Fighter_FillResult = 0x001F8760; // type:func // guess
 // The side of each fighter's controller (0x1538, 0x153C) is exchanged and back.

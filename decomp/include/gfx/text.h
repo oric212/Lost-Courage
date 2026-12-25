@@ -60,7 +60,7 @@ typedef struct {
 } TextStyle; /* 0x40 */
 
 void func_002A0610(void);
-void func_002A0618(s32 a);
+void Text_InitDefault(s32 a);
 void Text_Init(s32 a, s32 max);
 void Text_Term(void);
 void Text_Draw(void);

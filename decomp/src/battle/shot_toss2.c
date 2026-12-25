@@ -143,7 +143,7 @@ void ShotToss2_Update(EftTask *task) {
     for (; i < work->num; i++) {
         ShotHit_SetEvents(work->hit[i], 0);
     }
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (!(work->flags & FLAG_STARTED)) {

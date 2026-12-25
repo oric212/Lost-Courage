@@ -14,6 +14,7 @@ SndRpc_Queue = 0x002976A0; // type:func // guess
 SndRpc_SendQueue = 0x00297720; // type:func // guess
 SndRpc_StopAll = 0x002978A8; // type:func // guess
 func_00297828 = 0x00297828; // type:func
-func_00297858 = 0x00297858; // type:func
+// Command 0x60 with 1 or 0; called by Sound_SetStereo.
+SndRpc_SetStereo = 0x00297858; // type:func // guess
 func_00297880 = 0x00297880; // type:func
 func_002978E0 = 0x002978E0; // type:func

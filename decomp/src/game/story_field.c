@@ -11,10 +11,10 @@
 #define NO_POINT -1
 
 void ModelLoad_FreeAll(void);
-s32 func_0020C870(void);
-s32 func_0020C8A0(void);
-s32 func_0020C8E8(void);
-s32 func_0020C918(void);
+s32 Side_IsFigureLeaving(void);
+s32 Side_IsEnemyTouched(void);
+s32 Side_GetMapPoint(void);
+s32 Side_FindMapPoint(void);
 s32 Curtain_IsDone(s32 a);
 void Curtain_Start(s32 a, s32 b, f32 c);
 void MapFigure_Init(s32 num);
@@ -75,7 +75,7 @@ void StoryField_Update(void) {
         if (!windows->isMapOpen) {
             windows->isMapOpen = 1;
         }
-        windows->help = func_0020C8E8();
+        windows->help = Side_GetMapPoint();
         if (windows->help != windows->oldHelp) {
             if (windows->help == NO_POINT) {
                 if (windows->isHelpOpen == 1) {
@@ -88,7 +88,7 @@ void StoryField_Update(void) {
             }
             windows->oldHelp = windows->help;
         }
-        windows->point = func_0020C918();
+        windows->point = Side_FindMapPoint();
         if (windows->point != windows->oldPoint) {
             if (windows->point == NO_POINT) {
                 if (windows->isPointOpen == 1) {
@@ -118,7 +118,7 @@ s32 StoryField_IsOver(void) {
                 Curtain_Start(0, 0, 1.0f);
                 run->step = STORY_STEP_FADE;
             } else if (run->flags & STORY_RUN_ENEMY) {
-                if (func_0020C8A0()) {
+                if (Side_IsEnemyTouched()) {
                     windows->isOff = 1;
                     run->isPointChosen = 1;
                     Story_SetFile(scene->nextFile);
@@ -126,9 +126,9 @@ s32 StoryField_IsOver(void) {
                     Curtain_Start(0, 0, 1.0f);
                     run->step = STORY_STEP_FADE;
                 }
-            } else if (func_0020C870()) {
+            } else if (Side_IsFigureLeaving()) {
                 windows->isOff = 1;
-                run->lastPoint = run->point = func_0020C8E8();
+                run->lastPoint = run->point = Side_GetMapPoint();
                 file = StoryPoint_GetFile(run->point);
                 run->isPointChosen = 1;
                 Story_SetFile(file);

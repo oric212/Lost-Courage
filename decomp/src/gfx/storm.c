@@ -160,7 +160,7 @@ void Storm_Update(EftTask *task) {
     Bolt *bolt = gStorm->bolt;
     s32 i;
 
-    func_001F3B10(&gStorm->tex, 1, 0);
+    TexSet_Send(&gStorm->tex, 1, 0);
     if (gBattle->flags & BATTLE_FLAG_100) {
         return;
     }

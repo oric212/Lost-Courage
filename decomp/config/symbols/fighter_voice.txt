@@ -4,7 +4,10 @@ FighterVoice_GetEntry = 0x00212D98; // type:func // guess
 FighterVoice_Init = 0x00212DB0; // type:func // guess
 Fighter_Say = 0x00212DD8; // type:func // guess
 Fighter_UpdateVoice = 0x00212DE0; // type:func // guess
-func_00213050 = 0x00213050; // type:func
+// Bit 0x4000000 of word 9 (a hit reaction began) stops the voice that plays.
+FighterVoice_Cut = 0x00213050; // type:func // guess
 Fighter_UpdateAttackVoice = 0x002130B0; // type:func // guess
-func_00213310 = 0x00213310; // type:func
-func_002134D0 = 0x002134D0; // type:func
+// States 0x34 to 0x36, motion 0x1B5: three lines in turn, spoken by the partner's model too: the fusion dance.
+FighterVoice_UpdateDance = 0x00213310; // type:func // guess
+// States 0x37 to 0x39, motion 0x1B6: the lines of the other fusion, which has no model of a partner in its voice.
+FighterVoice_UpdatePotara = 0x002134D0; // type:func // guess

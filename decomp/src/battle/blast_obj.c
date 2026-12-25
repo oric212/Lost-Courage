@@ -118,12 +118,12 @@ void EftObj_SetMtx(s32 model, VuMtx mtx);
 /* A picture that faces the camera. */
 void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
-void func_001F3738(EftTask *task, s32 flags);
-void func_001F3B90(PuffTex *tex, s32 arg1, s32 arg2);
-void func_001F3E78(PuffTex *tex, void *file);
-void func_00208798(s32 side, f32 *pos);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
+void EftTexSet4_Send(PuffTex *tex, s32 arg1, s32 arg2);
+void TexSet_Read4(PuffTex *tex, void *file);
+void Side_GetShakenPos(s32 side, f32 *pos);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_00209D78(s16 side, f32 *dir);
+void Side_GetDeflectDir(s16 side, f32 *dir);
 s32 Side_GetOther(s32 side); /* the other side */
 void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 f32 FightRand_Float(void); /* a random number from 0 to 1 */
@@ -186,12 +186,12 @@ void BlastObj_TurnBack(EftTask *task, BlastObjWork *work) {
 
     Vec3_Lerp(work->pos, task->pos, work->prevPos, 0.7f);
     if (task->hit & HIT_TURNED_BACK) {
-        func_00209D78(work->blast.side ^ 1, dir);
+        Side_GetDeflectDir(work->blast.side ^ 1, dir);
         Vec4_Copy(work->move, dir);
         work->blast.side ^= 1;
         work->flags |= OBJ_TURNED_BACK;
     } else if (task->hit & HIT_REFLECTED) {
-        func_00209D78(work->blast.side ^ 1, dir);
+        Side_GetDeflectDir(work->blast.side ^ 1, dir);
         Vec4_Copy(work->move, dir);
         work->blast.side ^= 1;
         work->time = work->blast.time;
@@ -282,7 +282,7 @@ void BlastObj_Init(EftTask *task, void *arg) {
         break;
     }
     work->flags |= OBJ_IS_SHOWN | OBJ_CAN_HIT;
-    func_001F3738(task, 0x2000);
+    EftTask_SetResetKind(task, 0x2000);
 }
 
 void BlastObj_Term(EftTask *task) {
@@ -296,7 +296,7 @@ void BlastObj_Term(EftTask *task) {
 void BlastObj_Update(EftTask *task) {
     BlastObjWork *work = task->work;
 
-    if (!((s32 (*)(void))func_00126528)()) {
+    if (!((s32 (*)(void))BtlScene_IsAnyStopped)()) {
         switch (work->blast.look) {
         case LOOK_BOMB:
             BlastObj_UpdateBomb(task);
@@ -350,7 +350,7 @@ void BlastObjSet_Init(EftTask *task, void *param) {
     memset(gBlastObj, 0, sizeof(BlastObjSet));
     gBlastObj->bombFile = BtlScene_GetCommonEntry(FILE_BOMB);
     gBlastObj->stoneFile = BtlScene_GetCommonEntry(FILE_STONE);
-    func_001F3E78(&gBlastObj->tex, BtlScene_GetCommonEntry(FILE_PUFF));
+    TexSet_Read4(&gBlastObj->tex, BtlScene_GetCommonEntry(FILE_PUFF));
     gBlastObj->group = EftTask_MakeGroup(task, BLAST_OBJ_MAX, sizeof(BlastObjWork));
 }
 
@@ -361,7 +361,7 @@ void BlastObjSet_Term(EftTask *task) {
 
 void BlastObjSet_Update(EftTask *task) {
     if (task->group->first != NULL) {
-        func_001F3B90(&gBlastObj->tex, 1, 0);
+        EftTexSet4_Send(&gBlastObj->tex, 1, 0);
     }
 }
 
@@ -429,7 +429,7 @@ s32 BlastObj_UpdateBomb(EftTask *task) {
     if (Stage_GetBottom() < work->pos[1]) {
         work->flags |= OBJ_BURSTS;
     }
-    func_00208798(Side_GetOther(work->blast.side), other);
+    Side_GetShakenPos(Side_GetOther(work->blast.side), other);
     diff[0] = other[0] - work->pos[0];
     diff[1] = other[1] - work->pos[1];
     diff[2] = other[2] - work->pos[2];

@@ -44,7 +44,7 @@ typedef struct {
     u8 unk58;
 } ModelWork;
 
-extern EftClass D_0033FFE0;
+extern EftClass gBtlSceneGroupClass;
 extern EftClass gEftSetsClass;
 extern EftClass gEftDemoClass;
 
@@ -58,27 +58,27 @@ void EftHeap_Term(void);
 void EftHeap_Reset(s32 arg0);
 void EftHeap_SetCur(s32 arg0);
 void func_001EBFE8(s32 arg0);
-void func_001F2D30(void *root);
-void func_001F2DE0(void *root);
-void func_001F2E60(void *root, s32 arg1);
-void func_001F2F90(void *root);
-void *func_001F30A8(s32 arg0, s32 arg1, s32 arg2);
-void func_001F3288(void *root);
-void func_001F3308(void *root, EftClass *cls, s32 arg2);
-EftTask *func_001F3358(EftGroup *group, EftClass *cls, s32 arg2);
+void EftGroup_Update(void *root);
+void EftGroup_PostUpdate(void *root);
+void EftGroup_Reset(void *root, s32 arg1);
+void EftGroup_Draw(void *root);
+void *EftGroup_Create(s32 arg0, s32 arg1, s32 arg2);
+void EftGroup_Delete(void *root);
+void EftGroup_AddFirst(void *root, EftClass *cls, s32 arg2);
+EftTask *EftGroup_AddFront(EftGroup *group, EftClass *cls, s32 arg2);
 void EftTask_Free(EftTask *task);
-void func_001F3768(void);
-void func_001F37C0(void);
+void EftTex_Init(void);
+void EftTex_Term(void);
 void EftTex_SendAll(void);
-void func_001F3D98(void);
-u8 func_00209888(s32 side);
-s32 func_0020A508(s32 side);
-s32 func_0020A658(s32 side);
-s32 func_0020A6A0(); /* no prototype: one call has no argument */
+void EftTex_Clear(void);
+u8 Side_IsInView(s32 side);
+s32 Side_IsHidden(s32 side);
+s32 Side_IsFrozen(s32 side);
+s32 Side_IsAnyFrozen(); /* no prototype: one call has no argument */
 s32 Side_IsOut(s32 side);
-s32 func_0020B2B8(s32 side);
+s32 Side_IsBattered(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-s32 func_0020C688(s32 side);
+s32 Side_GetAliveNum(s32 side);
 s32 Stage_IsUsed(void);
 void Stage_ChangeToNext(void);
 ModelWork *FxFade_GetWork(void);
@@ -111,23 +111,23 @@ void BtlScene_Init(s32 layers) {
     }
     EftHeap_Init(0);
     Vu0_Init();
-    func_001F3768();
+    EftTex_Init();
     ScreenTex_Init();
     EftHit_Init();
     EftCam_Init();
     PicTexList_Init();
-    gBtlScene->root = func_001F30A8(0, 1, 0);
-    func_001F3308(gBtlScene->root, &D_0033FFE0, 0);
+    gBtlScene->root = EftGroup_Create(0, 1, 0);
+    EftGroup_AddFirst(gBtlScene->root, &gBtlSceneGroupClass, 0);
 }
 
 void BtlScene_Term(void) {
     BtlScene_Reset(0);
-    func_001F3288(gBtlScene->root);
+    EftGroup_Delete(gBtlScene->root);
     PicTexList_Term();
     EftHit_Term();
     EftCam_Term();
     ScreenTex_Term();
-    func_001F37C0();
+    EftTex_Term();
     EftHeap_Term();
     func_001EBFE8(0);
     if (gBtlScene != NULL) {
@@ -142,13 +142,13 @@ void BtlScene_Update(void) {
     PicTexList_Clear();
     EftHit_BeginFrame();
     EftCam_Update();
-    func_001F2D30(gBtlScene->root);
+    EftGroup_Update(gBtlScene->root);
 }
 
 void BtlScene_PostUpdate(void) {
     EftHit_UpdateResults();
     EftHit_SpawnImpacts();
-    func_001F2DE0(gBtlScene->root);
+    EftGroup_PostUpdate(gBtlScene->root);
     BtlScene_UpdateRecords();
 }
 
@@ -157,21 +157,21 @@ void BtlScene_Reset(s32 what) {
     BtlScene_ClearStageChangeRequest();
     switch (what) {
     case 0:
-        func_001F2E60(gBtlScene->root, 0);
+        EftGroup_Reset(gBtlScene->root, 0);
         break;
     case 1:
-        func_001F2E60(gBtlScene->root, 0);
+        EftGroup_Reset(gBtlScene->root, 0);
         BtlScene_FreeLayers();
         BtlScene_CreateLayers(gBtlScene->group);
         break;
     case 2:
-        func_001F2E60(gBtlScene->root, 0x800);
+        EftGroup_Reset(gBtlScene->root, 0x800);
         break;
     case 3:
-        func_001F2E60(gBtlScene->root, 0x1000);
+        EftGroup_Reset(gBtlScene->root, 0x1000);
         break;
     case 4:
-        func_001F2E60(gBtlScene->root, 0x2000);
+        EftGroup_Reset(gBtlScene->root, 0x2000);
         break;
     }
 }
@@ -186,11 +186,11 @@ void BtlScene_Draw(u8 isFirst) {
         if (Stage_IsUsed()) {
             EftTex_SendAll();
         }
-        func_001F3D98();
+        EftTex_Clear();
     }
     ViewClip_Init();
     ScreenTex_Update();
-    func_001F2F90(gBtlScene->root);
+    EftGroup_Draw(gBtlScene->root);
 }
 
 /* A part of the file with what all effects share. */
@@ -216,10 +216,10 @@ s32 BtlScene_IsTimeStopped(void) {
     return isStopped;
 }
 
-s32 func_001264F0(s32 side) {
+s32 BtlScene_IsSideStopped(s32 side) {
     s32 isStopped = 0;
 
-    if (func_0020A658(side)) {
+    if (Side_IsFrozen(side)) {
         isStopped = 1;
     }
     if (gBattle->flags & BATTLE_FLAG_100) {
@@ -228,10 +228,10 @@ s32 func_001264F0(s32 side) {
     return isStopped;
 }
 
-s32 func_00126528(s32 side) {
+s32 BtlScene_IsAnyStopped(s32 side) {
     s32 isStopped = 0;
 
-    if (func_0020A6A0(side)) {
+    if (Side_IsAnyFrozen(side)) {
         isStopped = 1;
     }
     if (gBattle->flags & BATTLE_FLAG_100) {
@@ -266,11 +266,11 @@ s32 BtlScene_IsCharInView(s32 side) {
             if (EftCam_IsActive()) {
                 return 1;
             }
-            return func_00209888(side);
+            return Side_IsInView(side);
         }
         return BtlScene_IsSecondView() == side;
     }
-    return func_00209888(side);
+    return Side_IsInView(side);
 }
 
 s32 func_00126630(void) {
@@ -309,7 +309,7 @@ void BtlScene_FreeLayer0(void) {
 
 void BtlScene_CreateLayer0(void) {
     if (gBtlScene->unk8 == NULL) {
-        gBtlScene->unk8 = func_001F3358(gBtlScene->group, &gStageEftClass, 0);
+        gBtlScene->unk8 = EftGroup_AddFront(gBtlScene->group, &gStageEftClass, 0);
     }
 }
 
@@ -323,12 +323,12 @@ s32 BtlScene_IsEffectStopped(s32 side, s32 kind) {
 
     switch (kind) {
     case 0:
-        if (func_00126528(side)) {
+        if (BtlScene_IsAnyStopped(side)) {
             isStopped = 1;
         }
         break;
     case 1:
-        if (func_001264F0(side)) {
+        if (BtlScene_IsSideStopped(side)) {
             isStopped = 1;
         }
         break;
@@ -347,16 +347,16 @@ s32 BtlScene_IsEffectStopped(s32 side, s32 kind) {
 s32 BtlScene_IsEffectHidden(s32 side, s32 kind) {
     s32 isHidden = 0;
 
-    if (func_0020A508(side)) {
+    if (Side_IsHidden(side)) {
         switch (kind) {
         case 0:
             /* The original forgets the argument; `side` happens to be in its register. */
-            if (func_0020A6A0()) {
+            if (Side_IsAnyFrozen()) {
                 isHidden = 1;
             }
             break;
         case 1:
-            if (func_0020A658(side)) {
+            if (Side_IsFrozen(side)) {
                 isHidden = 1;
             }
             break;
@@ -364,7 +364,7 @@ s32 BtlScene_IsEffectHidden(s32 side, s32 kind) {
             isHidden = 1;
             break;
         default:
-            if (func_0020A658(side)) {
+            if (Side_IsFrozen(side)) {
                 isHidden = 1;
             }
             if (!Stage_IsUsed()) {
@@ -446,9 +446,9 @@ void BtlScene_CheckStageChange(void) {
             if (kind != single) {
                 continue;
             }
-            isDown = func_0020C688(effect->side);
-            state = func_0020C688(other);
-            if (!isDown || !state || !func_0020B2B8(other) || Side_IsOut(other)) {
+            isDown = Side_GetAliveNum(effect->side);
+            state = Side_GetAliveNum(other);
+            if (!isDown || !state || !Side_IsBattered(other) || Side_IsOut(other)) {
                 continue;
             }
             if (effect->task->hit & 0x4000) {
@@ -472,15 +472,15 @@ void BtlScene_CheckStageChange(void) {
     }
 }
 
-void func_00126AD0(void *parent) {
+void BtlScene_InitGroup(void *parent) {
     gBtlScene->group = EftTask_MakeGroup(parent, 5, 0);
     BtlScene_CreateLayers(gBtlScene->group);
 }
 
-void func_00126B00(void) {
+void BtlScene_TermGroup(void) {
 }
 
-void func_00126B08(void) {
+void BtlScene_UpdateGroup(void) {
 }
 
 void BtlScene_CreateLayers(EftGroup *group) {

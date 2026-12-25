@@ -8,7 +8,7 @@ StoryEvent_IsOver = 0x002A97E0; // type:func // guess
 StoryVisit_TurnTo = 0x002A98A8; // type:func // guess
 StoryVisit_CountCharas = 0x002A9938; // type:func // guess
 StoryVisit_IsShown = 0x002A9980; // type:func // guess
-// 0x2A99B8: with the cross button or on touching a character it starts the part of the script that func_002AD368 names.
+// 0x2A99B8: with the cross button or on touching a character it starts the part of the script that StoryVisit_GetPart names.
 StoryVisit_CheckTalk = 0x002A99B8; // type:func // guess
 // Kind 3: one figure walks (MapFigure_Init(1)), characters stand around, Shop_Run can be called.
 StoryVisit_Begin = 0x002A9B80; // type:func // guess

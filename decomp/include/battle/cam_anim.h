@@ -89,9 +89,9 @@ void CamAnim_GetFixed(f32 *pos, f32 *angle);
 void CamAnim_SetScaled(u8 isOn);
 void CamAnim_ClearFixed(void);
 void CamAnim_PlayChara(s32 side, s32 idx);
-void func_0025AE48(s32 side);
-void func_0025AEB8(s32 side);
-void func_0025AF28(s32 side);
+void CamAnim_PlayFusionHere(s32 side);
+void CamAnim_PlayFusionThere(s32 side);
+void CamAnim_PlayFusionEnd(s32 side);
 s32 CamAnim_PlayStage(s32 idx);
 
 #endif

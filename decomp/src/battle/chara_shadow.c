@@ -229,7 +229,7 @@ void CharaShadow_SetView(DrawChara *chara, CharaShadow *shadow) {
         VuVec angle = { -1.5707963f, -1.5707963f, 0.0f, 1.0f };
 
         Cur_SetUnit();
-        Cur_MoveTurn(D_00344BE0, angle);
+        Cur_MoveTurn(gVecZeroPoint, angle);
         Cur_Store(mtx);
     }
     mtx[3][0] = shadow->eye[0];

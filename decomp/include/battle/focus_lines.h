@@ -9,7 +9,7 @@
 /* FocusParam.kind */
 #define FOCUS_NARROW 0      /* the lines become narrower */
 #define FOCUS_TURN 1        /* they jump to other angles */
-#define FOCUS_TURN_FIGHT 2  /* the same, on the other fighter, until func_0020A700 says stop */
+#define FOCUS_TURN_FIGHT 2  /* the same, on the other fighter, until Side_IsUsingBlast says stop */
 #define FOCUS_TURN_NO_CAM 3 /* the same, until a camera of an attack runs */
 
 /* FocusParam.space */

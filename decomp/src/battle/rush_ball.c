@@ -48,7 +48,7 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 side); /* events of the fighter's motion */
 s32 Side_GetOther(s32 side); /* the other side */
-void func_00208B40(s32 side, f32 *move);
+void Side_GetModelMove(s32 side, f32 *move);
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void RushBall_Init(EftTask *task, void *param);
@@ -89,7 +89,7 @@ void RushBall_Move(RushBall *ball, s32 side, f32 *offset, u8 homing) {
     if (time > 15.0f) {
         time = 15.0f;
     }
-    func_00208B40(other, move);
+    Side_GetModelMove(other, move);
     Vec4_Scale(move, move, time * 0.5f);
     Vec4_Add(target, target, move);
     Vec4_Sub(diff, target, ball->pos);
@@ -252,7 +252,7 @@ void RushBall_Update(EftTask *task) {
     RushBallParam *param = &work->param;
     ShotSlot *slot = param->slot;
 
-    if (!func_001264F0(slot->req.side)) {
+    if (!BtlScene_IsSideStopped(slot->req.side)) {
         work->frame++;
         if (param->flags & RUSH_BALL_NO_FX) {
             ShotFx_CheckEnd(&work->fx);
@@ -300,7 +300,7 @@ void RushBall_PostUpdate(EftTask *task) {
     RushBallParam *param = &work->param;
     s16 isHit;
 
-    if (!func_001264F0(param->slot->req.side)) {
+    if (!BtlScene_IsSideStopped(param->slot->req.side)) {
         s32 hit = 1;
 
         work->flags &= ~BALL_HIT;

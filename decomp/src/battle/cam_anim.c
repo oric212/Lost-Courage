@@ -34,13 +34,13 @@ typedef struct {
 #define CHARA_SIZE(chara) ((CamCharaSize *)(chara)->stageSize)
 
 extern CamCharaWork *gCharaModels;
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 CamAnimWork *gCamAnim = NULL;
 
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle);
-s32 func_0020B328(s32 side);
-void func_00209BC8(s32 side, f32 *pos);
+s32 Side_IsBodyChanged(s32 side);
+void Side_GetCenter(s32 side, f32 *pos);
 void Cur_Set(VuMtx mtx);
 f32 (*CharaModel_GetNode(Chara *chara, s32 node))[4];
 CamAnim *StageFile_GetPart(s32 idx); /* one of the stage's recordings (guess) */
@@ -138,8 +138,8 @@ void CamAnim_Reset(void) {
     gCamAnim->camera.top = 0;
     gCamAnim->camera.bottom = 447;
     sceVu0UnitMatrix(gCamAnim->parent);
-    sceVu0CopyVector(gCamAnim->pos, D_00344BE0);
-    sceVu0CopyVector(gCamAnim->angle, D_00344BE0);
+    sceVu0CopyVector(gCamAnim->pos, gVecZeroPoint);
+    sceVu0CopyVector(gCamAnim->angle, gVecZeroPoint);
 }
 
 void CamAnim_Init(void) {
@@ -147,8 +147,8 @@ void CamAnim_Init(void) {
     memset(gCamAnim, 0, sizeof(CamAnimWork));
     CamAnim_InitCamera(&gCamAnim->camera);
     CamAnim_Reset();
-    Camera_SetView(&gCamAnim->camera, D_00344BE0, D_00344BE0);
-    Camera_Use(&gCamAnim->camera, D_00344BE0);
+    Camera_SetView(&gCamAnim->camera, gVecZeroPoint, gVecZeroPoint);
+    Camera_Use(&gCamAnim->camera, gVecZeroPoint);
 }
 
 void CamAnim_Term(void) {
@@ -258,7 +258,7 @@ s32 CamAnim_Update(void) {
             } else {
                 chara = gCamAnim->charaRoot;
             }
-            if (chara != NULL && func_0020B328(chara->idx) && gCamAnim->isScaled) {
+            if (chara != NULL && Side_IsBodyChanged(chara->idx) && gCamAnim->isScaled) {
                 f32 scale = CHARA_SIZE(chara)->height / 1.1f;
 
                 gCamAnim->camera.view[3][0] = values->pos[0] + shakePos[0];
@@ -283,9 +283,9 @@ s32 CamAnim_Update(void) {
 
             sceVu0CopyVector(from, inverse[3]);
             if (gCamAnim->chara != NULL) {
-                func_00209BC8(gCamAnim->chara->idx, to);
+                Side_GetCenter(gCamAnim->chara->idx, to);
             } else {
-                func_00209BC8(gCamAnim->charaRoot->idx, to);
+                Side_GetCenter(gCamAnim->charaRoot->idx, to);
             }
             if (Camera_TraceStage(hit, from, to, &time, NULL)) {
                 gBattleView->view[0].unk2C4 = 1.0f;
@@ -451,7 +451,7 @@ void CamAnim_PlayChara(s32 side, s32 idx) {
     }
 }
 
-void func_0025AE48(s32 side) {
+void CamAnim_PlayFusionHere(s32 side) {
     CamChara *chara = &gCharaModels->chara[side];
 
     if (chara->unk930 != NULL) {
@@ -462,7 +462,7 @@ void func_0025AE48(s32 side) {
     }
 }
 
-void func_0025AEB8(s32 side) {
+void CamAnim_PlayFusionThere(s32 side) {
     CamChara *chara = &gCharaModels->chara[side];
 
     if (chara->unk934 != NULL) {
@@ -473,7 +473,7 @@ void func_0025AEB8(s32 side) {
     }
 }
 
-void func_0025AF28(s32 side) {
+void CamAnim_PlayFusionEnd(s32 side) {
     CamChara *chara = &gCharaModels->chara[side];
 
     if (chara->unk938 != NULL) {

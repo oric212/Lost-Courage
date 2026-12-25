@@ -161,9 +161,9 @@ extern s32 D_003876AC;
 s64 func_00339410(void);
 void Text_Draw(void);
 s32 Bgm_FadeOut(void);
-s32 func_0024B6C8(u32 chara);              /* how many colours the player has for a character */
-s32 func_0024B730(s32 chara, s32 other); /* whether both cannot be in one team (guess) */
-s32 func_0024B7F0(s32 value);
+s32 CharaList_GetColorNum(u32 chara);              /* how many colours the player has for a character */
+s32 CharaList_AreRelated(s32 chara, s32 other); /* whether both cannot be in one team (guess) */
+s32 Chara_GetHealthBonus(s32 value);
 s32 sprintf(char *dst, const char *format, ...); /* sprintf */
 
 /* The member that is being chosen; once the team is complete, its last one. */
@@ -794,7 +794,7 @@ void DuelChara_Step(void) {
 
 /* The colour chosen last, if this character has it. */
 #define SET_COLOR()                                         \
-    gDuelChara->colors[SIDE] = func_0024B6C8(ENTRY(SIDE).id); \
+    gDuelChara->colors[SIDE] = CharaList_GetColorNum(ENTRY(SIDE).id); \
     COLOR = gDuelChara->charaColor[SIDE][NUM];              \
     if (COLOR >= gDuelChara->colors[SIDE]) {                \
         COLOR = gDuelChara->colors[SIDE] - 1;               \
@@ -1002,14 +1002,14 @@ void DuelChara_Control(s32 *isOn) {
                                         id = gDuelChara->list[SIDE][idx].list[j];
                                     }
                                     for (j = 0; j < NUM; j++) {
-                                        if (func_0024B730(id, gDuelChara->chara[SIDE][j])) {
+                                        if (CharaList_AreRelated(id, gDuelChara->chara[SIDE][j])) {
                                             isBad = 1;
                                         }
                                     }
                                 } while (isBad);
                                 gDuelChara->chara[SIDE][NUM] = id;
                                 gDuelChara->charaType[SIDE][NUM] = TYPE;
-                                gDuelChara->charaColor[SIDE][NUM] = rand() % func_0024B6C8(id);
+                                gDuelChara->charaColor[SIDE][NUM] = rand() % CharaList_GetColorNum(id);
                                 NEXT_MEMBER();
                             } else {
                                 gDuelChara->flags |= CHARA_COLOR(SIDE);
@@ -1032,7 +1032,7 @@ void DuelChara_Control(s32 *isOn) {
 
                 if (ENTRY(SIDE).id != CHARA_RANDOM) {
                     for (j = 0; j < NUM; j++) {
-                        if (func_0024B730(ENTRY(SIDE).id, gDuelChara->chara[SIDE][j])) {
+                        if (CharaList_AreRelated(ENTRY(SIDE).id, gDuelChara->chara[SIDE][j])) {
                             isBad = 1;
                         }
                     }
@@ -1423,7 +1423,7 @@ end:
                                                 value, 20);
                         logic = gSaveData->chara[PLACE(i, j)].unk1E;
                     }
-                    health = info[gDuelChara->chara[i][j]].unk0 + func_0024B7F0(value[0]);
+                    health = info[gDuelChara->chara[i][j]].unk0 + Chara_GetHealthBonus(value[0]);
                 } else {
                     flags = 0;
                     for (k = 0; k < 8; k++) {

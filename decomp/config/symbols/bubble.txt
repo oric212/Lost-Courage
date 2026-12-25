@@ -1,4 +1,4 @@
-// Air bubbles under water (src/gfx/bubble.c): they rise, sway and vanish above the height that func_0013B350 gives. The
+// Air bubbles under water (src/gfx/bubble.c): they rise, sway and vanish above the height that Water_GetHeight gives. The
 // names are inferences from that.
 Bubble_StartBurst = 0x0012F208; // type:func // guess
 Bubble_Stub = 0x0012F2C0; // type:func // guess

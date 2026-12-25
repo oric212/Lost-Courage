@@ -26,12 +26,12 @@ typedef struct {
 
 #define DAMAGE(fighter) ((FighterDamage *)&(fighter)->unkB94[0x2C])
 
-s32 func_001F9940(Fighter *fighter);
+s32 Fighter_GetDefenseRate(Fighter *fighter);
 void VanishFx_Create(s32 side);
 void VanishFx_End(s32 side);
 void VanishFx_Forget(s32 side);
-void func_002031E0(Fighter *fighter);
-void func_00203C88(Fighter *fighter, u64 mask);
+void Fighter_ChooseNextMember(Fighter *fighter);
+void Fighter_ClearItemFlag(Fighter *fighter, u64 mask);
 s32 FightClock_Mod(s32 num);
 f32 CharaInfo_GetDamageRate(Fighter *fighter);
 
@@ -41,10 +41,10 @@ FighterMember *Fighter_GetMember(Fighter *fighter, s32 idx) {
 }
 
 FighterMember *Fighter_GetCurMember(Fighter *fighter) {
-    return Fighter_GetMember(fighter, fighter->unk1180);
+    return Fighter_GetMember(fighter, fighter->curMember);
 }
 
-FighterMember *func_00202DD8(Fighter *fighter, s32 chara) {
+FighterMember *Fighter_FindMember(Fighter *fighter, s32 chara) {
     s32 i;
 
     for (i = 0; i < fighter->memberNum; i++) {
@@ -64,7 +64,7 @@ FighterGauge *Fighter_GetGauge(Fighter *fighter) {
 }
 
 /* Adds a member; returns its place, or -1. */
-s32 func_00202EA0(Fighter *fighter, s32 chara, s32 variant) {
+s32 Fighter_AddMember(Fighter *fighter, s32 chara, s32 variant) {
     s32 place = -1;
     s32 i;
 
@@ -81,8 +81,8 @@ s32 func_00202EA0(Fighter *fighter, s32 chara, s32 variant) {
         return -1;
     }
     for (i = 0; i < BATTLE_TEAM_MAX; i++) {
-        if (!fighter->member[i].unk8) {
-            fighter->member[i].unk8 = 1;
+        if (!fighter->member[i].isUsed) {
+            fighter->member[i].isUsed = 1;
             fighter->order[place] = i;
             fighter->memberNum++;
             Fighter_GetMember(fighter, place)->chara = chara;
@@ -94,7 +94,7 @@ s32 func_00202EA0(Fighter *fighter, s32 chara, s32 variant) {
 }
 
 /* The place of a member, or -1. */
-s32 func_00202FC8(Fighter *fighter, s32 chara) {
+s32 Fighter_FindMemberPlace(Fighter *fighter, s32 chara) {
     s32 i;
 
     for (i = 0; i < fighter->memberNum; i++) {
@@ -106,33 +106,33 @@ s32 func_00202FC8(Fighter *fighter, s32 chara) {
 }
 
 /* Takes a member out of the team. */
-void func_00203040(Fighter *fighter, s32 chara) {
-    s32 place = func_00202FC8(fighter, chara);
+void Fighter_RemoveMember(Fighter *fighter, s32 chara) {
+    s32 place = Fighter_FindMemberPlace(fighter, chara);
     s32 i;
 
     if (place >= 0) {
         Fighter_GetMember(fighter, place)->chara = -1;
-        Fighter_GetMember(fighter, place)->unk8 = 0;
+        Fighter_GetMember(fighter, place)->isUsed = 0;
         for (i = place; i < BATTLE_TEAM_MAX - 1; i++) {
             fighter->order[i] = fighter->order[i + 1];
         }
         fighter->order[BATTLE_TEAM_MAX - 1] = -1;
         fighter->memberNum--;
-        if (place < fighter->unk1180) {
-            fighter->unk1180--;
+        if (place < fighter->curMember) {
+            fighter->curMember--;
         }
-        if (place < fighter->unk118C) {
-            fighter->unk118C--;
+        if (place < fighter->nextMember) {
+            fighter->nextMember--;
         }
     }
 }
 
-void func_00203110(Fighter *fighter, s32 place) {
-    fighter->unk1180 = place;
+void Fighter_SetCurMember(Fighter *fighter, s32 place) {
+    fighter->curMember = place;
 }
 
 /* How many members have health left. */
-s32 func_00203118(Fighter *fighter) {
+s32 Fighter_CountLiving(Fighter *fighter) {
     s32 num = 0;
     s32 i;
 
@@ -143,43 +143,43 @@ s32 func_00203118(Fighter *fighter) {
 }
 
 /* The member that is chosen to come next. */
-s32 func_00203188(Fighter *fighter) {
-    if (Fighter_GetMemberGauge(fighter, fighter->unk118C) == NULL) {
-        func_002031E0(fighter);
+s32 Fighter_GetNextMember(Fighter *fighter) {
+    if (Fighter_GetMemberGauge(fighter, fighter->nextMember) == NULL) {
+        Fighter_ChooseNextMember(fighter);
     }
-    if (fighter->unk118C == fighter->unk1180) {
-        func_002031E0(fighter);
+    if (fighter->nextMember == fighter->curMember) {
+        Fighter_ChooseNextMember(fighter);
     }
-    return fighter->unk118C;
+    return fighter->nextMember;
 }
 
 /* Chooses the next one that can fight. */
-void func_002031E0(Fighter *fighter) {
+void Fighter_ChooseNextMember(Fighter *fighter) {
     s32 place;
     s32 i;
 
     for (i = 0; i < fighter->memberNum; i++) {
         s32 num = fighter->memberNum;
 
-        place = (fighter->unk118C + i + 1) % num;
-        if (place != fighter->unk1180 && Fighter_GetMemberGauge(fighter, place)->health > 0) {
-            fighter->unk118C = place;
+        place = (fighter->nextMember + i + 1) % num;
+        if (place != fighter->curMember && Fighter_GetMemberGauge(fighter, place)->health > 0) {
+            fighter->nextMember = place;
             return;
         }
     }
 }
 
 /* Chooses the one before. */
-void func_00203280(Fighter *fighter) {
+void Fighter_ChoosePrevMember(Fighter *fighter) {
     s32 place;
     s32 i;
 
     for (i = fighter->memberNum - 1; i >= 0; i--) {
         s32 num = fighter->memberNum;
 
-        place = (fighter->unk118C + i) % num;
-        if (place != fighter->unk1180 && Fighter_GetMemberGauge(fighter, place)->health > 0) {
-            fighter->unk118C = place;
+        place = (fighter->nextMember + i) % num;
+        if (place != fighter->curMember && Fighter_GetMemberGauge(fighter, place)->health > 0) {
+            fighter->nextMember = place;
             return;
         }
     }
@@ -199,7 +199,7 @@ void func_00203280(Fighter *fighter) {
     }
 
 /* Takes health away; returns how much. */
-s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
+s32 Fighter_TakeHealth(Fighter *fighter, s32 value, s32 bits) {
     FighterDamage *hit = DAMAGE(fighter);
     FighterGauge *gauge = Fighter_GetGauge(fighter);
     s32 old = gauge->health;
@@ -212,7 +212,7 @@ s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
         damage /= 2;
     }
     if (!(bits & 1)) {
-        s32 level = func_001F9940(fighter);
+        s32 level = Fighter_GetDefenseRate(fighter);
         s32 whole = 100;
 
         damage = damage * level / whole;
@@ -238,18 +238,18 @@ s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
     if (gBattle->setup.mode == 4 || gBattle->setup.mode == 5) {
         SPARE(gauge, damage)
     }
-    if (func_00203C58(fighter, 0x400)) {
+    if (Fighter_HasItemFlag(fighter, 0x400)) {
         if (damage > gauge->health - 1) {
             damage = gauge->health - 1;
-            func_00203C88(fighter, 0x400);
+            Fighter_ClearItemFlag(fighter, 0x400);
         }
     }
-    isLast = func_00203C58(fighter, 0x10000);
+    isLast = Fighter_HasItemFlag(fighter, 0x10000);
     health = gauge->health;
     if (isLast) {
         if (damage > health - 1) {
             damage = health - 1;
-            func_00203C88(fighter, 0x10000);
+            Fighter_ClearItemFlag(fighter, 0x10000);
             fighter->unk1514[5] = 90;
             health = gauge->health;
         }
@@ -258,7 +258,7 @@ s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
         if (damage > health - 1) {
             damage = health - 1;
         }
-        if (func_00203C58(fighter, 0x20000000)) {
+        if (Fighter_HasItemFlag(fighter, 0x20000000)) {
             damage = 0;
         }
         health = gauge->health;
@@ -318,26 +318,26 @@ s32 func_00203310(Fighter *fighter, s32 value, s32 bits) {
             Fighter_SetBit(fighter, 0x10, 0x20, 1);
         }
     }
-    if (fighter->unk145C < hit->value) {
-        fighter->unk145C = hit->value;
+    if (fighter->mostDamage < hit->value) {
+        fighter->mostDamage = hit->value;
     }
-    if (fighter->unk1460 < hit->num) {
-        fighter->unk1460 = hit->num;
+    if (fighter->mostHits < hit->num) {
+        fighter->mostHits = hit->num;
     }
     if (damage > 0) {
         fighter->unk1464 = 1;
     }
     if (gauge->health == 0) {
         gauge->ki = 0;
-        gauge->unk14 = 0;
-        gauge->unk1C = 0;
-        fighter->unkB74 = 0;
+        gauge->stock = 0;
+        gauge->maxPower = 0;
+        fighter->stunTime = 0;
         Fighter_SetBit(fighter, 0, 0x4000, 0);
     }
     return old - health;
 }
 
-void func_002037C8(Fighter *fighter, s32 value) {
+void Fighter_AddHealth(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (value > 0) {
@@ -348,7 +348,7 @@ void func_002037C8(Fighter *fighter, s32 value) {
     }
 }
 
-void func_00203810(Fighter *fighter, s32 value) {
+void Fighter_AddKi(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (value > 0) {
@@ -379,12 +379,12 @@ s32 Fighter_TakeKi(Fighter *fighter, s32 value, s32 isForced) {
         gauge->ki = 0;
         isEmpty = 1;
     }
-    gauge->unk1C = 0;
+    gauge->maxPower = 0;
     return isEmpty;
 }
 
 /* Takes ki away; returns how much. */
-s32 func_00203918(Fighter *fighter, s32 value) {
+s32 Fighter_DrainKi(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
     s32 old;
     s32 ki;
@@ -393,7 +393,7 @@ s32 func_00203918(Fighter *fighter, s32 value) {
         return 0;
     }
     old = gauge->ki;
-    gauge->unk1C = 0;
+    gauge->maxPower = 0;
     ki = old - value;
     if (ki < 0) {
         ki = 0;
@@ -402,54 +402,54 @@ s32 func_00203918(Fighter *fighter, s32 value) {
     return old - ki;
 }
 
-void func_00203968(Fighter *fighter, s32 value) {
+void Fighter_AddStock(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
-    gauge->unk14 += value;
-    if (gauge->unk14 > gauge->unk18) {
-        gauge->unk14 = gauge->unk18;
+    gauge->stock += value;
+    if (gauge->stock > gauge->stockMax) {
+        gauge->stock = gauge->stockMax;
         Fighter_SetBit(fighter, 0x10, 0x20000000, 1);
     }
 }
 
-s32 func_002039E0(Fighter *fighter, s32 value) {
-    if (Fighter_GetGauge(fighter)->unk14 < value) {
+s32 Fighter_HasStock(Fighter *fighter, s32 value) {
+    if (Fighter_GetGauge(fighter)->stock < value) {
         return 0;
     }
     return 1;
 }
 
-void func_00203A10(Fighter *fighter, s32 value) {
+void Fighter_TakeStock(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
-    s32 rest = gauge->unk14 - value;
+    s32 rest = gauge->stock - value;
 
     if (rest < 0) {
         rest = 0;
     }
-    gauge->unk14 = rest;
+    gauge->stock = rest;
 }
 
-void func_00203A48(Fighter *fighter, s32 value) {
+void Fighter_AddMaxPower(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
-    gauge->unk1C += value;
-    if (gauge->unk1C > UNK1C_MAX) {
-        gauge->unk1C = UNK1C_MAX;
+    gauge->maxPower += value;
+    if (gauge->maxPower > UNK1C_MAX) {
+        gauge->maxPower = UNK1C_MAX;
     }
 }
 
-void func_00203A90(Fighter *fighter, s32 value) {
+void Fighter_TakeMaxPower(Fighter *fighter, s32 value) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
-    s32 rest = gauge->unk1C - value;
+    s32 rest = gauge->maxPower - value;
 
     if (rest < 0) {
         rest = 0;
     }
-    gauge->unk1C = rest;
+    gauge->maxPower = rest;
 }
 
 /* Health from 0 to 1. */
-f32 func_00203AC8(Fighter *fighter) {
+f32 Fighter_GetHealthRate(Fighter *fighter) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (gauge->healthMax <= 0) {
@@ -459,7 +459,7 @@ f32 func_00203AC8(Fighter *fighter) {
 }
 
 /* Ki from 0 to 1. */
-f32 func_00203B10(Fighter *fighter) {
+f32 Fighter_GetKiRate(Fighter *fighter) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (gauge->kiMax <= 0) {
@@ -468,7 +468,7 @@ f32 func_00203B10(Fighter *fighter) {
     return (f32)gauge->ki / (f32)gauge->kiMax;
 }
 
-s32 func_00203B58(Fighter *fighter) {
+s32 Fighter_IsHealthFull(Fighter *fighter) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (gauge->health < gauge->healthMax) {
@@ -477,7 +477,7 @@ s32 func_00203B58(Fighter *fighter) {
     return 1;
 }
 
-s32 func_00203B88(Fighter *fighter) {
+s32 Fighter_IsKiFull(Fighter *fighter) {
     FighterGauge *gauge = Fighter_GetGauge(fighter);
 
     if (gauge->ki < gauge->kiMax) {
@@ -486,36 +486,36 @@ s32 func_00203B88(Fighter *fighter) {
     return 1;
 }
 
-s32 func_00203BB8(Fighter *fighter) {
-    if (Fighter_GetGauge(fighter)->unk1C < UNK1C_MAX) {
+s32 Fighter_IsMaxPowerFull(Fighter *fighter) {
+    if (Fighter_GetGauge(fighter)->maxPower < UNK1C_MAX) {
         return 0;
     }
     return 1;
 }
 
-s32 func_00203BE0(Fighter *fighter) {
+s32 Fighter_IsHealthEmpty(Fighter *fighter) {
     return Fighter_GetGauge(fighter)->health <= 0;
 }
 
-s32 func_00203C08(Fighter *fighter) {
+s32 Fighter_IsKiEmpty(Fighter *fighter) {
     return Fighter_GetGauge(fighter)->ki <= 0;
 }
 
-s32 func_00203C30(Fighter *fighter) {
-    return Fighter_GetGauge(fighter)->unk1C <= 0;
+s32 Fighter_IsMaxPowerEmpty(Fighter *fighter) {
+    return Fighter_GetGauge(fighter)->maxPower <= 0;
 }
 
 /* Bits of the one in play. */
-s32 func_00203C58(Fighter *fighter, u64 mask) {
-    return (Fighter_GetCurMember(fighter)->unk28 & mask) != 0;
+s32 Fighter_HasItemFlag(Fighter *fighter, u64 mask) {
+    return (Fighter_GetCurMember(fighter)->itemFlags & mask) != 0;
 }
 
-void func_00203C88(Fighter *fighter, u64 mask) {
-    Fighter_GetCurMember(fighter)->unk28 &= ~mask;
+void Fighter_ClearItemFlag(Fighter *fighter, u64 mask) {
+    Fighter_GetCurMember(fighter)->itemFlags &= ~mask;
 }
 
 /* The gauge of a side's fighter, NULL outside of a fight. */
-FighterGauge *func_00203CC0(s32 side) {
+FighterGauge *Side_GetGauge(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetGauge(Fighter_Get(side));
     }
@@ -523,16 +523,16 @@ FighterGauge *func_00203CC0(s32 side) {
 }
 
 /* That of the member that comes next. */
-FighterGauge *func_00203D08(s32 side) {
+FighterGauge *Side_GetNextGauge(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         Fighter *fighter = Fighter_Get(side);
 
-        return Fighter_GetMemberGauge(fighter, func_00203188(fighter));
+        return Fighter_GetMemberGauge(fighter, Fighter_GetNextMember(fighter));
     }
     return NULL;
 }
 
-s32 func_00203D70(s32 kind) {
+s32 Melee_PickSound(s32 kind) {
     switch (kind) {
     case 1:
     case 2:
@@ -557,8 +557,8 @@ s32 func_00203D70(s32 kind) {
     }
 }
 
-void func_00203DE0(Fighter *fighter) {
-    s64 bits = fighter->input.unk88;
+void FighterFx_UpdateVanish(Fighter *fighter) {
+    s64 bits = fighter->input.fxBits;
 
     if (bits & 1) {
         VanishFx_Create(fighter->side);

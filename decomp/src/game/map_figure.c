@@ -66,7 +66,7 @@ typedef struct {
     void (*end)(MapFigure *figure, s32 next);
 } FigureState; /* 0x10 */
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 PoseNode *CharaModel_GetNode(PoseChara *chara, s32 id);
 void CharaMotion_SetLoaded(PoseChara *chara, s32 id);
@@ -2079,9 +2079,9 @@ void Figure_GetPointPos(f32 *pos) {
         s32 point = MapFigure_Get(0)->point;
 
         if (point < 0) {
-            sceVu0CopyVector(pos, D_00344BE0);
+            sceVu0CopyVector(pos, gVecZeroPoint);
         } else if (Stage_GetView(point, pos, angle) <= 0) {
-            sceVu0CopyVector(pos, D_00344BE0);
+            sceVu0CopyVector(pos, gVecZeroPoint);
         } else if (!gStory.run.isNamek && point == 21) {
             pos[1] = -305.0f;
         }

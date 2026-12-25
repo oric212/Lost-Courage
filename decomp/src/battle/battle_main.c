@@ -41,11 +41,11 @@ void Fighter_Init(s32 a);
 void Fighter_Term(void);
 void Fighter_Update(void);
 void Fighter_PostUpdate(void);
-void func_001F7FE0(void);
-void func_001F8420(void);
+void Fighter_FinishUpdate(void);
+void Fighter_UpdateSounds(void);
 void func_001F86F8(void);
-s32 func_0020A830(s32 side);
-BattleChar *func_002112A0(s32 side);
+s32 Side_IsInBeamStruggle(s32 side);
+BattleChar *Fighter_GetOfView(s32 side);
 void DropItem_Reset(void);
 void DropItem_Init(void);
 void DropItem_Term(void);
@@ -93,7 +93,7 @@ void PostFx_Init(void);
 void PostFx_Term(void);
 void PostFx_Update(void);
 void PostFx_DrawStage(void);
-void func_002810B0(void);
+void PostFx_UpdateFade(void);
 void PostFx_DrawViews(void);
 void PostFx_DrawLast(void);
 void Curtain_Reset(void);
@@ -107,7 +107,7 @@ void Sound_StopAll(void);
 void Sound_FreeBank(void);
 void func_00298158(s32 a);
 void Loading_RunSequence(void);
-void func_002A0618(s32 a);
+void Text_InitDefault(s32 a);
 void Text_Draw(void);
 void PadMissing_Draw(void);
 void TaskQueue_Clear(void);
@@ -372,7 +372,7 @@ void Battle_InitWork(void) {
     gGameWork->unk14 = Mem_Alloc(0x6800);
     gGameWork->unk14 = File_Load(gGameWork->fileBase + 0x16);
     Battle_InitFiles();
-    func_002A0618(1);
+    Text_InitDefault(1);
     Curtain_Init();
     gGameWork->archive = File_Load(gGameWork->fileBase);
     gGameWork->unkC = Mem_Alloc(0x28);
@@ -604,12 +604,12 @@ s32 Battle_Update(void) {
     SceneModel_UpdateAll();
     EffectHit_Update();
     BtlScene_PostUpdate();
-    func_001F7FE0();
+    Fighter_FinishUpdate();
     BtlScene_CheckStageChange();
     BattleView_Select(0);
-    BattleView_Update(func_002112A0(0)->unk1534);
+    BattleView_Update(Fighter_GetOfView(0)->unk1534);
     BattleView_Select(1);
-    BattleView_Update(func_002112A0(1)->unk1534);
+    BattleView_Update(Fighter_GetOfView(1)->unk1534);
     if (!(gBattle->flags & BATTLE_FLAG_SPLIT)) {
         side = BattleView_GetFirst();
         if (side >= 0) {
@@ -634,7 +634,7 @@ s32 Battle_Update(void) {
         BattleView_Load();
         CamAnim_Update();
     }
-    func_001F8420();
+    Fighter_UpdateSounds();
     func_001F86F8();
     Com_Update();
     Battle_CheckChangeFighter(0);
@@ -659,13 +659,13 @@ s32 Battle_Draw(void) {
     Stage_Draw(gBattleView->view);
     PostFx_DrawStage();
     CharaDraw_Update();
-    if (func_0020A830(0) || func_0020A830(1)) {
+    if (Side_IsInBeamStruggle(0) || Side_IsInBeamStruggle(1)) {
         CharaDraw_SetViews(0, -1, 0.0f);
     } else {
         CharaDraw_SetViews(0, gBattleView->view->unk254, gBattleView->view->unk2C4);
     }
     CharaDraw_Draw(0);
-    func_002810B0();
+    PostFx_UpdateFade();
     BtlScene_Draw(1);
     Packet_Send();
     PostFx_DrawViews();
@@ -697,7 +697,7 @@ s32 Battle_DrawSplit(void) {
     BattleView_Load();
     CharaDraw_SetViews(1, gBattleView->view->unk254, gBattleView->view->unk2C4);
     CharaDraw_Draw(1);
-    func_002810B0();
+    PostFx_UpdateFade();
     BattleView_Select(0);
     BattleView_Load();
     BtlScene_Draw(1);

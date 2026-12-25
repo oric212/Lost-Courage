@@ -14,9 +14,9 @@
 #define TEX_NO_COLOR 11
 #define SLOW_GROWTH 0.2f
 
-s32 func_0020A758(s32 side);
-f32 func_00208670(s32 side);
-void func_00208798(s32 side, f32 *pos);
+s32 Side_IsInHitScene(s32 side);
+f32 Side_GetLightRate(s32 side);
+void Side_GetShakenPos(s32 side, f32 *pos);
 void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 s32 StageFx_AddFork(s32 side, f32 scale);
@@ -116,7 +116,7 @@ void StageFx_DrawListA(void) {
     StageFxA *part;
     s32 i;
 
-    if (func_0020A758(0) || func_0020A758(1) || StgBreak_IsRunning()) {
+    if (Side_IsInHitScene(0) || Side_IsInHitScene(1) || StgBreak_IsRunning()) {
         return;
     }
     part = gStageFx->listA;
@@ -385,7 +385,7 @@ void StageFx_UpdateSides(void) {
                 if (gStageFx->side[i].timer[j] <= 0.0f) {
                     switch (j) {
                         case 0:
-                            StageFx_AddFork(gStageFx->side[i].idx, func_00208670(gStageFx->side[i].idx));
+                            StageFx_AddFork(gStageFx->side[i].idx, Side_GetLightRate(gStageFx->side[i].idx));
                             gStageFx->side[i].mask &= ~1;
                             break;
                     }
@@ -400,7 +400,7 @@ void StageFx_RunSide2(StageFxSide *side) {
 
     if (side->frame % step == 0) {
         f32 dist = 80.0f;
-        f32 scale = func_00208670(side->idx);
+        f32 scale = Side_GetLightRate(side->idx);
 
         StageFx_AddWake(side->idx, 45.0f, dist, scale);
         StageFx_AddWake(side->idx, -45.0f, dist, scale);
@@ -410,7 +410,7 @@ void StageFx_RunSide2(StageFxSide *side) {
 
 void StageFx_RunSide3(StageFxSide *side) {
     if (side->frame % 4 == 0) {
-        StageFx_AddLimbDust(side->idx, func_00208670(side->idx));
+        StageFx_AddLimbDust(side->idx, Side_GetLightRate(side->idx));
     }
     side->frame++;
 }
@@ -569,7 +569,7 @@ void StageFx_DrawListB(void) {
                         Vec4_Copy(pos.f, part->pos);
                         break;
                     case 1:
-                        func_00208798(part->side, pos.f);
+                        Side_GetShakenPos(part->side, pos.f);
                         Vec4_Add(pos.f, pos.f, part->pos);
                         break;
                 }
@@ -698,7 +698,7 @@ void StageFx_DrawListC(void) {
                         Vec4_Copy(pos.f, part->pos);
                         break;
                     case 1:
-                        func_00208798(part->side, pos.f);
+                        Side_GetShakenPos(part->side, pos.f);
                         Vec4_Add(pos.f, pos.f, part->pos);
                         break;
                 }

@@ -104,8 +104,8 @@ void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 sp
                    s32 arg18, s32 arg19); /* a particle */
 void EftDemo_SetBlur(f32 blur);
 void EftDemo_SetDir(f32 *dir);
-f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-s32 func_0020A508(s32 side); /* the scene is higher up (guess) */
+f32 Side_GetCharge(s32 side); /* how long the attack was held (guess) */
+s32 Side_IsHidden(s32 side); /* the scene is higher up (guess) */
 
 void ShotTimed_Init(EftTask *task, void *param);
 void ShotTimed_Term(EftTask *task);
@@ -255,7 +255,7 @@ void ShotTimed_Update(EftTask *task) {
     s32 isNext = 0;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     if (slot->def->unk4 == 0) {
@@ -285,7 +285,7 @@ void ShotTimed_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            work->charge = func_0020A068(slot->req.side);
+            work->charge = Side_GetCharge(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
@@ -364,7 +364,7 @@ void ShotTimed_Update(EftTask *task) {
 void ShotTimed_PostUpdate(EftTask *task) {
     ShotTimedWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if ((u16)task->result & 1) {
@@ -485,7 +485,7 @@ void ShotTimed_SetNodes(s32 side, ShotNodes *nodes, f32 *pos) {
 
 void ShotTimed_FollowEvents(s32 side, ShotNodes *nodes, s32 events) {
     s32 bits[6] = { 2, 4, 8, 0x10, 0x20, 0x40 };
-    s32 isHigh = func_0020A508(side);
+    s32 isHigh = Side_IsHidden(side);
     s32 i;
 
     if (events & 0x80) {
@@ -562,7 +562,7 @@ void ShotTimed_UpdateNodes(ShotSlot *slot, ShotNodes *nodes) {
 void ShotTimed_FollowNodes(ShotSlot *slot, ShotNodes *nodes, s32 events) {
     s32 side = slot->req.side;
     s32 bits[6] = { 2, 4, 8, 0x10, 0x20, 0x40 };
-    s32 isHigh = func_0020A508(side);
+    s32 isHigh = Side_IsHidden(side);
     s32 i;
 
     if (events & 0x80) {
@@ -707,7 +707,7 @@ void ShotTimed_RunLong(EftTask *task) {
     Vec3_Normalize(work->move, work->move);
     Vec3_Scale(work->move, work->move, BEAM_LENGTH);
     Vec3_Add(work->pos, work->from, work->move);
-    if (func_0020A508(slot->req.side)) {
+    if (Side_IsHidden(slot->req.side)) {
         work->from[1] += HIGH_UP;
         work->pos[1] += HIGH_UP;
     }
@@ -759,7 +759,7 @@ void ShotTimed_RunShort(EftTask *task) {
     Vec3_Normalize(work->move, work->move);
     Vec3_Scale(work->move, work->move, BEAM_LENGTH);
     Vec3_Add(work->pos, work->from, work->move);
-    if (func_0020A508(slot->req.side) || work->time > 1178) {
+    if (Side_IsHidden(slot->req.side) || work->time > 1178) {
         work->from[1] += HIGH_UP;
         work->pos[1] += HIGH_UP;
     }

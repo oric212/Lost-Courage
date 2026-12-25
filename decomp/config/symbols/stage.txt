@@ -33,8 +33,10 @@ StageFile_Start = 0x00272C90; // type:func // guess
 // a place of the stage's list for scenes
 StageFile_GetView = 0x00272CB0; // type:func // guess
 // 0x272CC8, 0x272E10(pos, angle): one of five places, chosen by D_003B2654, and a random one of six others.
-func_00272CC8 = 0x00272CC8; // type:func
-func_00272E10 = 0x00272E10; // type:func
+// Place and angle in a story scene by the last point of the map (gStoryViews).
+StageFile_GetStoryView = 0x00272CC8; // type:func // guess
+// Place and angle, one of six by chance (gRandomViews).
+StageFile_GetRandomView = 0x00272E10; // type:func // guess
 Stage_GetFileId = 0x00272E88; // type:func // guess
 Stage_ClearFileId = 0x00272E90; // type:func // guess
 
@@ -146,3 +148,7 @@ StageSound_Update = 0x00277DE0; // type:func // guess
 StageSound_Term = 0x00277E08; // type:func // guess
 StageSound_Stop = 0x00277E28; // type:func // guess
 StageSound_Restart = 0x00277E50; // type:func // guess
+// Five places and angles of StageFile_GetStoryView.
+gStoryViews = 0x00344A40; // size:0xA0 // guess
+// Six places and angles of StageFile_GetRandomView.
+gRandomViews = 0x00344AE0; // size:0xC0 // guess

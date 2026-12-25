@@ -155,8 +155,8 @@ extern s32 D_003876AC;
 s64 func_00339410(void);
 void Text_Draw(void);
 s32 Bgm_FadeOut(void);
-s32 func_0024B6C8(u32 chara); /* how many colours the player has for a character */
-s32 func_0024B7F0(s32 value);
+s32 CharaList_GetColorNum(u32 chara); /* how many colours the player has for a character */
+s32 Chara_GetHealthBonus(s32 value);
 s32 sprintf(char *dst, const char *format, ...); /* sprintf */
 
 /* The member that is being chosen; once both are, the second one. */
@@ -799,7 +799,7 @@ void TagSelect_Step(void) {
 
 /* The colour chosen last, if this character has it. */
 #define SET_COLOR()                                         \
-    gTagSelect->colors[SIDE] = func_0024B6C8(ENTRY(SIDE).id); \
+    gTagSelect->colors[SIDE] = CharaList_GetColorNum(ENTRY(SIDE).id); \
     COLOR = gTagSelect->charaColor[SIDE][NUM];              \
     if (COLOR >= gTagSelect->colors[SIDE]) {                \
         COLOR = gTagSelect->colors[SIDE] - 1;               \
@@ -1000,7 +1000,7 @@ void TagSelect_Control(s32 *isOn) {
                                 }
                                 gTagSelect->chara[SIDE][NUM] = id;
                                 gTagSelect->charaType[SIDE][NUM] = TYPE;
-                                gTagSelect->charaColor[SIDE][NUM] = rand() % func_0024B6C8(id);
+                                gTagSelect->charaColor[SIDE][NUM] = rand() % CharaList_GetColorNum(id);
                                 NEXT_MEMBER();
                             } else {
                                 gTagSelect->flags |= CHARA_COLOR(SIDE);
@@ -1398,7 +1398,7 @@ end:
                                                 value, 20);
                         logic = gSaveData->chara[PLACE(i, j)].unk1E;
                     }
-                    health = info[gTagSelect->chara[i][j]].unk0 + func_0024B7F0(value[0]);
+                    health = info[gTagSelect->chara[i][j]].unk0 + Chara_GetHealthBonus(value[0]);
                 } else {
                     flags = 0;
                     for (k = 0; k < 8; k++) {

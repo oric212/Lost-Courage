@@ -282,7 +282,7 @@ typedef struct {
     s32 unk4;
 } AuraSparkState;
 
-/* What func_00207F88 says about the fighter. */
+/* What Side_GetAuraBits says about the fighter. */
 typedef union {
     s32 all;
     struct {
@@ -402,18 +402,18 @@ s32 EftTex_AddClut(TexEntry *entry);
 s32 Lightning_Start(s32 side);
 s32 Lightning_Stop(s32 side);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
-s32 func_00207F88(s32 side); /* bits about the fighter */
-s32 func_00207FC0(s32 side); /* the aura's colour */
-void func_00208B40(s32 side, f32 *move);
-void func_00208BE0(s32 side, f32 *move);
-f32 func_00208CC8(s32 side); /* how fast the fighter is (guess) */
-f32 func_00208D50(s32 side);
+s32 Side_GetAuraBits(s32 side); /* bits about the fighter */
+s32 Side_GetAuraColor(s32 side); /* the aura's colour */
+void Side_GetModelMove(s32 side, f32 *move);
+void Side_GetMoveDir(s32 side, f32 *move);
+f32 Side_GetSpeed(s32 side); /* how fast the fighter is (guess) */
+f32 Side_GetSpeedY(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_00209888(s32 side);
-s32 func_00209C18(s32 side);
-s32 func_0020A490(s32 side);
-s32 func_0020A508(s32 side);
-s32 func_0020A5C0(s32 side);
+s32 Side_IsInView(s32 side);
+s32 Side_GetDashDir(s32 side);
+s32 Side_IsCameraNear(s32 side);
+s32 Side_IsHidden(s32 side);
+s32 Side_IsCharaChanged(s32 side);
 
 void Aura_TaskInit(EftTask *task, void *param);
 void Aura_TaskTerm(EftTask *task);
@@ -443,7 +443,7 @@ EftClass gAuraClass = {
 void Aura_GetWind(f32 *out, s32 side) {
     VuVec move;
 
-    func_00208B40(side, move);
+    Side_GetModelMove(side, move);
     Vec4_Scale(move, move, gAuraFlameSetting->windFlame);
     Vec4_Set(out, -move[0], gAuraFlameSetting->up * RAND_FLOAT(), -move[2], 1.0f);
     Vec3_Normalize(out, out);
@@ -453,13 +453,13 @@ void Aura_GetSparkWind(f32 *out, s32 side) {
     VuVec move;
     s32 state;
 
-    func_00208B40(side, move);
+    Side_GetModelMove(side, move);
     Vec4_Scale(move, move, gAuraFlameSetting->windSpark);
-    state = func_00209C18(side);
+    state = Side_GetDashDir(side);
     if (state == 3) {
-        Vec3_Set(out, 0.0f, 1.0f - func_00208D50(side), 0.0f);
+        Vec3_Set(out, 0.0f, 1.0f - Side_GetSpeedY(side), 0.0f);
     } else if (state == 4) {
-        Vec3_Set(out, 0.0f, -1.0f - func_00208D50(side), 0.0f);
+        Vec3_Set(out, 0.0f, -1.0f - Side_GetSpeedY(side), 0.0f);
     } else {
         Vec3_Set(out, -move[0], gAuraFlameSetting->up * RAND_FLOAT(), -move[2]);
     }
@@ -472,7 +472,7 @@ void Aura_GetPush(Aura *aura, f32 *out, s32 side, f32 burst, f32 rate, f32 push)
     VuVec foot;
 
     push += gAuraSetting->burstRate * burst * gAuraFlameSetting->pushBySpeed;
-    func_00208BE0(side, move);
+    Side_GetMoveDir(side, move);
     move[1] = 0.0f;
     move[3] = 1.0f;
     Vec3_Normalize(move, move);
@@ -510,7 +510,7 @@ void Aura_GetOut(Aura *aura, f32 *out, s32 side, s32 idx, f32 burst, f32 rate) {
     VuVec from;
     VuVec diff;
     VuVec dir;
-    f32 speed = func_00208CC8(side) * gAuraFlameSetting->outBySpeed;
+    f32 speed = Side_GetSpeed(side) * gAuraFlameSetting->outBySpeed;
     f32 where = RAND_FLOAT();
 
     rate += gAuraSetting->burstRate * burst;
@@ -887,7 +887,7 @@ f32 AuraFlame_GetTime(s32 flags, f32 burst) {
 f32 AuraFlame_GetLength(s32 flags, s32 side, f32 rate, f32 burst) {
     f32 *setting = &gAuraFlameSetting->length.base;
     AuraRange *range;
-    f32 length = (func_00208CC8(side) * setting[2] + setting[0]) * rate;
+    f32 length = (Side_GetSpeed(side) * setting[2] + setting[0]) * rate;
     s32 isInner = flags & FLAME_INNER;
 
     if (flags & FLAME_COLOR2) {
@@ -959,7 +959,7 @@ f32 AuraFlame_GetWidth(AuraFlame *flame, s32 side, s32 step) {
         width *= rate[2];
     }
     part = range->min + range->range * RAND_FLOAT();
-    part += func_00208CC8(side) * range->bySpeed;
+    part += Side_GetSpeed(side) * range->bySpeed;
     if (part > 1.0f) {
         part = 1.0f;
     }
@@ -995,7 +995,7 @@ f32 AuraFlame_GetTaper(AuraFlame *flame, s32 side) {
     AuraRangeSpeed *range = &gAuraFlameSetting->taper[flame->kind];
     f32 taper = range->min + range->range * RAND_FLOAT();
 
-    taper -= func_00208CC8(side) * range->bySpeed;
+    taper -= Side_GetSpeed(side) * range->bySpeed;
     if (!(flame->flags & FLAME_INNER)) {
         if (taper < 0.65f) {
             taper = 0.65f;
@@ -1703,7 +1703,7 @@ void Aura_SendTex(Aura *aura) {
 }
 
 void Aura_PreloadSide(s32 side) {
-    if (func_00207F88(side) & 0xC) {
+    if (Side_GetAuraBits(side) & 0xC) {
         Lightning_Start(side);
     } else {
         Lightning_Stop(side);
@@ -1791,9 +1791,9 @@ void Aura_SetColor(Aura *aura, s32 side, s32 color, s32 bits) {
 }
 
 void Aura_SetFighter(Aura *aura, s32 side) {
-    s32 bits = func_00207F88(side);
+    s32 bits = Side_GetAuraBits(side);
 
-    Aura_SetColor(aura, side, func_00207FC0(side), bits);
+    Aura_SetColor(aura, side, Side_GetAuraColor(side), bits);
     aura->scale = Side_GetHeight(side) / 19.35f;
     if (aura->scale < 0.7f) {
         aura->scale = 0.7f;
@@ -1830,7 +1830,7 @@ void Aura_TaskUpdate(EftTask *task) {
     AuraParam *param = &aura->param;
     s32 i;
 
-    if (func_0020A5C0(param->side)) {
+    if (Side_IsCharaChanged(param->side)) {
         aura->flags |= AURA_40;
     }
     Aura_SetFighter(aura, param->side);
@@ -1885,10 +1885,10 @@ void Aura_TaskDraw(EftTask *task) {
     AuraParam *param = &aura->param;
     f32 alpha = 1.0f;
 
-    if (func_0020A508(param->side) || (aura->flags & AURA_HIDDEN)) {
+    if (Side_IsHidden(param->side) || (aura->flags & AURA_HIDDEN)) {
         return;
     }
-    if (func_00209888(param->side) && func_0020A490(param->side)) {
+    if (Side_IsInView(param->side) && Side_IsCameraNear(param->side)) {
         alpha = 0.3f;
     }
     AuraSpark_Draw(aura, param->side, alpha);

@@ -9,7 +9,7 @@
 
 s32 Side_GetOther(s32 side); /* the opponent's side */
 void Side_GetPos(s32 side, f32 *pos);
-f32 func_00208DC0(s32 side); /* the height of the ground below (guess) */
+f32 Side_GetGroundY(s32 side); /* the height of the ground below (guess) */
 
 /* Gives a vector a length. */
 void EftMath_SetLength(f32 *out, f32 *in, f32 length) {
@@ -55,7 +55,7 @@ f32 EftMath_GetFighterDistSq(void) {
 /* The place on the ground below a fighter. */
 void EftMath_GetGroundPos(s32 side, f32 *pos) {
     Side_GetPos(side, pos);
-    pos[1] = func_00208DC0(side);
+    pos[1] = Side_GetGroundY(side);
 }
 
 /* A quarter turn around y. */

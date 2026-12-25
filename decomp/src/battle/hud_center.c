@@ -11,17 +11,17 @@
 #define HUD_CLUT_ADDR 0x2C00
 #define HUD_TEX_SHINE 7 /* moving light, drawn over a message */
 
-s32 func_0020A830(s32 side);
-s32 func_0020A908(s32 side);
-s32 func_0020B860(s32 side);
-s32 func_0020B8E8(s32 side);
-s32 func_0020B970(s32 side);
-s32 func_0020B9F8(s32 side);
-s32 func_0020BA80(s32 side);
-s32 func_0020BB08(s32 side);
-s32 func_0020BB90(s32 side);
-s32 func_0020BC18(s32 side);
-s32 func_0020BCA0(s32 side);
+s32 Side_IsInBeamStruggle(s32 side);
+s32 Side_IsInClash(s32 side);
+s32 Side_AsksPressCircle(s32 side);
+s32 Side_AsksPressCross(s32 side);
+s32 Side_AsksPressTriangle(s32 side);
+s32 Side_AsksPressSquare(s32 side);
+s32 Side_AsksHoldCircle(s32 side);
+s32 Side_AsksHoldCross(s32 side);
+s32 Side_AsksHoldTriangle(s32 side);
+s32 Side_AsksHoldSquare(s32 side);
+s32 Side_AsksTurnStick(s32 side);
 void Timer_Start(HudTimer *timer, f32 seconds, f32 from, f32 to);
 s32 Timer_Step(HudTimer *timer); /* returns 1 when the time is over */
 void MtxStack_Push(void);
@@ -991,31 +991,31 @@ s32 HudWarning_Update(HudWarning *warning, s32 idx, s32 side) {
     s32 circle[8][2] = { { 3, 0 }, { 4, 0 }, { 5, 0 }, { 6, 0 }, { 7, 0 }, { 6, 1 }, { 5, 1 }, { 4, 1 } };
     s32 pics[8][2] = { { 8, 9 }, { 10, 11 }, { 12, 13 }, { 14, 15 }, { 9, 9 }, { 11, 11 }, { 13, 13 }, { 15, 15 } };
 
-    if (func_0020B860(side)) {
+    if (Side_AsksPressCircle(side)) {
         kind = 0;
     }
-    if (func_0020B8E8(side)) {
+    if (Side_AsksPressCross(side)) {
         kind = 1;
     }
-    if (func_0020B9F8(side)) {
+    if (Side_AsksPressSquare(side)) {
         kind = 2;
     }
-    if (func_0020B970(side)) {
+    if (Side_AsksPressTriangle(side)) {
         kind = 3;
     }
-    if (func_0020BA80(side)) {
+    if (Side_AsksHoldCircle(side)) {
         kind = 4;
     }
-    if (func_0020BB08(side)) {
+    if (Side_AsksHoldCross(side)) {
         kind = 5;
     }
-    if (func_0020BC18(side)) {
+    if (Side_AsksHoldSquare(side)) {
         kind = 6;
     }
-    if (func_0020BB90(side)) {
+    if (Side_AsksHoldTriangle(side)) {
         kind = 7;
     }
-    if (func_0020BCA0(side)) {
+    if (Side_AsksTurnStick(side)) {
         kind = -1;
         isCircle = 1;
         warning->isCircle = 1;
@@ -1099,7 +1099,7 @@ void HudWarning_UpdateAll(void) {
     s32 i;
 
     if (!(gBattle->flags & 0x100)) {
-        if (num != 1 && (func_0020A908(0) || func_0020A908(1) || func_0020A830(0) || func_0020A830(1))) {
+        if (num != 1 && (Side_IsInClash(0) || Side_IsInClash(1) || Side_IsInBeamStruggle(0) || Side_IsInBeamStruggle(1))) {
             pos[2].x = 428.0f;
         }
         for (i = 0; i < num; i++) {

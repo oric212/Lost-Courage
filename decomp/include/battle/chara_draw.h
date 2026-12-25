@@ -388,7 +388,7 @@ typedef struct {
 } DrawWork;
 
 extern DrawWork *gCharaModels;
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 #define GET_CHARA(i) (&gCharaModels->chara[i].model)
 

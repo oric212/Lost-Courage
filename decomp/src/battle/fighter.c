@@ -73,62 +73,62 @@ typedef struct {
 } ResultSides;
 
 extern CharaWork *gCharaModels;
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 void Fighter_StartMotion(Fighter *fighter, s32 arg1);
-void func_001F9D68(Fighter *fighter, f32 arg1);
-void func_001F9E90(Fighter *fighter);
-void func_001FA360(Fighter *fighter, f32 arg1);
+void Fighter_SetMixRate(Fighter *fighter, f32 arg1);
+void Fighter_ApplyNodeSkips(Fighter *fighter);
+void Fighter_SetMotionSpeed(Fighter *fighter, f32 arg1);
 void func_001FA380(Fighter *fighter, f32 arg1);
-f32 func_001FB810(Fighter *fighter);
-void func_001FB830(Fighter *fighter);
-void func_001FBEB0(Fighter *fighter);
-void func_00201F90(void);
-void func_00202078(Fighter *fighter);
-s32 func_00202FC8(Fighter *fighter, s32 chara);
-void func_00203040(Fighter *fighter, s32 chara);
-s32 func_00203188(Fighter *fighter);
-void func_002037C8(Fighter *fighter, s32 value);
-void func_00203810(Fighter *fighter, s32 value);
+f32 FighterView_GetSwingMax(Fighter *fighter);
+void FighterView_Steer(Fighter *fighter);
+void FighterView_PlayAnims(Fighter *fighter);
+void FighterHit_UpdateAll(void);
+void FighterHit_Clear(Fighter *fighter);
+s32 Fighter_FindMemberPlace(Fighter *fighter, s32 chara);
+void Fighter_RemoveMember(Fighter *fighter, s32 chara);
+s32 Fighter_GetNextMember(Fighter *fighter);
+void Fighter_AddHealth(Fighter *fighter, s32 value);
+void Fighter_AddKi(Fighter *fighter, s32 value);
 void FighterFx_Update(Fighter *fighter);
-void func_00206EA0(Fighter *fighter);
-void func_00206F18(Fighter *fighter);
+void FighterModel_Free(Fighter *fighter);
+void FighterModel_Update(Fighter *fighter);
 void FighterPad_InitMap(Fighter *fighter, s32 side);
 void FighterPad_Update(Fighter *fighter, s32 side);
-void func_0020D450(Fighter *fighter);
-void func_0020D860(Fighter *fighter);
-void func_0020DBC0(Fighter *fighter);
-void func_0020DE38(Fighter *fighter);
-void func_0020DEA0(void);
-void func_0020E0E8(void);
-void func_0020E1D0(Fighter *fighter);
-void func_0020E520(void);
-void func_0020E998(Fighter *fighter);
+void Fighter_UpdateGround(Fighter *fighter);
+void Fighter_Circle(Fighter *fighter);
+void Fighter_UpdateLock(Fighter *fighter);
+void Fighter_ApplyLean(Fighter *fighter);
+void Fighter_JoinHeld(void);
+void Fighter_UpdateSight(void);
+void Fighter_UpdateButtonTimes(Fighter *fighter);
+void Fighter_UpdateKiSense(void);
+void Fighter_ForgetPlaces(Fighter *fighter);
 void Fighter_KeepPlace(Fighter *fighter, f32 *pos, f32 *dir, s32 step);
 void StruggleScene_Update(void);
-void func_00211028(Fighter *fighter);
+void Fighter_NoteOther(Fighter *fighter);
 f32 Angle_Wrap(f32 angle);
-void func_002115D0(Fighter *fighter);
-void func_00211688(Fighter *fighter, s32 arg1);
-void func_00211908(Fighter *fighter);
-void func_002119D0(void);
-void func_00211D80(Fighter *fighter, s32 arg1);
-void func_00211FC8(Fighter *fighter);
-void func_002120A8(Fighter *fighter);
-void func_00212170(Fighter *fighter);
-void func_00212240(Fighter *fighter);
-void func_002128D8(f32 arg0);
+void Fighter_ReadPlace(Fighter *fighter);
+void Fighter_WritePlace(Fighter *fighter, s32 arg1);
+void Fighter_UpdateLook(Fighter *fighter);
+void Fighter_DealPartDamage(void);
+void Fighter_PutAtStart(Fighter *fighter, s32 arg1);
+void Fighter_GoToAskedPlace(Fighter *fighter);
+void Fighter_GoToStartAgain(Fighter *fighter);
+void Fighter_GoToStartAlone(Fighter *fighter);
+void Fighter_GoBackToStart(Fighter *fighter);
+void FightRand_SetSeed(f32 arg0);
 void FighterVoice_Init(void);
 void Fighter_UpdateState(Fighter *fighter);
-void func_00216990(Fighter *fighter);
-void func_00216CF0(Fighter *fighter);
+void Fighter_KeepBodyInStage(Fighter *fighter);
+void Fighter_PushApart(Fighter *fighter);
 void Fighter_TurnEyes(Fighter *fighter);
-s32 func_0023F498(Fighter *fighter);
-s32 func_0023F520(Fighter *fighter);
+s32 CharaInfo_GetFormBonus(Fighter *fighter);
+s32 CharaInfo_GetFusionBonus(Fighter *fighter);
 s32 CharaInfo_GetHealth(Fighter *fighter);
-s32 CharaInfo_GetKiBars(Fighter *fighter);
-s32 func_0023FC78(Fighter *fighter);
-s32 func_0023FC88(Fighter *fighter);
+s32 CharaInfo_GetStockMax(Fighter *fighter);
+s32 CharaInfo_GetDashMax(Fighter *fighter);
+s32 CharaInfo_GetVanishMax(Fighter *fighter);
 void CharaModel_SetVoices(Chara *chara);
 void CharaPose_Update(Chara *chara);
 void PoseChara_SetSpherePos(Chara *chara, f32 *arg1);
@@ -141,41 +141,41 @@ void Fighter_UpdateShown(void);
 void Fighter_ClearBonusA(Fighter *fighter);
 void Fighter_SetBonusA(Fighter *fighter, s32 idx, s32 value, s32 isAdded);
 void FighterView_Update(Fighter *fighter);
-void func_00202BC8(void);
+void FighterHit_CancelScenes(void);
 void FighterFx_UpdateHits(Fighter *fighter);
-void func_00206F90(Fighter *fighter);
-s32 func_0020A700(s32 side);
-void func_0020EB10(Fighter *fighter, f32 *pos, s32 arg2, s32 arg3);
-void func_0020EB80(Fighter *fighter, f32 *pos, s32 arg2);
-void func_0020FCB0(Fighter *fighter);
-void func_0020FF28(Fighter *fighter);
-void func_00210110(Fighter *fighter);
-void func_00210360(Fighter *fighter);
-void func_00210410(Fighter *fighter);
-void func_00210670(Fighter *fighter);
+void FighterModel_UpdateFx(Fighter *fighter);
+s32 Side_IsUsingBlast(s32 side);
+void Fighter_GetOldWay(Fighter *fighter, f32 *pos, s32 arg2, s32 arg3);
+void Fighter_GetWaySince(Fighter *fighter, f32 *pos, s32 arg2);
+void Fighter_PlaySounds(Fighter *fighter);
+void Fighter_StopSounds(Fighter *fighter);
+void Fighter_UpdateCries(Fighter *fighter);
+void Fighter_PlaySkillSounds(Fighter *fighter);
+void Fighter_PlayBlastSounds(Fighter *fighter);
+void Fighter_PlayLines(Fighter *fighter);
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 void Fighter_UpdateShake(Fighter *fighter);
 void Fighter_UpdateVoice(Fighter *fighter);
-void func_00213050(Fighter *fighter);
+void FighterVoice_Cut(Fighter *fighter);
 void Fighter_UpdateAttackVoice(Fighter *fighter);
-void func_00213310(Fighter *fighter);
-void func_002134D0(Fighter *fighter);
-s32 func_0023F430(Fighter *fighter);
+void FighterVoice_UpdateDance(Fighter *fighter);
+void FighterVoice_UpdatePotara(Fighter *fighter);
+s32 CharaInfo_GetFlags38(Fighter *fighter);
 
 /* Clears what belongs to one fight. */
 void Fighter_Clear(Fighter *fighter) {
     CharaFiles *files;
 
-    fighter->unk15C = func_001FB810(fighter);
-    fighter->unk8EC = -1;
+    fighter->unk15C = FighterView_GetSwingMax(fighter);
+    fighter->mixMotion = -1;
     memset(fighter->unk910, 0, sizeof(fighter->unk910));
     memset(fighter->unkA30, 0, sizeof(fighter->unkA30));
     memset(fighter->unkAC4, 0, sizeof(fighter->unkAC4));
-    func_001F91F8(fighter);
-    fighter->unkB8C = 0;
-    fighter->unkB90 = 0;
+    Fighter_ClearBonuses(fighter);
+    fighter->dazzledTime = 0;
+    fighter->blindTime = 0;
     fighter->unkB78 = 0;
-    fighter->unkB7C = 0;
+    fighter->hitShakeTime = 0;
     memset(fighter->unk1514, 0, sizeof(fighter->unk1514));
     files = (CharaFiles *)((u8 *)fighter->chara + 0x1C);
     if (files->file[0] != NULL) {
@@ -207,21 +207,21 @@ void Fighter_InitAll(void) {
     memset(gFighterSys->unk30, 0, sizeof(gFighterSys->unk30));
     for (i = 0; i < Fighter_GetNum(); i++) {
         fighter = Fighter_Get(i);
-        if (fighter->unk1434) {
-            func_00206EA0(fighter);
+        if (fighter->hasModel) {
+            FighterModel_Free(fighter);
         }
     }
     memset(gFighterSys->fighter, 0, gFighterSys->num * sizeof(Fighter));
-    func_002128D8(0.5f);
+    FightRand_SetSeed(0.5f);
     for (i = 0; i < Fighter_GetNum(); i++) {
         fighter = Fighter_Get(i);
         fighter->baseChara = &gCharaModels->chara[i];
         fighter->chara = &gCharaModels->chara[i];
         fighter->side = i;
-        fighter->unk1538 = i;
-        fighter->unk153C = i;
+        fighter->viewIdx = i;
+        fighter->port = i;
         FighterPad_InitMap(fighter, i);
-        func_00211D80(fighter, 0);
+        Fighter_PutAtStart(fighter, 0);
         fighter->unk150 = Angle_Wrap(fighter->unk150 + 0.2f);
         if (gBattle->flags & BATTLE_FLAG_SPLIT) {
             fighter->unk204 = (((GameWorkPads *)gGameWork)->pad + i)->unk0;
@@ -231,13 +231,13 @@ void Fighter_InitAll(void) {
             fighter->unk208 = ((SaveDataPads *)gSaveData)->unk1098 == 0;
         }
         Fighter_SetBit(fighter, 0, 4, 1);
-        fighter->unkC00 = 0;
-        fighter->unkB48 = 1;
-        fighter->unk101C = 0.5f;
-        fighter->unk1020 = 500.0f;
+        fighter->state = 0;
+        fighter->react = 1;
+        fighter->searchAngle = 0.5f;
+        fighter->searchDist = 500.0f;
         fighter->unk1F0 = 1.0f;
-        fighter->unkC08 = -1;
-        fighter->unkC0C = -1;
+        fighter->nextState = -1;
+        fighter->subState = -1;
         fighter->unkBF4 = -1;
         Fighter_Clear(fighter);
         fighter->memberNum = (gBattle->side + i)->memberNum;
@@ -249,11 +249,11 @@ void Fighter_InitAll(void) {
             fighter->order[j] = -1;
         }
         for (j = 0; j < fighter->memberNum; j++) {
-            fighter->member[j].unk8 = 1;
+            fighter->member[j].isUsed = 1;
             fighter->order[j] = j;
             fighter->member[j].unk9 = 1;
             fighter->member[j].unk30 = (gBattle->side + i)->member[j].unk8;
-            fighter->member[j].unk34 = (gBattle->side + i)->member[j].unkC;
+            fighter->member[j].comLevel = (gBattle->side + i)->member[j].unkC;
             if ((gBattle->side + i)->unk1C4 && (gBattle->side + i)->member[j].unk10 == 0) {
                 fighter->member[j].unk9 = 0;
             }
@@ -266,24 +266,24 @@ void Fighter_InitAll(void) {
             gauge->healthMax = (gBattle->side + i)->member[j].unk48;
             gauge->ki = (gBattle->side + i)->member[j].unk40;
             gauge->kiMax = KI_UNIT;
-            gauge->unk14 = 0;
-            gauge->unk18 = 0;
+            gauge->stock = 0;
+            gauge->stockMax = 0;
             member = Fighter_GetMember(fighter, j);
-            member->unkC = (gBattle->side + i)->member[j].unk18;
-            member->unk10 = (gBattle->side + i)->member[j].unk1C;
-            member->unk14 = (gBattle->side + i)->member[j].unk20;
-            member->unk18 = (gBattle->side + i)->member[j].unk24;
-            member->unk1C = (gBattle->side + i)->member[j].unk28;
-            member->unk20 = (gBattle->side + i)->member[j].unk2C;
-            member->unk24 = (gBattle->side + i)->member[j].unk30;
-            member->unk28 = (gBattle->side + i)->member[j].unk38;
-            if (member->unk28 & 0x100) {
+            member->kiLevel = (gBattle->side + i)->member[j].unk18;
+            member->attackLevel = (gBattle->side + i)->member[j].unk1C;
+            member->defenseLevel = (gBattle->side + i)->member[j].unk20;
+            member->speedLevel = (gBattle->side + i)->member[j].unk24;
+            member->stockLevel = (gBattle->side + i)->member[j].unk28;
+            member->blastLevel = (gBattle->side + i)->member[j].unk2C;
+            member->ultimateLevel = (gBattle->side + i)->member[j].unk30;
+            member->itemFlags = (gBattle->side + i)->member[j].unk38;
+            if (member->itemFlags & 0x100) {
                 gauge->ki = gauge->kiMax;
             }
         }
-        Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
+        Fighter_GetGauge(fighter)->stockMax = CharaInfo_GetStockMax(fighter) * KI_UNIT;
         Fighter_GetGauge(fighter)->unk8 = CharaInfo_GetHealth(fighter);
-        fighter->unk142C = -1;
+        fighter->modelIdx = -1;
     }
 }
 
@@ -296,15 +296,15 @@ void Fighter_InitChanged(s32 side) {
 
     memset(body, 0, sizeof(FighterBody));
     sceVu0CopyVector(body->pos, fighter->startPos);
-    sceVu0CopyVector(fighter->body[0].unk10, fighter->startDir);
+    sceVu0CopyVector(fighter->body[0].angle, fighter->startDir);
     sceVu0CopyVector(fighter->chara->coord.pos, fighter->startPos);
     sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, fighter->startDir);
     sceVu0CopyVector(fighter->chara->coord.unk20, fighter->startPos);
-    fighter->body[0].unkB4 = fighter->body[0].unk10[1];
+    fighter->body[0].yaw = fighter->body[0].angle[1];
     fighter->body[1] = fighter->body[0];
     fighter->body[2] = fighter->body[0];
-    sceVu0CopyVector(fighter->startPos, D_00344BE0);
-    sceVu0CopyVector(fighter->startDir, D_00344BE0);
+    sceVu0CopyVector(fighter->startPos, gVecZeroPoint);
+    sceVu0CopyVector(fighter->startDir, gVecZeroPoint);
     Fighter_Clear(fighter);
     Fighter_SetBit(fighter, 3, 0x1000, 1);
     switch (Fighter_GetState(fighter)) {
@@ -317,22 +317,22 @@ void Fighter_InitChanged(s32 side) {
         lost = gauge->healthMax - gauge->unk8;
         gauge->unk8 = CharaInfo_GetHealth(fighter);
         gauge->healthMax = gauge->unk8 + lost;
-        if (func_0023F498(fighter) & 1) {
+        if (CharaInfo_GetFormBonus(fighter) & 1) {
             f32 rate = (f32)gauge->health / gauge->healthMax;
 
             gauge->health = gauge->healthMax * rate;
         }
-        if (func_0023F498(fighter) & 2) {
+        if (CharaInfo_GetFormBonus(fighter) & 2) {
             gauge->health += 10000;
         }
-        if (func_0023F498(fighter) & 4) {
+        if (CharaInfo_GetFormBonus(fighter) & 4) {
             gauge->health += 20000;
         }
-        if (func_0023F498(fighter) & 8) {
+        if (CharaInfo_GetFormBonus(fighter) & 8) {
             gauge->ki = gauge->kiMax;
         }
-        if (func_0023F498(fighter) & 0x10) {
-            gauge->unk28 = 0;
+        if (CharaInfo_GetFormBonus(fighter) & 0x10) {
+            gauge->isBattered = 0;
         }
         if (gauge->health <= 0) {
             gauge->health = 1;
@@ -340,40 +340,40 @@ void Fighter_InitChanged(s32 side) {
         if (gauge->health > gauge->healthMax) {
             gauge->health = gauge->healthMax;
         }
-        Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
-        if (gauge->unk28) {
+        Fighter_GetGauge(fighter)->stockMax = CharaInfo_GetStockMax(fighter) * KI_UNIT;
+        if (gauge->isBattered) {
             CHARA_STATE(fighter)->flags |= 0x10000000;
         }
         break;
     case 0x32:
     case 0x33:
         if (fighter->memberNum > 0) {
-            fighter->unk1180 = func_00203188(fighter);
+            fighter->curMember = Fighter_GetNextMember(fighter);
         }
         gauge = Fighter_GetGauge(fighter);
         Fighter_SetBit(fighter, 1, 0x20000, 1);
-        fighter->unk1188 = 0;
-        if (Fighter_GetGauge(fighter)->unk18 == 0) {
-            Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
+        fighter->switchGauge = 0;
+        if (Fighter_GetGauge(fighter)->stockMax == 0) {
+            Fighter_GetGauge(fighter)->stockMax = CharaInfo_GetStockMax(fighter) * KI_UNIT;
         }
         if (Fighter_GetGauge(fighter)->unk8 == 0) {
             Fighter_GetGauge(fighter)->unk8 = CharaInfo_GetHealth(fighter);
         }
-        if (func_00203C58(fighter, 0x800000000)) {
-            gauge->unk14 = gauge->unk18;
+        if (Fighter_HasItemFlag(fighter, 0x800000000)) {
+            gauge->stock = gauge->stockMax;
         }
-        if (gauge->unk20 > 0) {
-            func_002037C8(fighter, gauge->unk20);
-            gauge->unk20 = 0;
+        if (gauge->healthToAdd > 0) {
+            Fighter_AddHealth(fighter, gauge->healthToAdd);
+            gauge->healthToAdd = 0;
         }
-        if (gauge->unk24 > 0) {
-            func_00203810(fighter, gauge->unk24);
-            gauge->unk24 = 0;
+        if (gauge->kiToAdd > 0) {
+            Fighter_AddKi(fighter, gauge->kiToAdd);
+            gauge->kiToAdd = 0;
         }
-        if (Fighter_GetGauge(fighter)->unk2C) {
+        if (Fighter_GetGauge(fighter)->isBodyChanged) {
             CharaModel_SetVoices(fighter->chara);
         }
-        if (gauge->unk28) {
+        if (gauge->isBattered) {
             CHARA_STATE(fighter)->flags |= 0x10000000;
         }
         break;
@@ -381,7 +381,7 @@ void Fighter_InitChanged(s32 side) {
 }
 
 /* The fighter came back in a new form (guess). */
-void Fighter_InitRestored(s32 side) {
+void Fighter_InitTransformed(s32 side) {
     Fighter *fighter = Fighter_Get(side);
     FighterGauge *gauge = Fighter_GetGauge(fighter);
     FighterBody *body = &fighter->body[0];
@@ -389,15 +389,15 @@ void Fighter_InitRestored(s32 side) {
 
     memset(body, 0, sizeof(FighterBody));
     sceVu0CopyVector(body->pos, fighter->startPos);
-    sceVu0CopyVector(fighter->body[0].unk10, fighter->startDir);
+    sceVu0CopyVector(fighter->body[0].angle, fighter->startDir);
     sceVu0CopyVector(fighter->chara->coord.pos, fighter->startPos);
     sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, fighter->startDir);
     sceVu0CopyVector(fighter->chara->coord.unk20, fighter->startPos);
-    fighter->body[0].unkB4 = fighter->body[0].unk10[1];
+    fighter->body[0].yaw = fighter->body[0].angle[1];
     fighter->body[1] = fighter->body[0];
     fighter->body[2] = fighter->body[0];
-    sceVu0CopyVector(fighter->startPos, D_00344BE0);
-    sceVu0CopyVector(fighter->startDir, D_00344BE0);
+    sceVu0CopyVector(fighter->startPos, gVecZeroPoint);
+    sceVu0CopyVector(fighter->startDir, gVecZeroPoint);
     Fighter_Clear(fighter);
     CharaModel_SetVoices(fighter->chara);
     Fighter_SetBit(fighter, 3, 0x1000, 1);
@@ -407,7 +407,7 @@ void Fighter_InitRestored(s32 side) {
     gauge->unk8 = CharaInfo_GetHealth(fighter);
     gauge->healthMax = gauge->unk8 + lost;
     gauge->health = gauge->healthMax;
-    Fighter_GetGauge(fighter)->unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
+    Fighter_GetGauge(fighter)->stockMax = CharaInfo_GetStockMax(fighter) * KI_UNIT;
     Fighter_SetBit(fighter, 12, 0x40000, 1);
     Fighter_StartMotion(fighter, 0);
 }
@@ -435,18 +435,18 @@ void Fighter_InitFused(s32 side) {
 
     sceVu0CopyVector(fighter->chara->coord.pos, fighter->body[0].pos);
     sceVu0CopyVector(fighter->chara->coord.unk20, fighter->body[0].pos);
-    sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, fighter->body[0].unk10);
+    sceVu0CopyVector((f32 *)fighter->chara->coord.unk10, fighter->body[0].angle);
     Fighter_Clear(fighter);
-    a = func_00202DD8(fighter, fighter->unk990);
-    b = func_00202DD8(fighter, fighter->unk994);
-    unkC = a->unkC + b->unkC;
-    unk10 = a->unk10 + b->unk10;
-    unk14 = a->unk14 + b->unk14;
-    unk18 = a->unk18 + b->unk18;
-    unk1C = a->unk1C + b->unk1C;
-    unk20 = a->unk20 + b->unk20;
-    unk24 = a->unk24 + b->unk24;
-    unk28 = a->unk28 | b->unk28;
+    a = Fighter_FindMember(fighter, fighter->fusionChara);
+    b = Fighter_FindMember(fighter, fighter->fusionPartner);
+    unkC = a->kiLevel + b->kiLevel;
+    unk10 = a->attackLevel + b->attackLevel;
+    unk14 = a->defenseLevel + b->defenseLevel;
+    unk18 = a->speedLevel + b->speedLevel;
+    unk1C = a->stockLevel + b->stockLevel;
+    unk20 = a->blastLevel + b->blastLevel;
+    unk24 = a->ultimateLevel + b->ultimateLevel;
+    unk28 = a->itemFlags | b->itemFlags;
     health = a->gauge.health + b->gauge.health;
     healthMax = a->gauge.healthMax + b->gauge.healthMax;
     ki = a->gauge.ki + b->gauge.ki;
@@ -458,41 +458,41 @@ void Fighter_InitFused(s32 side) {
     unk1C = MIN_OF(unk1C, max);
     unk20 = MIN_OF(unk20, max);
     unk24 = MIN_OF(unk24, max);
-    idx = func_00202FC8(fighter, fighter->unk990);
+    idx = Fighter_FindMemberPlace(fighter, fighter->fusionChara);
     if (idx >= 0) {
         Fighter_GetMember(fighter, idx)->chara = CHARA_STATE(fighter)->health;
         Fighter_GetMember(fighter, idx)->variant = CHARA_STATE(fighter)->healthMax;
     }
-    func_00203040(fighter, fighter->unk994);
+    Fighter_RemoveMember(fighter, fighter->fusionPartner);
     a = Fighter_GetCurMember(fighter);
-    a->unkC = unkC;
-    a->unk10 = unk10;
-    a->unk14 = unk14;
-    a->unk18 = unk18;
-    a->unk1C = unk1C;
-    a->unk20 = unk20;
-    a->unk24 = unk24;
-    a->unk28 = unk28;
+    a->kiLevel = unkC;
+    a->attackLevel = unk10;
+    a->defenseLevel = unk14;
+    a->speedLevel = unk18;
+    a->stockLevel = unk1C;
+    a->blastLevel = unk20;
+    a->ultimateLevel = unk24;
+    a->itemFlags = unk28;
     a->gauge.health = health;
     a->gauge.healthMax = healthMax;
     a->gauge.unk8 = CharaInfo_GetHealth(fighter);
     a->gauge.ki = ki;
     a->gauge.kiMax = KI_UNIT;
-    a->gauge.unk18 = CharaInfo_GetKiBars(fighter) * KI_UNIT;
-    if (func_0023F520(fighter) & 2) {
+    a->gauge.stockMax = CharaInfo_GetStockMax(fighter) * KI_UNIT;
+    if (CharaInfo_GetFusionBonus(fighter) & 2) {
         a->gauge.health += 10000;
     }
-    if (func_0023F520(fighter) & 4) {
+    if (CharaInfo_GetFusionBonus(fighter) & 4) {
         a->gauge.health += 20000;
     }
-    if (func_0023F520(fighter) & 8) {
+    if (CharaInfo_GetFusionBonus(fighter) & 8) {
         a->gauge.ki = a->gauge.kiMax;
     }
-    if (func_0023F520(fighter) & 0x10) {
-        a->gauge.unk28 = 0;
+    if (CharaInfo_GetFusionBonus(fighter) & 0x10) {
+        a->gauge.isBattered = 0;
     }
-    if (func_0023F520(fighter) & 0x20) {
-        a->gauge.unk1C = 30000;
+    if (CharaInfo_GetFusionBonus(fighter) & 0x20) {
+        a->gauge.maxPower = 30000;
         a->gauge.ki = a->gauge.kiMax;
         Fighter_SetBit(fighter, 0, 0x800, 1);
     }
@@ -502,8 +502,8 @@ void Fighter_InitFused(s32 side) {
     if (a->gauge.ki > a->gauge.kiMax) {
         a->gauge.ki = a->gauge.kiMax;
     }
-    if (a->gauge.unk14 > a->gauge.unk18) {
-        a->gauge.unk14 = a->gauge.unk18;
+    if (a->gauge.stock > a->gauge.stockMax) {
+        a->gauge.stock = a->gauge.stockMax;
     }
 }
 
@@ -511,8 +511,8 @@ void Fighter_InitFused(s32 side) {
 void Fighter_Restart(Fighter *fighter) {
     FighterBody *body;
 
-    if (fighter->unk1434) {
-        func_00206EA0(fighter);
+    if (fighter->hasModel) {
+        FighterModel_Free(fighter);
     }
     Fighter_SetBit(fighter, 0, 2, 0);
     Fighter_SetBit(fighter, 0, 4, 1);
@@ -521,14 +521,14 @@ void Fighter_Restart(Fighter *fighter) {
     Fighter_SetBit(fighter, 9, 0x10000, 0);
     body = &fighter->body[0];
     memset(body, 0, sizeof(FighterBody));
-    func_00211D80(fighter, 0);
+    Fighter_PutAtStart(fighter, 0);
     fighter->body[1] = fighter->body[0];
     fighter->body[2] = fighter->body[0];
-    fighter->unkC00 = 2;
-    fighter->unkC0C = fighter->unkC08 = -1;
-    fighter->unkB48 = 1;
-    fighter->unk101C = 0.5f;
-    fighter->unk1020 = 500.0f;
+    fighter->state = 2;
+    fighter->subState = fighter->nextState = -1;
+    fighter->react = 1;
+    fighter->searchAngle = 0.5f;
+    fighter->searchDist = 500.0f;
     fighter->nextDelay = 0;
     fighter->unk98C = 0;
     fighter->delay = 0;
@@ -542,19 +542,19 @@ void Fighter_ResetAll(void) {
         Fighter *fighter = Fighter_Get(i);
 
         memset(fighter->body, 0, sizeof(fighter->body));
-        func_00211D80(fighter, 0);
-        fighter->unkC00 = 1;
-        fighter->unkC08 = -1;
-        fighter->unkC0C = -1;
+        Fighter_PutAtStart(fighter, 0);
+        fighter->state = 1;
+        fighter->nextState = -1;
+        fighter->subState = -1;
         fighter->unkAC4[0] = 0;
         Fighter_SetBit(fighter, 0, 2, 0);
         Fighter_SetBit(fighter, 0, 4, 1);
         memset(fighter->unk13C, 0, sizeof(fighter->unk13C));
-        func_00211688(fighter, 1);
-        if ((Motion_GetFlags(Fighter_GetMotion(fighter)) & 0x10) || fighter->unkB48 >= 3) {
+        Fighter_WritePlace(fighter, 1);
+        if ((Motion_GetFlags(Fighter_GetMotion(fighter)) & 0x10) || fighter->react >= 3) {
             Fighter_SetBit(fighter, 9, 0x2000000, 1);
         }
-        fighter->unkB48 = 1;
+        fighter->react = 1;
         Fighter_StartMotion(fighter, 0);
         CharaPose_Update(fighter->chara);
         CharaPose_MakeNodes(fighter->chara);
@@ -692,7 +692,7 @@ void Fighter_UpdateTouch(void) {
         u32 *flags = &fighter->chara->contact.flags;
 
         *flags &= ~0x800;
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             *flags |= 0x800;
         } else if (Fighter_IsBit(fighter, 5, 0x20) || Fighter_IsBit(fighter, 6, 2) ||
                    Fighter_IsBit(fighter, 3, 0x800)) {
@@ -742,18 +742,18 @@ void Fighter_Update(void) {
     }
     Fighter_UpdateDelays();
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
-            func_00211028(Fighter_Get(i));
+        if (!Side_IsFrozen(i)) {
+            Fighter_NoteOther(Fighter_Get(i));
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
         fighter->body[1] = fighter->body[0];
         fighter->prevInput = fighter->input;
-        FighterPad_Update(fighter, fighter->unk153C);
+        FighterPad_Update(fighter, fighter->port);
         Fighter_SetBit(fighter, 2, 0x1C02, 0);
         Fighter_SetBit(fighter, 3, 0x3FEBFF, 0);
         Fighter_SetBit(fighter, 1, 0x7F234C0, 0);
@@ -782,38 +782,38 @@ void Fighter_Update(void) {
             Fighter_SetBit(fighter, 0, 0x400000, 1);
             break;
         }
-        func_002115D0(fighter);
-        func_0020E998(fighter);
-        fighter->input.unk88 = 0;
+        Fighter_ReadPlace(fighter);
+        Fighter_ForgetPlaces(fighter);
+        fighter->input.fxBits = 0;
         fighter->input.unkC0 = 0;
         fighter->input.unkB8 = -1;
-        fighter->input.unkBC = -1;
+        fighter->input.soundStep = -1;
         memset(fighter->input.unk90, 0, sizeof(fighter->input.unk90));
         fighter->input.unkB0 = 0;
         fighter->input.unkB4 = 0;
-        func_001F9D68(fighter, 0.0f);
-        func_001FA360(fighter, 2.0f);
-        Fighter_GetBody(fighter)->unkD4 = 0.0f;
-        fighter->unkC04 = fighter->unkC00;
+        Fighter_SetMixRate(fighter, 0.0f);
+        Fighter_SetMotionSpeed(fighter, 2.0f);
+        Fighter_GetBody(fighter)->lean = 0.0f;
+        fighter->unkC04 = fighter->state;
         func_001FA380(fighter, 1.0f);
         fighter->unkBD4 = 0;
         if (Fighter_IsBit(fighter, 0, 0x800)) {
-            fighter->unk9A4 = func_0023FC78(fighter);
-            fighter->unk9AC = func_0023FC88(fighter);
+            fighter->longDashMax = CharaInfo_GetDashMax(fighter);
+            fighter->vanishMax = CharaInfo_GetVanishMax(fighter);
         } else {
-            fighter->unk9A4 = 1;
-            fighter->unk9AC = 1;
+            fighter->longDashMax = 1;
+            fighter->vanishMax = 1;
         }
-        if (func_00203C58(fighter, 2)) {
-            fighter->unk9A4 += 2;
-        } else if (func_00203C58(fighter, 1)) {
-            fighter->unk9A4 += 1;
+        if (Fighter_HasItemFlag(fighter, 2)) {
+            fighter->longDashMax += 2;
+        } else if (Fighter_HasItemFlag(fighter, 1)) {
+            fighter->longDashMax += 1;
         }
         Fighter_SetBit(fighter, 1, 0x100, 1);
-        if (func_00203C58(fighter, 0x800)) {
+        if (Fighter_HasItemFlag(fighter, 0x800)) {
             gFighterSys->flags |= FIGHTERS_FLAG_8;
         }
-        if (func_00203C58(fighter, 0x1000)) {
+        if (Fighter_HasItemFlag(fighter, 0x1000)) {
             gFighterSys->flags |= FIGHTERS_FLAG_10;
         }
         if (gBattle->setup.mode == 5) {
@@ -821,18 +821,18 @@ void Fighter_Update(void) {
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             FighterBody *body;
 
             fighter = Fighter_Get(i);
             body = Fighter_GetBody(fighter);
-            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->unk10, 0);
+            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->angle, 0);
         }
     }
-    func_0020E0E8();
+    Fighter_UpdateSight();
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
-            func_0020DBC0(Fighter_Get(i));
+        if (!Side_IsFrozen(i)) {
+            Fighter_UpdateLock(Fighter_Get(i));
         }
     }
 }
@@ -840,12 +840,12 @@ void Fighter_Update(void) {
 /* Takes over the place that a step has led to, for every fighter (guess). */
 #define SEND_STEP(step) \
     for (i = 0; i < Fighter_GetNum(); i++) { \
-        if (!func_0020A658(i)) { \
+        if (!Side_IsFrozen(i)) { \
             FighterBody *body; \
 \
             fighter = Fighter_Get(i); \
             body = Fighter_GetBody(fighter); \
-            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->unk10, step); \
+            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->angle, step); \
         } \
     }
 
@@ -862,30 +862,30 @@ void Fighter_PostUpdate(void) {
         return;
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i) || (Fighter_Get(i)->chara->contact.flags & 0x800)) {
+        if (Side_IsFrozen(i) || (Fighter_Get(i)->chara->contact.flags & 0x800)) {
             canHit = 0;
             break;
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             Fighter_SetBit(Fighter_Get(i), 9, 2, 1);
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
             Fighter_UpdateState(fighter);
-            func_0020E1D0(fighter);
+            Fighter_UpdateButtonTimes(fighter);
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             Fighter_SetBit(Fighter_Get(i), 9, 2, 0);
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
             Fighter_SetBit(fighter, 1, 0x100, 0);
             if (Fighter_IsBit(fighter, 2, 2)) {
@@ -893,41 +893,41 @@ void Fighter_PostUpdate(void) {
             } else {
                 CharaPose_KeepRest(fighter->chara, 0);
             }
-            func_00211688(fighter, 1);
-            func_00211FC8(fighter);
-            func_002120A8(fighter);
-            func_00212170(fighter);
-            func_00212240(fighter);
+            Fighter_WritePlace(fighter, 1);
+            Fighter_GoToAskedPlace(fighter);
+            Fighter_GoToStartAgain(fighter);
+            Fighter_GoToStartAlone(fighter);
+            Fighter_GoBackToStart(fighter);
             CharaPose_Update(fighter->chara);
-            func_001F9E90(fighter);
-            func_0020DE38(fighter);
+            Fighter_ApplyNodeSkips(fighter);
+            Fighter_ApplyLean(fighter);
             CharaPose_MakeNodes(fighter->chara);
-            func_002115D0(fighter);
-            func_00211908(fighter);
-            func_00206F18(fighter);
-            func_001FBEB0(fighter);
+            Fighter_ReadPlace(fighter);
+            Fighter_UpdateLook(fighter);
+            FighterModel_Update(fighter);
+            FighterView_PlayAnims(fighter);
         }
     }
-    func_0020DEA0();
+    Fighter_JoinHeld();
     SEND_STEP(1)
     Fighter_UpdateTouch();
-    func_0020E520();
+    Fighter_UpdateKiSense();
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
-            func_00216CF0(fighter);
-            func_0020D860(fighter);
-            func_00216990(fighter);
-            func_00211688(fighter, 0);
+            Fighter_PushApart(fighter);
+            Fighter_Circle(fighter);
+            Fighter_KeepBodyInStage(fighter);
+            Fighter_WritePlace(fighter, 0);
             CharaPose_MakeNodes(fighter->chara);
-            func_002115D0(fighter);
+            Fighter_ReadPlace(fighter);
         }
     }
     SEND_STEP(2)
     for (i = 0; i < Fighter_GetNum(); i++) {
         s32 isReset = 1;
 
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
             Fighter_SetBit(fighter, 4, -0x990, 0);
             Fighter_SetBit(fighter, 6, 1, 0);
@@ -939,44 +939,44 @@ void Fighter_PostUpdate(void) {
             }
             StgCol_UpdateFighter(fighter->chara, isReset);
             StgGround_UpdateFighter(fighter->chara);
-            func_002115D0(fighter);
+            Fighter_ReadPlace(fighter);
         }
     }
     SEND_STEP(3)
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
-            func_0020D450(Fighter_Get(i));
+        if (!Side_IsFrozen(i)) {
+            Fighter_UpdateGround(Fighter_Get(i));
         }
     }
     SEND_STEP(4)
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
-            func_00211688(fighter, 0);
+            Fighter_WritePlace(fighter, 0);
             CharaPose_MakeNodes(fighter->chara);
-            func_002115D0(fighter);
+            Fighter_ReadPlace(fighter);
         }
     }
     SEND_STEP(5)
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             fighter = Fighter_Get(i);
             CharaSway_SetMove(fighter->chara, (f32 *)((u8 *)Fighter_GetBody(fighter) + 0x40));
             CharaSway_Update(fighter->chara);
             Fighter_TurnEyes(fighter);
             CharaPose_MakeNodes(fighter->chara);
-            func_001FB830(fighter);
+            FighterView_Steer(fighter);
             FighterFx_Update(fighter);
         }
     }
-    func_002119D0();
+    Fighter_DealPartDamage();
     if (canHit) {
         BodyHit_Update();
-        func_00201F90();
+        FighterHit_UpdateAll();
     } else {
         for (i = 0; i < Fighter_GetNum(); i++) {
-            if (!func_0020A658(i)) {
-                func_00202078(Fighter_Get(i));
+            if (!Side_IsFrozen(i)) {
+                FighterHit_Clear(Fighter_Get(i));
             }
         }
     }
@@ -984,7 +984,7 @@ void Fighter_PostUpdate(void) {
 }
 
 /* The last step of a picture: the state of now becomes the last one. */
-void func_001F7FE0(void) {
+void Fighter_FinishUpdate(void) {
     Fighter *fighter;
     s32 i;
 
@@ -994,45 +994,45 @@ void func_001F7FE0(void) {
     if (gBattle->flags & BATTLE_FLAG_2000) {
         return;
     }
-    func_00202BC8();
+    FighterHit_CancelScenes();
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
-            func_002115D0(Fighter_Get(i));
+        if (!Side_IsFrozen(i)) {
+            Fighter_ReadPlace(Fighter_Get(i));
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             FighterBody *body;
 
             fighter = Fighter_Get(i);
             body = Fighter_GetBody(fighter);
-            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->unk10, 6);
+            Fighter_KeepPlace(fighter, body->pos, Fighter_GetBody(fighter)->angle, 6);
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
-        func_00206F90(fighter);
+        FighterModel_UpdateFx(fighter);
         FighterFx_UpdateHits(fighter);
         Fighter_UpdateShake(fighter);
-        func_0020EB10(fighter, Fighter_GetBody(fighter)->unk40, 0, 1);
-        func_0020EB80(fighter, Fighter_GetBody(fighter)->unk50, 0);
+        Fighter_GetOldWay(fighter, Fighter_GetBody(fighter)->step, 0, 1);
+        Fighter_GetWaySince(fighter, Fighter_GetBody(fighter)->move, 0);
         if (Fighter_GetGauge(fighter)->health < 20000) {
             Fighter_GetGauge(fighter)->unk2B = 1;
-            if (Fighter_IsBit(fighter, 6, 0x10) && !Fighter_GetGauge(fighter)->unk28) {
-                Fighter_GetGauge(fighter)->unk28 = 1;
+            if (Fighter_IsBit(fighter, 6, 0x10) && !Fighter_GetGauge(fighter)->isBattered) {
+                Fighter_GetGauge(fighter)->isBattered = 1;
                 CHARA_MARKS(fighter)->flags |= 0x10000000;
             }
-            if (!(func_0023F430(fighter) & 0x80) && fighter->unkAC4[5] <= 0 && fighter->unkAC4[6] <= 0 &&
+            if (!(CharaInfo_GetFlags38(fighter) & 0x80) && fighter->unkAC4[5] <= 0 && fighter->unkAC4[6] <= 0 &&
                 !Fighter_IsBit(fighter, 0, 0x800)) {
-                Fighter_GetGauge(fighter)->unk29 = 1;
+                Fighter_GetGauge(fighter)->isWeak = 1;
             } else {
-                Fighter_GetGauge(fighter)->unk29 = 0;
+                Fighter_GetGauge(fighter)->isWeak = 0;
             }
         } else {
-            Fighter_GetGauge(fighter)->unk29 = 0;
+            Fighter_GetGauge(fighter)->isWeak = 0;
             Fighter_GetGauge(fighter)->unk2B = 0;
         }
         Fighter_SetBit(fighter, 11, 0x3F, 0);
@@ -1040,67 +1040,67 @@ void func_001F7FE0(void) {
         fighter->oldInput = fighter->prevInput;
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
         if (Fighter_IsBit(fighter, 6, 2)) {
             if (!Fighter_IsBit(fighter, 9, 0x100000)) {
-                if (func_0020A700(fighter->side)) {
-                    func_0020EB10(fighter, Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, 1, 3);
+                if (Side_IsUsingBlast(fighter->side)) {
+                    Fighter_GetOldWay(fighter, Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, 1, 3);
                 } else {
-                    func_0020EB10(fighter, Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, 1, 4);
+                    Fighter_GetOldWay(fighter, Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, 1, 4);
                 }
             } else {
-                sceVu0CopyVector(Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, D_00344BE0);
+                sceVu0CopyVector(Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, gVecZeroPoint);
             }
         } else {
-            sceVu0CopyVector(Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, D_00344BE0);
+            sceVu0CopyVector(Fighter_Get(Fighter_GetOtherSide(fighter))->unkBE0, gVecZeroPoint);
         }
         FighterView_Update(fighter);
     }
 }
 
 /* Updates what follows from the fighters' state; while the fight stands still, only the part that goes on. */
-void func_001F8420(void) {
+void Fighter_UpdateSounds(void) {
     Fighter *fighter;
     s32 i;
 
     if (gBattle->flags & BATTLE_FLAG_100) {
         for (i = 0; i < Fighter_GetNum(); i++) {
-            func_0020FF28(Fighter_Get(i));
+            Fighter_StopSounds(Fighter_Get(i));
         }
         return;
     }
     if (gBattle->flags & BATTLE_FLAG_2000) {
         for (i = 0; i < Fighter_GetNum(); i++) {
-            func_0020FF28(Fighter_Get(i));
+            Fighter_StopSounds(Fighter_Get(i));
         }
         return;
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i)) {
-            func_0020FF28(Fighter_Get(i));
+        if (Side_IsFrozen(i)) {
+            Fighter_StopSounds(Fighter_Get(i));
             continue;
         }
         fighter = Fighter_Get(i);
-        func_0020FCB0(fighter);
-        func_00210110(fighter);
-        func_00210670(fighter);
-        func_00210360(fighter);
-        func_00210410(fighter);
+        Fighter_PlaySounds(fighter);
+        Fighter_UpdateCries(fighter);
+        Fighter_PlayLines(fighter);
+        Fighter_PlaySkillSounds(fighter);
+        Fighter_PlayBlastSounds(fighter);
         Fighter_UpdateVoice(fighter);
-        func_00213050(fighter);
+        FighterVoice_Cut(fighter);
         Fighter_UpdateAttackVoice(fighter);
-        func_00213310(fighter);
-        func_002134D0(fighter);
+        FighterVoice_UpdateDance(fighter);
+        FighterVoice_UpdatePotara(fighter);
         if (Fighter_IsBit(fighter, 6, 8) || fighter->unkB78 > 0) {
             CHARA_MARKS(fighter)->flags |= 0x2000000;
         } else {
             CHARA_MARKS(fighter)->flags &= ~0x2000000;
         }
         Fighter_ClearBonusA(fighter);
-        if (Fighter_GetGauge(fighter)->unk2C) {
+        if (Fighter_GetGauge(fighter)->isBodyChanged) {
             CHARA_MARKS(fighter)->unkE5C = 1;
             Fighter_SetBonusA(fighter, 0, -10, 1);
             Fighter_SetBonusA(fighter, 1, -10, 1);
@@ -1117,7 +1117,7 @@ void func_001F8420(void) {
         } else {
             CHARA_MARKS(fighter)->flags &= ~0x8000000;
         }
-        if (func_00203C58(fighter, 0x40000000000)) {
+        if (Fighter_HasItemFlag(fighter, 0x40000000000)) {
             CHARA_MARKS(fighter)->flags |= 0x80;
         } else {
             CHARA_MARKS(fighter)->flags &= ~0x80;
@@ -1134,7 +1134,7 @@ void func_001F86F8(void) {
         return;
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (!func_0020A658(i)) {
+        if (!Side_IsFrozen(i)) {
             Fighter_Get(i);
         }
     }
@@ -1210,16 +1210,16 @@ void Fighter_FillResult(BattleResult *result) {
         sum = 0;
         for (j = 0; j < fighter->memberNum; j++) {
             for (k = 0; k < 5; k++) {
-                sum += Fighter_GetMemberGauge(fighter, j)->unk30[k];
+                sum += Fighter_GetMemberGauge(fighter, j)->techCount[k];
             }
         }
-        if (fighter->unk1438 > 0 && fighter->unk1448 == 0 && fighter->unk144C == 0 && sum == 0) {
+        if (fighter->unk1438 > 0 && fighter->unk1448 == 0 && fighter->throwTryNum == 0 && sum == 0) {
             *flags |= 0x100;
         }
-        if (fighter->unk143C + fighter->unk1440 >= 150) {
+        if (fighter->landedNum + fighter->stoppedNum >= 150) {
             *flags |= 0x200;
         }
-        if (other->unk1440 >= 30) {
+        if (other->stoppedNum >= 30) {
             *flags |= 0x10000000;
         }
         if (fighter->unk1444 >= 5) {
@@ -1228,21 +1228,21 @@ void Fighter_FillResult(BattleResult *result) {
         if (fighter->unk1454 > 0) {
             *flags |= 0x1000;
         }
-        if (fighter->unk1438 == 0 && fighter->unk144C == 0 && fighter->unk1448 > 0 && sum == 0) {
+        if (fighter->unk1438 == 0 && fighter->throwTryNum == 0 && fighter->unk1448 > 0 && sum == 0) {
             *flags |= 0x40000;
         }
-        if (fighter->unk1438 == 0 && fighter->unk1448 == 0 && fighter->unk144C == 0 && sum > 0) {
+        if (fighter->unk1438 == 0 && fighter->unk1448 == 0 && fighter->throwTryNum == 0 && sum > 0) {
             *flags |= 0x100000;
         }
         for (j = 0; j < fighter->memberNum; j++) {
-            if (Fighter_GetMemberGauge(fighter, j)->unk30[0] > 0 && Fighter_GetMemberGauge(fighter, j)->unk30[1] > 0 &&
-                Fighter_GetMemberGauge(fighter, j)->unk30[2] > 0 && Fighter_GetMemberGauge(fighter, j)->unk30[3] > 0 &&
-                Fighter_GetMemberGauge(fighter, j)->unk30[4] > 0) {
+            if (Fighter_GetMemberGauge(fighter, j)->techCount[0] > 0 && Fighter_GetMemberGauge(fighter, j)->techCount[1] > 0 &&
+                Fighter_GetMemberGauge(fighter, j)->techCount[2] > 0 && Fighter_GetMemberGauge(fighter, j)->techCount[3] > 0 &&
+                Fighter_GetMemberGauge(fighter, j)->techCount[4] > 0) {
                 *flags |= 0x200000;
                 break;
             }
         }
-        if (fighter->unk1438 <= fighter->unk1450 && fighter->unk1448 == 0 && sum == 0) {
+        if (fighter->unk1438 <= fighter->throwNum && fighter->unk1448 == 0 && sum == 0) {
             *flags |= 0x400000;
         }
         if (fighter->unk1458 > 0) {
@@ -1251,11 +1251,11 @@ void Fighter_FillResult(BattleResult *result) {
         if (!fighter->unk1464) {
             *flags |= 0x4000000000000;
         }
-        if (fighter->unk1465) {
+        if (fighter->isLessonDone) {
             *flags |= 0x8000000000000;
         }
-        sides->unk10[i] = other->unk145C;
-        sides->unk20[i] = other->unk1460;
+        sides->unk10[i] = other->mostDamage;
+        sides->unk20[i] = other->mostHits;
         health = 0;
         healthMax = 0;
         for (j = 0; j < fighter->memberNum; j++) {
@@ -1279,16 +1279,16 @@ void Fighter_SwapSides(void) {
         for (i = 0; i < Fighter_GetNum(); i++) {
             fighter = Fighter_Get(i);
             fighter->side = i;
-            fighter->unk1538 = i ^ 1;
-            fighter->unk153C = i ^ 1;
+            fighter->viewIdx = i ^ 1;
+            fighter->port = i ^ 1;
             FighterPad_InitMap(fighter, i ^ 1);
         }
     } else {
         for (i = 0; i < Fighter_GetNum(); i++) {
             fighter = Fighter_Get(i);
             fighter->side = i;
-            fighter->unk1538 = i;
-            fighter->unk153C = i;
+            fighter->viewIdx = i;
+            fighter->port = i;
             FighterPad_InitMap(fighter, i);
         }
     }

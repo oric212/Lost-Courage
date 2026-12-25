@@ -60,9 +60,9 @@ extern VuMtx *gCamera;
 f32 Vec_Length(f32 *v); /* length */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
-void func_00207208(Fighter *fighter, s32 arg1);
-s32 func_00210D98(Fighter *fighter);
-s32 Large_GetKiBurn(Fighter *fighter, s32 attack);
+void FighterModel_SetMouth(Fighter *fighter, s32 arg1);
+s32 Fighter_GetOtherFlags38(Fighter *fighter);
+s32 Large_GetHealthSteal(Fighter *fighter, s32 attack);
 s32 CharaMotion_HasMark(Chara *chara, s64 mark);
 void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2); /* moves the mouth (guess) */
 void Sound_Play(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
@@ -187,7 +187,7 @@ void Fighter_UpdateVoice(Fighter *fighter) {
 
         GET_ADX(adxVolume, adxPan, volume, pan)
         id = CHARA_ID(fighter);
-        if (Fighter_GetGauge(fighter)->unk2C) {
+        if (Fighter_GetGauge(fighter)->isBodyChanged) {
             id = VOICE_OTHER;
         }
         AdxSe_Play(fighter->side, id, line, adxVolume, adxPan);
@@ -199,7 +199,7 @@ void Fighter_UpdateVoice(Fighter *fighter) {
     VOICE(fighter)->wait[num] = entry->wait * 30.0f;
 }
 
-void func_00213050(Fighter *fighter) {
+void FighterVoice_Cut(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 9, 0x4000000)) {
         if (AdxSe_GetStat(fighter->side) == 3) {
             AdxSe_Stop(fighter->side);
@@ -254,8 +254,8 @@ void Fighter_UpdateAttackVoice(Fighter *fighter) {
         case 2:
         case 3:
         case 4:
-            if (Large_GetKiBurn(fighter, attack) > 0) {
-                if (func_00210D98(fighter) & 0x80) {
+            if (Large_GetHealthSteal(fighter, attack) > 0) {
+                if (Fighter_GetOtherFlags38(fighter) & 0x80) {
                     isOn = 0;
                 } else {
                     isOn = 1;
@@ -273,7 +273,7 @@ void Fighter_UpdateAttackVoice(Fighter *fighter) {
     }
 }
 
-void func_00213310(Fighter *fighter) {
+void FighterVoice_UpdateDance(Fighter *fighter) {
     s32 line = VOICE_NONE;
     s32 volume;
     s32 pan;
@@ -299,8 +299,8 @@ void func_00213310(Fighter *fighter) {
             if (line >= 0) {
                 AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
                 CharaFace_Set(fighter->chara, 2, line);
-                if (fighter->unk1434) {
-                    func_00207208(fighter, line);
+                if (fighter->hasModel) {
+                    FighterModel_SetMouth(fighter, line);
                 }
             }
             if (CharaMotion_HasMark(fighter->chara, MARK_40000)) {
@@ -311,7 +311,7 @@ void func_00213310(Fighter *fighter) {
     }
 }
 
-void func_002134D0(Fighter *fighter) {
+void FighterVoice_UpdatePotara(Fighter *fighter) {
     s32 line = VOICE_NONE;
     s32 volume;
     s32 pan;

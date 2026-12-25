@@ -81,8 +81,8 @@ void Whirl_SetPos(EftTask *task, f32 *pos);
 void Whirl_SetKind(EftTask *task, s32 kind);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-s32 func_0020A700(s32 side);
-s32 func_0020B070(s32 side);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsStunned(s32 side);
 
 s32 BodyFx_Begin(s32 side, s32 kind);
 s32 BodyFx_End(s32 side);
@@ -216,8 +216,8 @@ void BodyFx_TaskUpdate(EftTask *task) {
 
     BodyFx_Update();
     for (i = 0; i < SIDE_NUM; i++) {
-        if (func_0020B070(i)) {
-            if (func_0020A700(i)) {
+        if (Side_IsStunned(i)) {
+            if (Side_IsUsingBlast(i)) {
                 BodyFx_Stop(i);
             } else {
                 BodyFx_Start(i, 0);

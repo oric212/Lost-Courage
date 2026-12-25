@@ -14,7 +14,7 @@
 
 DashBlur *gDashBlur = NULL;
 
-extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
+extern VuVec gVecZeroPoint; /* 0, 0, 0, 1 */
 
 void DashBlur_Reset(void) {
     s32 i;
@@ -109,7 +109,7 @@ void DashBlur_Draw(u8 isHalf, s32 side) {
         } else {
             sceVu0CopyMatrix(mtx, gCamera->view);
         }
-        sceVu0CopyVector(mtx[3], D_00344BE0);
+        sceVu0CopyVector(mtx[3], gVecZeroPoint);
         sceVu0ApplyMatrix(dir, mtx, gDashBlur[side].dir);
     }
     pkt = VifList_Begin();

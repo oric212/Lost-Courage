@@ -268,7 +268,7 @@ void ShotRow_Update(EftTask *task) {
     ShotSlot *slot = work->slot;
     s32 i;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -360,7 +360,7 @@ void ShotRow_PostUpdate(EftTask *task) {
     ShotRowWork *work = task->work;
     s32 isHit;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

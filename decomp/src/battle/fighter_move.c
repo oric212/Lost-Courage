@@ -56,23 +56,23 @@ f32 Side_GetHeight(s32 side); /* the height of the fighter */
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 FighterPad_IsPressed(Fighter *fighter, s32 button);
 s32 FighterPad_IsHeld(Fighter *fighter, s32 button);
-s32 func_0020AA78(s32 side);
-s32 func_0020AB00(s32 side);
+s32 Side_BreaksWeakObjects(s32 side);
+s32 Side_BreaksObjects(s32 side);
 void Fighter_AskSound(Fighter *fighter, s32 num); /* a sound */
-void func_002107B0(Fighter *fighter, f32 *pos); /* of the other fighter */
+void Fighter_GetOtherPos(Fighter *fighter, f32 *pos); /* of the other fighter */
 f32 Fighter_GetOtherDist(Fighter *fighter); /* how far away the other one is */
-f32 func_00210D50(Fighter *fighter); /* size of the other fighter */
+f32 Fighter_GetOtherHeight(Fighter *fighter); /* size of the other fighter */
 s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
-s32 func_00211328(Fighter *fighter, s32 word, s32 bit); /* set in the last picture */
-void func_002115D0(Fighter *fighter);
-void func_00211688(Fighter *fighter, s32 arg1);
+s32 Fighter_WasBit(Fighter *fighter, s32 word, s32 bit); /* set in the last picture */
+void Fighter_ReadPlace(Fighter *fighter);
+void Fighter_WritePlace(Fighter *fighter, s32 arg1);
 s32 Fighter_IsDown(Fighter *fighter); /* no health left */
-s32 func_00212820(Fighter *fighter);
-s32 func_00212878(void); /* the fight is of mode 4 */
+s32 Fighter_CanAct(Fighter *fighter);
+s32 Fight_IsRingStage(void); /* the fight is on stage 4 */
 s32 CharaInfo_GetFlags34(Fighter *fighter);
-s32 func_0023F430(Fighter *fighter);
-s32 func_0023F898(Fighter *fighter);
+s32 CharaInfo_GetFlags38(Fighter *fighter);
+s32 CharaInfo_CanSense(Fighter *fighter);
 void CharaPose_MakeNodes(Chara *chara);
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* its highest place */
@@ -84,10 +84,10 @@ f32 Vec_Length(f32 *v); /* length */
 void Vec_TurnY(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
 
 void Fighter_GetOldPos(Fighter *fighter, f32 *out, s32 step);
-void func_0020EB10(Fighter *fighter, f32 *way, s32 from, s32 to);
+void Fighter_GetOldWay(Fighter *fighter, f32 *way, s32 from, s32 to);
 
 /* Puts the fighter on the ground and finds out whether it is in the water. */
-void func_0020D450(Fighter *fighter) {
+void Fighter_UpdateGround(Fighter *fighter) {
     s32 isOff = 0;
     s32 isDown = 0;
     MoveBody *body = BODY(fighter);
@@ -98,19 +98,19 @@ void func_0020D450(Fighter *fighter) {
     f32 slack;
     f32 y;
 
-    func_0020EB10(fighter, way, 0, 1);
+    Fighter_GetOldWay(fighter, way, 0, 1);
     sceVu0CopyVector(ground, (f32 *)below);
     slack = 0.0f;
     if (below->flags & GROUND_OBJECT) {
-        isOff = func_0020AB00(fighter->side) != 0;
-        if (func_0020AA78(fighter->side)) {
+        isOff = Side_BreaksObjects(fighter->side) != 0;
+        if (Side_BreaksWeakObjects(fighter->side)) {
             if (!(below->flags & GROUND_NONE)) {
                 isOff = 1;
             }
         }
     }
     if (!isOff) {
-        if (Fighter_IsBit(fighter, 0, 4) && (!func_00212878() || (below->flags & 0x80)) &&
+        if (Fighter_IsBit(fighter, 0, 4) && (!Fight_IsRingStage() || (below->flags & 0x80)) &&
             !Fighter_IsBit(fighter, 0, 2)) {
             slack = sqrtf(way[0] * way[0] + way[2] * way[2]) + 1.0f;
         }
@@ -139,10 +139,10 @@ void func_0020D450(Fighter *fighter) {
             }
         }
     }
-    if (Fighter_IsBit(fighter, 0, 0x100) && !func_00211328(fighter, 0, 0x100)) {
+    if (Fighter_IsBit(fighter, 0, 0x100) && !Fighter_WasBit(fighter, 0, 0x100)) {
         BODY(fighter)->fall *= 0.5f;
     }
-    if (func_00212878()) {
+    if (Fight_IsRingStage()) {
         if (ground[1] < -10.0f) {
             Fighter_SetBit(fighter, 0, 0x40, 0);
         }
@@ -159,7 +159,7 @@ void func_0020D450(Fighter *fighter) {
 }
 
 /* Lets the fighter move around the other one, fully beyond `far` and not at all within `near`. */
-void func_0020D7E8(Fighter *fighter, f32 near, f32 far) {
+void Fighter_SetCircling(Fighter *fighter, f32 near, f32 far) {
     if (Fighter_IsBit(fighter, 0, 1)) {
         Fighter_SetBit(fighter, 1, 0x80, 1);
         BODY(fighter)->near = near;
@@ -168,7 +168,7 @@ void func_0020D7E8(Fighter *fighter, f32 near, f32 far) {
 }
 
 /* Keeps the distance from the other fighter while it moves sideways. */
-void func_0020D860(Fighter *fighter) {
+void Fighter_Circle(Fighter *fighter) {
     f32 near = BODY(fighter)->near;
     f32 far = BODY(fighter)->far;
 
@@ -191,7 +191,7 @@ void func_0020D860(Fighter *fighter) {
 
         Fighter_GetOldPos(fighter, old, 0);
         sceVu0CopyVector(pos, body->pos);
-        func_002107B0(fighter, other);
+        Fighter_GetOtherPos(fighter, other);
         sceVu0SubVector(oldWay, other, old);
         oldWay[1] = 0.0f;
         sceVu0SubVector(way, other, pos);
@@ -235,11 +235,11 @@ void func_0020D860(Fighter *fighter) {
 }
 
 /* The distance at which the two fighters are close to each other. */
-f32 func_0020DB08(Fighter *fighter, s32 kind) {
+f32 Fighter_GetCloseDist(Fighter *fighter, s32 kind) {
     f32 dist = 0.0f;
 
     dist += CHARA(fighter)->size;
-    dist += func_00210D50(fighter);
+    dist += Fighter_GetOtherHeight(fighter);
     switch (kind) {
     case 0:
         if (Fighter_IsBit(fighter, 1, 1)) {
@@ -259,7 +259,7 @@ f32 func_0020DB08(Fighter *fighter, s32 kind) {
 }
 
 /* Whether the fighter turns to the other one, and whether it is close to that one. */
-void func_0020DBC0(Fighter *fighter) {
+void Fighter_UpdateLock(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 1, 0x10000)) {
         if (Fighter_IsBit(fighter, 0, 1)) {
             if (FighterPad_IsHeld(fighter, 13) && FighterPad_IsPressed(fighter, 6)) {
@@ -279,7 +279,7 @@ void func_0020DBC0(Fighter *fighter) {
             fighter->unk1018 = 0;
         }
     }
-    if (fighter->unkB8C > 0) {
+    if (fighter->dazzledTime > 0) {
         Fighter_SetBit(fighter, 0, 1, 0);
         if (Fighter_IsBit(fighter, 10, 0x200)) {
             Fighter_SetBit(fighter, 0, 0x10000, 1);
@@ -289,9 +289,9 @@ void func_0020DBC0(Fighter *fighter) {
         Fighter_SetBit(fighter, 0, 1, 0);
     }
     Fighter_SetBit(fighter, 1, 1, 0);
-    if (!Fighter_IsBit(fighter, 1, 0x800) && Fighter_IsBit(fighter, 0, 0x400000) && fighter->unkB8C <= 0 &&
-        fighter->unkB48 < 3 && !Fighter_IsBit(fighter, 10, 0x80)) {
-        f32 dist = func_0020DB08(fighter, 0);
+    if (!Fighter_IsBit(fighter, 1, 0x800) && Fighter_IsBit(fighter, 0, 0x400000) && fighter->dazzledTime <= 0 &&
+        fighter->react < 3 && !Fighter_IsBit(fighter, 10, 0x80)) {
+        f32 dist = Fighter_GetCloseDist(fighter, 0);
 
         if (Fighter_GetOtherDist(fighter) < dist) {
             Fighter_SetBit(fighter, 1, 1, 1);
@@ -299,7 +299,7 @@ void func_0020DBC0(Fighter *fighter) {
         }
     }
     Fighter_SetBit(fighter, 1, 0x800, 0);
-    if (!Fighter_IsBit(fighter, 0, 1) && func_00211328(fighter, 0, 1)) {
+    if (!Fighter_IsBit(fighter, 0, 1) && Fighter_WasBit(fighter, 0, 1)) {
         Fighter_AskSound(fighter, 0x2D);
     }
     if (Fighter_IsBit(fighter, 0, 1)) {
@@ -307,7 +307,7 @@ void func_0020DBC0(Fighter *fighter) {
     }
 }
 
-void func_0020DE38(Fighter *fighter) {
+void Fighter_ApplyLean(Fighter *fighter) {
     VuVec axis;
 
     memset(axis, 0, sizeof(axis));
@@ -316,7 +316,7 @@ void func_0020DE38(Fighter *fighter) {
 }
 
 /* Brings the one that holds and the one that is held together at the hand. */
-void func_0020DEA0(void) {
+void Fighter_JoinHeld(void) {
     Fighter *held = NULL;
     Fighter *holder = NULL;
     s32 i;
@@ -324,7 +324,7 @@ void func_0020DEA0(void) {
     for (i = 0; i < Fighter_GetNum(); i++) {
         Fighter *fighter;
 
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
@@ -350,25 +350,25 @@ void func_0020DEA0(void) {
                 sceVu0ScaleVector(move, move, 1.0f - CHARA(held)->unkBEC);
             }
             sceVu0AddVector(BODY(holder)->pos, BODY(holder)->pos, move);
-            func_00211688(holder, 0);
+            Fighter_WritePlace(holder, 0);
             CharaPose_MakeNodes(holder->chara);
-            func_002115D0(holder);
+            Fighter_ReadPlace(holder);
         } else {
             sceVu0SubVector(move, hand, at);
             if (Fighter_IsBit(held, 2, 0x200)) {
                 sceVu0ScaleVector(move, move, 1.0f - CHARA(held)->unkBEC);
             }
             sceVu0AddVector(BODY(held)->pos, BODY(held)->pos, move);
-            func_00211688(held, 0);
+            Fighter_WritePlace(held, 0);
             CharaPose_MakeNodes(held->chara);
-            func_002115D0(held);
+            Fighter_ReadPlace(held);
             Fighter_SetBit(held, 1, 0x200, 1);
         }
     }
 }
 
 /* Whether the stage stands between the two fighters. */
-void func_0020E0E8(void) {
+void Fighter_UpdateSight(void) {
     Fighter *a = Fighter_Get(0);
     Fighter *b = Fighter_Get(1);
     ColSeg seg;
@@ -387,80 +387,80 @@ void func_0020E0E8(void) {
 }
 
 /* The times in which a button counts for the next action (guess). */
-void func_0020E1D0(Fighter *fighter) {
+void Fighter_UpdateButtonTimes(Fighter *fighter) {
     if (Fighter_IsBit(fighter, 1, 0x1000000)) {
-        fighter->unk1164 = -30;
-        fighter->unk1168 = -30;
-        fighter->unk1178 = -30;
+        fighter->evadeWindow = -30;
+        fighter->evadeEffectWindow = -30;
+        fighter->evadeRushWindow = -30;
     }
-    fighter->unk1164--;
-    if (fighter->unk1164 < -30) {
-        fighter->unk1164 = -30;
+    fighter->evadeWindow--;
+    if (fighter->evadeWindow < -30) {
+        fighter->evadeWindow = -30;
         if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
-            fighter->unk1164 = 3;
+            fighter->evadeWindow = 3;
         }
     } else {
         if (FighterPad_IsPressed(fighter, 2)) {
-            fighter->unk1164 = -1;
+            fighter->evadeWindow = -1;
         }
-        if (fighter->unkB48 != 1) {
-            fighter->unk1164 = -30;
+        if (fighter->react != 1) {
+            fighter->evadeWindow = -30;
         }
     }
-    fighter->unk1168--;
-    if (fighter->unk1168 < -30) {
-        fighter->unk1168 = -30;
+    fighter->evadeEffectWindow--;
+    if (fighter->evadeEffectWindow < -30) {
+        fighter->evadeEffectWindow = -30;
         if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
-            fighter->unk1168 = 2;
+            fighter->evadeEffectWindow = 2;
         }
     } else if (FighterPad_IsPressed(fighter, 2)) {
-        fighter->unk1168 = -1;
+        fighter->evadeEffectWindow = -1;
     }
-    fighter->unk116C--;
-    if (fighter->unk116C < -30) {
-        fighter->unk116C = -30;
+    fighter->counterWindow--;
+    if (fighter->counterWindow < -30) {
+        fighter->counterWindow = -30;
         if (FighterPad_IsPressed(fighter, 12) && FighterPad_IsPressed(fighter, 0)) {
-            fighter->unk116C = 1;
+            fighter->counterWindow = 1;
         }
     } else if (FighterPad_IsPressed(fighter, 12) && FighterPad_IsPressed(fighter, 0)) {
-        fighter->unk116C = -1;
+        fighter->counterWindow = -1;
     }
-    fighter->unk1170--;
-    if (fighter->unk1170 < -15) {
-        fighter->unk1170 = -15;
+    fighter->deflectWindow--;
+    if (fighter->deflectWindow < -15) {
+        fighter->deflectWindow = -15;
         if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x100)) {
-            fighter->unk1170 = 5;
+            fighter->deflectWindow = 5;
         }
     }
-    fighter->unk1174--;
-    if (fighter->unk1174 < -30) {
-        fighter->unk1174 = -30;
+    fighter->throwEscapeWindow--;
+    if (fighter->throwEscapeWindow < -30) {
+        fighter->throwEscapeWindow = -30;
         if (FighterPad_IsPressed(fighter, 2)) {
-            fighter->unk1174 = 4;
+            fighter->throwEscapeWindow = 4;
         }
     }
-    fighter->unk1178--;
-    if (fighter->unk1178 < -30) {
-        fighter->unk1178 = -30;
+    fighter->evadeRushWindow--;
+    if (fighter->evadeRushWindow < -30) {
+        fighter->evadeRushWindow = -30;
         if (FighterPad_IsPressed(fighter, 2) && (CharaInfo_GetFlags34(fighter) & 0x400)) {
-            fighter->unk1178 = 2;
+            fighter->evadeRushWindow = 2;
         }
     } else if (FighterPad_IsPressed(fighter, 2)) {
-        fighter->unk1178 = -1;
+        fighter->evadeRushWindow = -1;
     }
 }
 
-void func_0020E440(Fighter *fighter, f32 *move) {
+void Fighter_AddPush(Fighter *fighter, f32 *move) {
     f32 *push = BODY(fighter)->push;
 
     sceVu0AddVector(push, push, move);
 }
 
-void func_0020E478(Fighter *fighter, f32 *dir, f32 speed) {
+void Fighter_PushDir(Fighter *fighter, f32 *dir, f32 speed) {
     VuVec move;
 
     sceVu0ScaleVector(move, dir, speed);
-    func_0020E440(fighter, move);
+    Fighter_AddPush(fighter, move);
 }
 
 void Fighter_PushYaw(Fighter *fighter, f32 yaw, f32 speed) {
@@ -471,11 +471,11 @@ void Fighter_PushYaw(Fighter *fighter, f32 yaw, f32 speed) {
     move[2] = cosf(yaw);
     move[3] = 0.0f;
     sceVu0ScaleVector(move, move, speed);
-    func_0020E440(fighter, move);
+    Fighter_AddPush(fighter, move);
 }
 
 /* Marks the fighters whose opponent has at least half of its ki. */
-void func_0020E520(void) {
+void Fighter_UpdateKiSense(void) {
     u8 isStrong[BATTLE_SIDES];
     s32 size = sizeof(isStrong);
     s32 i;
@@ -484,7 +484,7 @@ void func_0020E520(void) {
     memset(isStrong, 0, size);
     for (i = 0; i < Fighter_GetNum(); i++) {
         fighter = Fighter_Get(i);
-        if (func_0023F430(fighter) & 0x80) {
+        if (CharaInfo_GetFlags38(fighter) & 0x80) {
             continue;
         }
         if (fighter->unkAC4[11] > 0) {
@@ -498,12 +498,12 @@ void func_0020E520(void) {
         }
     }
     for (i = 0; i < Fighter_GetNum(); i++) {
-        if (func_0020A658(i)) {
+        if (Side_IsFrozen(i)) {
             continue;
         }
         fighter = Fighter_Get(i);
         Fighter_SetBit(fighter, 0, 0x2000, 0);
-        if (isStrong[Fighter_GetOtherSide(fighter)] && func_0023F898(fighter)) {
+        if (isStrong[Fighter_GetOtherSide(fighter)] && CharaInfo_CanSense(fighter)) {
             Fighter_SetBit(fighter, 0, 0x2000, 1);
         }
     }
@@ -547,8 +547,8 @@ void Fighter_KeepInStage(Fighter *fighter) {
         }
     }
     Fighter_SetBit(fighter, 0, 0x40, 0);
-    if (func_00212878()) {
-        if (func_00212820(fighter) && !Fighter_IsBit(fighter, 1, 0x2000000) && !Fighter_IsBit(fighter, 0, 0x8000) &&
+    if (Fight_IsRingStage()) {
+        if (Fighter_CanAct(fighter) && !Fighter_IsBit(fighter, 1, 0x2000000) && !Fighter_IsBit(fighter, 0, 0x8000) &&
             fighter->chara->coord.pos[1] > -10.0f) {
             fighter->chara->coord.pos[1] = -10.0f;
             Fighter_SetBit(fighter, 0, 0x40, 1);
@@ -573,7 +573,7 @@ void Fighter_KeepInStage(Fighter *fighter) {
 }
 
 /* Forgets the places kept. */
-void func_0020E998(Fighter *fighter) {
+void Fighter_ForgetPlaces(Fighter *fighter) {
     fighter->oldMask = 0;
 }
 
@@ -598,7 +598,7 @@ void Fighter_GetOldPos(Fighter *fighter, f32 *out, s32 step) {
     }
 }
 
-void func_0020EAA8(Fighter *fighter, f32 *out, s32 step) {
+void Fighter_GetOldAngles(Fighter *fighter, f32 *out, s32 step) {
     s32 bit = 1 << step;
 
     if (fighter->oldMask & bit) {
@@ -609,7 +609,7 @@ void func_0020EAA8(Fighter *fighter, f32 *out, s32 step) {
 }
 
 /* The way between two places kept. */
-void func_0020EB10(Fighter *fighter, f32 *way, s32 from, s32 to) {
+void Fighter_GetOldWay(Fighter *fighter, f32 *way, s32 from, s32 to) {
     VuVec a;
     VuVec b;
 
@@ -619,7 +619,7 @@ void func_0020EB10(Fighter *fighter, f32 *way, s32 from, s32 to) {
 }
 
 /* The way since then. */
-void func_0020EB80(Fighter *fighter, f32 *way, s32 from) {
+void Fighter_GetWaySince(Fighter *fighter, f32 *way, s32 from) {
     VuVec old;
 
     Fighter_GetOldPos(fighter, old, from);

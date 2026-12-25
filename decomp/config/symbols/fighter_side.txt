@@ -1,200 +1,385 @@
 // Questions about the fighter of a side, asked by its number.
 Side_GetChara = 0x00207EA0; // type:func // guess
-func_00207EC0 = 0x00207EC0; // type:func
+// The character's number, Chara+4; effects switch over it (CharaSpark_IsChara, Rope_GetFighterSize, NodeSwarm_Begin).
+Side_GetCharaId = 0x00207EC0; // type:func // guess
 Side_GetHeight = 0x00207EE8; // type:func // guess
 func_00207F10 = 0x00207F10; // type:func
 func_00207F38 = 0x00207F38; // type:func
-func_00207F60 = 0x00207F60; // type:func
-func_00207F88 = 0x00207F88; // type:func
-func_00207FC0 = 0x00207FC0; // type:func
-func_00208008 = 0x00208008; // type:func
-func_00208060 = 0x00208060; // type:func
-func_002080E0 = 0x002080E0; // type:func
-func_00208158 = 0x00208158; // type:func
-func_002081A8 = 0x002081A8; // type:func
-func_00208228 = 0x00208228; // type:func
-func_00208470 = 0x00208470; // type:func
-func_00208508 = 0x00208508; // type:func
-func_002085C8 = 0x002085C8; // type:func
-func_00208670 = 0x00208670; // type:func
-func_002086B0 = 0x002086B0; // type:func
-func_00208700 = 0x00208700; // type:func
-func_00208738 = 0x00208738; // type:func
-func_00208768 = 0x00208768; // type:func
-func_00208798 = 0x00208798; // type:func
+// Radius of the body (PoseBody.radius of the model); Rope_GetFighterSize scales it.
+Side_GetBodyRadius = 0x00207F60; // type:func // guess
+// info+0x38; Aura_SetFighter and DashAura_SetFighter read it, bits 0xC make Lightning_ReadFighter start the lightning.
+Side_GetAuraBits = 0x00207F88; // type:func // guess
+// Goes to Aura_SetColor and DashAura_SetColor; 3 while draw flag 0x40000 is set.
+Side_GetAuraColor = 0x00207FC0; // type:func // guess
+// File number (character * 9 + costume) of transformation idx, what the states 0x2E to 0x31 change into.
+Side_GetFormChara = 0x00208008; // type:func // guess
+// File number of a member of its team.
+Side_GetMemberChara = 0x00208060; // type:func // guess
+// File number of the member that comes in next, states 0x32 and 0x33.
+Side_GetNextMemberChara = 0x002080E0; // type:func // guess
+// File number of what fusion idx gives, states 0x34 to 0x39.
+Side_GetFusionChara = 0x00208158; // type:func // guess
+// One of six characters, picked by the clock of the fight; used in state 0xC3.
+Side_GetRandomChara = 0x002081A8; // type:func // guess
+// File number of the character that it changes into now, by its state; Battle_CheckChangeFighter loads it.
+Side_GetNewChara = 0x00208228; // type:func // guess
+// File number of the partner for fusion idx.
+Side_GetPartnerChara = 0x00208470; // type:func // guess
+// File number of the partner of the fusion that goes on, states 0x34 to 0x39; Battle_CheckSwitchMember loads it.
+Side_GetCurPartnerChara = 0x00208508; // type:func // guess
+// Of the two files of the large attack the one that is not the fighter itself; Battle_CheckLoadItem loads it.
+Side_GetAttackModel = 0x002085C8; // type:func // guess
+// CharaModel_GetLightRate: how light the place is.
+Side_GetLightRate = 0x00208670; // type:func // guess
+// Radius of the info, or 1.8 times the body's; taken off distances to the other fighter and to the border.
+Side_GetRadius = 0x002086B0; // type:func // guess
+// info+0x68: with this much ki the exhaustion (word 0, 0x4000) ends in fighter_step.c; HudKi marks it.
+Side_GetRecoverKi = 0x00208700; // type:func // guess
+// ShotFile_Get returns it; without it Fighter_CanBlast and Fighter_CanUseSkill fail.
+Side_GetShotFile = 0x00208738; // type:func // guess
+// The parameters of the techniques, TechParam in fighter_param.c.
+Side_GetTechParam = 0x00208768; // type:func // guess
+// The place plus what the shaking of the body adds, body+0x60.
+Side_GetShakenPos = 0x00208798; // type:func // guess
 Side_GetPos = 0x00208860; // type:func // guess
-func_002088F0 = 0x002088F0; // type:func
-func_00208980 = 0x00208980; // type:func
-func_00208A48 = 0x00208A48; // type:func
-func_00208AA0 = 0x00208AA0; // type:func
-func_00208B40 = 0x00208B40; // type:func
-func_00208BE0 = 0x00208BE0; // type:func
-func_00208CC8 = 0x00208CC8; // type:func
-func_00208D50 = 0x00208D50; // type:func
-func_00208DC0 = 0x00208DC0; // type:func
+// The three angles of the body, or of the figure on the map.
+Side_GetAngles = 0x002088F0; // type:func // guess
+// The angles with the turn of the motion, body+0x90; arrow on the radar.
+Side_GetMotionAngles = 0x00208980; // type:func // guess
+// Body+0xB4, the direction that it looks in.
+Side_GetYaw = 0x00208A48; // type:func // guess
+// The way of this picture, body+0x40 or MapFigure.move; bubbles and the wake in the water take it.
+Side_GetMove = 0x00208AA0; // type:func // guess
+// The way of the model in this picture, body+0x50 or MapFigure.modelMove; wind on the aura.
+Side_GetModelMove = 0x00208B40; // type:func // guess
+// The direction of the move, of length 1; aura, streaks and bubbles go against it.
+Side_GetMoveDir = 0x00208BE0; // type:func // guess
+// Body+0xC0 or MapFigure.speed.
+Side_GetSpeed = 0x00208CC8; // type:func // guess
+// Speed up and down: body+0xC4 (fall) or MapFigure.speedY.
+Side_GetSpeedY = 0x00208D50; // type:func // guess
+// Height of the ground below, from the contact with the stage.
+Side_GetGroundY = 0x00208DC0; // type:func // guess
 Side_GetNodePos = 0x00208DE8; // type:func // guess
-func_00208E88 = 0x00208E88; // type:func
-func_00208F18 = 0x00208F18; // type:func
-func_00208F98 = 0x00208F98; // type:func
-func_00209018 = 0x00209018; // type:func
-func_00209080 = 0x00209080; // type:func
-func_00209110 = 0x00209110; // type:func
-func_00209160 = 0x00209160; // type:func
-func_002091F8 = 0x002091F8; // type:func
-func_00209268 = 0x00209268; // type:func
-func_002096C0 = 0x002096C0; // type:func
-func_002096E0 = 0x002096E0; // type:func
-func_00209730 = 0x00209730; // type:func
-func_002097A8 = 0x002097A8; // type:func
-func_00209848 = 0x00209848; // type:func
-func_00209888 = 0x00209888; // type:func
-func_00209970 = 0x00209970; // type:func
-func_002099C0 = 0x002099C0; // type:func
-func_00209A78 = 0x00209A78; // type:func
-func_00209AC0 = 0x00209AC0; // type:func
-func_00209B08 = 0x00209B08; // type:func
-func_00209B88 = 0x00209B88; // type:func
-func_00209BC8 = 0x00209BC8; // type:func
-func_00209C18 = 0x00209C18; // type:func
-func_00209D20 = 0x00209D20; // type:func
-func_00209D78 = 0x00209D78; // type:func
-func_0020A068 = 0x0020A068; // type:func
-func_0020A0A8 = 0x0020A0A8; // type:func
-func_0020A0F8 = 0x0020A0F8; // type:func
-func_0020A138 = 0x0020A138; // type:func
-func_0020A150 = 0x0020A150; // type:func
-func_0020A168 = 0x0020A168; // type:func
-func_0020A1A8 = 0x0020A1A8; // type:func
-func_0020A218 = 0x0020A218; // type:func
-func_0020A258 = 0x0020A258; // type:func
-func_0020A2A0 = 0x0020A2A0; // type:func
-func_0020A2F8 = 0x0020A2F8; // type:func
-func_0020A3B8 = 0x0020A3B8; // type:func
-func_0020A3E0 = 0x0020A3E0; // type:func
-func_0020A440 = 0x0020A440; // type:func
-func_0020A490 = 0x0020A490; // type:func
-func_0020A508 = 0x0020A508; // type:func
-func_0020A540 = 0x0020A540; // type:func
-func_0020A5C0 = 0x0020A5C0; // type:func
-func_0020A658 = 0x0020A658; // type:func
-func_0020A6A0 = 0x0020A6A0; // type:func
-func_0020A700 = 0x0020A700; // type:func
-func_0020A758 = 0x0020A758; // type:func
-func_0020A7D0 = 0x0020A7D0; // type:func
-func_0020A830 = 0x0020A830; // type:func
-func_0020A890 = 0x0020A890; // type:func
-func_0020A908 = 0x0020A908; // type:func
-func_0020A960 = 0x0020A960; // type:func
-func_0020A9C0 = 0x0020A9C0; // type:func
-func_0020AA20 = 0x0020AA20; // type:func
-func_0020AA78 = 0x0020AA78; // type:func
-func_0020AB00 = 0x0020AB00; // type:func
-func_0020AB90 = 0x0020AB90; // type:func
-func_0020ABE0 = 0x0020ABE0; // type:func
-func_0020AC48 = 0x0020AC48; // type:func
-func_0020AC98 = 0x0020AC98; // type:func
-func_0020AD28 = 0x0020AD28; // type:func
-func_0020ADA0 = 0x0020ADA0; // type:func
+// PoseNode.pos (+0x80): where the part is in the space of the part above it. No callers.
+Side_GetNodeOffset = 0x00208E88; // type:func // guess
+// The matrix of a part of the model.
+Side_GetNodeMtx = 0x00208F18; // type:func // guess
+// PoseNode+0x40, stored in chara_pose.c before the part's own turn and place are applied; ShotRope.
+Side_GetNodeParentMtx = 0x00208F98; // type:func // guess
+// CharaPose_GetMove: how far a part moved since the last picture.
+Side_GetNodeMove = 0x00209018; // type:func // guess
+// PoseNode.turn (+0x90), the quaternion of the part. No callers.
+Side_GetNodeTurn = 0x00209080; // type:func // guess
+// Fourth value behind the half sizes of the part's box; size of the streaks (EftStreak).
+Side_GetPartRadius = 0x00209110; // type:func // guess
+// PosePart+0x40: the middle of the part's box, see the boxes made in chara_pose.c. No callers.
+Side_GetPartCenter = 0x00209160; // type:func // guess
+// PosePart+0x50: half the sizes of the part's box. No callers.
+Side_GetPartHalf = 0x002091F8; // type:func // guess
+// Direction from a point to a part of the other fighter, the pitch kept between two limits.
+Side_GetAimDir = 0x00209268; // type:func // guess
+// The same to the body, within 45 degrees up and down.
+Side_GetBodyAimDir = 0x002096C0; // type:func // guess
+// Fighter+0xA00, set by GetAimDir in fighter_shoot.c when it shoots.
+Side_GetShotDir = 0x002096E0; // type:func // guess
+// Place and radius of the sphere around the body.
+Side_GetBodySphere = 0x00209730; // type:func // guess
+// Place, eye, angle and target of the fighter's own view; BattleView_Update.
+Side_GetCamera = 0x002097A8; // type:func // guess
+// FighterView+0xA8: Camera_TraceStage found the stage between the fighter and the camera.
+Side_IsCameraBlocked = 0x00209848; // type:func // guess
+// BtlScene_IsCharInView returns it.
+Side_IsInView = 0x00209888; // type:func // guess
+// Word 14, 0x2000: set while a flight of the camera (FighterView_StartFlight) goes on.
+Side_IsCameraFlying = 0x00209970; // type:func // guess
+// The camera flies and shows a change of the fighter or a big attack (states 0x2E-0x33, 0x50-0x55).
+Side_IsCloseUp = 0x002099C0; // type:func // guess
+// Side_IsCloseUp for either of the two.
+Side_IsAnyCloseUp = 0x00209A78; // type:func // guess
+// FighterView+0xA4: how much of the way to the camera is free of the stage, 1 for all.
+Side_GetCameraRate = 0x00209AC0; // type:func // guess
+// BattleView.order, by the bits 0x1000 and 0x800 of word 14.
+Side_GetViewOrder = 0x00209B08; // type:func // guess
+// FighterView.turn; HudRadar_GetSearchAngle.
+Side_GetViewTurn = 0x00209B88; // type:func // guess
+// The middle of the body in FighterView; CamAnim traces to it.
+Side_GetCenter = 0x00209BC8; // type:func // guess
+// 1 and 2 the dashes 0x10 and 0x0F, 3 up, 4 down, 5 a rush; DashAura takes it as its direction.
+Side_GetDashDir = 0x00209C18; // type:func // guess
+// unkAC4[0], how long the gathered power lasts, at least 0.5; power of ShotGather.
+Side_GetPowerTime = 0x00209D20; // type:func // guess
+// Where a blast flies that it knocks away, by the motions 0x10F to 0x112; KiBlast_TurnBack, BlastObj_TurnBack.
+Side_GetDeflectDir = 0x00209D78; // type:func // guess
+// How far the attack is charged; the shots keep it as `charge`.
+Side_GetCharge = 0x0020A068; // type:func // guess
+// Word 7, 0x200: set in state 0xD9 when it was put above the other one; GatherBall then moves there.
+Side_HasWarpedUp = 0x0020A0A8; // type:func // guess
+// PUSH of the struggle of beams, unkA30[0][2].
+Side_GetBeamPush = 0x0020A0F8; // type:func // guess
+// StruggleWork.beam.power, FighterSys+0x48.
+Side_GetBeamPower = 0x0020A138; // type:func // guess
+// StruggleWork.beam.shift, FighterSys+0x4C: where the beams meet; Struggle_UpdateBeams.
+Side_GetBeamShift = 0x0020A150; // type:func // guess
+// PRESSES, how often the button was pressed in the clash (state 0xE4); a number in HudCombo.
+Side_GetPresses = 0x0020A168; // type:func // guess
+// blindTime / 90, the time that a skill blinds it; opacity of ViewVeil.
+Side_GetBlindRate = 0x0020A1A8; // type:func // guess
+// Whether the motion has a mark of this kind now.
+Side_HasMotionMark = 0x0020A218; // type:func // guess
+// The parts of the model that a mark of the motion names, as bits.
+Side_GetMarkNodes = 0x0020A258; // type:func // guess
+// The part of the model that a mark of the motion names.
+Side_GetMarkNode = 0x0020A2A0; // type:func // guess
+// Time of the motion with that of the motions before it in a scene of a hit; EftCam.
+Side_GetSceneTime = 0x0020A2F8; // type:func // guess
+// The time that the motion is at.
+Side_GetMotionTime = 0x0020A3B8; // type:func // guess
+// CharaMotion_GetMark for its model.
+Side_GetMotionMark = 0x0020A3E0; // type:func // guess
+// Word 0, 1: it has found the other fighter; blasts home and the radar shows it only then.
+Side_IsLockedOn = 0x0020A440; // type:func // guess
+// Its own view with less than 0.6 of the way to the camera free; the aura is then drawn at 0.3.
+Side_IsCameraNear = 0x0020A490; // type:func // guess
+// Draw flag 2 of the model is off.
+Side_IsHidden = 0x0020A508; // type:func // guess
+// Word 12, 1 or 0x20: another model is asked for; its shots end.
+Side_IsCharaChanging = 0x0020A540; // type:func // guess
+// Word 12, 0x10, 0x800 or 0x80000: the new model is there; aura, HUD and computer opponent start anew.
+Side_IsCharaChanged = 0x0020A5C0; // type:func // guess
+// Its delay is above 0, it stands still.
+Side_IsFrozen = 0x0020A658; // type:func // guess
+// Side_IsFrozen for either of the two.
+Side_IsAnyFrozen = 0x0020A6A0; // type:func // guess
+// Motion flag 0x40, the motions of the blasts; ShotEvent_IsHeld.
+Side_IsUsingBlast = 0x0020A700; // type:func // guess
+// States 0xC1-0xC3 and 0xCD-0xCF: a large attack that has met the other one.
+Side_IsInHitScene = 0x0020A758; // type:func // guess
+// States 0xB8-0xC0: flies at the other one with an attack.
+Side_IsRushing = 0x0020A7D0; // type:func // guess
+// States 0xE0-0xE3.
+Side_IsInBeamStruggle = 0x0020A830; // type:func // guess
+// In such a struggle with word 7, 0x40000: burns ki to push harder.
+Side_IsBeamBoosted = 0x0020A890; // type:func // guess
+// State 0xE4, where both press buttons.
+Side_IsInClash = 0x0020A908; // type:func // guess
+// States 0x7F and 0x85.
+Side_IsThrowing = 0x0020A960; // type:func // guess
+// Motions 0x11A and 0x11B, those of the skills.
+Side_IsUsingSkill = 0x0020A9C0; // type:func // guess
+// Motion flag 0x10, the motions of being hit; ShotEvent_IsBroken ends the shot.
+Side_IsHit = 0x0020AA20; // type:func // guess
+// A large character, or word 1, 0x2000; TouchObj then breaks only the objects of kind 0x100.
+Side_BreaksWeakObjects = 0x0020AA78; // type:func // guess
+// Word 1, 0x1000: blown away and not braking; breaks any object and takes damage from it.
+Side_BreaksObjects = 0x0020AB00; // type:func // guess
+// Word 7, 0x20: set when a scene of a hit begins; the shots then start their camera.
+Side_HasBlastHit = 0x0020AB90; // type:func // guess
+// States 0x88, 0x8A and 0x8C; KiDisc stays in the hand.
+Side_IsHoldingShot = 0x0020ABE0; // type:func // guess
+// Word 5, 0x400; ChargeFx ends without it.
+Side_IsChargingShot = 0x0020AC48; // type:func // guess
+// State 0x2D in motion 0x41; PowerFx.
+Side_IsChargingKi = 0x0020AC98; // type:func // guess
+// Motion 0x42 with a full gauge; PowerFx_IsBurstWanted.
+Side_IsKiBursting = 0x0020AD28; // type:func // guess
+// In the loops 0x19A or 0x19C, or at the end of 0x19D; BattlePhaseTalk waits for it.
+Side_IsPosing = 0x0020ADA0; // type:func // guess
 Side_IsOut = 0x0020AE40; // type:func // guess
 Side_IsTeamOut = 0x0020AE88; // type:func // guess
 Side_IsMemberOut = 0x0020AF20; // type:func // guess
-func_0020AF80 = 0x0020AF80; // type:func
-func_0020AFD0 = 0x0020AFD0; // type:func
-func_0020B020 = 0x0020B020; // type:func
-func_0020B070 = 0x0020B070; // type:func
-func_0020B0B8 = 0x0020B0B8; // type:func
-func_0020B108 = 0x0020B108; // type:func
-func_0020B158 = 0x0020B158; // type:func
-func_0020B1C0 = 0x0020B1C0; // type:func
-func_0020B218 = 0x0020B218; // type:func
-func_0020B268 = 0x0020B268; // type:func
-func_0020B2B8 = 0x0020B2B8; // type:func
-func_0020B328 = 0x0020B328; // type:func
-func_0020B378 = 0x0020B378; // type:func
+// Word 9, 0x200000; BattleTime_Update does not count meanwhile.
+Side_StopsTime = 0x0020AF80; // type:func // guess
+// Word 1, 1: set in fighter_move.c when the other one is within reach and seen.
+Side_IsNearOther = 0x0020AFD0; // type:func // guess
+// Word 0, 0x800: more power than full; flames around the frame of the HUD.
+Side_IsMaxPower = 0x0020B020; // type:func // guess
+// stunTime above 0, a time for which it cannot act; BodyFx.
+Side_IsStunned = 0x0020B070; // type:func // guess
+// Word 0, 0x2000: it can feel the ki of the other one; ring on the radar.
+Side_SensesOther = 0x0020B0B8; // type:func // guess
+// Word 0, 0x4000: the ki is used up, until Side_GetRecoverKi is there again.
+Side_IsExhausted = 0x0020B108; // type:func // guess
+// Word 0, 0x400: StgCol_TraceSegment found the stage between the two.
+Side_IsStageBetween = 0x0020B158; // type:func // guess
+// A character with a blade (info flag 0x40) and draw flag 0x20, which shows it; BladeTrail.
+Side_IsBladeOn = 0x0020B1C0; // type:func // guess
+// Word 0, 0x8000: touched the ground outside, in fighter_move.c; Battle_CheckEnd lets it lose.
+Side_IsRingOut = 0x0020B218; // type:func // guess
+// Word 0, 0x100.
+Side_IsUnderWater = 0x0020B268; // type:func // guess
+// At most half the health and FighterGauge+0x28; a condition for the change of the stage.
+Side_IsBattered = 0x0020B2B8; // type:func // guess
+// FighterGauge+0x2C, set after technique 0xA7 (the change of bodies).
+Side_IsBodyChanged = 0x0020B328; // type:func // guess
+// State 0x6F, hits too fast to be seen.
+Side_IsInFastCombo = 0x0020B378; // type:func // guess
 Side_GetOther = 0x0020B3D0; // type:func // guess
-func_0020B498 = 0x0020B498; // type:func
-func_0020B4E8 = 0x0020B4E8; // type:func
-func_0020B550 = 0x0020B550; // type:func
-func_0020B5C0 = 0x0020B5C0; // type:func
-func_0020B630 = 0x0020B630; // type:func
-func_0020B6A0 = 0x0020B6A0; // type:func
-func_0020B6E0 = 0x0020B6E0; // type:func
-func_0020B720 = 0x0020B720; // type:func
-func_0020B760 = 0x0020B760; // type:func
-func_0020B7A0 = 0x0020B7A0; // type:func
-func_0020B7E0 = 0x0020B7E0; // type:func
-func_0020B820 = 0x0020B820; // type:func
-func_0020B860 = 0x0020B860; // type:func
-func_0020B8E8 = 0x0020B8E8; // type:func
-func_0020B970 = 0x0020B970; // type:func
-func_0020B9F8 = 0x0020B9F8; // type:func
-func_0020BA80 = 0x0020BA80; // type:func
-func_0020BB08 = 0x0020BB08; // type:func
-func_0020BB90 = 0x0020BB90; // type:func
-func_0020BC18 = 0x0020BC18; // type:func
-func_0020BCA0 = 0x0020BCA0; // type:func
-func_0020BD10 = 0x0020BD10; // type:func
-func_0020BD60 = 0x0020BD60; // type:func
-func_0020BDB0 = 0x0020BDB0; // type:func
-func_0020BE00 = 0x0020BE00; // type:func
-func_0020BE80 = 0x0020BE80; // type:func
-func_0020BF00 = 0x0020BF00; // type:func
+// Fighter+0x1430: the view number of the model that it carries; target of ShotFlash and SolarFlare.
+Side_GetModelView = 0x0020B498; // type:func // guess
+// FighterSys.wait / 90, 0 to 1; loudness of the stage while both stand still.
+Side_GetWaitRate = 0x0020B4E8; // type:func // guess
+// First pair of values at the start of Fighter; Fighter_AimByStick leans the flying fighter by it. No callers.
+Side_GetMoveStick = 0x0020B550; // type:func // guess
+// Second pair; FighterPad_GetStickTurn measures how far this stick was turned. No callers.
+Side_GetLeftStick = 0x0020B5C0; // type:func // guess
+// Third pair, the other stick in FighterPad_GetStickTurn. No callers.
+Side_GetRightStick = 0x0020B630; // type:func // guess
+// The number of hits that HudCombo shows.
+Side_GetShownHits = 0x0020B6A0; // type:func // guess
+// The damage that HudCombo shows.
+Side_GetShownDamage = 0x0020B6E0; // type:func // guess
+// The number of hits in a row.
+Side_GetHits = 0x0020B720; // type:func // guess
+// The damage of the hits in a row.
+Side_GetDamage = 0x0020B760; // type:func // guess
+// How long the count of the damage still runs.
+Side_GetDamageTime = 0x0020B7A0; // type:func // guess
+// The damage grew in this picture.
+Side_IsDamageNew = 0x0020B7E0; // type:func // guess
+// The damage came through a guard. No callers.
+Side_IsDamageGuarded = 0x0020B820; // type:func // guess
+// Word 15, 1: HudWarning shows circle (0x2000), pictures alternating; struggling free.
+Side_AsksPressCircle = 0x0020B860; // type:func // guess
+// Word 15, 2: the same for cross (0x4000).
+Side_AsksPressCross = 0x0020B8E8; // type:func // guess
+// Word 15, 4: the same for triangle (0x1000).
+Side_AsksPressTriangle = 0x0020B970; // type:func // guess
+// Word 15, 8: the same for square (0x8000).
+Side_AsksPressSquare = 0x0020B9F8; // type:func // guess
+// Word 15, 0x8000: HudWarning shows circle held down, a picture that stays.
+Side_AsksHoldCircle = 0x0020BA80; // type:func // guess
+// Word 15, 0x10000: the same for cross.
+Side_AsksHoldCross = 0x0020BB08; // type:func // guess
+// Word 15, 0x20000: the same for triangle.
+Side_AsksHoldTriangle = 0x0020BB90; // type:func // guess
+// Word 15, 0x40000: the same for square.
+Side_AsksHoldSquare = 0x0020BC18; // type:func // guess
+// Word 15, 0x10: HudWarning shows a stick that turns; struggles.
+Side_AsksTurnStick = 0x0020BCA0; // type:func // guess
+// Word 15, 0x20: the middle of the radar stays while the fighter warps.
+Side_KeepsRadar = 0x0020BD10; // type:func // guess
+// Word 16, 0x4000000, new in this picture: the first hit of the fight; HudMessage 3.
+Side_IsFirstHit = 0x0020BD60; // type:func // guess
+// Word 4, 0x20: set in fighter_hit.c when it hits the other one in an attack (motion flag 2); HudMessage 0.
+Side_HasCounterHit = 0x0020BDB0; // type:func // guess
+// Side_IsMaxPower since this picture; HudMessage 1.
+Side_IsMaxPowerNew = 0x0020BE00; // type:func // guess
+// Side_IsLockedOn since this picture; HudMessage 2.
+Side_IsLockOnNew = 0x0020BE80; // type:func // guess
+// input.unkC0: Fighter_NoteLesson collects there what the lesson of the training asks for; the HUD then praises it.
+Side_HasLessonAction = 0x0020BF00; // type:func // guess
 func_0020BF48 = 0x0020BF48; // type:func
-func_0020BF98 = 0x0020BF98; // type:func
-func_0020BFE8 = 0x0020BFE8; // type:func
-func_0020C038 = 0x0020C038; // type:func
-func_0020C108 = 0x0020C108; // type:func
+// Word 15, 0x100000: set in struggles, changes and scenes of hits. No callers.
+Side_IsInScene = 0x0020BF98; // type:func // guess
+// Word 13, 0x20: an item or a skill has filled the ki; the lamps of HudKi start anew.
+Side_IsKiFilled = 0x0020BFE8; // type:func // guess
+// Which of its five techniques it has just used, or -1; HudMessage 4 to 8.
+Side_GetUsedTech = 0x0020C038; // type:func // guess
+// Fighter+0x101C: half the width of the field in which it finds the other one; HudRadar_WriteSearch.
+Side_GetSearchAngle = 0x0020C108; // type:func // guess
 func_0020C148 = 0x0020C148; // type:func
-func_0020C198 = 0x0020C198; // type:func
-func_0020C1E8 = 0x0020C1E8; // type:func
-func_0020C288 = 0x0020C288; // type:func
-func_0020C2E0 = 0x0020C2E0; // type:func
-func_0020C360 = 0x0020C360; // type:func
-func_0020C3B8 = 0x0020C3B8; // type:func
-func_0020C410 = 0x0020C410; // type:func
-func_0020C468 = 0x0020C468; // type:func
-func_0020C4C0 = 0x0020C4C0; // type:func
-func_0020C518 = 0x0020C518; // type:func
+// Fighter_GetCloseDist kind 2: the distance that counts as near; HudRadar.
+Side_GetNearDist = 0x0020C198; // type:func // guess
+// How far the attack is charged, by the state; bar beside the radar.
+Side_GetChargeRate = 0x0020C1E8; // type:func // guess
+// powerUp in bars: grows with the hits that it gives and sinks with time.
+Side_GetHitPower = 0x0020C288; // type:func // guess
+// Word 15, 0x200000 or 0x400000: -1 or 1, another member of the team is chosen.
+Side_GetMemberChoice = 0x0020C2E0; // type:func // guess
+// Fighter_CanUseSkill 0 fails; Menu_IsSkillLocked.
+Side_IsSkillALocked = 0x0020C360; // type:func // guess
+// Fighter_CanUseSkill 1 fails; Menu_IsSkillLocked.
+Side_IsSkillBLocked = 0x0020C3B8; // type:func // guess
+// Fighter_CanBlast fails for the first one; Menu_IsSkillLocked.
+Side_IsBlastALocked = 0x0020C410; // type:func // guess
+// Fighter_CanBlast fails for the second one; Menu_IsSkillLocked.
+Side_IsBlastBLocked = 0x0020C468; // type:func // guess
+// Fighter_CanBlast fails for the last one; Menu_IsSkillLocked.
+Side_IsUltimateLocked = 0x0020C4C0; // type:func // guess
+// The bodies are changed, so it cannot transform or fuse; kind 7 of Menu_IsSkillLocked.
+Side_IsChangeLocked = 0x0020C518; // type:func // guess
 Side_GetMemberNum = 0x0020C568; // type:func // guess
-func_0020C5A8 = 0x0020C5A8; // type:func
-func_0020C5E8 = 0x0020C5E8; // type:func
-func_0020C638 = 0x0020C638; // type:func
-func_0020C688 = 0x0020C688; // type:func
-func_0020C6D0 = 0x0020C6D0; // type:func
-func_0020C730 = 0x0020C730; // type:func
-func_0020C780 = 0x0020C780; // type:func
-func_0020C7D0 = 0x0020C7D0; // type:func
-func_0020C820 = 0x0020C820; // type:func
-func_0020C870 = 0x0020C870; // type:func
-func_0020C888 = 0x0020C888; // type:func
-func_0020C8A0 = 0x0020C8A0; // type:func
-func_0020C8B8 = 0x0020C8B8; // type:func
-func_0020C8E8 = 0x0020C8E8; // type:func
-func_0020C918 = 0x0020C918; // type:func
-func_0020C950 = 0x0020C950; // type:func
-func_0020C980 = 0x0020C980; // type:func
-func_0020C9B0 = 0x0020C9B0; // type:func
-func_0020C9F8 = 0x0020C9F8; // type:func
-func_0020CA40 = 0x0020CA40; // type:func
-func_0020CA90 = 0x0020CA90; // type:func
-func_0020CB20 = 0x0020CB20; // type:func
-func_0020CB88 = 0x0020CB88; // type:func
-func_0020CBD8 = 0x0020CBD8; // type:func
-func_0020CC10 = 0x0020CC10; // type:func
-func_0020CC68 = 0x0020CC68; // type:func
-func_0020CCC0 = 0x0020CCC0; // type:func
+// Fighter+0x1188, 0 to 100000, fills with time; Fighter_CanSwitch needs it for a change of the member.
+Side_GetSwitchGauge = 0x0020C5A8; // type:func // guess
+// Which member of the team fights.
+Side_GetCurMember = 0x0020C5E8; // type:func // guess
+// Which member comes in next.
+Side_GetNextMember = 0x0020C638; // type:func // guess
+// How many members still have health.
+Side_GetAliveNum = 0x0020C688; // type:func // guess
+// States 0x32 and 0x33, the change of the member.
+Side_IsSwitching = 0x0020C6D0; // type:func // guess
+// Fighter_GetBonus 0: its level scales the damage of hits and shots in fighter_param.c.
+Side_GetAttackBonus = 0x0020C730; // type:func // guess
+// Fighter_GetBonus 1: its level scales the damage that is taken in fighter_member.c.
+Side_GetDefenseBonus = 0x0020C780; // type:func // guess
+// Fighter_GetBonus 2: its level scales the speeds of moves and attacks in fighter_param.c.
+Side_GetSpeedBonus = 0x0020C7D0; // type:func // guess
+// Fighter_GetBonus 3: its levels scale the damage of the large attacks, Large_GetDamage.
+Side_GetBlastBonus = 0x0020C820; // type:func // guess
+// Map of the story: the figure is about to leave for a point; StoryField_IsOver, StoryVisit_IsOver.
+Side_IsFigureLeaving = 0x0020C870; // type:func // guess
+// Map of the story: the first of the three marks, over. No callers.
+Side_IsFigureGone = 0x0020C888; // type:func // guess
+// Map of the story: the figure met an enemy; StoryField_IsOver.
+Side_IsEnemyTouched = 0x0020C8A0; // type:func // guess
+// MapFigure+0x21 of the player's figure; StoryVisit_CheckTalk.
+Side_CanFigureTalk = 0x0020C8B8; // type:func // guess
+// MapFigure_GetPoint, or -1: the point that the figure is at; StoryField keeps it.
+Side_GetMapPoint = 0x0020C8E8; // type:func // guess
+// MapFigure_FindPoint for the player's figure, or -1.
+Side_FindMapPoint = 0x0020C918; // type:func // guess
+// MapFigure+0x18: the figures that it stands before, as bits; StoryVisit_CheckTalk.
+Side_GetFacedMask = 0x0020C950; // type:func // guess
+// MapFigure+0x14: the figures that it touches, as bits; StoryVisit_CheckTalk.
+Side_GetTouchedMask = 0x0020C980; // type:func // guess
+// Light kind 1 of the model on, or back to 7; VanishFx.
+Side_SetSideLight = 0x0020C9B0; // type:func // guess
+// Light kind 0 of the model on, or back to 7.
+Side_SetFadeLight = 0x0020C9F8; // type:func // guess
+// Draw flag 2 of the model.
+Side_SetShown = 0x0020CA40; // type:func // guess
+// Draw flag 2 for this one alone, the others are hidden; VanishFx_Update.
+Side_ShowOnly = 0x0020CA90; // type:func // guess
+// Draw flag 2 for all; VanishFx_Term.
+Side_ShowAll = 0x0020CB20; // type:func // guess
+// Draw flag 0x100: CharaModel_IsNodeShown hides the parts 0x23-0x2C of one arm; ShotModel, which flies instead.
+Side_SetArmHidden = 0x0020CB88; // type:func // guess
+// Tests that flag.
+Side_IsArmHidden = 0x0020CBD8; // type:func // guess
+// Word 7, 1: the attack may leave its gathering motion.
+Side_EndGather = 0x0020CC10; // type:func // guess
+// Word 7, 2: the attack may leave its firing motion.
+Side_EndFire = 0x0020CC68; // type:func // guess
+// Word 7, 8: leaves motion 0x121, in which it stays behind its shot.
+Side_EndFollow = 0x0020CCC0; // type:func // guess
 func_0020CD18 = 0x0020CD18; // type:func
-func_0020CD70 = 0x0020CD70; // type:func
-func_0020CDC8 = 0x0020CDC8; // type:func
-func_0020CE20 = 0x0020CE20; // type:func
-func_0020CE78 = 0x0020CE78; // type:func
-func_0020CED0 = 0x0020CED0; // type:func
-func_0020CF28 = 0x0020CF28; // type:func
-func_0020CF80 = 0x0020CF80; // type:func
-func_0020CFD8 = 0x0020CFD8; // type:func
-func_0020D048 = 0x0020D048; // type:func
-func_0020D178 = 0x0020D178; // type:func
-func_0020D1E8 = 0x0020D1E8; // type:func
-func_0020D240 = 0x0020D240; // type:func
-func_0020D3B0 = 0x0020D3B0; // type:func
-func_0020D408 = 0x0020D408; // type:func
+// Word 7, 0x400: asks for the states 0xE0-0xE2.
+Side_StartBeamStruggle = 0x0020CD70; // type:func // guess
+// Word 11, 1: asks for state 3.
+Side_StartIntro = 0x0020CDC8; // type:func // guess
+// Word 11, 2: ends it.
+Side_EndIntro = 0x0020CE20; // type:func // guess
+// Word 11, 4: asks for state 4.
+Side_StartWinPose = 0x0020CE78; // type:func // guess
+// Word 11, 8: ends it.
+Side_EndWinPose = 0x0020CED0; // type:func // guess
+// Word 11, 0x10: asks for state 5.
+Side_StartLosePose = 0x0020CF28; // type:func // guess
+// Word 11, 0x20: ends it.
+Side_EndLosePose = 0x0020CF80; // type:func // guess
+// Shakes the fighter's view.
+Side_ShakeView = 0x0020CFD8; // type:func // guess
+// Shakes the views, less with the distance from a place.
+Side_ShakeViewNear = 0x0020D048; // type:func // guess
+// Runs the large motor of the pad.
+Side_ShakePad = 0x0020D178; // type:func // guess
+// Runs the small motor of the pad. No callers.
+Side_ShakePadSmall = 0x0020D1E8; // type:func // guess
+// Runs the motors, less with the distance from a place.
+Side_ShakePadNear = 0x0020D240; // type:func // guess
+// CharaSway_Push: a push on the parts of the model that sway; the beams give it.
+Side_PushModel = 0x0020D3B0; // type:func // guess
+// input.unkBC: added to the number of the voice in fighter_sound.c; ShotFx_TellFighter.
+Side_SetSoundStep = 0x0020D408; // type:func // guess

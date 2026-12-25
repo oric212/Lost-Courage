@@ -67,11 +67,11 @@ typedef struct {
 extern ModelTestView *gCharaModels;
 
 void Fighter_FillResult(BattleResult *result);
-s32 func_0020A658(s32 side);
-s32 func_0020A758(s32 side);
+s32 Side_IsFrozen(s32 side);
+s32 Side_IsInHitScene(s32 side);
 s32 Side_IsTeamOut(s32 side);
-s32 func_0020AF80(s32 side);
-s32 func_0020B218(s32 side);
+s32 Side_StopsTime(s32 side);
+s32 Side_IsRingOut(s32 side);
 void CamAnim_Init(void);
 void CamAnim_Term(void);
 void FreeCam_Reset(void);
@@ -524,20 +524,20 @@ s32 Battle_CheckEnd(void) {
         result->flags2 = 4;
         return 1;
     }
-    if (!func_0020A758(0) && !func_0020A758(1)) {
-        if (func_0020B218(0) && Side_IsTeamOut(1)) {
+    if (!Side_IsInHitScene(0) && !Side_IsInHitScene(1)) {
+        if (Side_IsRingOut(0) && Side_IsTeamOut(1)) {
             Fighter_FillResult(result);
             Battle_DecideWinner(result);
             result->flags2 = 8;
             return 1;
         }
-        if (func_0020B218(1)) {
+        if (Side_IsRingOut(1)) {
             Fighter_FillResult(result);
             result->flags = 1;
             result->flags2 = 8;
             return 1;
         }
-        if (func_0020B218(0)) {
+        if (Side_IsRingOut(0)) {
             Fighter_FillResult(result);
             result->flags = 2;
             result->flags2 = 8;
@@ -632,7 +632,7 @@ void BattleTime_Reset(BattleTime *time) {
 
 /* Counts one frame. Returns 1 when the time is up. */
 s32 BattleTime_Update(BattleTime *time) {
-    if (func_0020A658(0) || func_0020A658(1) || func_0020AF80(0) || func_0020AF80(1)) {
+    if (Side_IsFrozen(0) || Side_IsFrozen(1) || Side_StopsTime(0) || Side_StopsTime(1)) {
         return 0;
     }
     if (gBattle->flags & 0x2000) {

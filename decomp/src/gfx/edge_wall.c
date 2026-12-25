@@ -120,15 +120,15 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F35D8(EftGroup *group);
+void EftGroup_Clear(EftGroup *group);
 f32 Side_GetHeight(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
-f32 func_00209730(s32 side, f32 *pos);
-s32 func_0020A440(s32 side);
-s32 func_0020A508(s32 side);
-s32 func_0020A700(s32 side);
-s32 func_0020A758(s32 side);
-s32 func_0020A7D0(s32 side);
+f32 Side_GetBodySphere(s32 side, f32 *pos);
+s32 Side_IsLockedOn(s32 side);
+s32 Side_IsHidden(s32 side);
+s32 Side_IsUsingBlast(s32 side);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_IsRushing(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 f32 Stage_GetInnerRadius(void); /* radius of the stage */
 f32 Stage_GetTop(void); /* the stage's highest place */
@@ -214,7 +214,7 @@ void EdgeWall_Build(EdgeWall *edge, s32 *side) {
             wall->phase -= 2 * PI;
         }
     }
-    if (func_0020A700(*side) || func_0020A758(*side) || func_0020A7D0(*side)) {
+    if (Side_IsUsingBlast(*side) || Side_IsInHitScene(*side) || Side_IsRushing(*side)) {
         near = 0.0f;
     }
     if (!(near > 0.0f)) {
@@ -477,7 +477,7 @@ void EdgeWall_TaskInit(EftTask *task, void *param_) {
     if (edge->scale < 0.7f) {
         edge->scale = 0.7f;
     }
-    edge->bodyRadius = func_00209730(param->side, pos);
+    edge->bodyRadius = Side_GetBodySphere(param->side, pos);
     edge->radius = Stage_GetInnerRadius() + setting->radius;
     edge->top = setting->top - Stage_GetTop();
     edge->height = Stage_GetBottom() - edge->top;
@@ -520,14 +520,14 @@ void EdgeWall_TaskDraw(EftTask *task) {
     if (!StageEft_IsVisible()) {
         return;
     }
-    if (func_0020A508(edge->side)) {
+    if (Side_IsHidden(edge->side)) {
         return;
     }
-    if (func_0020A440(edge->side)) {
-        if (func_0020A758(edge->side)) {
+    if (Side_IsLockedOn(edge->side)) {
+        if (Side_IsInHitScene(edge->side)) {
             return;
         }
-        if (func_0020A758(Side_GetOther(edge->side))) {
+        if (Side_IsInHitScene(Side_GetOther(edge->side))) {
             return;
         }
     }
@@ -556,7 +556,7 @@ void EdgeWallSet_Init(EftTask *task, void *param) {
 }
 
 void EdgeWallSet_Term(EftTask *task) {
-    func_001F35D8(gEdgeWallGroup);
+    EftGroup_Clear(gEdgeWallGroup);
     EftHeap_Free(EftHeap_GetCur(), gEdgeWall);
     gEdgeWall = NULL;
 }

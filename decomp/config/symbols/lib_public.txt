@@ -40,7 +40,9 @@ sceGsSetDefDBuff = 0x003101B8; // type:func // guess
 sceGsSyncV = 0x003104B0; // type:func // guess
 sceGsSyncPath = 0x00310548; // type:func // guess
 sceGsSyncVCallback = 0x00311398; // type:func // guess
-sceCdReadClock = 0x00320580; // type:func // guess
+// Copies a module built into the executable (0x369F90, "cdvdman") to the IOP, starts it and returns its number;
+// the result of its start goes to *result. It was taken for sceCdReadClock.
+Iop_LoadCdPatch = 0x00320580; // type:func // guess
 malloc = 0x00324678; // type:func // guess
 memset = 0x003251DC; // type:func
 srand = 0x00325370; // type:func // guess

@@ -22,15 +22,15 @@ void *Fighter_Get(s32 side); /* the fighter in play */
 void Fighter_SetBit(void *chara, s32 a, s32 bit, s32 on);
 s32 Fighter_IsBit(void *chara, s32 a, s32 bit);
 void Fighter_InitChanged(s32 side);
-void Fighter_InitRestored(s32 side);
+void Fighter_InitTransformed(s32 side);
 void Fighter_InitFused(s32 side);
 void Fighter_ResetAll(void);
-void func_00206E60(void *chara, s32 slot, s32 b);
-s32 func_00208228(s32 side, s32 *a, s32 *b, s32 *c);
-s32 func_00208508(s32 side);
-s32 func_002085C8(s32 side);
-s32 func_0020C5E8(s32 side);
-s32 func_0020C6D0(s32 side);
+void FighterModel_Set(void *chara, s32 slot, s32 b);
+s32 Side_GetNewChara(s32 side, s32 *a, s32 *b, s32 *c);
+s32 Side_GetCurPartnerChara(s32 side);
+s32 Side_GetAttackModel(s32 side);
+s32 Side_GetCurMember(s32 side);
+s32 Side_IsSwitching(s32 side);
 s32 CharaModel_FindFree(void);
 void ModelLoad_Clear(void);
 void ModelLoad_Init(s32 a);
@@ -62,7 +62,7 @@ BattleMember *Battle_GetCurrentMember(s32 idx) {
     s32 current;
 
     side = &gBattle->side[idx];
-    current = func_0020C5E8(idx);
+    current = Side_GetCurMember(idx);
     if (current >= side->memberNum || current < 0) {
         return NULL;
     }
@@ -181,7 +181,7 @@ s32 BattleTask_LoadItem(BattleTask *task) {
         }
         slot = CharaModel_FindFree();
         SceneModel_Create(1, slot, task->unk4);
-        func_00206E60(Fighter_Get(task->side), slot, task->unk4);
+        FighterModel_Set(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         StageSound_Restart();
         if (task->side == 0) {
@@ -303,7 +303,7 @@ s32 BattleTask_LoadItemBoth(BattleTask *task) {
         }
         slot = CharaModel_FindFree();
         SceneModel_Create(1, slot, task->unk4);
-        func_00206E60(Fighter_Get(task->side), slot, task->unk4);
+        FighterModel_Set(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         return 1;
     }
@@ -342,7 +342,7 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         work = gBattle;
         ModelLoad_SwapSpare();
         SceneModel_Create(0, task->side, task->side);
-        Fighter_InitRestored(task->side);
+        Fighter_InitTransformed(task->side);
         Com_RebindSide(task->side);
         if (task->unkC >= 0) {
             ShotChar_Start(task->side);
@@ -565,7 +565,7 @@ void Battle_CheckChangeFighter(s32 side) {
     s32 face;
 
     if (Fighter_IsBit(Fighter_Get(side), 0xC, 1)) {
-        chara = func_00208228(side, &a, &b, &idx);
+        chara = Side_GetNewChara(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
             ShotChar_Stop(side);
@@ -589,7 +589,7 @@ void Battle_CheckChangeFighter(s32 side) {
             task.voiceFile = VOICE_FILE(idx);
         }
         work = &gBattle->side[side];
-        if (work->memberNum >= 2 && !func_0020C6D0(side)) {
+        if (work->memberNum >= 2 && !Side_IsSwitching(side)) {
             face = idx * 2;
             if (side == 1) {
                 face++;
@@ -620,9 +620,9 @@ void Battle_CheckSwitchMember(s32 side) {
 
     if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x20)) {
         ShotChar_Stop(side);
-        chara = func_00208228(side, NULL, NULL, NULL);
+        chara = Side_GetNewChara(side, NULL, NULL, NULL);
         idx = chara / 9;
-        item = func_00208508(side);
+        item = Side_GetCurPartnerChara(side);
         unused = item / 9;
         task.state = 0;
         task.faceFile = task.voiceFile = -1;
@@ -637,7 +637,7 @@ void Battle_CheckSwitchMember(s32 side) {
         task.voiceFile = VOICE_FILE(idx);
         gBattle->side[side].charaLoaded = chara;
         work = &gBattle->side[side];
-        if (work->memberNum >= 2 && !func_0020C6D0(side)) {
+        if (work->memberNum >= 2 && !Side_IsSwitching(side)) {
             face = idx * 2;
             if (side == 1) {
                 face++;
@@ -656,7 +656,7 @@ void Battle_CheckLoadItem(s32 side) {
     s32 item;
 
     if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x1000)) {
-        item = func_002085C8(side);
+        item = Side_GetAttackModel(side);
         task.state = 0;
         task.side = side;
         if (item < 140) {
@@ -680,7 +680,7 @@ void Battle_CheckReloadFighter(s32 side) {
     s32 unused;
 
     if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x8000)) {
-        chara = func_00208228(side, &a, &b, &idx);
+        chara = Side_GetNewChara(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
             ShotChar_Stop(side);

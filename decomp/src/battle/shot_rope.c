@@ -74,7 +74,7 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001EC368(EftModel *model, s32 value);
+void EftModel_SetLayer(EftModel *model, s32 value);
 Rope *Rope_Create(RopeParam *param);
 void Rope_End(Rope *rope);
 void Rope_Start(Rope *rope);
@@ -84,8 +84,8 @@ s32 Rope_HasHit(Rope *rope);
 void Rope_Hold(Rope *rope);
 void Rope_Open(Rope *rope);
 s32 Rope_IsShown(Rope *rope);
-void func_00208798(s32 side, f32 *pos);
-void func_00208F98(s32 side, VuMtx out, s32 node);
+void Side_GetShakenPos(s32 side, f32 *pos);
+void Side_GetNodeParentMtx(s32 side, VuMtx out, s32 node);
 s32 Side_GetOther(s32 side); /* the other side */
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
@@ -180,7 +180,7 @@ void ShotRope_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -299,7 +299,7 @@ void ShotRope_Update(EftTask *task) {
 void ShotRope_PostUpdate(EftTask *task) {
     ShotRopeWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;
@@ -342,8 +342,8 @@ void ShotRopeSlot_Init(EftTask *task, void *param) {
     TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
-    func_001EC368(group->model, 1);
-    func_001EC370(group->model, 0);
+    EftModel_SetLayer(group->model, 1);
+    EftModel_SetFrame(group->model, 0);
     ShotFx_Load(slot, &group->fx);
     EftTask_MakeGroup(task, 2, sizeof(ShotRopeWork));
 }
@@ -367,7 +367,7 @@ void ShotRopeSlot_Update(EftTask *task) {
 
     ShotFx_ResetTex(&group->fx);
     if (task->group->first != NULL) {
-        func_001F3B10(group->tex, 1, 0);
+        TexSet_Send(group->tex, 1, 0);
     }
 }
 
@@ -396,7 +396,7 @@ void ShotRope_AddRope(EftTask *task) {
         f32 dist;
 
         Side_GetNodePos(Side_GetOther(slot->req.side), to, NODE_CENTER);
-        func_00208798(slot->req.side, from);
+        Side_GetShakenPos(slot->req.side, from);
         Vec3_Sub(diff, to, from);
         Vec3_Normalize(param.dir.f, diff);
         diff[1] = 0.0f;
@@ -406,7 +406,7 @@ void ShotRope_AddRope(EftTask *task) {
         }
         Mtx_StoreIdentity(m);
         Mtx_StoreIdentity(nodeMtx);
-        func_00208F98(slot->req.side, nodeMtx, 0x30);
+        Side_GetNodeParentMtx(slot->req.side, nodeMtx, 0x30);
         Vec_TurnAround(param.dir.f, param.dir.f, nodeMtx[0], Mathf_WrapAngle(dist * -0.34906584f));
         Mtx_MulVec4(param.dir.f, m, param.dir.f);
         param.unk40 = 0.3f;

@@ -54,11 +54,11 @@ typedef struct {
 void EftModel_Init(EftModel *model, void *file);
 void EftModel_SetTex(EftModel *model, TexSet *tex);
 void EftModel_SetMtx(EftModel *model, VuMtx mtx);
-void func_001EC370(EftModel *model, s32 value);
-void func_001EC378(EftModel *model, u8 isOn);
-void func_001EC3A0(EftModel *model, u8 isOn);
+void EftModel_SetFrame(EftModel *model, s32 value);
+void EftModel_SetClip(EftModel *model, u8 isOn);
+void EftModel_SetClamp(EftModel *model, u8 isOn);
 void EftModel_SetScroll(EftModel *model, f32 s, f32 t);
 void EftModel_SetRange(EftModel *model, f32 range);
-void func_001EC488(EftModel *model, u8 arg1);
+void EftModel_Write(EftModel *model, u8 arg1);
 
 #endif

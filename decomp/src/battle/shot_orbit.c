@@ -310,7 +310,7 @@ void ShotOrbit_Update(EftTask *task) {
     s32 isBurst;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     ShotNodes_Update(slot, &work->nodes);
@@ -407,7 +407,7 @@ void ShotOrbit_Update(EftTask *task) {
 void ShotOrbit_PostUpdate(EftTask *task) {
     ShotOrbitWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     if (task->hit & 4) {

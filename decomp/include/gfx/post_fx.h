@@ -40,7 +40,7 @@ void PostFx_Term(void);
 void PostFx_Update(void);
 void PostFx_DrawModels(void);
 void PostFx_DrawStage(void);
-void func_002810B0(void);
+void PostFx_UpdateFade(void);
 void PostFx_DrawViews(void);
 void PostFx_DrawLast(void);
 void PostFx_ClearTrail(s32 isMain);

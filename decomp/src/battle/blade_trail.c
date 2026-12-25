@@ -92,8 +92,8 @@ typedef struct {
     u64 unused;
 } BladePacket; /* 0x60 */
 
-s32 func_0020A508(s32 side);
-s32 func_0020B1C0(s32 side); /* the blade is swung (guess) */
+s32 Side_IsHidden(s32 side);
+s32 Side_IsBladeOn(s32 side); /* the blade is swung (guess) */
 
 void BladeMain_Init(EftTask *task, void *param);
 void BladeMain_Term(EftTask *task);
@@ -182,8 +182,8 @@ void BladeMain_Init(EftTask *task, void *param) {
         TexSet_Read(&gBladeMain->tex, gBladeMain->texFile);
     }
     gBladeMain->group = EftTask_MakeGroup(task, BLADE_TASK_MAX, sizeof(BladeWork));
-    gBladeMain->chara[0] = func_00207EC0(0);
-    gBladeMain->chara[1] = func_00207EC0(1);
+    gBladeMain->chara[0] = Side_GetCharaId(0);
+    gBladeMain->chara[1] = Side_GetCharaId(1);
     BladeTrail_Create(0);
     BladeTrail_Create(1);
 }
@@ -195,7 +195,7 @@ void BladeMain_Term(EftTask *task) {
 
 void BladeMain_Update(EftTask *task) {
     if (task->group->first != NULL && gBladeMain->texFile != NULL) {
-        func_001F3B10(&gBladeMain->tex, 1, 0);
+        TexSet_Send(&gBladeMain->tex, 1, 0);
     }
 }
 
@@ -244,15 +244,15 @@ void BladeTrail_AddPoint(BladeRing *ring, f32 *from, f32 *to, s32 side) {
     s32 isOn;
     s32 i;
 
-    isOn = func_0020B1C0(side);
+    isOn = Side_IsBladeOn(side);
     if (ring->wasOn != isOn && !ring->wasOn) {
         for (i = 0; i < BLADE_LAST_NUM; i++) {
             sceVu0CopyVector(ring->lastFrom[i], from);
             sceVu0CopyVector(ring->lastTo[i], to);
         }
     }
-    ring->wasOn = func_0020B1C0(side);
-    if (func_0020B1C0(side)) {
+    ring->wasOn = Side_IsBladeOn(side);
+    if (Side_IsBladeOn(side)) {
         for (i = 0; i < BLADE_LAST_NUM - 1; i++) {
             sceVu0CopyVector(ring->lastFrom[i], ring->lastFrom[i + 1]);
             sceVu0CopyVector(ring->lastTo[i], ring->lastTo[i + 1]);
@@ -261,12 +261,12 @@ void BladeTrail_AddPoint(BladeRing *ring, f32 *from, f32 *to, s32 side) {
         sceVu0CopyVector(ring->lastTo[3], to);
     }
     if (end == first || prev == first || prev2 == first || prev3 == first || prev4 == first) {
-        if (func_0020B1C0(side)) {
+        if (Side_IsBladeOn(side)) {
             sceVu0CopyVector(ring->from[end], from);
             sceVu0CopyVector(ring->to[end], to);
             ADD_END(0x51)
         }
-    } else if (func_0020B1C0(side)) {
+    } else if (Side_IsBladeOn(side)) {
         VuVec oldFrom;
         VuVec oldTo;
         VuVec move;
@@ -327,14 +327,14 @@ void BladeTrail_Update(EftTask *task) {
                 }
             }
         }
-        if (func_0020B1C0(ring->side)) {
+        if (Side_IsBladeOn(ring->side)) {
             for (i = 0; i < BLADE_NUM; i++) {
-                if (gBlade[i].chara == func_00207EC0(ring->side)) {
+                if (gBlade[i].chara == Side_GetCharaId(ring->side)) {
                     sceVu0CopyVector(blade[0], gBlade[i].from);
                     sceVu0CopyVector(blade[1], gBlade[i].to);
                 }
             }
-            func_00208F18(ring->side, mtx, BLADE_NODE);
+            Side_GetNodeMtx(ring->side, mtx, BLADE_NODE);
             sceVu0ApplyMatrix(from, mtx, blade[0]);
             sceVu0ApplyMatrix(to, mtx, blade[1]);
             BladeTrail_AddPoint(ring, from, to, ring->side);
@@ -389,7 +389,7 @@ void BladeTrail_Draw(EftTask *task) {
     s32 next;
     s32 i;
 
-    if (func_0020A508(ring->side)) {
+    if (Side_IsHidden(ring->side)) {
         return;
     }
     if (end == first || prev == first || prev2 == first || prev3 == first || prev4 == first) {
@@ -554,7 +554,7 @@ Blade *Blade_Get(s32 side) {
     s32 i;
 
     for (i = 0; i < BLADE_NUM; i++) {
-        if (gBlade[i].chara == func_00207EC0(side)) {
+        if (gBlade[i].chara == Side_GetCharaId(side)) {
             return &gBlade[i];
         }
     }

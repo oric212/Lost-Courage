@@ -89,13 +89,13 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `sltiu v0,v0,2` with `beql` behind a test for NULL: `if (work != NULL && (u32)side < 2) { ... } return 0;`; early returns or `side >= 0 && side < 2` do not match there (`fighter_side.c`).
 - `movz` in front of a NULL test: the `?:` stands in the argument of the call.
 - `slti; bnez; li v0,1; b; move v0,zero` in each case: `if (!a || b >= 7) { return 0; } return 1;` (`fighter_pad.c`).
-- `x = 0; if (!f()) x = 1;` and `x = !f();` give different code (`func_00211688`).
-- A choice between two calls stays a branch around `li` with one shared `jal` when both arms also hold the copy behind it: `speed = f(5); flight = speed;` in each (`func_0021BD30`).
+- `x = 0; if (!f()) x = 1;` and `x = !f();` give different code (`Fighter_WritePlace`).
+- A choice between two calls stays a branch around `li` with one shared `jal` when both arms also hold the copy behind it: `speed = f(5); flight = speed;` in each (`FighterShortDashSmash_Update`).
 - `c ? 0x2C : 0x2A` as a result can come out with its constants exchanged; two `return`s match then (`fighter_react.c`).
 - `li a0,A; li v1,B; movz v1,a0,v0; b`: `if (!f()) { return A; } return B;`, not `?:` or a variable (`fighter_guard.c`).
 - `addiu -1; sltiu 2`: `x == 1 || x == 2`; a `switch` gives `slti` and `blez` (`fighter_guard.c`).
-- `bnezl` around a choice: `if (!(x & bit)) { n = c ? A : B; } else { n = B; }`; the other order loads B in front (`func_00227A90`).
-- `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`func_002314F8`).
+- `bnezl` around a choice: `if (!(x & bit)) { n = c ? A : B; } else { n = B; }`; the other order loads B in front (`FighterRapidShot_Update`).
+- `sltiu`, then `movz` with a 1 loaded before a call: `x = 0; if (a) { x = 1; } if (!f()) { x = 1; }` (`FighterBlast_Update`).
 - `beqz` straight to the shared return: `!(a || b || c)`, not `!a && !b && !c` (`fighter_wish.c`).
 - `move a0,v0; lb; bnez; move v1,v0` on the result of a call: `return p->a != 0 ? p->a : p->b;` (`fighter_param.c`).
 - `sltu v0,zero,v0` at the end of a yes-or-no function: `if (flags & 4) { return 1; } return 0;` together with early `return 0;` for each test in front (`ItemWish_IsOver`). `(flags & 4) != 0` gives a shift.
@@ -125,12 +125,12 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `beq 1; slti 2; bnez` with only two real cases: a third `case` stands with the `default` (`particle.c`).
 - Two `li 1` for two fields set together: one of them is `state++` in `case 0` (`stage_dust.c`).
 - `sltiu` twice in front of the branches: a `switch` on a `u32` with a range of cases (`fighter.c`).
-- Comparisons where ours has a jump table: a `case 0: break;` too many or too few changes the choice, and with it the constants in front of the loop (`func_002119D0`).
-- Cases with the same body: two labels on one body give `beql` with the shared value in the delay slot, or a range test; bodies written out separately keep two `beq` (`func_0021EF80`, `fighter_react.c`).
-- `slti` twice for a range, where `if (a < x || a > y)` gives `sltiu`: a `switch` that lists every value (`func_002306F8`).
-- Two arms of a `switch` with the same end are merged, but not in the original: set the variable first in its arm, not last (`func_0023B1B8`).
-- A comparison `slti` with a value that no case seems to need: the higher cases exist and hold only `break` (`func_0023A258`).
-- Only the instructions that load from the jump table stand in another order: it depends on the names and declarations in front of the function, not on its own code. Include another header, or change a declaration (`func_00233FE8`). No other kind of difference was found to depend on this.
+- Comparisons where ours has a jump table: a `case 0: break;` too many or too few changes the choice, and with it the constants in front of the loop (`Fighter_DealPartDamage`).
+- Cases with the same body: two labels on one body give `beql` with the shared value in the delay slot, or a range test; bodies written out separately keep two `beq` (`FighterVanishDash_Begin`, `fighter_react.c`).
+- `slti` twice for a range, where `if (a < x || a > y)` gives `sltiu`: a `switch` that lists every value (`FighterRushClash_Begin`).
+- Two arms of a `switch` with the same end are merged, but not in the original: set the variable first in its arm, not last (`FighterSkill_Begin`).
+- A comparison `slti` with a value that no case seems to need: the higher cases exist and hold only `break` (`FighterFusion_Begin`).
+- Only the instructions that load from the jump table stand in another order: it depends on the names and declarations in front of the function, not on its own code. Include another header, or change a declaration (`FighterBlastCaught_Begin`). No other kind of difference was found to depend on this.
 - A `switch` whose value is tested for 0 first, and final calls that stay `jal`: `if (x == 0) { return; }` in front of it (`Shop_StepScene`, `SaveScreen_Step`).
 - `fdiff.py` counts differences but lists none: also branches that go to another copy of the same ending. `return 0;` in each arm instead of one behind them, or the reverse (`Mc_Write`, `Mc_CheckFiles`).
 - Two `case` with the same body leave an unused `li` of the second value (`Lesson_DrawTitle`).
@@ -258,7 +258,7 @@ Where a constant is loaded, and how often.
 - `mtc1 $zero` behind a call: the variable was set to 0 in front of the call (`FighterFx_AddFocusLines`).
 - 1/6 and 1/3 are written `0.16666668f` and `0.33333335f`: the compiler cuts `1.0f / 6.0f` off instead of rounding it.
 - A float constant that is loaded again instead of shared: `if (c) x = 1; else x = 0;`, without `x = 1` in front (`fighter_hit.c`).
-- Two float zeros exchanged: another declaration stands between them (`func_0022B3A8`).
+- Two float zeros exchanged: another declaration stands between them (`FighterLongDash_Update`).
 - `li s0,10000` behind a call, used only once: a local constant that is set before the call (`fighter_wish.c`).
 - `li 1` in front of a branch: `x = 0; if (c) { x = 1; }` (`fighter_wish.c`).
 - Floats in `.sdata` that nothing reads, with the same values in `.lit4`: `const f32` globals (`body_sim.c`).
@@ -391,7 +391,7 @@ Floats, rounding, division, the order of terms.
 - `daddu` with a constant like 0xF4343160: the constant is cast to `u64` (`eft_prim.c`).
 - `ld` for testing a bit but `lw` for setting it: a union of `s32` and bit fields in a structure aligned to 8 or more (`CharaFlags` in `fighter_side.c`).
 - `sllv` and `and` in front of a call: `s32 bit = 1 << n;` as a statement of its own before it.
-- `li; xor; movn` or `xori v0,v0,0` where ours has a plain `xori`: the arm sets its bits in several statements `mask |= bit;` (`func_00229240`, `func_00228118`).
+- `li; xor; movn` or `xori v0,v0,0` where ours has a plain `xori`: the arm sets its bits in several statements `mask |= bit;` (`FighterTargetMove_GetNext`, `FighterIdle_GetNext`).
 - Two `andi` of one word stay apart when each test has its own `continue`.
 - Two halves joined with `daddu` instead of `or`: `lo + ((u64)hi << 32)` (`scene_model.c`).
 - `x & (1 << n)` becomes `srav`, `andi 1`; with `s32 bit = 1 << n;` it stays `sllv`, `and`.
@@ -401,10 +401,10 @@ Floats, rounding, division, the order of terms.
 Order of arguments, prototypes, tail calls.
 
 - `f(g(x) - 1)` and `v = g(x); f(v - 1)` load the other arguments of `f` in a different order (`Voice_FadeOut`).
-- A register one higher than expected after a call: the called function returns a value, also where the caller ignores it (`BattlePhaseDemo_Update`; `func_001918F8` in `ShotScene_UpdateRay`).
+- A register one higher than expected after a call: the called function returns a value, also where the caller ignores it (`BattlePhaseDemo_Update`; `ShotRay_SetNoHit` in `ShotScene_UpdateRay`).
 - An unused `move v0,zero` on an early exit: the function returns `s32`, with `return 0;` there and no value at its end (`HudPortrait_Update`).
 - An empty delay slot after a call whose arguments were set long before: the callee has one more parameter than its body uses (`HudState_Reset`).
-- Arguments loaded in an odd order: a float parameter may stand between the integer ones (`func_00109A20`).
+- Arguments loaded in an odd order: a float parameter may stand between the integer ones (`Menu_DrawName`).
 - A load in a delay slot whose register nobody reads: a further argument of the called function (`Menu_DrawButtons`).
 - One scratch register off behind a call whose result is not used: declare the called function with its return value (`Struggle_AddFx`).
 - Calls at the end that are `jal` although nothing follows: an earlier branch ends with its own `return` (`EffectHit_HitCharaMulti`).
@@ -420,7 +420,7 @@ Order of arguments, prototypes, tail calls.
 - Arguments are put into their registers in the order of the parameters, floats and integers mixed. Where a float is set between two integer registers shows its place in the parameter list; the called function's own saves (`mov.s`, `move`) confirm it.
 - The loads for a call stand in another order than ours: the order of the prototype's parameters decides it, floats before or after the integers (`EftAim_TurnTo` in `ShotFall_Update`).
 - `jal` at the end where ours jumps (`j`) to the last function: an early `return` in front of the last block (`ShotProp_UpdateModel`).
-- Float arguments loaded before or after an integer one that needs a calculation: the order of the parameters in the prototype decides, floats and integers mixed (`func_001AE300`, `func_001C1048`).
+- Float arguments loaded before or after an integer one that needs a calculation: the order of the parameters in the prototype decides, floats and integers mixed (`KiDisc_Create`, `ShotHit_Create`).
 - A caller that differs in a few instructions after the call: the callee returns something, though this caller ignores it (`FocusLines_AddFlash` in `ShotCine_Update`).
 - Constants loaded into argument registers in another order than ours, everything else equal: the parameters have another order. Whole and float parameters are numbered apart, so the registers do not show it; try the floats in front of the whole ones (`BodySpark_Add`, `LightFx_Init`).
 - A call at the very end that is a `jal` with the usual epilogue instead of a jump (`j`) had something behind it, for example `task = NULL;` on a parameter (`ShotHit_Update`).
@@ -430,9 +430,9 @@ Order of arguments, prototypes, tail calls.
 - The return type in a prototype changes registers behind the call even if the result is not used: `void *memcpy` against `void memcpy` (`pic_anim.c`).
 - Values kept in registers across a call to an empty function: the function is declared `__attribute__((const))` (`EftTex_CheckNum`; only this form matched).
 - An integer argument prepared before the floats stands before them in the prototype.
-- A call whose argument is not prepared: the function has no prototype there (`func_00212878` in `fighter_hit.c`).
+- A call whose argument is not prepared: the function has no prototype there (`Fight_IsRingStage` in `fighter_hit.c`).
 - Two calls that differ only in a constant stay apart: an inline getter with a local, `if`/`else` and one `return` (`GetOther` in `fighter_other.c`).
-- The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).
+- The order of arguments at a call changes when their assignments stand as statements before it (`FighterShortDash_Update`).
 - A sum whose result is not used keeps a last call from becoming a jump and changes the order (`Movie_Open`).
 - `slti $v1` where the original has `slti $v0`, just behind a call: the called function has no prototype in ours, so its unused result keeps `$v0`. `-Wimplicit` lists such calls (`TeamSelect_Draw`).
 - With ints and floats mixed, the order of the parameters in the prototype decides what lands in the delay slot (`Sim_Add`).
@@ -503,7 +503,7 @@ Stores, loads and delay slots that stand elsewhere.
 - Stores of floats scheduled in another place although all else fits: move the statement whose value is computed from an argument (`delay * FRAMES`) between the byte stores; a grid over its position finds it (`DiscPuff_Add`).
 - A pointer into a structure that is computed in the delay slot of the first branch was set above it: `start = &desc->start` among the declarations, not inside the `if` (`Swarm_UpdateSet`).
 - A global set in the delay slot of `memset`: `D = alloc(); memset(D, ...)`, not `D = memset(alloc(), ...)` (`fighter.c`).
-- `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
+- `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`FighterAirCombo_Begin`).
 - `do { } while (0)` around a block moves what stands in the delay slots.
 - The four fields of a rectangle: `top`, `bottom = top + 64`, `left`, `right = left + 64` (`ItemList_Draw`, `TeamSelect_Draw`).
 - The order in which the fields of a rectangle are set decides more than their stores: `top` before `left` gave the registers of a whole loop (`StorySelect_Draw`). Try all orders first; it is quick.
@@ -554,10 +554,10 @@ Which file a function belongs to, and what the linked image shows.
 - A function that matches only when the function it calls is in another file: the compiler knows which registers a finished function of the same file leaves alone. A sign of a file border (`SwirlSet_SetOneView`).
 - A file that matches as a whole and not after it is cut: a prototype stayed behind in the other part, and the function is now called undeclared (`Prim_DrawRectTurned`).
 - Limiting and easing a variable matched only as macros on the variable, not as inline functions (`fighter_view.c`).
-- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`FighterView_Update` behind `func_001FA858` in `fighter_view.c`). The order of two arguments can differ for the same reason (`fighter_hit.c`).
+- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`FighterView_Update` behind `FighterView_StepFlight` in `fighter_view.c`). The order of two arguments can differ for the same reason (`fighter_hit.c`).
 - Jump tables are aligned to 16: zeros between two of them are no border of a file.
-- `beqzl` where the original has `beqz`: the called function must stand in another file, the opposite of the case above (`func_00218C18` in `fighter_act.c`).
-- The order of an inline function's parameters gives the order of its products (`func_002173E8`).
+- `beqzl` where the original has `beqz`: the called function must stand in another file, the opposite of the case above (`FighterCombo_GetNext` in `fighter_act.c`).
+- The order of an inline function's parameters gives the order of its products (`Fighter_LimitSpeedToOther`).
 - A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`Fighter_Stop` in `fighter_steer.c`).
 - `beqz` for `beqzl` in several functions of a block at once: the small helpers that they call stand in front of them in the same original file. That finds file borders: `fighter_blast.c` begins with the helpers at 0x230BB0.
 - VU0 code by hand whose last instruction stands in the slot of `jr`: `.set reorder` a few instructions before the end of the `__asm__` (`Glow_SetPoint`).

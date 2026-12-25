@@ -98,7 +98,7 @@ Lesson *gLesson = NULL;
 #define KIND(step) ((step).flags & STEP_KIND)
 #define ENTRY (gLesson->lesson[TRAINING->lesson])
 
-s32 func_0024AF50(u32 idx);
+s32 StageList_GetStage(u32 idx);
 
 void Lesson_LoadShot(void) {
     ScreenTex *tex;
@@ -662,7 +662,7 @@ void Lesson_Control(s32 *isOn) {
                                          info[CHARA(i, j)].unk0, info[CHARA(i, j)].unk4);
                     }
                 }
-                Battle_SetSetup(4, 0x1C, 0, 3, 4, func_0024AF50(ENTRY.stage));
+                Battle_SetSetup(4, 0x1C, 0, 3, 4, StageList_GetStage(ENTRY.stage));
             }
             break;
     }

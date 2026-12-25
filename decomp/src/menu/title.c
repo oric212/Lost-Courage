@@ -151,7 +151,7 @@ Title *gTitle = NULL;
 char *strcpy(char *dst, const char *src);
 s32 sprintf(char *out, const char *format, ...);
 s64 func_00339410(void);
-s32 func_0024AF50(s32 stage);
+s32 StageList_GetStage(s32 stage);
 void GameWork_Reset(void);
 void SaveData_Reset(SaveData *data);
 void ScreenOption_Apply(void);
@@ -552,7 +552,7 @@ void Title_Control(s32 *ret) {
                 Battle_SetMember(side->member, chara[i] * 9 + form[i], 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0,
                                  info[chara[i]].unk0, info[chara[i]].unk0, info[chara[i]].unk4);
             }
-            Battle_SetSetup(6, bgm, 5, 3, 4, func_0024AF50(stage));
+            Battle_SetSetup(6, bgm, 5, 3, 4, StageList_GetStage(stage));
         }
         gTitle->flags |= TITLE_DONE;
         gTitle->flags |= TITLE_LEAVE;

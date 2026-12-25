@@ -15,7 +15,8 @@ FighterFx_StartCharge = 0x002045B0; // type:func // guess
 FighterFx_FireBlasts = 0x002046C8; // type:func // guess
 // 0x204C68: calls BodySpark_Start.
 FighterFx_UpdateBodySpark = 0x00204C68; // type:func // guess
-func_00204CD8 = 0x00204CD8; // type:func
+// FxFade_Start in and out by bit 7/0x80 or effect bit 0x8000, during large attacks.
+FighterFx_UpdateFade = 0x00204CD8; // type:func // guess
 // 0x204E58: calls FocusLines_CreateScreen.
 FighterFx_AddFocusLines = 0x00204E58; // type:func // guess
 // 0x205020: calls the StageFx functions with a light.
@@ -38,18 +39,24 @@ FighterFx_UpdateSolarFlare = 0x00205A78; // type:func // guess
 FighterFx_AddMotionBurst = 0x00205AD8; // type:func // guess
 // 0x205E18: BodySpark_Start when the motion says so.
 FighterFx_StartMotionSpark = 0x00205E18; // type:func // guess
-func_00205E68 = 0x00205E68; // type:func
+// Motion marks 0x2000000 and 0x4000000 set and clear bit 9/0x100000, about the held fighter; weak.
+FighterFx_UpdateHeldMove = 0x00205E68; // type:func // guess
 // 0x205EE0: a sound number for each bit of the motion.
 FighterFx_PlayMotionSounds = 0x00205EE0; // type:func // guess
-func_00206240 = 0x00206240; // type:func
+// Mark 46 of the motion calls FighterView_Shake.
+FighterFx_ShakeView = 0x00206240; // type:func // guess
 // 0x206298: calls Fighter_Shake, the shaking of the controller.
 FighterFx_ShakePad = 0x00206298; // type:func // guess
-func_002062F0 = 0x002062F0; // type:func
-func_00206420 = 0x00206420; // type:func
-func_00206450 = 0x00206450; // type:func
+// Motion marks 56 to 58 call CharaFace_Set with 0xE, 0xC or 0.
+FighterFx_SetFace = 0x002062F0; // type:func // guess
+// Effect bit 0x800000 calls CharaDraw_StartWhite.
+FighterFx_StartWhite = 0x00206420; // type:func // guess
+// CharaDraw_SetRatioA8 from the charge or the max power gauge.
+FighterFx_UpdateChargeGlow = 0x00206450; // type:func // guess
 // 0x206508: sets and clears bits 0x20 and 0x40 of the character.
 FighterFx_UpdateCharaFlags = 0x00206508; // type:func // guess
-func_002065B8 = 0x002065B8; // type:func
+// Light of the skills 0x16 and 0x17, at mark 0x400.
+FighterFx_SetSkillLight = 0x002065B8; // type:func // guess
 // 0x206630: calls Water_AddSplash, Bubble_StartBurst and Water_SetWake.
 FighterFx_UpdateWater = 0x00206630; // type:func // guess
 // 0x2067F8: calls LimbFx_Start and LimbFx_Stop.

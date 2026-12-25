@@ -864,7 +864,7 @@ void CharaList_MoveUp(CharaEntry *entry, s32 *column, s32 *row, s32 rows) {
     }
 }
 
-s32 func_0024AF50(u32 idx) {
+s32 StageList_GetStage(u32 idx) {
     s32 result = 0;
 
     switch (idx) {
@@ -1025,7 +1025,7 @@ void Items_AddExp(Item *item, SaveSlot *slot, ExpTable *table, s32 exp) {
     }
 }
 
-s32 func_0024B3D8(u32 idx) {
+s32 StoryList_GetChapterNum(u32 idx) {
     s32 result = 0;
 
     switch (idx) {
@@ -1082,12 +1082,12 @@ s32 func_0024B3D8(u32 idx) {
     return result;
 }
 
-s32 func_0024B468(s32 num) {
+s32 StoryList_GetFirstChapter(s32 num) {
     s32 sum = 0;
     s32 i;
 
     for (i = 0; i < num; i++) {
-        sum += func_0024B3D8(i);
+        sum += StoryList_GetChapterNum(i);
     }
     return sum;
 }
@@ -1122,7 +1122,7 @@ s32 Items_CanCarry(s32 id, s32 chara, Item *item) {
 #define SAVE_DONE(idx) (gSaveData->goal[idx])
 
 /* Whether the player has done what an entry asks for. */
-s32 func_0024B598(ScreenGoal *goal, s32 idx) {
+s32 ScreenGoal_IsDone(ScreenGoal *goal, s32 idx) {
     s32 result = 0;
     s32 i;
 
@@ -1183,7 +1183,7 @@ s32 func_0024B598(ScreenGoal *goal, s32 idx) {
     return result;
 }
 
-s32 func_0024B6C8(u32 chara, s32 unused) {
+s32 CharaList_GetColorNum(u32 chara, s32 unused) {
     s32 num;
 
     if (chara >= 131) {
@@ -1211,7 +1211,7 @@ s32 func_0024B6C8(u32 chara, s32 unused) {
 }
 
 /* Whether two characters are the same or belong together. */
-s32 func_0024B730(s32 a, s32 b) {
+s32 CharaList_AreRelated(s32 a, s32 b) {
     CharaInfo *infoA;
     CharaInfo *infoB;
     s32 i;

@@ -54,7 +54,7 @@ void CharaFace_Set(Chara *chara, s32 arg1, s32 arg2);
 CharaNode *CharaModel_GetNode(Chara *chara, s32 idx);
 
 /* Settings that a motion's flags ask for. */
-void func_001F9A20(void *arg0, s32 motion) {
+void Motion_ApplyFlags(void *arg0, s32 motion) {
     if (arg0 == NULL) {
         return;
     }
@@ -83,41 +83,41 @@ void Fighter_StartMotion(Fighter *fighter, s32 motion) {
     Fighter_SetBit(fighter, 2, 0x200000, 0);
     Fighter_SetBit(fighter, 2, 0x400000, 0);
     Fighter_SetBit(fighter, 9, 0x100000, 0);
-    func_001F9A20(CHARA_MOVES(fighter)->motion.unk28, motion);
+    Motion_ApplyFlags(CHARA_MOVES(fighter)->motion.unk28, motion);
     Fighter_SetBit(fighter, 2, 0x71, 0);
     Fighter_SetBit(fighter, 2, 2, 1);
     fighter->nextMotion = -1;
     fighter->motion = motion;
 }
 
-void func_001F9C10(Fighter *fighter, s32 motion) {
+void Fighter_ReplaceMotion(Fighter *fighter, s32 motion) {
     CharaMotion_Set(fighter->baseChara, motion, 0);
-    func_001F9A20(CHARA_MOVES(fighter)->motion.unk28, motion);
+    Motion_ApplyFlags(CHARA_MOVES(fighter)->motion.unk28, motion);
     Fighter_SetBit(fighter, 2, 0x71, 0);
     Fighter_SetBit(fighter, 2, 4, 1);
     fighter->nextMotion = -1;
     fighter->motion = motion;
 }
 
-/* Changes to the motion that func_001F9D10 set. */
-void func_001F9C90(Fighter *fighter) {
+/* Changes to the motion that Fighter_SetMixMotion set. */
+void Fighter_UseMixMotion(Fighter *fighter) {
     CharaMotion_UseMix(fighter->baseChara);
-    fighter->motion = fighter->unk8EC;
+    fighter->motion = fighter->mixMotion;
     CHARA_MOVES(fighter)->flags &= ~0x20;
     CHARA_MOVES(fighter)->flags &= ~0x40;
     Fighter_SetBit(fighter, 2, 0x71, 0);
     Fighter_SetBit(fighter, 2, 2, 1);
 }
 
-void func_001F9D10(Fighter *fighter, s32 motion) {
-    if (fighter->unk8EC != motion) {
+void Fighter_SetMixMotion(Fighter *fighter, s32 motion) {
+    if (fighter->mixMotion != motion) {
         CharaMotion_SetMix(fighter->baseChara, motion);
-        func_001F9A20(CHARA_MOVES(fighter)->motion.unk2C, motion);
+        Motion_ApplyFlags(CHARA_MOVES(fighter)->motion.unk2C, motion);
     }
-    fighter->unk8EC = motion;
+    fighter->mixMotion = motion;
 }
 
-void func_001F9D68(Fighter *fighter, f32 arg1) {
+void Fighter_SetMixRate(Fighter *fighter, f32 arg1) {
     CHARA_MOVES(fighter)->motion.unk24 = arg1;
 }
 
@@ -126,27 +126,27 @@ void Fighter_SetNextMotion(Fighter *fighter, s32 motion) {
     fighter->nextMotion = motion;
 }
 
-void func_001F9DB8(Fighter *fighter, s32 motion) {
+void Fighter_SetReplaceMotion(Fighter *fighter, s32 motion) {
     Fighter_SetBit(fighter, 2, 0x20, 1);
     fighter->nextMotion = motion;
 }
 
-void func_001F9DF8(Fighter *fighter, f32 arg1) {
+void Fighter_AskBlend(Fighter *fighter, f32 arg1) {
     Fighter_SetBit(fighter, 2, 8, 1);
-    fighter->unk8F0 = arg1;
+    fighter->blendTime = arg1;
 }
 
-/* Marks a part of the model for func_001F9E90. */
-void func_001F9E38(Fighter *fighter, s32 idx) {
+/* Marks a part of the model for Fighter_ApplyNodeSkips. */
+void Fighter_SkipNodeBlend(Fighter *fighter, s32 idx) {
     fighter->unk8F4[idx / 8] |= 1 << (idx % 8);
 }
 
-void func_001F9E78(Fighter *fighter) {
-    func_001F9DF8(fighter, 0.0f);
+void Fighter_SkipBlend(Fighter *fighter) {
+    Fighter_AskBlend(fighter, 0.0f);
 }
 
 /* Lets every marked part forget where it was, and clears the marks. */
-void func_001F9E90(Fighter *fighter) {
+void Fighter_ApplyNodeSkips(Fighter *fighter) {
     s32 i;
     s32 bit;
 
@@ -174,7 +174,7 @@ void func_001F9E90(Fighter *fighter) {
     memset(fighter->unk8F4, 0, sizeof(fighter->unk8F4));
 }
 
-void func_001F9F90(Fighter *fighter) {
+void Fighter_AskMixMotion(Fighter *fighter) {
     Fighter_SetBit(fighter, 2, 0x40, 1);
 }
 
@@ -269,7 +269,7 @@ s32 Fighter_IsMotionOver(Fighter *fighter, s32 motion) {
     return 0;
 }
 
-s32 func_001FA2E0(Fighter *fighter) {
+s32 Fighter_IsMotionNew(Fighter *fighter) {
     return Fighter_IsBit(fighter, 2, 2) != 0;
 }
 
@@ -287,11 +287,11 @@ f32 Fighter_GetMotionLength(Fighter *fighter) {
     return CHARA_MOVES(fighter)->motion.length;
 }
 
-f32 func_001FA350(Fighter *fighter) {
+f32 Fighter_GetMotionSpeed(Fighter *fighter) {
     return CHARA_MOVES(fighter)->motion.speed;
 }
 
-void func_001FA360(Fighter *fighter, f32 speed) {
+void Fighter_SetMotionSpeed(Fighter *fighter, f32 speed) {
     CHARA_MOVES(fighter)->motion.speed = speed;
 }
 

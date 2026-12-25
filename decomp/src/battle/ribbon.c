@@ -416,7 +416,7 @@ void Ribbon_CreateParam(RibbonParam *src) {
 
 void Ribbon_SendTex(s32 num) {
     do {
-        func_001F3B10(&gRibbonSet->tex, 1, 0);
+        TexSet_Send(&gRibbonSet->tex, 1, 0);
     } while (0);
 }
 

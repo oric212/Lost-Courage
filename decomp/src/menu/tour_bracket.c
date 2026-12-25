@@ -32,7 +32,7 @@ void *memcpy(void *dst, const void *src, u32 size);
 void Text_Draw(void);
 s32 Bgm_FadeOut(void);
 void Voice_FadeOut(void);
-s32 func_0024AF50(u32 idx);
+s32 StageList_GetStage(u32 idx);
 u64 Items_AddParamsById(Item *item, ItemParam *param, s32 *slot, s32 *value, s32 max);
 
 static inline u16 HasFlag(u16 flags, s32 flag) {
@@ -285,7 +285,7 @@ void TourBracket_Control(s32 *isOn) {
     if (ENTRANT(MATCH.entrant[n]).flags & ENTRANT_ITEMS) {                                                      \
         flags = TourBracket_AddParams(gTourBracket->item, gTourBracket->param,                                  \
                                       ENTRANT(MATCH.entrant[n]).item, value, 20);                               \
-        healthMax = info[ENTRANT(MATCH.entrant[n]).chara].unk0 + func_0024B7F0(value[0]);                       \
+        healthMax = info[ENTRANT(MATCH.entrant[n]).chara].unk0 + Chara_GetHealthBonus(value[0]);                       \
         unk4 = info[ENTRANT(MATCH.entrant[n]).chara].unk4;                                                      \
     } else {                                                                                                    \
         flags = 0;                                                                                              \
@@ -316,7 +316,7 @@ void TourBracket_Control(s32 *isOn) {
 #define SET_ENEMY(n)                                                                                            \
     flags = Items_AddParamsById(gTourBracket->item, gTourBracket->param,                                        \
                                 gTourBracket->enemy[TOUR_STATE.level].item[gTourBracket->round], value, 125);        \
-    healthMax = info[ENTRANT(MATCH.entrant[n]).chara].unk0 + func_0024B7F0(value[0]);                           \
+    healthMax = info[ENTRANT(MATCH.entrant[n]).chara].unk0 + Chara_GetHealthBonus(value[0]);                           \
     unk4 = info[ENTRANT(MATCH.entrant[n]).chara].unk4;                                                          \
     if (gTourBracket->round != 0) {                                                                             \
         health = healthMax;                                                                                     \
@@ -464,34 +464,34 @@ s32 TourBracket_Run(s32 part) {
         switch (TOUR->kind) {
             case TOUR_TENKAICHI:
                 rule = 3;
-                stage = func_0024AF50(7);
+                stage = StageList_GetStage(7);
                 bgm = 0x11;
                 break;
             case TOUR_CELL:
                 rule = 4;
-                stage = func_0024AF50(8);
+                stage = StageList_GetStage(8);
                 bgm = rand() % 7 + 0x15;
                 break;
             case TOUR_DAI_TENKAICHI:
                 srand((s32)func_00339410());
                 switch (rand() % 6) {
                     case 0:
-                        stage = func_0024AF50(0);
+                        stage = StageList_GetStage(0);
                         break;
                     case 1:
-                        stage = func_0024AF50(1);
+                        stage = StageList_GetStage(1);
                         break;
                     case 2:
-                        stage = func_0024AF50(2);
+                        stage = StageList_GetStage(2);
                         break;
                     case 3:
-                        stage = func_0024AF50(3);
+                        stage = StageList_GetStage(3);
                         break;
                     case 4:
-                        stage = func_0024AF50(4);
+                        stage = StageList_GetStage(4);
                         break;
                     case 5:
-                        stage = func_0024AF50(6);
+                        stage = StageList_GetStage(6);
                         break;
                 }
                 rule = 5;

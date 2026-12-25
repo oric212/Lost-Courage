@@ -38,7 +38,7 @@ void EftHeap_Reset(s32 heap);
 void EftHeap_SetCur(s32 heap);
 s32 EftHeap_GetCur(void);
 void StageFx_LoadColor(void);
-void func_001F3258(EftTask *parent);
+void EftTask_DeleteGroup(EftTask *parent);
 f32 Stage_GetRadius(void);
 f32 Stage_GetTop(void);
 s32 Stage_HasFx(s32 kind);
@@ -106,7 +106,7 @@ void StageEft_Update(EftTask *task) {
 void StageEft_FreeTasks(void) {
     if (gStageEft->group != NULL) {
         EftHeap_SetCur(2);
-        func_001F3258(gStageEft->parent);
+        EftTask_DeleteGroup(gStageEft->parent);
         gStageEft->group = NULL;
     }
 }

@@ -44,7 +44,7 @@ typedef struct {
 
 extern FighterModelWork *gCharaModels;
 
-void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles);
+void FighterModel_SetPlace(Fighter *fighter, f32 *pos, f32 *angles);
 void FighterFx_UpdateChara(FighterModel *model, Fighter *fighter);
 void CharaModel_Free(FighterModel *model, s32 arg1);
 void CharaMotion_SetLoaded(FighterModel *model, s32 motion);
@@ -52,43 +52,43 @@ void CharaPose_MakeMatrix(FighterModel *model);
 void ModelLoad_Free(u8 arg0, u16 arg1);
 void CharaFace_Set(FighterModel *model, s32 arg1, s32 arg2);
 
-#define HAS_MODEL(fighter) ((fighter)->unk142C >= 0 && (fighter)->unk142C < gCharaModels->modelNum)
-#define MODEL(fighter) (&gCharaModels->model[(fighter)->unk142C])
+#define HAS_MODEL(fighter) ((fighter)->modelIdx >= 0 && (fighter)->modelIdx < gCharaModels->modelNum)
+#define MODEL(fighter) (&gCharaModels->model[(fighter)->modelIdx])
 
-void func_00206E60(Fighter *fighter, s32 idx, s32 arg2) {
-    if (fighter->unk142C < 0) {
-        fighter->unk142C = idx;
+void FighterModel_Set(Fighter *fighter, s32 idx, s32 arg2) {
+    if (fighter->modelIdx < 0) {
+        fighter->modelIdx = idx;
         fighter->unk1424[1] = arg2;
-        fighter->unk1430 = gCharaModels->model[idx].unk10;
-        fighter->unk1434 = 1;
+        fighter->modelChara = gCharaModels->model[idx].unk10;
+        fighter->hasModel = 1;
     }
 }
 
-void func_00206EA0(Fighter *fighter) {
+void FighterModel_Free(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
         CharaModel_Free(MODEL(fighter), 0);
         ModelLoad_Free(0, fighter->unk1424[1]);
-        fighter->unk142C = -1;
+        fighter->modelIdx = -1;
         fighter->unk1424[1] = 0;
-        fighter->unk1430 = 0;
-        fighter->unk1434 = 0;
+        fighter->modelChara = 0;
+        fighter->hasModel = 0;
     }
 }
 
-void func_00206F18(Fighter *fighter) {
+void FighterModel_Update(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
-        func_002070D8(fighter, fighter->chara->coord.pos, (f32 *)fighter->chara->coord.unk10);
+        FighterModel_SetPlace(fighter, fighter->chara->coord.pos, (f32 *)fighter->chara->coord.unk10);
         CharaPose_MakeMatrix(MODEL(fighter));
     }
 }
 
-void func_00206F90(Fighter *fighter) {
+void FighterModel_UpdateFx(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
         FighterFx_UpdateChara(MODEL(fighter), fighter);
     }
 }
 
-void func_00206FE0(Fighter *fighter, s32 motion) {
+void FighterModel_SetMotion(Fighter *fighter, s32 motion) {
     if (HAS_MODEL(fighter)) {
         if (motion >= MOTION_NUM) {
             FighterModel *model = MODEL(fighter);
@@ -102,14 +102,14 @@ void func_00206FE0(Fighter *fighter, s32 motion) {
 }
 
 /* Moves its motion on; 1 at the end. */
-s32 func_00207068(Fighter *fighter) {
+s32 FighterModel_StepMotion(Fighter *fighter) {
     s32 isOver = 0;
     ModelAnim *anim;
 
-    if (fighter->unk142C < 0) {
+    if (fighter->modelIdx < 0) {
         return 0;
     }
-    if (fighter->unk142C >= gCharaModels->modelNum) {
+    if (fighter->modelIdx >= gCharaModels->modelNum) {
         return 1;
     }
     anim = &MODEL(fighter)->anim;
@@ -122,7 +122,7 @@ s32 func_00207068(Fighter *fighter) {
     return isOver;
 }
 
-void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles) {
+void FighterModel_SetPlace(Fighter *fighter, f32 *pos, f32 *angles) {
     if (HAS_MODEL(fighter)) {
         FighterModel *model = MODEL(fighter);
 
@@ -131,7 +131,7 @@ void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles) {
     }
 }
 
-void func_00207158(Fighter *fighter, u8 isOn) {
+void FighterModel_SetShown(Fighter *fighter, u8 isOn) {
     if (HAS_MODEL(fighter)) {
         FighterModel *model = MODEL(fighter);
 
@@ -143,7 +143,7 @@ void func_00207158(Fighter *fighter, u8 isOn) {
     }
 }
 
-void func_002071B0(Fighter *fighter, u8 isOn) {
+void FighterModel_SetShadow(Fighter *fighter, u8 isOn) {
     if (HAS_MODEL(fighter)) {
         FighterModel *model = MODEL(fighter);
 
@@ -155,7 +155,7 @@ void func_002071B0(Fighter *fighter, u8 isOn) {
     }
 }
 
-void func_00207208(Fighter *fighter, s32 arg1) {
+void FighterModel_SetMouth(Fighter *fighter, s32 arg1) {
     if (HAS_MODEL(fighter)) {
         CharaFace_Set(MODEL(fighter), 2, arg1);
     }

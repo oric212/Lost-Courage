@@ -144,9 +144,9 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     }
 
     /* against the movement of the model and of the part */
-    sceVu0CopyVector(pos, D_00344BE0);
-    sceVu0CopyVector(move, D_00344BE0);
-    sceVu0CopyVector(wind, D_00344BE0);
+    sceVu0CopyVector(pos, gVecZeroPoint);
+    sceVu0CopyVector(move, gVecZeroPoint);
+    sceVu0CopyVector(wind, gVecZeroPoint);
     if (link->parent == NULL) {
         CharaPose_GetMove(chara, tmp, node);
         tmp[3] = 0.0f;
@@ -157,7 +157,7 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     sceVu0ScaleVector(tmp, chara->move, scale * drag);
     sceVu0AddVector(move, move, tmp);
     if (Vec_Length(move) > RATE_MAX / fps) {
-        sceVu0CopyVector(move, D_00344BE0);
+        sceVu0CopyVector(move, gVecZeroPoint);
     }
     sceVu0SubVector(pos, pos, move);
 
@@ -307,7 +307,7 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
                 Quat_MoveInto(turn, turn, quat);
                 Quat_Scale(turn, turn, rateC);
             } else {
-                sceVu0CopyVector(turn, D_00344BE0);
+                sceVu0CopyVector(turn, gVecZeroPoint);
             }
         }
     }

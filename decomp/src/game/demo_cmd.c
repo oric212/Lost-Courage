@@ -83,8 +83,8 @@ void ItemWish_Draw(void);
 void StageFile_GetView(s32 idx, f32 *pos, f32 *angle);
 void StageFile_Request(s32 id);
 void StageFile_Start(void);
-void func_00272CC8(f32 *pos, f32 *angle); /* a place by what the player has done last */
-void func_00272E10(f32 *pos, f32 *angle); /* one of six places at random */
+void StageFile_GetStoryView(f32 *pos, f32 *angle); /* a place by what the player has done last */
+void StageFile_GetRandomView(f32 *pos, f32 *angle); /* one of six places at random */
 
 void StoryItem_SetFound(s32 item);
 s32 StoryItem_IsFound(s32 item, s32 num);
@@ -652,12 +652,12 @@ u8 DemoCmd_StartModel(u32 call, void *arg) {
                 switch (place) {
                 case 0x21:
                 case 0x22:
-                    func_00272E10(pos, angle);
+                    StageFile_GetRandomView(pos, angle);
                     SceneModel_SetPos(model, pos);
                     SceneModel_SetAngle(model, angle);
                     break;
                 case 0x20:
-                    func_00272CC8(pos, angle);
+                    StageFile_GetStoryView(pos, angle);
                     SceneModel_SetPos(model, pos);
                     SceneModel_SetAngle(model, angle);
                     break;

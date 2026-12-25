@@ -87,7 +87,7 @@ void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void Text_Draw(void);
-s32 func_0024B468(s32 story); /* the number of chapters in front of a story */
+s32 StoryList_GetFirstChapter(s32 story); /* the number of chapters in front of a story */
 
 char *strcpy(char *dst, const char *src);
 
@@ -115,8 +115,8 @@ void SaveScreen_Init(void) {
     gSaveData->story.chapter = gStory.chapter;
     gSaveData->story.data = gStory.data;
     for (i = gGameWork->unk2C.chapter; i < gStory.chapter; i++) {
-        if (gSaveData->cleared[func_0024B468(gGameWork->unk2C.story) + i] < gGameWork->unk2C.unkC + 1) {
-            gSaveData->cleared[func_0024B468(gGameWork->unk2C.story) + i] = gGameWork->unk2C.unkC + 1;
+        if (gSaveData->cleared[StoryList_GetFirstChapter(gGameWork->unk2C.story) + i] < gGameWork->unk2C.unkC + 1) {
+            gSaveData->cleared[StoryList_GetFirstChapter(gGameWork->unk2C.story) + i] = gGameWork->unk2C.unkC + 1;
         }
     }
     gGameWork->unk2C.chapter = gStory.chapter;

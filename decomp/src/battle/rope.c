@@ -107,13 +107,13 @@ void EftModel_SetMtx(EftModel *model, VuMtx mtx);
 void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
 void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
-void func_001F3738(EftTask *task, s32 flags);
+void EftTask_SetResetKind(EftTask *task, s32 flags);
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void sceVu0RotMatrixX(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 void func_003129D8(VuMtx out, VuMtx in, f32 *angle); /* sceVu0RotMatrix (guess) */
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
-f32 func_00207F60(s32 side); /* the size of the fighter (guess) */
+s32 Side_GetCharaId(s32 side); /* who the fighter is (guess) */
+f32 Side_GetBodyRadius(s32 side); /* the size of the fighter (guess) */
 s32 Side_GetOther(s32 side); /* the other side */
 
 s32 Rope_IsRope(EftTask *task);
@@ -304,7 +304,7 @@ void Rope_Init(EftTask *task, void *arg) {
     work->group = work->param.group;
     ShotFx_Init(work->group, &work->fx);
     Rope_InitModel(set, work, work->param.idx);
-    func_001F3738(task, slot->req.side == 0 ? 0x800 : 0x1000);
+    EftTask_SetResetKind(task, slot->req.side == 0 ? 0x800 : 0x1000);
 }
 
 void Rope_Term(EftTask *task) {
@@ -322,7 +322,7 @@ void Rope_Update(EftTask *task) {
     ShotSlot *slot = work->param.slot;
     s32 isShown;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
     Rope_Move(work);
@@ -464,9 +464,9 @@ void Rope_UpdateNodes(s32 side, ShotNodes *nodes, RopeWork *work) {
 }
 
 f32 Rope_GetFighterSize(s32 side) {
-    f32 size = func_00207F60(side);
+    f32 size = Side_GetBodyRadius(side);
 
-    switch (func_00207EC0(side)) {
+    switch (Side_GetCharaId(side)) {
     case 0x45:
     case 0x46:
     case 0x6A:

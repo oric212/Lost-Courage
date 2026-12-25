@@ -14,9 +14,9 @@ StageFx_AddFlash = 0x001D3E80; // type:func // guess
 StageFx_LeaveTrails = 0x001D40E0; // type:func // guess
 // 0x1D43B8: the two StageFxSide: what state 2 and 3 add, and a timer.
 StageFx_UpdateSides = 0x001D43B8; // type:func // guess
-// 0x1D4518: state 2: every sixth picture func_001D7E50 at 45 and -45 degrees.
+// 0x1D4518: state 2: every sixth picture StageFx_AddWake at 45 and -45 degrees.
 StageFx_RunSide2 = 0x001D4518; // type:func // guess
-// 0x1D45B8: state 3: every fourth picture func_001D8598.
+// 0x1D45B8: state 3: every fourth picture StageFx_AddLimbDust.
 StageFx_RunSide3 = 0x001D45B8; // type:func // guess
 // 0x1D4608: a free part of listB, or NULL.
 StageFx_AllocB = 0x001D4608; // type:func // guess

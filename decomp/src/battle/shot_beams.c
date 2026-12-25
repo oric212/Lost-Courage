@@ -95,11 +95,11 @@ void HitSpark_Emit3(f32 *pos, s32 arg1);
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
-void func_00208F18(s32 side, VuMtx out, s32 node);
-s32 func_0020A758(s32 side);
-s32 func_0020AB90(s32 side);
+void Side_GetNodeMtx(s32 side, VuMtx out, s32 node);
+s32 Side_IsInHitScene(s32 side);
+s32 Side_HasBlastHit(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
-void func_0020D3B0(s32 side, f32 *dir, f32 value);
+void Side_PushModel(s32 side, f32 *dir, f32 value);
 
 void ShotBeams_AddHit(EftTask *task);
 void ShotBeams_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group);
@@ -388,7 +388,7 @@ void ShotBeams_UpdatePoint(EftTask *task) {
     if (isFired) {
         VuMtx mtx;
 
-        func_00208F18(slot->req.side, mtx, 0x36);
+        Side_GetNodeMtx(slot->req.side, mtx, 0x36);
         Vec4_Set(work->dir, -mtx[2][0], -mtx[2][1], -mtx[2][2], 1.0f);
         Vec3_Normalize(work->dir, work->dir);
         ShotBeams_AddRay(task, bits, start, mode, 1.0f, work->size, work->speed, work->dir);
@@ -512,10 +512,10 @@ void ShotBeams_Update(EftTask *task) {
     s32 isShown;
     VuVec pos;
 
-    if (func_001264F0(slot->req.side)) {
+    if (BtlScene_IsSideStopped(slot->req.side)) {
         return;
     }
-    if (func_0020AB90(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
+    if (Side_HasBlastHit(slot->req.side) && !(work->flags & FLAG_CAMERA)) {
         EftCamArg arg = { (s32)group->camFile, slot->req.side, slot->def->kind };
 
         EftCam_Start(&arg);
@@ -564,7 +564,7 @@ void ShotBeams_Update(EftTask *task) {
             VuVec push;
 
             Vec4_Scale(push, work->dir, -1.0f);
-            func_0020D3B0(slot->req.side, push, 4.0f);
+            Side_PushModel(slot->req.side, push, 4.0f);
         }
         Side_GetNodePos(slot->req.side, pos, work->fireNode);
         Vec4_Copy(work->from, pos);
@@ -606,7 +606,7 @@ void ShotBeams_Update(EftTask *task) {
     ShotFx_CheckEnd(&work->fx);
     ShotBeams_UpdateFx(slot->req.side, task, &group->fx);
     isShown = ShotFx_IsShown(&group->fx, &work->fx) != 0;
-    if (func_0020A758(slot->req.side)) {
+    if (Side_IsInHitScene(slot->req.side)) {
         ShotBeams_UpdateBlur(task);
     }
     if (isNext) {
@@ -630,7 +630,7 @@ void ShotBeams_Update(EftTask *task) {
 void ShotBeams_PostUpdate(EftTask *task) {
     ShotBeamsWork *work = task->work;
 
-    if (func_001264F0(work->slot->req.side)) {
+    if (BtlScene_IsSideStopped(work->slot->req.side)) {
         return;
     }
     work->flags &= ~FLAG_BLOCKED;

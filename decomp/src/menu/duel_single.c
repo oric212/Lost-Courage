@@ -162,8 +162,8 @@ extern s32 D_003876AC;
 s64 func_00339410(void);
 void Text_Draw(void);
 s32 Bgm_FadeOut(void);
-s32 func_0024B6C8(u32 chara); /* how many colours the player has for a character */
-s32 func_0024B7F0(s32 value);
+s32 CharaList_GetColorNum(u32 chara); /* how many colours the player has for a character */
+s32 Chara_GetHealthBonus(s32 value);
 s32 sprintf(char *dst, const char *format, ...); /* sprintf */
 
 #define IDX(side) (gSingleSelect->column[side] + gSingleSelect->row[side] * LIST_COLUMNS)
@@ -565,8 +565,8 @@ void SingleSelect_Draw(void) {
         MovieRef color;
 
         for (i = 0; i < SIDES; i++) {
-            pos[0] = func_0024B6C8(gSingleSelect->chara[i]) < 3 ? 25 : 0;
-            pos[1] = func_0024B6C8(gSingleSelect->chara[i]) < 4 ? 14 : 0;
+            pos[0] = CharaList_GetColorNum(gSingleSelect->chara[i]) < 3 ? 25 : 0;
+            pos[1] = CharaList_GetColorNum(gSingleSelect->chara[i]) < 4 ? 14 : 0;
             movie = &gSingleSelect->movie[4 + i];
             Movie_FindClip(movie, "mc_select_color_on", &color);
             Movie_SetClipPos(movie, &color, pos[0] + gSingleSelect->color[i] % COLOR_COLUMNS * 50,
@@ -577,7 +577,7 @@ void SingleSelect_Draw(void) {
                 Movie_FindClip(movie, name, &color);
                 Movie_SetClipRect(movie, &color, &rects[j]);
                 Movie_SetClipPos(movie, &color, pos[0], pos[1]);
-                if (j < func_0024B6C8(gSingleSelect->chara[i])) {
+                if (j < CharaList_GetColorNum(gSingleSelect->chara[i])) {
                     Movie_ChangeClip(movie, &color, MOVIE_CLIP_SHOW);
                 } else {
                     Movie_ChangeClip(movie, &color, MOVIE_CLIP_HIDE);
@@ -730,7 +730,7 @@ void SingleSelect_Leave(void) {
         gSingleSelect->turn = 1;               \
     }
 
-#define COLOR_NUM() func_0024B6C8(gSingleSelect->chara[SIDE])
+#define COLOR_NUM() CharaList_GetColorNum(gSingleSelect->chara[SIDE])
 
 /* The colour chosen last, if this character has it. */
 #define SET_COLOR()                         \
@@ -1240,7 +1240,7 @@ s32 SingleSelect_Run(s32 part) {
                                 gSingleSelect->chara[j] =
                                     gSingleSelect->list[j][idx].list[rand() % gSingleSelect->list[j][idx].num];
                             }
-                            gSingleSelect->color[j] = rand() % func_0024B6C8(gSingleSelect->chara[j]);
+                            gSingleSelect->color[j] = rand() % CharaList_GetColorNum(gSingleSelect->chara[j]);
                         }
                     }
                     DUEL->idx[0][0] = IDX(0);
@@ -1309,7 +1309,7 @@ end:
                                             value, 20);
                     logic = gSaveData->chara[IDX(i)].unk1E;
                 }
-                health = info[gSingleSelect->chara[i]].unk0 + func_0024B7F0(value[0]);
+                health = info[gSingleSelect->chara[i]].unk0 + Chara_GetHealthBonus(value[0]);
             } else {
                 flags = 0;
                 for (k = 0; k < 8; k++) {
