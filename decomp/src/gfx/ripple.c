@@ -144,7 +144,6 @@ void Ripple_DrawDepth(Ripple *ripple, u8 isHalf, s32 side) {
 
 #define CLAMP(value, max) ((value) < 0 ? 0 : ((value) > (max) ? (max) : (value)))
 
-#ifdef NON_MATCHING
 void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
     s32 w = 512;
     s32 texW = 512;
@@ -165,11 +164,10 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
     if (isHalf) {
         texW = 256;
         cols /= 2;
-        left = side == 1 ? 256 : 0;
+        left = side == 1 ? right / 2 : 0;
         w = 256;
     }
     pkt = VifList_Begin();
-    strip = 32;
     PUT(0x1000000000000008, PKT_AD);
     PUT(0x30000, GS_TEST_1);
     PUT(0, GS_FBA_1);
@@ -178,19 +176,23 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
     PUT(0x80150, GS_FRAME_1);
     PUT(0x1310000E0, GS_ZBUF_1);
     PUT(((u64)(texW - 1) << 16) | ((u64)(texH - 1) << 48), GS_SCISSOR_1);
-    PUT(((u64)left << 4) | ((u64)right << 14) | ((u64)bottom << 34) | 0xA, GS_CLAMP_1);
+    PUT(((u64)left << 4) | ((u64)right << 14) | 0xA | ((u64)bottom << 34), GS_CLAMP_1);
     PUT(0x1000000000000002, PKT_AD);
     PUT(0x116, GS_PRIM);
     PUT(0x3F80000080808080, GS_RGBAQ_REG);
+    strip = 32;
     num = w / strip;
     step = texW / num;
     PUT((u64)num | 0x4400000000000000, PKT_UV_XYZ2);
     for (k = 0; k < num; k++) {
+        u64 y;
+
         pkt[0] = (left + k * strip) << 4;
         pkt[1] = (u64)(((k * step >> 1) << 4) + 0x6FF8) | 0x71F80000;
         pkt += 2;
+        y = (((k + 1) * step >> 1) << 4) + 0x6FF8;
         pkt[0] = (u64)((left + (k + 1) * strip) << 4) | 0x1C000000;
-        pkt[1] = (u64)((((k + 1) * step >> 1) << 4) + 0x6FF8) | 0x7FF80000;
+        pkt[1] = y | 0x7FF80000;
         pkt += 2;
     }
     PUT(0x1000000000000006, PKT_AD);
@@ -207,14 +209,14 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
         s8 *nextY = ripple->y[i + 1];
 
         PUT(0x2400000000000001, 0x10);
-        PUT(0x154, (u64)ripple->r | ((u64)0x3F800000 << 32) | (((u64)ripple->g << 8) | ((u64)ripple->b << 16))
-                       | ((u64)ripple->a << 24));
+        PUT(0x154, (u64)ripple->r | ((u64)ripple->g << 8) | ((u64)ripple->b << 16)
+                       | ((u64)ripple->a << 24) | ((u64)0x3F800000 << 32));
         PUT((u64)cols | 0x4400000000000000, PKT_UV_XYZ2);
         for (j = 0; j < cols; j++) {
             s32 u = (j * texW / (cols - 1) << 4) + *netX;
-            s32 v = (i * 224 / (rows - 1) << 4) + *netY;
+            s32 v = (texH * i / (rows - 1) << 4) + *netY;
             s32 x = j * w / (cols - 1) + left;
-            s32 y = i * 448 / (rows - 1);
+            s32 y = bottom * i / (rows - 1);
             s32 next;
 
             u = CLAMP(u, texW << 4);
@@ -223,9 +225,9 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
             pkt[1] = (u64)(((x + 0x700) << 4) - 8) | ((u64)((y << 4) + 0x71F8) << 16);
             pkt += 2;
             u = (j * texW / (cols - 1) << 4) + *nextX;
-            v = ((i + 1) * 224 / (rows - 1) << 4) + *nextY;
+            v = (texH * (i + 1) / (rows - 1) << 4) + *nextY;
             next = i + 1;
-            y = next * 448 / (rows - 1);
+            y = bottom * next / (rows - 1);
             u = CLAMP(u, texW << 4);
             v = CLAMP(v, texH << 4);
             pkt[0] = (u64)(u >> 1) | ((u64)v << 16);
@@ -245,9 +247,6 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
     PUT(0x44, GS_ALPHA_1);
     VifList_End(pkt);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/ripple", Ripple_DrawNet);
-#endif
 
 void Ripple_DrawHalf(Ripple *ripple, u8 isHalf, s32 side) {
     Ripple_UpdatePalette(ripple, isHalf, side);

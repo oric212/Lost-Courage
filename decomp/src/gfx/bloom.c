@@ -155,9 +155,11 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
         PUT(((u64)alpha << 32) | 0x64, GS_ALPHA_1);
         PUT(0, GS_TEXFLUSH);
         PUT((trailBlock | 0x4000) | TEX0_SIZE(64), GS_TEX0_1);
-        PUT(0x4400000000000001, PKT_UV_XYZ2);
-        PUT(0x40004, 0x7C007C00);
-        PUT(0x4040404, 0x84008400);
+        do {
+            PUT(0x4400000000000001, PKT_UV_XYZ2);
+            PUT(0x40004, 0x7C007C00);
+            PUT(0x4040404, 0x84008400);
+        } while (0);
     }
     if (hasColor) {
         PUT(0x1000000000000003, PKT_AD);
@@ -199,7 +201,9 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
     PUT(TEX0_SIZE(128) | 0xAE00, GS_TEX0_1);
     PUT(0x4400000000000004, PKT_UV_XYZ2);
     for (i = 0; i < 4; i++) {
-        pkt[0] = (((u64)i << 9) + 8) | 0x80000;
+        u64 u = (i * 32 << 4) + 8;
+
+        pkt[0] = u | 0x80000;
         pkt[1] = (u64)((0x780 + i * 64) << 4) | 0x78000000;
         pkt += 2;
         pkt[0] = (((u64)((i + 1) * 32) << 4) + 8) | 0x8080000;
@@ -219,7 +223,9 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
     PUT(0x8000000068, GS_ALPHA_1);
     PUT(0x4400000000000008, PKT_UV_XYZ2);
     for (i = 0; i < 8; i++) {
-        pkt[0] = (((u64)i << 9) + 8) | 0x80000;
+        u64 u = (i * 32 << 4) + 8;
+
+        pkt[0] = u | 0x80000;
         pkt[1] = (u64)((0x700 + i * 64) << 4) | 0x72000000;
         pkt += 2;
         pkt[0] = (((u64)((i + 1) * 32) << 4) + 8) | 0x10080000;

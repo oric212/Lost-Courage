@@ -1232,13 +1232,12 @@ s32 Comet_IsOff(s32 x, s32 y, s32 z) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-static __inline__ void Comet_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s64 y2, s64 x3, s64 y3, s32 z,
+static __inline__ void Comet_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 z,
                                        f32 *color, f32 s0, f32 t0, f32 s1, f32 t1, u64 tex0, s32 order,
                                        CometPart *part) {
     PacketSprite *packet;
 
-    z <<= 8;
+    z = (z >> 8) << 8;
     packet = (PacketSprite *)gPacketCur;
     gPacketCur += sizeof(PacketSprite);
     if (packet == NULL) {
@@ -1253,6 +1252,14 @@ static __inline__ void Comet_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s
     packet->b = color[2];
     packet->a = color[3];
     packet->q = 1.0f;
+    packet->vtx[0].s = s0;
+    packet->vtx[0].t = t0;
+    packet->vtx[1].s = s0;
+    packet->vtx[1].t = t1;
+    packet->vtx[2].s = s1;
+    packet->vtx[2].t = t0;
+    packet->vtx[3].s = s1;
+    packet->vtx[3].t = t1;
     packet->vtx[0].x = x0;
     packet->vtx[0].y = y0;
     packet->vtx[0].z = z;
@@ -1269,28 +1276,24 @@ static __inline__ void Comet_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s
     packet->vtx[3].y = y3;
     packet->vtx[3].z = z;
     packet->vtx[3].f = 0xFF;
-    packet->vtx[0].s = s0;
-    packet->vtx[0].t = t0;
-    packet->vtx[1].s = s0;
-    packet->vtx[1].t = t1;
-    packet->vtx[2].s = s1;
-    packet->vtx[2].t = t0;
-    packet->vtx[3].s = s1;
-    packet->vtx[3].t = t1;
     packet->tex0 = tex0;
     Packet_Add(packet, order, part->layer);
 }
 
+/*
+ * `moveX` and `moveY` are inferred: only a 0 that is shifted, and so known to the compiler late, leaves the copies of
+ * the corners that the original has. Emit_DrawSprite moves its picture by two values of that kind.
+ */
 void Comet_DrawSprite(CometWork *work, CometPart *part, f32 width, f32 height, EmitVec color, u64 tex0) {
     VuMtx m;
     VuVec aspect = { 1.0f, 1.16666667f, 1.0f, 1.0f };
+    f32 viewScale = gCamera->scale;
     VuVec pos;
     VuVec a;
     VuVec b;
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    f32 viewScale = gCamera->scale;
     s32 x;
     s32 y;
     s32 z;
@@ -1303,6 +1306,8 @@ void Comet_DrawSprite(CometWork *work, CometPart *part, f32 width, f32 height, E
     u32 h;
     u32 scale;
     s32 one = 0x1000;
+    s32 moveX = 0;
+    s32 moveY = 0;
 
     pos[0] = part->pos[0];
     pos[1] = part->pos[1];
@@ -1359,12 +1364,11 @@ void Comet_DrawSprite(CometWork *work, CometPart *part, f32 width, f32 height, E
         z = SPRITE_Z_FRONT;
         at[2] = z;
     }
-    Comet_AddSprite(x - ax, y - ay, x + bx, y + by, x - bx, y - by, x + ax, y + ay,
-                              z >> 8, &color.x, 0.0f, 0.0f, 1.0f, 1.0f, tex0, order, part);
+    Comet_AddSprite((x - ax) + (moveX << 4), (y - ay) + (moveY << 4), (x + bx) + (moveX << 4),
+                    (y + by) + (moveY << 4), (x - bx) + (moveX << 4), (y - by) + (moveY << 4),
+                    (x + ax) + (moveX << 4), (y + ay) + (moveY << 4), z, &color.x, 0.0f,
+                    0.0f, 1.0f, 1.0f, tex0, order, part);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/comet", Comet_DrawSprite);
-#endif
 
 void Comet_DrawTailSquares(CometWork *work, CometParam *param, CometPart *part) {
     VuVec color;

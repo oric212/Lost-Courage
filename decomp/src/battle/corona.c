@@ -999,14 +999,16 @@ s32 Corona_IsOff(s32 x, s32 y, s32 z) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-static __inline__ PacketSprite *Corona_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 z,
-                                                 f32 *color, f32 s0, f32 t0, f32 s1, f32 t1, u64 tex0) {
-    PacketSprite *packet = (PacketSprite *)gPacketCur;
+static __inline__ void Corona_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 z,
+                                        f32 *color, f32 s0, f32 t0, f32 s1, f32 t1, u64 tex0, s32 order,
+                                        CoronaPart *part) {
+    PacketSprite *packet;
 
+    z = (z >> 8) << 8;
+    packet = (PacketSprite *)gPacketCur;
     gPacketCur += sizeof(PacketSprite);
     if (packet == NULL) {
-        return NULL;
+        return;
     }
     packet->prim = 0x54;
     packet->tag = PACKET_TAG(7);
@@ -1017,22 +1019,6 @@ static __inline__ PacketSprite *Corona_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1,
     packet->b = color[2];
     packet->a = color[3];
     packet->q = 1.0f;
-    packet->vtx[0].x = x0;
-    packet->vtx[0].y = y0;
-    packet->vtx[0].z = z << 8;
-    packet->vtx[0].f = 0xFF;
-    packet->vtx[1].x = x1;
-    packet->vtx[1].y = y1;
-    packet->vtx[1].z = z << 8;
-    packet->vtx[1].f = 0xFF;
-    packet->vtx[2].x = x2;
-    packet->vtx[2].y = y2;
-    packet->vtx[2].z = z << 8;
-    packet->vtx[2].f = 0xFF;
-    packet->vtx[3].x = x3;
-    packet->vtx[3].y = y3;
-    packet->vtx[3].z = z << 8;
-    packet->vtx[3].f = 0xFF;
     packet->vtx[0].s = s0;
     packet->vtx[0].t = t0;
     packet->vtx[1].s = s0;
@@ -1041,20 +1027,41 @@ static __inline__ PacketSprite *Corona_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1,
     packet->vtx[2].t = t0;
     packet->vtx[3].s = s1;
     packet->vtx[3].t = t1;
+    packet->vtx[0].x = x0;
+    packet->vtx[0].y = y0;
+    packet->vtx[0].z = z;
+    packet->vtx[0].f = 0xFF;
+    packet->vtx[1].x = x1;
+    packet->vtx[1].y = y1;
+    packet->vtx[1].z = z;
+    packet->vtx[1].f = 0xFF;
+    packet->vtx[2].x = x2;
+    packet->vtx[2].y = y2;
+    packet->vtx[2].z = z;
+    packet->vtx[2].f = 0xFF;
+    packet->vtx[3].x = x3;
+    packet->vtx[3].y = y3;
+    packet->vtx[3].z = z;
+    packet->vtx[3].f = 0xFF;
     packet->tex0 = tex0;
-    return packet;
+    Packet_Add(packet, order, part->layer);
 }
 
+/*
+ * `moveX` and `moveY` are inferred: only a 0 that is shifted, and so known to the compiler late, leaves the copies of
+ * the corners that the original has. Emit_DrawSprite moves its picture by two values of that kind.
+ * `zoom` is inferred as well: a constant that is made a whole number at run time gives the registers of `part` and `ax`.
+ */
 void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height, EmitVec color, u64 tex0) {
     VuMtx m;
     VuVec aspect = { 1.0f, 1.16666667f, 1.0f, 1.0f };
+    f32 viewScale = gCamera->scale;
     VuVec pos;
     VuVec a;
     VuVec b;
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    f32 viewScale = gCamera->scale;
     f32 roll;
     s32 x;
     s32 y;
@@ -1063,12 +1070,14 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     s32 ay;
     s32 bx;
     s32 by;
-    PacketSprite *packet;
     s32 order;
     u32 w;
     u32 h;
     u32 scale;
-    s32 one = 0x1000;
+    f32 zoom = 1.0f;
+    u32 one;
+    s32 moveX = 0;
+    s32 moveY = 0;
 
     pos[0] = part->pos[0];
     pos[1] = part->pos[1];
@@ -1076,6 +1085,7 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     pos[3] = 1.0f;
     func_00312F18(at, gCamera->toScreen, pos, 1);
     order = at[2] >> 8;
+    one = zoom * 4096.0f;
     w = width * 32.0f;
     h = height * 32.0f;
     scale = viewScale * one / at[3];
@@ -1084,6 +1094,7 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     if (w < 2 || h < 2) {
         return;
     }
+    roll = part->roll;
     cornerA[0] = w;
     cornerA[1] = h;
     cornerA[2] = 0;
@@ -1092,7 +1103,6 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
     cornerB[1] = h;
     cornerB[2] = 0;
     cornerB[3] = 1;
-    roll = part->roll;
     func_00312730(a, cornerA);
     func_00312730(b, cornerB);
     sceVu0UnitMatrix(m);
@@ -1126,15 +1136,11 @@ void Corona_DrawSprite(CoronaWork *work, CoronaPart *part, f32 width, f32 height
         z = SPRITE_Z_FRONT;
         at[2] = z;
     }
-    packet = Corona_AddSprite(x - ax, y - ay, x + bx, y + by, x - bx, y - by, x + ax, y + ay,
-                              z >> 8, &color.x, part->uv[0], part->uv[2], part->uv[1], part->uv[3], tex0);
-    if (packet != NULL) {
-        Packet_Add(packet, order, part->layer);
-    }
+    Corona_AddSprite((x - ax) + (moveX << 4), (y - ay) + (moveY << 4), (x + bx) + (moveX << 4),
+                     (y + by) + (moveY << 4), (x - bx) + (moveX << 4), (y - by) + (moveY << 4),
+                     (x + ax) + (moveX << 4), (y + ay) + (moveY << 4), z, &color.x, part->uv[0],
+                     part->uv[2], part->uv[1], part->uv[3], tex0, order, part);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/corona", Corona_DrawSprite);
-#endif
 
 void Corona_DrawSquares(CoronaWork *work, CoronaParam *param) {
     CoronaPart *part;

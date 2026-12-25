@@ -192,7 +192,6 @@ static __inline__ s32 Storm_IsOnScreen(s32 *pos) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 #define SET_REG(i, r, v) \
     packet->reg[i].reg = r; \
     packet->reg[i].value = v
@@ -254,8 +253,10 @@ void Bolt_Draw(Bolt *bolt) {
         }
         if (bolt->isAlone) {
             PacketBolt *p = (PacketBolt *)gPacketCur;
+            u64 *st1;
 
             gPacketCur += 0xA0;
+            st1 = &p->reg[6].value;
             packet = p;
             packet->tag = PACKET_TAG(9);
             packet->gifTag = 0x1000000000008008;
@@ -266,11 +267,14 @@ void Bolt_Draw(Bolt *bolt) {
             SET_REG(3, GS_ST, ST_BITS(0));
             SET_REG(4, GS_XYZF2, POS_BITS(out[2], out[2]));
             SET_REG(5, GS_RGBAQ, color);
-            SET_REG(6, GS_ST, ST_BITS(1));
+            packet->reg[6].reg = GS_ST;
+            *st1 = ST_BITS(1);
             SET_REG(7, GS_XYZF2, POS_BITS(out[3], out[3]));
             Packet_Add(p, out[0][2] >> 8, 1);
+            packet = NULL; /* has no effect, but without it the compiler makes one of `p` and `packet` */
         } else {
-            packet = (PacketBolt *)gPacketCur;
+            PacketBolt *packet = (PacketBolt *)gPacketCur;
+
             gPacketCur += 0x110;
             packet->tag = PACKET_TAG(16);
             packet->gifTag = 0x100000000000800F;
@@ -294,9 +298,6 @@ void Bolt_Draw(Bolt *bolt) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/storm", Bolt_Draw);
-#endif
 
 void Storm_Draw(EftTask *task) {
     Bolt_Draw(gStorm->bolt);

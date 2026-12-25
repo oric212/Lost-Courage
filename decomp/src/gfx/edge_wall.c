@@ -161,7 +161,6 @@ void EdgeWall_Track(EdgeWall *edge, s32 *side) {
     edge->angle = atan2f(dir[0], dir[2]);
 }
 
-#ifdef NON_MATCHING
 /* Places the wall's corners and gives them their colours. */
 void EdgeWall_Build(EdgeWall *edge, s32 *side) {
     VuVec diff;
@@ -182,7 +181,6 @@ void EdgeWall_Build(EdgeWall *edge, s32 *side) {
     s32 i;
     s32 j;
     s32 k;
-    s16 *num;
 
     wall->center[0] = sinf(edge->angle) * edge->radius;
     wall->center[1] = edge->pos[1];
@@ -261,12 +259,11 @@ void EdgeWall_Build(EdgeWall *edge, s32 *side) {
             }
         }
     }
-    num = &wall->quadNum;
-    *num = ((s32)wall->cols - 1) * ((s32)wall->rows - 1);
+    wall->quadNum = ((s32)wall->cols - 1) * ((s32)wall->rows - 1);
     idx.v[0] = 0;
     idx.v[1] = 1;
     idx.v[2] = (s32)wall->cols;
-    idx.v[3] = (s32)wall->cols + 1;
+    idx.v[3] = idx.v[2] + 1;
     col = 0;
     for (k = 0; k < wall->quadNum; k++) {
         quad = &wall->quad[k];
@@ -293,10 +290,9 @@ void EdgeWall_Build(EdgeWall *edge, s32 *side) {
         Vec3_Cross(quad->normal, b, a);
         Vec3_Normalize(quad->normal, quad->normal);
     }
+    /* Has no effect; but because of it the compiler takes `wall` for a pointer to anywhere, the stack too. */
+    wall = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/edge_wall", EdgeWall_Build);
-#endif
 
 /* One register write as a packet of its own. */
 #define PACKET_ADD_REG(packet, regValue, regNum, z, layer) \

@@ -243,17 +243,12 @@ s32 Glow_IsOff(s32 x, s32 y, s32 z) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-/*
- * 172 of 394 instructions, as in Swarm_DrawSprite, Comet_DrawSprite and Corona_DrawSprite. The original copies the
- * eight corner coordinates into registers of their own in front of the test of the packet. As `s32` parameters the
- * copies are dropped (the compiler's gcse pass propagates them), as `s64` they stay but each needs an `andi`.
- */
-static __inline__ void Glow_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s64 y2, s64 x3, s64 y3, s32 z,
-                                      f32 *color, f32 s0, f32 t0, f32 s1, f32 t1, u64 tex0, s32 order, GlowDesc *desc) {
+static __inline__ void Glow_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 z,
+                                      f32 *color, f32 s0, f32 t0, f32 s1, f32 t1, u64 tex0, s32 order,
+                                      GlowDesc *desc) {
     PacketSprite *packet;
 
-    z <<= 8;
+    z = (z >> 8) << 8;
     packet = (PacketSprite *)gPacketCur;
     gPacketCur += sizeof(PacketSprite);
     if (packet == NULL) {
@@ -268,6 +263,14 @@ static __inline__ void Glow_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s6
     packet->b = color[2];
     packet->a = color[3];
     packet->q = 1.0f;
+    packet->vtx[0].s = s0;
+    packet->vtx[0].t = t0;
+    packet->vtx[1].s = s0;
+    packet->vtx[1].t = t1;
+    packet->vtx[2].s = s1;
+    packet->vtx[2].t = t0;
+    packet->vtx[3].s = s1;
+    packet->vtx[3].t = t1;
     packet->vtx[0].x = x0;
     packet->vtx[0].y = y0;
     packet->vtx[0].z = z;
@@ -284,30 +287,26 @@ static __inline__ void Glow_AddSprite(s64 x0, s64 y0, s64 x1, s64 y1, s64 x2, s6
     packet->vtx[3].y = y3;
     packet->vtx[3].z = z;
     packet->vtx[3].f = 0xFF;
-    packet->vtx[0].s = s0;
-    packet->vtx[0].t = t0;
-    packet->vtx[1].s = s0;
-    packet->vtx[1].t = t1;
-    packet->vtx[2].s = s1;
-    packet->vtx[2].t = t0;
-    packet->vtx[3].s = s1;
-    packet->vtx[3].t = t1;
     packet->tex0 = tex0;
     Packet_Add(packet, order, desc->layer);
 }
 
+/*
+ * `moveX` and `moveY` are inferred: only a 0 that is shifted, and so known to the compiler late, leaves the copies of
+ * the corners that the original has. Emit_DrawSprite moves its picture by two values of that kind.
+ */
 void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 tex0) {
     VuMtx m;
+    GlowWork *work = task->work;
+    GlowDesc *desc = work->param.desc;
     VuVec aspect = { 1.0f, 1.16666667f, 1.0f, 1.0f };
+    f32 viewScale = gCamera->scale;
     VuVec pos;
     VuVec a;
     VuVec b;
     s32 at[4];
     s32 cornerA[4];
     s32 cornerB[4];
-    GlowWork *work = task->work;
-    GlowDesc *desc = work->param.desc;
-    f32 viewScale = gCamera->scale;
     f32 roll;
     s32 x;
     s32 y;
@@ -321,6 +320,8 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
     u32 h;
     u32 scale;
     s32 one = 0x1000;
+    s32 moveX = 0;
+    s32 moveY = 0;
 
     pos[0] = work->param.pos[0];
     pos[1] = work->param.pos[1];
@@ -336,6 +337,7 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
     if (w < 2 || h < 2) {
         return;
     }
+    roll = work->roll;
     cornerA[0] = w;
     cornerA[1] = h;
     cornerA[2] = 0;
@@ -344,7 +346,6 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
     cornerB[1] = h;
     cornerB[2] = 0;
     cornerB[3] = 1;
-    roll = work->roll;
     func_00312730(a, cornerA);
     func_00312730(b, cornerB);
     sceVu0UnitMatrix(m);
@@ -378,13 +379,11 @@ void Glow_DrawSprite(EftTask *task, EmitVec color, f32 width, f32 height, u64 te
         z = SPRITE_Z_FRONT;
         at[2] = z;
     }
-    Glow_AddSprite(x - ax, y - ay, x + bx, y + by, x - bx, y - by, x + ax, y + ay, z >> 8, &color.x, work->uv[0],
+    Glow_AddSprite((x - ax) + (moveX << 4), (y - ay) + (moveY << 4), (x + bx) + (moveX << 4),
+                   (y + by) + (moveY << 4), (x - bx) + (moveX << 4), (y - by) + (moveY << 4),
+                   (x + ax) + (moveX << 4), (y + ay) + (moveY << 4), z, &color.x, work->uv[0],
                    work->uv[2], work->uv[1], work->uv[3], tex0, order, desc);
 }
-
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/glow", Glow_DrawSprite);
-#endif
 
 #define SET_VTX_COLOR(i) \
     { \

@@ -229,6 +229,8 @@ The same instructions, but two values have each other's register.
 - The constant 1 of a bit test in a variable of its own, `s32 hit = 1; isHit = result & hit;` (`RushBall_PostUpdate`), or a 1.0 that goes through one, `f32 on = 1.0f; isFront = on;` (`Emit_DrawSprites`).
 - Two saved registers with the same uses and length: join or split a `pkt += 2` that stands behind two arms (`ShockWave_CopyScreen`).
 - A light or pointer that both arms of the last `if` set: write it in both (`HudKi_Update`).
+- A copy of a pointer vanishes that the original keeps: a dead assignment after its last use, `packet = NULL`, makes the variable outlive the block (`Bolt_Draw`). It does nothing in C, so try natural forms first.
+- `x + (zero << 4)` with a local `zero = 0` is only folded in the last pass and leaves a plain copy of the register (`Glow_DrawSprite` and its kin).
 
 ## Constants
 
@@ -318,6 +320,7 @@ Floats, rounding, division, the order of terms.
 - A limit written as a macro that repeats its argument, `(x) < 0 ? 0 : ((x) > 0xFF ? 0xFF : (x))`, matches where a variable or an inline function does not (`movie_draw.c`).
 - A second `mult` with exchanged operands: the source writes the product twice in different order, `(row + 1) * height` and `height * row` (`Menu_DrawPart`).
 - A 64-bit word of several fields that is put together in steps, `tex0 = a; tex0 |= b; tex0 |= c;`, is scheduled differently from one expression (`Menu_DrawPart`).
+- `mult` where a literal gives shifts: the size is a variable, `bottom * i`. `cond ? right / 2 : 0` with a variable puts the 0 into a register in front of `movn` (`Ripple_DrawNet`).
 
 ## Addresses, pointers and arrays
 
@@ -377,6 +380,7 @@ Floats, rounding, division, the order of terms.
 - An address that is calculated twice: two pointers to the same place, the second used from the middle on (`Thrown_Init`), or the field read again (`ArcFx_Jump`).
 - A pointer set to NULL and then set again (`Rope_PlaceModel`).
 - `base + 8` in a register of its own, then the offsets 1792 and 1796 from it: an array `s32 [n][2]`; with a structure the second number gets `base + 12` (`HudBlast_Update`).
+- Values on the stack are read again after a store through a pointer: the pointer is assigned twice, even if the second time is dead, and the compiler no longer knows where it points (`EdgeWall_Build`).
 
 ## Bits, bytes and 64-bit values
 
@@ -416,6 +420,8 @@ Floats, rounding, division, the order of terms.
 - Two `andi` of one word stay apart when each test has its own `continue`.
 - Two halves joined with `daddu` instead of `or`: `lo + ((u64)hi << 32)` (`scene_model.c`).
 - `x & (1 << n)` becomes `srav`, `andi 1`; with `s32 bit = 1 << n;` it stays `sllv`, `and`.
+- The order in an `a | b | c` chain decides which known parts are joined, and with that the registers of the whole function.
+- `u64 y = expr; y | K` uses the register again; `(u64)(expr) | K` takes a new one (`Ripple_DrawNet`).
 
 ## Calls, parameters and results
 
@@ -469,6 +475,7 @@ Order of arguments, prototypes, tail calls.
 - Ordinary calls with a shared end where ours jumps with `j`: declare the function `s32` without a `return` (`StageSelect_Control`).
 - A last call stays `jal`: an early `return;` in front of the last `if` (`TourTable_DecideLast`). `return -1; end: return ret;` with `goto end` in `ItemFusion_FindResult`.
 - A wrong return type in a prototype, `void` where the function returns `s32`, changes the order of the instructions in front of the call and the registers (`ModelTest_Load`, `Battle_CheckSwitchMember`: `TaskQueue_Add`; `StgCol_MoveFighter`: `StageObj_Break`). Compare every prototype of a function that resists with the definition.
+- Values read from the stack stay in registers over a call of a small test function: it has `__attribute__((const))` (`Streak_IsOff`).
 
 ## Structures and the stack
 
@@ -535,6 +542,7 @@ Stores, loads and delay slots that stand elsewhere.
 - `li v0,1` stands early and is stored at once: the variable is set twice in the function, `on = 0` at the top and `on = 1` later (`ShotSweep_AddMark`, `ShotOrbit_AddBurst`).
 - A constant that is loaded before a copy or a loop: it sits in a variable that is set at its declaration (`ArcFx_Init`, `CharaBurst_Start`, `StageFx_AddColorBurst`).
 - Two neighbouring stores exchanged: `a = b = value` puts the store of `b` there (`Fighter_Restart`).
+- `do { } while (0)` round some statements keeps the scheduler from moving others across them.
 
 ## Packets for the graphics chip
 

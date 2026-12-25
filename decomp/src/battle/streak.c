@@ -356,6 +356,8 @@ void Streak_MoveGlows(StreakDesc *desc, StreakWork *work, StreakParam *param) {
     }
 }
 
+/* `const`: Streak_DrawGlows keeps what it has read from the stack in registers over the calls. */
+s32 Streak_IsOff(s32 x, s32 y, s32 z) __attribute__((const));
 s32 Streak_IsOff(s32 x, s32 y, s32 z) {
     if (z <= 0) {
         return 1;
@@ -375,52 +377,6 @@ s32 Streak_IsOff(s32 x, s32 y, s32 z) {
     return 0;
 }
 
-/* Registers, and a few constants that are taken out of the loop; like Corona_DrawSprite. */
-#ifdef NON_MATCHING
-static __inline__ PacketSprite *Streak_AddSprite(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 z,
-                                                 StreakPart *part, f32 s0, f32 t0, f32 s1, f32 t1) {
-    PacketSprite *packet = (PacketSprite *)gPacketCur;
-
-    gPacketCur += sizeof(PacketSprite);
-    if (packet == NULL) {
-        return NULL;
-    }
-    packet->prim = 0x54;
-    packet->tag = PACKET_TAG(7);
-    packet->gifTag = PACKET_GIF_TRI;
-    packet->gifRegs = PACKET_SPRITE_REGS;
-    packet->r = part->color[0];
-    packet->g = part->color[1];
-    packet->b = part->color[2];
-    packet->a = part->color[3];
-    packet->q = 1.0f;
-    packet->vtx[0].x = x0;
-    packet->vtx[0].y = y0;
-    packet->vtx[0].z = z << 8;
-    packet->vtx[0].f = 0xFF;
-    packet->vtx[1].x = x1;
-    packet->vtx[1].y = y1;
-    packet->vtx[1].z = z << 8;
-    packet->vtx[1].f = 0xFF;
-    packet->vtx[2].x = x2;
-    packet->vtx[2].y = y2;
-    packet->vtx[2].z = z << 8;
-    packet->vtx[2].f = 0xFF;
-    packet->vtx[3].x = x3;
-    packet->vtx[3].y = y3;
-    packet->vtx[3].z = z << 8;
-    packet->vtx[3].f = 0xFF;
-    packet->vtx[0].s = s0;
-    packet->vtx[0].t = t0;
-    packet->vtx[1].s = s0;
-    packet->vtx[1].t = t1;
-    packet->vtx[2].s = s1;
-    packet->vtx[2].t = t0;
-    packet->vtx[3].s = s1;
-    packet->vtx[3].t = t1;
-    return packet;
-}
-
 void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
     VuMtx m;
     VuVec aspect = { 1.0f, 1.16666667f, 1.0f, 1.0f };
@@ -432,8 +388,9 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
     EmitPos cornerB;
     f32 viewScale = gCamera->scale;
     StreakPart *part;
-    PacketSprite *packet;
+    StreakPart **link;
     s32 order;
+    s32 one;
     s32 isOn;
     u32 w;
     u32 h;
@@ -441,16 +398,18 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
 
     func_00312F18(&at.x, gCamera->toScreen, param->pos, 1);
     order = at.z >> 8;
-    for (part = work->first; part != NULL; part = part->next) {
-        Vec3_Add(part->world, part->pos, param->pos);
+    for (link = &work->first; *link != NULL; link = &part->next) {
+        part = *link;
+        Vec3_Add(part->world, param->pos, part->pos);
         part->world[3] = 1.0f;
         isOn = 1;
+        one = 0x1000;
         Vec3_Copy(pos, part->world);
         pos[3] = 1.0f;
         func_00312F18(&at.x, gCamera->toScreen, pos, 1);
         w = part->width * 32.0f;
         h = part->width * 32.0f;
-        scale = 4096.0f * viewScale / at.w;
+        scale = one * viewScale / at.w;
         w = w * scale >> 12;
         h = h * scale >> 12;
         if (w < 2 || h < 2) {
@@ -475,31 +434,71 @@ void Streak_DrawGlows(StreakWork *work, StreakParam *param) {
             func_00312668(b, b, aspect);
             func_00312710(&cornerA.x, a);
             func_00312710(&cornerB.x, b);
-            if (Streak_IsOff(at.x - cornerA.x, at.y - cornerA.y, at.z)) {
-                isOn = 0;
-            } else if (Streak_IsOff(at.x + cornerB.x, at.y + cornerB.y, at.z)) {
-                isOn = 0;
-            } else if (Streak_IsOff(at.x - cornerB.x, at.y - cornerB.y, at.z)) {
-                isOn = 0;
-            } else if (Streak_IsOff(at.x + cornerA.x, at.y + cornerA.y, at.z)) {
+            if (Streak_IsOff(at.x - cornerA.x, at.y - cornerA.y, at.z) ||
+                Streak_IsOff(at.x + cornerB.x, at.y + cornerB.y, at.z) ||
+                Streak_IsOff(at.x - cornerB.x, at.y - cornerB.y, at.z) ||
+                Streak_IsOff(at.x + cornerA.x, at.y + cornerA.y, at.z)) {
                 isOn = 0;
             }
             if (isOn) {
-                packet = Streak_AddSprite(at.x - cornerA.x, at.y - cornerA.y, at.x + cornerB.x, at.y + cornerB.y,
-                                          at.x - cornerB.x, at.y - cornerB.y, at.x + cornerA.x, at.y + cornerA.y,
-                                          at.z >> 8, part, 0.0f, 0.0f, 1.0f, 1.0f);
+                s32 x0 = at.x - cornerA.x;
+                s32 y0 = at.y - cornerA.y;
+                s32 x1 = at.x + cornerB.x;
+                s32 y1 = at.y + cornerB.y;
+                s32 x2 = at.x - cornerB.x;
+                s32 y2 = at.y - cornerB.y;
+                s32 x3 = at.x + cornerA.x;
+                s32 y3 = at.y + cornerA.y;
+                s32 z = (at.z >> 8) << 8;
+                f32 s0 = 0.0f;
+                f32 t0 = 0.0f;
+                f32 s1 = 1.0f;
+                f32 t1 = 1.0f;
+                PacketSprite *packet = (PacketSprite *)gPacketCur;
+
+                gPacketCur += sizeof(PacketSprite);
                 if (packet == NULL) {
                     return;
                 }
+                packet->prim = 0x54;
+                packet->tag = PACKET_TAG(7);
+                packet->gifTag = PACKET_GIF_TRI;
+                packet->gifRegs = PACKET_SPRITE_REGS;
+                packet->r = part->color[0];
+                packet->g = part->color[1];
+                packet->b = part->color[2];
+                packet->a = part->color[3];
+                packet->q = 1.0f;
+                packet->vtx[0].s = s0;
+                packet->vtx[0].t = t0;
+                packet->vtx[1].s = s0;
+                packet->vtx[1].t = t1;
+                packet->vtx[2].s = s1;
+                packet->vtx[2].t = t0;
+                packet->vtx[3].s = s1;
+                packet->vtx[3].t = t1;
+                packet->vtx[0].x = x0;
+                packet->vtx[0].y = y0;
+                packet->vtx[0].z = z;
+                packet->vtx[0].f = 0xFF;
+                packet->vtx[1].x = x1;
+                packet->vtx[1].y = y1;
+                packet->vtx[1].z = z;
+                packet->vtx[1].f = 0xFF;
+                packet->vtx[2].x = x2;
+                packet->vtx[2].y = y2;
+                packet->vtx[2].z = z;
+                packet->vtx[2].f = 0xFF;
+                packet->vtx[3].x = x3;
+                packet->vtx[3].y = y3;
+                packet->vtx[3].z = z;
+                packet->vtx[3].f = 0xFF;
                 packet->tex0 = work->tex0[0];
                 Packet_Add(packet, order, part->layer);
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/streak", Streak_DrawGlows);
-#endif
 
 s32 Streak_AddStreak(StreakRow *row, EmitColor *color, StreakWork *work, StreakParam *param, f32 angle, s32 idx) {
     StreakPart *part = StreakPart_Add(work);
@@ -666,41 +665,50 @@ void Streak_MakeMtx(VuMtx out, f32 *dir, f32 *side, f32 *pos) {
 }
 
 /* The original enters the loop over the corners in its middle, at the test of `i`. */
-#ifdef NON_MATCHING
-static __inline__ s32 Streak_IsPosOff(EmitPos *pos) {
-    if ((u32)pos->x > SCREEN_MAX || (u32)pos->y > SCREEN_MAX || pos->z < 0) {
-        return 1;
-    }
-    return 0;
-}
+/* A position on the screen. */
+typedef struct {
+    s32 at[3];
+    s32 w;
+} StreakPos;
 
 void Streak_DrawStreaks(StreakWork *work, StreakParam *param) {
     VuMtx mtx;
     VuVec pos;
     EmitCorner stq[4];
-    EmitPos screen[4];
+    StreakPos screen[4];
     s32 color[4];
     StreakPart *part;
+    StreakPart **link;
     PacketQuad *packet;
     s32 isOff;
     s32 z;
     s32 i;
     f32 q;
 
-    for (part = work->first; part != NULL; part = part->next) {
+    for (link = &work->first; *link != NULL; link = &part->next) {
+        part = *link;
         Streak_MakeMtx(mtx, part->dir, part->side, param->pos);
         isOff = 0;
-        for (i = 0; i < 4 && !isOff; i++) {
+        for (i = 0; i < 4; i++) {
             Mtx_MulVec4(pos, mtx, &part->quad[i].x);
-            PROJECT_POINT(&screen[i].x, pos, 1);
-            isOff = Streak_IsPosOff(&screen[i]);
-            if (!isOff) {
-                q = 1.0f / screen[i].w;
-                if (part->flags & PART_MIRRORED) {
-                    Vec3_Scale(&stq[i].x, gStreak->shape->stMirrored[i], q);
-                } else {
-                    Vec3_Scale(&stq[i].x, gStreak->shape->st[i], q);
-                }
+            PROJECT_POINT(screen[i].at, pos, 1);
+            if ((u32)screen[i].at[0] > SCREEN_MAX) {
+                isOff = 1;
+                break;
+            }
+            if ((u32)screen[i].at[1] > SCREEN_MAX) {
+                isOff = 1;
+                break;
+            }
+            if (screen[i].at[2] < 0) {
+                isOff = 1;
+                break;
+            }
+            q = 1.0f / screen[i].w;
+            if (part->flags & PART_MIRRORED) {
+                Vec3_Scale(&stq[i].x, gStreak->shape->stMirrored[i], q);
+            } else {
+                Vec3_Scale(&stq[i].x, gStreak->shape->st[i], q);
             }
         }
         if (isOff) {
@@ -744,30 +752,27 @@ void Streak_DrawStreaks(StreakWork *work, StreakParam *param) {
         packet->vtx[2].t = stq[2].y;
         packet->vtx[3].s = stq[3].x;
         packet->vtx[3].t = stq[3].y;
-        packet->vtx[0].x = screen[0].x;
-        packet->vtx[0].y = screen[0].y;
-        packet->vtx[0].z = screen[0].z;
+        packet->vtx[0].x = screen[0].at[0];
+        packet->vtx[0].y = screen[0].at[1];
+        packet->vtx[0].z = screen[0].at[2];
         packet->vtx[0].f = 0xFF;
-        packet->vtx[1].x = screen[1].x;
-        packet->vtx[1].y = screen[1].y;
-        packet->vtx[1].z = screen[1].z;
+        packet->vtx[1].x = screen[1].at[0];
+        packet->vtx[1].y = screen[1].at[1];
+        packet->vtx[1].z = screen[1].at[2];
         packet->vtx[1].f = 0xFF;
-        packet->vtx[2].x = screen[2].x;
-        packet->vtx[2].y = screen[2].y;
-        packet->vtx[2].z = screen[2].z;
+        packet->vtx[2].x = screen[2].at[0];
+        packet->vtx[2].y = screen[2].at[1];
+        packet->vtx[2].z = screen[2].at[2];
         packet->vtx[2].f = 0xFF;
-        packet->vtx[3].x = screen[3].x;
-        packet->vtx[3].y = screen[3].y;
-        packet->vtx[3].z = screen[3].z;
+        packet->vtx[3].x = screen[3].at[0];
+        packet->vtx[3].y = screen[3].at[1];
+        packet->vtx[3].z = screen[3].at[2];
         packet->vtx[3].f = 0xFF;
         packet->tex0 = work->tex0[part->row];
-        z = (screen[0].z + screen[3].z + (screen[2].z + screen[1].z)) >> 10;
+        z = (screen[0].at[2] + screen[1].at[2] + screen[2].at[2] + screen[3].at[2]) >> 10;
         Packet_Add(packet, z, part->layer);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/streak", Streak_DrawStreaks);
-#endif
 
 s32 Streak_Begin(StreakWork *work, StreakParam *param) {
     StreakDesc *desc = param->desc;
@@ -935,8 +940,6 @@ void Streak_Reset(EftTask *task) {
     EftTask_End(task);
 }
 
-/* Matches; but a delay slot is filled differently as long as Streak_DrawStreaks comes from the assembly. */
-#ifdef NON_MATCHING
 void Streak_Draw(EftTask *task) {
     StreakWork *work = task->work;
     StreakParam *param = &work->param;
@@ -957,9 +960,6 @@ void Streak_Draw(EftTask *task) {
     }
     Vu0Cur_Pop();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/streak", Streak_Draw);
-#endif
 
 void StreakSet_Init(EftTask *task, void *param) {
     gStreak = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakSet));

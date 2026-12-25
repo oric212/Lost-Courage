@@ -12,12 +12,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Mathematics and drawing
 
-- **`Camera_MakeField`** (`src/gfx/camera.c`): 4 of 178 instructions; the first square root is in `$f1`, in the original in `$f2`. Several hundred shapes were tried.
-
-### Effects of the stages
-
-- **`Bolt_Draw`** (`src/gfx/storm.c`): 27 of 403 instructions differ. One store of the first packet goes through the pointer that the packet's address was read into, all others through its copy; the copy's register follows from that. About 200 shapes were tried.
-- **`EdgeWall_Build`** (`src/gfx/edge_wall.c`): 96 of 407 instructions, all after the number of quads is stored: the original reads it from memory again for the first loop, ours takes the register. About 1,700 shapes were tried. Its constants stay in the piece `cod/284518`.
+- **`Camera_MakeField`** (`src/gfx/camera.c`): 4 of 178 instructions; the first square root is in `$f1`, in the original in `$f2`: the compiler always merges the copy back. Several hundred shapes were tried.
 
 ### Attack kinds
 
@@ -30,14 +25,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 - **Lightning** (`src/battle/lightning.c`), about 350 shapes in all:
   - **`Bolt_SetPoints`**: 305 of 453. The sign is compared but never branched on, and the sideways and upward steps are scheduled as if a loop note stood between them; `do { } while (0)` brings its constants close. Its constants stay in the piece `cod/284A60`.
   - **`Lightning_Add`**: about 20 of 545. The original makes the address of the bolt's parameters twice, as in `ShotOrbit_AddBurst`. Its constants stand as words in the C file.
-- **`Corona_DrawSprite`** (`src/battle/corona.c`): about 165 of 393. About 160 shapes.
-  - The original copies the eight corner coordinates into registers of their own before the packet is tested; ours uses them where they are. 64-bit parameters of the inline helper bring the copies, but also an `andi` for each.
-  - `Swarm_DrawSprite` (`swarm.c`), `Comet_DrawSprite` (`comet.c`) and `Glow_DrawSprite` (`glow.c`, 172 of 394) are the same function: what matches one will match all.
 - **`HitSpark_Emit`, `HitSpark_EmitKeys`** (`src/battle/hit_spark.c`): four and five instructions, the same place in both. Of the two products `out * turnCos` and `out * turnSin` the original calculates the second one first. Writing the first one back into `out` gives that order, but then the ring's step and `out` change registers. Several hundred shapes were tried (order, reused variables, inline products).
-- **Streaks** (`src/battle/streak.c`), about 370 shapes:
-  - **`Streak_DrawStreaks`**: three tests that each end in `break`, as in `Comet_DrawRibbon`, give the original's loop. What is left: the original makes one address for `y` and `z` and another for `w`.
-  - **`Streak_DrawGlows`**: registers and constants that are taken out of the loop, as in `Corona_DrawSprite`.
-  - **`Streak_Draw`** matches, but only when `Streak_DrawStreaks` is C.
 - **`Flash_Emit`** (`src/battle/flash.c`): three instructions; the original stores the wrapped angle in both arms, ours shares the store.
 - **`Flash_AddPart`** (`src/battle/flash.c`): the saved registers of `line`, `part` and the direction are exchanged, and one address comes later.
 - **Focus lines** (`src/battle/focus_lines.c`), about 75 shapes:
@@ -45,8 +33,7 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Drawing over the whole screen
 
-- **`Bloom_Draw`** (`src/gfx/bloom.c`): 31 of 1212 instructions; three constants have each other's register. About 700 shapes were tried.
-- **`Ripple_DrawNet`** (`src/gfx/ripple.c`): 306 of 469. The packet's address is in `$t1` instead of `$t2`, and all else follows. About 270 shapes were tried.
+- **`Bloom_Draw`** (`src/gfx/bloom.c`): 20 of 1212 instructions; the constants 14, 66 and 1 have each other's register. About 1,250 shapes were tried.
 
 ### Rotations and scripts
 
