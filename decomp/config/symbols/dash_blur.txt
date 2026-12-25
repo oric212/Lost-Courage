@@ -1,0 +1,10 @@
+// dash_blur.c, 0x2824C8 to 0x283880: smears the picture along the movement of a fighter; one setting for each side.
+DashBlur_Reset = 0x002824C8; // type:func // guess
+DashBlur_Init = 0x002825E0; // type:func // guess
+DashBlur_Term = 0x00282610; // type:func // guess
+DashBlur_Draw = 0x00282640; // type:func // guess
+DashBlur_SetDir = 0x00283770; // type:func // guess
+DashBlur_SetColorMiddle = 0x002837C0; // type:func // guess
+DashBlur_SetColorRing = 0x00283800; // type:func // guess
+DashBlur_SetColorEdge = 0x00283840; // type:func // guess
+gDashBlur = 0x00387B04; // guess

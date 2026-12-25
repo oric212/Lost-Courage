@@ -91,7 +91,6 @@ s32 StageFx_AddBurst(VuPoint *pos) {
 
 /* The same in one of the colours, larger for two of the attacks. */
 /* Not matching yet: the last call takes 1.0 from the register of the loop, where the original loads it again. */
-#ifdef NON_MATCHING
 s32 StageFx_AddColorBurst(VuPoint *pos, s32 colorIdx, s32 attack) {
     f32 size0 = 2.5f;
     f32 sizeMax = 3.0f;
@@ -123,39 +122,16 @@ s32 StageFx_AddColorBurst(VuPoint *pos, s32 colorIdx, s32 attack) {
         StageFx_AddA(*pos, 0, speed * speedRate, size, 0.0f, sizeMax, angle, ANY_TURN(), 0.0f, 8.0f, 70, 1.0f, 1.0f,
                      colorIdx);
     }
+    dist = 5.0f;
     for (i = 0; i < 3; i++) {
-        f32 speed;
-        f32 angle;
-        f32 turn;
-        f32 light;
+        f32 speed = thrownSpeed + RAND() * 0.7f;
 
-        speed = thrownSpeed + RAND() * 0.7f;
-        angle = ANY_ANGLE();
-        light = 1.0f;
-        turn = ANY_TURN();
-        dist = 5.0f;
-        StageFx_AddThrownA(*pos, 0, speed, thrownSize, 0.0f, thrownSize, angle, turn, 0.1f, 0.0f, 96 - rand() % 16,
-                           dist, 0.3f, light, colorIdx);
+        StageFx_AddThrownA(*pos, 0, speed, thrownSize, 0.0f, thrownSize, ANY_ANGLE(), ANY_TURN(), 0.1f, 0.0f,
+                           96 - rand() % 16, dist, 0.3f, 1.0f, colorIdx);
     }
-    dist = 1.0f;
-    StageFx_AddFlash(*pos, 0, colorIdx, 96, dist);
+    StageFx_AddFlash(*pos, 0, colorIdx, 96, 1.0f);
     return 1;
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00385210\nD_00385210: .word 0x3E999999\n"
-        ".globl D_00385214\nD_00385214: .word 0x3FF33333\n"
-        ".globl D_00385218\nD_00385218: .word 0x3F4CCCCC\n"
-        ".globl D_0038521C\nD_0038521C: .word 0x4EFFFFFF\n"
-        ".globl D_00385220\nD_00385220: .word 0x3F333333\n"
-        ".globl D_00385224\nD_00385224: .word 0x3FA66666\n"
-        ".globl D_00385228\nD_00385228: .word 0x4EFFFFFF\n"
-        ".globl D_0038522C\nD_0038522C: .word 0x3F333333\n"
-        ".globl D_00385230\nD_00385230: .word 0x3E999999\n"
-        ".globl D_00385234\nD_00385234: .word 0x3DCCCCCC\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/stage_add", StageFx_AddColorBurst);
-#endif
 
 #define SET_ACCEL(accel, way) \
     switch (way) { \

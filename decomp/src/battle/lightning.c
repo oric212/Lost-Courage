@@ -180,7 +180,7 @@ s32 EftHeap_GetCur(void);
 void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 u, f32 v, f32 uEnd, f32 vEnd, f32 angle, s32 s, s32 t,
                    s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexEntry *tex);
 u64 EftTex_AddImage(void *entry, s32 arg1, s32 arg2);
-s32 EftTex_AddClut(void *entry);
+u64 EftTex_AddClut(void *entry);
 s32 Aura_IsShown(s32 side);
 s32 Aura_IsBurstGrowing(s32 side);
 s32 DashAura_IsShown(s32 side);
@@ -1102,7 +1102,6 @@ __asm__(".section .lit4\n"
         ".section .text\n");
 #endif
 
-#ifdef NON_MATCHING
 /* The original reads `tex0` back one instruction later. */
 void Lightning_SendTex(Lightning *work) {
     LightningTex *tex = &gLightning->tex[0];
@@ -1114,7 +1113,7 @@ void Lightning_SendTex(Lightning *work) {
     if (!tex->isSent) {
         tex->tex0 = EftTex_AddImage(&set->entry[0], 1, 0);
         clut = EftTex_AddClut(&set->entry[0]);
-        work->tex0 = ((u64)clut << 37) | tex->tex0;
+        work->tex0 = tex->tex0 | ((u64)clut << 37);
         tex->hasClut = 1;
         tex->isSent = 1;
         tex->clut = clut;
@@ -1132,9 +1131,6 @@ void Lightning_SendTex(Lightning *work) {
         work->tex0 = tex->tex0 | ((u64)clut << 37);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/lightning", Lightning_SendTex);
-#endif
 
 void Lightning_ReadFighter(Lightning *work, s32 side) {
     work->state = func_00207F88(side);
@@ -1274,7 +1270,6 @@ void LightningSet_Update(EftTask *task) {
 void LightningSet_Reset(EftTask *task) {
 }
 
-#ifdef NON_MATCHING
 /* The original sets the result before it loads the saved register. */
 s32 Lightning_Start(s32 side) {
     LightningTaskParam param;
@@ -1283,15 +1278,13 @@ s32 Lightning_Start(s32 side) {
     if (gLightning->task[side] == NULL) {
         param.side = side;
         task = EftTask_Add(gLightningGroup, &gLightningClass, &param);
-        if (task != NULL) {
-            gLightning->task[side] = task;
+        if (task == NULL) {
+            return 0;
         }
+        gLightning->task[side] = task;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/lightning", Lightning_Start);
-#endif
 
 /* Returns 0 if there is nothing to stop. */
 s32 Lightning_Stop(s32 side) {

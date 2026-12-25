@@ -12,7 +12,7 @@ typedef struct {
 
 extern u8 gBattleFlagA8;
 
-void func_00280BC0(void);
+void PostFx_Reset(void);
 
 s32 D_00387AB8 = 0;
 
@@ -25,7 +25,7 @@ void StageFile_Request(s32 id) {
 
 void StageFile_Start(void) {
     StageFile_Use();
-    func_00280BC0();
+    PostFx_Reset();
 }
 
 void StageFile_GetView(s32 idx, f32 *pos, f32 *angle) {

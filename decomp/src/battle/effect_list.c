@@ -255,24 +255,18 @@ s32 EftHit_IsStoppedByHit(Effect *effect) {
     return isStopped;
 }
 
-#ifdef NON_MATCHING
-/* 4 of 14 instructions differ: the original has the 1 to compare with in v1 and copies it to the result. */
 s32 EftHit_RearmImpact(Effect *effect) {
-    EftTask *task;
+    s32 result = 1;
 
-    if (effect->type != 1) {
-        return 1;
+    if (effect->type == result) {
+        EftTask *task = effect->task;
+
+        if (task->hit & TASK_IS_MULTI) {
+            task->hit &= ~TASK_IS_SHOWN;
+        }
     }
-    task = effect->task;
-    if (!(task->hit & TASK_IS_MULTI)) {
-        return 1;
-    }
-    task->hit &= ~TASK_IS_SHOWN;
-    return 1;
+    return (u8)result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/effect_list", EftHit_RearmImpact);
-#endif
 
 /* Two techniques of the same power meet. */
 s32 EftHit_ClashTech(Effect *a, Effect *b) {

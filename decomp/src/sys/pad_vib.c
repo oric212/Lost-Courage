@@ -4,8 +4,6 @@
 #include "sys/pad_vib.h"
 
 /* Sony's libvib; the names in the symbol files are still the addresses. */
-#define sceVibGetProfile func_00320678
-#define sceVibSetActParam func_003206F8
 
 s32 sceVibGetProfile(s32 socket, u8 *profile);
 s32 sceVibSetActParam(s32 socket, s32 profileSize, u8 *profile, s32 dataSize, u8 *data);

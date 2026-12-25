@@ -70,7 +70,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void ScreenFlash_Add(FlashParam *param);
+EftTask *ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
 s32 func_0020A758(s32 side);
@@ -151,11 +151,11 @@ void ShotCine_UpdateBlur(EftTask *task) {
         s32 b = blur * 32.0f;
         s32 c = blur * 128.0f;
 
-        func_002837C0(0, 0x80, 0x80, 0x80, (u8)a);
-        func_00283800(0, 0x80, 0x80, 0x80, (u8)b);
-        func_00283840(0, 0x80, 0x80, 0x80, (u8)c);
+        DashBlur_SetColorMiddle(0, 0x80, 0x80, 0x80, (u8)a);
+        DashBlur_SetColorRing(0, 0x80, 0x80, 0x80, (u8)b);
+        DashBlur_SetColorEdge(0, 0x80, 0x80, 0x80, (u8)c);
     }
-    func_00283770(0, work->dir, 0);
+    DashBlur_SetDir(0, work->dir, 0);
 }
 
 #ifdef NON_MATCHING

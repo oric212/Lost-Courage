@@ -64,3 +64,5 @@ sceDmaSend = 0x00312058; // type:func // guess
 // Compares the start of a font file with "Fnt4" (Font_Set), and whole vectors in CharaPose_MakeMatrix; lies in front of
 // memcpy and memset.
 memcmp = 0x00325098; // type:func
+// Between memcmp and memset; called by TourBracket_Init to copy a whole block of the save data.
+memcpy = 0x0032512C; // type:func

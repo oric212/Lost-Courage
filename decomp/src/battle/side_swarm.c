@@ -396,39 +396,31 @@ void SideSlot_Add(SideSlot **first, SideSlot **last, SideSlot *slot) {
 }
 
 /* Not matching yet: the next slot sits in $a0 in the original, here in $a2. */
-#ifdef NON_MATCHING
 void SideSlot_Remove(SideSlot **first, SideSlot **last, SideSlot *slot) {
-    SideSlot *prev;
-    SideSlot *next;
+    SideSlot *next = NULL;
+    SideSlot *prev = NULL;
 
-    if (*first != NULL) {
-        prev = slot->prev;
-        if (prev == NULL) {
-            slot = slot->next;
-            if (slot == NULL) {
-                *first = NULL;
-                *last = NULL;
-            } else {
-                *first = slot;
-                slot->prev = NULL;
-            }
+    if (*first == NULL) {
+        return;
+    }
+    if (slot->prev == NULL) {
+        if (slot->next == NULL) {
+            *first = NULL;
+            *last = NULL;
         } else {
-            next = slot->next;
-            if (next == NULL) {
-                *last = prev;
-                prev->next = NULL;
-            } else {
-                slot = next;
-                next = prev;
-                slot->prev = next;
-                next->next = slot;
-            }
+            *first = slot->next;
+            (*first)->prev = NULL;
         }
+    } else if (slot->next == NULL) {
+        *last = slot->prev;
+        (*last)->next = NULL;
+    } else {
+        next = slot->next;
+        prev = slot->prev;
+        next->prev = prev;
+        prev->next = next;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/side_swarm", SideSlot_Remove);
-#endif
 
 SideSlot *SideSlot_Take(EftTask *task, s32 side) {
     s32 i;

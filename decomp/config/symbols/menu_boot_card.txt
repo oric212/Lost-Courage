@@ -1,0 +1,7 @@
+// The first screen after the start: looks for a save on the memory card and loads it, 0x3BB2A8 to 0x3BBEF8.
+// 0x3BB480 copies what Mc_Read read to gSaveData.
+BootCard_Init = 0x003BB2A8; // type:func // guess
+BootCard_Term = 0x003BB438; // type:func // guess
+BootCard_Step = 0x003BB480; // type:func // guess
+BootCard_Run = 0x003BBD98; // type:func // guess
+gBootCard = 0x00421C00; // size:0x4 // guess

@@ -1,0 +1,12 @@
+// The options of the screen (game's unk1C 0x32; "mc_icon_screen" in the menu). Clips "mc_type_screenshot", labels "fr_type_in",
+// "fr_vibration_in", "fr_layout_in"; what is chosen goes to the save data's fields from 0x1094 on. Called by 0x3E3B98.
+OptionScreen_Say = 0x003E6848; // type:func // guess
+OptionScreen_Init = 0x003E68D0; // type:func // guess
+OptionScreen_Term = 0x003E6DC8; // type:func // guess
+OptionScreen_Draw = 0x003E6E10; // type:func // guess
+OptionScreen_Step = 0x003E7610; // type:func // guess
+OptionScreen_Control = 0x003E7738; // type:func // guess
+// 0x3E8110: steps and draws the window with message 0x23; yes sets all values to 0.
+OptionScreen_Ask = 0x003E8110; // type:func // guess
+OptionScreen_Run = 0x003E8270; // type:func // guess
+gOptionScreen = 0x004279D0; // size:0x4 // guess

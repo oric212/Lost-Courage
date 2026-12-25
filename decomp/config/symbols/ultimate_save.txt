@@ -1,0 +1,9 @@
+// Ultimate Battle, behind a course: the window that saves the game ("DBZT2" as in option_menu.c, the same states and
+// messages). Called by Ultimate_Run (0x3F9300).
+gUltimateSave = 0x0042A58C; // size:0x4 // guess
+UltimateSave_Init = 0x003FE0C0; // type:func // guess
+UltimateSave_Term = 0x003FE368; // type:func // guess
+UltimateSave_Draw = 0x003FE3B0; // type:func // guess
+UltimateSave_Step = 0x003FE428; // type:func // guess
+UltimateSave_StepWindow = 0x003FE450; // type:func // guess
+UltimateSave_Run = 0x003FF038; // type:func // guess

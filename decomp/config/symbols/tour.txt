@@ -1,0 +1,2 @@
+// Runs the screens of the tournaments by gGameWork->unk1C; called by the overlay's main function for mode 0x18.
+Tour_Run = 0x003CB1D0; // type:func // guess

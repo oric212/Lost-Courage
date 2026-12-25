@@ -118,7 +118,7 @@ void func_001EC368(EftModel *model, s32 value);
 void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
 u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
-s32 EftTex_AddClut(TexEntry *entry);
+u64 EftTex_AddClut(TexEntry *entry);
 s32 func_0020A440(s32 side); /* sees the other side */
 s32 func_0020A540(s32 side);
 f32 asinf(f32 x); /* arc sine */
@@ -164,10 +164,10 @@ void ThrownSet_Term(EftTask *task) {
     gThrown = NULL;
 }
 
-#ifdef NON_MATCHING
 /* The original keeps a second copy of the address of `param->info`. */
 void Thrown_Init(EftTask *task, void *arg) {
     ThrownParam *param = arg;
+    ThrownParam *rest;
     ThrownWork *work = task->work;
     ThrownInfo *info = &param->info;
     TexSet *tex;
@@ -195,12 +195,13 @@ void Thrown_Init(EftTask *task, void *arg) {
     work->unkC18 = param->unk7C;
     work->side = param->side;
     work->timeMax = param->info.time * 30.0f;
-    work->info = param->info;
-    work->group = param->group;
-    work->fadeInStep = work->color[3] / param->info.fadeIn;
-    work->fadeOutStep = work->color[3] / param->info.fadeOut;
+    rest = arg;
+    work->info = rest->info;
+    work->group = rest->group;
+    work->fadeInStep = work->color[3] / rest->info.fadeIn;
+    work->fadeOutStep = work->color[3] / rest->info.fadeOut;
     work->color[3] = 0.0f;
-    work->fadeOutAt = work->timeMax - param->info.fadeOut;
+    work->fadeOutAt = work->timeMax - rest->info.fadeOut;
     work->scaleStep = (info->scale[1] - info->scale[0]) / (work->timeMax * info->turnAt);
     work->scaleStep2 = (info->scale[2] - info->scale[1]) / (work->timeMax * (1.0f - info->turnAt));
     work->scale = info->scale[0];
@@ -210,21 +211,18 @@ void Thrown_Init(EftTask *task, void *arg) {
     if (work->group != NULL) {
         ShotFx_Init(work->group, &work->fx);
     }
-    if (param->nodes != NULL) {
-        work->nodes = *param->nodes;
+    if (rest->nodes != NULL) {
+        work->nodes = *rest->nodes;
     }
-    work->slot = param->slot;
-    if (param->blast != NULL) {
-        work->blast = *param->blast;
+    work->slot = rest->slot;
+    if (rest->blast != NULL) {
+        work->blast = *rest->blast;
     }
     work->flags = THROWN_READY | THROWN_CAN_HIT;
     if (work->group != NULL && work->slot != NULL) {
         work->flags = THROWN_READY | THROWN_CAN_HIT | THROWN_IS_SHOT;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/thrown", Thrown_Init);
-#endif
 
 void Thrown_Update(EftTask *task) {
     ThrownWork *work = task->work;

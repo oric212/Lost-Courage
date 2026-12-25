@@ -3,7 +3,7 @@
 
 /* A movie or clip and its frames. The tags are those of an SWF file, with other contents. */
 
-s32 func_00325830(char *out, const char *format, ...); /* sprintf */
+s32 sprintf(char *out, const char *format, ...); /* sprintf */
 
 #define TAG_END 0
 #define TAG_SHOW_FRAME 1
@@ -247,7 +247,7 @@ void MovieSprite_RunActions(MovieSprite *sprite, u8 *data, s32 *pos) {
 
                         memset(sound, 0, sizeof(sound));
                         for (i = 0; i < 5; i++) {
-                            func_00325830(sound, "se%d", i + 1);
+                            sprintf(sound, "se%d", i + 1);
                             if (func_00325B74(target, sound) == 0) {
                                 sprite->movie->flags |= MOVIE_SOUND_N(i);
                             }

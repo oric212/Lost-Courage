@@ -452,9 +452,9 @@ s32 func_00218328(Fighter *fighter) {
 
 /* Whether it comes against the ground or a wall, within this angle.
    Not matching yet: the original tests `isGround ^ 1`, here `isGround` itself (2 instructions). */
-#ifdef NON_MATCHING
 u8 func_002183F0(Fighter *fighter, u8 isGround, f32 angle) {
     VuVec normal;
+    s32 isWall = 0;
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -480,8 +480,7 @@ u8 func_002183F0(Fighter *fighter, u8 isGround, f32 angle) {
             continue;
         }
         if (normal[1] > -0.707f) {
-            s32 isWall = !isGround;
-
+            isWall = isGround != 1;
             if (!isWall) {
                 continue;
             }
@@ -499,14 +498,6 @@ u8 func_002183F0(Fighter *fighter, u8 isGround, f32 angle) {
     }
     return 0;
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00385B2C\nD_00385B2C: .word 0xBF34FDF3\n"
-        ".globl D_00385B30\nD_00385B30: .word 0xC0C90FDA\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_act", func_002183F0);
-u8 func_002183F0(Fighter *fighter, u8 isGround, f32 angle);
-#endif
 
 s32 func_00218540(Fighter *fighter, f32 angle) {
     return func_002183F0(fighter, 1, angle);

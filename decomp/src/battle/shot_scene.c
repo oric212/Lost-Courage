@@ -112,7 +112,7 @@ s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
 s32 Side_GetOther(s32 side); /* the other side */
 void func_0020D3B0(s32 side, f32 *dir, f32 value);
-void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
+void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
 
 ShotRay *ShotScene_GetFreeRay(ShotSceneWork *work);
 s32 ShotScene_UpdateRay(EftTask *task);
@@ -371,11 +371,11 @@ void ShotScene_UpdateBlur(EftTask *task) {
         s32 b = blur * 32.0f;
         s32 c = blur * 128.0f;
 
-        func_002837C0(0, 0x80, 0x80, 0x80, (u8)a);
-        func_00283800(0, 0x80, 0x80, 0x80, (u8)b);
-        func_00283840(0, 0x80, 0x80, 0x80, (u8)c);
+        DashBlur_SetColorMiddle(0, 0x80, 0x80, 0x80, (u8)a);
+        DashBlur_SetColorRing(0, 0x80, 0x80, 0x80, (u8)b);
+        DashBlur_SetColorEdge(0, 0x80, 0x80, 0x80, (u8)c);
     }
-    func_00283770(0, work->dir, 0);
+    DashBlur_SetDir(0, work->dir, 0);
 }
 
 void ShotScene_UpdateSparks(EftTask *task) {
@@ -438,10 +438,10 @@ void ShotScene_UpdateKind(EftTask *task) {
         break;
     case 0x116:
         if (Shot_TestBits(other, 0x10)) {
-            func_002822C8(0, 0, 0.1f);
+            FxFade_Start(0, 0, 0.1f);
         }
         if (Shot_TestBits(other, 0x20)) {
-            func_002822C8(0, 1, 0.2f);
+            FxFade_Start(0, 1, 0.2f);
         }
         break;
     case 0x133:

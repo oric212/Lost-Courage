@@ -3,12 +3,6 @@
 #include "sys/pad.h"
 
 /* Sony's libpad2 and libdbc; the names in the symbol files are still the addresses. */
-#define sceDbcInit func_003131B8
-#define scePad2Init func_003143B0
-#define scePad2CreateSocket func_00314458
-#define scePad2Read func_003145B8
-#define scePad2GetButtonProfile func_00314690
-#define scePad2GetState func_00314760
 
 typedef struct {
     s32 option;
@@ -27,7 +21,6 @@ s32 scePad2GetState(s32 socket);
 
 void PadVib_Init(void); /* asks both controllers for their motors */
 void PadVib_Update(void); /* moves the motors */
-
 
 s32 D_00387D58 = 1;
 

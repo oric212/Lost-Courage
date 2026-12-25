@@ -40,7 +40,7 @@ typedef struct {
 
 u8 *VifList_Begin(void); /* the place for the next packet */
 void VifList_End(u8 *end);
-void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
+void *memcpy(void *dst, void *src, u32 size); /* memcpy */
 
 /* One register write as a packet of its own. `packet` is the same variable for all packets of a function. */
 #define TRI_ADD_REG(packet, regValue, regNum, z, layer) \
@@ -167,7 +167,7 @@ void ModelTri_Write(s32 *posA, s32 *posB, s32 *posC, f32 *colorA, f32 *colorB, f
     TRI_SET_POS(tri.vtx[0], posA);
     TRI_SET_POS(tri.vtx[1], posB);
     TRI_SET_POS(tri.vtx[2], posC);
-    func_0032512C(cur, &tri.gifTag, (u16)tri.tag * 16);
+    memcpy(cur, &tri.gifTag, (u16)tri.tag * 16);
     VifList_End(cur + (u16)tri.tag * 16);
 }
 

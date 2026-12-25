@@ -7,8 +7,8 @@ Read from the executables on 2026-12-24 by static analysis. Ends are exclusive. 
 | Start | End | Functions | What | Evidence |
 | --- | --- | ---: | --- | --- |
 | 0x100000 | 0x100258 | 3 | Sony's startup code | Entry point 0x100008 |
-| 0x100258 | 0x2B2388 | 7,041 | The game's own code | All 2,981 functions that use `$gp` lie here |
-| 0x2B2388 | 0x2B30E0 | 29 | Not known: end of the game or start of CRI | No `$gp`, no strings |
+| 0x100258 | 0x2B24C8 | 7,043 | The game's own code | All 2,981 functions that use `$gp` lie here |
+| 0x2B24C8 | 0x2B30E0 | 27 | Not known: end of the game or start of CRI | No `$gp`, no strings |
 | 0x2B30E0 | about 0x30C930 | about 3,138 | CRI: Sofdec, ADXT 9.71, ADXF 7.44 and their file layers | Version and error strings |
 | about 0x30C930 | 0x33B67C | about 928 | Sony's libraries, C library, compiler runtime | Error and semaphore names, call patterns |
 | 0x33B680 | 0x33F350 | | VU1 microprograms (`.vutext`) | Section table |
@@ -19,9 +19,9 @@ Inside the game's code, 0x26BB48 to 0x2712B0 is the only run of more than 0x3000
 
 ## Menu overlay (`BIN/DBZP.BIN`)
 
-Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (476 functions, none using `$gp`), data to 0x43058F.
+Internal name `PROGRESS`. `Overlay_Load` (0x1002D8) reads it to 0x3B3100. Code runs to 0x421300 (494 functions, none using `$gp`), data to 0x43058F.
 
-It was linked from 12 source files. Each has its variables and behind them its constants, so `config/DBZP.yaml` has one data segment for each:
+It was linked from 12 files, perhaps several objects joined to one (the same text occurs again for each screen). Each has its variables and behind them its constants, so `config/DBZP.yaml` has one data segment for each:
 
 | Code | Variables | Constants |
 | --- | --- | --- |
@@ -383,6 +383,23 @@ The borders between these four are guesses, from their work variables and caller
 | 0x26A3E0 | 0x26B030 | `src/battle/chara_limb.c` |
 | 0x26B030 | 0x26BB48 | `src/battle/chara_chain_link.c` (probably the start of `chara_chain.c`) |
 
+### Drawing over the whole screen, second part
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x2806E0 | 0x280BA0 | `src/gfx/depth_tint.c` |
+| 0x280BA0 | 0x2813F0 | `src/gfx/post_fx.c` (what is drawn over the finished picture, in its order) |
+| 0x2813F0 | 0x281CA0 | `src/gfx/depth_draw.c` |
+| 0x281CA0 | 0x2824C8 | `src/gfx/fx_fade.c` |
+| 0x2824C8 | 0x283880 | `src/gfx/dash_blur.c` |
+| 0x283880 | 0x284758 | `src/gfx/shock_wave.c` |
+| 0x284758 | 0x284888 | `src/gfx/depth_near.c` |
+| 0x284888 | 0x284F88 | `src/gfx/curtain.c` (the picture gets dark or white) |
+| 0x284F88 | 0x285A18 | `src/gfx/water_warp.c` |
+| 0x285A18 | 0x285E78 | `src/gfx/depth_alpha.c` |
+| 0x285E78 | 0x287110 | `src/gfx/tex_file.c` (textures of a file made ready) |
+| 0x287110 | 0x288340 | `src/sys/password.c` (passwords for a fighter or an item) |
+
 ### Moving pictures of the menus
 
 Converted Flash movies. The borders between the movie files are guesses.
@@ -469,7 +486,56 @@ Converted Flash movies. The borders between the movie files are guesses.
 
 | Start | End | File |
 | --- | --- | --- |
-| 0x41BF08 | 0x41C8D8 | `src/menu/greeting.c` (five spoken lines, and the function that runs this mode) |
+| 0x3B3100 | 0x3B43F0 | `src/menu/main_menu.c` |
+| 0x3B43F0 | 0x3B6C30 | `src/menu/film_tex.c` (moving pictures from a film) |
+| 0x3B6C30 | 0x3B7FA8 | `src/menu/sprite_anim.c` |
+| 0x3B7FA8 | 0x3B84B8 | `src/menu/overlay_main.c` (loads the archives and runs one screen after the other) |
+| 0x3B84B8 | 0x3BB2A8 | `src/menu/title.c` |
+| 0x3BB2A8 | 0x3BBEF8 | `src/menu/boot_card.c` |
+| 0x3BBEF8 | 0x3BC460 | `src/menu/boot_logo.c` |
+| 0x3BC460 | 0x3BC6A0 | `src/menu/pad_check.c` |
+| 0x3BC6A0 | 0x3BE778 | `src/menu/pass_old.c` (guess: a password of an older game) |
+| 0x3BE778 | 0x3C0890 | `src/menu/pass_list.c` (the characters from passwords) |
+| 0x3C0890 | 0x3C2840 | `src/menu/pass_menu.c` |
+| 0x3C2840 | 0x3C6408 | `src/menu/pass_input.c` |
+| 0x3C6408 | 0x3CB1D0 | `src/menu/tour_chara.c` (tournament: choice of the characters) |
+| 0x3CB1D0 | 0x3CB420 | `src/menu/tour.c` |
+| 0x3CB420 | 0x3CD988 | `src/menu/tour_menu.c` |
+| 0x3CD988 | 0x3CFCD0 | `src/menu/tour_result.c` |
+| 0x3CFCD0 | 0x3D1928 | `src/menu/tour_bracket.c` (the table of the fights) |
+| 0x3D1928 | 0x3D84C8 | `src/menu/tour_table.c` (who fights whom, and the announcer) |
+| 0x3D84C8 | 0x3DB828 | `src/menu/item_fusion.c` |
+| 0x3DB828 | 0x3DC7A8 | `src/menu/edit_menu.c` |
+| 0x3DC7A8 | 0x3DEA48 | `src/menu/chara_guide.c` (about the characters) |
+| 0x3DEA48 | 0x3DF9E8 | `src/menu/text_guide.c` |
+| 0x3DF9E8 | 0x3E0B48 | `src/menu/guide_menu.c` |
+| 0x3E0B48 | 0x3E1AE0 | `src/menu/sound_test.c` |
+| 0x3E1AE0 | 0x3E3D38 | `src/menu/option_button.c` |
+| 0x3E3D38 | 0x3E6848 | `src/menu/option_menu.c` (options, saving and loading) |
+| 0x3E6848 | 0x3E83D8 | `src/menu/option_screen.c` |
+| 0x3E83D8 | 0x3EA1C8 | `src/menu/option_sound.c` |
+| 0x3EA1C8 | 0x3EC690 | `src/menu/lesson.c` |
+| 0x3EC690 | 0x3EC910 | `src/menu/training_mode.c` |
+| 0x3EC910 | 0x3F0748 | `src/menu/training_menu.c` |
+| 0x3F0748 | 0x3F3F90 | `src/menu/ultimate_chara.c` (Ultimate Battle) |
+| 0x3F3F90 | 0x3F5750 | `src/menu/ultimate_result.c` |
+| 0x3F5750 | 0x3F8160 | `src/menu/ultimate_tower.c` |
+| 0x3F8160 | 0x3F9300 | `src/menu/ultimate_exp.c` |
+| 0x3F9300 | 0x3F9608 | `src/menu/ultimate.c` |
+| 0x3F9608 | 0x3FA6B0 | `src/menu/ultimate_menu.c` |
+| 0x3FA6B0 | 0x3FB620 | `src/menu/ultimate_ranking.c` |
+| 0x3FB620 | 0x3FE0C0 | `src/menu/ultimate_rating.c` |
+| 0x3FE0C0 | 0x3FF150 | `src/menu/ultimate_save.c` |
+| 0x3FF150 | 0x402E58 | `src/menu/ultimate_climb.c` (the tower between the fights) |
+| 0x402E58 | 0x405500 | `src/menu/duel_rule.c` |
+| 0x405500 | 0x40A710 | `src/menu/duel_single.c` (one character for each side) |
+| 0x40A710 | 0x4120D0 | `src/menu/duel_chara.c` (duel: choice of the characters) |
+| 0x4120D0 | 0x418410 | `src/menu/tag_select.c` |
+| 0x418410 | 0x4186B8 | `src/menu/duel.c` |
+| 0x4186B8 | 0x41A928 | `src/menu/stage_select.c` |
+| 0x41A928 | 0x41BF08 | `src/menu/duel_menu.c` |
+| 0x41BF08 | 0x41C1B8 | `src/menu/greeting_mode.c` |
+| 0x41C1B8 | 0x41C8D8 | `src/menu/greeting.c` |
 | 0x41C8D8 | 0x41FAD8 | `src/menu/story_select.c` | choice of story, chapter and difficulty |
 | 0x41FAD8 | 0x421300 | `src/menu/scene_intro.c` (introduction to one of 25 scenes) |
 
@@ -485,6 +551,12 @@ Converted Flash movies. The borders between the movie files are guesses.
 | 0x2A4EF8 | 0x2A85B0 | `src/game/demo_cmd.c` (the commands of those scripts) |
 | 0x2A85B0 | 0x2A89E8 | `src/game/task_queue.c` |
 | 0x2A89E8 | 0x2A8D90 | `src/game/story_state.c` (the state of the story, kept in the save data) |
+| 0x2A8D90 | 0x2A9740 | `src/game/story_chara.c` |
+| 0x2A9740 | 0x2AA098 | `src/game/story_visit.c` |
+| 0x2AA098 | 0x2AD668 | `src/game/story.c` |
+| 0x2AD668 | 0x2ADA80 | `src/game/story_field.c` |
+| 0x2ADA80 | 0x2B2230 | `src/game/map_figure.c` (the figures on the map) |
+| 0x2B2230 | 0x2B24C8 | `src/game/map_figure_voice.c` |
 
 ## Landmarks in the game's code
 

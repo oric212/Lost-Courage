@@ -365,7 +365,6 @@ void PolyVtx_DrawFixedZ(PolyVtx *poly, VuMtx mtx, PolyTex *tex, s32 layer, u32 d
     }
 }
 
-#ifdef NON_MATCHING
 void ClipPoly_DrawMtx(ClipVtx *poly, VuMtx mtx, s32 layer, u8 isClamped, u8 writesDepth, u8 isFarFirst, u64 tex0,
                   s32 offset) {
     IVec4 pos[POLY_MAX];
@@ -374,6 +373,8 @@ void ClipPoly_DrawMtx(ClipVtx *poly, VuMtx mtx, s32 layer, u8 isClamped, u8 writ
     s32 num;
     s32 z;
     s32 i;
+    s32 j;
+    s32 k;
 
     num = 3;
     plane = ViewClip_GetPlanes();
@@ -385,7 +386,9 @@ void ClipPoly_DrawMtx(ClipVtx *poly, VuMtx mtx, s32 layer, u8 isClamped, u8 writ
     }
     ClipPoly_ProjectMtx(pos, st, mtx, poly, num);
     for (i = 2; i < num; i++) {
-        z = (pos[0][2] + pos[i - 1][2] + pos[i][2]) / 3 >> 8;
+        s32 last = pos[i][2];
+
+        z = (pos[0][2] + pos[i - 1][2] + last) / 3 >> 8;
         if (isFarFirst) {
             z = ORDER_NUM - z;
         }
@@ -398,17 +401,17 @@ void ClipPoly_DrawMtx(ClipVtx *poly, VuMtx mtx, s32 layer, u8 isClamped, u8 writ
         if (pos[i][2] > ORDER_Z_MAX) {
             pos[i][2] = ORDER_Z_MAX;
         }
-        if (!ClipPoly_IsOffScreen(pos[0]) || !ClipPoly_IsOffScreen(pos[i - 1]) || !ClipPoly_IsOffScreen(pos[i])) {
-            ClipPoly_DrawTri(pos[0], pos[i - 1], pos[i], poly[0].color, poly[i - 1].color, poly[i].color, st[0],
-                             st[i - 1], st[i], isClamped, writesDepth, layer, z + offset, tex0);
+        for (j = 0; j < 1; j++) {
+            if (!ClipPoly_IsOffScreen(pos[0]) || !ClipPoly_IsOffScreen(pos[i - 1]) || !ClipPoly_IsOffScreen(pos[i])) {
+                for (k = 0; k < 1; k++) {
+                    ClipPoly_DrawTri(pos[0], pos[i - 1], pos[i], poly[0].color, poly[i - 1].color, poly[i].color, st[0],
+                                     st[i - 1], st[i], isClamped, writesDepth, layer, z + offset, tex0);
+                }
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/poly", ClipPoly_DrawMtx);
-#endif
 
-#ifdef NON_MATCHING
 void ClipPoly_DrawCur(ClipVtx *poly, s32 layer, u8 isClamped, u8 writesDepth, u8 isFarFirst, u64 tex0,
                   s32 offset) {
     IVec4 pos[POLY_MAX];
@@ -417,6 +420,8 @@ void ClipPoly_DrawCur(ClipVtx *poly, s32 layer, u8 isClamped, u8 writesDepth, u8
     s32 num;
     s32 z;
     s32 i;
+    s32 j;
+    s32 k;
 
     num = 3;
     plane = ViewClip_GetPlanes();
@@ -428,7 +433,9 @@ void ClipPoly_DrawCur(ClipVtx *poly, s32 layer, u8 isClamped, u8 writesDepth, u8
     }
     ClipPoly_ProjectCur(pos, st, poly, num);
     for (i = 2; i < num; i++) {
-        z = (pos[0][2] + pos[i - 1][2] + pos[i][2]) / 3 >> 8;
+        s32 last = pos[i][2];
+
+        z = (pos[0][2] + pos[i - 1][2] + last) / 3 >> 8;
         if (isFarFirst) {
             z = ORDER_NUM - z;
         }
@@ -441,12 +448,13 @@ void ClipPoly_DrawCur(ClipVtx *poly, s32 layer, u8 isClamped, u8 writesDepth, u8
         if (pos[i][2] > ORDER_Z_MAX) {
             pos[i][2] = ORDER_Z_MAX;
         }
-        if (!ClipPoly_IsOffScreen(pos[0]) || !ClipPoly_IsOffScreen(pos[i - 1]) || !ClipPoly_IsOffScreen(pos[i])) {
-            ClipPoly_DrawTri(pos[0], pos[i - 1], pos[i], poly[0].color, poly[i - 1].color, poly[i].color, st[0],
-                             st[i - 1], st[i], isClamped, writesDepth, layer, z + offset, tex0);
+        for (j = 0; j < 1; j++) {
+            if (!ClipPoly_IsOffScreen(pos[0]) || !ClipPoly_IsOffScreen(pos[i - 1]) || !ClipPoly_IsOffScreen(pos[i])) {
+                for (k = 0; k < 1; k++) {
+                    ClipPoly_DrawTri(pos[0], pos[i - 1], pos[i], poly[0].color, poly[i - 1].color, poly[i].color, st[0],
+                                     st[i - 1], st[i], isClamped, writesDepth, layer, z + offset, tex0);
+                }
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gfx/poly", ClipPoly_DrawCur);
-#endif

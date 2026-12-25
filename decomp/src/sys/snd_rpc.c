@@ -20,10 +20,6 @@ typedef struct {
     void *serve;
 } sceSifClientData; /* 0x28 */
 
-#define sceSifBindRpc func_00332790
-#define sceSifCallRpc func_00332970
-#define sceSifCheckStatRpc func_00332B70
-
 s32 sceSifBindRpc(sceSifClientData *client, u32 id, u32 mode);
 s32 sceSifCallRpc(sceSifClientData *client, u32 func, u32 mode, void *send, s32 sendSize, void *recv, s32 recvSize,
                   void (*end)(void *), void *arg);

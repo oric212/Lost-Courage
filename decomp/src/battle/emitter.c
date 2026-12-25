@@ -516,7 +516,6 @@ static __inline__ void Emit_Clear(void *out, s32 size) {
     memset(out, 0, size);
 }
 
-#ifdef NON_MATCHING
 void Emit_DrawSprites(EmitWork *work, s32 layer, u8 isWorld, u8 isRelative, u8 isMirrored, f32 offsetX, f32 offsetY) {
     EmitPart *part;
     u8 isFront = 0;
@@ -529,10 +528,12 @@ void Emit_DrawSprites(EmitWork *work, s32 layer, u8 isWorld, u8 isRelative, u8 i
     Emit_Clear(&size, sizeof(size));
     Emit_Clear(st, sizeof(st));
     if (work->flags & EMIT_ONE_VIEW) {
+        f32 on = 1.0f; /* the registers come out right only through a float */
+
         if (!BtlScene_IsCharInView(work->side)) {
             return;
         }
-        isFront = 1;
+        isFront = on;
     }
     for (part = work->first; part != NULL; part = part->next) {
         if (isRelative) {
@@ -574,9 +575,6 @@ void Emit_DrawSprites(EmitWork *work, s32 layer, u8 isWorld, u8 isRelative, u8 i
                         st[1], st[2], st[3], part->angle, 0, 0x1000, part->yaw, 0, layer, isFront, work->tex0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/emitter", Emit_DrawSprites);
-#endif
 
 void Emit_DrawPointQuads(EmitWork *work, s32 layer, u8 isOutward, u8 isMirrored, f32 offsetX, f32 offsetY) {
     EmitPart *part;

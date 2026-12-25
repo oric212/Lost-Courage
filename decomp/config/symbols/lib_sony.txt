@@ -1,0 +1,32 @@
+// Functions of Sony's libraries and the C library, recognised by their arguments, their results and their place between
+// named neighbours; the file that calls them stands behind each.
+sceDbcInit = 0x003131B8; // type:func // guess // src/sys/pad.c
+scePad2Init = 0x003143B0; // type:func // guess // src/sys/pad.c
+scePad2CreateSocket = 0x00314458; // type:func // guess // src/sys/pad.c
+scePad2Read = 0x003145B8; // type:func // guess // src/sys/pad.c
+scePad2GetButtonProfile = 0x00314690; // type:func // guess // src/sys/pad.c
+scePad2GetState = 0x00314760; // type:func // guess // src/sys/pad.c
+sceSdRemote = 0x00314DC0; // type:func // guess // src/sys/sound.c
+sceMcInit = 0x0031D248; // type:func // guess // src/sys/mc.c
+sceMcOpen = 0x0031D658; // type:func // guess // src/sys/mc.c
+sceMcMkdir = 0x0031D780; // type:func // guess // src/sys/mc.c
+sceMcClose = 0x0031D7B8; // type:func // guess // src/sys/mc.c
+sceMcSeek = 0x0031D878; // type:func // guess // src/sys/mc.c
+sceMcRead = 0x0031DA08; // type:func // guess // src/sys/mc.c
+sceMcWrite = 0x0031DB20; // type:func // guess // src/sys/mc.c
+sceMcSync = 0x0031DC98; // type:func // guess // src/sys/mc.c
+sceMcGetInfo = 0x0031DDB8; // type:func // guess // src/sys/mc.c
+sceMcGetDir = 0x0031DFA8; // type:func // guess // src/sys/mc.c
+sceMcFormat = 0x0031E2C8; // type:func // guess // src/sys/mc.c
+sceVibGetProfile = 0x00320678; // type:func // guess // src/sys/pad_vib.c
+sceVibSetActParam = 0x003206F8; // type:func // guess // src/sys/pad_vib.c
+memalign = 0x00324448; // type:func // guess // src/sys/mem.c
+free = 0x003246D0; // type:func // guess // src/sys/mem.c
+sprintf = 0x00325830; // type:func // guess // src/sys/mc.c
+sceSifDmaStat = 0x0032F000; // type:func // guess // src/sys/dma.c
+sceSifSetDma = 0x0032F020; // type:func // guess // src/sys/dma.c
+sceSifBindRpc = 0x00332790; // type:func // guess // src/sys/snd_rpc.c
+sceSifCallRpc = 0x00332970; // type:func // guess // src/sys/snd_rpc.c
+sceSifCheckStatRpc = 0x00332B70; // type:func // guess // src/sys/snd_rpc.c
+sceSifAllocIopHeap = 0x00336D60; // type:func // guess // src/sys/sound.c
+sceSifFreeIopHeap = 0x00336EC8; // type:func // guess // src/sys/sound.c

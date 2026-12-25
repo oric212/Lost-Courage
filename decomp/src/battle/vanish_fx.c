@@ -223,7 +223,7 @@ void func_0020C9B0(s32 side, s32 isHidden); /* guess */
 void func_0020CA90(s32 side);
 void func_0020CB20(void);
 void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
-void func_002822C8(s32 a, f32 b, s32 c);
+void FxFade_Start(s32 a, f32 b, s32 c);
 
 /* pic_fx.c */
 void PicRef_Init(EftTask **pic);
@@ -384,7 +384,7 @@ void VanishFx_Term(EftTask *task) {
     s32 i;
 
     func_0020C9B0(param->side, 0);
-    func_002822C8(1, 0.0f, 1);
+    FxFade_Start(1, 0.0f, 1);
     func_0020CB20();
     StageEft_SetVisible(1);
     Side_GetNodePos(param->side, pos, 3);
@@ -426,7 +426,7 @@ void VanishFx_Update(EftTask *task) {
         if (work->flags & VANISH_ENDS) {
             VanishFx_StopParts(task);
             StageEft_SetVisible(0);
-            func_002822C8(1, 0.0f, 0);
+            FxFade_Start(1, 0.0f, 0);
             func_0020CA90(param->side);
             func_0020C9B0(param->side, 1);
             VanishFx_StartLight(work);

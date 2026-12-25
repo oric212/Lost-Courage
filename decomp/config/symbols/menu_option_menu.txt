@@ -1,0 +1,12 @@
+// The menu of the options (game's unk1C 0x30): clips "mc_icon_saveload", "mc_icon_controller", "mc_icon_screen",
+// "mc_icon_sound"; its entries set 0x31, 0x32 and 0x33. Called by 0x3E3B98.
+OptionMenu_Init = 0x003E3D38; // type:func // guess
+OptionMenu_Term = 0x003E41A0; // type:func // guess
+OptionMenu_Draw = 0x003E4218; // type:func // guess
+OptionMenu_Say = 0x003E4B10; // type:func // guess
+OptionMenu_Step = 0x003E4B80; // type:func // guess
+OptionMenu_Control = 0x003E4CF8; // type:func // guess
+// 0x3E51F8: the window that saves and loads: calls Mc_CreateSave, Mc_Write and Mc_Read; built like SaveScreen_Step.
+OptionMenu_StepWindow = 0x003E51F8; // type:func // guess
+OptionMenu_Run = 0x003E6658; // type:func // guess
+gOptionMenu = 0x004279CC; // size:0x4 // guess

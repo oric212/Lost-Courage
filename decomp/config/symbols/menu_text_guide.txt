@@ -1,0 +1,11 @@
+// Seven pages of text ("mc_page_title", "mc_page_namber") with a guide who speaks about each; called by GuideMode_Run.
+// 0x3DEA48: the same code as CharaGuide_DrawText.
+TextGuide_DrawText = 0x003DEA48; // type:func // guess
+TextGuide_Init = 0x003DEC38; // type:func // guess
+TextGuide_Term = 0x003DEFB8; // type:func // guess
+TextGuide_Draw = 0x003DF028; // type:func // guess
+TextGuide_Say = 0x003DF478; // type:func // guess
+TextGuide_Step = 0x003DF4A8; // type:func // guess
+TextGuide_Control = 0x003DF5C0; // type:func // guess
+TextGuide_Run = 0x003DF8C8; // type:func // guess
+gTextGuide = 0x00427330; // size:0x4 // guess

@@ -1,0 +1,14 @@
+// Ultimate Battle, the end of a course: score, time, new record, new courses and the item, one message after the other
+// ("fr_gameover", "fr_clear", "fr_new_record", "fr_course_get", "fr_item_get", "fr_all_clear"). Called by Ultimate_Run.
+gUltimateResult = 0x0042A574; // size:0x4 // guess
+UltimateResult_GetOpened = 0x003F3F90; // type:func // guess
+// 0x3F4280: only calls the one before; no callers.
+func_003F4280 = 0x003F4280; // type:func
+UltimateResult_GetItem = 0x003F4298; // type:func // guess
+UltimateResult_Init = 0x003F4318; // type:func // guess
+UltimateResult_Term = 0x003F4800; // type:func // guess
+UltimateResult_StepMovies = 0x003F4878; // type:func // guess
+UltimateResult_Step = 0x003F48D8; // type:func // guess
+UltimateResult_Draw = 0x003F5180; // type:func // guess
+UltimateResult_Control = 0x003F55E8; // type:func // guess
+UltimateResult_Run = 0x003F5610; // type:func // guess

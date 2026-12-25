@@ -36,7 +36,7 @@ void MtxStack_Pop(s32 num);
 void Cur_Store(VuMtx mtx); /* stores it */
 void Cur_Set(VuMtx mtx);
 void Cur_Scale(f32 x, f32 y, f32 z);
-s32 func_002ADF38(PoseChara *chara);
+s32 MapFigure_HasModel(PoseChara *chara);
 s32 CharaFace_IsJawMoving(PoseChara *chara);
 void CharaSway_Update(PoseChara *chara);
 
@@ -1428,7 +1428,7 @@ void SceneModel_UpdateAll(void) {
         for (i = 0; i < gCharaModels->modelNum; i++) {
             PoseChara *model = (PoseChara *)&gCharaModels->model[i];
 
-            if (model->isUsed && !func_002ADF38(model)) {
+            if (model->isUsed && !MapFigure_HasModel(model)) {
                 CharaPose_KeepRest(model, 0);
                 CharaMotion_Step(model);
                 CharaPose_Update(model);

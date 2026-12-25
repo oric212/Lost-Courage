@@ -1,0 +1,8 @@
+// The list of the game's music ("mc_musicprogram_%d"): Bgm_Play with the number of the chosen line.
+SoundTest_Init = 0x003E0B48; // type:func // guess
+SoundTest_Term = 0x003E0E58; // type:func // guess
+SoundTest_Draw = 0x003E0EC8; // type:func // guess
+SoundTest_Step = 0x003E1428; // type:func // guess
+SoundTest_Control = 0x003E1508; // type:func // guess
+SoundTest_Run = 0x003E1988; // type:func // guess
+gSoundTest = 0x00427338; // size:0x4 // guess

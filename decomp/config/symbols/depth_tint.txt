@@ -1,0 +1,7 @@
+// depth_tint.c, 0x2806E0 to 0x280BA0: draws the depth buffer through a palette of one colour; the stage's file gives the colour and
+// the curve (func_0025F668, setting 4 of Stage_GetFx).
+DepthTint_MakePalette = 0x002806E0; // type:func // guess
+func_00280938 = 0x00280938; // type:func
+DepthTint_Init = 0x00280940; // type:func // guess
+DepthTint_Draw = 0x00280988; // type:func // guess
+DepthTint_Set = 0x002809F8; // type:func // guess

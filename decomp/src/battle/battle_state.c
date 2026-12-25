@@ -96,8 +96,8 @@ void CharaDraw_Update(void);
 void CharaDraw_SetViews(s32 side, s32 a, f32 b);
 void CharaDraw_Draw(s32 a);
 void Bloom_ClearTrail(s32 a);
-void func_00280CD8(void);
-void func_00280DE8(void);
+void PostFx_Init(void);
+void PostFx_Term(void);
 void Curtain_StepLast(void);
 void Curtain_Start(s32 a, s32 b, f32 c);
 u32 Pad_GetMissing(void);
@@ -224,7 +224,7 @@ void ModelTest_Init(void) {
     ModelLoad_Clear();
     CamAnim_Init();
     CharaWork_Init(2);
-    func_00280CD8();
+    PostFx_Init();
     FreeCam_Init();
     gModelTest = Mem_Alloc(sizeof(ModelTest));
     memset(gModelTest, 0, sizeof(ModelTest));
@@ -239,7 +239,7 @@ void ModelTest_Exit(void) {
     Mem_Free(gModelTest);
     gModelTest = NULL;
     CamAnim_Term();
-    func_00280DE8();
+    PostFx_Term();
     CharaWork_Term();
     ModelLoad_Term();
     TaskQueue_Term();

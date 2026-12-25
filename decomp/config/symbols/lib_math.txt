@@ -49,3 +49,5 @@ dptofp = 0x00322788; // type:func
 
 // Length of the first three values of a vector.
 Vec_Length = 0x0029DFD0; // type:func // guess
+// libgcc: the remainder of a u64, called for the base 36 of a password (pass_old.c).
+__umoddi3 = 0x00321588; // type:func

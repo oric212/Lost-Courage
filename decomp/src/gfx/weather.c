@@ -99,7 +99,7 @@ s32 EftHeap_GetCur(void);
 StageWeather *Stage_GetFx(s32 kind);
 s32 Stage_GetKind(void);
 s32 Stage_HasFlag10(void);
-void func_00282468(s32 *color);
+void FxFade_GetColor(s32 *color);
 void Mtx24_Get(VuMtx mtx);
 
 extern VuMtx *gCamera;
@@ -446,7 +446,7 @@ void WeatherPtcl_Move(WeatherPtcl *ptcl, WeatherView *view, s32 num) {
         g = gWeather->color[1];
         b = gWeather->color[2];
         strength = 1.0f;
-        func_00282468(fog);
+        FxFade_GetColor(fog);
         if (fog[3] != 0) {
             r -= fog[3];
             g -= fog[3];

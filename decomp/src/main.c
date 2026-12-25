@@ -70,14 +70,9 @@ s32 Overlay_Load(s32 idx) {
     while (sceSifLoadModule(path, 0, NULL) < 0) { \
     }
 
-/*
- * One instruction differs: the branch on the clock's first word is `bnez` in the original and `bnezl` here. It matches
- * when Gfx_InitBuffers is defined earlier in this file, but the data of the two stand far apart (open_questions.md). The
- * read has to be volatile for the delay slot in front of it to come out right.
- */
-#ifdef NON_MATCHING
 int main(void) {
     sceCdCLOCK clock;
+    s32 i;
 
     sceSifInitRpc(0);
     sceCdInit(0);
@@ -120,27 +115,27 @@ int main(void) {
     File_Init();
     Gfx_InitScreen();
     Gfx_InitField();
-    if (sceCdReadClock(&clock) < 0) {
+    for (i = 0; i < 1; i++) {
+        if (sceCdReadClock(&clock) < 0) {
+            return 0;
+        }
+    }
+    if (*(s32 *)&clock.stat != 0) {
         return 0;
     }
-    if (*(volatile s32 *)&clock.stat == 0) {
-        Gfx_InitBuffers();
-        srand((s32)func_00339410());
-        Battle_InitWork();
-        Sound_LoadBank(0x543, 0);
-        for (;;) {
-            Overlay_Load(0);
-            Overlay_Main(0);
-            if (gGameWork->flags & GAME_FLAG_200) {
-                gGameWork->flags ^= GAME_FLAG_200;
-                Story_Main(0);
-            } else {
-                Battle_Main();
-            }
+    Gfx_InitBuffers();
+    srand((s32)func_00339410());
+    Battle_InitWork();
+    Sound_LoadBank(0x543, 0);
+    for (;;) {
+        Overlay_Load(0);
+        Overlay_Main(0);
+        if (gGameWork->flags & GAME_FLAG_200) {
+            gGameWork->flags ^= GAME_FLAG_200;
+            Story_Main(0);
+        } else {
+            Battle_Main();
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/main", main);
-#endif

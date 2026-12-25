@@ -172,8 +172,10 @@ void Quat_Mul(f32 *out, f32 *a, f32 *b) {
     out[2] = r[2];
 }
 
-#ifdef NON_MATCHING
-/* Not equal yet: the original keeps `cosine` in another register than f12, in which acosf gets it. */
+static inline f32 Quat_Dot(f32 *a, f32 *b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+}
+
 void Quat_Slerp(f32 *out, f32 *a, f32 *b, f32 rate) {
     VuVec from;
     VuVec to;
@@ -185,13 +187,14 @@ void Quat_Slerp(f32 *out, f32 *a, f32 *b, f32 rate) {
 
     sceVu0CopyVector(from, a);
     sceVu0CopyVector(to, b);
-    cosine = from[0] * to[0] + from[1] * to[1] + from[2] * to[2] + from[3] * to[3];
-    if (cosine < 0.0f) {
+    if (Quat_Dot(from, to) < 0.0f) {
         to[0] = -to[0];
         to[1] = -to[1];
         to[2] = -to[2];
         to[3] = -to[3];
-        cosine = from[0] * to[0] + from[1] * to[1] + from[2] * to[2] + from[3] * to[3];
+        cosine = Quat_Dot(from, to);
+    } else {
+        cosine = Quat_Dot(from, to);
     }
     if (cosine > 1.0f) {
         cosine = 1.0f;
@@ -213,12 +216,6 @@ void Quat_Slerp(f32 *out, f32 *a, f32 *b, f32 rate) {
         out[3] = from[3] * k0 + to[3] * k1;
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00387230\nD_00387230: .word 0x358637BD\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/sys/quat", Quat_Slerp);
-#endif
 
 /* frame * quat / frame */
 void Quat_MoveInto(f32 *out, f32 *quat, f32 *frame) {
@@ -399,9 +396,9 @@ void Quat_Unpack64(f32 *out, u64 packed) {
     }                                                                      \
     sceVu0CopyVector(dir, v);                                              \
     dir[3] = 0.0f;                                                         \
-    length = Vec_Length(dir);                                              \
-    if (length > EPSILON) {                                                \
-        sceVu0ScaleVector(dir, dir, 1.0f / length);                        \
+    value = Vec_Length(dir);                                               \
+    if (value > EPSILON) {                                                 \
+        sceVu0ScaleVector(dir, dir, 1.0f / value);                         \
     } else {                                                               \
         dir[0] = 1.0f;                                                     \
         dir[1] = 0.0f;                                                     \
@@ -418,33 +415,29 @@ void Quat_Unpack64(f32 *out, u64 packed) {
         }                                                                  \
     }                                                                      \
     height = asinf(dir[1]);                                                \
-    cosine = cosf(height);                                                 \
+    value = cosf(height);                                                  \
     around = 0.0f;                                                         \
-    if (!(cosine < 0.00001f)) {                                            \
-        cosine = dir[0] / cosine;                                          \
-        if (cosine > 1.0f) {                                               \
-            cosine = 1.0f;                                                 \
+    if (!(value < 0.00001f)) {                                             \
+        value = dir[0] / value;                                            \
+        if (value > 1.0f) {                                                \
+            value = 1.0f;                                                  \
         }                                                                  \
-        around = acosf(cosine);                                            \
+        around = acosf(value);                                             \
     }                                                                      \
     ring = (steps) - (u32)(height * TWO_BY_PI * (f32)(steps) + 0.5f);      \
     n = around * TWO_BY_PI * (f32)(ring * 2) + 0.5f;                       \
     place = ring * ring + n;                                               \
-    root = sqrtf(1.0f - v[3]);                                             \
-    if (root < 0.0f) {                                                     \
-        root = 0.0f;                                                       \
+    value = sqrtf(1.0f - v[3]);                                            \
+    if (value < 0.0f) {                                                    \
+        value = 0.0f;                                                      \
     }
 
-#ifdef NON_MATCHING
-/* Not equal yet: the original keeps `cosine` in another register than f12, in which acosf gets it. */
 u32 Quat_PackDir32(f32 *quat) {
     VuVec v;
     VuVec dir;
-    f32 length;
+    f32 value; /* one variable for four things, or the registers differ */
     f32 height;
-    f32 cosine;
     f32 around;
-    f32 root;
     u32 last;
     u32 signs;
     u32 ring;
@@ -453,20 +446,9 @@ u32 Quat_PackDir32(f32 *quat) {
     s32 i;
 
     PACK_DIR(511)
-    last = root * 2047.0f;
+    last = value * 2047.0f;
     return (signs << 29) | (place << 11) | last;
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_0038725C\nD_0038725C: .word 0x358637BD\n"
-        ".globl D_00387260\nD_00387260: .word 0x3727C5AC\n"
-        ".globl D_00387264\nD_00387264: .word 0x3F22F983\n"
-        ".globl D_00387268\nD_00387268: .word 0x43FF8000\n"
-        ".globl D_0038726C\nD_0038726C: .word 0x3F22F983\n"
-        ".globl D_00387270\nD_00387270: .word 0x44FFE000\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/sys/quat", Quat_PackDir32);
-#endif
 
 #define UNPACK_DIR(steps)                                                  \
     num = root * 2 + 1;                                                    \
@@ -519,16 +501,12 @@ void Quat_UnpackDir32(f32 *out, u32 packed) {
     UNPACK_DIR(511);
 }
 
-#ifdef NON_MATCHING
-/* Not equal yet: the original keeps `cosine` in another register than f12, in which acosf gets it. */
 u64 Quat_PackDir64(f32 *quat) {
     VuVec v;
     VuVec dir;
-    f32 length;
+    f32 value; /* one variable for four things, or the registers differ */
     f32 height;
-    f32 cosine;
     f32 around;
-    f32 root;
     u32 last;
     u32 signs;
     u32 ring;
@@ -537,20 +515,9 @@ u64 Quat_PackDir64(f32 *quat) {
     s32 i;
 
     PACK_DIR(0x7FFF)
-    last = root * 2147483647.0f;
+    last = value * 2147483647.0f;
     return ((u64)signs << 61) | ((u64)place << 31) | last;
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00387284\nD_00387284: .word 0x358637BD\n"
-        ".globl D_00387288\nD_00387288: .word 0x3727C5AC\n"
-        ".globl D_0038728C\nD_0038728C: .word 0x3F22F983\n"
-        ".globl D_00387290\nD_00387290: .word 0x46FFFE00\n"
-        ".globl D_00387294\nD_00387294: .word 0x3F22F983\n"
-        ".globl D_00387298\nD_00387298: .word 0x4EFFFFFF\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/sys/quat", Quat_PackDir64);
-#endif
 
 void Quat_UnpackDir64(f32 *out, u64 packed) {
     VuVec v;

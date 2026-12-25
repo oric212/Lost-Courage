@@ -1,0 +1,7 @@
+// water_warp.c, 0x284F88 to 0x285A18: the picture sways under water: Draw reads the setting 7 of the stage.
+WaterWarp_Reset = 0x00284F88; // type:func // guess
+WaterWarp_Init = 0x00284FC8; // type:func // guess
+WaterWarp_Term = 0x00284FF8; // type:func // guess
+WaterWarp_Draw = 0x00285028; // type:func // guess
+WaterWarp_SetColor = 0x002859D8; // type:func // guess
+gWaterWarp = 0x00387B0C; // guess

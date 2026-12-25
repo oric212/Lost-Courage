@@ -1,0 +1,20 @@
+// The choice of the characters for a duel with two on each side (game's unk1C 0x20). Called by Duel_Run. Clips
+// "mc_tag_chara_l1", "mc_name_text_l_up", "mc_select_color_on". The functions have the shape of those of duel_chara.c.
+TagSelect_SetFaces = 0x004120D0; // type:func // guess
+// 0x4121A8: builds the lists again after the second memory card's save data was read.
+TagSelect_SetList = 0x004121A8; // type:func // guess
+// 0x412530: loads the pictures of the characters under the cursors, one after the other.
+TagSelect_Load = 0x00412530; // type:func // guess
+TagSelect_Change = 0x00412970; // type:func // guess
+TagSelect_SetForm = 0x00412A10; // type:func // guess
+TagSelect_Init = 0x00412C18; // type:func // guess
+TagSelect_Term = 0x00413C48; // type:func // guess
+TagSelect_Draw = 0x00413D28; // type:func // guess
+TagSelect_Step = 0x00414CF0; // type:func // guess
+TagSelect_Control = 0x00414DE8; // type:func // guess
+// 0x417030: runs CharaEdit_Run and ItemList_Run.
+TagSelect_Edit = 0x00417030; // type:func // guess
+TagSelect_StepCard = 0x004173D8; // type:func // guess
+// 0x4178F8: hands the two pairs to Battle_SetMember.
+TagSelect_Run = 0x004178F8; // type:func // guess
+gTagSelect = 0x0042BB7C; // size:0x4 // guess

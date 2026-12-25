@@ -78,7 +78,7 @@ void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 #define LOAD_TEX(part)                                         \
     tex = (ScreenTex *)ARCHIVE_PART(gItemList->archive, part); \
@@ -244,7 +244,7 @@ void ItemList_Draw(void) {
         Movie_FindClip(movie, "mc_item_category_name", &ref);
         Movie_SetClipRect(movie, &ref, &rect);
         for (i = 0; i < 4; i++) {
-            func_00325830(name, "mc_collect_number%d", 4 - i);
+            sprintf(name, "mc_collect_number%d", 4 - i);
             Movie_FindClip(movie, name, &number[i]);
         }
         if (IS_CHOICE) {
@@ -274,7 +274,7 @@ void ItemList_Draw(void) {
             Movie_SetClipPos(movie, &ref, 0, 6);
         }
         for (i = 0; i < LINES; i++) {
-            func_00325830(plate, "mc_item_plate%d", i + 1);
+            sprintf(plate, "mc_item_plate%d", i + 1);
             Movie_FindClip(movie, plate, &ref);
             if (IS_CHOICE && i == 0) {
                 Movie_SetClipClut(movie, &ref, 4);
@@ -294,7 +294,7 @@ void ItemList_Draw(void) {
         for (i = 0; i < LINES; i++) {
             s32 id;
 
-            func_00325830(text, "mc_dummy_text_%d", i + 1);
+            sprintf(text, "mc_dummy_text_%d", i + 1);
             Movie_FindClip(movie, text, &ref);
             if (IS_CHOICE) {
                 if (i == 0) {
@@ -317,7 +317,7 @@ void ItemList_Draw(void) {
         for (i = 0; i < LINES; i++) {
             s32 kind;
 
-            func_00325830(potara, "mc_potara_%d", i + 1);
+            sprintf(potara, "mc_potara_%d", i + 1);
             Movie_FindClip(movie, potara, &ref);
             kind = KIND;
             if (IS_CHOICE && i == 0) {
@@ -337,7 +337,7 @@ void ItemList_Draw(void) {
             Movie_SetClipRect(movie, &ref, &rect);
         }
         for (i = 0; i < LINES; i++) {
-            func_00325830(mark, "mc_new%d", i + 1);
+            sprintf(mark, "mc_new%d", i + 1);
             Movie_FindClip(movie, mark, &ref);
             rect.top = 0x20;
             rect.bottom = 0x40;
@@ -370,7 +370,7 @@ void ItemList_Draw(void) {
 
             for (i = 0; i < LINES; i++) {
                 for (j = 0; j < 4; j++) {
-                    func_00325830(part[j], format[j], i + 1);
+                    sprintf(part[j], format[j], i + 1);
                     Movie_FindClip(movie, part[j], &count[j]);
                 }
                 if (IS_CHOICE) {

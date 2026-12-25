@@ -1,0 +1,17 @@
+// The result of a tournament, 0x3CD988 to 0x3CFCD0 of the overlay. The names follow the labels of its movie
+// ("fr_second_place", "fr_defeat", "fr_bonus") and the texts of the functions called.
+gTourResult = 0x0042311C; // size:0x4 // guess
+// 0x3CD988: a table of amounts by tournament, level and place, given to SaveData_AddZeni.
+TourResult_GetZeni = 0x003CD988; // type:func
+// 0x3CDBC8: 1 to 4 points by level; at certain sums an item goes to SaveData_AddItem.
+TourResult_AddPoints = 0x003CDBC8; // type:func // guess
+TourResult_Init = 0x003CDF80; // type:func // guess
+TourResult_Term = 0x003CE990; // type:func // guess
+TourResult_Draw = 0x003CEA08; // type:func // guess
+// Empty; nothing calls it. The disassembler had it as the end of TourResult_Draw.
+func_003CED40 = 0x003CED40; // type:func
+TourResult_Step = 0x003CED48; // type:func // guess
+TourResult_Control = 0x003CEDD0; // type:func // guess
+// 0x3CEF10: the same states as in SaveScreen_Step.
+TourResult_Save = 0x003CEF10; // type:func // guess
+TourResult_Run = 0x003CFAF8; // type:func // guess

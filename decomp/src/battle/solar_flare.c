@@ -121,7 +121,7 @@ s32 Swarm_SetRest(EftTask *task, f32 time);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
 void PicRef_Init(s32 *model);
 void PicRef_Free(s32 *model);
-void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, FxTexC *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetStopKind(s32 *model, s32 isOn);
@@ -131,7 +131,7 @@ void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width,
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020B498(s32 side); /* the target (guess) */
-void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
+void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
 EftTask *ScreenFlash_Add(FlashParam *param);
 s32 ScreenFlash_GetPhase(EftTask *task);
 void ScreenFlash_SetPaused(EftTask *task, u8 isPaused);
@@ -265,8 +265,6 @@ void SolarFlareSet_Update(EftTask *task) {
     }
 }
 
-#ifdef NON_MATCHING
-/* The load of the model comes two instructions early. */
 void SolarFlare_AddModel(EftTask *task, s32 idx, f32 scale) {
     SolarFlareSet *set = gSolarFlareSet;
     SolarFlare *flare = task->work;
@@ -274,12 +272,9 @@ void SolarFlare_AddModel(EftTask *task, s32 idx, f32 scale) {
     VuVec pos;
 
     Vec4_Copy(pos, flare->pos);
-    PicRef_Create(&flare->model[idx], files->model, scale, 0, 0, 1, pos, &files->modelTex, flare->side);
+    PicRef_Create(&flare->model[idx], files->model, 0, 0, 1, scale, pos, &files->modelTex, flare->side);
     PicRef_SetStopKind(&flare->model[idx], 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/solar_flare", SolarFlare_AddModel);
-#endif
 
 void SolarFlare_UpdateFight(EftTask *task) {
     SolarFlare *flare = task->work;
@@ -458,7 +453,7 @@ void SolarFlare_End(void) {
 
         if (task != NULL && task->cls->update == SolarFlare_Update && !(task->flags & 1)) {
             ((SolarFlare *)task->work)->flags |= FLARE_ENDS;
-            func_002822C8(2, 1, 1.0f);
+            FxFade_Start(2, 1, 1.0f);
         }
     }
 }

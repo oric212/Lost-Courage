@@ -1,0 +1,5 @@
+// The picture shown until gPad[0] is ready and not digital, 0x3BC460 to 0x3BC6A0.
+PadCheck_Init = 0x003BC460; // type:func // guess
+PadCheck_Term = 0x003BC568; // type:func // guess
+PadCheck_Run = 0x003BC5A8; // type:func // guess
+gPadCheck = 0x00421C08; // size:0x4 // guess

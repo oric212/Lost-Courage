@@ -1,0 +1,16 @@
+// The fusion of items: clips "mc_potara_%d", labels "fr_fusion_inf", "fr_fusion_effect". Two items (recipes of three numbers in
+// part 31 of its archive) become a third, item 265 is used up.
+ItemFusion_BuildList = 0x003D84C8; // type:func // guess
+ItemFusion_CountItems = 0x003D8798; // type:func // guess
+// 0x3D88A8(a, b): the item that the two become, or -1.
+ItemFusion_FindResult = 0x003D88A8; // type:func // guess
+ItemFusion_Init = 0x003D8988; // type:func // guess
+ItemFusion_Term = 0x003D8ED0; // type:func // guess
+ItemFusion_Step = 0x003D8F48; // type:func // guess
+ItemFusion_Draw = 0x003D9098; // type:func // guess
+ItemFusion_Say = 0x003DA738; // type:func // guess
+ItemFusion_Control = 0x003DA768; // type:func // guess
+ItemFusion_Run = 0x003DB4E0; // type:func // guess
+// 0x3DB6A8: the mode of the overlay for items; unk1C 0x35 menu, 0x36 character screen, 0x38 and 0x39 list of items, 0x3A fusion.
+EditMode_Run = 0x003DB6A8; // type:func // guess
+gItemFusion = 0x004263E8; // size:0x4 // guess

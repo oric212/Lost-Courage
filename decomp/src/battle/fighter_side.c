@@ -152,7 +152,7 @@ typedef struct {
 #define BODY_90(body) ((f32 *)&(body)->unk60[0x30])
 
 extern SideView *gBattleView;
-extern SideExtraWork *D_00387E18;
+extern SideExtraWork *gMapFigures;
 extern CharaWork *gCharaModels;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
@@ -188,8 +188,8 @@ f32 CharaModel_GetLightRate(SideChara *chara);
 f32 Vec_Length(f32 *v); /* length */
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void Vec_TurnY(f32 *out, f32 *in, f32 angle);             /* turns it sideways (guess) */
-s32 func_002ADFC8(SideExtra *extra);
-SideExtra *func_002B1DD0(s32 side);
+s32 MapFigure_GetState(SideExtra *extra);
+SideExtra *MapFigure_Get(s32 side);
 s32 Fighter_GetBonus(Fighter *fighter, s32 kind); /* the bonus on one of its levels (guess) */
 void FighterView_Shake(Fighter *fighter, f32 power, f32 time);
 s32 func_00203118(Fighter *fighter);
@@ -205,8 +205,8 @@ s32 Fighter_CanUseSkill(Fighter *fighter, s32 kind);
 s32 CharaInfo_GetFlags30(Fighter *fighter);
 void CharaDraw_SetLightKind(SideChara *chara, s32 kind);
 void CharaSway_Push(SideChara *chara, f32 *dir, f32 max);
-s32 func_002B1DF8(SideExtra *entry);
-s32 func_002B20B0(void);
+s32 MapFigure_FindPoint(SideExtra *entry);
+s32 MapFigure_GetPoint(void);
 
 /* The character of a side. */
 SideChara *Side_GetChara(s32 side) {
@@ -593,8 +593,8 @@ f32 func_00208A48(s32 side) {
 void func_00208AA0(s32 side, f32 *move) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->unk40);
-    } else if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        sceVu0CopyVector(move, func_002B1DD0(side)->unk130);
+    } else if (gMapFigures != NULL && IS_EXTRA(side)) {
+        sceVu0CopyVector(move, MapFigure_Get(side)->unk130);
     } else {
         func_00209018(side, move, 0);
     }
@@ -603,8 +603,8 @@ void func_00208AA0(s32 side, f32 *move) {
 void func_00208B40(s32 side, f32 *move) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         sceVu0CopyVector(move, Fighter_GetBody(Fighter_Get(side))->unk50);
-    } else if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        sceVu0CopyVector(move, func_002B1DD0(side)->unk140);
+    } else if (gMapFigures != NULL && IS_EXTRA(side)) {
+        sceVu0CopyVector(move, MapFigure_Get(side)->unk140);
     } else {
         func_00209018(side, move, 0);
     }
@@ -614,8 +614,8 @@ void func_00208B40(s32 side, f32 *move) {
 void func_00208BE0(s32 side, f32 *dir) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         sceVu0CopyVector(dir, (f32 *)Fighter_GetBody(Fighter_Get(side))->unk30);
-    } else if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        sceVu0Normalize(dir, func_002B1DD0(side)->unk130);
+    } else if (gMapFigures != NULL && IS_EXTRA(side)) {
+        sceVu0Normalize(dir, MapFigure_Get(side)->unk130);
     } else {
         f32 length;
 
@@ -631,8 +631,8 @@ void func_00208BE0(s32 side, f32 *dir) {
 f32 func_00208CC8(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return Fighter_GetBody(Fighter_Get(side))->unkC0;
-    } else if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        return func_002B1DD0(side)->unk154;
+    } else if (gMapFigures != NULL && IS_EXTRA(side)) {
+        return MapFigure_Get(side)->unk154;
     } else {
         VuVec move;
 
@@ -644,8 +644,8 @@ f32 func_00208CC8(s32 side) {
 f32 func_00208D50(s32 side) {
     if (gFighterSys != NULL && IS_FIGHTER(side)) {
         return *(f32 *)Fighter_GetBody(Fighter_Get(side))->unkC4;
-    } else if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        return func_002B1DD0(side)->unk158;
+    } else if (gMapFigures != NULL && IS_EXTRA(side)) {
+        return MapFigure_Get(side)->unk158;
     }
     return 0.0f;
 }
@@ -1052,8 +1052,8 @@ s32 func_00209C18(s32 side) {
         }
         return 0;
     }
-    if (D_00387E18 != NULL && IS_EXTRA(side)) {
-        if (func_002ADFC8(func_002B1DD0(side)) == 3) {
+    if (gMapFigures != NULL && IS_EXTRA(side)) {
+        if (MapFigure_GetState(MapFigure_Get(side)) == 3) {
             return 1;
         }
     }
@@ -1708,9 +1708,9 @@ s32 Side_GetOther(s32 side) {
     if (gFighterSys != NULL && (u32)side < BATTLE_SIDES) {
         return Fighter_GetOtherSide(Fighter_Get(side));
     }
-    if (D_00387E18 != NULL && (u32)side < 3) {
-        for (i = 0; i < D_00387E18->num; i++) {
-            if (i != side && func_002B1DD0(i)->unk10 == 3) {
+    if (gMapFigures != NULL && (u32)side < 3) {
+        for (i = 0; i < gMapFigures->num; i++) {
+            if (i != side && MapFigure_Get(i)->unk10 == 3) {
                 return i;
             }
         }
@@ -2241,57 +2241,57 @@ s32 func_0020C820(s32 side) {
 }
 
 s32 func_0020C870(void) {
-    if (D_00387E18 != NULL) {
-        return D_00387E18->unk9;
+    if (gMapFigures != NULL) {
+        return gMapFigures->unk9;
     }
     return 0;
 }
 
 s32 func_0020C888(void) {
-    if (D_00387E18 != NULL) {
-        return D_00387E18->unk8;
+    if (gMapFigures != NULL) {
+        return gMapFigures->unk8;
     }
     return 0;
 }
 
 s32 func_0020C8A0(void) {
-    if (D_00387E18 != NULL) {
-        return D_00387E18->unkA;
+    if (gMapFigures != NULL) {
+        return gMapFigures->unkA;
     }
     return 0;
 }
 
 s32 func_0020C8B8(void) {
-    if (D_00387E18 != NULL) {
-        return func_002B1DD0(0)->unk21;
+    if (gMapFigures != NULL) {
+        return MapFigure_Get(0)->unk21;
     }
     return 0;
 }
 
 s32 func_0020C8E8(void) {
-    if (D_00387E18 != NULL) {
-        return func_002B20B0();
+    if (gMapFigures != NULL) {
+        return MapFigure_GetPoint();
     }
     return -1;
 }
 
 s32 func_0020C918(void) {
-    if (D_00387E18 != NULL) {
-        return func_002B1DF8(func_002B1DD0(0));
+    if (gMapFigures != NULL) {
+        return MapFigure_FindPoint(MapFigure_Get(0));
     }
     return -1;
 }
 
 s32 func_0020C950(void) {
-    if (D_00387E18 != NULL) {
-        return func_002B1DD0(0)->unk18;
+    if (gMapFigures != NULL) {
+        return MapFigure_Get(0)->unk18;
     }
     return 0;
 }
 
 s32 func_0020C980(void) {
-    if (D_00387E18 != NULL) {
-        return func_002B1DD0(0)->unk14;
+    if (gMapFigures != NULL) {
+        return MapFigure_Get(0)->unk14;
     }
     return 0;
 }

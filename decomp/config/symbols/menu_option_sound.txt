@@ -1,0 +1,12 @@
+// The options of the sound (game's unk1C 0x33). Clips "mc_volume_dial", "mc_miniicon_bgm", labels "fr_speaker_in",
+// "fr_jpvoice_in"; calls Sound_SetStereo and Bgm_UpdateVolume. Called by 0x3E3B98.
+OptionSound_Say = 0x003E83D8; // type:func // guess
+OptionSound_Init = 0x003E84B0; // type:func // guess
+OptionSound_Term = 0x003E8900; // type:func // guess
+OptionSound_Draw = 0x003E8948; // type:func // guess
+OptionSound_Step = 0x003E92C0; // type:func // guess
+OptionSound_Control = 0x003E92E8; // type:func // guess
+// 0x3E9F18: steps and draws the window with message 0x23; yes sets all volumes to 9 and stereo.
+OptionSound_Ask = 0x003E9F18; // type:func // guess
+OptionSound_Run = 0x003EA078; // type:func // guess
+gOptionSound = 0x004279D4; // size:0x4 // guess

@@ -274,3 +274,119 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** the last copy compares its upper left corner with the lower right border.
 - **Probably meant:** the lower right corner, as in the copies for the edge.
 - **Effect:** not visible.
+
+### No random numbers after 624
+
+- **Where:** `PassRand_Get`, `src/sys/password.c`.
+- **What it does:** it does not make new numbers when all are used.
+- **Effect:** it would read behind the table; passwords need fewer.
+
+### An end written one place too far
+
+- **Where:** `PassBits_ToText`, `src/sys/password.c`.
+- **What it does:** it writes its closing 0 one place behind the end.
+- **Effect:** none is known.
+
+### The second character of an item's password is lost
+
+- **Where:** `Password_MakeItem`, `src/sys/password.c`.
+- **What it does:** it never writes that field into the password.
+- **Effect:** not known.
+
+### One trail is cleared in every picture
+
+- **Where:** `PostFx_DrawStage`, `PostFx_Reset`, `src/gfx/post_fx.c`.
+- **What it does:** they set `clearMain` where `clearOther` was probably meant.
+- **Probably meant:** `clearOther`.
+- **Effect:** the other trail never lasts.
+
+### Save data chosen twice
+
+- **Where:** `TourBracket_Init`, `src/menu/tour_bracket.c`.
+- **What it does:** it takes both players' save data and then replaces them with the first player's.
+- **Probably meant:** an `else` in front of the second choice.
+- **Effect:** the second player's memory card is ignored there.
+
+### The last line of a list may be missing
+
+- **Where:** `TourChara_Init`, `src/menu/tour_chara.c`.
+- **What it does:** it divides the number of characters by 7 without rounding up, `TourChara_SetList` does round up.
+- **Effect:** a last line that is not full could not be reached.
+
+### One line is spoken twice in the second language
+
+- **Where:** `TourChara_SayOver`, `src/menu/tour_chara.c`.
+- **What it does:** the voices 0x3441 and 0x3442 both have 0x385A as their counterpart.
+- **Probably meant:** 0x385B for the second.
+- **Effect:** the wrong line is heard.
+
+### An empty place is shown
+
+- **Where:** `PassList_Draw`, `src/menu/pass_list.c`, and `PassInput_Draw`, `src/menu/pass_input.c`.
+- **What it does:** both branches show the clip of an empty place.
+- **Probably meant:** the second to hide it.
+- **Effect:** not known.
+
+### A mask is shifted after it was turned round
+
+- **Where:** `UltimateChara_Control`, `src/menu/ultimate_chara.c`.
+- **What it does:** it computes `~0x1000 << side` and `~0x800000 << side`.
+- **Probably meant:** `~(0x1000 << side)`.
+- **Effect:** for the partner bit 0 is cleared too, which asks for the first character's picture.
+
+### Speed and step disagree
+
+- **Where:** `Figure_Move`, `src/game/map_figure.c`.
+- **What it does:** it multiplies the speed by `speedRate` always, the step only when the rate is above 1.
+- **Effect:** not known.
+
+### Smallest step instead of the largest
+
+- **Where:** `Figure_Turn`, `src/game/map_figure.c`.
+- **What it does:** it turns the model by at least 0.314 in each picture.
+- **Probably meant:** 0.314 as the largest step (guess).
+- **Effect:** small turns end too far.
+
+### One entry more than the mask has bits
+
+- **Where:** `AnimTable_Step`, `src/menu/sprite_anim.c`.
+- **What it does:** it allows 65 entries with a mask of 64 bits.
+- **Effect:** none is known: no table is that long.
+
+### A picture is loaded twice
+
+- **Where:** `Title_Init`, `src/menu/title.c` (part 11), and `UltimateTower_Init`, `src/menu/ultimate_tower.c` (part 12).
+- **What it does:** they load the same part twice into the same place.
+- **Effect:** a little time.
+
+### Some tunes and one stage never come by chance
+
+- **Where:** `StageSelect_Run`, `src/menu/stage_select.c`.
+- **What it does:** it skips the numbers 0 and 2 of the list of the music, and always stage 7.
+- **Probably meant:** the numbers of the player's choice, where 0 is "any" (guess).
+- **Effect:** the first and the third tune and stage 7 are never chosen by chance.
+
+### A character drawn by chance gets the wrong items
+
+- **Where:** `SingleSelect_Run`, `src/menu/duel_single.c`.
+- **What it does:** with characters of the player's own, it reads the items at the place of the entry "random".
+- **Probably meant:** the place of that character.
+- **Effect:** read from the code, not tested: the items are not those of the character that was drawn.
+
+### An entry in front of the list is read
+
+- **Where:** `ItemFusion_Draw`, `src/menu/item_fusion.c`.
+- **What it does:** it reads `info[-1]` when no item is chosen.
+- **Effect:** none is known.
+
+### A short list scrolls above its start
+
+- **Where:** `ItemFusion_Control`, `src/menu/item_fusion.c` (R2).
+- **What it does:** with fewer than four items it sets the first line below 0.
+- **Effect:** not known.
+
+### Faces of the list before may stay
+
+- **Where:** `UltimateRanking_SetFaces`, `src/menu/ultimate_ranking.c`.
+- **What it does:** it skips a record whose first character is 0x86 or more.
+- **Effect:** the line would keep the faces of the list shown before.

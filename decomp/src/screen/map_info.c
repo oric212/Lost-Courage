@@ -44,7 +44,7 @@ MapInfo *gMapInfo = NULL;
 void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                 /* and money */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 #define LOAD_TEX(part)                              \
     tex = (ScreenTex *)ARCHIVE_PART(archive, part); \
@@ -135,7 +135,7 @@ void MapInfo_Draw(void) {
         Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
     }
     for (i = 0; i < ZENI_DIGITS; i++) {
-        func_00325830(zeni, "mc_zeni_%d", ZENI_DIGITS - 1 - i);
+        sprintf(zeni, "mc_zeni_%d", ZENI_DIGITS - 1 - i);
         Movie_FindClip(movie, zeni, &zeniRef[i]);
     }
     Digits_Set(digit, gSaveData->zeni, ZENI_DIGITS);
@@ -158,7 +158,7 @@ void MapInfo_Draw(void) {
         Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
     }
     for (i = 0; i < DRAGON_BALLS; i++) {
-        func_00325830(ball, "mc_db_%d", DRAGON_BALLS - 1 - i);
+        sprintf(ball, "mc_db_%d", DRAGON_BALLS - 1 - i);
         Movie_FindClip(movie, ball, &ref);
         if (gSaveData->unk24C0[i].unk2) {
             rect.top = i / 4 * 32;

@@ -1,0 +1,11 @@
+// The models of a scene of the story, 0x2A8D90 to 0x2A9740: what the marks of their motions start.
+// 0x2A8D90(pos, volume, pan): distance and angle to gCamera, 0 to 127, as arguments 3 and 4 of Sound_Play.
+StoryChara_GetSoundPan = 0x002A8D90; // type:func // guess
+// 0x2A8EF0(chara): sets and clears bits of draw.flags by marks.
+StoryChara_UpdateFlags = 0x002A8EF0; // type:func // guess
+// 0x2A8FD0(chara): calls EftStreak_AddBurst, CharaBurst_Start, BodySpark_Start.
+StoryChara_StartFx = 0x002A8FD0; // type:func // guess
+// 0x2A9278(chara): one Sound_Play for each mark.
+StoryChara_PlaySounds = 0x002A9278; // type:func // guess
+// 0x2A9698: the three above for each used model of gCharaModels.
+StoryChara_UpdateAll = 0x002A9698; // type:func // guess

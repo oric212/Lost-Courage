@@ -233,8 +233,6 @@ static inline StoryRun *Story_GetRun(void) {
     return &gStory.run;
 }
 
-/* 2 of 111 instructions differ: the constant 1 of the loop over the lines is loaded before the address of the lines, not after. */
-#ifdef NON_MATCHING
 void Demo_Draw(void) {
     s32 layer;
     s32 i;
@@ -251,7 +249,9 @@ void Demo_Draw(void) {
             Text_PushStyle();
             line = gDemo.line;
             for (i = 0; i < DEMO_LINES; i++, line++) {
-                if (line->isShown) {
+                s32 isShown = line->isShown;
+
+                if (isShown) {
                     switch (line->side) {
                     case -1:
                         x = line->style.pos[2][0];
@@ -289,9 +289,6 @@ void Demo_Draw(void) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/demo", Demo_Draw);
-#endif
 
 void Demo_Term(void) {
     Demo_Free();

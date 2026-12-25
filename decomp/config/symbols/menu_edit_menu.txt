@@ -1,0 +1,12 @@
+// The menu of the mode for items (game's unk1C 0x35): three entries that set 0x36, 0x39 or 0x3A (character screen, list of
+// items, fusion), a guide who speaks (clip "mc_Guide_mouth"). Named by EditMode_Run, which calls it.
+EditMenu_Init = 0x003DB828; // type:func // guess
+EditMenu_Term = 0x003DBBC0; // type:func // guess
+EditMenu_Draw = 0x003DBC08; // type:func // guess
+EditMenu_Say = 0x003DC050; // type:func // guess
+// 0x3DC098: goes through the texts that explain the characters' items or, when it is new, the fusion.
+EditMenu_Explain = 0x003DC098; // type:func // guess
+EditMenu_Step = 0x003DC280; // type:func // guess
+EditMenu_Control = 0x003DC320; // type:func // guess
+EditMenu_Run = 0x003DC5E0; // type:func // guess
+gEditMenu = 0x004263EC; // size:0x4 // guess

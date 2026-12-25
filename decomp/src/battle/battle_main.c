@@ -88,14 +88,14 @@ void Stage_Update(void);
 void Packet_Init(void);
 void Packet_Term(void);
 void Packet_Send(void);
-void func_00280BC0(void);
-void func_00280CD8(void);
-void func_00280DE8(void);
-void func_00280E30(void);
-void func_00280F18(void);
+void PostFx_Reset(void);
+void PostFx_Init(void);
+void PostFx_Term(void);
+void PostFx_Update(void);
+void PostFx_DrawStage(void);
 void func_002810B0(void);
-void func_002810E8(void);
-void func_00281360(void);
+void PostFx_DrawViews(void);
+void PostFx_DrawLast(void);
 void Curtain_Reset(void);
 void Curtain_Init(void);
 void VifList_Send(void);
@@ -468,7 +468,7 @@ void Battle_InitScene(void) {
     Com_Init(2);
     BattleView_Init();
     CamAnim_Init();
-    func_00280CD8();
+    PostFx_Init();
     Packet_Init();
     BattleState_Init();
     Sim_Init();
@@ -526,7 +526,7 @@ void Battle_Restart(void) {
     BattleView_Reset();
     CamAnim_Reset();
     BtlScene_Reset(loaded != 0);
-    func_00280BC0();
+    PostFx_Reset();
     BattleState_Reset();
     DropItem_Reset();
     Sim_Reset();
@@ -539,7 +539,7 @@ void Battle_ExitScene(void) {
     DropItem_Term();
     Sim_Term();
     Stage_Term();
-    func_00280DE8();
+    PostFx_Term();
     BattleView_Term();
     CamAnim_Term();
     BtlScene_Term();
@@ -648,7 +648,7 @@ s32 Battle_Update(void) {
     Stage_Update();
     Sim_Update();
     DropItem_Update();
-    func_00280E30();
+    PostFx_Update();
     BtlScene_SetSingleView(single);
     return single;
 }
@@ -657,7 +657,7 @@ s32 Battle_Update(void) {
 s32 Battle_Draw(void) {
     Stage_MarkSeen(gBattleView->view);
     Stage_Draw(gBattleView->view);
-    func_00280F18();
+    PostFx_DrawStage();
     CharaDraw_Update();
     if (func_0020A830(0) || func_0020A830(1)) {
         CharaDraw_SetViews(0, -1, 0.0f);
@@ -668,13 +668,13 @@ s32 Battle_Draw(void) {
     func_002810B0();
     BtlScene_Draw(1);
     Packet_Send();
-    func_002810E8();
+    PostFx_DrawViews();
     if (BattleState_Next()) {
         return 1;
     }
     Text_Draw();
     PadMissing_Draw();
-    func_00281360();
+    PostFx_DrawLast();
     return 0;
 }
 
@@ -688,7 +688,7 @@ s32 Battle_DrawSplit(void) {
     BattleView_Load();
     Stage_MarkSeen(gBattleView->view);
     Stage_Draw(gBattleView->view);
-    func_00280F18();
+    PostFx_DrawStage();
     CharaDraw_Update();
     BattleView_Select(0);
     BattleView_Load();
@@ -706,14 +706,14 @@ s32 Battle_DrawSplit(void) {
     BattleView_Load();
     BtlScene_Draw(0);
     Packet_Send();
-    func_002810E8();
+    PostFx_DrawViews();
     GsReg_SetScissor(0, 0x1FF, 0, 0x1BF);
     if (BattleState_Next()) {
         return 1;
     }
     Text_Draw();
     PadMissing_Draw();
-    func_00281360();
+    PostFx_DrawLast();
     return 0;
 }
 

@@ -358,7 +358,7 @@ void MotionBlur_DrawView(BlurView *view, u8 isSplit) {
             packet.vtx[1].f = 0xFF;
             u = next;
             x += 32;
-            func_0032512C(pkt, &packet.gifTag, *(u16 *)&packet * 16);
+            memcpy(pkt, &packet.gifTag, *(u16 *)&packet * 16);
             pkt = (u64 *)((u8 *)pkt + *(u16 *)&packet * 16);
         }
     }

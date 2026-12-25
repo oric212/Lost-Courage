@@ -4,8 +4,6 @@
 /* The game's memory: every block has a header in front of it, all headers are in a list. */
 
 /* Sony's newlib; the names in the symbol files are still the addresses. */
-#define free func_003246D0
-#define memalign func_00324448
 void free(void *ptr);
 void *memalign(u32 align, u32 size);
 

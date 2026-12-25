@@ -334,10 +334,10 @@ void ShotTimed_Update(EftTask *task) {
         s32 b = work->blur * 64.0f;
         s32 c = work->blur * 128.0f;
 
-        func_002837C0(0, 0x80, 0x80, 0x80, (u8)a);
-        func_00283800(0, 0x80, 0x80, 0x80, (u8)b);
-        func_00283840(0, 0x80, 0x80, 0x80, (u8)c);
-        func_00283770(0, work->dir, 0);
+        DashBlur_SetColorMiddle(0, 0x80, 0x80, 0x80, (u8)a);
+        DashBlur_SetColorRing(0, 0x80, 0x80, 0x80, (u8)b);
+        DashBlur_SetColorEdge(0, 0x80, 0x80, 0x80, (u8)c);
+        DashBlur_SetDir(0, work->dir, 0);
     }
     if (Shot_TestBits(slot->req.side, 0x80) || (work->flags & FLAG_TIME_UP)) {
         if (!(work->flags & SHOT_FLAG_HIT)) {

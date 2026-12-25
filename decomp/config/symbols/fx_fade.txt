@@ -1,0 +1,16 @@
+// fx_fade.c, 0x281CA0 to 0x2824C8: four colours over the picture, part of the work of the effects (+0x2F00).
+// 0x2822C8(idx, isClearing, seconds): the callers start flashes with it (vanish_fx.c, solar_flare.c)
+gFxFade = 0x00387B00; // size:0x4 // guess
+FxFade_StepColor = 0x00281CA0; // type:func // guess
+FxFade_DrawColor = 0x00281CF8; // type:func // guess
+FxFade_Reset = 0x00281F00; // type:func // guess
+FxFade_Init = 0x00281F50; // type:func // guess
+FxFade_Update = 0x00281F88; // type:func // guess
+FxFade_ClearDone = 0x00282058; // type:func // guess
+FxFade_Draw = 0x002820C8; // type:func // guess
+func_00282260 = 0x00282260; // type:func
+FxFade_DrawLast = 0x00282268; // type:func // guess
+FxFade_Start = 0x002822C8; // type:func // guess
+FxFade_GetColor = 0x00282468; // type:func // guess
+FxFade_GetWork = 0x00282498; // type:func // guess
+FxFade_IsOn = 0x002824A0; // type:func // guess

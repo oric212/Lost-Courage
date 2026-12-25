@@ -25,8 +25,6 @@
 #define SCRATCH(x) ((u32)(x) | 0x80000000)
 
 /* Sony's libkernel; the names in the symbol files are still the addresses. */
-#define sceSifDmaStat func_0032F000
-#define sceSifSetDma func_0032F020
 
 typedef struct {
     void *data;

@@ -43,7 +43,7 @@ f32 Stage_GetRadius(void);
 f32 Stage_GetTop(void);
 s32 Stage_HasFx(s32 kind);
 s32 Stage_HasFlag10(void);
-void func_00282468(s32 *color);
+void FxFade_GetColor(s32 *color);
 
 
 EftClass gStageEftClass = { StageEft_Update, StageEft_Init, StageEft_Term };
@@ -192,7 +192,7 @@ f32 Stage_GetBrightness(void) {
     s32 color[4];
     f32 bright = 1.0f;
 
-    func_00282468(color);
+    FxFade_GetColor(color);
     bright -= color[3] / 100.0f;
     if (bright > 1.0f) {
         bright = 1.0f;

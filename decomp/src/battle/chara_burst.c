@@ -165,7 +165,7 @@ s32 Swarm_SetOneView(EftTask *task);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
 void PicRef_Init(s32 *model);
 void PicRef_Free(s32 *model);
-void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, TexSet *tex, s32 side);
+s32 PicRef_Create(s32 *model, void *file, s32 arg2, s32 arg3, s32 type, f32 scale, f32 *pos, TexSet *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
@@ -398,9 +398,9 @@ void CharaBurst_AddModel(CharaBurst *burst) {
         return;
     }
     if (!(burst->flags & BURST_10)) {
-        PicRef_Create(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 0, burst->pos, burst->modelTex, burst->side);
+        PicRef_Create(&burst->model, burst->modelFile, 0, 0, 0, burst->modelScale, burst->pos, burst->modelTex, burst->side);
     } else {
-        PicRef_Create(&burst->model, burst->modelFile, burst->modelScale, 0, 0, 1, burst->pos, burst->modelTex, burst->side);
+        PicRef_Create(&burst->model, burst->modelFile, 0, 0, 1, burst->modelScale, burst->pos, burst->modelTex, burst->side);
     }
 }
 
@@ -503,13 +503,12 @@ s32 CharaBurst_MoveRings(CharaBurst *burst) {
     return isAlive;
 }
 
-#ifdef NON_MATCHING
 /* The original has the 0 and the angle in registers earlier. */
 EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
     BurstParam param;
     VuVec angles;
     VuMtx mtx;
-    f32 angle;
+    f32 angle = 0.0f;
 
     memset(&param, 0, sizeof(BurstParam));
     if (gCharaBurst == NULL) {
@@ -519,14 +518,15 @@ EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
     param.pos[1] = pos[1];
     param.pos[2] = pos[2];
     param.pos[3] = pos[3];
-    param.dir[0] = param.dir[1] = angle = 0.0f;
-    param.dir[2] = 1.0f;
-    param.dir[3] = 1.0f;
+    param.dir[0] = 0.0f;
+    param.dir[1] = 0.0f;
     param.side = side;
     param.kind = kind;
     param.mode = MODE_KIND;
-    angle = 0.87266463f;
+    param.dir[2] = 1.0f;
+    param.dir[3] = 1.0f;
     if (kind == KIND_TILTED) {
+        angle = 0.87266455f;
         param.dir[1] = -sinf(angle);
         param.dir[2] = cosf(angle);
     }
@@ -537,12 +537,6 @@ EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
     sceVu0ApplyMatrix(param.dir, mtx, param.dir);
     return EftTask_Add(gCharaBurst->group, &gCharaBurstClass, &param);
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_00384E88\nD_00384E88: .word 0x3F5F66F1\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/chara_burst", CharaBurst_Start);
-#endif
 
 /* `to`, `from`: where the effect is and where it was before. */
 s32 CharaBurst_StartGuard(f32 *pos, s32 side, s32 colorIdx, f32 scale, f32 *to, f32 *from) {

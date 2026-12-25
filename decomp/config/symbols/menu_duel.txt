@@ -1,0 +1,2 @@
+// Loads gDuelFile and calls the screens by gGameWork->unk1C, from 0x1E to 0x23. Called by Overlay_Main.
+Duel_Run = 0x00418410; // type:func // guess

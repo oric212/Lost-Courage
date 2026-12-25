@@ -1,0 +1,16 @@
+// The menu of the training with Vegeta as the guide ("fr_syugyo": training, "fr_ouyou": use, "fr_Vegeta_in",
+// "fr_buruma_in", "fr_bura_in"). Part 1 of gTrainingFile, run for the menu's value 0x3D.
+TrainingMenu_DrawTitle = 0x003EC910; // type:func // guess
+TrainingMenu_SetVegeta = 0x003ECA78; // type:func // guess
+TrainingMenu_DrawIconText = 0x003ECB28; // type:func // guess
+TrainingMenu_LoadShot = 0x003ECCA0; // type:func // guess
+TrainingMenu_ReloadShot = 0x003ECEE8; // type:func // guess
+TrainingMenu_Init = 0x003ECF28; // type:func // guess
+TrainingMenu_Term = 0x003ED9C0; // type:func // guess
+TrainingMenu_Draw = 0x003EDA48; // type:func // guess
+TrainingMenu_SayEntry = 0x003EE8D8; // type:func // guess
+TrainingMenu_Step = 0x003EE958; // type:func // guess
+TrainingMenu_Talk = 0x003EF038; // type:func // guess
+TrainingMenu_Control = 0x003EFE18; // type:func // guess
+TrainingMenu_Run = 0x003F0510; // type:func // guess
+gTrainingMenu = 0x00428F4C; // size:0x4 // guess

@@ -10,8 +10,6 @@ Overlay_Load = 0x001002D8; // type:func
 main = 0x00100388; // type:func
 // 0x33F400: pairs of pointers {name, path}; the first is {"PROGRESS", "cdrom0:\BIN\DBZP.BIN;1"}.
 gOverlayPaths = 0x0033F400; // size:0x8
-// The first byte behind the main executable: where the overlay is loaded, and its first function called by main.
-gOverlayBase = 0x003B3100; // size:0x1
 Overlay_Main = 0x003B7FA8; // type:func // guess
 
 // Called by _start in the order of Sony's crt0.

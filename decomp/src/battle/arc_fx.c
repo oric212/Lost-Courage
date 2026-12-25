@@ -848,11 +848,11 @@ void ArcFx_SendTex(ArcWork *work, ArcParam *param) {
     }
 }
 
-#ifdef NON_MATCHING
 void ArcFx_Init(EftTask *task, void *arg) {
     ArcParam *param = arg;
     ArcWork *work = task->work;
     f32 time;
+    s32 num = PART_NUM_MAX;
 
     memset(work, 0, sizeof(ArcWork));
     work->param = *param;
@@ -864,7 +864,7 @@ void ArcFx_Init(EftTask *task, void *arg) {
         work->time = 0.0f;
         work->life = time * FRAMES;
     }
-    work->partNum = PART_NUM_MAX;
+    work->partNum = num;
     work->angleX[0] = 0.0f;
     work->angleY[0] = 0.0f;
     work->angleX[1] = PI;
@@ -876,9 +876,6 @@ void ArcFx_Init(EftTask *task, void *arg) {
     ArcFx_CopyTex(work, param->tex, param->clutIdx, param->clutIdx);
     gArc->taskNum++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/arc_fx", ArcFx_Init);
-#endif
 
 void ArcFx_Term(EftTask *task) {
     ArcWork *work = task->work;
@@ -1069,11 +1066,10 @@ s32 ArcFx_SetPos(EftTask *task, f32 *pos) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* The arcs that are there come along at once. */
 s32 ArcFx_Jump(EftTask *task, f32 *pos) {
     ArcWork *work;
-    Arc *arc;
+    ArcWork *fx;
     s32 i;
 
     if (task == NULL) {
@@ -1086,25 +1082,24 @@ s32 ArcFx_Jump(EftTask *task, f32 *pos) {
     if (!(work->flags & FX_IS_USED)) {
         return 0;
     }
-    Vec3_Copy(work->param.pos, pos);
-    arc = work->arc;
-    for (i = 0; i < ARC_MAX; i++, arc++) {
+    fx = task->work;
+    Vec3_Copy(fx->param.pos, pos);
+    for (i = 0; i < ARC_MAX; i++) {
+        Arc *arc = &fx->arc[i];
+
         if (arc->flags & ARC_IS_USED) {
             ArcPart **link;
             ArcPart *part;
 
             for (link = &arc->first; *link != NULL; link = &part->next) {
                 part = *link;
-                Vec3_Add4(part->pos, work->param.pos, arc->ofs, part->ofs, part->shake);
+                Vec3_Add4(part->pos, fx->param.pos, arc->ofs, part->ofs, part->shake);
                 part->pos[3] = 1.0f;
             }
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/arc_fx", ArcFx_Jump);
-#endif
 
 s32 ArcFx_SetSize(EftTask *task, f32 size) {
     ArcWork *work;

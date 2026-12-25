@@ -38,6 +38,13 @@
 #define SCREEN_Y 0x7200
 
 typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 w;
+} ScreenVtx;
+
+typedef struct {
     u8 color[4];
     f32 angle;
     f32 length;
@@ -647,10 +654,9 @@ void FocusLine_DrawScreen(VuVec *pos, s32 z, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, 
     }
 }
 
-#ifdef NON_MATCHING
 /* Cuts the triangle in `vtx` at the borders of the view and draws what is left. */
 void FocusLine_DrawTris(ClipVtx *vtx, s32 layer, u64 tex0) {
-    IVec4 screen[POLY_MAX];
+    ScreenVtx screen[POLY_MAX];
     VuVec st[POLY_MAX];
     s32 num = 3;
     VuVec *plane = ViewClip_GetPlanes();
@@ -663,16 +669,13 @@ void FocusLine_DrawTris(ClipVtx *vtx, s32 layer, u64 tex0) {
     if (num == 0) {
         return;
     }
-    ClipPoly_ProjectCur(screen, st, vtx, num);
+    ClipPoly_ProjectCur((IVec4 *)screen, st, vtx, num);
     for (i = 2; i < num; i++) {
-        z = (screen[0][2] + screen[i - 1][2] + screen[i][2]) / 3 >> 8;
-        screen[0][2] = ORDER_Z_MAX;
-        screen[i - 1][2] = ORDER_Z_MAX;
-        screen[i][2] = ORDER_Z_MAX;
-        ClipPoly_DrawTri(screen[0], screen[i - 1], screen[i], vtx[0].color, vtx[i - 1].color, vtx[i].color, st[0],
-                         st[i - 1], st[i], 0, 0, layer, z, tex0);
+        z = (screen[0].z + screen[i - 1].z + screen[i].z) / 3 >> 8;
+        screen[0].z = ORDER_Z_MAX;
+        screen[i - 1].z = ORDER_Z_MAX;
+        screen[i].z = ORDER_Z_MAX;
+        ClipPoly_DrawTri(&screen[0].x, &screen[i - 1].x, &screen[i].x, vtx[0].color, vtx[i - 1].color, vtx[i].color,
+                         st[0], st[i - 1], st[i], 0, 0, layer, z, tex0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/focus_lines", FocusLine_DrawTris);
-#endif

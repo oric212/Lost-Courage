@@ -81,7 +81,7 @@ s32 Side_GetOther(s32 side); /* the other side */
 s32 func_0020C688(s32 side);
 s32 Stage_IsUsed(void);
 void Stage_ChangeToNext(void);
-ModelWork *func_00282498(void);
+ModelWork *FxFade_GetWork(void);
 
 BtlScene *gBtlScene = NULL;
 s32 gBtlSceneCharCount = 2;
@@ -282,7 +282,7 @@ s32 func_00126630(void) {
     if (gBattle->setup.stageLoaded == 3) {
         return 1;
     }
-    work = func_00282498();
+    work = FxFade_GetWork();
     if (work == NULL) {
         return 0;
     }

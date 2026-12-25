@@ -71,7 +71,8 @@ f32 Limb_WrapAngle(f32 angle) {
 }
 
 #ifdef NON_MATCHING
-/* 1 of 578 instructions differs: the game loads -0.1 and has a nop where this turns 0.1 around. */
+/* The code is the original's; only our assembler puts the load of -0.1 into the delay slot of `sinf`, where the
+ * original has a nop. */
 void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     VuVec pos;
     VuVec dir;
@@ -266,7 +267,7 @@ void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     if (bent > max) {
         Vec_TurnX(dir, dir, max - bent);
     }
-    low = sinf(-limitC);
+    low = sinf(-0.1f);
     high = sinf(limitC);
     if (dir[0] < low) {
         dir[0] = low;

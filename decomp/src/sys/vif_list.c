@@ -11,7 +11,7 @@ extern u64 *gVifListCur;
 extern u8 gVifListSide;
 extern u8 gVifListShortSide;
 
-#define memcpy func_0032512C
+#define memcpy memcpy
 void *memcpy(void *dst, const void *src, u32 size);
 
 /* DMA tags: the last one of a list (it refers to no data), one with its data behind it, one with its data elsewhere. */

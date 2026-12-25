@@ -291,10 +291,10 @@ void ShotSalvo_Update(EftTask *task) {
         s32 b = work->tint * 32.0f;
         s32 c = work->tint * 128.0f;
 
-        func_002837C0(0, 0x80, 0x80, 0x80, (u8)a);
-        func_00283800(0, 0x80, 0x80, 0x80, (u8)b);
-        func_00283840(0, 0x80, 0x80, 0x80, (u8)c);
-        func_00283770(0, work->dir, 0);
+        DashBlur_SetColorMiddle(0, 0x80, 0x80, 0x80, (u8)a);
+        DashBlur_SetColorRing(0, 0x80, 0x80, 0x80, (u8)b);
+        DashBlur_SetColorEdge(0, 0x80, 0x80, 0x80, (u8)c);
+        DashBlur_SetDir(0, work->dir, 0);
         if (work->tintTime <= 0.0f) {
             if (work->tint > 0.0f) {
                 work->tint -= 0.1f;

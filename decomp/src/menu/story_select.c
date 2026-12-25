@@ -104,7 +104,7 @@ StorySelect *gStorySelect = NULL;
 s32 func_0024B3D8(u32 idx); /* number of the story's chapters, plus 1 */
 s32 func_0024B468(u32 idx); /* where they begin in gSaveData->cleared */
 s64 func_00339410(void);
-s32 func_00325830(char *buf, const char *format, ...);
+s32 sprintf(char *buf, const char *format, ...);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e);
 s32 Bgm_FadeOut(void);
@@ -427,10 +427,10 @@ void StorySelect_Draw(void) {
     StorySelect_SetFace(gStorySelect->faceIdx);
     for (i = 0; i < FACES; i++) {
         if (i == gStorySelect->faceIdx) {
-            func_00325830(eyeName, "mc_guide_eye_v%d", i);
+            sprintf(eyeName, "mc_guide_eye_v%d", i);
             Movie_FindClip(movie, eyeName, &ref);
             ScreenEye_Update(movie, &ref, &gStorySelect->eye[i], 1);
-            func_00325830(eyeName, "mc_guide_mouth_v%d", i);
+            sprintf(eyeName, "mc_guide_mouth_v%d", i);
             Movie_FindClip(movie, eyeName, &ref);
             ScreenMouth_Update(movie, &ref, &gStorySelect->mouth[i], 3);
         }
@@ -461,7 +461,7 @@ void StorySelect_Draw(void) {
     Movie_FindClip(movie, "mc_guide_fullbody_right", &ref);
     Movie_SetClipAlpha(movie, &ref, gStorySelect->mapAlpha);
     for (i = 0; i < 3; i++) {
-        func_00325830(digitName, "mc_achievementrate_number_%d", 2 - i);
+        sprintf(digitName, "mc_achievementrate_number_%d", 2 - i);
         Movie_FindClip(movie, digitName, &digitRef[i]);
     }
     Digits_SetZeros(digit, gStorySelect->rate, 3, 1);
@@ -510,7 +510,7 @@ void StorySelect_Draw(void) {
         if (gStorySelect->chapterTop[CUR_STORY] + i < gStorySelect->chapterNum[CUR_STORY]) {
             s32 mark;
 
-            func_00325830(name, "mc_da4_cleamark_%d", i);
+            sprintf(name, "mc_da4_cleamark_%d", i);
             Movie_FindClip(movie, name, &ref);
             mark = gSaveData->cleared[func_0024B468(CUR_STORY) + gStorySelect->chapterTop[CUR_STORY] + i];
             if (mark) {
@@ -547,17 +547,17 @@ void StorySelect_Draw(void) {
                 Movie_FindClip(movie, "mc_send", &ref);
                 Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
             }
-            func_00325830(name, "mc_da3_dummy_number_%d", i);
+            sprintf(name, "mc_da3_dummy_number_%d", i);
             Movie_FindClip(movie, name, &ref);
             ScreenText_DrawColor(movie, &ref, 0, 0, gStorySelect->names,
                                  gStorySelect->chapterTop[CUR_STORY] + i + 0xD0, 0, 0x04C3C580, 0x02396440);
-            func_00325830(name, "mc_da3_dummytext_%d", i);
+            sprintf(name, "mc_da3_dummytext_%d", i);
             Movie_FindClip(movie, name, &ref);
             StorySelect_DrawName(movie, &ref, 6, 0, gStorySelect->names,
                                  gStorySelect->nameFirst + gStorySelect->chapterTop[CUR_STORY] + i, 0, 0xC8EAFD80,
                                  0x40);
         } else {
-            func_00325830(name, "mc_da4_cleamark_%d", i);
+            sprintf(name, "mc_da4_cleamark_%d", i);
             Movie_FindClip(movie, name, &ref);
             Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
         }

@@ -4,7 +4,7 @@
 /* The clips of a movie: movies inside of it, with names. */
 
 u32 func_00325DCC(const char *text); /* strlen */
-void *func_0032512C(void *dst, const void *src, u32 size); /* memcpy */
+void *memcpy(void *dst, const void *src, u32 size); /* memcpy */
 
 void MovieMtx_Init(MovieMtx *mtx) {
     mtx->m[1][1] = mtx->m[0][0] = 1.0f;
@@ -110,7 +110,7 @@ MovieClip *MovieClipList_Add(MovieClipList *list, u32 id, char *name, MovieMtx *
 
     if (clip != NULL) {
         memset(clip->name, 0, sizeof(clip->name));
-        func_0032512C(clip->name, name, func_00325DCC(name));
+        memcpy(clip->name, name, func_00325DCC(name));
         clip->flags |= CLIP_USED | CLIP_VISIBLE;
         memset(&clip->look, 0, sizeof(MovieLook));
         clip->look.alpha = 1.0f;

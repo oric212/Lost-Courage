@@ -7,21 +7,14 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 91.24 % | 4.61 % |
-| Functions that match | 6,653 | 28 |
-| Written, but not matching yet | 92 | 1 |
-| Not begun | about 390 | 447 |
+| Game code in C | 96.0 % | 99.66 % |
+| Functions that match | 6,980 | 492 |
+| Written, but not matching yet | 67 | 2 |
+| Not begun | none | none |
 
 ## What is done
 
-In C are:
-
-| From | To | |
-| --- | --- | --- |
-| 0x100258 | 0x2806E0 | start-up, battle, effects, fighters, menu screens, models, moving pictures of the menus, stage, effects over the screen |
-| 0x288340 | 0x2A8D90 | memory card, memory, controllers, collisions, sound, loading, scripts, texts, scenes |
-| 0x41BF08 | 0x41FAD8 | overlay: greeting, choice of a story |
-| 0x41FAD8 | 0x421300 | overlay: introduction to a scene |
+Every function of the game's own code is written in C: 0x100258 to 0x2B24C8 in the main executable, 0x3B3100 to 0x421300 in the overlay. Those that do not match yet are in the files too; the image takes them from the assembly.
 
 In more detail:
 
@@ -41,6 +34,9 @@ In more detail:
 - effects over the whole screen: motion blur, bloom, outlines, ripples and others
 - shapes for collisions, bodies that push each other, rotations, matrices, the calls to the sound processor, the loading screen, the player of the scripts
 - the player of the menus' moving pictures (converted Flash movies), and the change of the two frame buffers
+- the colours by depth, shock waves, curtains, the passwords
+- the story: its state, the characters and places, the figures on the map
+- the overlay: title, main menu, passwords, tournaments, the fusion of items, the guide, options, training, Ultimate Battle, duels, the choice of a story
 
 [text_map.md](text_map.md) lists every file with its address range.
 
@@ -48,9 +44,9 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The rest of the main executable: 0x2806E0 to 0x288340 (drawing), 0x2A8D90 to 0x2B2388 (story). Helpers are at work on all of it; their files that are not linked yet are not in the repository.
-2. The overlay, one block for each original file ([text_map.md](text_map.md)). Its files are in `src/menu/`; `greeting.c` and `scene_intro.c` are the models.
-3. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
+1. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
+2. Better names, and one shared header where several files have a view of their own of the same structure ([roadmap.md](roadmap.md)).
+3. Use in the port.
 
 Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.
 

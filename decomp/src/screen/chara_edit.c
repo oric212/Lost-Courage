@@ -135,7 +135,7 @@ void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 /* The window with a question (0x29BB88). */
 void YesNo_Init(u32 *archive, u32 *text);
@@ -715,7 +715,7 @@ void CharaEdit_Draw(void) {
         MovieRef number[3];
 
         for (i = 0; i < 3; i++) {
-            func_00325830(name, "mc_level_%d", 2 - i);
+            sprintf(name, "mc_level_%d", 2 - i);
             Movie_FindClip(movie, name, &number[i]);
             if (gCharaEdit->change[EDIT_MARK_LEVEL] != CHANGE_NONE) {
                 Movie_SetClipClut(movie, &number[i], gCharaEdit->change[EDIT_MARK_LEVEL] - 1);
@@ -811,7 +811,7 @@ void CharaEdit_Draw(void) {
     for (i = 0; i < EDIT_SLOTS; i++) {
         char name[64];
 
-        func_00325830(name, "mc_item_plate%d", i + 1);
+        sprintf(name, "mc_item_plate%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         if (i == gCharaEdit->slot) {
             Movie_SetClipClut(movie, &ref, 1);
@@ -826,14 +826,14 @@ void CharaEdit_Draw(void) {
     for (i = 0; i < EDIT_SLOTS; i++) {
         char name[32];
 
-        func_00325830(name, "mc_new%d", i + 1);
+        sprintf(name, "mc_new%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
     }
     for (i = 0; i < EDIT_SLOTS; i++) {
         char name[32];
 
-        func_00325830(name, "mc_potara_%d", i + 1);
+        sprintf(name, "mc_potara_%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         if (EDIT_SAVE_CHARA.item[i].id != 0 && i < gCharaEdit->slotNum[0]) {
             Movie_ChangeClip(movie, &ref, MOVIE_CLIP_SHOW);
@@ -855,7 +855,7 @@ void CharaEdit_Draw(void) {
 
         for (i = 0; i < EDIT_SLOTS; i++) {
             for (j = 0; j < 4; j++) {
-                func_00325830(name[j], format[j], i + 1);
+                sprintf(name[j], format[j], i + 1);
                 Movie_FindClip(movie, name[j], &number[j]);
             }
             if (EDIT_SAVE_CHARA.item[i].id != 0 && i < gCharaEdit->slotNum[0]) {
@@ -885,7 +885,7 @@ void CharaEdit_Draw(void) {
         char name[32];
 
         if (EDIT_SAVE_CHARA.item[i].id != 0 && i < gCharaEdit->slotNum[0]) {
-            func_00325830(name, "mc_dummy_text_%d", i + 1);
+            sprintf(name, "mc_dummy_text_%d", i + 1);
             Movie_FindClip(movie, name, &ref);
             ScreenText_DrawFit(movie, &ref, 2, 0, gCharaEdit->itemNames, EDIT_SAVE_CHARA.item[i].id, 0, 0x160);
         }

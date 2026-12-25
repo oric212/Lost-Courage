@@ -14,7 +14,7 @@
 #define ROPE_MAX 8
 #define RAND_RANGE 2147483600.0f
 #define TWO_PI 6.2831853f
-#define HALF_PI 1.5707964f
+#define HALF_PI 1.5707963f
 
 #define ROPE_MOVES 0x2
 #define ROPE_OVER 0x8
@@ -659,13 +659,13 @@ void Rope_ScaleModel(RopeWork *work, s32 what) {
     }
 }
 
-#ifdef NON_MATCHING
 void Rope_PlaceModel(RopeWork *work) {
-    RopeModel *model = &work->model;
+    RopeModel *model = NULL;
     VuMtx m;
     VuMtx turn;
     VuMtx tilt;
 
+    model = &work->model;
     sceVu0UnitMatrix(m);
     sceVu0UnitMatrix(turn);
     sceVu0UnitMatrix(tilt);
@@ -690,18 +690,15 @@ void Rope_PlaceModel(RopeWork *work) {
     func_00312698(m, m, work->pos);
     EftModel_SetMtx(&model->model, m);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/rope", Rope_PlaceModel);
-#endif
 
-#ifdef NON_MATCHING
 void Rope_PlaceModelHeld(RopeWork *work) {
-    RopeModel *model = &work->model;
+    RopeModel *model = NULL;
     VuMtx m;
     VuMtx turn;
     VuMtx tilt;
     VuVec axis = { 0.0f, 0.0f, 1.0f, 1.0f };
 
+    model = &work->model;
     sceVu0UnitMatrix(m);
     sceVu0UnitMatrix(turn);
     sceVu0UnitMatrix(tilt);
@@ -715,16 +712,13 @@ void Rope_PlaceModelHeld(RopeWork *work) {
         sceVu0UnitMatrix(spin);
         sceVu0RotMatrixY(spin, spin, model->spin);
         sceVu0ApplyMatrix(axis, spin, axis);
-        Rope_MakeTurn(tilt, axis, 0.047123890f);
+        Rope_MakeTurn(tilt, axis, 0.047123885f);
     }
     sceVu0MulMatrix(turn, tilt, turn);
     sceVu0MulMatrix(m, m, turn);
     func_00312698(m, m, work->pos);
     EftModel_SetMtx(&model->model, m);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/rope", Rope_PlaceModelHeld);
-#endif
 
 /* Turns around an axis of length 1. */
 void Rope_MakeTurn(VuMtx out, f32 *axis, f32 angle) {

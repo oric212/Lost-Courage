@@ -42,6 +42,7 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - When only a few lines differ, write 10 to 40 variants of the function (order of statements and declarations, `if` / `switch` / early return, index or pointer, a helper) and compare them all at once with `fdiff.py`; that settles most of them. After two or three rounds without progress, note the function in open_questions.md and go on.
 - `fdiff.py` counts a few differing instructions but lists none: the call goes to another function with the same arguments (`Vec3_Sub`, not `sceVu0SubVector`, `KiDisc_CreateHeld`).
 - The link says `undefined reference` to a name that is no longer anywhere: a C file with `INCLUDE_ASM` is not assembled again when a symbol is renamed; delete its object under `build/src/`.
+- `fdiff.py` does not see strings either: two exchanged ones print `OK` (`DuelChara_Draw`). Only the image shows them.
 
 ## Branches and conditions
 
@@ -100,6 +101,15 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - `sltu v0,zero,v0` at the end of a yes-or-no function: `if (flags & 4) { return 1; } return 0;` together with early `return 0;` for each test in front (`ItemWish_IsOver`). `(flags & 4) != 0` gives a shift.
 - `sw` in the delay slot and a test of the register: `if (--x < 0)`. With `x--; if (x < 0)` the field is read again.
 - `srav; andi 1` instead of `sllv; and` for `a & (1 << n)`: the mask is unsigned (`chara_pose.c`).
+- `if (f) { if (g) A else B } else B` differs from `if (f && g) A else B` (`PassMenu_Run`).
+- `if (--p->wait < 0)` differs from `p->wait--; if (p->wait < 0)`, which reads the field again.
+- `x = 0; if (f & 0x1000) x = 1;` gives `sltu`, `? :` a shift.
+- `li v0,-1` at the very top of a function: separate `if (x) return -1;`, not `||`.
+- `x = 0; if (p) { ... }` keeps the 0 of an earlier comparison in a saved register, `if (p == NULL) { x = 0; } else { ... }` does not (`Figure_ControlEnemy`).
+- `cond ? a * 2 + 1 : a * 2` reads `a` in each arm, `a * 2 + (cond ? 0 : 1)` once in front (`Lesson_Draw`).
+- `r & (c ? A : B)` loads `r` once, `c ? r & A : r & B` twice (`DuelRule_Control`).
+- `xori r,r,0` in front of `movz`: `if (b) x = A; else if (a) x = B;`, not two `if`s (`TourTable_Draw`).
+- Two flag tests that ours merges into one `andi 3`: nest the `if`s instead of `&&` (`UltimateRating_Init`).
 
 ## `switch`
 
@@ -121,6 +131,9 @@ Most of these come from the BT3 project; its [guide](https://github.com/z3xox/Te
 - Only the instructions that load from the jump table stand in another order: it depends on the names and declarations in front of the function, not on its own code. Include another header, or change a declaration (`func_00233FE8`). No other kind of difference was found to depend on this.
 - A `switch` whose value is tested for 0 first, and final calls that stay `jal`: `if (x == 0) { return; }` in front of it (`Shop_StepScene`, `SaveScreen_Step`).
 - `fdiff.py` counts differences but lists none: also branches that go to another copy of the same ending. `return 0;` in each arm instead of one behind them, or the reverse (`Mc_Write`, `Mc_CheckFiles`).
+- Two `case` with the same body leave an unused `li` of the second value (`Lesson_DrawTitle`).
+- `slti n,2` and `bltz n`: `switch (n) { case 0: case 1: ... default: ... }`; the test `n >= 0 && n < 2` gives one `sltiu` (`Title_Control`).
+- A saved register that is set and never used: a `case` with the same body as `default` (`StoryMap_Update`). `case A ... B` puts single values in front of ranges (`StoryItem_IsFound`).
 
 ## Loops
 
@@ -160,6 +173,11 @@ How a loop is entered and left, its counters, lists.
 - Edges of strips as `((base + (i + 1) * 16) << 4)`, not `base + i * 256`: only the first becomes a counter of its own (`motion_blur.c`).
 - `s32 w = 32, step = 32; num = 512 / step;` keeps the check for a division by zero (`warp_ring.c`).
 - `if (x <= 0) { x = 0; break; }` whose block stands in front of the loop: the counter's step is written before that test (`StorySelect_Init`).
+- `li` constants of a `switch` in a loop stand later than ours: `do { } while (!isDone);` instead of `while (!isDone)` (`TrainingMode_Run`, `PassMode_Run`, `Tour_Run`).
+- Each loop of a function may need a counter of its own, declared in its block (`chara_guide.c`), or one of them is used for something else later (`Lesson_Control`).
+- A walk `for (i = 0; i < work->cursor; i++) p = p->next;` gives `blez`, `addiu -1`, `bnez`.
+- `while (1) { n = ...; if (n < a) { id = n; break; } }` differs from `do { } while (n >= a); id = n;` (`DuelChara_Control`, `Title_Control`, `tour_chara.c`).
+- A plain `break` out of the main loop moved the whole loop; `if (a != DONE) { continue; } goto end;` did not (`DuelChara_Run`).
 
 ## Exchanged registers
 
@@ -328,6 +346,10 @@ Floats, rounding, division, the order of terms.
 - An index with one part behind `?:`: write the common part outside of it, `item[top + (isChoice ? line - 1 : line)]` (`ItemList_Draw`).
 - `beqz; move $a0,$v0` before a pointer is used: test the global itself, then read it into the local variable.
 - A field is read again at each use: write some of the reads through an inline getter or as `b[-1].x`, the others directly (`chara_pose.c`).
+- `x[i] = ({ s32 v = F(); v; });` works out the target's address before the inlined call, `x[i] = F();` after it (`Title_Draw`).
+- `p->inner.array[i]` gives `addu`, then `addiu offset`; an array directly in the structure gives them the other way round (`ultimate_chara.c`).
+- `f[1 + i]` becomes one offset; a field followed by an array of its own (`s32 floor; s32 next[2];`) keeps `4(reg)`.
+- `base + 4` and `i * 4 + (offset - 4)` for two neighbouring arrays: they are one two-dimensional array (`UltimateRating_Step`).
 
 ## Bits, bytes and 64-bit values
 
@@ -366,6 +388,7 @@ Floats, rounding, division, the order of terms.
 - `li; xor; movn` or `xori v0,v0,0` where ours has a plain `xori`: the arm sets its bits in several statements `mask |= bit;` (`func_00229240`, `func_00228118`).
 - Two `andi` of one word stay apart when each test has its own `continue`.
 - Two halves joined with `daddu` instead of `or`: `lo + ((u64)hi << 32)` (`scene_model.c`).
+- `x & (1 << n)` becomes `srav`, `andi 1`; with `s32 bit = 1 << n;` it stays `sllv`, `and`.
 
 ## Calls, parameters and results
 
@@ -414,6 +437,10 @@ Order of arguments, prototypes, tail calls.
 - Several `$v0` against `$v1` in one file: look for calls without a prototype first, with `gcc -Wimplicit` (`StorySelect_Control`).
 - Commands that return `u8` and take `u32` have no `slti` between the cases 1, 0 and 2. An extra one means `case 0: break;` (`demo_cmd.c`).
 - `1 << n` stays `sllv` with `and` when mask and word each have a variable; otherwise it becomes `srav` with `andi 1` (`StorySelect_Run`).
+- `for (i = 0; i < 1; i++) f();` or `do { f(); } while (0);` around the last call prevents the jump `j`. In a long function, `f(); return;` gives `j`, the same call at the end of a chain of `if` gives `jal` and `b`: this shows where the original returns.
+- An empty function (`jr ra`, `nop`) may stand unseen at the end of the one before it, and `fdiff.py` does not miss it; compare the size of `.text` (`tour_menu.c`).
+- Ordinary calls with a shared end where ours jumps with `j`: declare the function `s32` without a `return` (`StageSelect_Control`).
+- A last call stays `jal`: an early `return;` in front of the last `if` (`TourTable_DecideLast`). `return -1; end: return ret;` with `goto end` in `ItemFusion_FindResult`.
 
 ## Structures and the stack
 
@@ -444,6 +471,11 @@ Alignment, copies, frame size.
 - `sw zero` for a `u8 digit[4]`: `memset(digit, 0, 4)`; `= { 0 }` gives a real call.
 - Variables of sibling blocks share their place on the stack only if each block is its own `{ }` inside the branch (`StageSound_Update10`).
 - A constant array copied with `ld` needs `aligned(16)` in its type (`chara_glow.c`).
+- `memset` in front of the stores of a compound literal: a member is left out; write each, also zeros (`OptionMenu_Draw`).
+- In a large stack frame the places follow the order in which the source creates the values. The contents of the places side by side gave the order of the statements of `OldPassword_ReadBytes`.
+- `memcpy` between two arrays of one structure uses one base register, an assignment two.
+- Equal lists `{ ... }` of one type share one copy in `.rodata`; a type of its own in each function gives one each (`tex_file.c`).
+- A local array takes the place of an earlier one only when the block around the earlier one has ended (`DuelMenu_Draw`, `TrainingMenu_Draw`).
 
 ## Order of instructions
 
@@ -485,6 +517,7 @@ Stores, loads and delay slots that stand elsewhere.
 - All registers of a packet's fields shifted by one: another order of the first stores, `tex0` before `prim` (`particle.c`).
 - A field that is loaded in front of all stores of a packet is assigned first, one loaded at the very end last (`Prim_DrawRect`).
 - The order in which the fields are joined with `|` follows from the macro: `GS_RGBAQ(r, g, b, a, q)` with `q` last. The sizes of clamps and scissors come from variables, not from constants.
+- A register with two values: `if (c) pkt[0] = tex | A; else pkt[0] = tex | B;`, then `pkt[1]` once; with `? :` the store comes too late (`stage_select.c`).
 
 ## Files, inline functions and data sections
 

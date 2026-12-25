@@ -41,7 +41,7 @@ extern ScreenFxGfx D_003B0850;
     pkt[1] = (reg);     \
     pkt += 2
 
-void *func_0032512C(void *dst, const void *src, u32 size); /* memcpy */
+void *memcpy(void *dst, const void *src, u32 size); /* memcpy */
 
 /* bloom.c */
 void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 hasColor, s32 *color);

@@ -35,9 +35,6 @@ extern Sound *gSound;
 #define SOUND_BUF_SIZE 0x81800
 
 /* From Sony's library. */
-#define sceSifAllocIopHeap func_00336D60
-#define sceSifFreeIopHeap func_00336EC8
-#define sceSdRemote func_00314DC0
 #define SD_VOICE_TRANS 0x80D0
 #define SD_VOICE_TRANS_STATUS 0x80F0
 

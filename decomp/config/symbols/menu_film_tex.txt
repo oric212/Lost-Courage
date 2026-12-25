@@ -1,0 +1,46 @@
+// Films (CRI Sofdec, mwPly...) as a texture inside of a menu, 0x3B43F0 to 0x3B6C30.
+// 0x3B43F0: mwPlyInitSfdFx, 0x3B44B8: mwPlyDestroy, mwPlyFinishSfdFx; the two behind them also call 0x2B26C0(0) and (1).
+FilmTex_Init = 0x003B43F0; // type:func // guess
+FilmTex_Term = 0x003B44B8; // type:func // guess
+FilmTex_InitB = 0x003B4540; // type:func // guess
+FilmTex_TermB = 0x003B4610; // type:func // guess
+FilmTex_Update = 0x003B46A0; // type:func // guess
+// 0x3B46D0: the same as Gfx_ShowFrame.
+FilmTex_ShowFrame = 0x003B46D0; // type:func // guess
+FilmTex_WaitVsync = 0x003B4718; // type:func // guess
+FilmTex_Draw = 0x003B4758; // type:func // guess
+// 0x3B4780(param): file number, volume, loop, address; 0x3B48F8 is the same once more.
+FilmTex_Prepare = 0x003B4780; // type:func // guess
+FilmTex_PrepareB = 0x003B48F8; // type:func // guess
+// 0x3B4A70: mwPlyCreateSofdec.
+FilmTex_Create = 0x003B4A70; // type:func // guess
+FilmTex_Destroy = 0x003B4B20; // type:func // guess
+FilmTex_GetPlayer = 0x003B4B58; // type:func // guess
+FilmTex_Step = 0x003B4B90; // type:func // guess
+FilmTex_Send = 0x003B4C20; // type:func // guess
+FilmTex_SendAlways = 0x003B4CB0; // type:func // guess
+FilmTex_DrawPlayer = 0x003B4D50; // type:func // guess
+// 0x3B4FF8: mwPlyStartAfs or mwPlyStartAfsLp.
+FilmTex_Start = 0x003B4FF8; // type:func // guess
+FilmTex_Stop = 0x003B5080; // type:func // guess
+FilmTex_SetVolume = 0x003B50B0; // type:func // guess
+FilmTex_GetVolume = 0x003B50F8; // type:func // guess
+FilmTex_GetStat = 0x003B5128; // type:func // guess
+FilmTex_SetSt = 0x003B5158; // type:func // guess
+FilmTex_SetPos = 0x003B51F0; // type:func // guess
+FilmTex_SetColor = 0x003B5288; // type:func // guess
+FilmTex_LockDepth = 0x003B5320; // type:func // guess
+FilmTex_ResetDraw = 0x003B5338; // type:func // guess
+// 0x3B5350(image, width, height): a packet for every 16 columns; 0x3B5620 sends them.
+FilmTex_BuildStrips = 0x003B5350; // type:func // guess
+FilmTex_SendStrips = 0x003B5620; // type:func // guess
+FilmTex_SendLockDepth = 0x003B5770; // type:func // guess
+FilmTex_SendResetDraw = 0x003B5840; // type:func // guess
+FilmTex_IsOffScreen = 0x003B5910; // type:func // guess
+// 0x3B5940: the same as Mathf_WrapAngle.
+FilmTex_WrapAngle = 0x003B5940; // type:func // guess
+FilmTex_DrawSprite = 0x003B5A00; // type:func // guess
+FilmTex_DrawQuad = 0x003B5FF8; // type:func // guess
+FilmTex_DrawScreen = 0x003B62C8; // type:func // guess
+FilmTex_WriteQuad = 0x003B6608; // type:func // guess
+gFilmTex = 0x00421384; // size:0x4 // guess

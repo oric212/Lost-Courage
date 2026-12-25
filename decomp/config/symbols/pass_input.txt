@@ -1,0 +1,39 @@
+// menu/pass_input.c, 0x3C2840 to 0x3C6408: the entry of a password, clips "mc_password_font_%02d", "fr_success", "fr_failure".
+// x of "mc_cursor_t" from the position in the password
+PassInput_CursorX = 0x003C2840; // type:func // guess
+// y of "mc_cursor_t"
+PassInput_CursorY = 0x003C28E8; // type:func // guess
+// 0x3C2918(rect, letter): where the letter is in the texture
+PassInput_GetLetterRect = 0x003C2918; // type:func // guess
+// 0x3C2D38(rect, page, row, column): the same for the letter in 0x421CA0
+PassInput_GetKeyRect = 0x003C2D38; // type:func // guess
+// clears an entry of both teams where the chosen character (cursor + 74) is in them
+PassInput_ClearTeams = 0x003C2D80; // type:func // guess
+// loads file 0x5EE + character into the picture of "mc_dummy_face"
+PassInput_StepFace = 0x003C2DF0; // type:func // guess
+// 0x3C2F58(chara): is it in the list of part 42?
+PassInput_HasChara = 0x003C2F58; // type:func // guess
+// sets the bit that 0x3C2DF0 waits for
+PassInput_LoadFace = 0x003C2FB0; // type:func // guess
+// 0x3C2FF0(part): allocates 0x68C bytes for 0x421CF4 and opens the movies and textures of the archive
+PassInput_Init = 0x003C2FF0; // type:func // guess
+// closes and frees what 0x3C2FF0 made
+PassInput_Term = 0x003C3728; // type:func // guess
+// calls Movie_Step for the three movies
+PassInput_StepMovies = 0x003C37B0; // type:func // guess
+// sets the clips and calls Movie_Draw for the three movies
+PassInput_Draw = 0x003C38A8; // type:func // guess
+// calls OldPassword_Read and Password_ReadChara for the entered text; the result chooses "fr_success" or "fr_failure"
+PassInput_Read = 0x003C4480; // type:func // guess
+// voice and sounds for the triggers of the movie
+PassInput_PlaySounds = 0x003C4838; // type:func // guess
+// reads the pad: the keys, then the place for the character
+PassInput_Control = 0x003C48F8; // type:func // guess
+// the window with Mc_CreateSave and Mc_Write
+PassInput_Save = 0x003C5710; // type:func // guess
+// 0x3C6260(part): Init, the loop over the pictures, Term
+PassInput_Run = 0x003C6260; // type:func // guess
+// two pages of three rows of 14 letters; 1 ends the entry, 2 deletes, 0 is skipped
+gKeys = 0x00421CA0; // size:0x54 // guess
+// what PassInput_Init allocates
+gPassInput = 0x00421CF4; // size:0x4 // guess

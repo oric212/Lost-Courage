@@ -41,7 +41,7 @@
 
 #define VOICE_IS_OVER 5 /* Voice_GetStat */
 
-s32 func_00325830(char *dst, const char *format, ...); /* sprintf */
+s32 sprintf(char *dst, const char *format, ...); /* sprintf */
 void ScreenVoice_Play(u32 *archive, s32 voice, s32 voice2, s32 part, s32 idx);
 void ScreenVoice_Stop(void);
 void ScreenEye_Update(Movie *movie, MovieRef *ref, s32 *frame, s32 first);

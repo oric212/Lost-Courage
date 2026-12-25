@@ -58,8 +58,6 @@ f32 Chain_WrapAngle(f32 angle) {
     return angle;
 }
 
-#ifdef NON_MATCHING
-/* 2 of 696 instructions differ: the order of two loads where a link's swing follows from the one above it. */
 void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     VuVec pos;
     VuVec move;
@@ -210,7 +208,9 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
         link->swing[1] = Chain_WrapAngle(link->swing[1] + power * 0.1f * (CharaSway_GetRand(chara) * 0.3f + 0.7f) * rate);
         link->swing[2] = Chain_WrapAngle(link->swing[2] + power * 0.1f * (CharaSway_GetRand(chara) * 0.3f + 1.3f) * rate);
     } else {
-        link->swing[0] = Chain_WrapAngle(up->swing[0] - PI / 2.0f);
+        do {
+            link->swing[0] = Chain_WrapAngle(up->swing[0] - PI / 2.0f);
+        } while (0);
         link->swing[1] = Chain_WrapAngle(up->swing[1] - PI / 2.0f);
         link->swing[2] = Chain_WrapAngle(up->swing[2] - PI / 2.0f);
     }
@@ -250,7 +250,7 @@ void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     sceVu0Normalize(tmp, pos);
     Quat_FromTwoDirs(target, rest, tmp, bendRate);
     if (slow > 0.0f) {
-f32 reach = Vec_Length(pos) * 0.05f;
+        f32 reach = Vec_Length(pos) * 0.05f;
 
         blend = (1.0f - slow) * 0.5f + reach * slow;
         if (blend < 0.05f) {
@@ -317,45 +317,3 @@ f32 reach = Vec_Length(pos) * 0.05f;
     Quat_ToMtx(mtx, turn);
     sceVu0MulMatrix(out, parent, mtx);
 }
-#else
-void Chain_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out);
-__asm__(".section .lit4\n"
-        ".globl D_00386F78\n"
-        "D_00386F78: .word 0x40490FDA\n"
-        ".globl D_00386F7C\n"
-        "D_00386F7C: .word 0x3C23D70A\n"
-        ".globl D_00386F80\n"
-        "D_00386F80: .word 0x3E4CCCCC\n"
-        ".globl D_00386F84\n"
-        "D_00386F84: .word 0x3A83126E\n"
-        ".globl D_00386F88\n"
-        "D_00386F88: .word 0x44AD9C71\n"
-        ".globl D_00386F8C\n"
-        "D_00386F8C: .word 0x3DCCCCCC\n"
-        ".globl D_00386F90\n"
-        "D_00386F90: .word 0x3E6B851E\n"
-        ".globl D_00386F94\n"
-        "D_00386F94: .word 0x3E8A3D70\n"
-        ".globl D_00386F98\n"
-        "D_00386F98: .word 0x3F666666\n"
-        ".globl D_00386F9C\n"
-        "D_00386F9C: .word 0x3E999999\n"
-        ".globl D_00386FA0\n"
-        "D_00386FA0: .word 0x3F666666\n"
-        ".globl D_00386FA4\n"
-        "D_00386FA4: .word 0x3DCCCCCC\n"
-        ".globl D_00386FA8\n"
-        "D_00386FA8: .word 0x3F333333\n"
-        ".globl D_00386FAC\n"
-        "D_00386FAC: .word 0x3FA66666\n"
-        ".globl D_00386FB0\n"
-        "D_00386FB0: .word 0x3FC90FDA\n"
-        ".globl D_00386FB4\n"
-        "D_00386FB4: .word 0x3DCCCCCC\n"
-        ".globl D_00386FB8\n"
-        "D_00386FB8: .word 0x3D4CCCCC\n"
-        ".globl D_00386FBC\n"
-        "D_00386FBC: .word 0x40490FDA\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/chara_chain_link", Chain_StepLink);
-#endif

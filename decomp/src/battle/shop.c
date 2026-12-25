@@ -138,7 +138,7 @@ void Sound_FreeBank(void);
 void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                 /* and money */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_00298130(s32 a, s32 b);
 void func_00298158(s32 a);
@@ -753,7 +753,7 @@ void Shop_Draw(void) {
             s32 num = SAVE_ITEM(id).unk2;
 
             for (j = 0; j < 3; j++) {
-                func_00325830(name[j], "mc_mini_numer_%d_%d", i + 1, 3 - j);
+                sprintf(name[j], "mc_mini_numer_%d_%d", i + 1, 3 - j);
                 Movie_FindClip(&gShop->anim[1], name[j], &number[j]);
                 Movie_SetClipRect(&gShop->anim[1], &number[j], gShop->fontMini);
             }
@@ -774,7 +774,7 @@ void Shop_Draw(void) {
             char name[255];
             s32 id = gShop->list[GROUP][TOP + i];
 
-            func_00325830(name, "mc_mini_numer_%d_x", i + 1);
+            sprintf(name, "mc_mini_numer_%d_x", i + 1);
             Movie_FindClip(&gShop->anim[1], name, &ref);
             Movie_SetClipRect(&gShop->anim[1], &ref, &gShop->fontMini[11]);
             if (id == -1) {
@@ -789,11 +789,11 @@ void Shop_Draw(void) {
             char name[3][255];
 
             for (j = 0; j < 3; j++) {
-                func_00325830(name[j], "mc_mini_numer_%d_%d", i + 1, 3 - j);
+                sprintf(name[j], "mc_mini_numer_%d_%d", i + 1, 3 - j);
                 Movie_FindClip(&gShop->anim[1], name[j], &number[j]);
                 Movie_ChangeClip(&gShop->anim[1], &number[j], MOVIE_CLIP_HIDE);
             }
-            func_00325830(name[0], "mc_mini_numer_%d_x", i + 1);
+            sprintf(name[0], "mc_mini_numer_%d_x", i + 1);
             Movie_FindClip(&gShop->anim[1], name[0], &number[0]);
             Movie_ChangeClip(&gShop->anim[1], &number[0], MOVIE_CLIP_HIDE);
         }

@@ -72,8 +72,8 @@ RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result i
 
 
 # A constant loaded right behind a filled delay slot stays in front of the next call, whose own slot gets a nop
-# (Menu_DrawName; the same at 0x1602C0). Loaded behind anything else it goes into the slot (0x12FDDC).
-LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*jal\s[^\n]*\n)")
+# (Menu_DrawName; the same at 0x1602C0) or jump (FigureFly_Update). Loaded behind anything else it goes into the slot (0x12FDDC).
+LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*(?:jal|b|j)\s[^\n]*\n)")
 
 
 # After an aligned label, a constant loaded in front of a jump stays out of the delay slot (StageFx_AddHit).

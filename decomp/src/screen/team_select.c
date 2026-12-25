@@ -105,7 +105,7 @@ void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 #define FACE_TEX(id) ((ScreenTex *)ARCHIVE_PART(gTeamSelect->faces, (id) + 1))
 
@@ -437,7 +437,7 @@ void TeamSelect_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         for (j = 0; j < BATTLE_SIDES; j++) {
-            func_00325830(plate, j ? "mc_chara_plate_%d_e" : "mc_chara_plate_%d_p", i);
+            sprintf(plate, j ? "mc_chara_plate_%d_e" : "mc_chara_plate_%d_p", i);
             Movie_FindClip(movie, plate, &ref);
             if (i < gTeamSelect->num[j]) {
                 rect.top = i / 4 * 128;
@@ -452,7 +452,7 @@ void TeamSelect_Draw(void) {
         }
     }
     for (i = 0; i < TEAM_MAX; i++) {
-        func_00325830(cursor, "mc_csr_%d", i);
+        sprintf(cursor, "mc_csr_%d", i);
         Movie_FindClip(movie, cursor, &ref);
         if (i == gTeamSelect->cursor) {
             Movie_ChangeClip(movie, &ref, MOVIE_CLIP_SHOW);
@@ -462,7 +462,7 @@ void TeamSelect_Draw(void) {
     }
     for (i = 0; i < BATTLE_SIDES; i++) {
         for (j = 0; j < 4; j++) {
-            func_00325830(name, i ? "mc_t_lv_e_%d" : "mc_t_lv_p_%d", 3 - j);
+            sprintf(name, i ? "mc_t_lv_e_%d" : "mc_t_lv_p_%d", 3 - j);
             Movie_FindClip(movie, name, &number[j]);
         }
         Digits_SetZeros(digit, gTeamSelect->level[i], 4, 1);
@@ -470,7 +470,7 @@ void TeamSelect_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         for (j = 0; j < 3; j++) {
-            func_00325830(name, "mc_lv_%d_%d_p", i, 2 - j);
+            sprintf(name, "mc_lv_%d_%d_p", i, 2 - j);
             Movie_FindClip(movie, name, &count[j]);
         }
         if (gTeamSelect->team[0][i].id < 0) {
@@ -486,7 +486,7 @@ void TeamSelect_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         for (j = 0; j < 3; j++) {
-            func_00325830(name, "mc_lv_%d_%d_e", i, 2 - j);
+            sprintf(name, "mc_lv_%d_%d_e", i, 2 - j);
             Movie_FindClip(movie, name, &count[j]);
         }
         if (gTeamSelect->team[1][i].id < 0) {
@@ -505,7 +505,7 @@ void TeamSelect_Draw(void) {
         rect.top = i * 32;
         rect.right = 0x100;
         rect.bottom = i * 32 + 32;
-        func_00325830(name, "mc_confirmation_dummy_%d", i);
+        sprintf(name, "mc_confirmation_dummy_%d", i);
         Movie_FindClip(movie, name, &ref);
         Movie_SetClipRect(movie, &ref, &rect);
     }
@@ -520,10 +520,10 @@ void TeamSelect_Draw(void) {
     Movie_SetClipPos(movie, &ref, 0, gTeamSelect->confirm * 32);
     rule = StoryTeam_GetRule()->rule;
     for (i = 0; i < 2; i++) {
-        func_00325830((char *)number, "mc_dummy_rule_title%d", i + 1);
+        sprintf((char *)number, "mc_dummy_rule_title%d", i + 1);
         Movie_FindClip(movie, (char *)number, &ref);
         ScreenText_DrawColor(movie, &ref, 0, 0, gTeamSelect->texts, i ? 0x183 : 0x192, 0, 0xFCF5DE80, 0x874F1480);
-        func_00325830((char *)number, "mc_dummy_rule_text%d", i + 1);
+        sprintf((char *)number, "mc_dummy_rule_text%d", i + 1);
         Movie_FindClip(movie, (char *)number, &ref);
         ScreenText_Draw(movie, &ref, 0, 0, gTeamSelect->texts, i ? rule + 0x184 : rule + 0x193, 0);
     }

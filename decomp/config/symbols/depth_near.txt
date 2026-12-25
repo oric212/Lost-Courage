@@ -1,0 +1,4 @@
+// depth_near.c, 0x284758 to 0x284888: a palette that is 0 but for depth 255
+DepthNear_MakePalette = 0x00284758; // type:func // guess
+DepthNear_Init = 0x002847E8; // type:func // guess
+DepthNear_Draw = 0x00284818; // type:func // guess

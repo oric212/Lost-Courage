@@ -1,0 +1,23 @@
+// menu/pass_menu.c, 0x3C0890 to 0x3C2840: the menu before the screens of pass_input.c and pass_list.c.
+// 0x3C0890(guide): clears the three pictures of one of the two persons
+PassMenu_HideGuide = 0x003C0890; // type:func // guess
+// 0x3C08D8(guide): sets them
+PassMenu_ShowGuide = 0x003C08D8; // type:func // guess
+// 0x3C0950(part): allocates 0x9B8 bytes for 0x421C98 and opens the movies and textures of the archive
+PassMenu_Init = 0x003C0950; // type:func // guess
+// closes and frees what 0x3C0950 made
+PassMenu_Term = 0x003C0F58; // type:func // guess
+// sets the clips and calls Movie_Draw for the three movies
+PassMenu_Draw = 0x003C0FD0; // type:func // guess
+// shows and speaks text cursor + 1
+PassMenu_SayLine = 0x003C1A48; // type:func // guess
+// calls Movie_Step for the three movies; starts the welcome
+PassMenu_StepMovies = 0x003C1AA0; // type:func // guess
+// reads the pad: three lines, the other person with circle, leave with triangle
+PassMenu_Control = 0x003C1B90; // type:func // guess
+// the window that looks for a save "DBZT" on the memory card and gives 100000 zeni once
+PassMenu_StepBonus = 0x003C2098; // type:func // guess
+// 0x3C2668(part): Init, the loop over the pictures, Term
+PassMenu_Run = 0x003C2668; // type:func // guess
+// what PassMenu_Init allocates
+gPassMenu = 0x00421C98; // size:0x4 // guess

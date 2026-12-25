@@ -33,7 +33,7 @@
 #define PIC_GRID_3X3 3
 
 f32 floorf(f32 x); /* floorf */
-void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
+void *memcpy(void *dst, void *src, u32 size); /* memcpy */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max); /* sceVu0ClampVector (guess) */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
 void func_00312EC0(IVec4 *out, VuMtx mtx, VuVec *in, s32 num, s32 mode); /* sceVu0RotTransPersN (guess) */
@@ -335,7 +335,7 @@ void PicBank_Init(PicBank *bank, PicClip *from) {
     s32 i;
     s32 j;
 
-    func_0032512C(bank, from, from->num * sizeof(PicClip));
+    memcpy(bank, from, from->num * sizeof(PicClip));
     bank->num = from->num;
     for (i = 0; i < bank->num; i++) {
         PicClip *clip = &bank->clip[i];

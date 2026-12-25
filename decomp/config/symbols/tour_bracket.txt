@@ -1,0 +1,13 @@
+// The table of a tournament's matches, 0x3CFCD0 to 0x3D1928 of the overlay. "Tour" follows gTourFile, the archive of these
+// screens; what the screen shows is read from the calls (it sets up the next battle and marks the winner's way).
+gTourBracket = 0x00423120; // size:0x4 // guess
+// 0x3CFCD0(item, param, slot, value, max): the same sum as Items_AddParams, for items of 16 bits.
+TourBracket_AddParams = 0x003CFCD0; // type:func
+TourBracket_Init = 0x003CFDD0; // type:func // guess
+TourBracket_Term = 0x003D01E0; // type:func // guess
+TourBracket_Draw = 0x003D0298; // type:func // guess
+// Empty; nothing calls it. The disassembler had it as the end of TourBracket_Draw.
+func_003D0318 = 0x003D0318; // type:func
+TourBracket_Step = 0x003D0320; // type:func // guess
+TourBracket_Control = 0x003D0840; // type:func // guess
+TourBracket_Run = 0x003D09C0; // type:func // guess

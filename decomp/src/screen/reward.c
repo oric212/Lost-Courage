@@ -78,7 +78,7 @@ void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                                  /* and money */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 #define SE_OK 1
 #define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
@@ -282,7 +282,7 @@ void Reward_Draw(void) {
     movie = &gReward->movie;
     if (gReward->flags & REWARD_HAS_ITEM) {
         for (i = 0; i < REWARD_ITEMS; i++) {
-            func_00325830(itemName, "mc_item_name_%d", i);
+            sprintf(itemName, "mc_item_name_%d", i);
             Movie_FindClip(movie, itemName, &ref);
             if (i < gReward->itemNum) {
                 ScreenText_Draw(movie, &ref, 8, 0, gReward->texts, gReward->item[i] + 1, 0);
@@ -290,7 +290,7 @@ void Reward_Draw(void) {
         }
     }
     for (i = 0; i < REWARD_ITEMS + 1; i++) {
-        func_00325830(icon, "mc_pay_icon_%d", i);
+        sprintf(icon, "mc_pay_icon_%d", i);
         Movie_FindClip(movie, icon, &ref);
         if (i != 0) {
             if (i < gReward->itemNum + 1 && (gReward->flags & REWARD_HAS_ITEM)) {
@@ -312,13 +312,13 @@ void Reward_Draw(void) {
         }
     }
     for (i = 0; i < EXP_DIGITS; i++) {
-        func_00325830(exp, "mc_exp_namber_%d", EXP_DIGITS - 1 - i);
+        sprintf(exp, "mc_exp_namber_%d", EXP_DIGITS - 1 - i);
         Movie_FindClip(movie, exp, &expRef[i]);
     }
     Digits_Set(expDigit, gReward->expShown, EXP_DIGITS);
     Digits_Draw(movie, expRef, x, y, gReward->font, expDigit);
     for (i = 0; i < ZENI_DIGITS; i++) {
-        func_00325830(zeni, "mc_pay_zenny_point_%d", ZENI_DIGITS - 1 - i);
+        sprintf(zeni, "mc_pay_zenny_point_%d", ZENI_DIGITS - 1 - i);
         Movie_FindClip(movie, zeni, &zeniRef[i]);
     }
     Digits_Set(zeniDigit, gReward->zeniShown, ZENI_DIGITS);
@@ -327,10 +327,10 @@ void Reward_Draw(void) {
         if (i < gReward->charaNum) {
             s32 id = gReward->own[i].id;
 
-            func_00325830(chara, "mc_name_%d", i);
+            sprintf(chara, "mc_name_%d", i);
             Movie_FindClip(movie, chara, &ref);
             ScreenText_DrawFit225(movie, &ref, 0, 0, gReward->names, id, 0);
-            func_00325830(chara, "mc_fome_%d", i);
+            sprintf(chara, "mc_fome_%d", i);
             Movie_FindClip(movie, chara, &ref);
             ScreenText_DrawFit212(movie, &ref, 0, 0, gReward->forms, id, 0);
         }
@@ -341,13 +341,13 @@ void Reward_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         if (!(gReward->flags & REWARD_LEVEL_UP(i))) {
-            func_00325830(level, "mc_lv_up_icon_%d", i);
+            sprintf(level, "mc_lv_up_icon_%d", i);
             Movie_FindClip(movie, level, &ref);
             Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
         }
     }
     for (i = 0; i < TEAM_MAX; i++) {
-        func_00325830(level, "mc_lv_icon_%d", i);
+        sprintf(level, "mc_lv_icon_%d", i);
         Movie_FindClip(movie, level, &ref);
         if (gReward->flags & REWARD_LEVEL_UP(i)) {
             Movie_SetClipClut(movie, &ref, 1);
@@ -357,7 +357,7 @@ void Reward_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         for (j = 0; j < LEVEL_DIGITS; j++) {
-            func_00325830(level, "mc_lv_%d_%d_a", i, LEVEL_DIGITS - 1 - j);
+            sprintf(level, "mc_lv_%d_%d_a", i, LEVEL_DIGITS - 1 - j);
             Movie_FindClip(movie, level, &number[j]);
         }
         if (i < gReward->charaNum) {
@@ -373,7 +373,7 @@ void Reward_Draw(void) {
     }
     for (i = 0; i < TEAM_MAX; i++) {
         for (j = 0; j < LEVEL_DIGITS; j++) {
-            func_00325830(level, "mc_lv_%d_%d_b", i, LEVEL_DIGITS - 1 - j);
+            sprintf(level, "mc_lv_%d_%d_b", i, LEVEL_DIGITS - 1 - j);
             Movie_FindClip(movie, level, &number[j]);
             Movie_SetClipClut(movie, &number[j], 1);
         }

@@ -1,0 +1,23 @@
+// The choice of the characters for a duel, up to five for each side, 0x40A710 to 0x4120D0 of the overlay. Its file comes from
+// gDuelFile; the clips of its movies are named "mc_free_chara_plate_green%d", "mc_type_text_custom", "mc_select_color_on".
+// The functions have the shape of those of tour_chara.c and ultimate_chara.c.
+gDuelChara = 0x0042BB78; // size:0x4 // guess
+DuelChara_SetFaces = 0x0040A710; // type:func // guess
+// 0x40A7D8: puts the small pictures of the chosen characters into the first movie.
+DuelChara_SetTeam = 0x0040A7D8; // type:func // guess
+// 0x40A8B0: builds the lists again after the second memory card's save data was read.
+DuelChara_SetList = 0x0040A8B0; // type:func // guess
+// 0x40AC30: loads the picture of the character under the cursor.
+DuelChara_Load = 0x0040AC30; // type:func // guess
+DuelChara_Change = 0x0040AF10; // type:func // guess
+DuelChara_SetForm = 0x0040AF70; // type:func // guess
+DuelChara_Init = 0x0040B440; // type:func // guess
+DuelChara_Term = 0x0040C480; // type:func // guess
+DuelChara_Draw = 0x0040C530; // type:func // guess
+DuelChara_Step = 0x0040D6A8; // type:func // guess
+DuelChara_Control = 0x0040D7A0; // type:func // guess
+// 0x410C18: runs CharaEdit_Run and ItemList_Run.
+DuelChara_Edit = 0x00410C18; // type:func // guess
+DuelChara_StepCard = 0x004110A0; // type:func // guess
+// 0x4115C0: hands the two teams to Battle_SetMember.
+DuelChara_Run = 0x004115C0; // type:func // guess

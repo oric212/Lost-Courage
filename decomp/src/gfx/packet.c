@@ -50,7 +50,7 @@ typedef struct {
     s32 size; /* 0x30: of the packets */
 } PacketWork; /* 0x38 */
 
-void *func_0032512C(void *dst, const void *src, u32 size); /* memcpy */
+void *memcpy(void *dst, const void *src, u32 size); /* memcpy */
 
 PacketWork *gPacketWork = NULL;
 PacketLink *gPacketFirst = NULL; /* of the joined lists */
@@ -175,7 +175,7 @@ s32 Packet_CopyLists(void) {
     Packet_Begin();
     out = VifList_Begin();
     for (packet = gPacketFirst; packet != NULL; packet = packet->next) {
-        func_0032512C(out, (u8 *)packet + 0x10, *(u16 *)packet * 16);
+        memcpy(out, (u8 *)packet + 0x10, *(u16 *)packet * 16);
         out += *(u16 *)packet * 16;
     }
     VifList_End(out);

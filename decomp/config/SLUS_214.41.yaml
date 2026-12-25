@@ -22,6 +22,7 @@ options:
 
   symbol_addrs_path:
     - config/symbols/boot.txt
+    - config/symbols/overlay_base.txt
     - config/symbols/lib_strings.txt
     - config/symbols/lib_public.txt
     - config/symbols/sys_file.txt
@@ -282,6 +283,21 @@ options:
     - config/symbols/task_queue.txt
     - config/symbols/story_state.txt
     - config/symbols/story.txt
+    - config/symbols/depth_tint.txt
+    - config/symbols/post_fx.txt
+    - config/symbols/fx_fade.txt
+    - config/symbols/dash_blur.txt
+    - config/symbols/shock_wave.txt
+    - config/symbols/depth_near.txt
+    - config/symbols/water_warp.txt
+    - config/symbols/depth_alpha.txt
+    - config/symbols/password.txt
+    - config/symbols/story_chara.txt
+    - config/symbols/story_visit.txt
+    - config/symbols/map_figure.txt
+    - config/symbols/map_figure_voice.txt
+    - config/symbols/story_field.txt
+    - config/symbols/lib_sony.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -587,7 +603,18 @@ segments:
       - [0x17EDD0, c, gfx/tone_curve]
       - [0x17F2C8, c, gfx/part_glow]
       - [0x17F7B0, c, gfx/ripple]
-      - [0x1806E0, asm, cod/1806E0]
+      - [0x1806E0, c, gfx/depth_tint]
+      - [0x180BA0, c, gfx/post_fx]
+      - [0x1813F0, c, gfx/depth_draw]
+      - [0x181CA0, c, gfx/fx_fade]
+      - [0x1824C8, c, gfx/dash_blur]
+      - [0x183880, c, gfx/shock_wave]
+      - [0x184758, c, gfx/depth_near]
+      - [0x184888, c, gfx/curtain]
+      - [0x184F88, c, gfx/water_warp]
+      - [0x185A18, c, gfx/depth_alpha]
+      - [0x185E78, c, gfx/tex_file]
+      - [0x187110, c, sys/password]
       - [0x188340, c, sys/mc]
       - [0x18AFA0, c, sys/vif_list]
       - [0x18B290, c, sys/dma]
@@ -629,8 +656,13 @@ segments:
       - [0x1A4EF8, c, game/demo_cmd]
       - [0x1A85B0, c, game/task_queue]
       - [0x1A89E8, c, game/story_state]
-      - [0x1A8D90, asm, cod/1A8D90]
-      - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
+      - [0x1A8D90, c, game/story_chara]
+      - [0x1A9740, c, game/story_visit]
+      - [0x1AA098, c, game/story]
+      - [0x1AD668, c, game/story_field]
+      - [0x1ADA80, c, game/map_figure]
+      - [0x1B2230, c, game/map_figure_voice]
+      - [0x1B24C8, asm, cod/1B24C8] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
       - [0x23F350, textbin, cod/23F350]
@@ -783,10 +815,11 @@ segments:
       - [0x244C70, .data, gfx/text_icon]
       - [0x244C96, data, cod/244C96]
       - [0x244C98, .data, game/demo_cmd]
-      - [0x244F30, data, cod/244F30]
+      - [0x244F30, .data, game/story]
+      - [0x245138, .data, game/map_figure]
+      - [0x245208, data, cod/245208]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
-      - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
       - [0x26C350, .rodata, sys/file]
       - [0x26C380, .rodata, battle/battle_task]
       - [0x26C3F0, .rodata, battle/battle_state]
@@ -885,7 +918,6 @@ segments:
       - [0x26E910, .rodata, battle/corona]
       - [0x26E950, rodata, cod/26E950]
       - [0x26E960, .rodata, battle/rope]
-      - [0x26E978, rodata, cod/26E978]
       - [0x26E990, .rodata, battle/thrown]
       - [0x26E9B0, .rodata, battle/screen_flash]
       - [0x26E9C0, .rodata, battle/solar_flare]
@@ -933,7 +965,7 @@ segments:
       - [0x26FA64, rodata, cod/26FA64]
       - [0x26FA70, .rodata, battle/fighter_state]
       - [0x26FAA8, rodata, cod/26FAA8]
-      - [0x26FAE0, .rodata, battle/fighter_steer]
+      - [0x26FAB0, .rodata, battle/fighter_steer]
       - [0x26FB00, .rodata, battle/fighter_act]
       - [0x26FEEC, rodata, cod/26FEEC]
       - [0x26FEF0, .rodata, battle/fighter_attack]
@@ -997,7 +1029,12 @@ segments:
       - [0x276B50, .rodata, gfx/stage_info]
       - [0x276B60, .rodata, gfx/stage_sound]
       - [0x276CA0, .rodata, gfx/packet]
-      - [0x276DB0, rodata, cod/276DB0]
+      - [0x276DB0, .rodata, gfx/fx_fade]
+      - [0x276E30, .rodata, gfx/shock_wave]
+      - [0x276EA0, .rodata, gfx/curtain]
+      - [0x276F00, .rodata, gfx/tex_file]
+      - [0x277050, .rodata, sys/password]
+      - [0x277418, rodata, cod/277418]
       - [0x277420, .rodata, sys/mc]
       - [0x2776F0, .rodata, gfx/col_obb_test]
       - [0x277714, rodata, cod/277714]
@@ -1012,6 +1049,11 @@ segments:
       - [0x277974, rodata, cod/277974]
       - [0x277980, .rodata, game/demo_cmd]
       - [0x2779D4, rodata, cod/2779D4]
+      - [0x2779E0, .rodata, game/story_visit]
+      - [0x277A00, .rodata, game/story]
+      - [0x277C54, rodata, cod/277C54]
+      - [0x277C60, .rodata, game/map_figure]
+      - [0x277CC8, rodata, cod/277CC8]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -1104,7 +1146,6 @@ segments:
       - [0x284C48, .lit4, battle/corona]
       - [0x284C80, .lit4, battle/body_fx]
       - [0x284C88, .lit4, battle/rope]
-      - [0x284CB4, lit4, cod/284CB4]
       - [0x284CC0, .lit4, battle/dash_aura]
       - [0x284D6C, .lit4, battle/thrown]
       - [0x284D74, .lit4, battle/hit_spark]
@@ -1121,7 +1162,6 @@ segments:
       - [0x284EF4, .lit4, battle/blast_obj]
       - [0x284F24, .lit4, battle/ki_disc]
       - [0x284F60, .lit4, battle/arc_fx]
-      - [0x284FBC, lit4, cod/284FBC]
       - [0x284FC0, .lit4, battle/focus_lines]
       - [0x284FE8, .lit4, battle/body_spark]
       - [0x285038, .lit4, battle/soft_puff]
@@ -1205,7 +1245,9 @@ segments:
       - [0x287080, .lit4, gfx/motion_blur]
       - [0x287090, .lit4, gfx/warp_ring]
       - [0x2870C0, .lit4, gfx/ripple]
-      - [0x2870C4, lit4, cod/2870C4]
+      - [0x2870C4, .lit4, gfx/fx_fade]
+      - [0x2870C8, .lit4, gfx/shock_wave]
+      - [0x2870D0, .lit4, gfx/water_warp]
       - [0x2870EC, .lit4, gfx/col_box]
       - [0x2870F4, .lit4, gfx/col_box_test]
       - [0x2870FC, .lit4, gfx/col_obb_test]
@@ -1219,7 +1261,11 @@ segments:
       - [0x2872B8, .lit4, sys/mtx_stack]
       - [0x2872BC, .lit4, game/demo]
       - [0x2872C4, .lit4, game/demo_cmd]
-      - [0x2872DC, lit4, cod/2872DC]
+      - [0x2872DC, .lit4, game/story_chara]
+      - [0x2872F0, .lit4, game/story]
+      - [0x28731C, .lit4, game/map_figure]
+      - [0x287660, .lit4, game/map_figure_voice]
+      - [0x287674, lit4, cod/287674]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1350,7 +1396,12 @@ segments:
       - [0x287AEC, .sdata, gfx/warp_ring]
       - [0x287AF0, .sdata, gfx/part_glow]
       - [0x287AF8, .sdata, gfx/ripple]
-      - [0x287AFC, sdata, cod/287AFC]
+      - [0x287AFC, .sdata, gfx/post_fx]
+      - [0x287B00, .sdata, gfx/fx_fade]
+      - [0x287B04, .sdata, gfx/dash_blur]
+      - [0x287B0C, .sdata, gfx/water_warp]
+      - [0x287B14, sdata, cod/287B14]
+      - [0x287B18, .sdata, sys/password]
       - [0x287D20, .sdata, sys/mc]
       - [0x287D44, .sdata, sys/dma]
       - [0x287D48, .sdata, sys/mem]
@@ -1373,7 +1424,9 @@ segments:
       - [0x287DFD, sdata, cod/287DFD]
       - [0x287E00, .sdata, gfx/text_icon]
       - [0x287E04, .sdata, game/task_queue]
-      - [0x287E08, sdata, cod/287E08]
+      - [0x287E08, .sdata, game/story]
+      - [0x287E18, .sdata, game/map_figure]
+      - [0x287E1C, sdata, cod/287E1C]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

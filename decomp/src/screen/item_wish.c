@@ -43,7 +43,7 @@ ItemWish *gItemWish = NULL;
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 #define SE_MOVE 0
 #define SE_OK 1
@@ -113,7 +113,7 @@ void ItemWish_Draw(void) {
     }
     movie = &gItemWish->movie;
     for (i = 0; i < WISH_ITEMS; i++) {
-        func_00325830(name, "mc_item_plate%d", i + 1);
+        sprintf(name, "mc_item_plate%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         if (gItemWish->cursor == i) {
             Movie_SetClipClut(movie, &ref, 1);
@@ -126,10 +126,10 @@ void ItemWish_Draw(void) {
         rect.top = 0;
         rect.right = rect.left + 64;
         rect.bottom = 64;
-        func_00325830(name, "mc_potara_%d", i + 1);
+        sprintf(name, "mc_potara_%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         Movie_SetClipRect(movie, &ref, &rect);
-        func_00325830(name, "mc_dummy_text_%d", i + 1);
+        sprintf(name, "mc_dummy_text_%d", i + 1);
         Movie_FindClip(movie, name, &ref);
         ScreenText_DrawFit(movie, &ref, 2, 0, gItemWish->texts, gItemWish->id[i] + 1, 0, 0x160);
     }

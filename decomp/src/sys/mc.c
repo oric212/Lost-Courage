@@ -9,18 +9,6 @@
  */
 
 /* Sony's libmc and newlib; the names in the symbol files are still the addresses. */
-#define sceMcInit func_0031D248
-#define sceMcOpen func_0031D658
-#define sceMcMkdir func_0031D780
-#define sceMcClose func_0031D7B8
-#define sceMcSeek func_0031D878
-#define sceMcRead func_0031DA08
-#define sceMcWrite func_0031DB20
-#define sceMcSync func_0031DC98
-#define sceMcGetInfo func_0031DDB8
-#define sceMcGetDir func_0031DFA8
-#define sceMcFormat func_0031E2C8
-#define sprintf func_00325830
 
 s32 sceMcInit(void);
 s32 sceMcOpen(s32 port, s32 slot, const char *name, s32 mode);

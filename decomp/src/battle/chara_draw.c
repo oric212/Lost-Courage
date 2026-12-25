@@ -100,7 +100,7 @@ void CharaShadow_Draw(DrawChara *chara, Camera *camera);
 void CharaShadow_EndFrame(void);
 DrawNode *CharaModel_GetNode(DrawChara *chara, s32 id);
 s32 CharaModel_IsNodeShown(DrawChara *chara, s32 id);
-void func_00280E90(void);
+void PostFx_DrawModels(void);
 s32 TexSize_GetLog2(s32 size); /* the exponent of a power of two */
 void TexFile_SendOne(DrawTex *tex, s32 idx, s32 block, s32 clutBlock);
 void TexFile_PlaceSome(DrawTex *tex, s32 first, s32 num, s32 block, s32 clutBlock);
@@ -1078,7 +1078,7 @@ void CharaDraw_Draw(s32 isSplit) {
 
     if ((gBattle->flags & 3) && !Stage_IsUsed()) {
         ClearAlpha();
-        func_00280E90();
+        PostFx_DrawModels();
         CharaDraw_EndFrame();
         return;
     }
@@ -1108,7 +1108,7 @@ void CharaDraw_Draw(s32 isSplit) {
     }
     if (!(flags & DRAW_2)) {
         ClearAlpha();
-        func_00280E90();
+        PostFx_DrawModels();
         CharaDraw_EndFrame();
         return;
     }
@@ -1119,7 +1119,7 @@ void CharaDraw_Draw(s32 isSplit) {
     CharaDraw_DrawModels(num);
     CharaDraw_DrawFighters((flags >> 21) & 1, num);
     CharaReg_SetPaint();
-    func_00280E90();
+    PostFx_DrawModels();
     if (flags & DRAW_8) {
         CharaReg_BeginLayer();
         GsReg_SetZbuf(ZBUF, 1);

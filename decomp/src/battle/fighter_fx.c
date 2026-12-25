@@ -180,11 +180,11 @@ s32 CharaModel_GetNodeKind(s32 node); /* on which side of the body it is */
 f32 CharaModel_GetLightRate(Chara *chara);
 void CharaSway_Push(Chara *chara, f32 *dir, f32 max);
 s32 Stage_GetWater(f32 *height); /* of the water */
-void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
-void func_00283770(s32 idx, f32 *dir, s32 arg2);
-void func_002837C0(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
-void func_00283800(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
-void func_00283840(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+void FxFade_Start(s32 arg0, s32 arg1, f32 arg2);
+void DashBlur_SetDir(s32 idx, f32 *dir, s32 arg2);
+void DashBlur_SetColorMiddle(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+void DashBlur_SetColorRing(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
+void DashBlur_SetColorEdge(s32 idx, s32 r, s32 g, s32 b, u8 alpha);
 f32 Vec_Length(f32 *v); /* length */
 void Vec_TurnAround(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void Vec_TurnY(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
@@ -300,11 +300,11 @@ void FighterFx_UpdateDashAura(Fighter *fighter) {
     a = fighter->unk900 * 8.0f;
     b = fighter->unk900 * 32.0f;
     c = fighter->unk900 * 128.0f;
-    func_002837C0(fighter->unk1538, 0x80, 0x80, 0x80, a);
-    func_00283800(fighter->unk1538, 0x80, 0x80, 0x80, b);
-    func_00283840(fighter->unk1538, 0x80, 0x80, 0x80, c);
+    DashBlur_SetColorMiddle(fighter->unk1538, 0x80, 0x80, 0x80, a);
+    DashBlur_SetColorRing(fighter->unk1538, 0x80, 0x80, 0x80, b);
+    DashBlur_SetColorEdge(fighter->unk1538, 0x80, 0x80, 0x80, c);
     if (now & 0x400) {
-        func_00283770(fighter->unk1538, Fighter_GetBody(fighter)->unk20, 0);
+        DashBlur_SetDir(fighter->unk1538, Fighter_GetBody(fighter)->unk20, 0);
     }
 }
 
@@ -628,10 +628,10 @@ void func_00204CD8(Fighter *fighter) {
     }
     if (now & 0x8000) {
         if (!(prev & 0x8000)) {
-            func_002822C8(0, 0, 0.2f);
+            FxFade_Start(0, 0, 0.2f);
         }
     } else if (prev & 0x8000) {
-        func_002822C8(0, 1, 0.2f);
+        FxFade_Start(0, 1, 0.2f);
     }
 }
 

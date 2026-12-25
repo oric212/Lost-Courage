@@ -153,7 +153,8 @@ ModelNode *ModelNode_GetLast(ModelNode **list) {
 }
 
 #ifdef NON_MATCHING
-/* 2 of 34 differ: at the end the original has `move v0,a0; jr ra; nop`, ours fills the delay slot with the move. */
+/* The code is the original's; only our assembler moves the last `move` into the delay slot of `jr`, where the original
+ * has a nop. */
 ModelNode *ModelNode_Alloc(void) {
     ModelNode *node;
 

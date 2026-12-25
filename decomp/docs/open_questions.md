@@ -97,7 +97,10 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Overlay
 
-- **`GreetingMode_Run`** (`src/menu/greeting.c`): the place of `gGameWork` is read through a second register for the table of the music. `do { } while (0)` around the last statements gives the original's registers except for that one use. About 400 shapes were tried.
+- **`FilmTex_BuildStrips`** (`src/menu/film_tex.c`): 4 of 179; the order of three stores into the head. About 35
+  shapes were tried.
+- **`ItemFusion_BuildList`** (`src/menu/item_fusion.c`): 165 of 176, nearly all of it shift: the original saves `$s6`
+  and never uses it. About 400 shapes were tried.
 
 ### Shadows, hair and scenes
 
@@ -106,6 +109,12 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 - **`Limb_StepLink`** (`src/battle/chara_limb.c`): 1 of 578; the original reads -0.1 and leaves the place behind `sinf` empty, ours negates 0.1 there.
 - **`Chain_StepLink`** (`src/battle/chara_chain_link.c`): 2 of 696; the order of two reads.
 - **`Demo_Draw`** (`src/game/demo.c`): 2 of 111; a 1 and the address of `gDemo.line` are exchanged. About 180 shapes were tried.
+
+### Drawing over the whole screen, second part
+
+- **`ShockWave_CopyScreen`** (`src/gfx/shock_wave.c`): 33 of 310, registers. About 1,300 shapes were tried.
+- **`TexParts_Read`, `TexParts_ReadPair`** (`src/gfx/tex_file.c`): 3 of 96 and 16 of 124; `addiu` where ours has `addu`.
+- **`Password_MakeChara`, `Password_MakeItem`** (`src/sys/password.c`): 11 of 110 and 1 of 108; a cut to 16 bits where ours has a copy. About 2,000 shapes were tried.
 
 ### Drawing of the stage
 
@@ -140,6 +149,6 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ## The executables
 
-- **End of the game's code.** Between 0x2B2388 and 0x2B30E0.
+- **End of the game's code.** Between 0x2B24C8 and 0x2B30E0.
 - **Data of `DBZP.BIN`.** Its first non-zero byte is at 0x4213C8; where its data section starts and whether read-only data lies apart is open.
 - **Names marked `// guess`** in `config/symbols/boot.txt`.

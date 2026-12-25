@@ -623,7 +623,6 @@ static __inline__ void Whirl_Clear(void *out, s32 size) {
     memset(out, 0, size);
 }
 
-#ifdef NON_MATCHING
 void Whirl_DrawSprites(WhirlWork *work, s32 layer, u8 isWorld, u8 isRelative, u8 isMirrored, f32 offsetX, f32 offsetY) {
     EmitPart *part;
     u8 isFront = 0;
@@ -637,10 +636,12 @@ void Whirl_DrawSprites(WhirlWork *work, s32 layer, u8 isWorld, u8 isRelative, u8
     Whirl_Clear(&size, sizeof(size));
     Whirl_Clear(st, sizeof(st));
     if (work->flags & EMIT_ONE_VIEW) {
+        f32 on = 1.0f; /* the registers come out right only through a float */
+
         if (!BtlScene_IsCharInView(work->side)) {
             return;
         }
-        isFront = 1;
+        isFront = on;
     }
     scale = work->size * work->scale;
     for (part = work->first; part != NULL; part = part->next) {
@@ -676,9 +677,6 @@ void Whirl_DrawSprites(WhirlWork *work, s32 layer, u8 isWorld, u8 isRelative, u8
                         st[1], st[2], st[3], part->angle, 0, 0x1000, part->yaw, 0, layer, isFront, work->tex0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/whirl", Whirl_DrawSprites);
-#endif
 
 void Whirl_DrawPointQuads(WhirlWork *work, s32 layer, u8 isOutward, u8 isMirrored, f32 offsetX, f32 offsetY) {
     EmitPart *part;

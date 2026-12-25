@@ -147,11 +147,10 @@ void func_00216970(Fighter *fighter);
         x = 1.0f; \
     }
 
-/* Turns the fighter, to the side and up or down.
- * Not matching yet: the registers of `diff` and TURN_MIN are exchanged. */
-#ifdef NON_MATCHING
+/* Turns the fighter, to the side and up or down. */
 void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate) {
     MoveBody *body = BODY(fighter);
+    f32 min = TURN_MIN;
     f32 diff;
     f32 step;
 
@@ -219,8 +218,8 @@ void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rat
     }
     diff = Angle_Wrap(body->yaw - body->angle[1]);
     step = fabsf(diff) * rate;
-    if (step < TURN_MIN) {
-        step = TURN_MIN;
+    if (step < min) {
+        step = min;
     }
     if (step > max) {
         step = max;
@@ -298,20 +297,10 @@ void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rat
     body->pitchAdd = 0.0f;
     body->yawAdd = 0.0f;
 }
-#else
-/* The constants of the function below. */
-__asm__(".section .lit4\n"
-        ".globl D_00385A74\nD_00385A74: .word 0x3D00ADFB\n"
-        ".globl D_00385A78\nD_00385A78: .word 0x3C23D70A\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_steer", Fighter_Turn);
-#endif
 
-/* Turns the fighter to the other one while the controller leads it around that one.
- * Not matching yet: the registers of `diff` and TURN_MIN are exchanged. */
-#ifdef NON_MATCHING
+/* Turns the fighter to the other one while the controller leads it around that one. */
 void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
-                   f32 turnMax, f32 turnRate, s32 hasPitch) {
+                   f32 turnMax, f32 turnRate, u8 hasPitch) {
     VuVec way;
     VuVec move;
     VuVec otherMove;
@@ -320,6 +309,7 @@ void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep,
     f32 otherSize;
     f32 time;
     f32 to;
+    f32 min = TURN_MIN;
     f32 diff;
     f32 step;
 
@@ -354,8 +344,8 @@ void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep,
     BODY(fighter)->yaw = Angle_Wrap(BODY(fighter)->yaw + BODY(fighter)->yawAdd);
     diff = Angle_Wrap(BODY(fighter)->yaw - BODY(fighter)->angle[1]);
     step = fabsf(diff) * turnRate;
-    if (step < TURN_MIN) {
-        step = TURN_MIN;
+    if (step < min) {
+        step = min;
     }
     if (step > turnMax) {
         step = turnMax;
@@ -398,17 +388,6 @@ void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep,
         BODY(fighter)->pitch = 0.0f;
     }
 }
-#else
-/* The constants of the function below. */
-__asm__(".section .lit4\n"
-        ".globl D_00385A7C\nD_00385A7C: .word 0x3A83126E\n"
-        ".globl D_00385A80\nD_00385A80: .word 0x3A83126E\n"
-        ".globl D_00385A84\nD_00385A84: .word 0x49742400\n"
-        ".globl D_00385A88\nD_00385A88: .word 0x3D00ADFB\n"
-        ".globl D_00385A8C\nD_00385A8C: .word 0x3A83126E\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_steer", Fighter_TurnAround);
-#endif
 
 /* Turns the fighter directly with the left stick. */
 void Fighter_TurnByStick(Fighter *fighter, f32 yawStep, f32 pitchStep, f32 rate) {
@@ -434,13 +413,12 @@ void Fighter_TurnByStick(Fighter *fighter, f32 yawStep, f32 pitchStep, f32 rate)
     TURN(body, diff, step)
 }
 
-/* Turns the fighter to a place.
- * Not matching yet: the registers of `diff` and TURN_MIN are exchanged. */
-#ifdef NON_MATCHING
+/* Turns the fighter to a place. */
 void Fighter_TurnTo(Fighter *fighter, f32 *pos, f32 max, f32 rate) {
     MoveBody *body = BODY(fighter);
     VuVec way;
     f32 min = NEAR_ZERO;
+    f32 turnMin = TURN_MIN;
     f32 diff;
     f32 step;
 
@@ -455,8 +433,8 @@ void Fighter_TurnTo(Fighter *fighter, f32 *pos, f32 max, f32 rate) {
     }
     diff = Angle_Wrap(body->yaw - body->angle[1]);
     step = fabsf(diff) * rate;
-    if (step < TURN_MIN) {
-        step = TURN_MIN;
+    if (step < turnMin) {
+        step = turnMin;
     }
     if (step > max) {
         step = max;
@@ -467,14 +445,6 @@ void Fighter_TurnTo(Fighter *fighter, f32 *pos, f32 max, f32 rate) {
     body->pitchAdd = 0.0f;
     body->yawAdd = 0.0f;
 }
-#else
-/* The constants of the function below. */
-__asm__(".section .lit4\n"
-        ".globl D_00385A9C\nD_00385A9C: .word 0x3A83126E\n"
-        ".globl D_00385AA0\nD_00385AA0: .word 0x3D00ADFB\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_steer", Fighter_TurnTo);
-#endif
 
 /* Sets the angles at once. */
 void Fighter_SetAngles(Fighter *fighter, f32 yaw, f32 pitch) {
@@ -559,22 +529,24 @@ void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate) {
     BODY(fighter)->moveDir[3] = 1.0f;
 }
 
-/* Brings the speed nearer to `to` and moves the fighter.
- * Not matching yet: one delay slot has a `move` where the original has a `nop`. */
-#ifdef NON_MATCHING
+/* Brings the speed nearer to `to` and moves the fighter. */
 void Fighter_Move(Fighter *fighter, f32 to, f32 step) {
     f32 size;
     f32 speed;
 
     func_00218128(fighter, 2);
     do {
-        if (BODY(fighter)->speed + step < to) {
-            BODY(fighter)->speed += step;
-        } else if (BODY(fighter)->speed - step > to) {
-            BODY(fighter)->speed -= step;
-        } else {
-            BODY(fighter)->speed = to;
-        }
+        f32 now = BODY(fighter)->speed;
+
+        do {
+            if (now + step < to) {
+                BODY(fighter)->speed += step;
+            } else if (BODY(fighter)->speed - step > to) {
+                BODY(fighter)->speed -= step;
+            } else {
+                BODY(fighter)->speed = to;
+            }
+        } while (0);
     } while (0);
     size = Vec_Length(BODY(fighter)->moveDir);
     if (size > 1.001f) {
@@ -586,13 +558,6 @@ void Fighter_Move(Fighter *fighter, f32 to, f32 step) {
     BODY(fighter)->pos[2] += BODY(fighter)->moveDir[2] * speed;
     BODY(fighter)->pos[3] = 1.0f;
 }
-#else
-/* The constants of the function below. */
-__asm__(".section .lit4\n"
-        ".globl D_00385AA4\nD_00385AA4: .word 0x3F8020C4\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_steer", Fighter_Move);
-#endif
 
 /* Puts the fighter in the way of the other one, `time` pictures ahead. */
 void func_002163B8(Fighter *fighter, f32 time) {

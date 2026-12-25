@@ -1,0 +1,11 @@
+// The menu of three things to look up: "mc_menutext_off_zukan" (characters), "_text", "_sound".
+// 0x3DF9E8(): runs the screens by game's unk1C, 0x2B to 0x2F, while the archive gGuideFile is loaded.
+GuideMode_Run = 0x003DF9E8; // type:func // guess
+GuideMenu_Init = 0x003DFBB0; // type:func // guess
+GuideMenu_Term = 0x003DFFC8; // type:func // guess
+GuideMenu_Draw = 0x003E0040; // type:func // guess
+GuideMenu_Say = 0x003E0640; // type:func // guess
+GuideMenu_Step = 0x003E06A0; // type:func // guess
+GuideMenu_Control = 0x003E07A8; // type:func // guess
+GuideMenu_Run = 0x003E09A0; // type:func // guess
+gGuideMenu = 0x00427334; // size:0x4 // guess

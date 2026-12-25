@@ -43,8 +43,8 @@ void Stage_InitFile(void);
 void Stage_Term(void);
 void StageSound_Stop(void);
 void StageSound_Restart(void);
-void func_00280BB0(s32 a);
-void func_00280BC0(void);
+void PostFx_SetOff(s32 a);
+void PostFx_Reset(void);
 s32 Curtain_IsDone(s32 a);
 void Curtain_Start(s32 a, s32 b, f32 c);
 void TexFile_Fix(FaceImage *image, void *a, void *b);
@@ -387,7 +387,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         File_QueueStep(1);
         StageEft_Clear();
         Stage_Term();
-        func_00280BB0(1);
+        PostFx_SetOff(1);
         task->state++;
         break;
     case 2:
@@ -451,7 +451,7 @@ s32 BattleTask_ChangeStage(BattleTask *task) {
         Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();
-        func_00280BC0();
+        PostFx_Reset();
         Mem_Free(work->unk2C);
         work->unk2C = NULL;
         task->state++;
@@ -477,7 +477,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
     case 1:
         StageEft_Clear();
         Stage_Term();
-        func_00280BB0(1);
+        PostFx_SetOff(1);
         work = gBattle;
         work->unk4 = File_QueueAdd(work->setup.stageLoaded + 0x3DE7, work->unk4, 1);
         work->unkC = File_QueueAdd(gBattle->setup.stageLoaded + 0x33D4, work->unkC, 0);
@@ -508,7 +508,7 @@ s32 BattleTask_ReloadStage(BattleTask *task) {
         Fighter_ResetAll();
         Com_Rebind();
         StageEft_Restart();
-        func_00280BC0();
+        PostFx_Reset();
         return 1;
     default:
         return 1;

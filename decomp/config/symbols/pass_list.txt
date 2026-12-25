@@ -1,0 +1,23 @@
+// menu/pass_list.c, 0x3BE778 to 0x3C0890: the list of the ten characters 74 to 83 of the save data, clips "mc_memory_name_%d".
+// 0x3BE778(part): allocates 0x550 bytes for 0x421C94 and opens the movies and textures of the archive
+PassList_Init = 0x003BE778; // type:func // guess
+// closes and frees what 0x3BE778 made
+PassList_Term = 0x003BEC20; // type:func // guess
+// counts down the repeat time and calls Movie_Step for both movies
+PassList_StepMovies = 0x003BEC90; // type:func // guess
+// sets the clips and calls Movie_Draw for both movies
+PassList_Draw = 0x003BED00; // type:func // guess
+// plays the voice of the shown text when the movie has its trigger "se"
+PassList_Speak = 0x003BF210; // type:func // guess
+// reads the pad: cursor, delete with start, view with cross, leave with triangle
+PassList_Control = 0x003BF270; // type:func // guess
+// the window with Mc_CreateSave and Mc_Write, and the question before deleting
+PassList_Save = 0x003BF748; // type:func // guess
+// loads a file and runs CharaEdit_Run for the chosen character
+PassList_View = 0x003C0370; // type:func // guess
+// 0x3C0518(part): Init, the loop over the pictures, Term
+PassList_Run = 0x003C0518; // type:func // guess
+// 0x3C0700(): loads the archive and runs the three screens by the values 0x26, 0x27, 0x28 of the game's unk1C
+PassMode_Run = 0x003C0700; // type:func // guess
+// what PassList_Init allocates
+gPassList = 0x00421C94; // size:0x4 // guess

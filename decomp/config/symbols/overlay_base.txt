@@ -1,0 +1,2 @@
+// The first byte behind the main executable: where the overlay is loaded, and its first function called by main.
+gOverlayBase = 0x003B3100; // size:0x1

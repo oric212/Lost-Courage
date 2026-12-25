@@ -1,0 +1,15 @@
+// Ultimate Battle, the choice of the course ("mc_couse_name") and its level ("mc_menu_level"), with a tower of the opponents
+// ("mc_tower_1", "mc_charaplate_1") that moves by "fr_down" and "fr_up". Called by Ultimate_Run.
+gUltimateTower = 0x0042A578; // size:0x4 // guess
+UltimateTower_SetPlates = 0x003F5750; // type:func // guess
+UltimateTower_Reset = 0x003F5D40; // type:func // guess
+UltimateTower_Down = 0x003F5E20; // type:func // guess
+UltimateTower_Up = 0x003F5E90; // type:func // guess
+UltimateTower_Init = 0x003F5F00; // type:func // guess
+UltimateTower_Term = 0x003F66F8; // type:func // guess
+UltimateTower_Draw = 0x003F6778; // type:func // guess
+UltimateTower_Talk = 0x003F7710; // type:func // guess
+UltimateTower_Move = 0x003F7840; // type:func // guess
+UltimateTower_Control = 0x003F7CA8; // type:func // guess
+UltimateTower_Step = 0x003F7F38; // type:func // guess
+UltimateTower_Run = 0x003F7F98; // type:func // guess

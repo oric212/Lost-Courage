@@ -1,0 +1,23 @@
+// Movements of a menu's sprites, 0x3B6C30 to 0x3B7FA8: 0xBC bytes for each PicSprite of a list.
+SpriteAnim_InitOne = 0x003B6C30; // type:func // guess
+SpriteAnim_StepOne = 0x003B6DE8; // type:func // guess
+// 0x3B7508(list, sprites, num): allocates num * 0xBC bytes.
+SpriteAnim_Open = 0x003B7508; // type:func // guess
+SpriteAnim_Close = 0x003B75C0; // type:func // guess
+SpriteAnim_Step = 0x003B75F8; // type:func // guess
+SpriteAnim_GetFlags = 0x003B7660; // type:func // guess
+SpriteAnim_Move = 0x003B7688; // type:func // guess
+SpriteAnim_MoveCurved = 0x003B7720; // type:func // guess
+SpriteAnim_Swing = 0x003B77C8; // type:func // guess
+SpriteAnim_Scale = 0x003B7848; // type:func // guess
+SpriteAnim_Fade = 0x003B7940; // type:func // guess
+SpriteAnim_StopFade = 0x003B79E0; // type:func // guess
+SpriteAnim_Show = 0x003B7A38; // type:func // guess
+SpriteAnim_ShowRange = 0x003B7AE0; // type:func // guess
+// 0x3B7B68 to 0x3B7F10: a table of 0x24 bytes for each entry says when which movement starts.
+AnimTable_Init = 0x003B7B68; // type:func // guess
+AnimTable_Clear = 0x003B7BA8; // type:func // guess
+AnimTable_Step = 0x003B7BC8; // type:func // guess
+AnimTable_Start = 0x003B7EF8; // type:func // guess
+AnimTable_IsRunning = 0x003B7F10; // type:func // guess
+SpritePlace_Copy = 0x003B7F20; // type:func // guess

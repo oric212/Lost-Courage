@@ -81,8 +81,6 @@ void func_00312C28(VuMtx out, f32 screen, f32 aspectX, f32 aspectY, f32 centerX,
         pkt += 2;         \
     }
 
-#ifdef NON_MATCHING
-/* 1 of 143 instructions differs: the left edge's step is a 64-bit addition here, a 32-bit one in the game. */
 void CharaShadow_DrawFrame(void) {
     u64 *pkt = (u64 *)VifList_Begin();
     u64 *tag;
@@ -104,7 +102,9 @@ void CharaShadow_DrawFrame(void) {
     tag = pkt;
     pkt += 2;
     for (i = 0; i < 8; i++) {
-        pkt[0] = ((u64)(0x780 + i * 32) << 4) | 0x78000000;
+        s64 n = i;
+
+        pkt[0] = (u64)((0x780 + (s32)n * 32) << 4) | 0x78000000;
         pkt[1] = (u64)(0x7A00 + i * 0x200) | 0x88000000;
         pkt += 2;
     }
@@ -117,10 +117,6 @@ void CharaShadow_DrawFrame(void) {
     SEND(0x1B, 0x48);
     VifList_End(pkt);
 }
-#else
-void CharaShadow_DrawFrame(void);
-INCLUDE_ASM("asm/nonmatchings/battle/chara_shadow", CharaShadow_DrawFrame);
-#endif
 
 void CharaShadow_BeginDraw(void) {
     GsPacket10 packet;

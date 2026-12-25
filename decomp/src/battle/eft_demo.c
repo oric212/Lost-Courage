@@ -41,10 +41,10 @@ void EftHeap_Free(s32 heap, void *ptr);
 void Vec4_Copy(f32 *out, f32 *in);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void WarpRing_Add(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
-void func_00283770(s32 a, f32 *dir, s32 b);
-void func_002837C0(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void func_00283800(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void func_00283840(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetDir(s32 a, f32 *dir, s32 b);
+void DashBlur_SetColorMiddle(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetColorRing(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetColorEdge(s32 a, s32 r, s32 g, s32 b, s32 alpha);
 
 DemoShot *EftDemo_GetList(s32 demo, s32 *num);
 void EftDemo_Update(EftTask *task);
@@ -200,30 +200,13 @@ void EftDemo_SetDir(f32 *dir) {
     }
 }
 
-/* Focus lines around the middle of the screen. Not matching yet: the stores of color[2] and color[3] come too late. */
-#ifdef NON_MATCHING
+/* Focus lines around the middle of the screen. */
 void EftDemo_StartLines(void) {
     if (gEftDemo != NULL && gEftDemo->lines == NULL) {
-        FocusParam param;
+        s32 side = 0;
+        FocusParam param = { { 0.0f }, { 192, 192, 192, 112 }, 10.0f, 600.0f, 7.0f, 40.0f, 0.3f, FOCUS_TURN, 36, side, 1,
+                             FOCUS_IN_SCREEN, 0, 0, 0 };
 
-        memset(param.pos, 0, sizeof(param.pos));
-        param.time = 10.0f;
-        param.length = 600.0f;
-        param.width = 7.0f;
-        param.dist = 40.0f;
-        param.distRange = 0.3f;
-        param.color[0] = 192;
-        param.color[1] = 192;
-        param.color[2] = 192;
-        param.color[3] = 112;
-        param.kind = FOCUS_TURN;
-        param.num = 36;
-        param.side = 0;
-        param.layer = 1;
-        param.space = FOCUS_IN_SCREEN;
-        param.delay = 0;
-        param.fadeTime = 0;
-        param.endsAlone = 0;
         param.pos[0] = 256.0f;
         param.pos[1] = 224.0f;
         param.pos[2] = 0.0f;
@@ -231,12 +214,6 @@ void EftDemo_StartLines(void) {
         gEftDemo->lines = FocusLines_Create(&param);
     }
 }
-#else
-__asm__(".section .lit4\n"
-        ".globl D_0038575C\nD_0038575C: .word 0x3E999999\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/eft_demo", EftDemo_StartLines);
-#endif
 
 void EftDemo_StopLines(void) {
     if (gEftDemo != NULL && gEftDemo->lines != NULL) {
@@ -277,9 +254,9 @@ void EftDemo_Term(EftTask *task) {
     gEftDemo = NULL;
     EftDemo_SetFile(NULL);
     gEftDemoFlags &= ~DEMO_ON;
-    func_002837C0(0, 128, 128, 128, 0);
-    func_00283800(0, 128, 128, 128, 0);
-    func_00283840(0, 128, 128, 128, 0);
+    DashBlur_SetColorMiddle(0, 128, 128, 128, 0);
+    DashBlur_SetColorRing(0, 128, 128, 128, 0);
+    DashBlur_SetColorEdge(0, 128, 128, 128, 0);
 }
 
 void EftDemo_Update(EftTask *task) {
@@ -288,10 +265,10 @@ void EftDemo_Update(EftTask *task) {
         s32 b = gEftDemo->blur * 32.0f;
         s32 c = gEftDemo->blur * 128.0f;
 
-        func_002837C0(0, 128, 128, 128, a & 0xFF);
-        func_00283800(0, 128, 128, 128, b & 0xFF);
-        func_00283840(0, 128, 128, 128, c & 0xFF);
-        func_00283770(0, gEftDemo->dir, 0);
+        DashBlur_SetColorMiddle(0, 128, 128, 128, a & 0xFF);
+        DashBlur_SetColorRing(0, 128, 128, 128, b & 0xFF);
+        DashBlur_SetColorEdge(0, 128, 128, 128, c & 0xFF);
+        DashBlur_SetDir(0, gEftDemo->dir, 0);
     }
 }
 

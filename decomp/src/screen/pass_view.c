@@ -42,11 +42,11 @@ typedef struct {
 
 PassView *gPassView = NULL;
 
-s32 func_00287B80(PassChara *param);
-s32 func_00287D38(PassItem *param);
-s8 *func_00287EE8(void);
+s32 Password_MakeChara(PassChara *param);
+s32 Password_MakeItem(PassItem *param);
+s8 *Password_GetText(void);
 void Text_Draw(void);
-s32 func_00325830(char *dst, const char *format, ...);
+s32 sprintf(char *dst, const char *format, ...);
 
 void PassView_Init(void *file) {
     s32 i;
@@ -219,7 +219,7 @@ void PassView_Draw(void) {
         MovieRef part;
         char name[0x100];
 
-        func_00325830(name, "mc_password_font_%02d", i);
+        sprintf(name, "mc_password_font_%02d", i);
         Movie_FindClip(&gPassView->anim[0], name, &part);
         if (gPassView->text[i] == 0) {
             isEnd = 1;
@@ -256,8 +256,8 @@ void PassView_SetChara(u32 idx, s32 chara) {
         param.unk24 = 1;
         param.unk28 = 1;
         param.unk2C = 0;
-        if (func_00287B80(&param)) {
-            gPassView->text = func_00287EE8();
+        if (Password_MakeChara(&param)) {
+            gPassView->text = Password_GetText();
         }
     }
 }
@@ -273,8 +273,8 @@ void PassView_SetItem(s32 a, s32 b, s32 c, s32 d) {
     param.unk10 = 1;
     param.unk18 = 1;
     param.unk14 = 1;
-    if (func_00287D38(&param)) {
-        gPassView->text = func_00287EE8();
+    if (Password_MakeItem(&param)) {
+        gPassView->text = Password_GetText();
     }
 }
 

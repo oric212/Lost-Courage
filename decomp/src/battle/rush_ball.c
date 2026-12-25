@@ -295,16 +295,16 @@ void RushBall_Update(EftTask *task) {
     }
 }
 
-#ifdef NON_MATCHING
-/* Two registers are swapped. */
 void RushBall_PostUpdate(EftTask *task) {
     RushBallWork *work = task->work;
     RushBallParam *param = &work->param;
-    s32 isHit;
+    s16 isHit;
 
     if (!func_001264F0(param->slot->req.side)) {
+        s32 hit = 1;
+
         work->flags &= ~BALL_HIT;
-        isHit = task->result & 1;
+        isHit = task->result & hit;
         if (task->result & 4) {
             if (!(param->flags & RUSH_BALL_GOES_ON)) {
                 isHit = 1;
@@ -322,9 +322,6 @@ void RushBall_PostUpdate(EftTask *task) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/rush_ball", RushBall_PostUpdate);
-#endif
 
 void RushBall_Reset(EftTask *task) {
     RushBallWork *work = task->work;

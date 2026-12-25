@@ -286,9 +286,9 @@ s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side);
 EftTask *EftTask_GetOwner(EftTask *task); /* the task that owns the group (guess) */
 s32 func_001264F0(s32 side);
 void Side_GetNodePos(s32 side, f32 *pos, s32 node);
-void func_00283770(s32 a, f32 *dir, s32 b);
-void func_002837C0(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void func_00283800(s32 a, s32 r, s32 g, s32 b, s32 alpha);
-void func_00283840(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetDir(s32 a, f32 *dir, s32 b);
+void DashBlur_SetColorMiddle(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetColorRing(s32 a, s32 r, s32 g, s32 b, s32 alpha);
+void DashBlur_SetColorEdge(s32 a, s32 r, s32 g, s32 b, s32 alpha);
 
 #endif

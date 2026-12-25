@@ -1,0 +1,15 @@
+// Ultimate Battle, behind each fight: marks ("mc_rank_%d") and points for health, time, hits and damage ("mc_percentage_%d",
+// "mc_time_%d", "mc_maxhit_%d", "mc_maxdamage_%d") and a list of bonuses; after a defeat ("fr_loss") the question whether to
+// fight again. Called by Ultimate_Run (0x3F9300).
+gUltimateRating = 0x0042A588; // size:0x4 // guess
+UltimateRating_DrawText = 0x003FB620; // type:func // guess
+UltimateRating_GetClock = 0x003FB7B0; // type:func // guess
+UltimateRating_GetRank = 0x003FB830; // type:func // guess
+UltimateRating_GetPoints = 0x003FBB08; // type:func // guess
+UltimateRating_Init = 0x003FBC08; // type:func // guess
+UltimateRating_Term = 0x003FC848; // type:func // guess
+UltimateRating_Draw = 0x003FC8B8; // type:func // guess
+UltimateRating_Control = 0x003FD328; // type:func // guess
+UltimateRating_Step = 0x003FD610; // type:func // guess
+UltimateRating_Ask = 0x003FD7C0; // type:func // guess
+UltimateRating_Run = 0x003FD990; // type:func // guess
