@@ -362,3 +362,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - 1/6 and 1/3 are written `0.16666668f` and `0.33333335f`: the compiler cuts `1.0f / 6.0f` off instead of rounding it.
 - A float constant that is loaded again instead of shared: `if (c) x = 1; else x = 0;`, without `x = 1` in front (`fighter_hit.c`).
 - A call whose argument is not prepared: the function has no prototype there (`func_00212878` in `fighter_hit.c`).
+- `sltiu v0,v0,2` with `beql` behind a test for NULL: `if (work != NULL && (u32)side < 2) { ... } return 0;`; early returns or `side >= 0 && side < 2` do not match there (`fighter_side.c`).
+- `ld` for testing a bit but `lw` for setting it: a union of `s32` and bit fields in a structure aligned to 8 or more (`CharaFlags` in `fighter_side.c`).
+- `movz` in front of a NULL test: the `?:` stands in the argument of the call.
+- `slti; bnez; li v0,1; b; move v0,zero` in each case: `if (!a || b >= 7) { return 0; } return 1;` (`fighter_pad.c`).

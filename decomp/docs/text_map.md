@@ -213,6 +213,9 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1FCE88 | 0x202DA0 | `src/battle/fighter_hit.c` (what a hit does to both fighters: guards, evading, reactions; its borders are guesses) |
 | 0x202DA0 | 0x203E58 | `src/battle/fighter_member.c` (the members of a team, their health and ki) |
 | 0x203E58 | 0x206E60 | `src/battle/fighter_fx.c` (starts and ends the effects of what the fighters do) |
+| 0x206E60 | 0x207260 | `src/battle/fighter_model.c` (the model that a fighter carries, a guess; perhaps the end of the file in front) |
+| 0x207260 | 0x207EA0 | `src/battle/fighter_pad.c` (the buttons of a fighter's controller) |
+| 0x207EA0 | 0x20D450 | `src/battle/fighter_side.c` (questions about the fighter of a side, asked by its number) |
 
 ## Landmarks in the game's code
 

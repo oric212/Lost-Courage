@@ -152,6 +152,9 @@ options:
     - config/symbols/fighter_hit.txt
     - config/symbols/fighter_member.txt
     - config/symbols/fighter_fx.txt
+    - config/symbols/fighter_model.txt
+    - config/symbols/fighter_pad.txt
+    - config/symbols/fighter_side.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt

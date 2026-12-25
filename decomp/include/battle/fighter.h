@@ -132,7 +132,10 @@ typedef struct {
     FighterInput oldInput; /* two pictures ago */
     u8 unk508[8];
     FighterBody body[3]; /* 0x510 */
-    u8 unk7B0[0x130];
+    VuVec oldPos[8]; /* 0x7B0: the last one is the newest */
+    VuVec oldDir[8];
+    s32 oldMask; /* 0x8B0: one bit for each that is set */
+    u8 unk8B4[0x2C];
     s32 motion; /* 0x8E0 */
     s32 nextMotion;
     s32 oldMotion; /* guess */
@@ -215,7 +218,8 @@ typedef struct {
     s32 unkC04;
     s32 unkC08;
     s32 unkC0C;
-    u8 unkC10[0x40C];
+    u8 unkC10[0x408];
+    s32 unk1018;
     f32 unk101C;
     f32 unk1020;
     u8 unk1024[0x140];

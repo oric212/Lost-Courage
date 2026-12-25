@@ -1,0 +1,31 @@
+// The buttons of a fighter's controller.
+// 0x207260: the number of the highest bit, as an index for the times.
+FighterPad_GetBitNum = 0x00207260; // type:func // guess
+// 0x207298: looks the action up in the options (SaveData 0x100C, 8 words a side) and gives the bit of its button.
+FighterPad_GetButton = 0x00207298; // type:func // guess
+func_00207340 = 0x00207340; // type:func
+func_00207630 = 0x00207630; // type:func
+// 0x207BF0: buttons & map[action].
+FighterPad_TestMap = 0x00207BF0; // type:func // guess
+func_00207C08 = 0x00207C08; // type:func
+func_00207C30 = 0x00207C30; // type:func
+func_00207C58 = 0x00207C58; // type:func
+// 0x207C80: map[action].
+FighterPad_GetButtons = 0x00207C80; // type:func // guess
+// 0x207C90: the time at the number of the button of map[action].
+FighterPad_GetTime = 0x00207C90; // type:func // guess
+// 0x207CC8: times that func_00207630 counts while a button is down.
+FighterPad_GetHeldTime = 0x00207CC8; // type:func // guess
+// 0x207CF0: times that it counts while it is up.
+FighterPad_GetIdleTime = 0x00207CF0; // type:func // guess
+func_00207D18 = 0x00207D18; // type:func
+// 0x207D40: let go within 7 pictures, or held for exactly 6.
+FighterPad_IsPushed = 0x00207D40; // type:func // guess
+func_00207E60 = 0x00207E60; // type:func
+func_00207E68 = 0x00207E68; // type:func
+func_00207E70 = 0x00207E70; // type:func
+func_00207E78 = 0x00207E78; // type:func
+func_00207E80 = 0x00207E80; // type:func
+func_00207E88 = 0x00207E88; // type:func
+func_00207E90 = 0x00207E90; // type:func
+func_00207E98 = 0x00207E98; // type:func
