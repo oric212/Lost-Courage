@@ -121,7 +121,7 @@ void StageFx_Init(EftTask *task, void *param) {
     gStageFx->maxH = numH;
     gStageFx->maxI = numI;
     gStageFx->maxB = numB;
-    func_001F3DC8(&gStageFx->tex, BtlScene_GetCommonEntry(COMMON_FILE_TEX));
+    TexSet_Read(&gStageFx->tex, BtlScene_GetCommonEntry(COMMON_FILE_TEX));
     StageFx_LoadColor();
     StageFx_ClearListA();
 }

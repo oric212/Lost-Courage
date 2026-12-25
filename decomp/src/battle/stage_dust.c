@@ -17,7 +17,7 @@
 s32 func_0020A758(s32 side);
 f32 func_00208670(s32 side);
 void func_00208798(s32 side, f32 *pos);
-void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 s32 StageFx_AddFork(s32 side, f32 scale);
 void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
@@ -132,7 +132,7 @@ void StageFx_DrawListA(void) {
                 alpha = 255.0f;
             }
             angle = Mathf_WrapAngle(part->angle / 180.0f * PI);
-            func_001F0418(LIGHT(gStageFx->color[0], part->light), LIGHT(gStageFx->color[1], part->light),
+            Prim_DrawFacing(LIGHT(gStageFx->color[0], part->light), LIGHT(gStageFx->color[1], part->light),
                           LIGHT(gStageFx->color[2], part->light), (u8)(u32)alpha, part->pos.f[0], part->pos.f[1],
                           part->pos.f[2], 64, 64, 0.0078215f, 0.0078215f, 0.9921875f, 0.9921875f, 0, part->size * 4096.0f, 0, angle, part->layer,
                           &gStageFx->tex.entry[part->tex]);

@@ -684,7 +684,7 @@ void StgBreak_DrawSprite(Particle *particle) {
 }
 
 void StgBreak_Init(EftTask *task, void *param) {
-    D_00388710.group = func_001F3048(task, 1, 4);
+    D_00388710.group = EftTask_MakeGroup(task, 1, 4);
     D_00388710.isRequested = 0;
     D_00388710.isStopped = 0;
 }
@@ -697,7 +697,7 @@ void StgBreak_Update(EftTask *task) {
 
     if (D_00388710.isRequested) {
         param = 0;
-        func_001F3398(D_00388710.group, &gStgBreakSceneClass, &param);
+        EftTask_Add(D_00388710.group, &gStgBreakSceneClass, &param);
         D_00388710.isRequested = 0;
     }
 }
@@ -960,7 +960,7 @@ Particle *StgBreak_Alloc(void) {
 
 void StgBreakScene_Update(EftTask *task) {
     if (D_00388710.isStopped) {
-        func_001F3638(task);
+        EftTask_End(task);
         EftCam_Stop();
         return;
     }

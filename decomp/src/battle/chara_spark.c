@@ -21,10 +21,10 @@ typedef struct {
 } CharaSpark; /* 0x8 */
 
 s32 func_00207EC0(s32 side); /* who the fighter is */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020A960(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void HitSpark_Emit2(f32 *pos, s32 idx);
 
 void CharaSpark_Init(EftTask *task, void *param);
@@ -65,7 +65,7 @@ void CharaSpark_Update(EftTask *task) {
                     if (isOn) {
                         VuVec pos;
 
-                        func_00208DE8(func_0020B3D0(i), pos, SPARK_NODE);
+                        Side_GetNodePos(Side_GetOther(i), pos, SPARK_NODE);
                         if (!(gCharaSpark->time[i] & 3)) {
                             HitSpark_Emit2(pos, 0);
                         }

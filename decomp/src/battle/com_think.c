@@ -25,16 +25,16 @@ typedef struct {
     s32 frame;
 } ComClock;
 
-ComGauge *func_00202E80(ComChara *chara);
+ComGauge *Fighter_GetGauge(ComChara *chara);
 f32 func_00203AC8(ComChara *chara);
 f32 func_00203B10(ComChara *chara);
 s32 func_0020C730(s32 side);
 s32 func_0020C780(s32 side);
 s32 func_0020C7D0(s32 side);
 s32 func_0020C820(s32 side);
-s32 func_00211310(ComChara *chara, s32 word, s32 bit);
+s32 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
 s32 func_00212878(ComChara *chara);
-f32 func_00217330(ComChara *chara);
+f32 Fighter_GetGroundDist(ComChara *chara);
 s32 func_0023BD30(ComChara *chara);
 s32 func_0023D4E0(ComChara *chara, s32 arg1);
 s32 func_0023D740(ComChara *chara, s32 arg1);
@@ -42,7 +42,7 @@ s32 func_0023D9D0(ComChara *chara, s32 arg1);
 s32 func_0023DAE8(ComChara *chara, s32 arg1);
 s32 func_00240FA0(ComChara *chara, s32 arg1);
 
-extern ComClock *D_00387930;
+extern ComClock *gFighterSys;
 
 s32 Is4(s32 kind) {
     return kind == 4;
@@ -100,12 +100,12 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 4:
-        if (D_00387930->frame >= arg * 30) {
+        if (gFighterSys->frame >= arg * 30) {
             return 1;
         }
         return 0;
     case 5:
-        if (D_00387930->frame < arg * 30) {
+        if (gFighterSys->frame < arg * 30) {
             return 1;
         }
         return 0;
@@ -140,12 +140,12 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 12:
-        if (func_00217330(chara) >= ten) {
+        if (Fighter_GetGroundDist(chara) >= ten) {
             return 1;
         }
         return 0;
     case 13:
-        if (func_00217330(chara) < ten) {
+        if (Fighter_GetGroundDist(chara) < ten) {
             return 1;
         }
         return 0;
@@ -170,12 +170,12 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
         }
         return 0;
     case 18:
-        if (func_00202E80(chara)->unk14 >= arg * 100000) {
+        if (Fighter_GetGauge(chara)->unk14 >= arg * 100000) {
             return 1;
         }
         return 0;
     case 19:
-        if (func_00202E80(chara)->unk14 < arg * 100000) {
+        if (Fighter_GetGauge(chara)->unk14 < arg * 100000) {
             return 1;
         }
         return 0;
@@ -719,7 +719,7 @@ u8 Com_Test(ComWork *com, s32 kind, s32 arg) {
     case 150:
         BOOL(Com_CheckFlag(com, 0, 1));
     case 151:
-        BOOL(chara->unkB8C <= 0 && !func_00211310(chara, 0, 1));
+        BOOL(chara->unkB8C <= 0 && !Fighter_IsBit(chara, 0, 1));
     case 152:
         BOOL(Com_CheckFlag(com, 0, 2));
     case 153:

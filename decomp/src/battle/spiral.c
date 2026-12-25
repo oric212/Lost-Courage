@@ -201,7 +201,7 @@ SpiralSet *gSpiral = NULL;
 void SpiralSet_Init(EftTask *task, void *param) {
     gSpiral = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SpiralSet));
     memset(gSpiral, 0, sizeof(SpiralSet));
-    gSpiral->group = func_001F3048(task, SPIRAL_TASK_NUM, sizeof(SpiralWork));
+    gSpiral->group = EftTask_MakeGroup(task, SPIRAL_TASK_NUM, sizeof(SpiralWork));
 }
 
 void SpiralSet_Update(EftTask *task) {
@@ -368,7 +368,7 @@ void Spiral_Update(EftTask *task) {
     work->age += 1.0f;
     if (work->first == NULL && (work->flags & SPIRAL_STOPS)) {
         work->flags = 0;
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -402,7 +402,7 @@ void Spiral_Reset(EftTask *task) {
         SpiralPart_Remove(&work->first, &work->last, part);
     }
     work->flags = 0;
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Spiral_Term(EftTask *task) {
@@ -546,7 +546,7 @@ void SpiralPart_SetQuad(SpiralPart *part, EmitMtx mtx, EmitVec pos, EmitVec dir,
     Mtx_RotateZ(mtx.m, mtx.m, Mathf_WrapAngle(part->circle[2]));
     Vec3_Scale(away, part->pos, scale);
     Mtx_Translate(mtx.m, mtx.m, away);
-    pitch = Mathf_WrapAngle(func_0030D610(-dir.y));
+    pitch = Mathf_WrapAngle(asinf(-dir.y));
     yaw = Mathf_WrapAngle(atan2f(dir.x, dir.z));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -725,8 +725,8 @@ void Spiral_SendTex(SpiralWork *work, SpiralTexSet *tex) {
             idx = work->texIdx[i];
             mask = 1 << idx;
             if (!(tex->isSent & mask)) {
-                tex0 = func_001F3918(&tex->entry[idx], 1, 0);
-                tex->entry[idx].tex0 = tex0 | (func_001F39D8(&tex->entry[idx]) << 37);
+                tex0 = EftTex_AddImage(&tex->entry[idx], 1, 0);
+                tex->entry[idx].tex0 = tex0 | (EftTex_AddClut(&tex->entry[idx]) << 37);
                 tex->isSent |= mask;
             }
         } else {
@@ -736,8 +736,8 @@ void Spiral_SendTex(SpiralWork *work, SpiralTexSet *tex) {
             clutIdx = idx + work->clutOffset;
             mask = 1 << clutIdx;
             if (!(tex->isSent & mask)) {
-                tex0 = func_001F3918(&tex->entry[idx], 1, 0);
-                tex->entry[clutIdx].tex0 = tex0 | (func_001F39D8(&tex->entry[clutIdx]) << 37);
+                tex0 = EftTex_AddImage(&tex->entry[idx], 1, 0);
+                tex->entry[clutIdx].tex0 = tex0 | (EftTex_AddClut(&tex->entry[clutIdx]) << 37);
                 tex->isSent |= mask;
             }
         }
@@ -780,7 +780,7 @@ EftTask *Spiral_Start(SpiralDesc *desc, EmitColor *color, SpiralTexSet *tex, Emi
     param.dir = dir;
     param.scale = scale;
     param.time = time;
-    return func_001F3398(gSpiral->group, &gSpiralClass, &param);
+    return EftTask_Add(gSpiral->group, &gSpiralClass, &param);
 }
 
 EftTask *Spiral_Create(SpiralParam *param) {
@@ -790,7 +790,7 @@ EftTask *Spiral_Create(SpiralParam *param) {
     if (param == NULL) {
         return NULL;
     }
-    return func_001F3398(gSpiral->group, &gSpiralClass, param);
+    return EftTask_Add(gSpiral->group, &gSpiralClass, param);
 }
 
 void Spiral_Finish(EftTask *task) {

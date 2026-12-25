@@ -395,20 +395,20 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 axisX, f32 axisY, f32 axisZ, f32 axisW, f32 angle,
+void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 axisX, f32 axisY, f32 axisZ, f32 axisW, f32 angle,
                    s32 s, s32 t, s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexSet *tex);
-u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
-s32 func_001F39D8(TexEntry *entry);
+u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(TexEntry *entry);
 s32 Lightning_Start(s32 side);
 s32 Lightning_Stop(s32 side);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 s32 func_00207F88(s32 side); /* bits about the fighter */
 s32 func_00207FC0(s32 side); /* the aura's colour */
 void func_00208B40(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *move);
 f32 func_00208CC8(s32 side); /* how fast the fighter is (guess) */
 f32 func_00208D50(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_00209888(s32 side);
 s32 func_00209C18(s32 side);
 s32 func_0020A490(s32 side);
@@ -708,7 +708,7 @@ void AuraSpark_AddAt(Aura *aura, s32 side, s32 idx, u8 isOne) {
     if (nodeTo >= 0) {
         f32 len;
 
-        func_00208DE8(side, to, nodeTo);
+        Side_GetNodePos(side, to, nodeTo);
         Vec4_Sub(diff, to, pos);
         len = sqrtf(Vec3_Dot(diff, diff));
         Vec4_Copy(dir, diff);
@@ -747,7 +747,7 @@ void AuraSpark_UpdateAll(Aura *aura, s32 side) {
 
                 Vec4_Copy(spark->pos, aura->sparkNode[spark->idx]);
                 if (gAuraSetting->sparkNode.at[spark->idx].to >= 0) {
-                    func_00208DE8(spark->side, to, gAuraSetting->sparkNode.at[spark->idx].to);
+                    Side_GetNodePos(spark->side, to, gAuraSetting->sparkNode.at[spark->idx].to);
                     Vec4_Sub(diff, to, spark->pos);
                     Vec3_Scale(part, diff, spark->rate);
                     Vec4_Add(spark->pos, spark->pos, part);
@@ -814,7 +814,7 @@ void AuraSpark_Draw(Aura *aura, s32 side, f32 alpha) {
         AuraSpark *spark = *link;
 
         if (spark->side == side) {
-            func_001F0EE8(spark->color[0] * 255.0f, spark->color[1] * 255.0f, spark->color[2] * 255.0f,
+            Prim_DrawTurnedOffset(spark->color[0] * 255.0f, spark->color[1] * 255.0f, spark->color[2] * 255.0f,
                           spark->color[3] * 255.0f * rate, spark->pos[0], spark->pos[1], spark->pos[2], spark->axis[0],
                           spark->axis[1], spark->axis[2], spark->axis[3], spark->angle, 0, 0, 0x40, 0x40, 0,
                           spark->size * 4096.0f, 0, spark->layer, tex);
@@ -1127,7 +1127,7 @@ s32 AuraFlame_AddAt(Aura *aura, s32 side, s32 idx, u8 isOne) {
     if (nodeTo >= 0) {
         f32 len;
 
-        func_00208DE8(side, to, nodeTo);
+        Side_GetNodePos(side, to, nodeTo);
         Vec4_Sub(diff, to, pos);
         len = sqrtf(Vec3_Dot(diff, diff));
         Vec4_Copy(dir, diff);
@@ -1540,7 +1540,7 @@ void AuraFlame_DrawAll(Aura *aura, s32 side, f32 alpha) {
     st[1][0] = gAuraSetting->st[1][0];
     st[1][1] = gAuraSetting->st[1][1];
     for (i = 0; i < NEAR_NODE_NUM; i++) {
-        func_00208DE8(side, node[i], gAuraSetting->nearNode[i]);
+        Side_GetNodePos(side, node[i], gAuraSetting->nearNode[i]);
     }
     link = &gAura->flameUsed;
     rate = aura->alpha * aura->alpha2 * alpha;
@@ -1683,20 +1683,20 @@ void Aura_SendTex(Aura *aura) {
     s32 i;
 
     if (aura->flags & AURA_COLOR2) {
-        u64 tex0 = func_001F3918(&tex->entry[8], 1, 0);
+        u64 tex0 = EftTex_AddImage(&tex->entry[8], 1, 0);
 
         for (i = aura->texStart; i < aura->texStart + aura->texNum; i++) {
-            aura->tex0Moving[i - aura->texStart] = tex0 | ((u64)func_001F39D8(&tex->entry[i]) << 37);
+            aura->tex0Moving[i - aura->texStart] = tex0 | ((u64)EftTex_AddClut(&tex->entry[i]) << 37);
         }
     } else {
-        aura->tex0 = func_001F3918(&tex->entry[0], 1, 0);
-        aura->tex0 |= (u64)func_001F39D8(&tex->entry[aura->color]) << 37;
+        aura->tex0 = EftTex_AddImage(&tex->entry[0], 1, 0);
+        aura->tex0 |= (u64)EftTex_AddClut(&tex->entry[aura->color]) << 37;
     }
     spark = &gAura->tex[1];
     if (!spark->isSent) {
         tex = &gAura->tex[1].tex;
         for (i = 0; i < tex->num; i++) {
-            tex->entry[i].tex0 = func_001F3830(&tex->entry[i], 1, 0);
+            tex->entry[i].tex0 = EftTex_Add(&tex->entry[i], 1, 0);
         }
         spark->isSent = 1;
     }
@@ -1794,7 +1794,7 @@ void Aura_SetFighter(Aura *aura, s32 side) {
     s32 bits = func_00207F88(side);
 
     Aura_SetColor(aura, side, func_00207FC0(side), bits);
-    aura->scale = func_00207EE8(side) / 19.35f;
+    aura->scale = Side_GetHeight(side) / 19.35f;
     if (aura->scale < 0.7f) {
         aura->scale = 0.7f;
     }
@@ -1837,19 +1837,19 @@ void Aura_TaskUpdate(EftTask *task) {
     aura->flags &= ~AURA_40;
     if (!(gBattle->flags & BATTLE_FLAG_100)) {
         for (i = 0; i < SPARK_NODE_NUM; i++) {
-            func_00208DE8(param->side, aura->sparkNode[i], gAuraSetting->sparkNode.at[i].node);
+            Side_GetNodePos(param->side, aura->sparkNode[i], gAuraSetting->sparkNode.at[i].node);
         }
-        func_00208DE8(param->side, aura->center, NODE_CENTER);
-        func_00208DE8(param->side, aura->foot, NODE_FOOT);
-        func_00208DE8(param->side, aura->top, NODE_TOP);
+        Side_GetNodePos(param->side, aura->center, NODE_CENTER);
+        Side_GetNodePos(param->side, aura->foot, NODE_FOOT);
+        Side_GetNodePos(param->side, aura->top, NODE_TOP);
         for (i = 0; i < FLAME_NODE_NUM; i++) {
-            func_00208DE8(param->side, aura->node[i], gAuraSetting->flameNode[i].node);
-        }
-        for (i = 0; i < FLAME_NODE_NUM; i++) {
-            func_00208DE8(param->side, aura->nodeTo[i], gAuraSetting->flameNode[i].to);
+            Side_GetNodePos(param->side, aura->node[i], gAuraSetting->flameNode[i].node);
         }
         for (i = 0; i < FLAME_NODE_NUM; i++) {
-            func_00208DE8(param->side, aura->nodeAway[i], gAuraSetting->flameNode[i].away);
+            Side_GetNodePos(param->side, aura->nodeTo[i], gAuraSetting->flameNode[i].to);
+        }
+        for (i = 0; i < FLAME_NODE_NUM; i++) {
+            Side_GetNodePos(param->side, aura->nodeAway[i], gAuraSetting->flameNode[i].away);
         }
         if (aura->flags & AURA_NEW) {
             Vec4_Copy(aura->prevCenter, aura->center);
@@ -1867,7 +1867,7 @@ void Aura_TaskUpdate(EftTask *task) {
         aura->frame++;
     }
     if (aura->flags & AURA_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Aura_SendTex(aura);
     }
@@ -1877,7 +1877,7 @@ void Aura_TaskPostUpdate(EftTask *task) {
 }
 
 void Aura_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Aura_TaskDraw(EftTask *task) {
@@ -1924,14 +1924,14 @@ void AuraSet_Init(EftTask *task, void *param) {
     gAura->tex[0].file = BtlScene_GetCommonEntry(TEX_FILE);
     gAura->tex[1].file = BtlScene_GetCommonEntry(TEX2_FILE);
     for (i = 0; i < 2; i++) {
-        func_001F3DC8(&gAura->tex[i].tex, gAura->tex[i].file);
+        TexSet_Read(&gAura->tex[i].tex, gAura->tex[i].file);
     }
     gAura->setting = (AuraSetting *)BtlScene_GetCommonEntry(SETTING_FILE);
     gAuraFlameSetting = (AuraFlameSetting *)(gAuraSetting = gAura->setting);
     for (i = 0; i < gAura->num; i++) {
         gAura->task[i] = NULL;
     }
-    gAuraGroup = func_001F3048(task, gAura->num, sizeof(Aura));
+    gAuraGroup = EftTask_MakeGroup(task, gAura->num, sizeof(Aura));
 }
 
 void AuraSet_Term(EftTask *task) {
@@ -1966,7 +1966,7 @@ s32 Aura_Start(s32 side, s32 isSparksOnly) {
 
         param.side = side;
         param.isSparksOnly = isSparksOnly;
-        added = func_001F3398(gAuraGroup, &gAuraClass, &param);
+        added = EftTask_Add(gAuraGroup, &gAuraClass, &param);
         if (added == NULL) {
             return 0;
         }

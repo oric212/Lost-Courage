@@ -19,7 +19,7 @@ typedef struct {
     f32 w;
 } FxVec;
 
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 
 #define FLASH_PART_MAX 300
 #define FLASH_LINE_NUM 2
@@ -387,7 +387,7 @@ void Flash_Start(FlashWork *work, FlashParam *param, FlashDesc *desc) {
     }
     Vec3_Normalize(param->dir, param->dir);
     Mtx_StoreIdentity(work->mtx);
-    pitch = func_0030D610(-param->dir[1]);
+    pitch = asinf(-param->dir[1]);
     yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, pitch);
     Mtx_RotateY(work->turn, work->turn, yaw);
@@ -733,21 +733,21 @@ void Flash_SendTex(FlashWork *work, FlashParam *param) {
         EmitTexSet *set = &tex->tex;
 
         if (set->isSent == 0) {
-            tex->image.tex0 = func_001F3918(set->entry, 1, 0);
-            set->entry[param->texIdx].tex0 = tex->image.tex0 | (func_001F39D8(&set->entry[param->texIdx]) << 37);
+            tex->image.tex0 = EftTex_AddImage(set->entry, 1, 0);
+            set->entry[param->texIdx].tex0 = tex->image.tex0 | (EftTex_AddClut(&set->entry[param->texIdx]) << 37);
             set->isSent |= 1 << param->texIdx;
         } else {
             s32 bit = 1;
 
             if (!(set->isSent & (bit << param->texIdx))) {
-                set->entry[param->texIdx].tex0 = tex->image.tex0 | (func_001F39D8(&set->entry[param->texIdx]) << 37);
+                set->entry[param->texIdx].tex0 = tex->image.tex0 | (EftTex_AddClut(&set->entry[param->texIdx]) << 37);
                 set->isSent |= bit << param->texIdx;
             }
         }
         set = &gFlash->tex[1].tex;
         if (set->isSent == 0) {
             for (i = 0; i < set->num; i++) {
-                set->entry[i].tex0 = func_001F3830(&set->entry[i], 1, 0);
+                set->entry[i].tex0 = EftTex_Add(&set->entry[i], 1, 0);
             }
             set->isSent = 1;
         }
@@ -755,8 +755,8 @@ void Flash_SendTex(FlashWork *work, FlashParam *param) {
         s32 bit = 1;
 
         if (!(param->tex->isSent & (bit << param->image))) {
-            param->tex->entry[param->image].tex0 = func_001F3830(&param->tex->entry[param->image], 1, 0);
-            param->tex->entry[param->image + 1].tex0 = func_001F3830(&param->tex->entry[param->image + 1], 1, 0);
+            param->tex->entry[param->image].tex0 = EftTex_Add(&param->tex->entry[param->image], 1, 0);
+            param->tex->entry[param->image + 1].tex0 = EftTex_Add(&param->tex->entry[param->image + 1], 1, 0);
             param->tex->isSent = bit << param->image;
         }
     }
@@ -791,7 +791,7 @@ void FlashFx_Update(EftTask *task) {
         Flash_Step(desc, work, param);
     }
     if (work->flags & FLASH_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Flash_SendTex(work, param);
     }
@@ -801,7 +801,7 @@ void FlashFx_PostUpdate(EftTask *task) {
 }
 
 void FlashFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void FlashFx_Draw(EftTask *task) {
@@ -829,10 +829,10 @@ void FlashSet_Init(EftTask *task, void *param) {
     tex = &gFlash->tex[1];
     tex->file = BtlScene_GetCommonEntry(COMMON_FILE_TEX + 1);
     for (i = 0; i < FLASH_LINE_NUM; i++) {
-        func_001F3FD8(&gFlash->tex[i].tex, gFlash->tex[i].file);
+        TexSet_Read16(&gFlash->tex[i].tex, gFlash->tex[i].file);
     }
     gFlash->shape = &gFlashShape;
-    gFlashGroup = func_001F3048(task, FLASH_MAX, sizeof(FlashWork));
+    gFlashGroup = EftTask_MakeGroup(task, FLASH_MAX, sizeof(FlashWork));
 }
 
 void FlashSet_Term(EftTask *task) {
@@ -857,7 +857,7 @@ void FlashSet_Reset(EftTask *task) {
 EftTask *Flash_Create(FlashParam *param) {
     FlashParam copy = *param;
 
-    return func_001F3398(gFlashGroup, &gFlashClass, &copy);
+    return EftTask_Add(gFlashGroup, &gFlashClass, &copy);
 }
 
 s32 Flash_Stop(EftTask *task) {

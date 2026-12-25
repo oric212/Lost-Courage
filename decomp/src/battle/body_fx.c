@@ -70,7 +70,7 @@ typedef struct {
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 EftTask *Swarm_Create(BodyFxParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_SetPos(EftTask *task, f32 *pos);
@@ -79,8 +79,8 @@ EftTask *Whirl_Create(BodyWhirlParam *param);
 void Whirl_Stop(EftTask *task);
 void Whirl_SetPos(EftTask *task, f32 *pos);
 void Whirl_SetKind(EftTask *task, s32 kind);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020A700(s32 side);
 s32 func_0020B070(s32 side);
 
@@ -119,12 +119,12 @@ s32 BodyFx_Begin(s32 side, s32 kind) {
     slot->side = side;
     slot->kind = kind;
     slot->flags |= 1;
-    slot->scale = func_00207EE8(side) / 19.35f;
+    slot->scale = Side_GetHeight(side) / 19.35f;
     if (slot->scale < BODY_SCALE_MIN) {
         slot->scale = BODY_SCALE_MIN;
     }
     slot->node = NODE_CENTER;
-    func_00208DE8(side, slot->pos, NODE_CENTER);
+    Side_GetNodePos(side, slot->pos, NODE_CENTER);
     Vec4_Set(slot->dir, 0.0f, -1.0f, 0.0f, 1.0f);
     group = &gBodyFx->group[kind];
     if (kind == 0) {
@@ -181,7 +181,7 @@ void BodyFx_Update(void) {
     for (i = 0; i < SIDE_NUM; i++) {
         slot = &gBodyFx->slot[i];
         if (slot->flags != 0) {
-            func_00208DE8(slot->side, slot->pos, slot->node);
+            Side_GetNodePos(slot->side, slot->pos, slot->node);
             if (slot->kind == 0) {
                 Swarm_SetPos(slot->task, slot->pos);
                 Whirl_SetPos(slot->whirl, slot->pos);
@@ -197,11 +197,11 @@ void BodyFx_Init(EftTask *task, void *param) {
     memset(gBodyFx, 0, sizeof(BodyFx));
     group = gBodyFx->group;
     group->fx.file = BtlScene_GetCommonEntry(BODY_FILE);
-    func_001F3FD8(&group->fx.tex, group->fx.file);
+    TexSet_Read16(&group->fx.tex, group->fx.file);
     group->fx.fileA = BtlScene_GetCommonEntry(BODY_FILE + 1);
     group->fx.fileB = BtlScene_GetCommonEntry(BODY_FILE + 2);
     group->whirl.file = BtlScene_GetCommonEntry(BODY_FILE + 3);
-    func_001F3FD8(&group->whirl.tex, group->whirl.file);
+    TexSet_Read16(&group->whirl.tex, group->whirl.file);
     group->whirl.fileA = BtlScene_GetCommonEntry(BODY_FILE + 4);
     group->whirl.fileB = BtlScene_GetCommonEntry(BODY_FILE + 5);
 }

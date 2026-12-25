@@ -251,10 +251,10 @@ void SwirlSet_SetOneView(void *task);
 
 void func_001F3E78(FxTexA *tex, void *file);
 void func_001F3F28(FxTexB *tex, void *file);
-void func_001F3FD8(FxTexD *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
 s32 EftDemo_IsOn(void);
 void func_0020D408(s32 side, s32 value);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 
 /* `end`: 0 where the line begins, 1 where it ends. */
 static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 line, s32 end) {
@@ -292,7 +292,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[1].num) {
         group->fx1.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx1.tex, group->fx1.texFile);
+        TexSet_Read16(&group->fx1.tex, group->fx1.texFile);
         for (i = 0; i < group->sort[1].num; i++) {
             group->fx1A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx1B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -300,19 +300,19 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[2].num) {
         group->fx2.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx2.tex, group->fx2.texFile);
+        TexSet_Read16(&group->fx2.tex, group->fx2.texFile);
         group->fx2A = BtlScene_GetPackEntry(slot->file, file++);
         group->fx2B = BtlScene_GetPackEntry(slot->file, file++);
     }
     if (group->sort[3].num) {
         group->fx3.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx3.tex, group->fx3.texFile);
+        TexSet_Read16(&group->fx3.tex, group->fx3.texFile);
         group->fx3A = BtlScene_GetPackEntry(slot->file, file++);
         group->fx3B = BtlScene_GetPackEntry(slot->file, file++);
     }
     if (group->sort[4].num) {
         group->fx4.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3DC8((TexSet *)&group->fx4.tex, group->fx4.texFile);
+        TexSet_Read((TexSet *)&group->fx4.tex, group->fx4.texFile);
         for (i = 0; i < group->sort[4].num; i++) {
             group->fx4A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx4B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -321,7 +321,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     if (group->sort[5].num) {
         for (i = 0; i < group->sort[5].texNum; i++) {
             group->fx5.tex[i].file = BtlScene_GetPackEntry(slot->file, file++);
-            func_001F3DC8((TexSet *)&group->fx5.tex[i].tex, group->fx5.tex[i].file);
+            TexSet_Read((TexSet *)&group->fx5.tex[i].tex, group->fx5.tex[i].file);
         }
         for (i = 0; i < group->sort[5].num; i++) {
             group->fx5.file[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -337,7 +337,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[7].num) {
         group->fx7.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx7.tex, group->fx7.texFile);
+        TexSet_Read16(&group->fx7.tex, group->fx7.texFile);
         for (i = 0; i < group->sort[7].num; i++) {
             group->fx7A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx7B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -353,7 +353,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[10].num) {
         group->fx10.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx10.tex, group->fx10.texFile);
+        TexSet_Read16(&group->fx10.tex, group->fx10.texFile);
         for (i = 0; i < group->sort[10].num; i++) {
             group->fx10A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx10B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -361,7 +361,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[11].num) {
         group->fx11.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx11.tex, group->fx11.texFile);
+        TexSet_Read16(&group->fx11.tex, group->fx11.texFile);
         for (i = 0; i < group->sort[11].num; i++) {
             group->fx11A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx11B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -369,7 +369,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[12].num) {
         group->fx12.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx12.tex, group->fx12.texFile);
+        TexSet_Read16(&group->fx12.tex, group->fx12.texFile);
         for (i = 0; i < group->sort[12].num; i++) {
             group->fx12A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx12B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -377,7 +377,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[13].num) {
         group->fx13.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx13.tex, group->fx13.texFile);
+        TexSet_Read16(&group->fx13.tex, group->fx13.texFile);
         for (i = 0; i < group->sort[13].num; i++) {
             group->fx13A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx13B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -385,7 +385,7 @@ s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
     }
     if (group->sort[14].num) {
         group->fx14.texFile = BtlScene_GetPackEntry(slot->file, file++);
-        func_001F3FD8(&group->fx14.tex, group->fx14.texFile);
+        TexSet_Read16(&group->fx14.tex, group->fx14.texFile);
         for (i = 0; i < group->sort[14].num; i++) {
             group->fx14A[i] = BtlScene_GetPackEntry(slot->file, file++);
             group->fx14B[i] = BtlScene_GetPackEntry(slot->file, file++);
@@ -1333,7 +1333,7 @@ void ShotFx_UpdatePart(ShotSlot *slot, ShotFxGroup *group, ShotFx *fx, ShotNodes
                 Mtx_StoreIdentity(m);
                 Mtx_RotateZ(m, m, angle);
                 Mtx_MulVec4(ofs, m, ofs);
-                pitch = func_0030D610(-dir[1]);
+                pitch = asinf(-dir[1]);
                 yaw = atan2f(dir[0], dir[2]);
                 Mtx_StoreIdentity(m);
                 Mtx_RotateX(m, m, pitch);
@@ -1568,14 +1568,14 @@ void ShotNodes_Follow(s32 side, ShotNodes *nodes, s32 events) {
             }
         }
         if (ShotNodes_Has(nodes, i, 0)) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (ShotNodes_Has(nodes, i, 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }
@@ -1631,14 +1631,14 @@ void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                 }
             }
             if ((nodes->flags & mask)) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
             }
             if (ShotNodes_Has(nodes, i, 1)) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
             }
         }
     } else {
@@ -1653,14 +1653,14 @@ void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                     }
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
                 }
             }
         }

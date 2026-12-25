@@ -15,7 +15,7 @@ Track_AddBlendVec = 0x001C16A0; // type:func // guess
 Track_AddSine = 0x001C1720; // type:func // guess
 // adds the entries of a table, one every few pictures
 Track_AddFlip = 0x001C1790; // type:func // guess
-// moves with a fighter (func_00208860)
+// moves with a fighter (Side_GetPos)
 Track_AddFollow = 0x001C17F8; // type:func // guess
 // one picture of a track; 1 when its time is over
 Track_Update = 0x001C1898; // type:func // guess

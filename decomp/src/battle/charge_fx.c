@@ -144,8 +144,8 @@ s32 Glow_SetKind(void *task, s32 kind);
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3FD8(FxTexD *tex, void *file);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void TexSet_Read16(FxTexD *tex, void *file);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020AC48(s32 side); /* still in the state that prepares the attack */
 
 void ChargeFx_Update(EftTask *task);
@@ -176,7 +176,7 @@ void ChargeFx_Init(EftTask *task, void *arg) {
 
     memset(work, 0, sizeof(ChargeFxWork));
     work->param = *param;
-    func_00208DE8(param->side, work->pos, param->node);
+    Side_GetNodePos(param->side, work->pos, param->node);
     Vec4_Copy(work->dir, (f32 *)&work->param);
     work->size = param->size;
     work->color = work->param.color;
@@ -229,7 +229,7 @@ void ChargeFx_Update(EftTask *task) {
     s32 i;
 
     if (!func_001264F0(work->param.side)) {
-        func_00208DE8(work->param.side, work->pos, work->param.node);
+        Side_GetNodePos(work->param.side, work->pos, work->param.node);
         for (i = 0; i < RING_NUM; i++) {
             Swarm_SetPos(work->ring[i], work->pos);
             Swarm_SetDir(work->ring[i], work->dir);
@@ -242,7 +242,7 @@ void ChargeFx_Update(EftTask *task) {
         }
     }
     if (work->flags & CHARGE_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & CHARGE_ENDS) {
@@ -259,7 +259,7 @@ void ChargeFx_Update(EftTask *task) {
 }
 
 void ChargeFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ChargeFx_PostUpdate(EftTask *task) {
@@ -278,19 +278,19 @@ void ChargeFxSet_Init(EftTask *task, void *param) {
     files->sizes = BtlScene_GetCommonEntry(FILE_SIZES);
     for (i = 0; i < RING_NUM; i++) {
         files->ringTex[i].texFile = BtlScene_GetCommonEntry(FILE_RING_TEX + i);
-        func_001F3FD8(&files->ringTex[i].tex, files->ringTex[i].texFile);
+        TexSet_Read16(&files->ringTex[i].tex, files->ringTex[i].texFile);
         files->ringDesc[i] = BtlScene_GetCommonEntry(FILE_RING_DESC + i);
         files->ringColor[i] = BtlScene_GetCommonEntry(FILE_RING_COLOR + i);
     }
     files->light.texFile = BtlScene_GetCommonEntry(FILE_LIGHT_TEX);
-    func_001F3FD8(&files->light.tex, files->light.texFile);
+    TexSet_Read16(&files->light.tex, files->light.texFile);
     files->light.desc = BtlScene_GetCommonEntry(FILE_LIGHT_DESC);
     files->light.color = BtlScene_GetCommonEntry(FILE_LIGHT_COLOR);
     files->glow.texFile = BtlScene_GetCommonEntry(FILE_GLOW_TEX);
-    func_001F3FD8(&files->glow.tex, files->glow.texFile);
+    TexSet_Read16(&files->glow.tex, files->glow.texFile);
     files->glow.desc = BtlScene_GetCommonEntry(FILE_GLOW_DESC);
     files->glow.color = BtlScene_GetCommonEntry(FILE_GLOW_COLOR);
-    gChargeFxGroup = func_001F3048(task, CHARGE_MAX, sizeof(ChargeFxWork));
+    gChargeFxGroup = EftTask_MakeGroup(task, CHARGE_MAX, sizeof(ChargeFxWork));
 }
 
 void ChargeFxSet_Term(EftTask *task) {
@@ -321,7 +321,7 @@ s32 ChargeFx_Create(ChargeFxParam *param) {
         return 0;
     }
     p = *param;
-    gChargeFx->task[side] = func_001F3398(gChargeFxGroup, &gChargeFxClass, &p);
+    gChargeFx->task[side] = EftTask_Add(gChargeFxGroup, &gChargeFxClass, &p);
     return 1;
 }
 

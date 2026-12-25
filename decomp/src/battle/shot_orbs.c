@@ -99,7 +99,7 @@ void ShotOrbs_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotOrbs_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbsWork *work = task->work;
     ShotOrbsSlotWork *group = owner->work;
     ShotState *state;
@@ -113,7 +113,7 @@ void ShotOrbs_Init(EftTask *task, void *param) {
 }
 
 void ShotOrbs_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbsWork *work = task->work;
     ShotOrbsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -123,7 +123,7 @@ void ShotOrbs_Term(EftTask *task) {
 }
 
 void ShotOrbs_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbsWork *work = task->work;
     ShotOrbsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -148,7 +148,7 @@ void ShotOrbs_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = NODE_ORBS;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -161,18 +161,18 @@ void ShotOrbs_Update(EftTask *task) {
             if (Shot_TestBits(slot->req.side, 0x10)) {
                 ShotOrbs_AddOrb(task);
             }
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = NODE_ORBS;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = NODE_ORBS;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -195,7 +195,7 @@ void ShotOrbs_Update(EftTask *task) {
                 }
                 Vec3_Add(work->pos, work->pos, work->move);
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER;
@@ -219,7 +219,7 @@ void ShotOrbs_Update(EftTask *task) {
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
         ShotOrbs_FreeOrbs(task);
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -244,7 +244,7 @@ void ShotOrbs_PostUpdate(EftTask *task) {
 }
 
 void ShotOrbs_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotOrbs_Draw(EftTask *task) {
@@ -259,7 +259,7 @@ void ShotOrbsSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotOrbsSlotWork));
     file = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, group->file, 1, file);
-    func_001F3048(task, 2, sizeof(ShotOrbsWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotOrbsWork));
 }
 
 void ShotOrbsSlot_Term(EftTask *task) {
@@ -279,7 +279,7 @@ void ShotOrbsSlot_Reset(EftTask *task) {
 }
 
 void ShotOrbs_AddOrb(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbsWork *work = task->work;
     ShotOrbsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -294,7 +294,7 @@ void ShotOrbs_AddOrb(EftTask *task) {
         VuMtx mtx;
 
         func_00208F18(slot->req.side, mtx, NODE_BACK);
-        func_00208DE8(slot->req.side, pos, NODE_BACK);
+        Side_GetNodePos(slot->req.side, pos, NODE_BACK);
         param.pos.f[0] = pos[0];
         param.pos.f[1] = pos[1];
         param.pos.f[2] = pos[2];
@@ -363,14 +363,14 @@ void ShotOrbs_FollowNodes(s32 side, ShotNodes *nodes) {
             }
         }
         if (nodes->flags & mask) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (ShotNodes_Has(nodes, i * 2 + 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }

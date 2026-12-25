@@ -68,7 +68,7 @@ ShotHitSet *gShotHitSet = NULL;
 void ShotHitSet_Init(EftTask *task, void *param) {
     gShotHitSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotHitSet));
     gShotHitSet->group = NULL;
-    gShotHitSet->group = func_001F3048(task, HIT_MAX, sizeof(ShotHitWork));
+    gShotHitSet->group = EftTask_MakeGroup(task, HIT_MAX, sizeof(ShotHitWork));
 }
 
 void ShotHitSet_Update(EftTask *task) {
@@ -107,13 +107,13 @@ void ShotHit_Update(EftTask *task) {
         work->state = HIT_OVER;
     }
     if (work->state == HIT_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
         task = NULL;
     }
 }
 
 void ShotHit_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotHit_Term(EftTask *task) {
@@ -156,11 +156,11 @@ EftTask *ShotHit_Create(ShotSlot *slot, ShotFxGroup *group, ShotHitPlace place, 
     param.dir = dir;
     param.size = size;
     param.side = side;
-    return func_001F3398(gShotHitSet->group, &gShotHitClass, &param);
+    return EftTask_Add(gShotHitSet->group, &gShotHitClass, &param);
 }
 
 EftTask *ShotHit_CreateFrom(ShotHitParam param) {
-    return func_001F3398(gShotHitSet->group, &gShotHitClass, &param);
+    return EftTask_Add(gShotHitSet->group, &gShotHitClass, &param);
 }
 
 /* 0: it has ended. */

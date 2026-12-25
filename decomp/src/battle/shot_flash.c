@@ -77,7 +77,7 @@ void SeRepeat_Add(BurstParam *param);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 s32 func_0020B498(s32 side); /* the target (guess) */
 
 void ShotFlash_Init(EftTask *task, void *param);
@@ -164,7 +164,7 @@ void ShotFlash_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
 
 void ShotFlash_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFlashWork *work = task->work;
     ShotFlashSlotWork *group = owner->work;
     ShotState *state;
@@ -180,7 +180,7 @@ void ShotFlash_Init(EftTask *task, void *param) {
 }
 
 void ShotFlash_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFlashWork *work = task->work;
     ShotFlashSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -193,7 +193,7 @@ void ShotFlash_Term(EftTask *task) {
 }
 
 void ShotFlash_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFlashWork *work = task->work;
     ShotFlashSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -219,7 +219,7 @@ void ShotFlash_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -230,20 +230,20 @@ void ShotFlash_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
-                func_00208DE8(func_0020B498(slot->req.side), target, NODE_TARGET);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
+                Side_GetNodePos(func_0020B498(slot->req.side), target, NODE_TARGET);
                 Vec4_Sub(work->dir, target, work->pos);
                 Vec3_Normalize(work->dir, work->dir);
                 Vec3_Scale(work->move, work->dir, work->speed);
@@ -255,8 +255,8 @@ void ShotFlash_Update(EftTask *task) {
             break;
         case 4:
             Vec4_Copy(work->prevPos, work->pos);
-            func_00208DE8(slot->req.side, work->pos, NODE_SHOT);
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->pos, NODE_SHOT);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
                 task->state = 5;
@@ -268,7 +268,7 @@ void ShotFlash_Update(EftTask *task) {
         }
     }
     if (func_0020A758(slot->req.side)) {
-        if (Shot_TestBits(func_0020B3D0(slot->req.side), 0x40)) {
+        if (Shot_TestBits(Side_GetOther(slot->req.side), 0x40)) {
             BurstParam burst;
 
             burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0x24, 1, 1, 0 };
@@ -304,7 +304,7 @@ void ShotFlash_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -333,7 +333,7 @@ void ShotFlash_PostUpdate(EftTask *task) {
 }
 
 void ShotFlash_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFlashWork *work = task->work;
     ShotFlashSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -342,7 +342,7 @@ void ShotFlash_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotFlash_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotFlash_Draw(EftTask *task) {
@@ -356,7 +356,7 @@ void ShotFlashSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotFlashSlotWork));
     group->camFile = BtlScene_GetPackEntry(slot->file, CAM_FILE);
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotFlashWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotFlashWork));
 }
 
 void ShotFlashSlot_Term(EftTask *task) {

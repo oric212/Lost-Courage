@@ -238,15 +238,15 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
-void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 void func_001F3738(EftTask *task, s32 flags);
-u64 func_001F3918(FxTexD *tex, s32 arg1, s32 arg2);
-s32 func_001F39D8(TexEntry *entry);
+u64 EftTex_AddImage(FxTexD *tex, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(TexEntry *entry);
 void func_001F3F28(FxTexB *tex, void *file);
-void func_001F3FD8(FxTexD *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
 s32 func_00207EC0(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_00209D78(s16 side, f32 *dir);
 s32 func_0020A440(s32 side); /* sees the other side */
 s32 func_0020A540(s32 side);
@@ -324,7 +324,7 @@ void KiBlast_DrawSprite(EftTask *task) {
     s32 sprite = work->sprite;
     f32 size = data->spriteSize * 32.0f * work->size * work->grown;
 
-    func_001F0418((u8)(u32)data->color[work->color][0], (u8)(u32)data->color[work->color][1],
+    Prim_DrawFacing((u8)(u32)data->color[work->color][0], (u8)(u32)data->color[work->color][1],
                   (u8)(u32)data->color[work->color][2], (u8)(u32)(data->color[work->color][3] * work->alpha),
                   work->pos[0], work->pos[1], work->pos[2], (u32)size, (u32)size, work->uv[0], work->uv[1], work->uv[2],
                   work->uv[3], 0, 0x1000, 0, 0.0f, 1, &files->sprite[sprite].tex.entry[work->color]);
@@ -364,14 +364,14 @@ void KiBlast_SendTex(EftTask *task) {
     s32 color = work->color;
 
     if (sprite->tex.isSent == 0) {
-        sprite->tex0 = func_001F3918(&sprite->tex, 1, 0);
-        sprite->tex.entry[color].tex0 = sprite->tex0 | ((u64)func_001F39D8(&sprite->tex.entry[color]) << 37);
+        sprite->tex0 = EftTex_AddImage(&sprite->tex, 1, 0);
+        sprite->tex.entry[color].tex0 = sprite->tex0 | ((u64)EftTex_AddClut(&sprite->tex.entry[color]) << 37);
         sprite->tex.isSent |= 1 << color;
     } else {
         s32 bit = 1 << color;
 
         if (!(sprite->tex.isSent & bit)) {
-            sprite->tex.entry[color].tex0 = sprite->tex0 | ((u64)func_001F39D8(&sprite->tex.entry[color]) << 37);
+            sprite->tex.entry[color].tex0 = sprite->tex0 | ((u64)EftTex_AddClut(&sprite->tex.entry[color]) << 37);
             sprite->tex.isSent |= bit;
         }
     }
@@ -479,9 +479,9 @@ void KiBlast_Init(EftTask *task, void *arg) {
     memset(work, 0, sizeof(KiBlastWork));
     work->blast = *param;
     work->blast.from = param->side;
-    func_00208DE8(param->side, work->from, param->node);
-    func_00208DE8(param->side, work->pos, param->node);
-    func_00208DE8(param->side, work->prevPos, NODE_FRONT);
+    Side_GetNodePos(param->side, work->from, param->node);
+    Side_GetNodePos(param->side, work->pos, param->node);
+    Side_GetNodePos(param->side, work->prevPos, NODE_FRONT);
     Vec4_Copy(work->dir, (f32 *)param);
     work->size = param->size;
     work->trailTime = param->trailTime;
@@ -669,7 +669,7 @@ void KiBlast_Update(EftTask *task) {
         }
     } else if (!((s32 (*)(void))func_00126528)()) {
         if (blast->isTied) {
-            func_00208DE8(blast->side, work->from, blast->node);
+            Side_GetNodePos(blast->side, work->from, blast->node);
         }
         if (!(work->flags & BLAST_ENDS)) {
             if (work->grown < 1.0f) {
@@ -781,14 +781,14 @@ void KiBlast_Update(EftTask *task) {
         }
     }
     if (work->flags & BLAST_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         KiBlast_SendTex(task);
     }
 }
 
 void KiBlast_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void KiBlast_PostUpdate(EftTask *task) {
@@ -847,13 +847,13 @@ void KiBlastSet_Init(EftTask *task, void *param) {
     files = &set->files;
     files->data = (BlastData *)BtlScene_GetCommonEntry(0xB4);
     files->sprite[0].texFile = BtlScene_GetCommonEntry(0xB5);
-    func_001F3FD8(&files->sprite[0].tex, files->sprite[0].texFile);
+    TexSet_Read16(&files->sprite[0].tex, files->sprite[0].texFile);
     files->sprite[1].texFile = BtlScene_GetCommonEntry(0xB6);
-    func_001F3FD8(&files->sprite[1].tex, files->sprite[1].texFile);
+    TexSet_Read16(&files->sprite[1].tex, files->sprite[1].texFile);
     files->flashDesc = BtlScene_GetCommonEntry(0xBA);
     files->flashColor = (FlashColor *)BtlScene_GetCommonEntry(0xBB);
     files->trail.texFile = BtlScene_GetCommonEntry(0xC7);
-    func_001F3FD8(&files->trail.tex, files->trail.texFile);
+    TexSet_Read16(&files->trail.tex, files->trail.texFile);
     files->trailDesc = BtlScene_GetCommonEntry(0xC8);
     files->trailColor = (TrailColor *)BtlScene_GetCommonEntry(0xC9);
     for (i = 0; i < JET_NUM; i++) {
@@ -868,7 +868,7 @@ void KiBlastSet_Init(EftTask *task, void *param) {
     }
     for (i = 0; i < RING_NUM; i++) {
         files->ring[i].texFile = BtlScene_GetCommonEntry(0xCA + i);
-        func_001F3FD8(&files->ring[i].tex, files->ring[i].texFile);
+        TexSet_Read16(&files->ring[i].tex, files->ring[i].texFile);
         files->ringDesc[i] = (RingDesc *)BtlScene_GetCommonEntry(0xCE + i);
         files->ringColor[i] = (RingColor *)BtlScene_GetCommonEntry(0xD2 + i);
     }
@@ -877,20 +877,20 @@ void KiBlastSet_Init(EftTask *task, void *param) {
         files->ringColorModel[i] = (RingColor *)BtlScene_GetCommonEntry(0xDA + i);
     }
     files->model[0].texFile = BtlScene_GetCommonEntry(0xBF);
-    func_001F3DC8((TexSet *)&files->model[0].tex, files->model[0].texFile);
+    TexSet_Read((TexSet *)&files->model[0].tex, files->model[0].texFile);
     for (i = 0; i < COLOR_NUM; i++) {
         files->modelFile[0][i] = BtlScene_GetCommonEntry(0xC0 + i);
     }
     files->light.texFile = BtlScene_GetCommonEntry(0xB7);
-    func_001F3FD8(&files->light.tex, files->light.texFile);
+    TexSet_Read16(&files->light.tex, files->light.texFile);
     files->lightDesc = BtlScene_GetCommonEntry(0xB8);
     files->lightColor = (LightColor *)BtlScene_GetCommonEntry(0xB9);
     files->glow.texFile = BtlScene_GetCommonEntry(0xBC);
-    func_001F3FD8(&files->glow.tex, files->glow.texFile);
+    TexSet_Read16(&files->glow.tex, files->glow.texFile);
     files->glowDesc = BtlScene_GetCommonEntry(0xBD);
     files->glowColor = (GlowColor *)BtlScene_GetCommonEntry(0xBE);
     gKiBlast->group =
-        func_001F3048(task, gBattle->flags & BATTLE_FLAG_2 ? BLAST_MAX : BLAST_MAX_ALONE, sizeof(KiBlastWork));
+        EftTask_MakeGroup(task, gBattle->flags & BATTLE_FLAG_2 ? BLAST_MAX : BLAST_MAX_ALONE, sizeof(KiBlastWork));
 }
 
 void KiBlastSet_Term(EftTask *task) {
@@ -919,5 +919,5 @@ void KiBlastSet_Update(EftTask *task) {
 EftTask *KiBlast_Create(EffectBlast *param) {
     EffectBlast blast = *param;
 
-    return func_001F3398(gKiBlast->group, &gKiBlastClass, &blast);
+    return EftTask_Add(gKiBlast->group, &gKiBlastClass, &blast);
 }

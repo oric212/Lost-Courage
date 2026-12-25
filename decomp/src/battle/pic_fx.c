@@ -138,7 +138,7 @@ void PicFxMain_Free(void) {
 EftTask *PicFx_Create(PicFxParam *param) {
     PicFxParam p = *param;
 
-    return func_001F3398(gPicFxGroup, &gPicFxClass, &p);
+    return EftTask_Add(gPicFxGroup, &gPicFxClass, &p);
 }
 
 s32 PicFx_GetFlags(EftTask *task) {
@@ -422,14 +422,14 @@ void PicFx_Update(EftTask *task) {
         }
     }
     if (work->flags & PIC_FX_FREE) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     PicFx_SendTex(work);
 }
 
 void PicFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void PicFx_Draw(EftTask *task) {
@@ -447,7 +447,7 @@ void PicFx_Draw(EftTask *task) {
 
 void PicFxMain_Init(EftTask *task, void *param) {
     PicFxMain_Create();
-    gPicFxGroup = func_001F3048(task, PIC_FX_MAX, sizeof(PicFxWork));
+    gPicFxGroup = EftTask_MakeGroup(task, PIC_FX_MAX, sizeof(PicFxWork));
 }
 
 void PicFxMain_Term(EftTask *task) {

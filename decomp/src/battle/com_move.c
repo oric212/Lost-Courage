@@ -36,20 +36,20 @@ typedef struct {
     ComModel *model;
 } ComChara;
 
-s32 func_001FA3A8(s32 motion);     /* its flags */
-f32 func_00207EE8(s32 side);       /* guess: height of the fighter's head */
+s32 Motion_GetFlags(s32 motion);     /* its flags */
+f32 Side_GetHeight(s32 side);       /* guess: height of the fighter's head */
 f32 func_00207F38(s32 side);       /* guess: height of its feet */
-void func_00208DE8(s32 side, f32 *pos, s32 arg2);
-void func_00210920(ComChara *chara, f32 *move);
-ComBody *func_002112C8(ComChara *chara);
-s32 func_00217488(ComChara *chara); /* guess: what it does */
+void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
+void Fighter_GetWayToOther(ComChara *chara, f32 *move);
+ComBody *Fighter_GetBody(ComChara *chara);
+s32 Fighter_GetState(ComChara *chara); /* guess: what it does */
 f32 func_00240D50(ComChara *chara, s32 arg1);
 s32 func_00240E50(ComChara *chara, s32 arg1);
 f32 func_00273000(void); /* the stage's highest place */
-f32 func_0029DFD0(f32 *v); /* length */
+f32 Vec_Length(f32 *v); /* length */
 f32 func_0030D1E8(f32 x); /* ceilf */
-f32 func_0030D3C0(f32 x); /* floorf */
-f32 func_0030D610(f32 x); /* asinf */
+f32 floorf(f32 x); /* floorf */
+f32 asinf(f32 x); /* asinf */
 
 void Com_Follow(ComWork *com);
 
@@ -151,8 +151,8 @@ s32 func_001216B8(ComWork *com) {
 
 /* How far the fighter still rises or falls when it brakes. */
 f32 Com_GetBrakeDist(ComWork *com) {
-    f32 num = fabsf(func_002112C8(Com_GetChara(com))->fall) / 0.92592591f;
-    f32 whole = func_0030D3C0(num);
+    f32 num = fabsf(Fighter_GetBody(Com_GetChara(com))->fall) / 0.92592591f;
+    f32 whole = floorf(num);
     f32 steps = func_0030D1E8(num);
 
     return (num + (num - whole)) * (steps * 0.5f) * 0.92592591f;
@@ -178,7 +178,7 @@ s32 Com_FindOnPath(ComWork *com, f32 *pos, f32 *out, f32 *rate, u8 *isBeforeStar
             sceVu0SubVector(diff, pos, path->point[idx]);
             dir[1] = 0.0f;
             diff[1] = 0.0f;
-            len = func_0029DFD0(dir);
+            len = Vec_Length(dir);
             t = sceVu0InnerProduct(dir, diff) / (len * len);
 if (t < 0.0f) {
 t = 0.0f;
@@ -226,7 +226,7 @@ void Com_UpdateAim(ComWork *com) {
     s32 cur;
     s32 idx;
 
-    sceVu0CopyVector(pos, func_002112C8(Com_GetChara(com))->pos);
+    sceVu0CopyVector(pos, Fighter_GetBody(Com_GetChara(com))->pos);
     cur = idx = Com_FindOnPath(com, pos, onPath, &rate, &move->isBeforeStart, &move->isPastEnd);
     GetDistXZ(onPath, pos);
     if (idx > 0) {
@@ -246,7 +246,7 @@ void Com_UpdateAim(ComWork *com) {
         idx = 1;
     }
 
-    sceVu0CopyVector(seg.from, func_002112C8(Com_GetChara(com))->pos);
+    sceVu0CopyVector(seg.from, Fighter_GetBody(Com_GetChara(com))->pos);
     sceVu0CopyVector(seg.to, move->target);
     seg.from[1] -= 5.0f;
     seg.from[3] = 1.0f;
@@ -302,9 +302,9 @@ void Com_CheckHeight(ComWork *com) {
     move->flags &= ~MOVE_DOWN;
     move->flags &= ~MOVE_UP;
     if (Com_CheckFlag(com, 0, 2)) {
-        func_00208DE8(com->side, pos, 3);
+        Side_GetNodePos(com->side, pos, 3);
     } else if (func_00121698(com)) {
-        func_00208DE8(com->side, pos, 3);
+        Side_GetNodePos(com->side, pos, 3);
     } else {
         sceVu0CopyVector(pos, ((ComChara *)Com_GetChara(com))->model->pos);
     }
@@ -317,7 +317,7 @@ void Com_CheckHeight(ComWork *com) {
     ceilIdx = cur;
     if (move->isBeforeStart) {
         ceil = path->ceil[cur];
-        ceil += func_00207EE8(com->side);
+        ceil += Side_GetHeight(com->side);
         floor = path->floor[cur];
         if (floor < pos[1] - func_00207F38(com->side)) {
             up = -PI / 2;
@@ -344,7 +344,7 @@ void Com_CheckHeight(ComWork *com) {
         ceils[0] = func_00273000();
         floors[1] = path->floor[i - 1];
         ceils[1] = path->ceil[i - 1];
-        ceils[1] += func_00207EE8(com->side);
+        ceils[1] += Side_GetHeight(com->side);
         if (floors[1] < ceils[1]) {
             ceils[1] = floors[1];
         }
@@ -466,8 +466,8 @@ void Com_CheckHeight(ComWork *com) {
         }
     }
 
-    up = func_0030D610(-up);
-    down = func_0030D610(-down);
+    up = asinf(-up);
+    down = asinf(-down);
     maxUp = Com_GetUpAngle(com);
     maxDown = Com_GetDownAngle(com);
     if (maxUp < up) {
@@ -476,7 +476,7 @@ void Com_CheckHeight(ComWork *com) {
         if (Com_CheckFlag(com, 0, 1) && func_001216A0(com)) {
             sceVu0CopyVector(a, pos);
             a[1] = floor;
-            func_00210920(Com_GetChara(com), d);
+            Fighter_GetWayToOther(Com_GetChara(com), d);
             d[3] = 0.0f;
             sceVu0CopyVector(plane, d);
             plane[1] = 0.0f;
@@ -530,7 +530,7 @@ void Com_CheckDash(ComWork *com) {
     s32 i;
 
     move->flags &= ~MOVE_FAR;
-    func_00208DE8(com->side, pos, 3);
+    Side_GetNodePos(com->side, pos, 3);
     if (Com_CanDash(com)) {
         if (Com_CheckFlag(com, 0, 0x100)) {
             speed = func_00240D50(Com_GetChara(com), 5);
@@ -559,11 +559,11 @@ void Com_CheckDash(ComWork *com) {
 /* Whether the fighter has hardly moved for half a second. */
 s32 Com_CheckStuck(ComWork *com) {
     ComMove *move = &com->move;
-    ComBody *a = func_002112C8(Com_GetChara(com));
-    ComBody *b = func_002112C8(Com_GetChara(com));
+    ComBody *a = Fighter_GetBody(Com_GetChara(com));
+    ComBody *b = Fighter_GetBody(Com_GetChara(com));
     f32 speed = (a->speed + fabsf(b->fall)) * 0.25f;
 
-    if (func_0029DFD0(func_002112C8(Com_GetChara(com))->move) < speed) {
+    if (Vec_Length(Fighter_GetBody(Com_GetChara(com))->move) < speed) {
         move->slowFrame++;
     } else {
         move->slowFrame = 0;
@@ -611,13 +611,13 @@ void Com_MoveUp(ComWork *com) {
     VuVec pos;
     f32 height;
 
-    func_00208DE8(com->side, pos, 3);
+    Side_GetNodePos(com->side, pos, 3);
     height = func_00207F38(com->side);
     Com_StickTo(com, move->target, 10.0f, 0.2f);
     if (!Com_CheckFlag(com, 0, 2)) {
         if (!Com_CheckFlag(com, 0, 4)) {
             if (pos[1] < move->floor) {
-                if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
+                if (Fighter_GetBody(Com_GetChara(com))->fall > 0.0f) {
                     if (pos[1] + Com_GetBrakeDist(com) > move->floor) {
                         Com_Press(com, PAD_UP);
                     }
@@ -625,13 +625,13 @@ void Com_MoveUp(ComWork *com) {
                 if (GetDistXZ(move->onPath, pos) > 150.0f) {
                     Com_Press(com, PAD_UP);
                 }
-            } else if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
+            } else if (Fighter_GetBody(Com_GetChara(com))->fall > 0.0f) {
                 Com_Press(com, PAD_UP);
             }
         } else {
             Com_Press(com, PAD_UP);
         }
-    } else if (func_00217488(Com_GetChara(com)) != 0x11) {
+    } else if (Fighter_GetState(Com_GetChara(com)) != 0x11) {
         move->frame++;
         if (move->frame & 1) {
             Com_Hold(com, PAD_UP);
@@ -646,7 +646,7 @@ void Com_MoveUp(ComWork *com) {
     }
     if (move->flags & MOVE_FAR) {
         if (pos[1] < move->floor) {
-            func_00217488(Com_GetChara(com));
+            Fighter_GetState(Com_GetChara(com));
         }
     }
 }
@@ -656,11 +656,11 @@ void Com_MoveDown(ComWork *com) {
     VuVec pos;
     f32 height;
 
-    func_00208DE8(com->side, pos, 3);
+    Side_GetNodePos(com->side, pos, 3);
     height = func_00207F38(com->side);
     Com_StickTo(com, move->target, 10.0f, 0.2f);
     if (Com_CheckFlag(com, 0, 2)) {
-        if (func_00217488(Com_GetChara(com)) != 0x12) {
+        if (Fighter_GetState(Com_GetChara(com)) != 0x12) {
             move->frame++;
             if (move->frame & 1) {
                 Com_Hold(com, PAD_DOWN);
@@ -669,7 +669,7 @@ void Com_MoveDown(ComWork *com) {
             Com_Hold(com, PAD_DOWN);
         }
     } else if (!Com_CheckFlag(com, 0, 4)) {
-        if (func_002112C8(Com_GetChara(com))->fall > 0.0f) {
+        if (Fighter_GetBody(Com_GetChara(com))->fall > 0.0f) {
             if (pos[1] + Com_GetBrakeDist(com) > move->ceil) {
                 Com_Press(com, PAD_UP);
             }
@@ -683,7 +683,7 @@ void Com_MoveDown(ComWork *com) {
     }
     if (move->flags & MOVE_FAR) {
         if (pos[1] > move->ceil) {
-            func_00217488(Com_GetChara(com));
+            Fighter_GetState(Com_GetChara(com));
         }
     }
 }
@@ -694,7 +694,7 @@ void Com_MoveDash(ComWork *com) {
     VuVec target;
     VuVec pos;
 
-    func_00208DE8(com->side, pos, 3);
+    Side_GetNodePos(com->side, pos, 3);
     sceVu0CopyVector(target, path->point[move->pos - path->step[move->pos]]);
     Com_StickTo(com, target, 10.0f, 0.2f);
     switch (move->step) {
@@ -712,7 +712,7 @@ void Com_MoveDash(ComWork *com) {
         if (move->stepFrame > 30) {
             Com_SetMoveState(com, 0);
         }
-        if (func_00217488(Com_GetChara(com)) == 0xD || func_00217488(Com_GetChara(com)) == 0xE) {
+        if (Fighter_GetState(Com_GetChara(com)) == 0xD || Fighter_GetState(Com_GetChara(com)) == 0xE) {
             move->stepFrame = 0;
             move->step = 2;
         }
@@ -732,7 +732,7 @@ void Com_MoveDash(ComWork *com) {
             Com_SetMoveState(com, 1);
         } else if (move->flags & MOVE_DOWN) {
             Com_SetMoveState(com, 2);
-        } else if (func_00217488(Com_GetChara(com)) != 0xD && func_00217488(Com_GetChara(com)) != 0xE) {
+        } else if (Fighter_GetState(Com_GetChara(com)) != 0xD && Fighter_GetState(Com_GetChara(com)) != 0xE) {
             if (move->flags & MOVE_FAR) {
                 move->step = 0;
             } else {
@@ -751,7 +751,7 @@ void Com_MoveDash(ComWork *com) {
             } else {
                 Com_SetMoveState(com, 0);
             }
-        } else if (func_00217488(Com_GetChara(com)) != 0xD && func_00217488(Com_GetChara(com)) != 0xE) {
+        } else if (Fighter_GetState(Com_GetChara(com)) != 0xD && Fighter_GetState(Com_GetChara(com)) != 0xE) {
             if (move->flags & MOVE_FAR) {
                 move->step = 0;
             } else {
@@ -831,7 +831,7 @@ void Com_Follow(ComWork *com) {
         } else {
             move->idleFrame = 0;
         }
-        if (func_001FA3A8(Com_GetMotion(com)) & 0x10) {
+        if (Motion_GetFlags(Com_GetMotion(com)) & 0x10) {
             isLost = 1;
         }
         if (move->unk6) {
@@ -842,7 +842,7 @@ void Com_Follow(ComWork *com) {
         }
     }
     if (isLost) {
-        func_00208DE8(com->side, from, 0x11);
+        Side_GetNodePos(com->side, from, 0x11);
         sceVu0CopyVector(to, move->goal);
         Com_StartFind(com, from, to);
     }

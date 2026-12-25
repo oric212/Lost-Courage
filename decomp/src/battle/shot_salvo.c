@@ -164,7 +164,7 @@ ShotRay *ShotSalvo_FindRay(ShotSalvoWork *work) {
 
 void ShotSalvo_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSalvoWork *work = task->work;
     ShotSalvoSlotWork *group = owner->work;
     ShotState *state;
@@ -182,7 +182,7 @@ void ShotSalvo_Init(EftTask *task, void *param) {
 }
 
 void ShotSalvo_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSalvoWork *work = task->work;
     ShotSalvoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -194,7 +194,7 @@ void ShotSalvo_Term(EftTask *task) {
 }
 
 void ShotSalvo_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSalvoWork *work = task->work;
     ShotSalvoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -223,7 +223,7 @@ void ShotSalvo_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -235,17 +235,17 @@ void ShotSalvo_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -256,7 +256,7 @@ void ShotSalvo_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -327,7 +327,7 @@ void ShotSalvo_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -337,7 +337,7 @@ void ShotSalvo_Update(EftTask *task) {
 }
 
 void ShotSalvo_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSalvoWork *work = task->work;
     ShotSalvoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -358,7 +358,7 @@ void ShotSalvo_PostUpdate(EftTask *task) {
 }
 
 void ShotSalvo_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSalvoWork *work = task->work;
     ShotSalvoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -367,7 +367,7 @@ void ShotSalvo_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotSalvo_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotSalvo_Draw(EftTask *task) {
@@ -380,7 +380,7 @@ void ShotSalvoSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotSalvoSlotWork));
     memset(group, 0, sizeof(ShotSalvoSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotSalvoWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotSalvoWork));
 }
 
 void ShotSalvoSlot_Term(EftTask *task) {

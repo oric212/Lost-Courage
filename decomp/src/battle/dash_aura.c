@@ -287,22 +287,22 @@ s32 func_00126630(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
-s32 func_001F39D8(TexEntry *entry);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(TexEntry *entry);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 s32 func_00207F88(s32 side); /* bits about the fighter */
 s32 func_00207FC0(s32 side); /* the aura's colour */
 void func_002088F0(s32 side, f32 *angles);
 void func_00208B40(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *dir);
 f32 func_00208D50(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_00209888(s32 side);
 s32 func_00209C18(s32 side);
 s32 func_0020A490(s32 side);
 s32 func_0020A508(s32 side);
 s32 func_0020A5C0(s32 side);
-f32 func_0030D610(f32 x); /* arc sine */
+f32 asinf(f32 x); /* arc sine */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max);
 
 void DashAura_TaskInit(EftTask *task, void *param);
@@ -400,7 +400,7 @@ void DashAura_GetMtx(VuMtx out, s32 side, s32 dir) {
             way[1] += func_00208D50(side) + 1.0f;
         }
         Vec3_Normalize(way, way);
-        angle[0] = func_0030D610(way[1]);
+        angle[0] = asinf(way[1]);
         Mtx_RotateX(out, out, angle[0]);
         func_002088F0(side, angle);
         angle[1] += PI;
@@ -409,11 +409,11 @@ void DashAura_GetMtx(VuMtx out, s32 side, s32 dir) {
         }
         Mtx_RotateY(out, out, angle[1]);
     } else {
-        func_00208DE8(side, head, NODE_HEAD);
-        func_00208DE8(side, way, NODE_CENTER);
+        Side_GetNodePos(side, head, NODE_HEAD);
+        Side_GetNodePos(side, way, NODE_CENTER);
         Vec3_Sub(way, way, head);
         Vec3_Normalize(way, way);
-        angle[0] = func_0030D610(-way[1]);
+        angle[0] = asinf(-way[1]);
         angle[1] = atan2f(way[0], way[2]);
         Mtx_RotateX(out, out, angle[0]);
         Mtx_RotateY(out, out, angle[1]);
@@ -427,9 +427,9 @@ void DashAura_GetWind(f32 *out, s32 side) {
     VuVec diff;
     f32 dist = gDashFlameSetting->dist.min + gDashFlameSetting->dist.range * RAND_FLOAT();
 
-    func_00208DE8(side, foot, NODE_FOOT);
+    Side_GetNodePos(side, foot, NODE_FOOT);
     foot[3] = 0.0f;
-    func_00208DE8(side, center, NODE_CENTER);
+    Side_GetNodePos(side, center, NODE_CENTER);
     center[3] = 0.0f;
     Vec4_Sub(diff, center, foot);
     Vec3_Normalize(diff, diff);
@@ -845,7 +845,7 @@ void DashAura_Begin(DashAura *aura, DashParam *param) {
     aura->alphaEndInner = 32.0f / 255.0f;
     aura->nodeStep = 0;
     for (i = 0; i < NODE_NUM; i++) {
-        func_00208DE8(param->side, aura->nodePos[i], gDashSetting->node[i].node);
+        Side_GetNodePos(param->side, aura->nodePos[i], gDashSetting->node[i].node);
     }
     aura->sway[0] = gDashSetting->dir[0] * (RAND_FLOAT() - RAND_FLOAT());
     aura->sway[1] = gDashSetting->dir[1] * (RAND_FLOAT() - RAND_FLOAT());
@@ -858,7 +858,7 @@ void DashAura_Begin(DashAura *aura, DashParam *param) {
     aura->fadeTime = gDashSetting->fadeIn;
     aura->alpha = 0.0f;
     aura->flameNum = 0;
-    aura->scale = func_00207EE8(param->side) / 19.35f;
+    aura->scale = Side_GetHeight(param->side) / 19.35f;
 }
 
 void DashAura_UpdateMtx(DashAura *aura, s32 side) {
@@ -898,7 +898,7 @@ void DashAura_Update(DashAura *aura, s32 side) {
         Aura_CommandSparks(side, 0);
     }
     for (i = 0; i < NODE_NUM; i++) {
-        func_00208DE8(side, aura->nodePos[i], gDashSetting->node[i].node);
+        Side_GetNodePos(side, aura->nodePos[i], gDashSetting->node[i].node);
     }
     DashAura_UpdateMtx(aura, side);
     DashAura_AddFlames(aura, side);
@@ -1237,20 +1237,20 @@ void DashAura_SendTex(DashAura *aura) {
     s32 i;
 
     if (aura->flags & AURA_COLOR2) {
-        u64 tex0 = func_001F3918(&tex->entry[8], 1, 0);
+        u64 tex0 = EftTex_AddImage(&tex->entry[8], 1, 0);
 
         for (i = aura->texStart; i < aura->texStart + aura->texNum; i++) {
-            aura->tex0Moving[i - aura->texStart] = tex0 | ((u64)func_001F39D8(&tex->entry[i]) << 37);
+            aura->tex0Moving[i - aura->texStart] = tex0 | ((u64)EftTex_AddClut(&tex->entry[i]) << 37);
         }
     } else {
-        aura->tex0 = func_001F3918(&tex->entry[0], 1, 0);
-        aura->tex0 |= (u64)func_001F39D8(&tex->entry[aura->color]) << 37;
+        aura->tex0 = EftTex_AddImage(&tex->entry[0], 1, 0);
+        aura->tex0 |= (u64)EftTex_AddClut(&tex->entry[aura->color]) << 37;
     }
     inner = &gDash->tex[1];
     if (!inner->isSent) {
         tex = &gDash->tex[1].tex;
         for (i = 0; i < tex->num; i++) {
-            tex->entry[i].tex0 = func_001F3830(&tex->entry[i], 1, 0);
+            tex->entry[i].tex0 = EftTex_Add(&tex->entry[i], 1, 0);
         }
         inner->isSent = 1;
     }
@@ -1336,7 +1336,7 @@ void DashAura_SetFighter(DashAura *aura, s32 side) {
     s32 bits = func_00207F88(side);
 
     DashAura_SetColor(aura, side, func_00207FC0(side), bits);
-    aura->scale = func_00207EE8(side) / 19.35f;
+    aura->scale = Side_GetHeight(side) / 19.35f;
 }
 
 void DashAura_TaskInit(EftTask *task, void *arg) {
@@ -1383,7 +1383,7 @@ void DashAura_TaskUpdate(EftTask *task) {
         DashFlame_UpdateAll(aura, param->side);
     }
     if (aura->flags & AURA_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         DashAura_SendTex(aura);
     }
@@ -1393,7 +1393,7 @@ void DashAura_TaskPostUpdate(EftTask *task) {
 }
 
 void DashAura_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DashAura_TaskDraw(EftTask *task) {
@@ -1430,7 +1430,7 @@ void DashSet_Init(EftTask *task, void *param) {
     gDash->tex[0].file = BtlScene_GetCommonEntry(TEX_FILE);
     gDash->tex[1].file = BtlScene_GetCommonEntry(TEX2_FILE);
     for (i = 0; i < 2; i++) {
-        func_001F3DC8(&gDash->tex[i].tex, gDash->tex[i].file);
+        TexSet_Read(&gDash->tex[i].tex, gDash->tex[i].file);
     }
     gDash->setting = (DashSetting *)BtlScene_GetCommonEntry(SETTING_FILE);
     gDashFlameSetting = (DashFlameSetting *)(gDashSetting = gDash->setting);
@@ -1438,7 +1438,7 @@ void DashSet_Init(EftTask *task, void *param) {
         gDash->task[i] = NULL;
     }
     DashAura_MakeTables();
-    gDashGroup = func_001F3048(task, gDash->num, sizeof(DashAura));
+    gDashGroup = EftTask_MakeGroup(task, gDash->num, sizeof(DashAura));
 }
 
 void DashSet_Term(EftTask *task) {
@@ -1464,7 +1464,7 @@ s32 DashAura_Start(s32 side) {
         EftTask *added;
 
         param.side = side;
-        added = func_001F3398(gDashGroup, &gDashAuraClass, &param);
+        added = EftTask_Add(gDashGroup, &gDashAuraClass, &param);
         if (added == NULL) {
             return 0;
         }

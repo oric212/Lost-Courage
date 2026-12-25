@@ -66,10 +66,10 @@ typedef struct {
 
 extern ModelTestView *D_00387A40;
 
-void func_001F8760(BattleResult *result);
+void Fighter_FillResult(BattleResult *result);
 s32 func_0020A658(s32 side);
 s32 func_0020A758(s32 side);
-s32 func_0020AE88(s32 side);
+s32 Side_IsTeamOut(s32 side);
 s32 func_0020AF80(s32 side);
 s32 func_0020B218(s32 side);
 void func_0025A400(void);
@@ -428,7 +428,7 @@ s32 BattleState_Next(void) {
                 return 0;
             }
             if (BattleResult_IsGivenUp()) {
-                func_001F8760(Battle_GetResult());
+                Fighter_FillResult(Battle_GetResult());
             }
             return 1;
         }
@@ -521,7 +521,7 @@ s32 Battle_CheckEnd(void) {
         return 0;
     }
     if (BattleTime_Update(Battle_GetTime())) {
-        func_001F8760(result);
+        Fighter_FillResult(result);
         if (gBattle->setup.unk10 == 1) {
             result->flags = 1;
             result->flags2 = 4;
@@ -534,38 +534,38 @@ s32 Battle_CheckEnd(void) {
     if (func_0020A758(0) || func_0020A758(1)) {
         return 0;
     }
-    if (func_0020B218(0) && func_0020AE88(1)) {
-        func_001F8760(result);
+    if (func_0020B218(0) && Side_IsTeamOut(1)) {
+        Fighter_FillResult(result);
         Battle_DecideWinner(result);
         result->flags2 = 8;
         return 1;
     }
     if (func_0020B218(1)) {
-        func_001F8760(result);
+        Fighter_FillResult(result);
         result->flags = 1;
         result->flags2 = 8;
         return 1;
     }
     if (func_0020B218(0)) {
-        func_001F8760(result);
+        Fighter_FillResult(result);
         result->flags = 2;
         result->flags2 = 8;
         return 1;
     }
-    if (func_0020AE88(0) && func_0020AE88(1)) {
-        func_001F8760(result);
+    if (Side_IsTeamOut(0) && Side_IsTeamOut(1)) {
+        Fighter_FillResult(result);
         Battle_DecideWinner(result);
         result->flags2 = 1;
         return 1;
     }
-    if (func_0020AE88(1)) {
-        func_001F8760(result);
+    if (Side_IsTeamOut(1)) {
+        Fighter_FillResult(result);
         result->flags = 1;
         result->flags2 = 1;
         return 1;
     }
-    if (func_0020AE88(0)) {
-        func_001F8760(result);
+    if (Side_IsTeamOut(0)) {
+        Fighter_FillResult(result);
         result->flags = 2;
         result->flags2 = 1;
         return 1;

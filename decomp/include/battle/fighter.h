@@ -96,7 +96,7 @@ typedef struct {
 } FighterHitCount; /* 0x28 */
 
 typedef struct {
-    s32 unk0[17]; /* words of bits, see func_00211310 */
+    s32 unk0[17]; /* words of bits, see Fighter_IsBit */
     s32 unk44[17]; /* which of them were set or cleared in this picture */
     s64 unk88;
     u8 unk90[0x10];
@@ -327,23 +327,23 @@ typedef struct {
     u8 unk30[0x40];
 } FighterSys; /* 0x70 */
 
-extern FighterSys *D_00387930;
+extern FighterSys *gFighterSys;
 
 s32 func_001F91F8(Fighter *fighter);
-s32 func_001FA390(Fighter *fighter);
-s32 func_001FA3A8(s32 motion); /* its flags */
-FighterMember *func_00202DA0(Fighter *fighter, s32 idx);
-FighterMember *func_00202DC0(Fighter *fighter); /* the one in play */
+s32 Fighter_GetMotion(Fighter *fighter);
+s32 Motion_GetFlags(s32 motion); /* its flags */
+FighterMember *Fighter_GetMember(Fighter *fighter, s32 idx);
+FighterMember *Fighter_GetCurMember(Fighter *fighter); /* the one in play */
 FighterMember *func_00202DD8(Fighter *fighter, s32 chara);
-FighterGauge *func_00202E60(Fighter *fighter, s32 idx);
-FighterGauge *func_00202E80(Fighter *fighter); /* of the one in play */
+FighterGauge *Fighter_GetMemberGauge(Fighter *fighter, s32 idx);
+FighterGauge *Fighter_GetGauge(Fighter *fighter); /* of the one in play */
 s32 func_00203C58(Fighter *fighter, u64 mask);
 s32 func_0020A658(s32 side);
-s32 func_00211270(void); /* how many there are */
-Fighter *func_00211288(s32 side);
-FighterBody *func_002112C8(Fighter *fighter);
-s32 func_00211310(Fighter *fighter, s32 word, s32 bit);
-void func_002113C0(Fighter *fighter, s32 word, s32 bit, s32 isOn);
-s32 func_00217488(Fighter *fighter); /* what it does */
+s32 Fighter_GetNum(void); /* how many there are */
+Fighter *Fighter_Get(s32 side);
+FighterBody *Fighter_GetBody(Fighter *fighter);
+s32 Fighter_IsBit(Fighter *fighter, s32 word, s32 bit);
+void Fighter_SetBit(Fighter *fighter, s32 word, s32 bit, s32 isOn);
+s32 Fighter_GetState(Fighter *fighter); /* what it does */
 
 #endif

@@ -755,7 +755,7 @@ void Swarm_Start(SwarmWork *work, SwarmParam *param) {
     Swarm_SetEnd(work, param);
     Vec4_Copy(work->target, param->pos);
     Mtx_StoreIdentity(work->mtx);
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);
@@ -1313,8 +1313,8 @@ void Swarm_SendTex(SwarmWork *work, SwarmParam *param) {
     s32 mask = 1 << param->texIdx;
 
     if (!(param->tex->isSent & mask)) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= EftTex_AddClut(&work->clut) << 37;
         param->tex->entry[param->texIdx].tex0 = work->tex0;
         param->tex->isSent |= 1 << param->texIdx;
     } else {
@@ -1345,7 +1345,7 @@ void Swarm_Update(EftTask *task) {
         Swarm_Step(work, param);
     }
     if (work->flags & SWARM_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Swarm_SendTex(work, param);
     }
@@ -1355,7 +1355,7 @@ void Swarm_PostUpdate(EftTask *task) {
 }
 
 void Swarm_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Swarm_Draw(EftTask *task) {
@@ -1394,7 +1394,7 @@ void SwarmMain_Init(EftTask *task, void *param) {
     memset(gSwarm, 0, sizeof(SwarmMain));
     gSwarm->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwarmPart) * SWARM_PART_MAX);
     memset(gSwarm->part, 0, sizeof(SwarmPart) * SWARM_PART_MAX);
-    gSwarmGroup = func_001F3048(task, SWARM_MAX, sizeof(SwarmWork));
+    gSwarmGroup = EftTask_MakeGroup(task, SWARM_MAX, sizeof(SwarmWork));
 }
 
 void SwarmMain_Term(EftTask *task) {
@@ -1412,7 +1412,7 @@ void SwarmMain_Reset(EftTask *task) {
 EftTask *Swarm_Create(SwarmParam *param) {
     SwarmParam copy = *param;
 
-    return func_001F3398(gSwarmGroup, &gSwarmClass, &copy);
+    return EftTask_Add(gSwarmGroup, &gSwarmClass, &copy);
 }
 
 s32 Swarm_Stop(EftTask *task) {
@@ -1526,7 +1526,7 @@ s32 Swarm_SetTarget(EftTask *task, f32 *pos) {
     Vec3_Copy(work->target, pos);
     Vec3_Sub(work->targetDir, work->target, work->param.pos);
     Vec3_Normalize(work->targetDir, work->targetDir);
-    pitch = func_0030D610(-work->targetDir[1]);
+    pitch = asinf(-work->targetDir[1]);
     yaw = atan2f(work->targetDir[0], work->targetDir[2]);
     Mtx_RotateX(work->targetTurn, work->mtx, pitch);
     Mtx_RotateY(work->targetTurn, work->targetTurn, yaw);
@@ -1550,7 +1550,7 @@ s32 Swarm_SetDir(EftTask *task, f32 *dir) {
     param = &work->param;
     Vec3_Normalize(param->dir, dir);
     param->dir[3] = 1.0f;
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);

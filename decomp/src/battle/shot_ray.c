@@ -54,8 +54,8 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
-s32 func_0020B3D0(s32 side); /* the other side */
-f32 func_0030D610(f32 x); /* arc sine */
+s32 Side_GetOther(s32 side); /* the other side */
+f32 asinf(f32 x); /* arc sine */
 void *EftHeap_Alloc(void *heap, s32 size);
 void EftHeap_Free(void *heap, void *ptr);
 void *EftHeap_GetCur(void);
@@ -203,7 +203,7 @@ void ShotRay_Init(EftTask *task, void *arg) {
         f32 spread;
 
         work->delay = 3.0f;
-        func_00208DE8(func_0020B3D0(slot->req.side), work->dir, NODE_FRONT);
+        Side_GetNodePos(Side_GetOther(slot->req.side), work->dir, NODE_FRONT);
         Vec3_Sub(work->dir, work->dir, work->pos);
         Vec3_Normalize(work->dir, work->dir);
         angle = (f32)param->idx / (f32)param->num * half * 2.0f;
@@ -215,7 +215,7 @@ void ShotRay_Init(EftTask *task, void *arg) {
         Mtx_StoreIdentity(m);
         Mtx_RotateZ(m, m, angle);
         Mtx_MulVec4(ofs, m, ofs);
-        pitch = func_0030D610(-work->dir[1]);
+        pitch = asinf(-work->dir[1]);
         yaw = atan2f(work->dir[0], work->dir[2]);
         Mtx_StoreIdentity(m);
         Mtx_RotateX(m, m, pitch);
@@ -226,7 +226,7 @@ void ShotRay_Init(EftTask *task, void *arg) {
         work->prevPos[3] = 1.0f;
     } else {
         work->delay = 1.0f;
-        func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
     }
     Vec3_Scale(work->move, work->dir, param->speed);
     ShotFx_Init(work->param.group, &work->fx);
@@ -277,7 +277,7 @@ void ShotRay_Update(EftTask *task) {
     ShotFx_CheckEnd(&work->fx);
     ShotRay_UpdateFx(slot->req.side, task, work->param.group, 0);
     if (!ShotFx_IsShown(work->param.group, &work->fx) && (work->flags & RAY_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & RAY_OVER) {
         work->flags |= RAY_FREE;
     } else if (!(work->flags & RAY_NO_HIT)) {
@@ -313,7 +313,7 @@ void ShotRay_Reset(EftTask *task) {
         work->flags |= RAY_RESET;
         ShotRay_UpdateFx(slot->req.side, task, work->param.group, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRay_Draw(EftTask *task) {
@@ -322,7 +322,7 @@ void ShotRay_Draw(EftTask *task) {
 void ShotRaySet_Init(EftTask *task, void *param) {
     gShotRay = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ShotRaySet));
     gShotRay->unk0 = 0;
-    gShotRayGroup = func_001F3048(task, RAY_MAX, sizeof(ShotRayWork));
+    gShotRayGroup = EftTask_MakeGroup(task, RAY_MAX, sizeof(ShotRayWork));
 }
 
 void ShotRaySet_Term(EftTask *task) {
@@ -339,7 +339,7 @@ void ShotRaySet_Reset(EftTask *task) {
 EftTask *ShotRay_Create(ShotRayParam *param) {
     ShotRayParam copy = *param;
 
-    return func_001F3398(gShotRayGroup, &gShotRayClass, &copy);
+    return EftTask_Add(gShotRayGroup, &gShotRayClass, &copy);
 }
 
 s32 ShotRay_Finish(EftTask *task) {

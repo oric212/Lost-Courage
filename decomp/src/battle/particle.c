@@ -188,10 +188,10 @@ void *EftPool_Take(Pool *pool);
 void EftPool_Free(Pool *pool, void *item);
 void EftPool_Clear(Pool *pool);
 void *EftPool_Get(Pool *pool, s16 idx);
-void func_001F3FD8(EmitTexSet *tex, void *file);
-u64 func_001F3830(TexEntry *entry, s32 arg1, s32 arg2);
+void TexSet_Read16(EmitTexSet *tex, void *file);
+u64 EftTex_Add(TexEntry *entry, s32 arg1, s32 arg2);
 f32 EftMath_Lerp(f32 a, f32 b, f32 t);
-void func_00208860(s32 side, f32 *pos);
+void Side_GetPos(s32 side, f32 *pos);
 f32 func_00208DC0(s32 side);
 void EftMath_TurnY(f32 *out, f32 *in); /* a quarter turn around y */
 void func_00276828(f32 *dir); /* the direction of the light */
@@ -377,7 +377,7 @@ s32 Track_Update(Track *track, s16 time) {
                 VuVec pos;
                 VuVec move;
 
-                func_00208860(follow->u.follow.side, pos);
+                Side_GetPos(follow->u.follow.side, pos);
                 if (follow->u.follow.onGround) {
                     pos[1] = func_00208DC0(follow->u.follow.side);
                 }
@@ -399,8 +399,8 @@ s32 Track_Update(Track *track, s16 time) {
 void Particle_InitSet(EftTask *parent, void *param) {
     gParticleSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ParticleSet));
     memset(gParticleSet, 0, sizeof(ParticleSet));
-    gParticleSet->group = func_001F3048(parent, 1, sizeof(ParticleWork));
-    gParticleSet->task = func_001F3398(gParticleSet->group, &gParticleClass, NULL);
+    gParticleSet->group = EftTask_MakeGroup(parent, 1, sizeof(ParticleWork));
+    gParticleSet->task = EftTask_Add(gParticleSet->group, &gParticleClass, NULL);
 }
 
 void Particle_TermSet(EftTask *parent) {
@@ -420,7 +420,7 @@ EmitTexSet *Particle_AddFile(void *file) {
             break;
         }
     }
-    func_001F3FD8(&gParticleSet->tex[i], file);
+    TexSet_Read16(&gParticleSet->tex[i], file);
     for (j = 0; j < gParticleSet->tex[i].num; j++) {
         if (gParticleSet->tex[i].entry[j].tex0 == 0) {
             gParticleSet->texKind[i][j] = TEX_CLUT;
@@ -597,18 +597,18 @@ void Particle_TaskUpdate(EftTask *task) {
             for (j = 0; *kind != TEX_END; j++) {
                 switch (*kind++) {
                     case TEX_WITH_CLUT: {
-                        u64 clut = func_001F39D8(&gParticleSet->tex[k].entry[j]);
+                        u64 clut = EftTex_AddClut(&gParticleSet->tex[k].entry[j]);
 
-                        tex = func_001F3918(&gParticleSet->tex[k].entry[j], 1, 0);
+                        tex = EftTex_AddImage(&gParticleSet->tex[k].entry[j], 1, 0);
                         gParticleSet->tex[k].entry[j].tex0 = tex | (clut << 37);
                         break;
                     }
                     case TEX_CLUT:
-                        gParticleSet->tex[k].entry[j].tex0 = tex | (func_001F39D8(&gParticleSet->tex[k].entry[j]) << 37);
+                        gParticleSet->tex[k].entry[j].tex0 = tex | (EftTex_AddClut(&gParticleSet->tex[k].entry[j]) << 37);
                         break;
                     case TEX_ALONE:
                     default:
-                        gParticleSet->tex[k].entry[j].tex0 = func_001F3830(&gParticleSet->tex[k].entry[j], 1, 0);
+                        gParticleSet->tex[k].entry[j].tex0 = EftTex_Add(&gParticleSet->tex[k].entry[j], 1, 0);
                         break;
                 }
             }

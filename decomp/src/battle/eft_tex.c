@@ -7,7 +7,7 @@
 
 /*
  * The pictures of the effects. During a frame they are put into a list, each with its place in the graphics chip's
- * memory; at the end func_001F3D10 sends them all.
+ * memory; at the end EftTex_SendAll sends them all.
  */
 
 #define TEX_LIST_MAX 0x80
@@ -85,7 +85,7 @@ void EftTex_GetNext(s32 *block, s32 *clut) {
 }
 
 /* Puts a picture and its palette into the list; returns its TEX0. */
-u64 func_001F3830(TexEntry *entry, s32 tcc, s32 tfx) {
+u64 EftTex_Add(TexEntry *entry, s32 tcc, s32 tfx) {
     u64 tex0;
 
     gEftTexList->entry[gEftTexList->num] = entry;
@@ -104,7 +104,7 @@ u64 func_001F3830(TexEntry *entry, s32 tcc, s32 tfx) {
 }
 
 /* Only the picture. */
-u64 func_001F3918(TexEntry *entry, s32 tcc, s32 tfx) {
+u64 EftTex_AddImage(TexEntry *entry, s32 tcc, s32 tfx) {
     u64 tex0;
 
     gEftTexList->entry[gEftTexList->num] = entry;
@@ -121,7 +121,7 @@ u64 func_001F3918(TexEntry *entry, s32 tcc, s32 tfx) {
 }
 
 /* Only the palette; returns its place. */
-u64 func_001F39D8(TexEntry *entry) {
+u64 EftTex_AddClut(TexEntry *entry) {
     u64 clut;
 
     gEftTexList->entry[gEftTexList->num] = entry;
@@ -181,7 +181,7 @@ typedef struct {
         s32 i; \
 \
         for (i = 0; i < (set)->num; i++) { \
-            (set)->entry[i].tex0 = func_001F3830(&(set)->entry[i], tcc, tfx); \
+            (set)->entry[i].tex0 = EftTex_Add(&(set)->entry[i], tcc, tfx); \
         } \
     }
 
@@ -202,7 +202,7 @@ void EftTexSet16_Send(EftTexSet16 *set, s32 tcc, s32 tfx) {
 }
 
 /* Sends the pictures of the list to the graphics chip. */
-void func_001F3D10(void) {
+void EftTex_SendAll(void) {
     u32 i;
 
     for (i = 0; i < gEftTexList->num; i++) {
@@ -248,7 +248,7 @@ void EftTex_CheckNum(s32 num, s32 max) {
     }
 
 /* These read a file into a set. */
-void func_001F3DC8(TexSet *set, void *file) {
+void TexSet_Read(TexSet *set, void *file) {
     TEX_SET_READ(set, 32, file);
 }
 
@@ -260,11 +260,11 @@ void func_001F3F28(EftTexSet8 *set, void *file) {
     TEX_SET_READ(set, 8, file);
 }
 
-void func_001F3FD8(EftTexSet16 *set, void *file) {
+void TexSet_Read16(EftTexSet16 *set, void *file) {
     TEX_SET_READ(set, 16, file);
 }
 
-void func_001F4088(EftTexSet34 *set, void *file) {
+void TexSet_Read34(EftTexSet34 *set, void *file) {
     TEX_SET_READ(set, 34, file);
 }
 

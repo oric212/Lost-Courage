@@ -62,7 +62,7 @@ EftClass gDriftFxClass = {
 DriftSet *gDriftSet = NULL;
 
 EftTask *DriftFx_Create(void *param) {
-    return func_001F3398(gDriftSet->group, &gDriftFxClass, param);
+    return EftTask_Add(gDriftSet->group, &gDriftFxClass, param);
 }
 
 void DriftSet_Init(EftTask *task, void *param) {
@@ -94,7 +94,7 @@ void DriftFx_PostUpdate(EftTask *task) {
 }
 
 void DriftFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DriftFx_Update(EftTask *task) {
@@ -105,7 +105,7 @@ void DriftFx_Update(EftTask *task) {
         Vec4_Scale(step, work->move, DRIFT_SPEED);
         Vec4_Add(work->pos, work->pos, step);
         if (--work->param.time <= 0) {
-            func_001F3638(task);
+            EftTask_End(task);
         }
     }
 }

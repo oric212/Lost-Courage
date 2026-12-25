@@ -15,11 +15,11 @@ typedef struct {
     s32 unk34;
 } ComMember;
 
-f32 func_001FA318(ComChara *chara);
-f32 func_001FA340(ComChara *chara);
+f32 Fighter_GetMotionRate(ComChara *chara);
+f32 Fighter_GetMotionLength(ComChara *chara);
 f32 func_001FA350(ComChara *chara);
-s32 func_001FA390(ComChara *chara);
-ComMember *func_00202DC0(ComChara *chara);
+s32 Fighter_GetMotion(ComChara *chara);
+ComMember *Fighter_GetCurMember(ComChara *chara);
 s32 func_0020A5C0(s32 side);
 s32 func_0020A658(s32 side);
 s32 func_0023FCE8(ComChara *chara, s32 level);
@@ -59,8 +59,8 @@ void Com_ResetAll(void) {
             com->prevPad.stick[2] = 0x80;
             com->prevPad.stick[3] = 0x80;
             chara = Com_GetChara(com);
-            com->speed = func_00202DC0(chara)->unk30;
-            com->level = func_00202DC0(chara)->unk34;
+            com->speed = Fighter_GetCurMember(chara)->unk30;
+            com->level = Fighter_GetCurMember(chara)->unk34;
             com->unk11D8 = func_0023FCE8(chara, com->level);
             com->unk11DC = func_0023FD38(chara, com->level);
             com->unk11E0 = func_0023FD58(chara, com->level);
@@ -129,8 +129,8 @@ void Com_Update(void) {
             ComWork *com = &gCom->work[i];
             ComChara *chara = Com_GetChara(com);
 
-            com->speed = func_00202DC0(chara)->unk30;
-            com->level = func_00202DC0(chara)->unk34;
+            com->speed = Fighter_GetCurMember(chara)->unk30;
+            com->level = Fighter_GetCurMember(chara)->unk34;
             if (func_0020A5C0(i)) {
                 com->unk11D8 = func_0023FCE8(chara, com->level);
                 com->unk11DC = func_0023FD38(chara, com->level);
@@ -149,16 +149,16 @@ void Com_Update(void) {
 }
 
 s32 Com_GetMotion(ComWork *com) {
-    return func_001FA390(Com_GetChara(com));
+    return Fighter_GetMotion(Com_GetChara(com));
 }
 
 /* How far its motion is, 0 .. 1. */
 f32 Com_GetMotionRate(ComWork *com) {
-    return func_001FA318(Com_GetChara(com));
+    return Fighter_GetMotionRate(Com_GetChara(com));
 }
 
 f32 Com_GetMotionLength(ComWork *com) {
-    return func_001FA340(Com_GetChara(com));
+    return Fighter_GetMotionLength(Com_GetChara(com));
 }
 
 f32 Com_GetMotionSpeed(ComWork *com) {

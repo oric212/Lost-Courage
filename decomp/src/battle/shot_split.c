@@ -59,7 +59,7 @@ typedef struct {
 
 void ShotEvent_TellKeep(s32 side);
 f32 func_0020A068(s32 side);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
 void ShotSplit_AddHit(EftTask *task);
@@ -172,7 +172,7 @@ ShotRay *ShotSplit_FindRay(ShotSplitWork *work) {
 
 /* The beam in the hand. */
 void ShotSplit_AddHandRay(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -193,7 +193,7 @@ void ShotSplit_AddHandRay(EftTask *task) {
 
 /* Three beams side by side. */
 void ShotSplit_FireRays(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -208,7 +208,7 @@ void ShotSplit_FireRays(EftTask *task) {
     s32 i;
 
     EftAim_GetDirOnce(slot, work->dir, work->path, slot->req.side);
-    pitch = func_0030D610(-work->dir[1]);
+    pitch = asinf(-work->dir[1]);
     yaw = atan2f(work->dir[0], work->dir[2]);
     Mtx_StoreIdentity(aim);
     Mtx_RotateX(aim, aim, pitch);
@@ -276,7 +276,7 @@ s32 ShotSplit_UpdateRays(EftTask *task) {
 
 void ShotSplit_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotState *state;
@@ -291,7 +291,7 @@ void ShotSplit_Init(EftTask *task, void *param) {
 }
 
 void ShotSplit_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -303,7 +303,7 @@ void ShotSplit_Term(EftTask *task) {
 }
 
 void ShotSplit_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -330,7 +330,7 @@ void ShotSplit_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -342,17 +342,17 @@ void ShotSplit_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -363,7 +363,7 @@ void ShotSplit_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -389,7 +389,7 @@ void ShotSplit_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -399,7 +399,7 @@ void ShotSplit_Update(EftTask *task) {
 }
 
 void ShotSplit_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -420,7 +420,7 @@ void ShotSplit_PostUpdate(EftTask *task) {
 }
 
 void ShotSplit_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSplitWork *work = task->work;
     ShotSplitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -429,7 +429,7 @@ void ShotSplit_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotSplit_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotSplit_Draw(EftTask *task) {
@@ -442,7 +442,7 @@ void ShotSplitSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotSplitSlotWork));
     memset(group, 0, sizeof(ShotSplitSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotSplitWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotSplitWork));
 }
 
 void ShotSplitSlot_Term(EftTask *task) {

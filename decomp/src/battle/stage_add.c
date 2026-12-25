@@ -16,7 +16,7 @@
 #define SIDE_WAKE 2
 #define SIDE_LIMBS 3
 
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void func_00208798(s32 side, f32 *pos);
 void func_002088F0(s32 side, f32 *angles);
 void StageFx_AddLimbClouds(s32 side, VuPoint dir, f32 scale, f32 light);
@@ -452,17 +452,17 @@ s32 StageFx_AddScreenDust(VuPoint *pos) {
         f32 courseStep; \
 \
         func_00208798(side, pos.f); \
-        pos.v.y -= func_00207EE8(side) * SIZE_RATE * 1.2f; \
+        pos.v.y -= Side_GetHeight(side) * SIZE_RATE * 1.2f; \
         speed = RAND() + 4.0f; \
         size = RAND() + 2.0f; \
         sizeTo = RAND() * 8.0f + 11.0f; \
         rand(); \
         course = start + step * i; \
         courseStep = RAND() * 6.0f + 24.0f; \
-        speed *= func_00207EE8(side) * SIZE_RATE; \
-        size *= func_00207EE8(side) * SIZE_RATE; \
-        sizeTo *= func_00207EE8(side) * SIZE_RATE; \
-        rise = func_00207EE8(side) * SIZE_RATE * rise; \
+        speed *= Side_GetHeight(side) * SIZE_RATE; \
+        size *= Side_GetHeight(side) * SIZE_RATE; \
+        sizeTo *= Side_GetHeight(side) * SIZE_RATE; \
+        rise = Side_GetHeight(side) * SIZE_RATE * rise; \
         SET_ANY_UV(uv) \
         StageFx_AddH(pos, uv, speed, -7.5f, size, sizeTo, 0.2f, course, courseStep, -7.0f, 0.0f, \
                      rand() % 2 ? 1.5f : -1.5f, rise, 128, 128, 128, TEX_DUST, 0, 0.0f, lightOf); \
@@ -577,8 +577,8 @@ s32 StageFx_AddShake(VuPoint *pos, s32 arg1, u8 size, s32 arg3) {
         ringStep \
         alphaOf = RAND() * 32.0f + alpha0; \
         time = RAND() * 0.8f + 1.3f; \
-        size *= func_00207EE8(side) * SIZE_RATE; \
-        sizeStep *= func_00207EE8(side) * SIZE_RATE; \
+        size *= Side_GetHeight(side) * SIZE_RATE; \
+        sizeStep *= Side_GetHeight(side) * SIZE_RATE; \
         StageFx_AddI(place, *dir, away, RAND() * tiltRange + tilt0, size, sizeStep, -3.5f, alphaOf, time, \
                      ring8, ring9, 128, 128, 128, TEX_RING, 0, 0.0f, lightOf); \
         extent = -1.0f; \
@@ -604,11 +604,11 @@ s32 StageFx_AddShake(VuPoint *pos, s32 arg1, u8 size, s32 arg3) {
         sizeMax = RAND() * 7.0f + 23.0f; \
         rise = RAND() * 0.2f + 0.35f; \
         extent = RAND() * 0.8f + 2.2f; \
-        speed *= func_00207EE8(side) * SIZE_RATE; \
-        size *= func_00207EE8(side) * SIZE_RATE; \
-        sizeStep *= func_00207EE8(side) * SIZE_RATE; \
-        sizeMax *= func_00207EE8(side) * SIZE_RATE; \
-        rise *= func_00207EE8(side) * SIZE_RATE; \
+        speed *= Side_GetHeight(side) * SIZE_RATE; \
+        size *= Side_GetHeight(side) * SIZE_RATE; \
+        sizeStep *= Side_GetHeight(side) * SIZE_RATE; \
+        sizeMax *= Side_GetHeight(side) * SIZE_RATE; \
+        rise *= Side_GetHeight(side) * SIZE_RATE; \
         angle = Mathf_WrapAngle(start + step * i); \
         Vec4_Set(away.f, Mathf_SinFast(angle), 0.0f, Mathf_CosFast(angle), 1.0f); \
         Vec3_Normalize(away.f, away.f); \
@@ -730,8 +730,8 @@ s32 StageFx_AddFork(s32 side, f32 light) {
     func_002088F0(side, angles.f);
     func_00208798(side, pos.f);
     SET_FLAT_DIR(dir, angles.v.y)
-    StageFx_AddWakeAt(pos, dir, 45.0f, dist, func_00207EE8(side), light);
-    StageFx_AddWakeAt(pos, dir, -45.0f, dist, func_00207EE8(side), light);
+    StageFx_AddWakeAt(pos, dir, 45.0f, dist, Side_GetHeight(side), light);
+    StageFx_AddWakeAt(pos, dir, -45.0f, dist, Side_GetHeight(side), light);
     return 1;
 }
 

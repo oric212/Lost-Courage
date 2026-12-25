@@ -105,8 +105,8 @@ void func_001F3738(EftTask *task, s32 flags);
 void func_00208798(s32 side, f32 *pos);
 void func_002088F0(s32 side, f32 *angles);
 void func_00208F18(s32 side, VuMtx mtx, s32 node);
-s32 func_0020B3D0(s32 side); /* the other side */
-void func_00210000(f32 *pos, s32 id); /* a sound */
+s32 Side_GetOther(s32 side); /* the other side */
+void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void func_0025E0B8(s32 idx, OrbModel *model, OrbModelDesc *desc);
 void func_0025E190(OrbModel *model, s32 a);
 void func_002614E0(u16 idx, s32 anim, s32 mode);
@@ -143,7 +143,7 @@ EftClass gOrbClass = { Orb_Update, Orb_Init, Orb_Term, Orb_PostUpdate, Orb_Reset
 OrbSet *gOrb = NULL;
 
 EftTask *Orb_Create(OrbParam *param) {
-    return func_001F3398(gOrb->group, &gOrbClass, param);
+    return EftTask_Add(gOrb->group, &gOrbClass, param);
 }
 
 void Orb_Launch(EftTask *task, s32 delay) {
@@ -226,7 +226,7 @@ void Orb_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 void OrbSet_Init(EftTask *task, void *param) {
     gOrb = EftHeap_Alloc(EftHeap_GetCur(), sizeof(OrbSet));
     gOrb->group = NULL;
-    gOrb->group = func_001F3048(task, ORB_MAX, sizeof(OrbWork));
+    gOrb->group = EftTask_MakeGroup(task, ORB_MAX, sizeof(OrbWork));
 }
 
 void OrbSet_Term(EftTask *task) {
@@ -253,7 +253,7 @@ void Orb_Init(EftTask *task, void *param) {
     work->param = *arg;
     Vec4_Copy(work->from, arg->pos.f);
     Vec4_Copy(work->pos, arg->pos.f);
-    func_00208DE8(arg->side, front, NODE_FRONT);
+    Side_GetNodePos(arg->side, front, NODE_FRONT);
     back = 12.0f;
     Vec4_Set(work->prevPos, front[0], front[1], front[2], 1.0f);
     flat = 0.25f;
@@ -281,7 +281,7 @@ void Orb_Init(EftTask *task, void *param) {
     Orb_LoadModel(work);
     Orb_SetAnim(work, ANIM_APPEAR, 1);
     work->flags |= ORB_RISES;
-    func_00210000(work->pos, 0x37);
+    Sound_PlayAt(work->pos, 0x37);
     Vec4_Scale(step, work->dir, 3.0f);
     Vec4_Add(work->aim, work->pos, step);
     work->aim[3] = 1.0f;
@@ -298,7 +298,7 @@ void Orb_Term(EftTask *task) {
 }
 
 void Orb_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Orb_Update(EftTask *task) {
@@ -343,7 +343,7 @@ void Orb_Update(EftTask *task) {
         work->flags |= ORB_OVER;
     }
     if (work->flags & ORB_FREE) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & ORB_FLIES) {
@@ -472,14 +472,14 @@ void Orb_FollowNodes(s32 side, ShotNodes *nodes, OrbWork *work) {
             }
         }
         if (OrbNodes_Has(nodes, i, 0)) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (OrbNodes_Has(nodes, i, 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }
@@ -542,7 +542,7 @@ void Orb_UpdateAnim(OrbWork *work) {
             Orb_SetAnim(work, ANIM_FLY, 1);
             Orb_AimAtOpponent(work);
             work->flags |= ORB_FLIES;
-            func_00210000(work->pos, 0x1C);
+            Sound_PlayAt(work->pos, 0x1C);
             break;
         case ANIM_FLY:
             Orb_SetAnim(work, ANIM_FLY_ON, 2);
@@ -605,7 +605,7 @@ void Orb_AimAtOpponent(OrbWork *work) {
     func_00208F18(work->param.side, mtx, 0x30);
     up = RAND_FLOAT() * 0.4f;
     sideways = RAND_FLOAT() * 0.8f - 0.4f;
-    func_00208DE8(func_0020B3D0(work->param.side), target, NODE_FRONT);
+    Side_GetNodePos(Side_GetOther(work->param.side), target, NODE_FRONT);
     rate = Vec3_Dist(work->pos, target) / 400.0f;
     if (rate > 1.0f) {
         rate = 1.0f;

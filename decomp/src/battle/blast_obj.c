@@ -31,7 +31,7 @@
 #define PI 3.1415926f
 #define RAND_FLOAT() ((f32)rand() / 2147483600.0f)
 /* From the battle's own random numbers. */
-#define RAND_RANGE(min, max) (func_00212970() * ((max) - (min)) + (min))
+#define RAND_RANGE(min, max) (FightRand_Float() * ((max) - (min)) + (min))
 
 /* BlastObjWork.flags */
 #define OBJ_HAS_MOVED 0x2
@@ -116,17 +116,17 @@ void EftObj_Show(s32 model, s32 isShown);
 void EftObj_SetFlag10(s32 model, s32 arg1);
 void EftObj_SetMtx(s32 model, VuMtx mtx);
 /* A picture that faces the camera. */
-void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 void func_001F3738(EftTask *task, s32 flags);
 void func_001F3B90(PuffTex *tex, s32 arg1, s32 arg2);
 void func_001F3E78(PuffTex *tex, void *file);
 void func_00208798(s32 side, f32 *pos);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_00209D78(s16 side, f32 *dir);
-s32 func_0020B3D0(s32 side); /* the other side */
-void func_00210000(f32 *pos, s32 id); /* a sound */
-f32 func_00212970(void); /* a random number from 0 to 1 */
+s32 Side_GetOther(s32 side); /* the other side */
+void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
+f32 FightRand_Float(void); /* a random number from 0 to 1 */
 f32 func_00273048(void); /* the lowest place of the stage */
 void HitSpark_Emit3(f32 *pos, s32 kind);
 
@@ -203,9 +203,9 @@ void BlastObj_InitBomb(EftTask *task) {
     VuMtx mtx;
     f32 spin;
 
-    func_00208DE8(work->blast.side, work->from, work->blast.node);
-    func_00208DE8(work->blast.side, work->pos, work->blast.node);
-    func_00208DE8(work->blast.side, work->prevPos, NODE_FRONT);
+    Side_GetNodePos(work->blast.side, work->from, work->blast.node);
+    Side_GetNodePos(work->blast.side, work->pos, work->blast.node);
+    Side_GetNodePos(work->blast.side, work->prevPos, NODE_FRONT);
     Vec4_Copy(work->move, (f32 *)&work->blast);
     work->move[0] += RAND_RANGE(-0.2f, 0.2f);
     work->move[1] -= RAND_RANGE(0.0f, 0.3f);
@@ -237,9 +237,9 @@ void BlastObj_InitStone(EftTask *task) {
     VuMtx mtx;
     f32 spin;
 
-    func_00208DE8(work->blast.side, work->from, work->blast.node);
-    func_00208DE8(work->blast.side, work->pos, work->blast.node);
-    func_00208DE8(work->blast.side, work->prevPos, NODE_FRONT);
+    Side_GetNodePos(work->blast.side, work->from, work->blast.node);
+    Side_GetNodePos(work->blast.side, work->pos, work->blast.node);
+    Side_GetNodePos(work->blast.side, work->prevPos, NODE_FRONT);
     Vec4_Copy(work->move, (f32 *)&work->blast);
     work->size = work->blast.size;
     work->gravity = 0.5f;
@@ -311,12 +311,12 @@ void BlastObj_Update(EftTask *task) {
         if (!(work->flags & OBJ_OVER)) {
             return;
         }
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void BlastObj_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void BlastObj_PostUpdate(EftTask *task) {
@@ -351,7 +351,7 @@ void BlastObjSet_Init(EftTask *task, void *param) {
     gBlastObj->bombFile = BtlScene_GetCommonEntry(FILE_BOMB);
     gBlastObj->stoneFile = BtlScene_GetCommonEntry(FILE_STONE);
     func_001F3E78(&gBlastObj->tex, BtlScene_GetCommonEntry(FILE_PUFF));
-    gBlastObj->group = func_001F3048(task, BLAST_OBJ_MAX, sizeof(BlastObjWork));
+    gBlastObj->group = EftTask_MakeGroup(task, BLAST_OBJ_MAX, sizeof(BlastObjWork));
 }
 
 void BlastObjSet_Term(EftTask *task) {
@@ -374,11 +374,11 @@ void BlastObj_Create(EffectBlast *param) {
     blast = *param;
     switch (blast.look) {
     case LOOK_BOMB:
-        func_001F3398(gBlastObj->group, &gBlastObjClass, &blast);
-        func_001F3398(gBlastObj->group, &gBlastObjClass, &blast);
+        EftTask_Add(gBlastObj->group, &gBlastObjClass, &blast);
+        EftTask_Add(gBlastObj->group, &gBlastObjClass, &blast);
         break;
     case LOOK_STONE:
-        func_001F3398(gBlastObj->group, &gBlastObjClass, &blast);
+        EftTask_Add(gBlastObj->group, &gBlastObjClass, &blast);
         break;
     }
 }
@@ -429,7 +429,7 @@ s32 BlastObj_UpdateBomb(EftTask *task) {
     if (func_00273048() < work->pos[1]) {
         work->flags |= OBJ_BURSTS;
     }
-    func_00208798(func_0020B3D0(work->blast.side), other);
+    func_00208798(Side_GetOther(work->blast.side), other);
     diff[0] = other[0] - work->pos[0];
     diff[1] = other[1] - work->pos[1];
     diff[2] = other[2] - work->pos[2];
@@ -448,7 +448,7 @@ s32 BlastObj_UpdateBomb(EftTask *task) {
 
             work->time = 0;
             HitSpark_Emit3(work->pos, work->sparkKind);
-            func_00210000(work->pos, rand() & 2 ? 0x1B : 0x11);
+            Sound_PlayAt(work->pos, rand() & 2 ? 0x1B : 0x11);
             work->flags &= ~OBJ_IS_SHOWN;
             work->radius = radius;
             work->flags |= OBJ_HAS_BURST;
@@ -682,7 +682,7 @@ void BlastObj_DrawPuffs(EftTask *task) {
 
     if (work->flags & OBJ_HAS_PUFFS) {
         for (i = 0; i < PUFF_NUM; i++, puff++) {
-            func_001F0418(0x80, 0x80, 0x80, 0x80, puff->pos[0], puff->pos[1], puff->pos[2], 0x40, 0x40, 0.0f, 0.0f, 1.0f,
+            Prim_DrawFacing(0x80, 0x80, 0x80, 0x80, puff->pos[0], puff->pos[1], puff->pos[2], 0x40, 0x40, 0.0f, 0.0f, 1.0f,
                           1.0f, 0, work->size * 0.4f * 4096.0f * puff->move[3], 0, work->angle, 0,
                           work->tex->entry);
         }

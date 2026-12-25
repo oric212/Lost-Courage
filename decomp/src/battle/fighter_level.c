@@ -27,7 +27,7 @@ typedef struct {
     s16 unk384[LEVELS];
 } FighterLevels; /* 0x3E8 */
 
-#define LEVEL_TABLES ((FighterLevels *)D_00387930->unk1C)
+#define LEVEL_TABLES ((FighterLevels *)gFighterSys->unk1C)
 
 /* Two bytes behind the timers. */
 #define BONUS_MARKS(fighter) ((u8 *)&(fighter)->unkAC4[12])
@@ -105,8 +105,8 @@ void Fighter_UpdateBonus(Fighter *fighter) {
             }
         }
     }
-    flags = func_001FA3A8(func_001FA390(fighter));
-    oldFlags = func_001FA3A8(Fighter_GetOldMotion(fighter));
+    flags = Motion_GetFlags(Fighter_GetMotion(fighter));
+    oldFlags = Motion_GetFlags(Fighter_GetOldMotion(fighter));
     if ((oldFlags & 0x50) == 0x40 && (flags & 0x50) != (oldFlags & 0x50)) {
         Fighter_ClearBonus4(fighter);
     }
@@ -175,14 +175,14 @@ s32 Fighter_GetBonus(Fighter *fighter, s32 idx) {
     }
 
 s32 func_001F9530(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unkC;
+    s32 level = Fighter_GetCurMember(fighter)->unkC;
 
     LIMIT_LEVEL(level)
     return level;
 }
 
 s32 func_001F9568(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk10;
+    s32 level = Fighter_GetCurMember(fighter)->unk10;
 
     level += Fighter_GetBonus(fighter, 0);
     LIMIT_LEVEL(level)
@@ -190,7 +190,7 @@ s32 func_001F9568(Fighter *fighter) {
 }
 
 s32 func_001F95C0(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk14;
+    s32 level = Fighter_GetCurMember(fighter)->unk14;
 
     level += Fighter_GetBonus(fighter, 1);
     LIMIT_LEVEL(level)
@@ -198,7 +198,7 @@ s32 func_001F95C0(Fighter *fighter) {
 }
 
 s32 func_001F9618(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk18;
+    s32 level = Fighter_GetCurMember(fighter)->unk18;
 
     level += Fighter_GetBonus(fighter, 2);
     LIMIT_LEVEL(level)
@@ -206,14 +206,14 @@ s32 func_001F9618(Fighter *fighter) {
 }
 
 s32 func_001F9670(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk1C;
+    s32 level = Fighter_GetCurMember(fighter)->unk1C;
 
     LIMIT_LEVEL(level)
     return level;
 }
 
 s32 func_001F96A8(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk20;
+    s32 level = Fighter_GetCurMember(fighter)->unk20;
 
     level += Fighter_GetBonus(fighter, 3);
     LIMIT_LEVEL(level)
@@ -221,7 +221,7 @@ s32 func_001F96A8(Fighter *fighter) {
 }
 
 s32 func_001F9700(Fighter *fighter) {
-    s32 level = func_00202DC0(fighter)->unk24;
+    s32 level = Fighter_GetCurMember(fighter)->unk24;
 
     level += Fighter_GetBonus(fighter, 3);
     LIMIT_LEVEL(level)

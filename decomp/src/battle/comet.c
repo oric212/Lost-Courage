@@ -202,7 +202,7 @@ void func_00312668(f32 *out, f32 *a, f32 *b); /* product of each part (guess) */
 void func_00312710(s32 *out, f32 *in); /* to whole numbers */
 void func_00312730(f32 *out, s32 *in); /* and back */
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
-u64 func_001F3830(TexEntry *entry, s32 a, s32 b);
+u64 EftTex_Add(TexEntry *entry, s32 a, s32 b);
 
 s32 CometPart_AddTail(CometPart *part, s32 num);
 CometPart *CometPart_Add(CometWork *work);
@@ -561,7 +561,7 @@ void Comet_Start(CometWork *work, CometParam *param) {
         work->time = param->time * 30.0f;
     }
     Mtx_StoreIdentity(work->mtx);
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);
@@ -1431,7 +1431,7 @@ void Comet_SendTex(CometWork *work, CometParam *param) {
     if (!mask) {
         end = param->texIdx + 1;
         for (i = param->texIdx; i < end; i++) {
-            param->tex->entry[i].tex0 = func_001F3830(&param->tex->entry[i], 1, 0);
+            param->tex->entry[i].tex0 = EftTex_Add(&param->tex->entry[i], 1, 0);
         }
         param->tex->isSent = 1 << param->texIdx;
     }
@@ -1460,7 +1460,7 @@ void Comet_Update(EftTask *task) {
         Comet_Step(work, param);
     }
     if (work->flags & COMET_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Comet_SendTex(work, param);
     }
@@ -1470,7 +1470,7 @@ void Comet_PostUpdate(EftTask *task) {
 }
 
 void Comet_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Comet_Draw(EftTask *task) {
@@ -1510,7 +1510,7 @@ void CometMain_Init(EftTask *task, void *param) {
     memset(gComet, 0, sizeof(CometMain));
     gComet->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CometPart) * COMET_PART_MAX);
     memset(gComet->part, 0, sizeof(CometPart) * COMET_PART_MAX);
-    gCometGroup = func_001F3048(task, COMET_MAX, sizeof(CometWork));
+    gCometGroup = EftTask_MakeGroup(task, COMET_MAX, sizeof(CometWork));
 }
 
 void CometMain_Term(EftTask *task) {
@@ -1528,7 +1528,7 @@ void CometMain_Reset(EftTask *task) {
 EftTask *Comet_Create(CometParam *param) {
     CometParam copy = *param;
 
-    return func_001F3398(gCometGroup, &gCometClass, &copy);
+    return EftTask_Add(gCometGroup, &gCometClass, &copy);
 }
 
 s32 Comet_Stop(EftTask *task) {
@@ -1613,7 +1613,7 @@ s32 Comet_SetDir(EftTask *task, f32 *dir) {
     param = &work->param;
     Vec3_Normalize(param->dir, dir);
     param->dir[3] = 1.0f;
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);

@@ -33,8 +33,8 @@ typedef struct {
     s32 side; /* 0x40 */
 } SwarmParam; /* 0x50 */
 
-void func_00208DE8(s32 side, f32 *pos, s32 node);
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 EftTask *Swarm_Create(SwarmParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_IsReady(EftTask *task);
@@ -152,10 +152,10 @@ void SideSwarmSet_Init(EftTask *task, void *param) {
     gSideSwarm->last = NULL;
     set = gSideSwarm;
     set->desc = (SideDesc *)BtlScene_GetCommonEntry(0x10B);
-    func_001F3FD8(&set->tex, BtlScene_GetCommonEntry(0x10C));
+    TexSet_Read16(&set->tex, BtlScene_GetCommonEntry(0x10C));
     set->swarmDesc = (SwarmDesc *)BtlScene_GetCommonEntry(0x10D);
     set->color = (SwarmColor *)BtlScene_GetCommonEntry(0x10A);
-    gSideSwarm->group = func_001F3048(task, SIDE_SWARM_MAX, sizeof(SideSwarmWork));
+    gSideSwarm->group = EftTask_MakeGroup(task, SIDE_SWARM_MAX, sizeof(SideSwarmWork));
 }
 
 void SideSwarmSet_Update(EftTask *task) {
@@ -180,8 +180,8 @@ void SideSwarmFx_Init(EftTask *task, void *param) {
 
     memset(work, 0, sizeof(SideSwarmWork));
     work->desc = set->desc;
-    func_00208DE8(start->side, work->pos[0], NODE_FROM);
-    func_00208DE8(start->side, work->pos[1], NODE_FROM);
+    Side_GetNodePos(start->side, work->pos[0], NODE_FROM);
+    Side_GetNodePos(start->side, work->pos[1], NODE_FROM);
     work->dir[0] = 0.0f;
     work->dir[1] = cosf(desc->angle * PI);
     work->dir[2] = sinf(desc->angle * PI);
@@ -227,7 +227,7 @@ void SideSwarmFx_Update(EftTask *task) {
     }
     if (work->flags & SIDE_OVER) {
         SideSwarm_FreeSlot(task, work->side);
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -251,7 +251,7 @@ void SideSwarmFx_Reset(EftTask *task) {
 
     SideSwarm_StopAll(task);
     SideSwarm_FreeSlot(task, work->side);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void SideSwarmFx_Term(EftTask *task) {
@@ -266,12 +266,12 @@ void SideSwarm_FindPlaces(EftTask *task) {
     SideSwarmWork *work = task->work;
     SideDesc *desc = work->desc;
 
-    func_00208DE8(work->side, to, NODE_RIGHT);
-    func_00208DE8(work->side, from, NODE_LEFT);
+    Side_GetNodePos(work->side, to, NODE_RIGHT);
+    Side_GetNodePos(work->side, from, NODE_LEFT);
     Vec3_Sub(work->across, from, to);
     Vec3_Normalize(work->across, work->across);
-    func_00208DE8(work->side, to, NODE_TO);
-    func_00208DE8(work->side, from, NODE_FROM);
+    Side_GetNodePos(work->side, to, NODE_TO);
+    Side_GetNodePos(work->side, from, NODE_FROM);
     Vec3_Sub(work->along, from, to);
     Vec3_Normalize(work->along, work->along);
     Vec3_Cross(work->ahead, work->across, work->along);
@@ -468,7 +468,7 @@ void SideSwarm_Start(s32 side) {
         }
         set = gSideSwarm;
         param.desc = set->desc;
-        slot = SideSlot_Take(func_001F3398(set->group, &gSideSwarmFxClass, &param), side);
+        slot = SideSlot_Take(EftTask_Add(set->group, &gSideSwarmFxClass, &param), side);
         if (slot != NULL) {
             SideSlot_Add(&gSideSwarm->first, &gSideSwarm->last, slot);
         }

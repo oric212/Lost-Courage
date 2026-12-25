@@ -823,14 +823,14 @@ void ArcFx_SendTex(ArcWork *work, ArcParam *param) {
         FxTexD *tex = &fx->tex;
 
         if (tex->isSent == 0) {
-            fx->tex.tex0 = func_001F3918(&tex->entry[0], 1, 0);
-            tex->entry[param->texIdx].tex0 = fx->tex.tex0 | (func_001F39D8(&tex->entry[param->texIdx]) << 37);
+            fx->tex.tex0 = EftTex_AddImage(&tex->entry[0], 1, 0);
+            tex->entry[param->texIdx].tex0 = fx->tex.tex0 | (EftTex_AddClut(&tex->entry[param->texIdx]) << 37);
             tex->isSent |= 1 << param->texIdx;
         } else {
             s32 bit = 1;
 
             if (!(tex->isSent & (bit << param->texIdx))) {
-                tex->entry[param->texIdx].tex0 = fx->tex.tex0 | (func_001F39D8(&tex->entry[param->texIdx]) << 37);
+                tex->entry[param->texIdx].tex0 = fx->tex.tex0 | (EftTex_AddClut(&tex->entry[param->texIdx]) << 37);
                 tex->isSent |= bit << param->texIdx;
             }
         }
@@ -838,8 +838,8 @@ void ArcFx_SendTex(ArcWork *work, ArcParam *param) {
         s32 bit = 1;
 
         if (!(param->tex->isSent & (bit << param->clutIdx))) {
-            work->tex0 = func_001F3918(&work->tex, 1, 0);
-            work->tex0 |= func_001F39D8(&work->clut) << 37;
+            work->tex0 = EftTex_AddImage(&work->tex, 1, 0);
+            work->tex0 |= EftTex_AddClut(&work->clut) << 37;
             param->tex->entry[param->clutIdx].tex0 = work->tex0;
             param->tex->isSent |= bit << param->clutIdx;
         } else {
@@ -933,7 +933,7 @@ void ArcFx_Update(EftTask *task) {
         }
     }
     if (work->flags & FX_IS_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         ArcFx_SendTex(work, &work->param);
     }
@@ -943,7 +943,7 @@ void ArcFx_PostUpdate(EftTask *task) {
 }
 
 void ArcFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ArcFx_TaskDraw(EftTask *task) {
@@ -967,8 +967,8 @@ void ArcSet_Init(EftTask *task, void *param) {
     gArc->part = EftHeap_Alloc(EftHeap_GetCur(), ARC_PART_MAX * sizeof(ArcPart));
     memset(gArc->part, 0, ARC_PART_MAX * sizeof(ArcPart));
     gArc->fx.texFile = BtlScene_GetCommonEntry(FILE_TEX);
-    func_001F3FD8((EmitTexSet *)&gArc->fx.tex, gArc->fx.texFile);
-    gArcGroup = func_001F3048(task, FX_MAX, sizeof(ArcWork));
+    TexSet_Read16((EmitTexSet *)&gArc->fx.tex, gArc->fx.texFile);
+    gArcGroup = EftTask_MakeGroup(task, FX_MAX, sizeof(ArcWork));
 }
 
 void ArcSet_Term(EftTask *task) {
@@ -989,7 +989,7 @@ void ArcSet_Reset(EftTask *task) {
 EftTask *ArcFx_Add(ArcParam *param) {
     ArcParam p = *param;
 
-    return func_001F3398(gArcGroup, &gArcFxClass, &p);
+    return EftTask_Add(gArcGroup, &gArcFxClass, &p);
 }
 
 /* No new arcs; those that are there live on. */

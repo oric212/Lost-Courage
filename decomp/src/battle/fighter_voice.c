@@ -57,9 +57,9 @@ typedef struct {
 /* Matrix of the camera. */
 extern VuMtx *D_00387A34;
 
-f32 func_0029DFD0(f32 *v); /* length */
-f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
-s32 func_002129F0(s32 num); /* the clock of the fight modulo that */
+f32 Vec_Length(f32 *v); /* length */
+f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
+s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 void func_00207208(Fighter *fighter, s32 arg1);
 s32 func_00210D98(Fighter *fighter);
 s32 func_00241B58(Fighter *fighter, s32 attack);
@@ -89,7 +89,7 @@ void Voice_Play(s32 id, s32 volume);
     }
 
 /* Volume and side of a voice at a place. */
-void func_00212C40(f32 *pos, s32 *volume, s32 *pan) {
+void FighterVoice_GetPlace(f32 *pos, s32 *volume, s32 *pan) {
     VuVec way;
     VuVec dir;
     VuMtx view;
@@ -106,10 +106,10 @@ void func_00212C40(f32 *pos, s32 *volume, s32 *pan) {
     }
     sceVu0InversMatrix(view, *D_00387A34);
     sceVu0SubVector(way, pos, view[3]);
-    dist = func_0029DFD0(way);
+    dist = Vec_Length(way);
     sceVu0CopyVector(dir, view[2]);
     yaw = atan2f(way[0], way[2]);
-    angle = func_002111E8(yaw - atan2f(dir[0], dir[2]));
+    angle = Angle_Wrap(yaw - atan2f(dir[0], dir[2]));
     left = (1.0f - (dist - VOICE_NEAR) / (VOICE_FAR - VOICE_NEAR)) * 127.0f;
     if (left < 0) {
         left = 0;
@@ -128,23 +128,23 @@ void func_00212C40(f32 *pos, s32 *volume, s32 *pan) {
     *pan = right;
 }
 
-VoiceEntry *func_00212D98(s32 num) {
-    return &((VoiceEntry *)D_00387930->unk18)[num];
+VoiceEntry *FighterVoice_GetEntry(s32 num) {
+    return &((VoiceEntry *)gFighterSys->unk18)[num];
 }
 
 /* Takes the table of what they say from the battle's archive. */
-void func_00212DB0(void) {
+void FighterVoice_Init(void) {
     u32 *archive = gBattle->archive;
 
-    D_00387930->unk18 = (s32)(archive + (archive[3] >> 2));
+    gFighterSys->unk18 = (s32)(archive + (archive[3] >> 2));
 }
 
 /* Lets the fighter say something in this picture. */
-void func_00212DD8(Fighter *fighter, s32 num) {
+void Fighter_Say(Fighter *fighter, s32 num) {
     fighter->input.unkB8 = num;
 }
 
-void func_00212DE0(Fighter *fighter) {
+void Fighter_UpdateVoice(Fighter *fighter) {
     s32 num = fighter->input.unkB8;
     s32 volume;
     s32 pan;
@@ -161,14 +161,14 @@ void func_00212DE0(Fighter *fighter) {
     if (num == VOICE_NONE) {
         return;
     }
-    func_00212C40(func_002112C8(fighter)->pos, &volume, &pan);
+    FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
     if (VOICE(fighter)->wait[num] > 0) {
         return;
     }
-    entry = func_00212D98(num);
+    entry = FighterVoice_GetEntry(num);
     ways = entry->num;
     if (ways >= 2) {
-        line = entry->line + func_002129F0(ways - 1);
+        line = entry->line + FightClock_Mod(ways - 1);
         if (line >= VOICE(fighter)->last[num]) {
             line++;
         }
@@ -177,7 +177,7 @@ void func_00212DE0(Fighter *fighter) {
     }
     if (num < VOICES_SHORT) {
         func_00297FE0(fighter->side + PLAY_VOICE, line, volume, pan, 0);
-        if (!func_00211310(fighter, 2, NO_LIPS)) {
+        if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
             func_00267550(fighter->chara, 6, 0);
         }
     } else {
@@ -187,11 +187,11 @@ void func_00212DE0(Fighter *fighter) {
 
         GET_ADX(adxVolume, adxPan, volume, pan)
         id = CHARA_ID(fighter);
-        if (func_00202E80(fighter)->unk2C) {
+        if (Fighter_GetGauge(fighter)->unk2C) {
             id = VOICE_OTHER;
         }
         AdxSe_Play(fighter->side, id, line, adxVolume, adxPan);
-        if (!func_00211310(fighter, 2, NO_LIPS)) {
+        if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
             func_00267550(fighter->chara, 2, line);
         }
     }
@@ -200,7 +200,7 @@ void func_00212DE0(Fighter *fighter) {
 }
 
 void func_00213050(Fighter *fighter) {
-    if (func_00211310(fighter, 9, 0x4000000)) {
+    if (Fighter_IsBit(fighter, 9, 0x4000000)) {
         if (AdxSe_GetStat(fighter->side) == 3) {
             AdxSe_Stop(fighter->side);
         }
@@ -208,10 +208,10 @@ void func_00213050(Fighter *fighter) {
 }
 
 /* The voices of a special attack, at the marks of its motion. */
-void func_002130B0(Fighter *fighter) {
+void Fighter_UpdateAttackVoice(Fighter *fighter) {
     s32 line = VOICE_NONE;
     s32 attack = 0;
-    s32 flags = func_001FA3A8(func_001FA390(fighter));
+    s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
     s32 volume;
     s32 pan;
     s32 adxVolume;
@@ -239,11 +239,11 @@ void func_002130B0(Fighter *fighter) {
     if (line < 0) {
         return;
     }
-    func_00212C40(func_002112C8(fighter)->pos, &volume, &pan);
+    FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
     GET_ADX(adxVolume, adxPan, volume, pan)
     if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
         AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
-        if (!func_00211310(fighter, 2, NO_LIPS)) {
+        if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
             func_00267550(fighter->chara, 2, line);
         }
     }
@@ -266,7 +266,7 @@ void func_002130B0(Fighter *fighter) {
         if (isOn) {
             line++;
             AdxSe_Play(fighter->side, CHARA_ID(fighter), line, adxVolume, adxPan);
-            if (!func_00211310(fighter, 2, NO_LIPS)) {
+            if (!Fighter_IsBit(fighter, 2, NO_LIPS)) {
                 func_00267550(fighter->chara, 2, line);
             }
         }
@@ -280,12 +280,12 @@ void func_00213310(Fighter *fighter) {
     s32 adxVolume;
     s32 adxPan;
 
-    switch (func_00217488(fighter)) {
+    switch (Fighter_GetState(fighter)) {
     case 0x34:
     case 0x35:
     case 0x36:
-        if (func_001FA390(fighter) == 0x1B5) {
-            func_00212C40(func_002112C8(fighter)->pos, &volume, &pan);
+        if (Fighter_GetMotion(fighter) == 0x1B5) {
+            FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
             GET_ADX(adxVolume, adxPan, volume, pan)
             if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
                 line = 0x5F;
@@ -318,12 +318,12 @@ void func_002134D0(Fighter *fighter) {
     s32 adxVolume;
     s32 adxPan;
 
-    switch (func_00217488(fighter)) {
+    switch (Fighter_GetState(fighter)) {
     case 0x37:
     case 0x38:
     case 0x39:
-        if (func_001FA390(fighter) == 0x1B6) {
-            func_00212C40(func_002112C8(fighter)->pos, &volume, &pan);
+        if (Fighter_GetMotion(fighter) == 0x1B6) {
+            FighterVoice_GetPlace(Fighter_GetBody(fighter)->pos, &volume, &pan);
             GET_ADX(adxVolume, adxPan, volume, pan)
             if (func_0025FBE8(fighter->chara, MARK_VOICE)) {
                 line = 0x62;

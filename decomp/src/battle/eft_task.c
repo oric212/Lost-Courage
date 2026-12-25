@@ -26,8 +26,8 @@ EftTask *EftTask_AddBehind(EftTask *task, EftClass *cls, void *param);
 EftTask *EftTask_AddBefore(EftTask *task, EftClass *cls, void *param);
 void EftTask_Init(EftTask *task, EftClass *cls, void *param);
 void func_001F35D8(EftGroup *group);
-void func_001F3638(EftTask *task);
-void func_001F3660(EftTask *task);
+void EftTask_End(EftTask *task);
+void EftTask_Free(EftTask *task);
 
 static __inline__ u8 EftTask_IsEnding(EftTask *task) {
     return task->flags & TASK_ENDS;
@@ -55,7 +55,7 @@ void func_001F2D30(EftGroup *group) {
         }
         next = task->next;
         if (EftTask_IsEnding(task)) {
-            func_001F3660(task);
+            EftTask_Free(task);
         } else if (task->group != NULL) {
             func_001F2D30(task->group);
         }
@@ -104,7 +104,7 @@ void func_001F2E60(EftGroup *group, s32 kind) {
         }
         next = task->next;
         if (EftTask_IsEnding(task)) {
-            func_001F3660(task);
+            EftTask_Free(task);
         } else if (task->group != NULL) {
             func_001F2E60(task->group, kind);
         }
@@ -133,7 +133,7 @@ void EftTask_InitRoot(s32 num, s32 workSize) {
 }
 
 /* Gives a task a group of its own. */
-EftGroup *func_001F3048(EftTask *owner, s32 num, s32 workSize) {
+EftGroup *EftTask_MakeGroup(EftTask *owner, s32 num, s32 workSize) {
     return owner->group = func_001F30A8(owner, num, workSize);
 }
 
@@ -244,7 +244,7 @@ EftTask *func_001F3358(EftGroup *group, EftClass *cls, void *param) {
 }
 
 /* A new task behind all others. */
-EftTask *func_001F3398(EftGroup *group, EftClass *cls, void *param) {
+EftTask *EftTask_Add(EftGroup *group, EftClass *cls, void *param) {
     EftTask *task;
 
     if (group->last == NULL) {
@@ -332,25 +332,25 @@ void EftTask_Init(EftTask *task, EftClass *cls, void *param) {
 /* Frees all tasks of a group. */
 void func_001F35D8(EftGroup *group) {
     while (group->first != NULL) {
-        func_001F3660(group->first);
+        EftTask_Free(group->first);
     }
 }
 
 void EftTask_EndCur(void) {
-    func_001F3638(gEftTaskCur);
+    EftTask_End(gEftTaskCur);
 }
 
 /* The task ends after its update. */
-void func_001F3638(EftTask *task) {
+void EftTask_End(EftTask *task) {
     task->flags |= TASK_ENDS;
 }
 
 void EftTask_FreeCur(void) {
-    func_001F3660(gEftTaskCur);
+    EftTask_Free(gEftTaskCur);
 }
 
 /* Frees a task and what is below it. */
-void func_001F3660(EftTask *task) {
+void EftTask_Free(EftTask *task) {
     EftGroup *home = task->home;
 
     if (task->cls->term != NULL) {
@@ -396,6 +396,6 @@ EftTask *EftTask_GetCur(void) {
 }
 
 /* The task that owns the group in which `task` is. */
-EftTask *func_001F3758(EftTask *task) {
+EftTask *EftTask_GetOwner(EftTask *task) {
     return task->home->owner;
 }

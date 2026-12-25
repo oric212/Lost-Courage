@@ -42,7 +42,7 @@ func_00205E68 = 0x00205E68; // type:func
 // 0x205EE0: a sound number for each bit of the motion.
 FighterFx_PlayMotionSounds = 0x00205EE0; // type:func // guess
 func_00206240 = 0x00206240; // type:func
-// 0x206298: calls func_00212AA0, the shaking of the controller.
+// 0x206298: calls Fighter_Shake, the shaking of the controller.
 FighterFx_ShakePad = 0x00206298; // type:func // guess
 func_002062F0 = 0x002062F0; // type:func
 func_00206420 = 0x00206420; // type:func
@@ -54,7 +54,7 @@ func_002065B8 = 0x002065B8; // type:func
 FighterFx_UpdateWater = 0x00206630; // type:func // guess
 // 0x2067F8: calls LimbFx_Start and LimbFx_Stop.
 FighterFx_UpdateLimbFx = 0x002067F8; // type:func // guess
-func_00206958 = 0x00206958; // type:func
-func_00206968 = 0x00206968; // type:func
-func_00206A58 = 0x00206A58; // type:func
-func_00206A98 = 0x00206A98; // type:func
+FighterFx_SetBits = 0x00206958; // type:func // guess
+FighterFx_Update = 0x00206968; // type:func // guess
+FighterFx_UpdateHits = 0x00206A58; // type:func // guess
+FighterFx_UpdateChara = 0x00206A98; // type:func // guess

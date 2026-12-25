@@ -158,7 +158,7 @@ void EftRaySet_Add(RaySet *set, RayParam *param) {
     EftTask *task;
 
     param->tex = set->tex;
-    task = func_001F3398(gEftRay->group, &gEftRayClass, param);
+    task = EftTask_Add(gEftRay->group, &gEftRayClass, param);
     if (task != NULL) {
         set->ray[task->idx] = task;
     }
@@ -236,7 +236,7 @@ void EftRay_RemoveTex(s32 idx) {
 void EftRay_Init(EftTask *task, void *param) {
     gEftRay = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RayWork));
     memset(gEftRay, 0, sizeof(RayWork));
-    gEftRay->group = func_001F3048(task, RAY_TASK_NUM, sizeof(Ray));
+    gEftRay->group = EftTask_MakeGroup(task, RAY_TASK_NUM, sizeof(Ray));
 }
 
 void EftRay_Term(EftTask *task) {
@@ -252,7 +252,7 @@ void EftRay_Update(EftTask *task) {
     if (task->group->first != NULL) {
         for (i = 0; i < TEX_NUM; i++) {
             if (gEftRay->tex[i] != NULL) {
-                gEftRay->tex[i]->tex0 = func_001F3830(gEftRay->tex[i], 1, 0);
+                gEftRay->tex[i]->tex0 = EftTex_Add(gEftRay->tex[i], 1, 0);
             }
         }
     }
@@ -328,12 +328,12 @@ void EftRay_TaskUpdate(EftTask *task) {
         }
     }
     if (ray->flags & RAY_END) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void EftRay_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void EftRay_TaskDraw(EftTask *task) {
@@ -550,7 +550,7 @@ void EftRayBundle_Clear(EftTask **slot) {
 
 void EftRayBundle_Start(EftTask **slot, RayBundleParam *param) {
     if (*slot == NULL) {
-        *slot = func_001F3398(gEftRayBundle->group, &gEftRayBundleClass, param);
+        *slot = EftTask_Add(gEftRayBundle->group, &gEftRayBundleClass, param);
     }
 }
 
@@ -588,7 +588,7 @@ void EftRayBundle_SetSize(EftTask **slot, f32 size) {
 void EftRayBundle_Init(EftTask *task, void *param) {
     gEftRayBundle = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RayBundleWork));
     gEftRayBundle->group = NULL;
-    gEftRayBundle->group = func_001F3048(task, BUNDLE_TASK_NUM, sizeof(RayBundle));
+    gEftRayBundle->group = EftTask_MakeGroup(task, BUNDLE_TASK_NUM, sizeof(RayBundle));
 }
 
 void EftRayBundle_Term(EftTask *task) {
@@ -615,7 +615,7 @@ void EftRayBundle_TaskTerm(EftTask *task) {
 }
 
 void EftRayBundle_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void EftRayBundle_TaskUpdate(EftTask *task) {
@@ -627,7 +627,7 @@ void EftRayBundle_TaskUpdate(EftTask *task) {
         EftRaySet_FadeOut(&bundle->set, bundle->time);
     }
     if (bundle->flags & BUNDLE_END) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 

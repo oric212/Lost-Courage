@@ -12,8 +12,8 @@ typedef struct {
     f32 dir;
 } ComChara;
 
-f32 *func_002112C8(ComChara *chara); /* its position */
-f32 func_0029DFD0(f32 *v);           /* length */
+f32 *Fighter_GetBody(ComChara *chara); /* its position */
+f32 Vec_Length(f32 *v);           /* length */
 
 /* From -1 .. 1 to 0 .. 255. */
 static inline void SetStick(ComPad *pad, f32 x, f32 y) {
@@ -63,9 +63,9 @@ void Com_StickTo(ComWork *com, f32 *pos, f32 near, f32 rate) {
     f32 oldX;
     f32 oldY;
 
-    sceVu0SubVector(d, pos, func_002112C8(Com_GetChara(com)));
+    sceVu0SubVector(d, pos, Fighter_GetBody(Com_GetChara(com)));
     d[1] = 0.0f;
-    len = func_0029DFD0(d);
+    len = Vec_Length(d);
     if (!(len < near)) {
         sceVu0ScaleVector(d, d, 1.0f / len);
         dir = ((ComChara *)Com_GetChara(com))->dir;

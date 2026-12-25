@@ -110,7 +110,7 @@ EftTask *LightTail_AddHoming(f32 *pos, f32 *dir, s32 time, f32 *target, f32 spee
     tail.texIdx = 0;
     tail.texNum = TEX_NUM;
     tail.texSet = &gLightTail->tex;
-    return func_001F3398(gLightTail->group, &gLightTailClass, &tail);
+    return EftTask_Add(gLightTail->group, &gLightTailClass, &tail);
 }
 
 /* The tail of something that moves by itself, see LightTail_SetPos. */
@@ -145,7 +145,7 @@ EftTask *LightTail_Add(u8 kind, s32 side, f32 *pos, f32 *color, EmitTexSet *tex,
     tail.texNum = TEX_NUM;
     tail.target = gLightTailNoTarget;
     LightTail_SetTex(&tail, tex->entry);
-    return func_001F3398(gLightTail->group, &gLightTailClass, &tail);
+    return EftTask_Add(gLightTail->group, &gLightTailClass, &tail);
 }
 
 void LightTail_FadeOut(EftTask *task, s32 time) {
@@ -193,7 +193,7 @@ void LightTail_SetWidth(EftTask *task, f32 width) {
 void LightTailSet_Init(EftTask *task, void *param) {
     gLightTail = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LightTailSet));
     memset(gLightTail, 0, sizeof(LightTailSet));
-    gLightTail->group = func_001F3048(task, TAIL_NUM, sizeof(LightTail));
+    gLightTail->group = EftTask_MakeGroup(task, TAIL_NUM, sizeof(LightTail));
 }
 
 void LightTailSet_Term(EftTask *task) {
@@ -215,7 +215,7 @@ void LightTail_Term(EftTask *task) {
 }
 
 void LightTail_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void LightTail_Update(EftTask *task) {
@@ -245,13 +245,13 @@ void LightTail_Update(EftTask *task) {
         if (tail->flags & TAIL_FADES) {
             tail->width -= tail->widthMax / tail->fadeTime;
             if (tail->width <= WIDTH_MIN) {
-                func_001F3638(task);
+                EftTask_End(task);
             }
         }
         if (tail->time >= 0) {
             tail->time--;
             if (tail->time <= 0) {
-                func_001F3638(task);
+                EftTask_End(task);
             }
         }
     }
@@ -367,7 +367,7 @@ void LightTail_SendTex(LightTail *tail) {
 
     if (!(sent & mask)) {
         for (i = 0; i < tail->texNum; i++) {
-            tail->tex0[i] = func_001F3830(&tail->entry[i], 1, 0);
+            tail->tex0[i] = EftTex_Add(&tail->entry[i], 1, 0);
             tail->texSet->entry[tail->texIdx + i].tex0 = tail->tex0[i];
         }
         tail->texSet->isSent |= 1 << tail->texIdx;

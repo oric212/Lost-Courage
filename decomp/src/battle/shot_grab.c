@@ -58,9 +58,9 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void ShotEvent_TellHit(s32 side);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 f32 func_0020A068(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -133,7 +133,7 @@ void ShotGrab_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 
 void ShotGrab_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGrabWork *work = task->work;
     ShotGrabSlotWork *group = owner->work;
     ShotState *state;
@@ -149,7 +149,7 @@ void ShotGrab_Init(EftTask *task, void *param) {
 }
 
 void ShotGrab_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGrabWork *work = task->work;
     ShotGrabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -161,7 +161,7 @@ void ShotGrab_Term(EftTask *task) {
 }
 
 void ShotGrab_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGrabWork *work = task->work;
     ShotGrabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -181,17 +181,17 @@ void ShotGrab_Update(EftTask *task) {
             work->flags |= SHOT_FLAG_OVER;
         }
         if (!(work->flags & SHOT_FLAG_OVER)) {
-            s32 other = func_0020B3D0(slot->req.side);
-            f32 scale = func_00207EE8(other) / STUCK_HEIGHT;
+            s32 other = Side_GetOther(slot->req.side);
+            f32 scale = Side_GetHeight(other) / STUCK_HEIGHT;
             VuVec origin;
             VuVec center;
 
             if (scale < STUCK_MIN) {
                 scale = STUCK_MIN;
             }
-            func_00208DE8(other, center, NODE_BASE);
-            func_00208DE8(slot->req.side, work->at, NODE_GRIP);
-            func_00208DE8(slot->req.side, origin, NODE_BASE);
+            Side_GetNodePos(other, center, NODE_BASE);
+            Side_GetNodePos(slot->req.side, work->at, NODE_GRIP);
+            Side_GetNodePos(slot->req.side, origin, NODE_BASE);
             Vec3_Sub(work->at, work->at, origin);
             Vec3_Scale(work->at, work->at, scale * 1.5f);
             Vec4_Copy(work->prevAt, work->at);
@@ -218,7 +218,7 @@ void ShotGrab_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -230,22 +230,22 @@ void ShotGrab_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
                 EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 task->state = 3;
@@ -267,7 +267,7 @@ void ShotGrab_Update(EftTask *task) {
             } else {
                 Vec4_Copy(work->pos, work->at);
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -292,7 +292,7 @@ void ShotGrab_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -302,7 +302,7 @@ void ShotGrab_Update(EftTask *task) {
 }
 
 void ShotGrab_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGrabWork *work = task->work;
     ShotGrabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -339,7 +339,7 @@ void ShotGrab_PostUpdate(EftTask *task) {
 }
 
 void ShotGrab_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGrabWork *work = task->work;
     ShotGrabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -348,7 +348,7 @@ void ShotGrab_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotGrab_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotGrab_Draw(EftTask *task) {
@@ -361,7 +361,7 @@ void ShotGrabSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotGrabSlotWork));
     memset(group, 0, sizeof(ShotGrabSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 3, sizeof(ShotGrabWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotGrabWork));
 }
 
 void ShotGrabSlot_Term(EftTask *task) {

@@ -156,9 +156,9 @@ void ShotPress_Fire(EftTask *task) {
     VuMtx mtx;
 
     work->fireNode = ShotPress_GetNode(slot->req.side, 4, slot);
-    func_00208DE8(slot->req.side, work->from, work->fireNode);
-    func_00208DE8(slot->req.side, start, NODE_START_A);
-    func_00208DE8(slot->req.side, end, NODE_START_B);
+    Side_GetNodePos(slot->req.side, work->from, work->fireNode);
+    Side_GetNodePos(slot->req.side, start, NODE_START_A);
+    Side_GetNodePos(slot->req.side, end, NODE_START_B);
     sceVu0SubVector(dir, end, start);
     sceVu0Normalize(dir, dir);
     dir[3] = 1.0f;
@@ -183,7 +183,7 @@ void ShotPress_Fire(EftTask *task) {
 
 void ShotPress_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPressWork *work = task->work;
     ShotPressSlotWork *group = owner->work;
     ShotState *state;
@@ -197,7 +197,7 @@ void ShotPress_Init(EftTask *task, void *param) {
 }
 
 void ShotPress_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPressWork *work = task->work;
     ShotPressSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -210,7 +210,7 @@ void ShotPress_Term(EftTask *task) {
 }
 
 void ShotPress_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPressWork *work = task->work;
     ShotPressSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -223,7 +223,7 @@ void ShotPress_Update(EftTask *task) {
     }
     ShotNodes_Update(slot, &work->nodes);
     if (work->nodes.flags & 1) {
-        func_00208DE8(slot->req.side, pos, NODE_CENTER);
+        Side_GetNodePos(slot->req.side, pos, NODE_CENTER);
         work->nodes.line[0].at[0].pos.f[0] = pos[0];
         work->nodes.line[0].at[0].pos.f[1] = pos[1] - 50.0f;
         work->nodes.line[0].at[0].pos.f[2] = pos[2];
@@ -232,7 +232,7 @@ void ShotPress_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = ShotPress_GetNode(slot->req.side, 2, slot);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             task->state = 1;
@@ -242,11 +242,11 @@ void ShotPress_Update(EftTask *task) {
         isNext = 1;
         break;
     case 2:
-        func_00208DE8(slot->req.side, pos, work->holdNode);
+        Side_GetNodePos(slot->req.side, pos, work->holdNode);
         Vec4_Copy(work->hold, pos);
         if (Shot_TestBits(slot->req.side, 0x40)) {
             work->handNode = ShotPress_GetNode(slot->req.side, 0x40, slot);
-            func_00208DE8(slot->req.side, pos, work->handNode);
+            Side_GetNodePos(slot->req.side, pos, work->handNode);
             Vec4_Copy(work->hand, pos);
             work->flags |= FLAG_HAND;
         }
@@ -285,7 +285,7 @@ void ShotPress_Update(EftTask *task) {
         ShotFx_GrowHit(&group->fx, &work->fx);
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -310,7 +310,7 @@ void ShotPress_PostUpdate(EftTask *task) {
 }
 
 void ShotPress_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotPress_Draw(EftTask *task) {
@@ -323,7 +323,7 @@ void ShotPressSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotPressSlotWork));
     memset(group, 0, sizeof(ShotPressSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 1, sizeof(ShotPressWork));
+    EftTask_MakeGroup(task, 1, sizeof(ShotPressWork));
 }
 
 void ShotPressSlot_Term(EftTask *task) {
@@ -403,8 +403,8 @@ void ShotPress_Fly(EftTask *task) {
         Vec4_Copy(work->prevPos, work->pos);
         Vec3_Add(work->pos, work->pos, work->move);
         if (work->time >= TIME_REACHED) {
-            func_00208DE8(other, at, NODE_FRONT);
-            func_00208DE8(slot->req.side, own, NODE_FRONT);
+            Side_GetNodePos(other, at, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, own, NODE_FRONT);
             Vec3_Sub(dir, own, at);
             Vec3_Normalize(dir, dir);
             Vec3_Scale(dir, dir, DIST);
@@ -414,8 +414,8 @@ void ShotPress_Fly(EftTask *task) {
         }
         break;
     case 1:
-        func_00208DE8(other, at, NODE_FRONT);
-        func_00208DE8(slot->req.side, own, NODE_FRONT);
+        Side_GetNodePos(other, at, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, own, NODE_FRONT);
         Vec3_Sub(dir, own, at);
         Vec3_Normalize(dir, dir);
         Vec3_Scale(dir, dir, DIST);

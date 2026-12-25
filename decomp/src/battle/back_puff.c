@@ -61,7 +61,7 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 /* A picture that faces the camera. */
-void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
 void func_002088F0(s32 side, f32 *angles);
 
@@ -91,14 +91,14 @@ void BackPuff_Start(s32 side, f32 *pos) {
 
     param.side = side;
     sceVu0CopyVector(param.pos, pos);
-    func_001F3398(gBackPuff->group, &gBackPuffTaskClass, &param);
+    EftTask_Add(gBackPuff->group, &gBackPuffTaskClass, &param);
 }
 
 void BackPuff_Init(EftTask *task, void *param) {
     gBackPuff = EftHeap_Alloc(EftHeap_GetCur(), sizeof(BackPuffSet));
     memset(gBackPuff, 0, sizeof(BackPuffSet));
-    func_001F3DC8(&gBackPuff->tex, BtlScene_GetCommonEntry(FILE_TEX));
-    gBackPuff->group = func_001F3048(task, TASK_NUM, sizeof(BackPuff));
+    TexSet_Read(&gBackPuff->tex, BtlScene_GetCommonEntry(FILE_TEX));
+    gBackPuff->group = EftTask_MakeGroup(task, TASK_NUM, sizeof(BackPuff));
 }
 
 void BackPuff_Term(EftTask *task) {
@@ -145,12 +145,12 @@ void BackPuff_TaskUpdate(EftTask *task) {
     }
     BackPuff_MoveParts(puff);
     if (!BackPuff_IsAlive(puff)) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void BackPuff_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void BackPuff_TaskDraw(EftTask *task) {
@@ -258,7 +258,7 @@ void BackPuff_DrawParts(BackPuff *puff) {
 
     for (i = PART_NUM - 1; i >= 0; i--, part++) {
         if ((part->flags & PART_ON) && part->delay <= 0) {
-            func_001F0418(0x80, 0x80, 0x80, (u8)(u32)(part->alpha * 128.0f), part->pos[0], part->pos[1], part->pos[2],
+            Prim_DrawFacing(0x80, 0x80, 0x80, (u8)(u32)(part->alpha * 128.0f), part->pos[0], part->pos[1], part->pos[2],
                           0x20, 0x20, uv[part->uv][0], uv[part->uv][1], uv[part->uv][2], uv[part->uv][3], 0,
                           part->size * 4096.0f, 0, part->angle, part->layer, &puff->tex->entry[part->tex]);
         }

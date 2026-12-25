@@ -89,8 +89,8 @@ void EftHeap_Free(s32 heap, void *mem);
 void func_001F3738(EftTask *task, s32 flags);
 s32 func_0020A700(s32 side);
 s32 func_0020A830(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+s32 Side_GetOther(s32 side); /* the other side */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
 
 void FocusSet_Init(EftTask *task, void *param);
@@ -127,7 +127,7 @@ EftTask *FocusLines_Create(FocusParam *param) {
     if (gFocus != NULL) {
         FocusParam p = *param;
 
-        task = func_001F3398(gFocus->group, &gFocusLinesClass, &p);
+        task = EftTask_Add(gFocus->group, &gFocusLinesClass, &p);
     }
     return task;
 }
@@ -248,8 +248,8 @@ EftTask *FocusLines_CreateScreen(FocusParam *param) {
 void FocusSet_Init(EftTask *task, void *param) {
     gFocus = EftHeap_Alloc(EftHeap_GetCur(), sizeof(FocusSet));
     memset(gFocus, 0, sizeof(FocusSet));
-    func_001F3DC8(&gFocus->tex, BtlScene_GetCommonEntry(FILE_TEX));
-    gFocus->group = func_001F3048(task, FX_MAX, sizeof(FocusWork));
+    TexSet_Read(&gFocus->tex, BtlScene_GetCommonEntry(FILE_TEX));
+    gFocus->group = EftTask_MakeGroup(task, FX_MAX, sizeof(FocusWork));
 }
 
 void FocusSet_Term(EftTask *task) {
@@ -313,7 +313,7 @@ void FocusLines_Update(EftTask *task) {
         }
     }
     if (work->flags & FOCUS_IS_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     switch (work->kind) {
@@ -332,8 +332,8 @@ void FocusLines_Update(EftTask *task) {
         break;
     case FOCUS_TURN_FIGHT:
         isOver = func_0020A700(work->side);
-        if (func_0020B3D0(work->side) >= 0) {
-            isOver += func_0020A700(func_0020B3D0(work->side));
+        if (Side_GetOther(work->side) >= 0) {
+            isOver += func_0020A700(Side_GetOther(work->side));
         }
         if (isOver) {
             work->time = -1.0f;
@@ -360,7 +360,7 @@ void FocusLines_Update(EftTask *task) {
 }
 
 void FocusLines_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void FocusLines_TaskDraw(EftTask *task) {
@@ -461,7 +461,7 @@ void FocusLines_Draw(FocusWork *work) {
         break;
     case FOCUS_IN_SCREEN:
         if (work->kind == FOCUS_TURN_FIGHT || work->kind == FOCUS_TURN_NO_CAM) {
-            func_00208DE8(func_0020B3D0(work->side), node, 3);
+            Side_GetNodePos(Side_GetOther(work->side), node, 3);
             func_00312F18(screen, D_00387A34->toScreen, node, 1);
             if (screen[2] < 0) {
                 return;

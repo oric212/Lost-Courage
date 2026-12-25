@@ -117,11 +117,11 @@ void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
 void func_001EC368(EftModel *model, s32 value);
 void EftModel_SetColor(EftModel *model, u8 r, u8 g, u8 b, u8 a);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
-u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
-s32 func_001F39D8(TexEntry *entry);
+u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(TexEntry *entry);
 s32 func_0020A440(s32 side); /* sees the other side */
 s32 func_0020A540(s32 side);
-f32 func_0030D610(f32 x); /* arc sine */
+f32 asinf(f32 x); /* arc sine */
 
 void Thrown_Update(EftTask *task);
 void Thrown_Init(EftTask *task, void *param);
@@ -148,11 +148,11 @@ void ThrownSet_Init(EftTask *task, void *param) {
     memset(gThrown, 0, sizeof(ThrownSet));
     gThrown->modelFile = BtlScene_GetCommonEntry(FILE_MODEL);
     gThrown->texFile = BtlScene_GetCommonEntry(FILE_TEX);
-    func_001F3DC8(&gThrown->tex, gThrown->texFile);
+    TexSet_Read(&gThrown->tex, gThrown->texFile);
     EftModel_Init(&gThrown->model, gThrown->modelFile);
     EftModel_SetTex(&gThrown->model, &gThrown->tex);
     func_001EC370(&gThrown->model, 0);
-    gThrown->group = func_001F3048(task, THROWN_MAX, sizeof(ThrownWork));
+    gThrown->group = EftTask_MakeGroup(task, THROWN_MAX, sizeof(ThrownWork));
 }
 
 void ThrownSet_Update(EftTask *task) {
@@ -182,13 +182,13 @@ void Thrown_Init(EftTask *task, void *arg) {
     }
     Vec4_Copy(work->pos, param->pos);
     Vec4_Copy(work->from, param->pos);
-    func_00208DE8(param->side, work->prevPos, NODE_FRONT);
+    Side_GetNodePos(param->side, work->prevPos, NODE_FRONT);
     Vec4_Copy(work->prevPos2, work->prevPos);
     Vec4_Copy(work->dir, param->dir);
     Vec4_Copy(work->color, param->color);
     work->speed = param->speed;
     work->size = param->size;
-    work->pitch = Mathf_WrapAngle(func_0030D610(-param->dir[1]));
+    work->pitch = Mathf_WrapAngle(asinf(-param->dir[1]));
     work->yaw = Mathf_WrapAngle(atan2f(param->dir[0], param->dir[2]));
     work->roll = Mathf_WrapAngle(atan2f(param->axis[0], -param->axis[1]));
     work->unkC14 = param->unk78;
@@ -280,7 +280,7 @@ void Thrown_Update(EftTask *task) {
     }
     Thrown_SetTex(work);
     if (!isShown && (work->flags & THROWN_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -323,7 +323,7 @@ void Thrown_Reset(EftTask *task) {
             Thrown_UpdateFx(task, work->group, work->side, 0);
         }
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Thrown_Term(EftTask *task) {
@@ -357,7 +357,7 @@ void Thrown_Move(ThrownWork *work) {
     if (work->blast.turn > 0.0f && func_0020A440(work->side)) {
         EftAim_TurnTo(work->dir, work->pos, work->dir, work->blast.side, work->speed, work->blast.turn);
         Vec4_Copy(move, work->dir);
-        work->pitch = Mathf_WrapAngle(func_0030D610(-move[1]));
+        work->pitch = Mathf_WrapAngle(asinf(-move[1]));
         work->yaw = Mathf_WrapAngle(atan2f(move[0], move[2]));
     }
     Vec3_Scale(move, work->dir, work->speed);
@@ -475,9 +475,9 @@ void Thrown_SetTex(ThrownWork *work) {
         if (!(model->tex->isSent & bit)) {
             u64 tex0;
 
-            tex0 = func_001F3918(&work->tex[i].image, 1, 0);
+            tex0 = EftTex_AddImage(&work->tex[i].image, 1, 0);
 
-            tex0 |= (u64)func_001F39D8(&work->tex[i].clut) << 37;
+            tex0 |= (u64)EftTex_AddClut(&work->tex[i].clut) << 37;
             model->tex->entry[i].tex0 = tex0;
             model->tex->isSent |= bit;
         }
@@ -488,7 +488,7 @@ EftTask *Thrown_Create(ThrownParam *param) {
     if (gThrown == NULL) {
         return NULL;
     }
-    return func_001F3398(gThrown->group, &gThrownClass, param);
+    return EftTask_Add(gThrown->group, &gThrownClass, param);
 }
 
 /* Shows a small blast as a model of its own. */
@@ -498,7 +498,7 @@ void Thrown_CreateBlast(EffectBlast *blast) {
 
     param = (ThrownParam){ &gThrown->model, blast, NULL, NULL, NULL, info, { 128.0f, 128.0f, 128.0f, 128.0f },
                            { 0.0f }, { 0.0f }, { 0.0f }, 1.0f, 1.0f };
-    func_00208DE8(blast->from, param.pos, blast->node);
+    Side_GetNodePos(blast->from, param.pos, blast->node);
     Vec4_Copy(param.dir, (f32 *)blast->unk0);
     Vec4_Set(param.axis, 0.4f, -0.5f, 0.0f, 1.0f);
     Vec3_Normalize(param.axis, param.axis);

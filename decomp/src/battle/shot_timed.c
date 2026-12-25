@@ -220,7 +220,7 @@ void ShotTimed_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
 
 void ShotTimed_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTimedWork *work = task->work;
     ShotTimedSlotWork *group = owner->work;
     ShotState *state;
@@ -236,7 +236,7 @@ void ShotTimed_Init(EftTask *task, void *param) {
 }
 
 void ShotTimed_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTimedWork *work = task->work;
     ShotTimedSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -248,7 +248,7 @@ void ShotTimed_Term(EftTask *task) {
 }
 
 void ShotTimed_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTimedWork *work = task->work;
     ShotTimedSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -276,7 +276,7 @@ void ShotTimed_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -287,19 +287,19 @@ void ShotTimed_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
                 EftAim_GetDir(work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 task->state = 3;
@@ -310,7 +310,7 @@ void ShotTimed_Update(EftTask *task) {
             break;
         case 4:
             Vec4_Copy(work->prevPos, work->pos);
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             Vec3_Normalize(work->move, work->move);
             Vec3_Scale(work->move, work->move, BEAM_LENGTH);
             Vec3_Add(work->pos, work->from, work->move);
@@ -352,7 +352,7 @@ void ShotTimed_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -381,7 +381,7 @@ void ShotTimed_PostUpdate(EftTask *task) {
 }
 
 void ShotTimed_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTimedWork *work = task->work;
     ShotTimedSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -390,7 +390,7 @@ void ShotTimed_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotTimed_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 /* Covers the picture. */
@@ -435,7 +435,7 @@ void ShotTimedSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotTimedSlotWork));
     memset(group, 0, sizeof(ShotTimedSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotTimedWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotTimedWork));
 }
 
 void ShotTimedSlot_Term(EftTask *task) {
@@ -507,23 +507,23 @@ void ShotTimed_FollowEvents(s32 side, ShotNodes *nodes, s32 events) {
             }
         }
         if (ShotNodes_Has(nodes, i, 0)) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
             if (isHigh) {
                 nodes->line[i].at[0].pos.v.y += HIGH_UP;
             }
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
             if (isHigh) {
                 nodes->line[i].at[0].pos.v.y += HIGH_UP;
             }
         }
         if (ShotNodes_Has(nodes, i, 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
             if (isHigh) {
                 nodes->line[i].at[1].pos.v.y += HIGH_UP;
             }
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
             if (isHigh) {
                 nodes->line[i].at[1].pos.v.y += HIGH_UP;
             }
@@ -582,23 +582,23 @@ void ShotTimed_FollowNodes(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                 }
             }
             if ((nodes->flags & mask)) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
                 if (isHigh) {
                     nodes->line[i].at[0].pos.v.y += HIGH_UP;
                 }
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
                 if (isHigh) {
                     nodes->line[i].at[0].pos.v.y += HIGH_UP;
                 }
             }
             if (ShotNodes_Has(nodes, i, 1)) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
                 if (isHigh) {
                     nodes->line[i].at[1].pos.v.y += HIGH_UP;
                 }
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
                 if (isHigh) {
                     nodes->line[i].at[1].pos.v.y += HIGH_UP;
                 }
@@ -616,23 +616,23 @@ void ShotTimed_FollowNodes(ShotSlot *slot, ShotNodes *nodes, s32 events) {
                     }
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
                     if (isHigh) {
                         nodes->point[i].pos.v.y += HIGH_UP;
                     }
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
                     if (isHigh) {
                         nodes->point[i].pos.v.y += HIGH_UP;
                     }
                 }
                 if (ShotNodes_HasPoint(nodes, i)) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[i].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
                     if (isHigh) {
                         nodes->point[i].pos.v.y += HIGH_UP;
                     }
                 } else if (nodes->pointFlags & 1) {
-                    func_00208DE8(side, nodes->point[i].pos.f, nodes->point[0].node);
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
                     if (isHigh) {
                         nodes->point[i].pos.v.y += HIGH_UP;
                     }
@@ -700,7 +700,7 @@ void ShotTimed_RunLong(EftTask *task) {
     ShotSlot *slot = work->slot;
 
     work->time++;
-    func_00208DE8(slot->req.side, work->from, work->fireNode);
+    Side_GetNodePos(slot->req.side, work->from, work->fireNode);
     Vec3_Normalize(work->move, work->move);
     Vec3_Scale(work->move, work->move, 3.5f);
     Vec3_Add(work->from, work->from, work->move);
@@ -719,7 +719,7 @@ void ShotTimed_RunLong(EftTask *task) {
     if (work->time % 3 == 0) {
         VuVec at;
 
-        func_00208DE8(slot->req.side, at, NODE_AHEAD);
+        Side_GetNodePos(slot->req.side, at, NODE_AHEAD);
         ShotTimed_AddArc(at, -0.78539816f, 5.0f, 45.0f, 0.8f, 4.0f, 0.3f);
         ShotTimed_AddArc(at, -0.78539816f, 5.0f, 15.0f, 0.8f, 4.0f, 0.3f);
     }
@@ -755,7 +755,7 @@ void ShotTimed_RunShort(EftTask *task) {
     ShotSlot *slot = work->slot;
 
     work->time++;
-    func_00208DE8(slot->req.side, work->from, work->fireNode);
+    Side_GetNodePos(slot->req.side, work->from, work->fireNode);
     Vec3_Normalize(work->move, work->move);
     Vec3_Scale(work->move, work->move, BEAM_LENGTH);
     Vec3_Add(work->pos, work->from, work->move);
@@ -766,14 +766,14 @@ void ShotTimed_RunShort(EftTask *task) {
     if (work->time % 3 == 0) {
         VuVec at;
 
-        func_00208DE8(slot->req.side, at, NODE_AHEAD);
+        Side_GetNodePos(slot->req.side, at, NODE_AHEAD);
         ShotTimed_AddArc(at, -3.9269907f, 5.0f, 45.0f, 0.8f, 4.0f, 0.3f);
         ShotTimed_AddArc(at, -3.9269907f, 5.0f, 15.0f, 0.8f, 4.0f, 0.3f);
     }
     if (work->time == 853) {
         VuVec at;
 
-        func_00208DE8(slot->req.side, at, NODE_FLASH);
+        Side_GetNodePos(slot->req.side, at, NODE_FLASH);
         HitSpark_Emit2(at, 0);
     }
     if (work->time >= 1149 && work->time <= 1299) {

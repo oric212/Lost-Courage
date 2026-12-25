@@ -179,9 +179,9 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-u64 func_001F3918(SurfaceTexEntry *entry, s32 arg1, s32 arg2);
-s32 func_001F39D8(SurfaceTexEntry *entry);
-void func_001F4088(SurfaceTexSet *set, void *file);
+u64 EftTex_AddImage(SurfaceTexEntry *entry, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(SurfaceTexEntry *entry);
+void TexSet_Read34(SurfaceTexSet *set, void *file);
 void func_00276478(f32 *height);
 StageSurface *func_002768D8(s32 kind);
 s32 func_00276D00(void);
@@ -259,7 +259,7 @@ void Surface_Init(EftTask *task, void *param) {
     part = gSurface->model->part;
     for (i = 0; i < partNum; i++, part++) {
         if ((part->flags & PART_LIT) && !(light->flags & SURFACE_IS_USED)) {
-            func_001F4088(&light->set, file + (file[0xA] >> 2));
+            TexSet_Read34(&light->set, file + (file[0xA] >> 2));
             func_00286FD0(&light->normal, 0x3E80);
             func_00286FD0(&light->diffuse, 0x3E84);
             func_00286FD0(&light->specular, 0x3E88);
@@ -376,7 +376,7 @@ void Surface_LoadTextures(SurfaceModel *model) {
     for (i = 0; i < model->texNum; i++, tex++) {
         gSurface->set.entry[i].tex = tex;
         gSurface->set.entry[i].tex0 = tex->tex0File;
-        tex->tex0 = func_001F3830((TexEntry *)&gSurface->set.entry[i], 1, 0);
+        tex->tex0 = EftTex_Add((TexEntry *)&gSurface->set.entry[i], 1, 0);
     }
     if (light->flags & SURFACE_IS_READY) {
         light->flags &= ~SURFACE_HAS_PALETTES;
@@ -1096,13 +1096,13 @@ void Surface_RenderPalettes(void) {
     }
     Clut_AddSpecular(light->specular.data, light->normal.data, mtx, light->tangent, light->localLight,
                      light->param.strength);
-    normal->tex0 = func_001F3918(normal, 1, 0);
+    normal->tex0 = EftTex_AddImage(normal, 1, 0);
     out = &light->tex[light->diffuseTex + light->buffer];
     memcpy(out->tex->clut + 0x60, light->diffuse.data, PALETTE_SIZE);
-    out->tex0 = TEX0_SET_CLUT(normal->tex0, func_001F39D8(out));
+    out->tex0 = TEX0_SET_CLUT(normal->tex0, EftTex_AddClut(out));
     out2 = &light->tex[light->specularTex + light->buffer];
     memcpy(out2->tex->clut + 0x60, light->specular.data, PALETTE_SIZE);
-    out2->tex0 = TEX0_SET_CLUT(normal->tex0, func_001F39D8(out2));
+    out2->tex0 = TEX0_SET_CLUT(normal->tex0, EftTex_AddClut(out2));
 }
 
 /* The colours without the reflection, then the reflection above them if any corner is near enough. */

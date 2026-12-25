@@ -55,12 +55,12 @@ typedef struct {
     s32 side;
 } ComChara;
 
-f32 func_001FA308(ComChara *chara);
-f32 func_001FA318(ComChara *chara);
-s32 func_001FA390(ComChara *chara);
-s32 func_001FA3A8(s32 motion); /* its flags */
+f32 Fighter_GetMotionFrame(ComChara *chara);
+f32 Fighter_GetMotionRate(ComChara *chara);
+s32 Fighter_GetMotion(ComChara *chara);
+s32 Motion_GetFlags(s32 motion); /* its flags */
 FighterStats *func_00203CC0(s32 side);
-f32 func_00207EE8(s32 side);
+f32 Side_GetHeight(s32 side);
 f32 func_002086B0(s32 side); /* guess: radius of the fighter */
 f32 func_00208DC0(s32 side);
 s32 func_0020A7D0(s32 side);
@@ -71,23 +71,23 @@ s32 func_0020C820(s32 side);
 void func_002107B0(ComChara *chara, f32 *pos); /* of the other fighter */
 void func_00210868(ComChara *chara, f32 *pos);
 void func_002109C8(ComChara *chara, f32 *move);
-f32 func_00210A20(ComChara *chara);
+f32 Fighter_GetOtherDist(ComChara *chara);
 f32 func_00210A98(ComChara *chara);
 f32 func_00210BB0(ComChara *chara);
 f32 func_00210C40(ComChara *chara);
 f32 func_00210D10(ComChara *chara);
-s32 func_00210DD8(ComChara *chara); /* side of the other fighter */
-ComChara *func_00211288(s32 side);
-ComBody *func_002112C8(ComChara *chara);
-u8 func_00211310(ComChara *chara, s32 word, s32 bit);
-s32 func_00217488(ComChara *chara); /* what it does */
+s32 Fighter_GetOtherSide(ComChara *chara); /* side of the other fighter */
+ComChara *Fighter_Get(s32 side);
+ComBody *Fighter_GetBody(ComChara *chara);
+u8 Fighter_IsBit(ComChara *chara, s32 word, s32 bit);
+s32 Fighter_GetState(ComChara *chara); /* what it does */
 s32 func_00240FA0(ComChara *chara, s32 arg1);
 s32 func_0025FD60(ComModel *model, s32 arg1, s32 arg2, s32 arg3);
 f32 func_00272FA8(void); /* radius of the stage */
 f32 func_00273000(void); /* its highest place */
 f32 func_00273048(void); /* its lowest */
-f32 func_0029DFD0(f32 *v); /* length */
-f32 func_0030D610(f32 x); /* asinf */
+f32 Vec_Length(f32 *v); /* length */
+f32 asinf(f32 x); /* asinf */
 
 s32 Com_GetAction(ComChara *chara);
 void Com_LookForThreat(ComWork *com);
@@ -124,12 +124,12 @@ void Com_LookForThreat(ComWork *com) {
             continue;
         }
         sceVu0SubVector(move, effect->pos, effect->prevPos);
-        sceVu0SubVector(way, func_002112C8(Com_GetChara(com))->pos, effect->pos);
+        sceVu0SubVector(way, Fighter_GetBody(Com_GetChara(com))->pos, effect->pos);
         if (sceVu0InnerProduct(way, move) < 0.0f) {
             continue;
         }
-        dist = func_0029DFD0(way);
-        speed = func_0029DFD0(move);
+        dist = Vec_Length(way);
+        speed = Vec_Length(move);
         if (speed < 0.001f) {
             continue;
         }
@@ -188,7 +188,7 @@ u8 Com_SeesTarget(ComWork *com) {
     side = func_00210A98(chara);
     up = func_00210BB0(chara);
     side = fabsf(side);
-    dist = func_00210A20(chara);
+    dist = Fighter_GetOtherDist(chara);
     if (side < 0.69813165f && fabsf(up) < 0.5235987f && dist < 800.0f) {
         return 1;
     }
@@ -202,15 +202,15 @@ void Com_UpdateTargetPos(ComWork *com) {
 
     func_002107B0(chara, target->pos);
     func_00210868(chara, target->unk20);
-    sceVu0SubVector(target->dir, target->pos, func_002112C8(chara)->pos);
+    sceVu0SubVector(target->dir, target->pos, Fighter_GetBody(chara)->pos);
     target->dir[1] += func_00210C40(chara);
-    target->dist = func_0029DFD0(target->dir);
+    target->dist = Vec_Length(target->dir);
     if (target->dist > 0.0001f) {
         sceVu0ScaleVector(target->dir, target->dir, 1.0f / target->dist);
     } else {
-        target->dir[0] = sinf(func_002112C8(chara)->angle);
+        target->dir[0] = sinf(Fighter_GetBody(chara)->angle);
         target->dir[1] = 0.0f;
-        target->dir[2] = cosf(func_002112C8(chara)->angle);
+        target->dir[2] = cosf(Fighter_GetBody(chara)->angle);
         target->dir[3] = 0.0f;
     }
     target->dist -= func_002086B0(chara->side);
@@ -225,29 +225,29 @@ void Com_UpdateTargetPos(ComWork *com) {
     if (target->viewAngle > PI) {
         target->viewAngle -= 2.0f * PI;
     }
-    target->faceAngle = atan2f(target->dir[0], target->dir[2]) - func_002112C8(chara)->angle;
+    target->faceAngle = atan2f(target->dir[0], target->dir[2]) - Fighter_GetBody(chara)->angle;
     if (target->faceAngle < -PI) {
         target->faceAngle += 2.0f * PI;
     }
     if (target->faceAngle > PI) {
         target->faceAngle -= 2.0f * PI;
     }
-    target->upAngle = -func_0030D610(target->dir[1]);
+    target->upAngle = -asinf(target->dir[1]);
     func_002109C8(chara, target->move);
-    target->speed = func_0029DFD0(target->move);
-    speed = sceVu0InnerProduct(target->dir, func_002112C8(chara)->move);
+    target->speed = Vec_Length(target->move);
+    speed = sceVu0InnerProduct(target->dir, Fighter_GetBody(chara)->move);
     speed -= sceVu0InnerProduct(target->dir, target->move);
     if (speed > 0.0001f) {
         target->time = target->dist / speed;
     } else {
         target->time = 100000.0f;
     }
-    target->height = func_00208DC0(func_00210DD8(chara)) - target->pos[1];
+    target->height = func_00208DC0(Fighter_GetOtherSide(chara)) - target->pos[1];
 }
 
 void Com_UpdateTargetStats(ComWork *com) {
     ComTarget *target = &com->state.target;
-    FighterStats *stats = func_00203CC0(func_00210DD8(Com_GetChara(com)));
+    FighterStats *stats = func_00203CC0(Fighter_GetOtherSide(Com_GetChara(com)));
 
     target->health = (f32)stats->health / stats->unk4;
     target->ki = (f32)stats->ki / stats->kiMax;
@@ -256,23 +256,23 @@ void Com_UpdateTargetStats(ComWork *com) {
 
 void Com_UpdateTargetFlags(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     s32 num;
 
     target->flags = 0;
-    if (func_00211310(other, 0, 0x800)) {
+    if (Fighter_IsBit(other, 0, 0x800)) {
         target->flags |= 1;
     }
-    if (func_00211310(other, 0, 2)) {
+    if (Fighter_IsBit(other, 0, 2)) {
         target->flags |= 4;
     }
-    if (func_00211310(other, 0, 4)) {
+    if (Fighter_IsBit(other, 0, 4)) {
         target->flags |= 8;
     }
-    if (func_00211310(other, 0, 0x4000)) {
+    if (Fighter_IsBit(other, 0, 0x4000)) {
         target->flags |= 0x10;
     }
-    if (func_00211310(other, 0, 0x400)) {
+    if (Fighter_IsBit(other, 0, 0x400)) {
         target->flags |= 0x20;
     }
     num = func_0020C730(other->side);
@@ -295,7 +295,7 @@ void Com_UpdateTargetFlags(ComWork *com) {
 void Com_UpdateTargetHits(ComWork *com) {
     ComTarget *target = &com->state.target;
     ComChara *chara = Com_GetChara(com);
-    ComChara *other = func_00211288(func_00210DD8(chara));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(chara));
 
     if (chara->unk146C != 0) {
         target->unk88[0] = (f32)other->unk1470 / chara->unk146C;
@@ -309,7 +309,7 @@ void Com_UpdateTargetHits(ComWork *com) {
 
 void Com_UpdateTargetParts(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     s32 sum;
 
     sum = other->unk147C[0] + other->unk147C[1];
@@ -342,7 +342,7 @@ void Com_UpdateTargetParts(ComWork *com) {
 
 void Com_UpdateTargetRates(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     s32 sum;
 
     if (other->unk149C != 0) {
@@ -368,7 +368,7 @@ void Com_UpdateTargetRates(ComWork *com) {
 
 void Com_UpdateTargetPairs(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     s32 sum;
 
     SET_PART(0)
@@ -385,7 +385,7 @@ void Com_UpdateTargetPairs(ComWork *com) {
 
 void Com_UpdateTargetShares(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     s32 sum;
 
     sum = other->unk14FC[0] + other->unk14FC[1];
@@ -409,38 +409,38 @@ void Com_UpdateTargetShares(ComWork *com) {
 
 void Com_UpdateTargetMotion(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
 
     target->action = Com_GetAction(other);
-    target->motion = func_001FA390(other);
-    target->motionRate = func_001FA318(other);
+    target->motion = Fighter_GetMotion(other);
+    target->motionRate = Fighter_GetMotionRate(other);
     target->unkF8 = other->unk1510;
 }
 
 void Com_UpdateTargetAttack(ComWork *com) {
     ComTarget *target = &com->state.target;
-    ComChara *other = func_00211288(func_00210DD8(Com_GetChara(com)));
+    ComChara *other = Fighter_Get(Fighter_GetOtherSide(Com_GetChara(com)));
     f32 time;
 
     target->isAttack = 0;
     target->isBlast = 0;
-    if (func_001FA3A8(func_001FA390(other)) & 0x400) {
-        if (!(func_001FA3A8(func_001FA390(other)) & 0x2000) || other->model->unkD7D != ~other->model->unkD7C) {
+    if (Motion_GetFlags(Fighter_GetMotion(other)) & 0x400) {
+        if (!(Motion_GetFlags(Fighter_GetMotion(other)) & 0x2000) || other->model->unkD7D != ~other->model->unkD7C) {
             target->isAttack = 1;
         }
     }
-    if (func_001FA3A8(func_001FA390(other)) & 0x8000) {
+    if (Motion_GetFlags(Fighter_GetMotion(other)) & 0x8000) {
         target->isBlast = 1;
     }
     if (func_0020A7D0(other->side)) {
         target->isBlast = 1;
     }
-    if (func_00211310(other, 5, 0x800)) {
+    if (Fighter_IsBit(other, 5, 0x800)) {
         target->isBlast = 1;
     }
     if (target->isAttack) {
         time = func_0025FD60(other->model, 1, 0, 0);
-        time -= func_001FA308(other);
+        time -= Fighter_GetMotionFrame(other);
         time *= 0.5f;
         target->hitTime = time;
         if (time < -1.0f) {
@@ -514,7 +514,7 @@ void Com_LookAlong(u32 *out, ColSeg *seg, f32 height) {
 
 void Com_LookAround(ComWork *com) {
     ComChara *chara = Com_GetChara(com);
-    f32 height = func_00207EE8(chara->side);
+    f32 height = Side_GetHeight(chara->side);
     VuVec front;
     VuVec side;
     VuVec up;
@@ -533,9 +533,9 @@ void Com_LookAround(ComWork *com) {
     up[1] = -100.0f;
     up[2] = 0.0f;
     up[3] = 0.0f;
-    face[0] = sinf(func_002112C8(chara)->angle) * 100.0f;
+    face[0] = sinf(Fighter_GetBody(chara)->angle) * 100.0f;
     face[1] = 0.0f;
-    face[2] = cosf(func_002112C8(chara)->angle) * 100.0f;
+    face[2] = cosf(Fighter_GetBody(chara)->angle) * 100.0f;
     face[3] = 0.0f;
     sceVu0CopyVector(seg.from, *chara->model->unkF40);
     sceVu0AddVector(seg.to, seg.from, front);
@@ -558,7 +558,7 @@ void Com_LookAround(ComWork *com) {
 s32 Com_GetAction(ComChara *chara) {
     s32 motion;
 
-    switch (func_00217488(chara)) {
+    switch (Fighter_GetState(chara)) {
     case 0x07:
     case 0x08:
         return 2;
@@ -769,7 +769,7 @@ s32 Com_GetAction(ComChara *chara) {
     case 0xA4:
         return 86;
     case 0x99:
-        switch (func_001FA390(chara)) {
+        switch (Fighter_GetMotion(chara)) {
         case 210:
         case 211:
         case 249:
@@ -821,7 +821,7 @@ s32 Com_GetAction(ComChara *chara) {
         if (func_00240FA0(chara, 2) == 7) {
             return 66;
         }
-        motion = func_001FA390(chara);
+        motion = Fighter_GetMotion(chara);
         if (motion == 284 || motion == 290) {
             return 1;
         }
@@ -833,7 +833,7 @@ s32 Com_GetAction(ComChara *chara) {
         if (func_00240FA0(chara, 3) == 7) {
             return 66;
         }
-        motion = func_001FA390(chara);
+        motion = Fighter_GetMotion(chara);
         if (motion == 318 || motion == 324) {
             return 1;
         }
@@ -845,7 +845,7 @@ s32 Com_GetAction(ComChara *chara) {
         if (func_00240FA0(chara, 4) == 7) {
             return 66;
         }
-        motion = func_001FA390(chara);
+        motion = Fighter_GetMotion(chara);
         if (motion == 352 || motion == 358) {
             return 1;
         }
@@ -932,9 +932,9 @@ ComWork *Com_Get(s32 idx) {
 }
 
 void *Com_GetChara(ComWork *com) {
-    return func_00211288(com->chara);
+    return Fighter_Get(com->chara);
 }
 
 s32 Com_CheckFlag(ComWork *com, s32 word, s32 bit) {
-    return func_00211310(Com_GetChara(com), word, bit);
+    return Fighter_IsBit(Com_GetChara(com), word, bit);
 }

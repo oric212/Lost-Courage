@@ -1,10 +1,10 @@
 // Sounds and voices of the fighters.
-func_0020FAD0 = 0x0020FAD0; // type:func
-func_0020FC38 = 0x0020FC38; // type:func
+Sound_GetVolumePan = 0x0020FAD0; // type:func // guess
+Fighter_AskSound = 0x0020FC38; // type:func // guess
 func_0020FC88 = 0x0020FC88; // type:func
 func_0020FCB0 = 0x0020FCB0; // type:func
 func_0020FF28 = 0x0020FF28; // type:func
-func_00210000 = 0x00210000; // type:func
+Sound_PlayAt = 0x00210000; // type:func // guess
 func_002100C0 = 0x002100C0; // type:func
 func_00210110 = 0x00210110; // type:func
 func_002102B0 = 0x002102B0; // type:func

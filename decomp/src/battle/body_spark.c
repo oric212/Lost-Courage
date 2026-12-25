@@ -109,8 +109,8 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_0029D920(VuMtx mtx);
 
 void BodySpark_Init(EftTask *task, void *param);
@@ -223,7 +223,7 @@ void BodySpark_Init(EftTask *task, void *param) {
         gBodySpark->tex = EftHeap_Alloc(EftHeap_GetCur(), sizeof(TexSet));
         memset(gBodySpark->tex, 0, sizeof(TexSet));
     }
-    func_001F3DC8(gBodySpark->tex, BtlScene_GetCommonEntry(TEX_FILE));
+    TexSet_Read(gBodySpark->tex, BtlScene_GetCommonEntry(TEX_FILE));
 }
 
 void BodySpark_Term(EftTask *task) {
@@ -592,19 +592,19 @@ void BodySpark_AddLimbs(s32 side, f32 time) {
     VuVec step;
     VuVec diff;
     VuVec dir;
-    f32 dist = func_00207EE8(side) * SIZE_RATE * 5.0f;
+    f32 dist = Side_GetHeight(side) * SIZE_RATE * 5.0f;
     s32 i;
     s32 num;
     s32 j;
     s32 k;
 
     for (i = 0; i < sizeof(sLimb) / sizeof(sLimb[0]) && sLimb[i].node != 4; i++) {
-        func_00208DE8(side, pos, sLimb[i].node);
+        Side_GetNodePos(side, pos, sLimb[i].node);
         sceVu0CopyVector(start, pos);
         if (sLimb[i].next >= 0) {
             f32 length;
 
-            func_00208DE8(side, diff, sLimb[i].next);
+            Side_GetNodePos(side, diff, sLimb[i].next);
             sceVu0SubVector(diff, diff, pos);
             length = BodySpark_GetLength(diff);
             if (length > sLimb[i].gap) {
@@ -632,8 +632,8 @@ void BodySpark_AddLimbs(s32 side, f32 time) {
             pos[1] = start[1] + j * step[1];
             pos[2] = start[2] + j * step[2];
             for (k = 0; k < sLimb[i].num; k++) {
-                f32 size = (RAND_FLOAT() + sLimb[i].size) * (func_00207EE8(side) * SIZE_RATE);
-                f32 speed = (RAND_FLOAT() * 0.5f + sLimb[i].speed) * (func_00207EE8(side) * SIZE_RATE);
+                f32 size = (RAND_FLOAT() + sLimb[i].size) * (Side_GetHeight(side) * SIZE_RATE);
+                f32 speed = (RAND_FLOAT() * 0.5f + sLimb[i].speed) * (Side_GetHeight(side) * SIZE_RATE);
                 f32 angle = Mathf_WrapAngle(angleStart + angleStep * k);
 
                 dir[0] = Mathf_SinFast(angle);
@@ -668,16 +668,16 @@ void BodySpark_AddBegin(s32 side, f32 time) {
     s32 j;
     s32 k;
 
-    height = func_00207EE8(side) * 0.5f;
-    func_00208DE8(side, center, 3);
+    height = Side_GetHeight(side) * 0.5f;
+    Side_GetNodePos(side, center, 3);
     sceVu0ScaleVector(top, up, height * 0.5f);
     sceVu0AddVector(top, top, center);
     sceVu0ScaleVector(bottom, up, -height * 0.5f);
     sceVu0AddVector(bottom, bottom, center);
     sceVu0SubVector(axis, bottom, top);
     sceVu0Normalize(axis, axis);
-    dist = func_00207EE8(side) * SIZE_RATE * 5.0f;
-    grow = func_00207EE8(side) * SIZE_RATE * 7.0f;
+    dist = Side_GetHeight(side) * SIZE_RATE * 5.0f;
+    grow = Side_GetHeight(side) * SIZE_RATE * 7.0f;
     for (i = 0; i < sizeof(sRing) / sizeof(sRing[0]); i++) {
         sceVu0ScaleVector(pos, axis, height * sRing[i].from);
         sceVu0AddVector(pos, top, pos);
@@ -714,8 +714,8 @@ void BodySpark_AddBegin(s32 side, f32 time) {
             pos[1] = start[1] + j * step[1];
             pos[2] = start[2] + j * step[2];
             for (k = 0; k < sRing[i].num; k++) {
-                f32 size = (RAND_FLOAT() + sRing[i].size) * (func_00207EE8(side) * SIZE_RATE);
-                f32 speed = (RAND_FLOAT() * 0.5f + sRing[i].speed) * (func_00207EE8(side) * SIZE_RATE);
+                f32 size = (RAND_FLOAT() + sRing[i].size) * (Side_GetHeight(side) * SIZE_RATE);
+                f32 speed = (RAND_FLOAT() * 0.5f + sRing[i].speed) * (Side_GetHeight(side) * SIZE_RATE);
                 f32 angle = Mathf_WrapAngle(angleStart + angleStep * k);
 
                 dir[0] = Mathf_SinFast(angle);
@@ -750,16 +750,16 @@ void BodySpark_AddEnd(s32 side, f32 time) {
     s32 j;
     s32 k;
 
-    height = func_00207EE8(side) * 0.5f;
-    func_00208DE8(side, center, 3);
+    height = Side_GetHeight(side) * 0.5f;
+    Side_GetNodePos(side, center, 3);
     sceVu0ScaleVector(top, up, height * 0.5f);
     sceVu0AddVector(top, top, center);
     sceVu0ScaleVector(bottom, up, -height * 0.5f);
     sceVu0AddVector(bottom, bottom, center);
     sceVu0SubVector(axis, bottom, top);
     sceVu0Normalize(axis, axis);
-    dist = func_00207EE8(side) * SIZE_RATE * 5.0f;
-    grow = func_00207EE8(side) * SIZE_RATE * 7.0f;
+    dist = Side_GetHeight(side) * SIZE_RATE * 5.0f;
+    grow = Side_GetHeight(side) * SIZE_RATE * 7.0f;
     for (i = 0; i < sizeof(sRing) / sizeof(sRing[0]); i++) {
         sceVu0ScaleVector(pos, axis, height * sRing[i].from);
         sceVu0AddVector(pos, top, pos);
@@ -796,8 +796,8 @@ void BodySpark_AddEnd(s32 side, f32 time) {
             pos[1] = start[1] + j * step[1];
             pos[2] = start[2] + j * step[2];
             for (k = 0; k < sRing[i].num; k++) {
-                f32 size = (RAND_FLOAT() + sRing[i].size) * (func_00207EE8(side) * SIZE_RATE);
-                f32 speed = (RAND_FLOAT() * 0.5f + sRing[i].speed) * (func_00207EE8(side) * SIZE_RATE);
+                f32 size = (RAND_FLOAT() + sRing[i].size) * (Side_GetHeight(side) * SIZE_RATE);
+                f32 speed = (RAND_FLOAT() * 0.5f + sRing[i].speed) * (Side_GetHeight(side) * SIZE_RATE);
                 f32 angle = Mathf_WrapAngle(angleStart + angleStep * k);
 
                 dir[0] = Mathf_SinFast(angle);

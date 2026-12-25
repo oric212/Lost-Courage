@@ -18,9 +18,9 @@ typedef struct {
     s32 unk4[3];
 } FaceImage;
 
-void *func_00211288(s32 side); /* the fighter in play */
-void func_002113C0(void *chara, s32 a, s32 bit, s32 on);
-s32 func_00211310(void *chara, s32 a, s32 bit);
+void *Fighter_Get(s32 side); /* the fighter in play */
+void Fighter_SetBit(void *chara, s32 a, s32 bit, s32 on);
+s32 Fighter_IsBit(void *chara, s32 a, s32 bit);
 void Fighter_InitChanged(s32 side);
 void Fighter_InitRestored(s32 side);
 void Fighter_InitFused(s32 side);
@@ -100,14 +100,14 @@ s32 BattleTask_ChangeFighter(BattleTask *task) {
         if (!File_QueueStep(0)) {
             return 0;
         }
-        func_002113C0(func_00211288(task->side), 0xC, 4, 1);
+        Fighter_SetBit(Fighter_Get(task->side), 0xC, 4, 1);
         task->state++;
         /* fallthrough */
     case 2:
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (!func_00211310(func_00211288(task->side), 0xC, 8)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 8)) {
             return 0;
         }
         work = gBattle;
@@ -169,19 +169,19 @@ s32 BattleTask_LoadItem(BattleTask *task) {
         if (!File_QueueStep(0)) {
             return 0;
         }
-        func_002113C0(func_00211288(task->side), 0xC, 0x40, 1);
+        Fighter_SetBit(Fighter_Get(task->side), 0xC, 0x40, 1);
         task->state++;
         /* fallthrough */
     case 2:
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (!func_00211310(func_00211288(task->side), 0xC, 0x80)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x80)) {
             return 0;
         }
         slot = func_0025E068();
         func_00262330(1, slot, task->unk4);
-        func_00206E60(func_00211288(task->side), slot, task->unk4);
+        func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         func_00277E50();
         if (task->side == 0) {
@@ -204,7 +204,7 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
     switch (task->state) {
     case 0:
         func_00277E28();
-        if (!func_00211310(func_00211288(task->side), 0xC, 0x100)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x100)) {
             return 0;
         }
         work = gBattle;
@@ -226,14 +226,14 @@ s32 BattleTask_SwitchMember(BattleTask *task) {
         if (!File_QueueStep(0)) {
             return 0;
         }
-        func_002113C0(func_00211288(task->side), 0xC, 0x200, 1);
+        Fighter_SetBit(Fighter_Get(task->side), 0xC, 0x200, 1);
         task->state++;
         /* fallthrough */
     case 2:
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (!func_00211310(func_00211288(task->side), 0xC, 0x400)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x400)) {
             return 0;
         }
         work = gBattle;
@@ -290,20 +290,20 @@ s32 BattleTask_LoadItemBoth(BattleTask *task) {
         if (!File_QueueStep(0)) {
             return 0;
         }
-        func_002113C0(func_00211288(0), 0xC, 0x2000, 1);
-        func_002113C0(func_00211288(1), 0xC, 0x2000, 1);
+        Fighter_SetBit(Fighter_Get(0), 0xC, 0x2000, 1);
+        Fighter_SetBit(Fighter_Get(1), 0xC, 0x2000, 1);
         task->state++;
         /* fallthrough */
     case 2:
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (!func_00211310(func_00211288(task->side), 0xC, 0x4000)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x4000)) {
             return 0;
         }
         slot = func_0025E068();
         func_00262330(1, slot, task->unk4);
-        func_00206E60(func_00211288(task->side), slot, task->unk4);
+        func_00206E60(Fighter_Get(task->side), slot, task->unk4);
         gBattle->flags &= ~0x1000;
         return 1;
     }
@@ -329,14 +329,14 @@ s32 BattleTask_ReloadFighter(BattleTask *task) {
         if (!File_QueueStep(0)) {
             return 0;
         }
-        func_002113C0(func_00211288(task->side), 0xC, 0x10000, 1);
+        Fighter_SetBit(Fighter_Get(task->side), 0xC, 0x10000, 1);
         task->state++;
         /* fallthrough */
     case 2:
         if (gBattle->flags & 0x100) {
             return 0;
         }
-        if (!func_00211310(func_00211288(task->side), 0xC, 0x20000)) {
+        if (!Fighter_IsBit(Fighter_Get(task->side), 0xC, 0x20000)) {
             return 0;
         }
         work = gBattle;
@@ -564,7 +564,7 @@ void Battle_CheckChangeFighter(s32 side) {
     s32 unused;
     s32 face;
 
-    if (func_00211310(func_00211288(side), 0xC, 1)) {
+    if (Fighter_IsBit(Fighter_Get(side), 0xC, 1)) {
         chara = func_00208228(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
@@ -605,7 +605,7 @@ void Battle_CheckChangeFighter(s32 side) {
             gBattle->flags2 |= 2;
         }
         func_002A86E8(&task, BattleTask_ChangeFighter, 0);
-        func_002113C0(func_00211288(side), 0xC, 1, 0);
+        Fighter_SetBit(Fighter_Get(side), 0xC, 1, 0);
     }
 }
 
@@ -620,7 +620,7 @@ void Battle_CheckSwitchMember(s32 side) {
     s32 face;
     s32 unused;
 
-    if (func_00211310(func_00211288(side), 0xC, 0x20)) {
+    if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x20)) {
         ShotChar_Stop(side);
         chara = func_00208228(side, NULL, NULL, NULL);
         idx = chara / 9;
@@ -650,7 +650,7 @@ void Battle_CheckSwitchMember(s32 side) {
             task.faceFile = -1;
         }
         func_002A86E8(&task, BattleTask_SwitchMember, 0);
-        func_002113C0(func_00211288(side), 0xC, 0x20, 0);
+        Fighter_SetBit(Fighter_Get(side), 0xC, 0x20, 0);
     }
 }
 #else
@@ -661,7 +661,7 @@ void Battle_CheckLoadItem(s32 side) {
     BattleTask task;
     s32 item;
 
-    if (func_00211310(func_00211288(side), 0xC, 0x1000)) {
+    if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x1000)) {
         item = func_002085C8(side);
         task.state = 0;
         task.side = side;
@@ -673,7 +673,7 @@ void Battle_CheckLoadItem(s32 side) {
         task.voiceFile = -1;
         task.faceFile = -1;
         func_002A86E8(&task, BattleTask_LoadItemBoth, 0);
-        func_002113C0(func_00211288(side), 0xC, 0x1000, 0);
+        Fighter_SetBit(Fighter_Get(side), 0xC, 0x1000, 0);
     }
 }
 
@@ -685,7 +685,7 @@ void Battle_CheckReloadFighter(s32 side) {
     s32 chara;
     s32 unused;
 
-    if (func_00211310(func_00211288(side), 0xC, 0x8000)) {
+    if (Fighter_IsBit(Fighter_Get(side), 0xC, 0x8000)) {
         chara = func_00208228(side, &a, &b, &idx);
         unused = chara / 9;
         if (b >= 0) {
@@ -711,7 +711,7 @@ void Battle_CheckReloadFighter(s32 side) {
         }
         gBattle->side[side].charaLoaded = chara;
         func_002A86E8(&task, BattleTask_ReloadFighter, 0);
-        func_002113C0(func_00211288(side), 0xC, 0x8000, 0);
+        Fighter_SetBit(Fighter_Get(side), 0xC, 0x8000, 0);
     }
 }
 

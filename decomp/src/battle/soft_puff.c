@@ -131,13 +131,13 @@ void SoftPuff_Start(SoftPuffParam *param) {
     p.num = 0;
     switch (p.kind) {
     case SOFT_PUFF_FLY:
-        p.task = func_001F3398(gSoftPuff->group, &gSoftPuffFlyClass, &p);
+        p.task = EftTask_Add(gSoftPuff->group, &gSoftPuffFlyClass, &p);
         break;
     case SOFT_PUFF_GATHER:
-        p.task = func_001F3398(gSoftPuff->group, &gSoftPuffGatherClass, &p);
+        p.task = EftTask_Add(gSoftPuff->group, &gSoftPuffGatherClass, &p);
         break;
     case SOFT_PUFF_TURN:
-        p.task = func_001F3398(gSoftPuff->group, &gSoftPuffTurnClass, &p);
+        p.task = EftTask_Add(gSoftPuff->group, &gSoftPuffTurnClass, &p);
         break;
     }
     param->task = p.task;
@@ -159,7 +159,7 @@ void SoftPuff_Stop(SoftPuffParam *param) {
 }
 
 void SoftPuff_Free(SoftPuffParam *param) {
-    func_001F3638(param->task);
+    EftTask_End(param->task);
     param->task = NULL;
 }
 
@@ -170,7 +170,7 @@ s32 SoftPuff_IsActive(SoftPuffParam *param) {
 void SoftPuffSet_Init(EftTask *task, void *param) {
     gSoftPuff = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SoftPuffWork));
     memset(gSoftPuff, 0, sizeof(SoftPuffWork));
-    gSoftPuff->group = func_001F3048(task, EMITTER_MAX, sizeof(SoftPuffParam));
+    gSoftPuff->group = EftTask_MakeGroup(task, EMITTER_MAX, sizeof(SoftPuffParam));
 }
 
 void SoftPuffSet_Term(EftTask *task) {
@@ -182,7 +182,7 @@ void SoftPuffSet_Update(EftTask *task) {
 }
 
 void SoftPuff_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void SoftPuff_TaskDraw(EftTask *task) {

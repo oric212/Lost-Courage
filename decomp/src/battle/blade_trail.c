@@ -136,7 +136,7 @@ EftTask *BladeTrail_Create(s32 side) {
     memset(&ring, 0, sizeof(BladeRing));
     ring.side = side;
     ring.unk1284 = rand() % 30 + 60;
-    return func_001F3398(gBladeMain->group, &gBladeTrailClass, &ring);
+    return EftTask_Add(gBladeMain->group, &gBladeTrailClass, &ring);
 }
 
 void BladeMain_Init(EftTask *task, void *param) {
@@ -179,9 +179,9 @@ void BladeMain_Init(EftTask *task, void *param) {
     memset(gBladeMain, 0, sizeof(BladeMain));
     gBladeMain->color = &gBladeColor;
     if (gBladeMain->texFile != NULL) {
-        func_001F3DC8(&gBladeMain->tex, gBladeMain->texFile);
+        TexSet_Read(&gBladeMain->tex, gBladeMain->texFile);
     }
-    gBladeMain->group = func_001F3048(task, BLADE_TASK_MAX, sizeof(BladeWork));
+    gBladeMain->group = EftTask_MakeGroup(task, BLADE_TASK_MAX, sizeof(BladeWork));
     gBladeMain->chara[0] = func_00207EC0(0);
     gBladeMain->chara[1] = func_00207EC0(1);
     BladeTrail_Create(0);

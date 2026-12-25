@@ -60,7 +60,7 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 f32 func_0020A068(s32 side);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
 
@@ -170,7 +170,7 @@ ShotRay *ShotStream_FindRay(ShotStreamWork *work) {
 }
 
 s32 ShotStream_UpdateRays(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -181,7 +181,7 @@ s32 ShotStream_UpdateRays(EftTask *task) {
         ShotRay *ray;
 
         work->num++;
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         EftAim_GetDirOnce(slot, work->dir, work->path, slot->req.side);
         ray = ShotStream_FindRay(work);
         if (ray) {
@@ -205,7 +205,7 @@ s32 ShotStream_UpdateRays(EftTask *task) {
                 Mtx_StoreIdentity(mtx);
                 Mtx_RotateZ(mtx, mtx, work->angle);
                 Mtx_MulVec4(from, mtx, from);
-                pitch = func_0030D610(-work->dir[1]);
+                pitch = asinf(-work->dir[1]);
                 yaw = atan2f(work->dir[0], work->dir[2]);
                 Mtx_StoreIdentity(mtx);
                 Mtx_RotateX(mtx, mtx, pitch);
@@ -241,7 +241,7 @@ s32 ShotStream_UpdateRays(EftTask *task) {
 
 void ShotStream_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotState *state;
@@ -256,7 +256,7 @@ void ShotStream_Init(EftTask *task, void *param) {
 }
 
 void ShotStream_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -268,7 +268,7 @@ void ShotStream_Term(EftTask *task) {
 }
 
 void ShotStream_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -294,7 +294,7 @@ void ShotStream_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -305,15 +305,15 @@ void ShotStream_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
                 task->state = 3;
@@ -323,7 +323,7 @@ void ShotStream_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
                 task->state = 5;
@@ -351,7 +351,7 @@ void ShotStream_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -361,7 +361,7 @@ void ShotStream_Update(EftTask *task) {
 }
 
 void ShotStream_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -382,7 +382,7 @@ void ShotStream_PostUpdate(EftTask *task) {
 }
 
 void ShotStream_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStreamWork *work = task->work;
     ShotStreamSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -391,7 +391,7 @@ void ShotStream_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotStream_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotStream_Draw(EftTask *task) {
@@ -404,7 +404,7 @@ void ShotStreamSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotStreamSlotWork));
     memset(group, 0, sizeof(ShotStreamSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotStreamWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotStreamWork));
 }
 
 void ShotStreamSlot_Term(EftTask *task) {

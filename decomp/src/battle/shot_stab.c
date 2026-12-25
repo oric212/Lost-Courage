@@ -52,8 +52,8 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void ShotEvent_TellHit(s32 side);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-s32 func_0020B3D0(s32 side); /* the other side */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+s32 Side_GetOther(s32 side); /* the other side */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -132,7 +132,7 @@ void ShotStab_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
         isOver = work->flags & SHOT_FLAG_OVER;
         work->flags |= FLAG_AT_OTHER;
     } else {
-        func_00208DE8(work->other, at, NODE_CENTER);
+        Side_GetNodePos(work->other, at, NODE_CENTER);
         isStuck = 1;
         isStuckOver = work->flags & FLAG_OVER;
         isOver = isStuckOver;
@@ -166,7 +166,7 @@ void ShotStab_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotStab_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStabWork *work = task->work;
     ShotStabSlotWork *group = owner->work;
     ShotState *state;
@@ -174,10 +174,10 @@ void ShotStab_Init(EftTask *task, void *param) {
     memset(work, 0, sizeof(ShotStabWork));
     work->slot = slot;
     state = slot->state;
-    work->other = func_0020B3D0(slot->req.side);
+    work->other = Side_GetOther(slot->req.side);
     work->speed = state->speed;
     work->size = state->size;
-    work->stuckSize = func_00207EE8(work->other) / STUCK_HEIGHT;
+    work->stuckSize = Side_GetHeight(work->other) / STUCK_HEIGHT;
     if (work->stuckSize < STUCK_MIN) {
         work->stuckSize = STUCK_MIN;
     }
@@ -185,7 +185,7 @@ void ShotStab_Init(EftTask *task, void *param) {
 }
 
 void ShotStab_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStabWork *work = task->work;
     ShotStabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -195,7 +195,7 @@ void ShotStab_Term(EftTask *task) {
 }
 
 void ShotStab_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStabWork *work = task->work;
     ShotStabSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -221,7 +221,7 @@ void ShotStab_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -231,18 +231,18 @@ void ShotStab_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -266,7 +266,7 @@ void ShotStab_Update(EftTask *task) {
                     Vec3_Add(work->pos, work->pos, work->move);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= FLAG_OVER | SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -291,7 +291,7 @@ void ShotStab_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -339,7 +339,7 @@ next:
 }
 
 void ShotStab_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotStab_Draw(EftTask *task) {
@@ -352,7 +352,7 @@ void ShotStabSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotStabSlotWork));
     memset(group, 0, sizeof(ShotStabSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 3, sizeof(ShotStabWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotStabWork));
 }
 
 void ShotStabSlot_Term(EftTask *task) {

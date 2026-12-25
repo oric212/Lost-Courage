@@ -49,13 +49,13 @@ EftClass gSeRepeatClass = { SeRepeat_Update, SeRepeat_Init, SeRepeat_Term, NULL,
 SeRepeatMain *gSeRepeat = NULL;
 
 void SeRepeat_Add(SeRepeatParam *param) {
-    func_001F3398(gSeRepeat->group, &gSeRepeatClass, param);
+    EftTask_Add(gSeRepeat->group, &gSeRepeatClass, param);
 }
 
 void SeRepeatMain_Init(EftTask *task, void *param) {
     gSeRepeat = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SeRepeatMain));
     gSeRepeat->group = NULL;
-    gSeRepeat->group = func_001F3048(task, SE_REPEAT_MAX, sizeof(SeRepeatWork));
+    gSeRepeat->group = EftTask_MakeGroup(task, SE_REPEAT_MAX, sizeof(SeRepeatWork));
 }
 
 void SeRepeatMain_Term(EftTask *task) {
@@ -97,10 +97,10 @@ void SeRepeat_Update(EftTask *task) {
     }
     work->time++;
     if (work->num >= work->param.num) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void SeRepeat_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }

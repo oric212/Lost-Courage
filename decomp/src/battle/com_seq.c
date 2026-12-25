@@ -23,11 +23,11 @@ typedef struct {
     s32 unkC;
 } ComGauge;
 
-s32 func_001FA3A8(s32 motion); /* its flags */
-ComGauge *func_00202E80(ComChara *chara);
+s32 Motion_GetFlags(s32 motion); /* its flags */
+ComGauge *Fighter_GetGauge(ComChara *chara);
 s32 func_00203B88(ComChara *chara);
-f32 func_00207EE8(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 arg2);
+f32 Side_GetHeight(s32 side);
+void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 s32 func_0020A658(s32 side);
 s32 func_0023F430(ComChara *chara);
 s32 func_00241718(ComChara *chara, s32 arg1);
@@ -216,7 +216,7 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 0;
     case 2:
-        if (state->target.dist < func_00207EE8(com->side) * (value * 0.1f)) {
+        if (state->target.dist < Side_GetHeight(com->side) * (value * 0.1f)) {
             return 1;
         }
         return 0;
@@ -270,7 +270,7 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 0;
     case 13:
-        if (func_00202E80(chara)->unkC < arg * 1000) {
+        if (Fighter_GetGauge(chara)->unkC < arg * 1000) {
             return 0;
         }
         return 1;
@@ -285,12 +285,12 @@ u8 Com_TestStep(ComWork *com, ComStep *step) {
         }
         return 0;
     case 16:
-        if (func_00202E80(chara)->unkC < func_00241718(chara, 2)) {
+        if (Fighter_GetGauge(chara)->unkC < func_00241718(chara, 2)) {
             return 0;
         }
         return 1;
     case 17:
-        if (func_00202E80(chara)->unkC < func_00241718(chara, 3)) {
+        if (Fighter_GetGauge(chara)->unkC < func_00241718(chara, 3)) {
             return 0;
         }
         return 1;
@@ -322,7 +322,7 @@ u8 Com_IsInterrupted(ComWork *com, u16 flags) {
         }
     }
     if (flags & 0x20) {
-        if (!(func_001FA3A8(Com_GetMotion(com)) & 0x100010)) {
+        if (!(Motion_GetFlags(Com_GetMotion(com)) & 0x100010)) {
             return 1;
         }
     }
@@ -354,7 +354,7 @@ u8 Com_IsHit(ComWork *com, u16 flags) {
         }
     }
     if (!(flags & 2)) {
-        if (func_001FA3A8(Com_GetMotion(com)) & 0x10) {
+        if (Motion_GetFlags(Com_GetMotion(com)) & 0x10) {
             return 1;
         }
     }
@@ -612,7 +612,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
     case 0xFB: {
         VuVec pos;
 
-        func_00208DE8(com->side, pos, 3);
+        Side_GetNodePos(com->side, pos, 3);
         Com_StartFind(com, pos, com->state.target.pos);
         Com_InitMove(com, id != 0xFA, 1);
         break;
@@ -623,7 +623,7 @@ u8 Com_StartNext(ComWork *com, s32 motion) {
         VuVec pos;
         VuVec to;
 
-        func_00208DE8(com->side, pos, 3);
+        Side_GetNodePos(com->side, pos, 3);
         sceVu0CopyVector(to, nodes->point[rand() % nodes->num]);
         Com_StartFind(com, pos, to);
         Com_InitMove(com, id != 0xFC, 0);

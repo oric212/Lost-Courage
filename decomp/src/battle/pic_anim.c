@@ -32,7 +32,7 @@
 #define PIC_GRID_4X4 2
 #define PIC_GRID_3X3 3
 
-f32 func_0030D3C0(f32 x); /* floorf */
+f32 floorf(f32 x); /* floorf */
 void *func_0032512C(void *dst, void *src, u32 size); /* memcpy */
 void func_00312A28(f32 *out, f32 *in, f32 min, f32 max); /* sceVu0ClampVector (guess) */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
@@ -43,7 +43,7 @@ s32 PicAnim_StretchPart(PicAnim *anim, PicPart *part); /* stretches a part's tim
 void PicTex_GetSize(f32 *out, TexEntry *tex, u8 idx); /* gets the size of a picture */
 void Pic_DrawQuad(VuVec *pos, f32 *stA, f32 *stB, u8 r, u8 g, u8 b, u8 a, s32 blend, s32 unused, u64 tex0, s32 z,
                    u8 isFront);
-void func_001F23B8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 shiftY, u32 width, u32 height, f32 dist,
+void Prim_DrawPicture(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 shiftY, u32 width, u32 height, f32 dist,
                    s32 unused, u32 scale, f32 left, f32 top, f32 right, f32 bottom, f32 angle, s32 unused2, s32 blend,
                    u8 isFront, TexEntry *tex);
 
@@ -469,7 +469,7 @@ void PicBank_SetScale(PicBank *bank, u8 idx, f32 scale) {
         rate = (part)->keys.end / (whole); \
         *(s32 *)&color[3] = 0; \
         angle = (part)->keys.angle[2]; \
-        PicPart_SetTime(part, angle, now, func_0030D3C0((time) * rate + 0.5f), color, size); \
+        PicPart_SetTime(part, angle, now, floorf((time) * rate + 0.5f), color, size); \
         (part)->loops = 0; \
     }
 
@@ -894,7 +894,7 @@ void PicPart_SetTime(PicPart *part, f32 angle, s32 now, s32 end, f32 *color, f32
         isLate = 1;
     }
     keys->start = 0.0f;
-    keys->middle = func_0030D3C0(end * 0.5f + 0.5f);
+    keys->middle = floorf(end * 0.5f + 0.5f);
     keys->end = end;
     COPY_VEC(keys->colorFrom, part->state.color)
     COPY_VEC(keys->color[0], part->state.color)
@@ -1026,7 +1026,7 @@ void PicState_DrawNear(PicState state, PicKeys keys, TexEntry *tex, s32 frame, f
         rect[2] = high;
         rect[3] = high;
     }
-    func_001F23B8((u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3], state.pos[0],
+    Prim_DrawPicture((u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3], state.pos[0],
                   state.pos[1], state.pos[2], 0.0f, 0.0f, size[0], size[1], dist, 0, state.scale << PIC_SCALE_SHIFT,
                   rect[0], rect[1], rect[2], rect[3], state.angle * PI / 180.0f, 0, state.blend, isFront,
                   &tex[state.tex]);
@@ -1157,7 +1157,7 @@ void PicState_DrawNear4(PicState state, PicKeys keys, TexEntry *tex, f32 scale, 
         };
 
         for (i = 0; i < 4; i++) {
-            func_001F23B8((u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3],
+            Prim_DrawPicture((u32)state.color[0], (u32)state.color[1], (u32)state.color[2], (u32)state.color[3],
                           state.pos[0], state.pos[1], state.pos[2], shift[i][0], shift[i][1], size[0], size[1], dist, 0,
                           state.scale << PIC_SCALE_SHIFT, st[i][0], st[i][1], st[i][2], st[i][3],
                           (i * 90.0f + state.angle) * PI / 180.0f, 0, state.blend, isFront, &tex[state.tex]);

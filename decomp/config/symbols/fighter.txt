@@ -1,4 +1,4 @@
-// The fighters in play (D_00387930: how many there are, 0x1550 bytes for each, a clock).
+// The fighters in play (gFighterSys: how many there are, 0x1550 bytes for each, a clock).
 Fighter_Clear = 0x001F5958; // type:func // guess
 Fighter_InitAll = 0x001F5A98; // type:func // guess
 Fighter_InitChanged = 0x001F5FD8; // type:func // guess
@@ -17,6 +17,6 @@ Fighter_PostUpdate = 0x001F7860; // type:func // guess
 func_001F7FE0 = 0x001F7FE0; // type:func
 func_001F8420 = 0x001F8420; // type:func
 func_001F86F8 = 0x001F86F8; // type:func
-func_001F8760 = 0x001F8760; // type:func
+Fighter_FillResult = 0x001F8760; // type:func // guess
 // The side of each fighter's controller (0x1538, 0x153C) is exchanged and back.
 Fighter_SwapSides = 0x001F9078; // type:func // guess

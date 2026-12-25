@@ -102,10 +102,10 @@ EftTask *Thrown_Create(ThrowParam *param); /* creates one */
 void Thrown_SetEvents(EftTask *thrown, s32 what);
 void Thrown_SetCanHit(EftTask *thrown, u8 isOn);
 void Thrown_SetAngles(EftTask *thrown, f32 *angles);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 f32 func_0020A068(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 
 extern VuMtx *D_00387A34; /* the camera */
 
@@ -195,7 +195,7 @@ void ShotDrop_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 }
 
 void ShotDrop_Throw(EftTask *task, s32 idx) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDropWork *work = task->work;
     ShotDropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -208,7 +208,7 @@ void ShotDrop_Throw(EftTask *task, s32 idx) {
     };
     {
         VuVec angles = { 1.5707963f, 0.0f, 0.0f, 1.0f };
-        f32 scale = func_00207EE8(func_0020B3D0(slot->req.side)) / THROW_HEIGHT;
+        f32 scale = Side_GetHeight(Side_GetOther(slot->req.side)) / THROW_HEIGHT;
 
         info.unk0[5] *= scale;
         info.unk0[6] *= scale;
@@ -238,7 +238,7 @@ void ShotDrop_UpdateThrow(EftTask *task) {
 
 void ShotDrop_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDropWork *work = task->work;
     ShotDropSlotWork *group = owner->work;
     ShotState *state;
@@ -254,7 +254,7 @@ void ShotDrop_Init(EftTask *task, void *param) {
 }
 
 void ShotDrop_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDropWork *work = task->work;
     ShotDropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -266,7 +266,7 @@ void ShotDrop_Term(EftTask *task) {
 }
 
 void ShotDrop_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDropWork *work = task->work;
     ShotDropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -291,7 +291,7 @@ void ShotDrop_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -302,19 +302,19 @@ void ShotDrop_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
                 Vec4_Copy(work->start, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
                 EftAim_GetDir(work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 task->state = 3;
@@ -325,12 +325,12 @@ void ShotDrop_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4: {
-            s32 other = func_0020B3D0(slot->req.side);
+            s32 other = Side_GetOther(slot->req.side);
             VuVec diff;
             VuVec center;
             VuVec eye;
 
-            func_00208DE8(other, center, NODE_CENTER);
+            Side_GetNodePos(other, center, NODE_CENTER);
             Vec4_Copy(eye, D_00387A34[7][3]);
             Vec3_Sub(diff, eye, center);
             Vec3_Normalize(diff, diff);
@@ -367,7 +367,7 @@ void ShotDrop_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         if (work->flags & FLAG_CAMERA) {
             EftCam_Stop();
@@ -399,7 +399,7 @@ void ShotDrop_PostUpdate(EftTask *task) {
 }
 
 void ShotDrop_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDropWork *work = task->work;
     ShotDropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -408,7 +408,7 @@ void ShotDrop_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotDrop_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotDrop_Draw(EftTask *task) {
@@ -428,11 +428,11 @@ void ShotDropSlot_Init(EftTask *task, void *param) {
     group->modelFile = BtlScene_GetPackEntry(slot->file, MODEL_FILE);
     group->texFile = BtlScene_GetPackEntry(slot->file, TEX_FILE);
     ShotFx_Load(slot, &group->fx);
-    func_001F3DC8(group->tex, group->texFile);
+    TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
     func_001EC370(group->model, 0);
-    func_001F3048(task, 2, sizeof(ShotDropWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotDropWork));
 }
 
 void ShotDropSlot_Term(EftTask *task) {

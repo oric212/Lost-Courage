@@ -46,7 +46,7 @@ void DemoSlotA_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(0, 0, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -75,7 +75,7 @@ void DemoShotA_Term(EftTask *task) {
 }
 
 void DemoShotA_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotA_Reset(EftTask *task) {
@@ -116,7 +116,7 @@ void DemoSlotB_Init(EftTask *task, void *param) {
         def->node[4] = 23;
         def->node[5] = 23;
         ShotFile_Set(0, 0, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -145,7 +145,7 @@ void DemoShotB_Term(EftTask *task) {
 }
 
 void DemoShotB_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotB_Reset(EftTask *task) {
@@ -187,7 +187,7 @@ void DemoSlotC_Init(EftTask *task, void *param) {
         def->node[4] = 17;
         def->node[5] = 17;
         ShotFile_Set(1, 1, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -216,7 +216,7 @@ void DemoShotC_Term(EftTask *task) {
 }
 
 void DemoShotC_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotC_Reset(EftTask *task) {
@@ -258,7 +258,7 @@ void DemoSlotD_Init(EftTask *task, void *param) {
         def->node[4] = 45;
         def->node[5] = 45;
         ShotFile_Set(0, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -288,7 +288,7 @@ void DemoShotD_Term(EftTask *task) {
 }
 
 void DemoShotD_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotD_Reset(EftTask *task) {
@@ -323,7 +323,7 @@ void DemoSlotE_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(0, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -353,7 +353,7 @@ void DemoShotE_Term(EftTask *task) {
 }
 
 void DemoShotE_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotE_Reset(EftTask *task) {
@@ -388,7 +388,7 @@ void DemoSlotF_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(1, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -418,7 +418,7 @@ void DemoShotF_Term(EftTask *task) {
 }
 
 void DemoShotF_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotF_Reset(EftTask *task) {
@@ -453,7 +453,7 @@ void DemoSlotG_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(0, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -483,7 +483,7 @@ void DemoShotG_Term(EftTask *task) {
 }
 
 void DemoShotG_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotG_Reset(EftTask *task) {
@@ -522,7 +522,7 @@ void DemoSlotH_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(1, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -552,7 +552,7 @@ void DemoShotH_Term(EftTask *task) {
 }
 
 void DemoShotH_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotH_Reset(EftTask *task) {
@@ -587,7 +587,7 @@ void DemoSlotI_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(1, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -617,7 +617,7 @@ void DemoShotI_Term(EftTask *task) {
 }
 
 void DemoShotI_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotI_Reset(EftTask *task) {
@@ -652,7 +652,7 @@ void DemoSlotJ_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(0, 2, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -682,7 +682,7 @@ void DemoShotJ_Term(EftTask *task) {
 }
 
 void DemoShotJ_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotJ_Reset(EftTask *task) {
@@ -717,7 +717,7 @@ void DemoSlotK_Init(EftTask *task, void *param) {
         def->frame[4] = -1;
         def->frame[5] = -1;
         ShotFile_Set(0, 4, pack);
-        func_001F3048(task, 1, 0);
+        EftTask_MakeGroup(task, 1, 0);
     }
 }
 
@@ -747,7 +747,7 @@ void DemoShotK_Term(EftTask *task) {
 }
 
 void DemoShotK_Update(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void DemoShotK_Reset(EftTask *task) {

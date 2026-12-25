@@ -13,7 +13,7 @@
  * (eft_sets.c), and nothing calls LimbSwarm_Begin.
  */
 
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 
 #define LIMB_TASK_MAX 3
 #define LIMB_NUM 10
@@ -142,10 +142,10 @@ s32 Swarm_SetDir(EftTask *task, f32 *dir);
 s32 Swarm_SetTex(EftTask *task, EmitTexSet *tex, s32 image, s32 clut);
 s32 Swarm_SetLeaves(EftTask *task, u8 isOn);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 s32 func_00207FC0(s32 side); /* the aura's colour */
 void func_002088F0(s32 side, f32 *angles);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 
 void LimbSwarmMain_Update(EftTask *task);
 void LimbSwarmMain_Init(EftTask *task, void *param);
@@ -200,10 +200,10 @@ void LimbSwarmMain_Init(EftTask *task, void *param) {
     files = &gLimbSwarm->files;
     files->desc = &gLimbSwarmDesc;
     files->desc = (LimbSwarmDesc *)BtlScene_GetCommonEntry(0x114);
-    func_001F3FD8(&files->tex, BtlScene_GetCommonEntry(0x115));
+    TexSet_Read16(&files->tex, BtlScene_GetCommonEntry(0x115));
     files->look = (LimbSwarmLook *)BtlScene_GetCommonEntry(0x116);
     files->color = (LimbSwarmColor *)BtlScene_GetCommonEntry(0x113);
-    gLimbSwarm->group = func_001F3048(task, LIMB_TASK_MAX, sizeof(LimbSwarmWork));
+    gLimbSwarm->group = EftTask_MakeGroup(task, LIMB_TASK_MAX, sizeof(LimbSwarmWork));
 }
 
 void LimbSwarmMain_Update(EftTask *task) {
@@ -249,12 +249,12 @@ void LimbSwarm_Init(EftTask *task, void *arg) {
     work->look = files->look;
     work->colors = &files->color[work->color];
     work->side = param->side;
-    work->scale = func_00207EE8(param->side) / 19.35f;
+    work->scale = Side_GetHeight(param->side) / 19.35f;
     work->first = NULL;
     work->last = NULL;
     for (i = 0; i < LIMB_KIND_NUM; i++) {
         for (j = 0; j < LIMB_EACH_NUM; j++) {
-            func_00208DE8(param->side, work->pos[i][j], NODE_CENTER);
+            Side_GetNodePos(param->side, work->pos[i][j], NODE_CENTER);
         }
     }
     Vec4_Set(work->dir, 0.0f, 0.0f, 1.0f, 1.0f);
@@ -301,7 +301,7 @@ void LimbSwarm_Update(EftTask *task) {
     }
     if (work->flags & LIMB_OVER) {
         LimbSlot_Free(task, work->side);
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -318,7 +318,7 @@ void LimbSwarm_Reset(EftTask *task) {
 
     LimbSwarm_StopSwarms(task);
     LimbSlot_Free(task, work->side);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void LimbSwarm_Term(EftTask *task) {
@@ -395,8 +395,8 @@ void Limb_GetPlace(Limb *limb, f32 *out, s32 side) {
     VuVec step;
     VuVec move;
 
-    func_00208DE8(side, from, limb->from);
-    func_00208DE8(side, to, limb->to);
+    Side_GetNodePos(side, from, limb->from);
+    Side_GetNodePos(side, to, limb->to);
     Vec3_Sub(step, to, from);
     Vec3_Div(step, step, limb->num);
     Vec3_Scale(move, step, Rand_FloatRange(0.0f, limb->num));
@@ -648,7 +648,7 @@ void LimbSwarm_Begin(s32 side, s32 color) {
         param.color = 2;
     }
     param.desc = files->desc;
-    newSlot = LimbSlot_New(func_001F3398(gLimbSwarm->group, &gLimbSwarmClass, &param), side);
+    newSlot = LimbSlot_New(EftTask_Add(gLimbSwarm->group, &gLimbSwarmClass, &param), side);
     if (newSlot != NULL) {
         LimbSlot_Add(&gLimbSwarm->first, &gLimbSwarm->last, newSlot);
     }

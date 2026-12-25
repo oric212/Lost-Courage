@@ -111,26 +111,26 @@ typedef struct {
 extern BattleView *D_00387A38;
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
-void func_001FCD80(Fighter *fighter);
-s32 func_00207C08(Fighter *fighter, s32 button);
-s32 func_00207C30(Fighter *fighter, s32 button);
+void FighterView_EndFlight(Fighter *fighter);
+s32 FighterPad_IsPressed(Fighter *fighter, s32 button);
+s32 FighterPad_IsHeld(Fighter *fighter, s32 button);
 f32 func_00207E70(Fighter *fighter);
 f32 func_00207E78(Fighter *fighter);
 f32 func_00207E80(Fighter *fighter);
-f32 func_00207EE8(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_002107B0(Fighter *fighter, f32 *pos); /* of the other fighter */
-void func_00210920(Fighter *fighter, f32 *way);
-f32 func_00210A20(Fighter *fighter); /* how far away the other one is */
+void Fighter_GetWayToOther(Fighter *fighter, f32 *way);
+f32 Fighter_GetOtherDist(Fighter *fighter); /* how far away the other one is */
 f32 func_00210C40(Fighter *fighter);
-f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
+f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
 s32 func_00211360(Fighter *fighter, s32 word, s32 bit);
 f32 func_00273048(void); /* the lowest place of the stage */
-f32 func_0029DFD0(f32 *v); /* length */
+f32 Vec_Length(f32 *v); /* length */
 void func_0029E130(f32 *out, f32 *in, f32 angle); /* turns it up or down (guess) */
 void func_0029E208(f32 *out, f32 *in, f32 angle); /* turns it sideways (guess) */
-f32 func_0030D580(f32 x); /* tangent (guess) */
-f32 func_0030D610(f32 x); /* arc sine */
+f32 tanf(f32 x); /* tangent (guess) */
+f32 asinf(f32 x); /* arc sine */
 void func_00210868(Fighter *fighter, f32 *angle); /* of the other fighter */
 f32 func_00210D50(Fighter *fighter);              /* size of the other fighter */
 void func_00210F30(Fighter *fighter, f32 *pos, s32 node); /* of the other fighter */
@@ -178,7 +178,7 @@ static inline f32 GetFall(f32 x, f32 min, f32 max) {
 
 /* The way from the fighter to the camera, before it is turned. */
 void FighterView_GetWay(Fighter *fighter, f32 *way, s32 kind) {
-    f32 dist = func_00207EE8(fighter->side) * 0.5f + 1.0f;
+    f32 dist = Side_GetHeight(fighter->side) * 0.5f + 1.0f;
 
     if (dist < 10.0f) {
         dist = 10.0f;
@@ -209,7 +209,7 @@ void FighterView_GetWay(Fighter *fighter, f32 *way, s32 kind) {
 
 /* How far it looks down. */
 f32 FighterView_GetPitch(Fighter *fighter, s32 kind) {
-    f32 size = func_00207EE8(fighter->side);
+    f32 size = Side_GetHeight(fighter->side);
     f32 pitch = 0.0f;
 
     switch (kind) {
@@ -233,7 +233,7 @@ f32 func_001FA588(Fighter *fighter, f32 *from, f32 *to) {
 
     if (!(gBattle->flags & BATTLE_FLAGS_NO_TIME)) {
         sceVu0SubVector(way, to, from);
-        rate = func_0029DFD0(way) / func_00207EE8(fighter->side) * 0.2f + 0.2f;
+        rate = Vec_Length(way) / Side_GetHeight(fighter->side) * 0.2f + 0.2f;
         if (rate > 1.0f) {
             rate = 1.0f;
         }
@@ -262,13 +262,13 @@ f32 func_001FA620(Fighter *fighter, f32 *from, f32 *to) {
             view->rate = rate;
         }
     }
-    if (func_00211310(fighter, 14, 0x400)) {
+    if (Fighter_IsBit(fighter, 14, 0x400)) {
         view->rate = 0.3f;
     }
-    if (func_00211310(fighter, 14, 0x200)) {
+    if (Fighter_IsBit(fighter, 14, 0x200)) {
         view->rate = 0.25f;
     }
-    if (func_00211310(fighter, 14, 0x400)) {
+    if (Fighter_IsBit(fighter, 14, 0x400)) {
         view->rate = 0.2f;
     }
     return view->rate;
@@ -284,8 +284,8 @@ f32 FighterView_UpdateHeight(Fighter *fighter) {
     if (!fighter->unk208) {
         return 0.0f;
     }
-    if (func_00211310(fighter, 0, 2)) {
-        view->phase = func_002111E8(view->phase + 0.0418879f);
+    if (Fighter_IsBit(fighter, 0, 2)) {
+        view->phase = Angle_Wrap(view->phase + 0.0418879f);
     } else {
         if (view->phase > HALF_PI) {
             view->phase = PI - view->phase;
@@ -328,12 +328,12 @@ void func_001FA858(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     }
     if (view->fromNode >= 0) {
         if (view->fromNode & OTHER_SIDE) {
-            side = func_00210DD8(fighter);
+            side = Fighter_GetOtherSide(fighter);
             isOther = 1;
         } else {
             side = fighter->side;
         }
-        func_00208DE8(side, view->from, view->fromNode & ~OTHER_SIDE);
+        Side_GetNodePos(side, view->from, view->fromNode & ~OTHER_SIDE);
         isSet = 1;
     }
     if (view->fromNodeEnd >= 0) {
@@ -344,22 +344,22 @@ void func_001FA858(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
 
             if (view->fromNodeEnd & OTHER_SIDE) {
                 isOther = 1;
-                side = func_00210DD8(fighter);
+                side = Fighter_GetOtherSide(fighter);
             } else {
                 side = fighter->side;
             }
-            func_00208DE8(side, end, view->fromNodeEnd & ~OTHER_SIDE);
+            Side_GetNodePos(side, end, view->fromNodeEnd & ~OTHER_SIDE);
             sceVu0SubVector(view->fromWay, end, view->from);
         }
         isSet = 1;
     }
     if (view->aimNode >= 0) {
         if (view->aimNode & OTHER_SIDE) {
-            side = func_00210DD8(fighter);
+            side = Fighter_GetOtherSide(fighter);
         } else {
             side = fighter->side;
         }
-        func_00208DE8(side, view->aim, view->aimNode & ~OTHER_SIDE);
+        Side_GetNodePos(side, view->aim, view->aimNode & ~OTHER_SIDE);
     }
     if (view->aimNodeEnd >= 0) {
         if (view->aimNode == view->aimNodeEnd) {
@@ -368,17 +368,17 @@ void func_001FA858(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
             VuVec end;
 
             if (view->aimNodeEnd & OTHER_SIDE) {
-                side = func_00210DD8(fighter);
+                side = Fighter_GetOtherSide(fighter);
             } else {
                 side = fighter->side;
             }
-            func_00208DE8(side, end, view->aimNodeEnd & ~OTHER_SIDE);
+            Side_GetNodePos(side, end, view->aimNodeEnd & ~OTHER_SIDE);
             sceVu0SubVector(view->aimWay, end, view->aim);
         }
     }
     if (isSet) {
         if (isOther) {
-            sceVu0CopyVector(view->look, func_00211288(func_00210DD8(fighter))->chara->body.sphere->pos);
+            sceVu0CopyVector(view->look, Fighter_Get(Fighter_GetOtherSide(fighter))->chara->body.sphere->pos);
         } else {
             sceVu0CopyVector(view->look, fighter->chara->body.sphere->pos);
         }
@@ -400,7 +400,7 @@ void func_001FA858(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     sceVu0SubVector(pos, pos, dir);
     angle[0] = angle[1] = angle[2] = angle[3] = 0.0f;
     sceVu0SubVector(dir, aim, pos);
-    len = func_0029DFD0(dir);
+    len = Vec_Length(dir);
     if (len > 0.001f) {
         sceVu0ScaleVector(dir, dir, 1.0f / len);
         if (dir[0] > 1.0f) {
@@ -421,28 +421,28 @@ void func_001FA858(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
         if (dir[2] < -1.0f) {
             dir[2] = -1.0f;
         }
-        angle[0] = func_0030D610(-dir[1]);
+        angle[0] = asinf(-dir[1]);
         angle[1] = atan2f(dir[0], dir[2]);
     }
     if (view->flags & 2) {
-        func_002113C0(fighter, 14, 0x40, 1);
+        Fighter_SetBit(fighter, 14, 0x40, 1);
     }
     if (view->flags & 0x10) {
-        func_002113C0(fighter, 14, 0x400, 1);
+        Fighter_SetBit(fighter, 14, 0x400, 1);
     }
     if (view->flags & 0x40) {
-        func_002113C0(fighter, 14, 0x800, 1);
+        Fighter_SetBit(fighter, 14, 0x800, 1);
     }
     if (view->time > 0) {
         view->time--;
         if (view->time == 0 && !(view->flags & 0x80)) {
             if (view->flags & 4) {
-                func_002113C0(fighter, 14, 0x80, 1);
+                Fighter_SetBit(fighter, 14, 0x80, 1);
             }
-            func_001FCD80(fighter);
+            FighterView_EndFlight(fighter);
         }
     }
-    func_002113C0(fighter, 14, 0x2000, 1);
+    Fighter_SetBit(fighter, 14, 0x2000, 1);
 }
 
 /* The camera without regard to the other fighter. */
@@ -451,14 +451,14 @@ void func_001FADF8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     VuVec center;
     VuVec way;
     VuVec head;
-    f32 size = func_00207EE8(fighter->side);
+    f32 size = Side_GetHeight(fighter->side);
     f32 low;
     f32 pitch;
     f32 yaw;
     f32 scale;
 
-    sceVu0CopyVector(center, func_002112C8(fighter)->pos);
-    low = func_00273048() + func_00207EE8(fighter->side) * 0.5f;
+    sceVu0CopyVector(center, Fighter_GetBody(fighter)->pos);
+    low = func_00273048() + Side_GetHeight(fighter->side) * 0.5f;
     if (center[1] > low) {
         center[1] = low;
     }
@@ -490,14 +490,14 @@ void func_001FADF8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
  * `zoom` differs: the original multiplies by its 1.0, ours drops that; so do the numbers of some float registers.
  */
 #ifdef NON_MATCHING
-void func_001FAFD8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
+void FighterView_GetBoth(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     FighterView *view = VIEW(fighter);
     VuVec center;
     VuVec other;
     VuVec diff;
     VuVec dir;
     VuVec way;
-    f32 size = func_00207EE8(fighter->side);
+    f32 size = Side_GetHeight(fighter->side);
     f32 low;
     f32 pitch;
     f32 yaw;
@@ -515,8 +515,8 @@ void func_001FAFD8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     f32 side;
     f32 swing;
 
-    sceVu0CopyVector(center, func_002112C8(fighter)->pos);
-    low = func_00273048() + func_00207EE8(fighter->side) * 0.5f;
+    sceVu0CopyVector(center, Fighter_GetBody(fighter)->pos);
+    low = func_00273048() + Side_GetHeight(fighter->side) * 0.5f;
     if (center[1] > low) {
         center[1] = low;
     }
@@ -536,13 +536,13 @@ void func_001FAFD8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     pitch = FighterView_GetPitch(fighter, view->kind);
     yaw = view->yaw;
     oldYaw = yaw;
-    dist = func_0029DFD0(diff);
+    dist = Vec_Length(diff);
     GET_RATE(rate, dist, 0.0f, 100.0f)
     EASE(rate);
     rate = rate * 0.2f + 0.8f;
     sceVu0ScaleVector(way, way, rate);
     sceVu0ScaleVector(target, target, 1.0f - (1.0f - rate) * 0.5f);
-    up = -func_0030D610(dir[1]) / (PI * 0.35f);
+    up = -asinf(dir[1]) / (PI * 0.35f);
     if (up > 1.0f) {
         up = 1.0f;
     }
@@ -585,7 +585,7 @@ void func_001FAFD8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     half *= 0.7f;
     zoom = half * zoom;
     half = max - half;
-    side = atanf(func_0030D580(zoom) * (wayDist / dist));
+    side = atanf(tanf(zoom) * (wayDist / dist));
     swing = view->swing / max;
     zoom += side * half / max;
     func_0029E208(way, way, zoom * swing);
@@ -593,7 +593,7 @@ void func_001FAFD8(Fighter *fighter, f32 *pos, f32 *angle, f32 *target) {
     zoom *= 0.5f;
     zoom *= swing;
     view->turn = zoom;
-    yaw = func_002111E8(yaw - zoom);
+    yaw = Angle_Wrap(yaw - zoom);
     target[0] += center[0];
     target[1] += center[1];
     target[2] += center[2];
@@ -628,7 +628,7 @@ __asm__(".section .lit4\n"
         ".globl D_00385804\nD_00385804: .word 0x3F333333\n"
         ".globl D_00385808\nD_00385808: .word 0x3FC90FDA\n"
         ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/fighter_view", func_001FAFD8);
+INCLUDE_ASM("asm/nonmatchings/battle/fighter_view", FighterView_GetBoth);
 #endif
 
 /* Moves a place back that lies in front of the fighter, seen along the angles (guess). */
@@ -639,8 +639,8 @@ void func_001FB568(Fighter *fighter, f32 *pos, f32 *angle) {
     f32 size;
     f32 dist;
 
-    func_00208DE8(fighter->side, node, 0x30);
-    size = func_00207EE8(fighter->side) * 0.15f;
+    Side_GetNodePos(fighter->side, node, 0x30);
+    size = Side_GetHeight(fighter->side) * 0.15f;
     dir[0] = sinf(angle[1]);
     dir[1] = 0.0f;
     dir[2] = cosf(angle[1]);
@@ -671,15 +671,15 @@ void func_001FB6A0(Fighter *fighter, f32 *angle) {
     f32 rate;
 
     sceVu0CopyVector(eye, view->eye);
-    sceVu0CopyVector(center, func_002112C8(fighter)->pos);
+    sceVu0CopyVector(center, Fighter_GetBody(fighter)->pos);
     func_002107B0(fighter, other);
     sceVu0SubVector(diff, other, eye);
     yaw = atan2f(diff[0], diff[2]);
-    rate = GetFall(func_00210A20(fighter), 50.0f, 1000.0f);
+    rate = GetFall(Fighter_GetOtherDist(fighter), 50.0f, 1000.0f);
     EASE(rate);
     rate *= 1.0f - view->unkA4;
     if (rate > 0.0f) {
-        angle[1] = func_002111E8(angle[1] + func_002111E8(yaw - angle[1]) * rate);
+        angle[1] = Angle_Wrap(angle[1] + Angle_Wrap(yaw - angle[1]) * rate);
     }
 }
 
@@ -690,7 +690,7 @@ f32 func_001FB810(Fighter *fighter) {
 
 /* Moves the camera's angles and distance. */
 void func_001FB830(Fighter *fighter) {
-    switch (func_001FA390(fighter)) {
+    switch (Fighter_GetMotion(fighter)) {
     case 307:
     case 341:
     case 375:
@@ -702,18 +702,18 @@ void func_001FB830(Fighter *fighter) {
     if (gBattle->flags & BATTLE_FLAGS_NO_TIME) {
         return;
     }
-    if (func_00211310(fighter, 0, 1)) {
+    if (Fighter_IsBit(fighter, 0, 1)) {
         VuVec way;
         f32 turn;
 
-        func_00210920(fighter, way);
-        turn = func_002111E8(atan2f(way[0], way[2]) - VIEW(fighter)->yaw);
-        if (!func_00211310(fighter, 14, 0x40)) {
+        Fighter_GetWayToOther(fighter, way);
+        turn = Angle_Wrap(atan2f(way[0], way[2]) - VIEW(fighter)->yaw);
+        if (!Fighter_IsBit(fighter, 14, 0x40)) {
             turn *= 0.25f;
         }
-        VIEW(fighter)->yaw = func_002111E8(VIEW(fighter)->yaw + turn);
+        VIEW(fighter)->yaw = Angle_Wrap(VIEW(fighter)->yaw + turn);
         VIEW(fighter)->yawStep = turn;
-        if (func_00211310(fighter, 9, 0x1000)) {
+        if (Fighter_IsBit(fighter, 9, 0x1000)) {
             VIEW(fighter)->dist = 0.0f;
         } else {
             s32 isSteered = 0;
@@ -733,11 +733,11 @@ void func_001FB830(Fighter *fighter) {
                     VIEW(fighter)->swing = -limit;
                 }
             }
-            if (func_00207C30(fighter, 22)) {
+            if (FighterPad_IsHeld(fighter, 22)) {
                 VIEW(fighter)->swing = -limit;
                 isSteered = 1;
             }
-            if (func_00207C30(fighter, 23)) {
+            if (FighterPad_IsHeld(fighter, 23)) {
                 VIEW(fighter)->swing = limit;
                 isSteered = 1;
             }
@@ -758,11 +758,11 @@ void func_001FB830(Fighter *fighter) {
                         step = -0.052359875f;
                     }
                 }
-                dist = func_00210A20(fighter);
+                dist = Fighter_GetOtherDist(fighter);
                 if (D_00387A38[fighter->unk1538].unk2C4 > 0.6f || dist > 40.0f) {
-                    func_002113C0(fighter, 9, 0x2000, 0);
+                    Fighter_SetBit(fighter, 9, 0x2000, 0);
                 }
-                if (!func_00211310(fighter, 9, 0x2000) && fabsf(VIEW(fighter)->swing + step) > limit &&
+                if (!Fighter_IsBit(fighter, 9, 0x2000) && fabsf(VIEW(fighter)->swing + step) > limit &&
                     D_00387A38[fighter->unk1538].unk2C4 < 0.4f && dist < 40.0f) {
                     if (VIEW(fighter)->swing > 0.0f) {
                         VIEW(fighter)->swing = -limit;
@@ -770,26 +770,26 @@ void func_001FB830(Fighter *fighter) {
                         VIEW(fighter)->swing = limit;
                     }
                     step = 0.0f;
-                    func_002113C0(fighter, 9, 0x2000, 1);
+                    Fighter_SetBit(fighter, 9, 0x2000, 1);
                 }
             } else {
-                func_002113C0(fighter, 9, 0x2000, 0);
+                Fighter_SetBit(fighter, 9, 0x2000, 0);
             }
             if (isSteered) {
-                func_002113C0(fighter, 9, 0x2000, 1);
+                Fighter_SetBit(fighter, 9, 0x2000, 1);
             }
-            if (func_00211310(fighter, 9, 0xE00)) {
+            if (Fighter_IsBit(fighter, 9, 0xE00)) {
                 f32 pull = (limit - fabsf(VIEW(fighter)->swing)) * 0.5f;
 
                 max = PI * 0.1f;
-                if (func_00211310(fighter, 14, 0x40)) {
+                if (Fighter_IsBit(fighter, 14, 0x40)) {
                     pull = limit * 2.0f;
                     max = pull;
                 }
-                if (func_00211310(fighter, 9, 0x200) && VIEW(fighter)->swing < 0.0f) {
+                if (Fighter_IsBit(fighter, 9, 0x200) && VIEW(fighter)->swing < 0.0f) {
                     pull = -pull;
                 }
-                if (func_00211310(fighter, 9, 0x400)) {
+                if (Fighter_IsBit(fighter, 9, 0x400)) {
                     pull = -pull;
                 }
                 if (pull > max) {
@@ -824,13 +824,13 @@ void func_001FB830(Fighter *fighter) {
         f32 zoom = 0.0f;
         f32 turn = 0.0f;
 
-        if (func_00211310(fighter, 9, 0x80000)) {
-            if (func_00207C30(fighter, 22) || func_00207C30(fighter, 23)) {
+        if (Fighter_IsBit(fighter, 9, 0x80000)) {
+            if (FighterPad_IsHeld(fighter, 22) || FighterPad_IsHeld(fighter, 23)) {
                 turn = func_00207E70(fighter) * 0.033333333f * 2.0f;
-            } else if (func_00207C30(fighter, 8)) {
+            } else if (FighterPad_IsHeld(fighter, 8)) {
                 turn = func_00207E80(fighter) * 0.033333333f;
             }
-            if (func_00207C30(fighter, 20) || func_00207C30(fighter, 21)) {
+            if (FighterPad_IsHeld(fighter, 20) || FighterPad_IsHeld(fighter, 21)) {
                 zoom = func_00207E78(fighter) * 0.033333333f;
             }
         }
@@ -839,7 +839,7 @@ void func_001FB830(Fighter *fighter) {
         } else {
             VIEW(fighter)->yawStep += (turn - VIEW(fighter)->yawStep) * 0.5f;
         }
-        VIEW(fighter)->yaw = func_002111E8(VIEW(fighter)->yaw + VIEW(fighter)->yawStep);
+        VIEW(fighter)->yaw = Angle_Wrap(VIEW(fighter)->yaw + VIEW(fighter)->yawStep);
         if (VIEW(fighter)->yawRest > 0.33333333f) {
             VIEW(fighter)->yaw += 0.33333333f;
             VIEW(fighter)->yawRest -= 0.33333333f;
@@ -859,14 +859,14 @@ void func_001FB830(Fighter *fighter) {
             VIEW(fighter)->dist = 0.0f;
         }
     }
-    if (func_00207C08(fighter, 32)) {
+    if (FighterPad_IsPressed(fighter, 32)) {
         VIEW(fighter)->kind++;
         VIEW(fighter)->kind %= 3;
     }
 }
 
 /* Shakes the fighter's camera. */
-void func_001FBE80(Fighter *fighter, f32 power, f32 time) {
+void FighterView_Shake(Fighter *fighter, f32 power, f32 time) {
     if (VIEW(fighter)->canShake) {
         func_0025C228(VIEW(fighter)->shake, power, time);
     }
@@ -874,22 +874,22 @@ void func_001FBE80(Fighter *fighter, f32 power, f32 time) {
 
 /* Passes on what the fighter's bits ask of the screen. */
 void func_001FBEB0(Fighter *fighter) {
-    if (func_00211310(fighter, 14, 1)) {
+    if (Fighter_IsBit(fighter, 14, 1)) {
         func_0025AC40();
     }
-    if (func_00211310(fighter, 14, 2)) {
+    if (Fighter_IsBit(fighter, 14, 2)) {
         func_0025AE48(fighter->side);
     }
-    if (func_00211310(fighter, 14, 4)) {
+    if (Fighter_IsBit(fighter, 14, 4)) {
         func_0025AEB8(fighter->side);
     }
-    if (func_00211310(fighter, 14, 8)) {
+    if (Fighter_IsBit(fighter, 14, 8)) {
         func_0025AF28(fighter->side);
     }
 }
 
 /* Moves the camera: where it should be, the shaking, the border of the stage, and a slow approach to that place. */
-void func_001FBF58(Fighter *fighter) {
+void FighterView_Update(Fighter *fighter) {
     FighterView *view = VIEW(fighter);
     VuVec pos;
     VuVec angle;
@@ -904,14 +904,14 @@ void func_001FBF58(Fighter *fighter) {
     f32 len;
     f32 rate;
 
-    if (func_00211310(fighter, 14, 0x20)) {
+    if (Fighter_IsBit(fighter, 14, 0x20)) {
         sceVu0CopyVector(pos, VIEW(fighter)->pos);
         sceVu0CopyVector(angle, VIEW(fighter)->angle);
         sceVu0CopyVector(target, VIEW(fighter)->target);
     } else if (view->time > 0 || (view->flags & VIEW_FLAG_80)) {
         func_001FA858(fighter, pos, angle, target);
-    } else if (func_00211310(fighter, 0, 1)) {
-        func_001FAFD8(fighter, pos, angle, target);
+    } else if (Fighter_IsBit(fighter, 0, 1)) {
+        FighterView_GetBoth(fighter, pos, angle, target);
         isBehind = 1;
         isTurned = 1;
     } else {
@@ -938,7 +938,7 @@ void func_001FBF58(Fighter *fighter) {
         target[0] *= scale;
         target[2] *= scale;
     }
-    isSlow = !func_00211310(fighter, 14, 0x40);
+    isSlow = !Fighter_IsBit(fighter, 14, 0x40);
     if (func_00211328(fighter, 14, 0x80)) {
         isSlow = 0;
     }
@@ -967,9 +967,9 @@ void func_001FBF58(Fighter *fighter) {
     if (isSlow) {
         VuVec turn;
 
-        turn[0] = func_002111E8(angle[0] - view->angle[0]);
-        turn[1] = func_002111E8(angle[1] - view->angle[1]);
-        turn[2] = func_002111E8(angle[2] - view->angle[2]);
+        turn[0] = Angle_Wrap(angle[0] - view->angle[0]);
+        turn[1] = Angle_Wrap(angle[1] - view->angle[1]);
+        turn[2] = Angle_Wrap(angle[2] - view->angle[2]);
         sceVu0ScaleVector(turn, turn, rate);
         sceVu0AddVector(view->angle, view->angle, turn);
         func_00211220(view->angle, view->angle);
@@ -986,7 +986,7 @@ void func_001FBF58(Fighter *fighter) {
 }
 
 /* Starts a flight: places, angles and distance at its start, each with the way to its end. */
-void func_001FC3B0(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lookWay, f32 *aim, f32 *aimWay,
+void FighterView_StartFlight(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lookWay, f32 *aim, f32 *aimWay,
                    s32 fromNode, s32 fromNodeEnd, s32 aimNode, s32 aimNodeEnd, f32 yaw, f32 yawWay, f32 pitch,
                    f32 pitchWay, f32 dist, f32 distWay, s32 time, s32 flags) {
     FighterView *view = VIEW(fighter);
@@ -1011,10 +1011,10 @@ void func_001FC3B0(Fighter *fighter, f32 *from, f32 *fromWay, f32 *look, f32 *lo
     view->timeMax = time;
     view->flags = flags;
     if (flags & VIEW_FLAG_1) {
-        func_002113C0(fighter, 14, 0x40, 1);
+        Fighter_SetBit(fighter, 14, 0x40, 1);
     }
     if (flags & VIEW_FLAG_8) {
-        func_002113C0(fighter, 14, 0x400, 1);
+        Fighter_SetBit(fighter, 14, 0x400, 1);
     }
 }
 
@@ -1056,7 +1056,7 @@ void func_001FC5A0(Fighter *fighter, f32 *fromWay, f32 *lookWay, f32 *aimWay, f3
         yaw = view->angle[1];
         sceVu0CopyVector(look, VIEW(fighter)->target);
         sceVu0SubVector(dir, VIEW(fighter)->target, VIEW(fighter)->pos);
-        dist = func_0029DFD0(dir);
+        dist = Vec_Length(dir);
         dir[0] = cosf(-pitch) * sinf(yaw);
         dir[1] = sinf(-pitch);
         dir[2] = cosf(-pitch) * cosf(yaw);
@@ -1065,7 +1065,7 @@ void func_001FC5A0(Fighter *fighter, f32 *fromWay, f32 *lookWay, f32 *aimWay, f3
         sceVu0CopyVector(aim, from);
     }
     flags &= ~(VIEW_FLAG_1 | VIEW_FLAG_8);
-    func_001FC3B0(fighter, from, fromWay, look, lookWay, aim, aimWay, fromNode, fromNodeEnd,
+    FighterView_StartFlight(fighter, from, fromWay, look, lookWay, aim, aimWay, fromNode, fromNodeEnd,
                   aimNode, aimNodeEnd, yaw, yawWay, pitch, pitchWay, dist, distWay, time, flags);
 }
 
@@ -1112,8 +1112,8 @@ void func_001FC880(Fighter *fighter, s32 idx) {
             fromNodeEnd = -1;
         }
     } else {
-        yaw = func_002112C8(fighter)->unkB4;
-        size = func_00207EE8(fighter->side);
+        yaw = Fighter_GetBody(fighter)->unkB4;
+        size = Side_GetHeight(fighter->side);
         if (flags & FLIGHT_FROM_FIXED) {
             sceVu0CopyVector(from, D_00344BE0);
             sceVu0CopyVector(fromWay, D_00344BE0);
@@ -1122,8 +1122,8 @@ void func_001FC880(Fighter *fighter, s32 idx) {
         } else {
             VuVec end;
 
-            func_00208DE8(fighter->side, from, file->flight[idx].fromNode[0]);
-            func_00208DE8(fighter->side, end, file->flight[idx].fromNode[1]);
+            Side_GetNodePos(fighter->side, from, file->flight[idx].fromNode[0]);
+            Side_GetNodePos(fighter->side, end, file->flight[idx].fromNode[1]);
             sceVu0SubVector(fromWay, end, from);
             fromNode = -1;
             fromNodeEnd = -1;
@@ -1142,7 +1142,7 @@ void func_001FC880(Fighter *fighter, s32 idx) {
             sceVu0CopyVector(aim, D_00344BE0);
             aimNode = file->flight[idx].aimNode[0];
         } else {
-            func_00208DE8(fighter->side, aim, file->flight[idx].aimNode[0]);
+            Side_GetNodePos(fighter->side, aim, file->flight[idx].aimNode[0]);
             aimNode = -1;
         }
     }
@@ -1164,12 +1164,12 @@ void func_001FC880(Fighter *fighter, s32 idx) {
         } else {
             VuVec end;
 
-            func_00208DE8(fighter->side, end, file->flight[idx].aimNode[1]);
+            Side_GetNodePos(fighter->side, end, file->flight[idx].aimNode[1]);
             sceVu0SubVector(aimWay, end, aim);
             aimNodeEnd = -1;
         }
     }
-    yaw = func_002111E8(yaw + file->flight[idx].yaw[0] / 180.0f * PI);
+    yaw = Angle_Wrap(yaw + file->flight[idx].yaw[0] / 180.0f * PI);
     yawWay = file->flight[idx].yaw[1] / 180.0f * PI;
     pitch = file->flight[idx].pitch[0] / 180.0f * PI;
     pitchWay = file->flight[idx].pitch[1] / 180.0f * PI;
@@ -1180,27 +1180,27 @@ void func_001FC880(Fighter *fighter, s32 idx) {
     if (time < 1) {
         time = 1;
     }
-    func_001FC3B0(fighter, from, fromWay, D_00344BE0, D_00344BE0, aim, aimWay, fromNode, fromNodeEnd,
+    FighterView_StartFlight(fighter, from, fromWay, D_00344BE0, D_00344BE0, aim, aimWay, fromNode, fromNodeEnd,
                   aimNode, aimNodeEnd, yaw, yawWay, pitch, pitchWay, dist, distWay, time, viewFlags);
 }
 
 /* Ends the flight. */
-void func_001FCD80(Fighter *fighter) {
+void FighterView_EndFlight(Fighter *fighter) {
     FighterView *view = VIEW(fighter);
 
     if (view->flags & VIEW_FLAG_4) {
-        func_002113C0(fighter, 14, 0x40, 1);
+        Fighter_SetBit(fighter, 14, 0x40, 1);
     }
     if (view->flags & VIEW_FLAG_20) {
-        func_002113C0(fighter, 14, 0x400, 1);
+        Fighter_SetBit(fighter, 14, 0x400, 1);
     }
     if (view->flags & VIEW_FLAG_TURN) {
         VuVec way;
 
-        sceVu0SubVector(way, func_002112C8(fighter)->pos, VIEW(fighter)->pos);
+        sceVu0SubVector(way, Fighter_GetBody(fighter)->pos, VIEW(fighter)->pos);
         if (fabsf(way[0]) > 0.001f || fabsf(way[2]) > 0.001f) {
             f32 max = VIEW(fighter)->swingMax;
-            f32 swing = -func_002111E8(atan2f(way[0], way[2]) - view->yaw);
+            f32 swing = -Angle_Wrap(atan2f(way[0], way[2]) - view->yaw);
 
             if (fabsf(swing) > max) {
                 if (swing > 0.0f) {

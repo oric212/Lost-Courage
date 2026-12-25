@@ -96,7 +96,7 @@ void ShotToss2_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotToss2_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotToss2Work *work = task->work;
     ShotToss2SlotWork *group = owner->work;
     ShotState *state;
@@ -117,7 +117,7 @@ void ShotToss2_Init(EftTask *task, void *param) {
 }
 
 void ShotToss2_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotToss2Work *work = task->work;
     ShotToss2SlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -127,7 +127,7 @@ void ShotToss2_Term(EftTask *task) {
 }
 
 void ShotToss2_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotToss2Work *work = task->work;
     ShotToss2SlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -180,7 +180,7 @@ void ShotToss2_Update(EftTask *task) {
             VuVec pos = { 0.0f };
 
             if (Shot_TestBits(slot->req.side, 4)) {
-                func_00208DE8(slot->req.side, pos, Shot_GetAttrKind(slot->req.side, 4));
+                Side_GetNodePos(slot->req.side, pos, Shot_GetAttrKind(slot->req.side, 4));
                 EftAim_GetDirOnce(slot, work->dir, pos, slot->req.side);
                 KiDisc_Throw(work->thing[work->cur], work->slot, work->dir, 1, work->speed, PI,
                               (f32)work->slot->state->time / 30.0f);
@@ -238,7 +238,7 @@ void ShotToss2_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     }
@@ -248,7 +248,7 @@ void ShotToss2_PostUpdate(EftTask *task) {
 }
 
 void ShotToss2_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotToss2_Draw(EftTask *task) {
@@ -261,7 +261,7 @@ void ShotToss2Slot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotToss2SlotWork));
     memset(group, 0, sizeof(ShotToss2SlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotToss2Work));
+    EftTask_MakeGroup(task, 2, sizeof(ShotToss2Work));
 }
 
 void ShotToss2Slot_Term(EftTask *task) {

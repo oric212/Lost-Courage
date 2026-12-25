@@ -117,12 +117,12 @@ void EftShock_Update(EftTask *task) {
         work->flags |= SHOCK_OVER;
     }
     if (work->flags & SHOCK_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void EftShock_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void EftShock_PostUpdate(EftTask *task) {
@@ -140,7 +140,7 @@ void EftShockSet_Init(EftTask *task, void *param) {
     gEftShock = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftShockWork));
     memset(gEftShock, 0, sizeof(EftShockWork));
     EftShock_LoadFiles();
-    gEftShock->group = func_001F3048(task, SHOCK_MAX, sizeof(EftShock));
+    gEftShock->group = EftTask_MakeGroup(task, SHOCK_MAX, sizeof(EftShock));
 }
 
 void EftShockSet_Term(EftTask *task) {
@@ -174,5 +174,5 @@ s32 EftShock_Create(ShockParam *param) {
         return 0;
     }
     arg = *param;
-    return func_001F3398(gEftShock->group, &gEftShockClass, &arg) != NULL;
+    return EftTask_Add(gEftShock->group, &gEftShockClass, &arg) != NULL;
 }

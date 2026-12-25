@@ -778,7 +778,7 @@ s32 Streak_Begin(StreakWork *work, StreakParam *param) {
     work->flags |= STREAK_READY;
     Vec3_Normalize(param->dir, param->dir);
     Mtx_StoreIdentity(work->mtx);
-    angleX = func_0030D610(param->dir[1]);
+    angleX = asinf(param->dir[1]);
     angleY = atan2f(-param->dir[0], -param->dir[2]);
     Mtx_RotateX(work->dirMtx, work->mtx, angleX);
     Mtx_RotateY(work->dirMtx, work->dirMtx, angleY);
@@ -886,8 +886,8 @@ void Streak_SendTex(StreakWork *work, StreakParam *param) {
 
     if (!(sent & mask)) {
         for (i = 0; i < work->texNum; i++) {
-            work->tex0[i] = func_001F3918(&work->tex[i].image, 1, 0);
-            work->tex0[i] |= func_001F39D8(&work->tex[i].clut) << 37;
+            work->tex0[i] = EftTex_AddImage(&work->tex[i].image, 1, 0);
+            work->tex0[i] |= EftTex_AddClut(&work->tex[i].clut) << 37;
             param->tex->entry[param->texIdx + i].tex0 = work->tex0[i];
         }
         param->tex->isSent |= 1 << param->texIdx;
@@ -922,7 +922,7 @@ void Streak_Update(EftTask *task) {
         Streak_Step(desc, work, param);
     }
     if (work->flags & STREAK_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     Streak_SendTex(work, param);
@@ -932,7 +932,7 @@ void Streak_PostUpdate(EftTask *task) {
 }
 
 void Streak_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 /* Matches; but a delay slot is filled differently as long as Streak_DrawStreaks comes from the assembly. */
@@ -967,7 +967,7 @@ void StreakSet_Init(EftTask *task, void *param) {
     gStreak->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakPart) * STREAK_PART_MAX);
     memset(gStreak->part, 0, sizeof(StreakPart) * STREAK_PART_MAX);
     gStreak->shape = &gStreakShape;
-    gStreakGroup = func_001F3048(task, STREAK_MAX, sizeof(StreakWork));
+    gStreakGroup = EftTask_MakeGroup(task, STREAK_MAX, sizeof(StreakWork));
 }
 
 void StreakSet_Term(EftTask *task) {
@@ -985,7 +985,7 @@ void StreakSet_Reset(EftTask *task) {
 EftTask *Streak_Create(StreakParam *param) {
     StreakParam copy = *param;
 
-    return func_001F3398(gStreakGroup, &gStreakClass, &copy);
+    return EftTask_Add(gStreakGroup, &gStreakClass, &copy);
 }
 
 #define STREAK_CHECK(task, work) \
@@ -1049,7 +1049,7 @@ s32 Streak_SetDir(EftTask *task, f32 *dir) {
     STREAK_CHECK(task, work);
     param = &work->param;
     Vec3_Normalize(param->dir, dir);
-    angleX = func_0030D610(param->dir[1]);
+    angleX = asinf(param->dir[1]);
     angleY = atan2f(-param->dir[0], -param->dir[2]);
     Mtx_StoreIdentity(work->dirMtx);
     Mtx_RotateX(work->dirMtx, work->dirMtx, angleX);

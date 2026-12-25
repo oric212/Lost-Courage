@@ -110,7 +110,7 @@ void Snow_Init(EftTask *task, void *param) {
     snow->stage = (StageSnow *)(file + (file[15] >> 2));
     file += file[8] >> 2;
     gSnow->texFile = file;
-    func_001F3DC8(&gSnow->tex, gSnow->texFile);
+    TexSet_Read(&gSnow->tex, gSnow->texFile);
     memset(&gStageLights, 0, sizeof(gStageLights));
     stage = gSnow->stage;
     if (!stage->isReady) {

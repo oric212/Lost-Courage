@@ -44,8 +44,8 @@ struct EftTask {
     void *work; /* 0x38 */
 }; /* 0x40 */
 
-EftGroup *func_001F3048(EftTask *parent, s32 max, s32 workSize);
-EftTask *func_001F3398(EftGroup *group, EftClass *cls, void *param); /* creates a task */
-void func_001F3638(EftTask *task);
+EftGroup *EftTask_MakeGroup(EftTask *parent, s32 max, s32 workSize);
+EftTask *EftTask_Add(EftGroup *group, EftClass *cls, void *param); /* creates a task */
+void EftTask_End(EftTask *task);
 
 #endif

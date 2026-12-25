@@ -153,7 +153,7 @@ void ShotFall_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 
 void ShotFall_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFallWork *work = task->work;
     ShotFallSlotWork *group = owner->work;
     ShotState *state;
@@ -170,7 +170,7 @@ void ShotFall_Init(EftTask *task, void *param) {
 }
 
 void ShotFall_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFallWork *work = task->work;
     ShotFallSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -183,7 +183,7 @@ void ShotFall_Term(EftTask *task) {
 }
 
 void ShotFall_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFallWork *work = task->work;
     ShotFallSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -218,10 +218,10 @@ void ShotFall_Update(EftTask *task) {
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
             ShotFall_CountHold(work);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
@@ -250,7 +250,7 @@ void ShotFall_Update(EftTask *task) {
                     Vec3_Copy(work->pos, task->pos);
                 }
             }
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
                 task->state = 5;
@@ -276,7 +276,7 @@ void ShotFall_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -306,7 +306,7 @@ void ShotFall_PostUpdate(EftTask *task) {
 }
 
 void ShotFall_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFallWork *work = task->work;
     ShotFallSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -315,7 +315,7 @@ void ShotFall_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotFall_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotFall_Draw(EftTask *task) {
@@ -328,7 +328,7 @@ void ShotFallSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotFallSlotWork));
     memset(group, 0, sizeof(ShotFallSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotFallWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotFallWork));
 }
 
 void ShotFallSlot_Term(EftTask *task) {
@@ -368,19 +368,19 @@ void ShotFall_Fire(ShotFallWork *work) {
     case KIND_LOW:
         work->flags |= FLAG_FIRED;
         work->fireNode = work->nodes.line[1].at[0].node;
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->path, work->from);
         Vec4_Copy(work->pos, work->path);
-        func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+        Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
         break;
     case KIND_FALL:
         work->flags |= FLAG_FIRED;
         work->fireNode = work->nodes.line[1].at[0].node;
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         work->from[1] -= RAISE_HEIGHT;
         Vec4_Copy(work->path, work->from);
         Vec4_Copy(work->pos, work->path);
-        func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+        Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
         break;
     }
 }
@@ -391,12 +391,12 @@ void ShotFall_Hold(ShotFallWork *work) {
     switch (slot->def->kind) {
     case KIND_LOW:
         work->holdNode = work->nodes.line[0].at[0].node;
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
         EftAim_GetDir(work->dir, work->hold, slot->req.side);
         break;
     case KIND_FALL:
         work->holdNode = work->nodes.line[0].at[0].node;
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
         EftAim_GetDir(work->dir, work->hold, slot->req.side);
         break;
     }
@@ -424,7 +424,7 @@ void ShotFall_UpdateFall(ShotFallWork *work) {
         if (work->flyTime == FALL_TIME) {
             Mtx_StoreIdentity(mtx);
             func_00208F18(other, mtx, NODE_TARGET);
-            func_00208DE8(other, pos, NODE_TARGET);
+            Side_GetNodePos(other, pos, NODE_TARGET);
             pos[0] = pos[0] + mtx[2][0] * FALL_DIST;
             pos[1] = pos[1] + mtx[2][1] * FALL_DIST;
             pos[2] = pos[2] - mtx[2][2] * FALL_DIST;
@@ -461,7 +461,7 @@ void ShotFall_UpdateModel(ShotFxGroup *group, ShotFallWork *work) {
     if (slot->def->kind == KIND_FALL) {
         s32 start;
 
-        func_00208DE8(slot->req.side, pos, NODE_MODEL);
+        Side_GetNodePos(slot->req.side, pos, NODE_MODEL);
         pos[1] -= 0.8f;
         start = MODEL_TIME;
         if (work->time == start) {

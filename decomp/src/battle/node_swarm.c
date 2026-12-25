@@ -115,10 +115,10 @@ typedef struct {
 } NodeSwarmWork; /* 0x250 */
 
 u32 *BtlScene_GetCommonEntry(s32 idx);
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_00208F18(s32 side, VuMtx out, s32 node);
 s32 func_0020A700(s32 side);
 s32 func_0020A9C0(s32 side);
@@ -177,10 +177,10 @@ void NodeSwarmMain_Init(EftTask *task, void *param) {
     files = &gNodeSwarm->files;
     files->desc = &gNodeSwarmDesc;
     files->desc = (NodeSwarmDesc *)BtlScene_GetCommonEntry(0x118);
-    func_001F3FD8(&files->tex, BtlScene_GetCommonEntry(0x119));
+    TexSet_Read16(&files->tex, BtlScene_GetCommonEntry(0x119));
     files->look = (NodeSwarmLook *)BtlScene_GetCommonEntry(0x11A);
     files->color = (NodeSwarmColor *)BtlScene_GetCommonEntry(0x117);
-    gNodeSwarm->group = func_001F3048(task, NODE_TASK_MAX, sizeof(NodeSwarmWork));
+    gNodeSwarm->group = EftTask_MakeGroup(task, NODE_TASK_MAX, sizeof(NodeSwarmWork));
 }
 
 void NodeSwarmMain_Update(EftTask *task) {
@@ -208,7 +208,7 @@ void NodeSwarm_Init(EftTask *task, void *arg) {
     work->look = files->look;
     work->color = files->color;
     work->side = param->side;
-    work->scale = func_00207EE8(param->side) / 20.173162;
+    work->scale = Side_GetHeight(param->side) / 20.173162;
     work->flags |= NODE_READY;
     switch (param->kind) {
     case 2:
@@ -273,7 +273,7 @@ void NodeSwarm_Update(EftTask *task) {
     NodeSwarm_IsActive(task);
     if (work->flags & NODE_OVER) {
         NodeSlot_Free(task, work->side);
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -293,7 +293,7 @@ void NodeSwarm_Reset(EftTask *task) {
 
     NodeSwarm_StopSwarms(task);
     NodeSlot_Free(task, work->side);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void NodeSwarm_Term(EftTask *task) {
@@ -323,12 +323,12 @@ void NodeSwarm_Move(EftTask *task) {
             Vec3_Normalize(&work->dir[i].x, &work->dir[i].x);
         }
     }
-    func_00208DE8(work->side, from, 0x11);
-    func_00208DE8(work->side, to, 0x2E);
+    Side_GetNodePos(work->side, from, 0x11);
+    Side_GetNodePos(work->side, to, 0x2E);
     Vec3_Sub(axisY, to, from);
     Vec3_Normalize(axisY, axisY);
-    func_00208DE8(work->side, from, 0x13);
-    func_00208DE8(work->side, to, 0x21);
+    Side_GetNodePos(work->side, from, 0x13);
+    Side_GetNodePos(work->side, to, 0x21);
     Vec3_Sub(axisX, to, from);
     Vec3_Normalize(axisX, axisX);
     Vec3_Cross(axisZ, axisX, axisY);
@@ -351,8 +351,8 @@ void NodeSwarm_Move(EftTask *task) {
             Vec3_Add(&work->pos[i].x, &work->pos[i].x, move);
         }
     }
-    func_00208DE8(work->side, from, 0x21);
-    func_00208DE8(work->side, to, 0x13);
+    Side_GetNodePos(work->side, from, 0x21);
+    Side_GetNodePos(work->side, to, 0x13);
     Vec3_Sub(axisX, to, from);
     Vec3_Normalize(axisX, axisX);
     Vec3_Cross(axisZ, axisX, axisY);
@@ -548,7 +548,7 @@ void NodeSwarm_Begin(s32 side) {
         return;
     }
     param.desc = &files->desc[param.kind];
-    slot = NodeSlot_New(func_001F3398(gNodeSwarm->group, &gNodeSwarmClass, &param), side);
+    slot = NodeSlot_New(EftTask_Add(gNodeSwarm->group, &gNodeSwarmClass, &param), side);
     if (slot != NULL) {
         NodeSlot_Add(&gNodeSwarm->first, &gNodeSwarm->last, slot);
     }

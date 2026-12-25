@@ -86,7 +86,7 @@ void Rope_Open(Rope *rope);
 s32 Rope_IsShown(Rope *rope);
 void func_00208798(s32 side, f32 *pos);
 void func_00208F98(s32 side, VuMtx out, s32 node);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
@@ -149,7 +149,7 @@ void ShotRope_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 }
 void ShotRope_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRopeWork *work = task->work;
     ShotRopeSlotWork *group = owner->work;
     ShotState *state;
@@ -163,7 +163,7 @@ void ShotRope_Init(EftTask *task, void *param) {
 }
 
 void ShotRope_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRopeWork *work = task->work;
     ShotRopeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -172,7 +172,7 @@ void ShotRope_Term(EftTask *task) {
     Shot_SetHeldFlagA(slot->req.side);
 }
 void ShotRope_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRopeWork *work = task->work;
     ShotRopeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -198,11 +198,11 @@ void ShotRope_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 if (slot->def->kind == KIND_ONE_ROPE) {
-                    func_00208DE8(slot->req.side, pos, work->holdNode);
+                    Side_GetNodePos(slot->req.side, pos, work->holdNode);
                     Vec4_Copy(work->from, pos);
                     ShotRope_AddRope(task);
                     ShotRope_ShowRopes(task);
@@ -214,18 +214,18 @@ void ShotRope_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -259,10 +259,10 @@ void ShotRope_Update(EftTask *task) {
                 work->flags |= SHOT_FLAG_OVER;
                 task->state = 5;
             }
-            func_00208DE8(func_0020B3D0(slot->req.side), pos, NODE_CENTER);
+            Side_GetNodePos(Side_GetOther(slot->req.side), pos, NODE_CENTER);
             Vec4_Copy(work->pos, pos);
             Vec4_Copy(work->prevPos, pos);
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (!(work->flags & FLAG_CAUGHT)) {
                 if (Shot_TestBits(slot->req.side, 8)) {
@@ -288,7 +288,7 @@ void ShotRope_Update(EftTask *task) {
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
         ShotRope_FreeRopes(task);
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -313,7 +313,7 @@ void ShotRope_PostUpdate(EftTask *task) {
 }
 
 void ShotRope_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRope_Draw(EftTask *task) {
@@ -339,13 +339,13 @@ void ShotRopeSlot_Init(EftTask *task, void *param) {
         group->texFile = BtlScene_GetPackEntry(slot->file, 0x2B);
         break;
     }
-    func_001F3DC8(group->tex, group->texFile);
+    TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
     func_001EC368(group->model, 1);
     func_001EC370(group->model, 0);
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotRopeWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotRopeWork));
 }
 
 void ShotRopeSlot_Term(EftTask *task) {
@@ -375,7 +375,7 @@ void ShotRopeSlot_Reset(EftTask *task) {
 }
 
 void ShotRope_AddRope(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRopeWork *work = task->work;
     ShotRopeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -395,7 +395,7 @@ void ShotRope_AddRope(EftTask *task) {
         VuMtx nodeMtx;
         f32 dist;
 
-        func_00208DE8(func_0020B3D0(slot->req.side), to, NODE_CENTER);
+        Side_GetNodePos(Side_GetOther(slot->req.side), to, NODE_CENTER);
         func_00208798(slot->req.side, from);
         Vec3_Sub(diff, to, from);
         Vec3_Normalize(param.dir.f, diff);
@@ -532,14 +532,14 @@ void ShotRope_FollowNodes(s32 side, ShotNodes *nodes) {
             }
         }
         if (nodes->flags & mask) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (ShotNodes_Has(nodes, i * 2 + 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }

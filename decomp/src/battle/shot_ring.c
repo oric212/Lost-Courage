@@ -123,7 +123,7 @@ void ShotRing_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 
 /* Adds the next ball to the ring. */
 void ShotRing_AddOrb(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -145,7 +145,7 @@ void ShotRing_AddOrb(EftTask *task) {
             ShotRay_SetHitFlag10(orb->ball);
         }
         orb->flags |= ORB_USED;
-        func_00208DE8(slot->req.side, center, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, center, NODE_FRONT);
         angle = work->orbNum / 8.0f * PI * 2.0f;
         if (angle >= PI) {
             angle -= TWO_PI;
@@ -191,7 +191,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
     ShotSlot *slot = work->slot;
     s32 isAlive = 0;
     s32 isDone = 1;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuVec pos;
     VuVec dir;
     VuVec target;
@@ -258,7 +258,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
         if (Shot_TestBits(slot->req.side, 0x40)) {
             f32 delay = 0.0f;
 
-            func_00208DE8(other, target, NODE_FRONT);
+            Side_GetNodePos(other, target, NODE_FRONT);
             for (i = 0; i < ORB_NUM; i++) {
                 orb = &work->orb[i];
                 if (orb->ball != NULL) {
@@ -286,7 +286,7 @@ s32 ShotRing_UpdateOrbs(EftTask *task) {
 
 void ShotRing_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotState *state;
@@ -301,7 +301,7 @@ void ShotRing_Init(EftTask *task, void *param) {
 }
 
 void ShotRing_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotSlot *slot;
@@ -317,7 +317,7 @@ void ShotRing_Term(EftTask *task) {
 }
 
 void ShotRing_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -345,7 +345,7 @@ void ShotRing_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -357,17 +357,17 @@ void ShotRing_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -378,7 +378,7 @@ void ShotRing_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -407,14 +407,14 @@ void ShotRing_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     }
 }
 
 void ShotRing_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -436,7 +436,7 @@ void ShotRing_PostUpdate(EftTask *task) {
 
 /* The scene starts anew: ends all that is to be seen. */
 void ShotRing_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRingWork *work = task->work;
     ShotRingSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -445,7 +445,7 @@ void ShotRing_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotRing_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRing_Draw(EftTask *task) {
@@ -458,7 +458,7 @@ void ShotRingSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotRingSlotWork));
     memset(group, 0, sizeof(ShotRingSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotRingWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotRingWork));
 }
 
 void ShotRingSlot_Term(EftTask *task) {

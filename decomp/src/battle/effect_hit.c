@@ -33,9 +33,9 @@ s32 func_0020B158(void);
 void func_0020CD70(s32 side);
 void func_0020D048(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
 void func_0020D240(f32 *pos, f32 near, f32 far, f32 arg3, f32 arg4);
-void func_00210000(f32 *pos, s32 id);
-s32 func_00211288(s32 side);
-void func_002113C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void Sound_PlayAt(f32 *pos, s32 id);
+s32 Fighter_Get(s32 side);
+void Fighter_SetBit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_002605A0(Chara *chara, s32 arg1);
 f32 (*func_00269B80(Chara *chara, s32 part))[4];
 s32 rand(void);
@@ -547,25 +547,25 @@ void EffectHit_ClashPass(void) {
 
                         if (work->effect[i].hit.shape == 0 && work->effect[j].hit.shape == 0) {
                             if (EffectHit_SphereVsSphere(&work->effect[i].hit, &work->effect[j].hit)) {
-                                func_00210000(work->effect[i].pos, 0x34);
+                                Sound_PlayAt(work->effect[i].pos, 0x34);
                                 isHit = 1;
                             }
                         } else if (work->effect[i].hit.shape == 1 && work->effect[j].hit.shape == 1) {
                             if (EffectHit_BeamVsBeam(&work->effect[i].hit, &work->effect[j].hit)) {
-                                func_00210000(work->effect[i].pos, 0x35);
+                                Sound_PlayAt(work->effect[i].pos, 0x35);
                                 isHit = 1;
                             }
                         } else if ((work->effect[i].hit.shape == 1 && work->effect[j].hit.shape == 0) ||
                                    (work->effect[j].hit.shape == 0 && work->effect[i].hit.shape == 1)) {
                             if (work->effect[i].hit.shape == 1) {
                                 if (EffectHit_BeamVsSphere(&work->effect[i].hit, &work->effect[j].hit)) {
-                                    func_00210000(work->effect[i].pos, 0x34);
+                                    Sound_PlayAt(work->effect[i].pos, 0x34);
                                     isHit = 1;
                                 }
                             } else {
                                 if (EffectHit_BeamVsSphere(&work->effect[j].hit, &work->effect[i].hit)) {
                                     isHit = 1;
-                                    func_00210000(work->effect[i].pos, 0x34);
+                                    Sound_PlayAt(work->effect[i].pos, 0x34);
                                 }
                             }
                         }
@@ -596,8 +596,8 @@ void EffectHit_ClashPass(void) {
                                 }
                             }
                             if ((result & 3) && work->effect[i].type == 0 && work->effect[j].type == 0) {
-                                func_002113C0(func_00211288(0), 0x10, 0x10000000, 1);
-                                func_002113C0(func_00211288(1), 0x10, 0x10000000, 1);
+                                Fighter_SetBit(Fighter_Get(0), 0x10, 0x10000000, 1);
+                                Fighter_SetBit(Fighter_Get(1), 0x10, 0x10000000, 1);
                             }
                         }
                     }
@@ -718,10 +718,10 @@ void EffectHit_PlayStageSound(Effect *effect) {
         } else if (effect->flags & 0x400) {
             id = 0x42;
         }
-        func_00210000(effect->pos, id);
+        Sound_PlayAt(effect->pos, id);
         break;
     case 1:
-        func_00210000(effect->pos, (rand() & 2) ? 0x1B : 0x11);
+        Sound_PlayAt(effect->pos, (rand() & 2) ? 0x1B : 0x11);
         break;
     }
 }

@@ -66,18 +66,18 @@ void *func_001F30A8(s32 arg0, s32 arg1, s32 arg2);
 void func_001F3288(void *root);
 void func_001F3308(void *root, EftClass *cls, s32 arg2);
 EftTask *func_001F3358(EftGroup *group, EftClass *cls, s32 arg2);
-void func_001F3660(EftTask *task);
+void EftTask_Free(EftTask *task);
 void func_001F3768(void);
 void func_001F37C0(void);
-void func_001F3D10(void);
+void EftTex_SendAll(void);
 void func_001F3D98(void);
 u8 func_00209888(s32 side);
 s32 func_0020A508(s32 side);
 s32 func_0020A658(s32 side);
 s32 func_0020A6A0(); /* no prototype: one call has no argument */
-s32 func_0020AE40(s32 side);
+s32 Side_IsOut(s32 side);
 s32 func_0020B2B8(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 s32 func_0020C688(s32 side);
 s32 func_00271FB0(void);
 void func_00274E48(void);
@@ -184,7 +184,7 @@ void BtlScene_Draw(u8 isFirst) {
         PicTexList_Send();
         Surface_BuildPalettes();
         if (func_00271FB0()) {
-            func_001F3D10();
+            EftTex_SendAll();
         }
         func_001F3D98();
     }
@@ -302,7 +302,7 @@ s32 BtlScene_IsSingleView(void) {
 
 void BtlScene_FreeLayer0(void) {
     EftHeap_SetCur(2);
-    func_001F3660(gBtlScene->unk8);
+    EftTask_Free(gBtlScene->unk8);
     gBtlScene->unk8 = NULL;
     EftHeap_Reset(2);
 }
@@ -429,12 +429,12 @@ void BtlScene_CheckStageChange(void) {
         next = cur + 1;
         effect = cur;
         cur = next;
-        other = func_0020B3D0(effect->side);
+        other = Side_GetOther(effect->side);
         if (!EftHit_HasDefFlag8(effect)) {
             continue;
         }
         flags = EftHit_GetTaskFlags(i);
-        state = func_0020AE40(other);
+        state = Side_IsOut(other);
         isBig = flags & 4;
         kind = flags & 3;
         if (state) {
@@ -448,7 +448,7 @@ void BtlScene_CheckStageChange(void) {
             }
             isDown = func_0020C688(effect->side);
             state = func_0020C688(other);
-            if (!isDown || !state || !func_0020B2B8(other) || func_0020AE40(other)) {
+            if (!isDown || !state || !func_0020B2B8(other) || Side_IsOut(other)) {
                 continue;
             }
             if (effect->task->hit & 0x4000) {
@@ -473,7 +473,7 @@ void BtlScene_CheckStageChange(void) {
 }
 
 void func_00126AD0(void *parent) {
-    gBtlScene->group = func_001F3048(parent, 5, 0);
+    gBtlScene->group = EftTask_MakeGroup(parent, 5, 0);
     BtlScene_CreateLayers(gBtlScene->group);
 }
 
@@ -485,41 +485,41 @@ void func_00126B08(void) {
 
 void BtlScene_CreateLayers(EftGroup *group) {
     if (gBtlScene->layers & LAYER_14) {
-        gBtlScene->unk14 = func_001F3398(gBtlScene->group, &gEftDemoClass, 0);
+        gBtlScene->unk14 = EftTask_Add(gBtlScene->group, &gEftDemoClass, 0);
     }
     if (gBtlScene->layers & LAYER_8) {
-        gBtlScene->unk8 = func_001F3398(gBtlScene->group, &gStageEftClass, 0);
+        gBtlScene->unk8 = EftTask_Add(gBtlScene->group, &gStageEftClass, 0);
     }
     if (gBtlScene->layers & LAYER_C) {
-        gBtlScene->unkC = func_001F3398(gBtlScene->group, &gShotClass, 0);
+        gBtlScene->unkC = EftTask_Add(gBtlScene->group, &gShotClass, 0);
     }
     if (gBtlScene->layers & LAYER_10) {
-        gBtlScene->unk10 = func_001F3398(gBtlScene->group, &gEftSetsClass, 0);
+        gBtlScene->unk10 = EftTask_Add(gBtlScene->group, &gEftSetsClass, 0);
     }
     if (gBtlScene->layers & LAYER_18) {
-        gBtlScene->unk18 = func_001F3398(gBtlScene->group, &gStgBreakClass, 0);
+        gBtlScene->unk18 = EftTask_Add(gBtlScene->group, &gStgBreakClass, 0);
     }
 }
 
 void BtlScene_FreeLayers(void) {
     if (gBtlScene->layers & LAYER_10) {
-        func_001F3660(gBtlScene->unk10);
+        EftTask_Free(gBtlScene->unk10);
         gBtlScene->unk10 = NULL;
     }
     if (gBtlScene->layers & LAYER_C) {
-        func_001F3660(gBtlScene->unkC);
+        EftTask_Free(gBtlScene->unkC);
         gBtlScene->unkC = NULL;
     }
     if (gBtlScene->layers & LAYER_8) {
-        func_001F3660(gBtlScene->unk8);
+        EftTask_Free(gBtlScene->unk8);
         gBtlScene->unk8 = NULL;
     }
     if (gBtlScene->layers & LAYER_14) {
-        func_001F3660(gBtlScene->unk14);
+        EftTask_Free(gBtlScene->unk14);
         gBtlScene->unk14 = NULL;
     }
     if (gBtlScene->layers & LAYER_18) {
-        func_001F3660(gBtlScene->unk18);
+        EftTask_Free(gBtlScene->unk18);
         gBtlScene->unk18 = NULL;
     }
 }

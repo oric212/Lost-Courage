@@ -198,7 +198,7 @@ void Cloud_Load(void) {
     dir[3] = 1.0f;
     gCloud->dir[0] = dir[0];
     gCloud->dir[1] = dir[2];
-    func_001F3DC8(&gCloud->tex, tex);
+    TexSet_Read(&gCloud->tex, tex);
     EftModel_Init(&gCloud->model, data);
     EftModel_SetTex(&gCloud->model, &gCloud->tex);
     func_001EC378(&gCloud->model, 1);

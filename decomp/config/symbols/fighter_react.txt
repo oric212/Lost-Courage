@@ -1,7 +1,7 @@
 // The state that a fighter is forced into, and the states of being hit: 0x81, 0x8E to 0xAB.
-func_0021FB00 = 0x0021FB00; // type:func
-func_0021FE78 = 0x0021FE78; // type:func
-func_0021FE80 = 0x0021FE80; // type:func
+Fighter_GetForcedState = 0x0021FB00; // type:func // guess
+Fighter_OnStateBegin = 0x0021FE78; // type:func // guess
+Fighter_NextVariant = 0x0021FE80; // type:func // guess
 func_0021FEB8 = 0x0021FEB8; // type:func
 func_00220040 = 0x00220040; // type:func
 func_00220200 = 0x00220200; // type:func

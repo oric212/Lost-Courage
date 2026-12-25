@@ -173,19 +173,19 @@ void EftSets_Init(EftTask *task, void *param) {
     EftHeap_SetCur(1);
     gEftSets = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EftSets));
     gEftSets->group = NULL;
-    gEftSets->group = func_001F3048(task, EFT_SET_NUM, 0);
+    gEftSets->group = EftTask_MakeGroup(task, EFT_SET_NUM, 0);
     for (i = 0; i < EFT_SET_NUM; i++) {
         if (!BtlScene_IsWholeScreen()) {
             if (gEftSetTable[i].flags & SET_IN_SPLIT) {
-                func_001F3398(gEftSets->group, gEftSetTable[i].cls, NULL);
+                EftTask_Add(gEftSets->group, gEftSetTable[i].cls, NULL);
             }
         } else {
             if (gEftSetTable[i].flags & SET_IN_WHOLE) {
-                func_001F3398(gEftSets->group, gEftSetTable[i].cls, NULL);
+                EftTask_Add(gEftSets->group, gEftSetTable[i].cls, NULL);
             }
             if (gEftSetTable[i].flags & SET_IN_DEMO) {
                 if (EftDemo_IsOn()) {
-                    func_001F3398(gEftSets->group, gEftSetTable[i].cls, NULL);
+                    EftTask_Add(gEftSets->group, gEftSetTable[i].cls, NULL);
                 }
             }
         }

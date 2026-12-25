@@ -189,14 +189,14 @@ void EftHeap_Free(s32 heap, void *ptr);
 void EftModel_Copy(EftModel *model, EftModel *from); /* a copy (guess) */
 void func_001EC368(EftModel *model, s32 value);
 void EftModel_Draw(EftModel *model); /* draws it (guess) */
-void func_001F3FD8(EmitTexSet *tex, void *file);
-void func_00208860(s32 side, f32 *pos);
+void TexSet_Read16(EmitTexSet *tex, void *file);
+void Side_GetPos(s32 side, f32 *pos);
 void func_00208B40(s32 side, f32 *move);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020A440(s32 side); /* sees the other side */
 s32 func_0020A540(s32 side);
 s32 func_0020ABE0(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 f32 func_00272FA8(void); /* radius of the stage */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_00312698(VuMtx out, VuMtx in, f32 *pos); /* sceVu0TransMatrix (guess) */
@@ -268,12 +268,12 @@ s32 KiDisc_CreateHeld(s32 side, s32 node, s32 kind, u8 isRight) {
     EftTask *task;
 
     if (isRight) {
-        func_00208DE8(side, a, NODE_HAND_R);
-        func_00208DE8(side, b, NODE_HAND_L);
+        Side_GetNodePos(side, a, NODE_HAND_R);
+        Side_GetNodePos(side, b, NODE_HAND_L);
         Vec3_Sub(diff, a, b);
     } else {
-        func_00208DE8(side, a, NODE_HAND_L);
-        func_00208DE8(side, b, NODE_HAND_R);
+        Side_GetNodePos(side, a, NODE_HAND_L);
+        Side_GetNodePos(side, b, NODE_HAND_R);
         Vec3_Sub(diff, a, b);
     }
     if (diff[1] > 0.0f) {
@@ -292,7 +292,7 @@ s32 KiDisc_CreateHeld(s32 side, s32 node, s32 kind, u8 isRight) {
     }
     param.height = height;
     param.blast = NULL;
-    task = func_001F3398(gKiDiscGroup, &gKiDiscClass, &param);
+    task = EftTask_Add(gKiDiscGroup, &gKiDiscClass, &param);
     if (task == NULL) {
         return -1;
     }
@@ -347,7 +347,7 @@ EftTask *KiDisc_Create(s32 node, s32 side, s32 kind, f32 height, f32 growTime, u
         param.spin = -0.5f;
     }
     param.blast = NULL;
-    return func_001F3398(gKiDiscGroup, &gKiDiscClass, &param);
+    return EftTask_Add(gKiDiscGroup, &gKiDiscClass, &param);
 }
 
 void KiDisc_Throw(EftTask *task, ShotSlot *slot, f32 *dir, u8 hits, f32 speed, f32 turnMax, f32 time) {
@@ -467,20 +467,20 @@ void KiDiscSet_Init(EftTask *task, void *param) {
         s32 texFile[2] = { 0x2A, 0x28 };
         s32 file[2] = { 0x29, 0x30 };
 
-        func_001F3DC8(gKiDisc->tex, BtlScene_GetCommonEntry(FILE_TEX));
+        TexSet_Read(gKiDisc->tex, BtlScene_GetCommonEntry(FILE_TEX));
         EftModel_Init(&gKiDisc->model, BtlScene_GetCommonEntry(FILE_MODEL));
         EftModel_SetTex(&gKiDisc->model, gKiDisc->tex);
         func_001EC368(&gKiDisc->model, 1);
         for (i = 0; i < 2; i++) {
-            func_001F3DC8(&gKiDisc->texSet[i], BtlScene_GetCommonEntry(texFile[i]));
+            TexSet_Read(&gKiDisc->texSet[i], BtlScene_GetCommonEntry(texFile[i]));
             gKiDisc->file[i] = BtlScene_GetCommonEntry(file[i]);
         }
     }
     light->desc = BtlScene_GetCommonEntry(FILE_LIGHT_DESC);
     light->color = BtlScene_GetCommonEntry(FILE_LIGHT_COLOR);
     light->texFile = BtlScene_GetCommonEntry(FILE_LIGHT_TEX);
-    func_001F3FD8(&light->tex, light->texFile);
-    gKiDiscGroup = func_001F3048(task, DISC_MAX, sizeof(KiDiscWork));
+    TexSet_Read16(&light->tex, light->texFile);
+    gKiDiscGroup = EftTask_MakeGroup(task, DISC_MAX, sizeof(KiDiscWork));
 }
 
 void KiDiscSet_Reset(EftTask *task) {
@@ -614,7 +614,7 @@ void KiDisc_Update(EftTask *task) {
         if (KiDisc_IsGone(work)) {
             KiDisc_Stub1(work);
             KiDisc_Stub4(work);
-            func_001F3638(task);
+            EftTask_End(task);
             gKiDisc->num--;
         }
         break;
@@ -650,7 +650,7 @@ void KiDisc_PostUpdate(EftTask *task) {
 }
 
 void KiDisc_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void KiDisc_Draw(EftTask *task) {
@@ -703,8 +703,8 @@ void KiDisc_Start(EftTask *task, KiDiscParam *param) {
         VuMtx mtx;
         f32 rate;
 
-        func_00208860(work->side, own);
-        func_00208DE8(func_0020B3D0(work->side), other, NODE_BODY);
+        Side_GetPos(work->side, own);
+        Side_GetNodePos(Side_GetOther(work->side), other, NODE_BODY);
         sceVu0SubVector(diff, own, other);
         rate = sqrtf(sceVu0InnerProduct(diff, diff)) * 0.0025f;
         if (rate > 1.5f) {
@@ -1297,13 +1297,13 @@ void KiDisc_SendTex(EftTask *task, s32 arg1, s32 arg2) {
     s32 i;
 
     *(s32 *)isUsed = 0;
-    model = func_001F3918(&entry[0], arg1, arg2);
-    puff = func_001F3918(&entry[KIND_NUM], arg1, arg2);
+    model = EftTex_AddImage(&entry[0], arg1, arg2);
+    puff = EftTex_AddImage(&entry[KIND_NUM], arg1, arg2);
     KiDisc_GetKinds(task, isUsed);
     for (i = 0; i < KIND_NUM; i++) {
         if (isUsed[i]) {
-            entry[i].tex0 = model | (func_001F39D8(&entry[i]) << 37);
-            entry[i + KIND_NUM].tex0 = puff | (func_001F39D8(&entry[i + KIND_NUM]) << 37);
+            entry[i].tex0 = model | (EftTex_AddClut(&entry[i]) << 37);
+            entry[i + KIND_NUM].tex0 = puff | (EftTex_AddClut(&entry[i + KIND_NUM]) << 37);
         }
     }
 }
@@ -1358,7 +1358,7 @@ void KiDisc_AddShotHit(EftTask *task) {
 
 /* Over the hand. */
 void KiDisc_GetHoldPos(f32 *out, s32 side, s32 node, f32 height) {
-    func_00208DE8(side, out, node);
+    Side_GetNodePos(side, out, node);
     out[1] = out[1] - height - 0.0f;
     out[3] = 1.0f;
 }
@@ -1383,7 +1383,7 @@ void KiDisc_Home(KiDiscWork *work) {
     s32 side;
 
     if (func_0020A440(work->side)) {
-        side = func_0020B3D0(work->side);
+        side = Side_GetOther(work->side);
     } else {
         side = -1;
     }
@@ -1397,7 +1397,7 @@ void KiDisc_Home(KiDiscWork *work) {
         f32 time;
         f32 dot;
 
-        func_00208DE8(side, at, NODE_BODY);
+        Side_GetNodePos(side, at, NODE_BODY);
         sceVu0SubVector(diff, at, work->pos);
         time = sqrtf(sceVu0InnerProduct(diff, diff)) / work->speed;
         if (time > 15.0f) {

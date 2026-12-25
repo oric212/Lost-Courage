@@ -39,7 +39,7 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void Vec4_Copy(f32 *out, f32 *in);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 void func_0027BCC0(s32 side, f32 *pos, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_00283770(s32 a, f32 *dir, s32 b);
 void func_002837C0(s32 a, s32 r, s32 g, s32 b, s32 alpha);
@@ -139,7 +139,7 @@ void EftDemo_Fire(s32 side, s32 idx) {
         EftGroup *group = gEftDemo->slot[idx]->group;
 
         if (group != NULL) {
-            func_001F3398(group, list[idx].shotCls, (void *)side);
+            EftTask_Add(group, list[idx].shotCls, (void *)side);
         }
     }
 }
@@ -149,14 +149,14 @@ void EftDemo_AddRings(s32 side) {
     VuVec dir = { 0.0f, -1.0f, 0.0f, 1.0f };
     VuVec pos = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    func_00208DE8(side, pos, 11);
+    Side_GetNodePos(side, pos, 11);
     StageFx_AddRingsLit(pos, dir, side, 1.0f);
 }
 
 void EftDemo_AddShock(s32 side) {
     VuVec pos = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    func_00208DE8(side, pos, 3);
+    Side_GetNodePos(side, pos, 3);
     func_0027BCC0(side, pos, 0.8f, 10.0f, 50.0f, 10.0f, 0.5f);
 }
 
@@ -166,8 +166,8 @@ void EftDemo_AddSwirl(s32 side) {
     VuVec b = { 0.0f, 0.0f, 0.0f, 1.0f };
     VuVec mid = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    func_00208DE8(side, a, 15);
-    func_00208DE8(side, b, 11);
+    Side_GetNodePos(side, a, 15);
+    Side_GetNodePos(side, b, 11);
     sceVu0AddVector(mid, b, a);
     sceVu0ScaleVectorXYZ(mid, mid, 0.5f);
     StageFx_AddSwirl(mid, 1.0f, 16, 5.0f, 10.0f);
@@ -259,13 +259,13 @@ void EftDemo_Init(EftTask *task, void *param) {
     memset(gEftDemo, 0, sizeof(EftDemoWork));
     list = EftDemo_GetList(EftDemo_GetId(), &num);
     if (list != NULL) {
-        gEftDemo->group = func_001F3048(task, num, 0);
+        gEftDemo->group = EftTask_MakeGroup(task, num, 0);
         ShotFile_Clear();
         file = NULL;
         file = EftDemo_GetFile(EftDemo_GetId());
         for (i = 0; i < num; i++, list++) {
             if (list->slotCls != NULL && EftDemo_GetId() == list->demo) {
-                gEftDemo->slot[i] = func_001F3398(gEftDemo->group, list->slotCls, &file);
+                gEftDemo->slot[i] = EftTask_Add(gEftDemo->group, list->slotCls, &file);
             }
         }
     }

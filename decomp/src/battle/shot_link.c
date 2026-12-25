@@ -71,7 +71,7 @@ void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0020D3B0(s32 side, f32 *dir, f32 value);
 
 void ShotNullSlot_Init(EftTask *task, void *param);
@@ -102,7 +102,7 @@ EftClass gShotLinkClass = { ShotLink_Update,     ShotLink_Init,  ShotLink_Term,
                             ShotLink_PostUpdate, ShotLink_Reset, ShotLink_Draw };
 
 void ShotNullSlot_Init(EftTask *task, void *param) {
-    func_001F3048(task, 2, sizeof(ShotNullWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotNullWork));
 }
 
 void ShotNullSlot_Term(EftTask *task) {
@@ -122,27 +122,27 @@ void ShotNull_Term(EftTask *task) {
 }
 
 void ShotNull_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotNull_Update(EftTask *task) {
     ShotNullWork *work = task->work;
 
     if (work->slot == NULL) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->slot->def == NULL) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->slot->def->kind == KIND_NULL_LONG) {
         Shot_TestBits(work->slot->req.side, 4);
         if (Shot_TestBits(work->slot->req.side, 8) || Shot_TestBits(work->slot->req.side, 0x80)) {
-            func_001F3638(task);
+            EftTask_End(task);
         }
     } else {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -156,14 +156,14 @@ void ShotNull_Draw(EftTask *task) {
 void ShotLink_UpdateBlur(EftTask *task) {
     ShotLinkWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     f32 blur;
     VuVec pos;
 
     if (slot->def->flags & 0x200) {
         if (Shot_TestBits(other, 0x10)) {
             work->flags |= FLAG_BLUR;
-            func_00208DE8(slot->req.side, pos, 0x11);
+            Side_GetNodePos(slot->req.side, pos, 0x11);
             EftAim_GetDir(work->dir, pos, slot->req.side);
         }
         if (Shot_TestBits(other, 0x20)) {
@@ -204,7 +204,7 @@ void ShotLink_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
     s32 i;
     s32 j;
 
-    func_00208DE8(func_0020B3D0(slot->req.side), center, NODE_CENTER);
+    Side_GetNodePos(Side_GetOther(slot->req.side), center, NODE_CENTER);
     for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
         ShotFxSort *sort = &group->sort[i];
 
@@ -225,7 +225,7 @@ void ShotLink_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotLink_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotLinkWork *work = task->work;
     ShotLinkSlotWork *group = owner->work;
     ShotState *state;
@@ -242,7 +242,7 @@ void ShotLink_Init(EftTask *task, void *param) {
 }
 
 void ShotLink_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotLinkWork *work = task->work;
     ShotLinkSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -255,12 +255,12 @@ void ShotLink_Term(EftTask *task) {
 }
 
 void ShotLink_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotLinkWork *work = task->work;
     ShotLinkSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
     s32 isNext = 0;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 isShown;
 
     if (func_001264F0(slot->req.side)) {
@@ -280,7 +280,7 @@ void ShotLink_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = NODE_HAND;
-            func_00208DE8(slot->req.side, work->hold, NODE_HAND);
+            Side_GetNodePos(slot->req.side, work->hold, NODE_HAND);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             task->state = 1;
         }
@@ -289,10 +289,10 @@ void ShotLink_Update(EftTask *task) {
         isNext = 1;
         break;
     case 2:
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
         if (Shot_TestBits(slot->req.side, 4)) {
             work->fireNode = NODE_HAND;
-            func_00208DE8(slot->req.side, work->from, NODE_HAND);
+            Side_GetNodePos(slot->req.side, work->from, NODE_HAND);
             Vec4_Copy(work->unk50, work->from);
             Vec4_Copy(work->to, work->unk50);
             Vec4_Copy(work->prevTo, work->to);
@@ -315,20 +315,20 @@ void ShotLink_Update(EftTask *task) {
         if (Shot_TestBits(slot->req.side, 0x10)) {
             work->flags |= FLAG_MISSED;
         }
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->prevTo, work->to);
         {
             VuVec diff;
             f32 dist;
 
             if (!(work->flags & FLAG_MISSED)) {
-                func_00208DE8(other, work->to, NODE_CENTER);
+                Side_GetNodePos(other, work->to, NODE_CENTER);
                 Vec3_Sub(diff, work->to, work->from);
                 dist = sqrtf(Vec3_Dot(diff, diff)) + BEHIND;
                 Vec3_Normalize(diff, diff);
                 Vec3_ScaleAdd(work->to, diff, dist, work->from);
             } else {
-                func_00208DE8(slot->req.side, work->to, NODE_AIM);
+                Side_GetNodePos(slot->req.side, work->to, NODE_AIM);
                 Vec3_Sub(diff, work->to, work->from);
                 Vec3_Normalize(diff, diff);
                 Vec3_ScaleAdd(work->to, diff, BEHIND, work->from);
@@ -377,7 +377,7 @@ void ShotLink_Update(EftTask *task) {
         ShotLink_UpdateBlur(task);
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -402,7 +402,7 @@ void ShotLink_PostUpdate(EftTask *task) {
 }
 
 void ShotLink_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotLink_Draw(EftTask *task) {
@@ -416,7 +416,7 @@ void ShotLinkSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotLinkSlotWork));
     ShotFx_Load(slot, &group->fx);
     group->camFile = BtlScene_GetPackEntry(slot->file, 2);
-    func_001F3048(task, 2, sizeof(ShotLinkWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotLinkWork));
 }
 
 void ShotLinkSlot_Term(EftTask *task) {

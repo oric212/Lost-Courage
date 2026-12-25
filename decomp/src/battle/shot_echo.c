@@ -237,7 +237,7 @@ void ShotEcho_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotEcho_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotEchoWork *work = task->work;
     ShotEchoSlotWork *group = owner->work;
     ShotState *state;
@@ -251,7 +251,7 @@ void ShotEcho_Init(EftTask *task, void *param) {
 }
 
 void ShotEcho_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotEchoWork *work = task->work;
     ShotEchoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -263,7 +263,7 @@ void ShotEcho_Term(EftTask *task) {
 }
 
 void ShotEcho_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotEchoWork *work = task->work;
     ShotEchoSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -290,7 +290,7 @@ void ShotEcho_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = Shot_GetAttrKind(slot->req.side, 2);
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -300,7 +300,7 @@ void ShotEcho_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 if (slot->def->unk4 == 0) {
@@ -308,7 +308,7 @@ void ShotEcho_Update(EftTask *task) {
                 } else {
                     work->handNode = Shot_GetAttrKind(slot->req.side, 0x40);
                 }
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
@@ -319,7 +319,7 @@ void ShotEcho_Update(EftTask *task) {
                     work->fireNode = Shot_GetAttrKind(slot->req.side, 4);
                 }
                 work->flags |= SHOT_FLAG_HIT;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -344,7 +344,7 @@ void ShotEcho_Update(EftTask *task) {
                     Vec3_Add(work->pos, work->pos, work->move);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER;
@@ -370,7 +370,7 @@ void ShotEcho_Update(EftTask *task) {
         ShotEcho_AddHit(task);
     }
     if (!isShown && !work->isEchoing && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -395,7 +395,7 @@ void ShotEcho_PostUpdate(EftTask *task) {
 }
 
 void ShotEcho_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotEcho_Draw(EftTask *task) {
@@ -408,7 +408,7 @@ void ShotEchoSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotEchoSlotWork));
     memset(group, 0, sizeof(ShotEchoSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotEchoWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotEchoWork));
 }
 
 void ShotEchoSlot_Term(EftTask *task) {

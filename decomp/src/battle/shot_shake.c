@@ -54,9 +54,9 @@ typedef struct {
 
 f32 func_0020A068(s32 side);
 void func_00208B40(s32 side, f32 *move);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0029E038(f32 *out, f32 *v, f32 *axis, f32 angle);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -94,13 +94,13 @@ f32 ShotShake_TurnTo(f32 *out, f32 *pos, f32 *dir, f32 speed, f32 maxTurn, s32 s
     f32 angle;
     f32 turn;
 
-    other = func_0020B3D0(side);
+    other = Side_GetOther(side);
     Vec3_Normalize(dir, dir);
     if (other < 0) {
         Vec4_Copy(out, dir);
         return 0.0f;
     }
-    func_00208DE8(other, target, NODE_TARGET);
+    Side_GetNodePos(other, target, NODE_TARGET);
     Vec4_Sub(diff, target, pos);
     dist = sqrtf(Vec3_Dot(diff, diff));
     time = dist / speed;
@@ -205,7 +205,7 @@ void ShotShake_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
 
 void ShotShake_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotShakeWork *work = task->work;
     ShotShakeSlotWork *group = owner->work;
     ShotState *state;
@@ -222,7 +222,7 @@ void ShotShake_Init(EftTask *task, void *param) {
 }
 
 void ShotShake_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotShakeWork *work = task->work;
     ShotShakeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -234,7 +234,7 @@ void ShotShake_Term(EftTask *task) {
 }
 
 void ShotShake_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotShakeWork *work = task->work;
     ShotShakeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -263,7 +263,7 @@ void ShotShake_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -275,11 +275,11 @@ void ShotShake_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
@@ -287,15 +287,15 @@ void ShotShake_Update(EftTask *task) {
                 Vec4_Set(work->dir, 0.0f, 0.0f, 1.0f, 1.0f);
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
                 EftAim_GetDirOnce(slot, dir, work->pos, slot->req.side);
                 Mtx_StoreIdentity(mtx);
                 {
-                    f32 pitch = Mathf_WrapAngle(func_0030D610(-dir[1]));
+                    f32 pitch = Mathf_WrapAngle(asinf(-dir[1]));
                     f32 yaw = Mathf_WrapAngle(atan2f(dir[0], dir[2]));
 
                     Mtx_RotateX(mtx, mtx, pitch);
@@ -335,7 +335,7 @@ void ShotShake_Update(EftTask *task) {
                             shake[2] = 0.0f;
                             shake[3] = 1.0f;
                             Mtx_StoreIdentity(mtx);
-                            pitch = Mathf_WrapAngle(func_0030D610(-work->dir[1]));
+                            pitch = Mathf_WrapAngle(asinf(-work->dir[1]));
                             yaw = Mathf_WrapAngle(atan2f(work->dir[0], work->dir[2]));
                             Mtx_RotateX(mtx, mtx, pitch);
                             Mtx_RotateY(mtx, mtx, yaw);
@@ -351,7 +351,7 @@ void ShotShake_Update(EftTask *task) {
                     Vec3_Copy(work->pos, task->pos);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -377,7 +377,7 @@ void ShotShake_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -387,7 +387,7 @@ void ShotShake_Update(EftTask *task) {
 }
 
 void ShotShake_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotShakeWork *work = task->work;
     ShotShakeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -408,7 +408,7 @@ void ShotShake_PostUpdate(EftTask *task) {
 }
 
 void ShotShake_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotShakeWork *work = task->work;
     ShotShakeSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -417,7 +417,7 @@ void ShotShake_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotShake_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotShake_Draw(EftTask *task) {
@@ -430,7 +430,7 @@ void ShotShakeSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotShakeSlotWork));
     memset(group, 0, sizeof(ShotShakeSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 3, sizeof(ShotShakeWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotShakeWork));
 }
 
 void ShotShakeSlot_Term(EftTask *task) {

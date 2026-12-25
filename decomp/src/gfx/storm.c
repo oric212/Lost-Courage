@@ -146,7 +146,7 @@ void Storm_Init(EftTask *task, void *param) {
     }
     gStorm = EftHeap_Alloc(EftHeap_GetCur(), sizeof(Storm));
     memset(gStorm, 0, sizeof(Storm));
-    func_001F3DC8(&gStorm->tex, file + (file[0xE] >> 2));
+    TexSet_Read(&gStorm->tex, file + (file[0xE] >> 2));
     Bolt_Init(task);
     Rain_Init();
     Storm_InitMore();

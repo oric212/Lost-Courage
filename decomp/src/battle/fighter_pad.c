@@ -86,7 +86,7 @@ typedef struct {
 
 extern PadView gPad[];
 
-s32 func_002127F8(Fighter *fighter); /* no health left */
+s32 Fighter_IsDown(Fighter *fighter); /* no health left */
 u8 func_0028C520(s32 port, s32 direction);
 f32 func_0028C598(u8 value, s32 dead); /* from a stick's byte to -1..1 */
 
@@ -113,7 +113,7 @@ s32 FighterPad_GetButton(Fighter *fighter, s32 action) {
     return 0;
 }
 
-void func_00207340(Fighter *fighter, s32 side) {
+void FighterPad_InitMap(Fighter *fighter, s32 side) {
     FighterPad *pad = PAD(fighter);
     s32 allowed;
 
@@ -197,16 +197,16 @@ void func_00207340(Fighter *fighter, s32 side) {
     pad->allowed = allowed;
 }
 
-void func_00207630(Fighter *fighter, s32 port) {
+void FighterPad_Update(Fighter *fighter, s32 port) {
     FighterPad *pad = PAD(fighter);
     s32 isCpu = gBattle->side[fighter->side].unk1C4 != 0;
     s32 isOff = 0;
     s32 i;
 
-    if (func_002127F8(fighter)) {
+    if (Fighter_IsDown(fighter)) {
         isOff = 1;
     }
-    if (func_00211310(fighter, 10, 0x40)) {
+    if (Fighter_IsBit(fighter, 10, 0x40)) {
         isOff = 1;
     }
     if (gBattle->flags & BATTLE_FLAG_200) {
@@ -214,7 +214,7 @@ void func_00207630(Fighter *fighter, s32 port) {
     }
     pad->old = pad->now;
     memset(&pad->now, 0, sizeof(pad->now));
-    if (!func_00211310(fighter, 0, 0x100000) && !(gBattle->flags & BATTLE_FLAGS_NO_TIME)) {
+    if (!Fighter_IsBit(fighter, 0, 0x100000) && !(gBattle->flags & BATTLE_FLAGS_NO_TIME)) {
         u8 stick[4] = { 0x80, 0x80, 0x80, 0x80 };
         s32 buttons = 0;
 
@@ -336,17 +336,17 @@ s32 FighterPad_TestMap(s32 action, s32 buttons, s32 *map) {
 }
 
 /* Whether the button of an action was pressed in this picture. */
-s32 func_00207C08(Fighter *fighter, s32 action) {
+s32 FighterPad_IsPressed(Fighter *fighter, s32 action) {
     return FighterPad_TestMap(action, PAD(fighter)->pressed, PAD(fighter)->map);
 }
 
 /* Whether it is held. */
-s32 func_00207C30(Fighter *fighter, s32 action) {
+s32 FighterPad_IsHeld(Fighter *fighter, s32 action) {
     return FighterPad_TestMap(action, PAD(fighter)->held, PAD(fighter)->map);
 }
 
 /* Whether it was let go. */
-s32 func_00207C58(Fighter *fighter, s32 action) {
+s32 FighterPad_IsReleased(Fighter *fighter, s32 action) {
     return FighterPad_TestMap(action, PAD(fighter)->released, PAD(fighter)->map);
 }
 
@@ -375,22 +375,22 @@ s32 func_00207D18(Fighter *fighter, s32 action) {
 s32 FighterPad_IsPushed(Fighter *fighter, s32 kind) {
     switch (kind) {
         case 0:
-            if (!func_00207C58(fighter, 0) || func_00207D18(fighter, 0) >= PUSH_SHORT) {
+            if (!FighterPad_IsReleased(fighter, 0) || func_00207D18(fighter, 0) >= PUSH_SHORT) {
                 return 0;
             }
             return 1;
         case 1:
-            if (!func_00207C30(fighter, 0) || func_00207D18(fighter, 0) != PUSH_LONG) {
+            if (!FighterPad_IsHeld(fighter, 0) || func_00207D18(fighter, 0) != PUSH_LONG) {
                 return 0;
             }
             return 1;
         case 2:
-            if (!func_00207C58(fighter, 1) || func_00207D18(fighter, 1) >= PUSH_SHORT || func_00207C30(fighter, 7)) {
+            if (!FighterPad_IsReleased(fighter, 1) || func_00207D18(fighter, 1) >= PUSH_SHORT || FighterPad_IsHeld(fighter, 7)) {
                 return 0;
             }
             return 1;
         case 3:
-            if (!func_00207C30(fighter, 1) || func_00207D18(fighter, 1) != PUSH_LONG || func_00207C30(fighter, 7)) {
+            if (!FighterPad_IsHeld(fighter, 1) || func_00207D18(fighter, 1) != PUSH_LONG || FighterPad_IsHeld(fighter, 7)) {
                 return 0;
             }
             return 1;

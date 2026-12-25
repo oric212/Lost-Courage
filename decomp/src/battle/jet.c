@@ -197,7 +197,7 @@ JetSet *gJet = NULL;
 void JetSet_Init(EftTask *task, void *param) {
     gJet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(JetSet));
     memset(gJet, 0, sizeof(JetSet));
-    gJet->group = func_001F3048(task, JET_TASK_NUM, sizeof(JetWork));
+    gJet->group = EftTask_MakeGroup(task, JET_TASK_NUM, sizeof(JetWork));
 }
 
 void JetSet_Update(EftTask *task) {
@@ -368,7 +368,7 @@ void Jet_Update(EftTask *task) {
     work->age += 1.0f;
     if (work->first == NULL && (work->flags & JET_STOPS)) {
         work->flags = 0;
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -402,7 +402,7 @@ void Jet_Reset(EftTask *task) {
         JetPart_Remove(&work->first, &work->last, part);
     }
     work->flags = 0;
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Jet_Term(EftTask *task) {
@@ -536,7 +536,7 @@ void JetPart_SetQuad(JetPart *part, EmitMtx mtx, EmitVec pos, EmitVec dir, f32 s
     Mtx_RotateY(mtx.m, mtx.m, Mathf_WrapAngle(part->angle[1]));
     Vec3_Scale(away, part->pos, scale);
     Mtx_Translate(mtx.m, mtx.m, away);
-    pitch = Mathf_WrapAngle(func_0030D610(-dir.y));
+    pitch = Mathf_WrapAngle(asinf(-dir.y));
     yaw = Mathf_WrapAngle(atan2f(dir.x, dir.z));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -715,8 +715,8 @@ void Jet_SendTex(JetWork *work, JetTexSet *tex) {
             idx = work->texIdx[i];
             mask = 1 << idx;
             if (!(tex->isSent & mask)) {
-                tex0 = func_001F3918(&tex->entry[idx], 1, 0);
-                tex->entry[idx].tex0 = tex0 | (func_001F39D8(&tex->entry[idx]) << 37);
+                tex0 = EftTex_AddImage(&tex->entry[idx], 1, 0);
+                tex->entry[idx].tex0 = tex0 | (EftTex_AddClut(&tex->entry[idx]) << 37);
                 tex->isSent |= mask;
             }
         } else {
@@ -727,9 +727,9 @@ void Jet_SendTex(JetWork *work, JetTexSet *tex) {
             mask = 1 << clutIdx;
             if (!(tex->isSent & mask)) {
                 ((TexEntry *)&work->image)[idx] = ((TexEntry *)tex)[idx];
-                tex0 = func_001F3918(&((TexEntry *)&work->image)[idx], 1, 0);
+                tex0 = EftTex_AddImage(&((TexEntry *)&work->image)[idx], 1, 0);
                 ((TexEntry *)&work->clut)[clutIdx] = ((TexEntry *)tex)[clutIdx];
-                tex->entry[clutIdx].tex0 = tex0 | (func_001F39D8((TexEntry *)&work->clut + clutIdx) << 37);
+                tex->entry[clutIdx].tex0 = tex0 | (EftTex_AddClut((TexEntry *)&work->clut + clutIdx) << 37);
                 tex->isSent |= mask;
             }
         }
@@ -772,7 +772,7 @@ EftTask *Jet_Start(JetDesc *desc, EmitColor *color, JetTexSet *tex, EmitVec pos,
     param.dir = dir;
     param.scale = scale;
     param.time = time;
-    return func_001F3398(gJet->group, &gJetClass, &param);
+    return EftTask_Add(gJet->group, &gJetClass, &param);
 }
 
 EftTask *Jet_Create(JetParam *param) {
@@ -782,7 +782,7 @@ EftTask *Jet_Create(JetParam *param) {
     if (param == NULL) {
         return NULL;
     }
-    return func_001F3398(gJet->group, &gJetClass, param);
+    return EftTask_Add(gJet->group, &gJetClass, param);
 }
 
 void Jet_Finish(EftTask *task) {

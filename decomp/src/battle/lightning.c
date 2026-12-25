@@ -177,22 +177,22 @@ extern BoltCamera *D_00387A34; /* the camera */
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 u, f32 v, f32 uEnd, f32 vEnd, f32 angle, s32 s, s32 t,
+void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 u, f32 v, f32 uEnd, f32 vEnd, f32 angle, s32 s, s32 t,
                    s32 width, s32 height, s32 arg8, u32 size, s32 arg10, s32 layer, TexEntry *tex);
-u64 func_001F3918(void *entry, s32 arg1, s32 arg2);
-s32 func_001F39D8(void *entry);
+u64 EftTex_AddImage(void *entry, s32 arg1, s32 arg2);
+s32 EftTex_AddClut(void *entry);
 s32 Aura_IsShown(s32 side);
 s32 Aura_IsBurstGrowing(s32 side);
 s32 DashAura_IsShown(s32 side);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 s32 func_00207F88(s32 side); /* bits about the fighter */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_00209888(s32 side);
 s32 func_0020A490(s32 side);
 s32 func_0020A508(s32 side);
 s32 func_0020A5C0(s32 side);
 void func_0029D920(VuMtx mtx);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 void func_00312888(VuMtx out, VuMtx in, f32 angle); /* sceVu0RotMatrixX (guess) */
 void func_00312F18(s32 *out, VuMtx mtx, f32 *in, s32 mode); /* sceVu0RotTransPers (guess) */
 
@@ -673,7 +673,7 @@ s32 Lightning_InitBolt(Lightning *work, Bolt *bolt, s32 side, s32 kind, s32 node
     bolt->nodeA = nodeA;
     bolt->nodeB = nodeB;
     bolt->time = 30.0f;
-    func_00208DE8(side, bolt->pos, nodeA);
+    Side_GetNodePos(side, bolt->pos, nodeA);
     bolt->startOfs[0] = dirA[0] * size;
     bolt->startOfs[1] = dirA[1] * size;
     bolt->startOfs[2] = 1.0f;
@@ -681,7 +681,7 @@ s32 Lightning_InitBolt(Lightning *work, Bolt *bolt, s32 side, s32 kind, s32 node
     bolt->endOfs[1] = dirB[1] * size;
     bolt->endOfs[2] = 1.0f;
     bolt->rate = rate;
-    func_00208DE8(side, to, bolt->nodeB);
+    Side_GetNodePos(side, to, bolt->nodeB);
     sceVu0SubVector(to, to, bolt->pos);
     x = bolt->pos[0] + to[0] * bolt->rate;
     y = bolt->pos[1] + to[1] * bolt->rate;
@@ -734,8 +734,8 @@ void Lightning_UpdateBolts(Lightning *work, s32 side) {
             continue;
         }
         if (!(bolt->flags & BOLT_END)) {
-            func_00208DE8(side, bolt->pos, bolt->nodeA);
-            func_00208DE8(side, to, bolt->nodeB);
+            Side_GetNodePos(side, bolt->pos, bolt->nodeA);
+            Side_GetNodePos(side, to, bolt->nodeB);
             sceVu0SubVector(to, to, bolt->pos);
             bolt->pos[0] += to[0] * bolt->rate;
             bolt->pos[1] += to[1] * bolt->rate;
@@ -832,8 +832,8 @@ void Lightning_UpdateSparks(Lightning *work, s32 side) {
         if (!(spark->flags & 1)) {
             continue;
         }
-        func_00208DE8(side, spark->pos, spark->nodeA);
-        func_00208DE8(side, to, spark->nodeB);
+        Side_GetNodePos(side, spark->pos, spark->nodeA);
+        Side_GetNodePos(side, to, spark->nodeB);
         sceVu0SubVector(to, to, spark->pos);
         spark->pos[0] += to[0] * spark->rate;
         spark->pos[1] += to[1] * spark->rate;
@@ -866,7 +866,7 @@ void Lightning_DrawSparks(Lightning *work, f32 alpha) {
 
     for (i = 0, spark = work->spark; i < SPARK_NUM; i++, spark++) {
         if (spark->flags & 1) {
-            func_001F0EE8(spark->color[0] * 255.0f, spark->color[1] * 255.0f, spark->color[2] * 255.0f,
+            Prim_DrawTurnedOffset(spark->color[0] * 255.0f, spark->color[1] * 255.0f, spark->color[2] * 255.0f,
                           spark->color[3] * 255.0f * alpha, spark->pos[0], spark->pos[1], spark->pos[2], spark->rect[0],
                           spark->rect[1], spark->rect[2], spark->rect[3], spark->angle, 0, 0, 0x40, 0x40, 0,
                           spark->size * 4096.0f, 0, 1, &set->entry[spark->tex]);
@@ -1028,12 +1028,12 @@ void Lightning_Add(Lightning *work, s32 side) {
         }
         sceVu0RotMatrixZ(mtx, mtx, angle);
         sceVu0ApplyMatrix(dirB, mtx, dirEnd);
-        func_00208DE8(side, posA, nodeA);
-        func_00208DE8(side, posB, nodeB);
+        Side_GetNodePos(side, posA, nodeA);
+        Side_GetNodePos(side, posB, nodeB);
         sceVu0SubVector(diff, posA, posB);
         sceVu0Normalize(diff, diff);
         sceVu0UnitMatrix(mtx);
-        angles[0] = func_0030D610(diff[1]);
+        angles[0] = asinf(diff[1]);
         func_00312888(mtx, mtx, angles[0]);
         angles[1] = atan2f(diff[0], diff[2]) + PI;
         if (angles[1] >= PI) {
@@ -1112,20 +1112,20 @@ void Lightning_SendTex(Lightning *work) {
     s32 i;
 
     if (!tex->isSent) {
-        tex->tex0 = func_001F3918(&set->entry[0], 1, 0);
-        clut = func_001F39D8(&set->entry[0]);
+        tex->tex0 = EftTex_AddImage(&set->entry[0], 1, 0);
+        clut = EftTex_AddClut(&set->entry[0]);
         work->tex0 = ((u64)clut << 37) | tex->tex0;
         tex->hasClut = 1;
         tex->isSent = 1;
         tex->clut = clut;
         set = &gLightning->tex[1].set;
-        tex0 = func_001F3918(&set->entry[0], 1, 0);
+        tex0 = EftTex_AddImage(&set->entry[0], 1, 0);
         for (i = 0; i < set->num; i++) {
-            set->entry[i].tex0 = tex0 | ((u64)func_001F39D8(&set->entry[i]) << 37);
+            set->entry[i].tex0 = tex0 | ((u64)EftTex_AddClut(&set->entry[i]) << 37);
         }
     } else {
         if (!(tex->hasClut & 1)) {
-            clut = func_001F39D8(&set->entry[0]);
+            clut = EftTex_AddClut(&set->entry[0]);
         } else {
             clut = tex->clut;
         }
@@ -1138,7 +1138,7 @@ INCLUDE_ASM("asm/nonmatchings/battle/lightning", Lightning_SendTex);
 
 void Lightning_ReadFighter(Lightning *work, s32 side) {
     work->state = func_00207F88(side);
-    work->size = func_00207EE8(side) / FIGHTER_SIZE;
+    work->size = Side_GetHeight(side) / FIGHTER_SIZE;
 }
 
 void Lightning_TaskInit(EftTask *task, void *arg) {
@@ -1199,7 +1199,7 @@ void Lightning_TaskUpdate(EftTask *task) {
         }
     }
     if (work->flags & LIGHTNING_END) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Lightning_SendTex(work);
     }
@@ -1212,7 +1212,7 @@ void Lightning_TaskReset(EftTask *task) {
     Lightning *work = task->work;
 
     gLightning->task[work->side] = NULL;
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Lightning_TaskDraw(EftTask *task) {
@@ -1247,13 +1247,13 @@ void LightningSet_Init(EftTask *task, void *param) {
     tex = &gLightning->tex[1];
     tex->file = BtlScene_GetCommonEntry(TEX_FILE + 1);
     for (i = 0; i < TEX_NUM; i++) {
-        func_001F3DC8(&gLightning->tex[i].set, gLightning->tex[i].file);
+        TexSet_Read(&gLightning->tex[i].set, gLightning->tex[i].file);
     }
     gLightning->param = (BoltParam *)BtlScene_GetCommonEntry(PARAM_FILE);
     for (i = 0; i < gLightning->charNum; i++) {
         gLightning->task[i] = NULL;
     }
-    gLightningGroup = func_001F3048(task, gLightning->charNum, sizeof(Lightning));
+    gLightningGroup = EftTask_MakeGroup(task, gLightning->charNum, sizeof(Lightning));
 }
 
 void LightningSet_Term(EftTask *task) {
@@ -1282,7 +1282,7 @@ s32 Lightning_Start(s32 side) {
 
     if (gLightning->task[side] == NULL) {
         param.side = side;
-        task = func_001F3398(gLightningGroup, &gLightningClass, &param);
+        task = EftTask_Add(gLightningGroup, &gLightningClass, &param);
         if (task != NULL) {
             gLightning->task[side] = task;
         }

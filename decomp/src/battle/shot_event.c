@@ -114,7 +114,7 @@ EftTask *ShotEvent_Start(ShotSlot *slot, s32 holdTime, s32 fireTime) {
         param.slot = slot;
         param.holdTime = holdTime;
         param.fireTimeMax = param.fireTime = fireTime - 1;
-        return func_001F3398(gShotEvent->group, &gShotEventClass, &param);
+        return EftTask_Add(gShotEvent->group, &gShotEventClass, &param);
     }
 }
 
@@ -152,7 +152,7 @@ void ShotEventMain_Init(EftTask *task, void *param) {
     size = gShotEvent->num * sizeof(ShotEventSide);
     gShotEvent->side = EftHeap_Alloc(EftHeap_GetCur(), size);
     memset(gShotEvent->side, 0, size);
-    gShotEvent->group = func_001F3048(task, EVENT_TASK_NUM, sizeof(ShotEventTask));
+    gShotEvent->group = EftTask_MakeGroup(task, EVENT_TASK_NUM, sizeof(ShotEventTask));
 }
 
 void ShotEventMain_Term(EftTask *task) {
@@ -220,7 +220,7 @@ void ShotEvent_Update(EftTask *task) {
 }
 
 void ShotEvent_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 /* Counts how long the attack is held and fired, once a picture. */
@@ -280,29 +280,29 @@ void ShotEvent_UpdateMotion(EftTask *task) {
     }
     if (bits & MOTION_END) {
         event->bits |= EVENT_END;
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (slot->def->unk4 == 0) {
         if (ShotEvent_IsBroken(slot->req.side)) {
             event->bits |= EVENT_STOP;
-            func_001F3638(task);
+            EftTask_End(task);
             return;
         }
         if (!ShotEvent_IsGoing(slot->req.side)) {
             event->bits |= EVENT_END;
-            func_001F3638(task);
+            EftTask_End(task);
             return;
         }
     } else {
         if (!ShotEvent_IsHeld(slot->req.side)) {
             event->bits |= EVENT_STOP;
-            func_001F3638(task);
+            EftTask_End(task);
             return;
         }
         if (ShotEvent_IsBroken(slot->req.side)) {
             event->bits |= EVENT_STOP;
-            func_001F3638(task);
+            EftTask_End(task);
             return;
         }
     }
@@ -336,19 +336,19 @@ void ShotEvent_UpdateScene(EftTask *task) {
     if (!func_0020A700(slot->req.side)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_STOP;
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if ((work->flags & FLAG_SCENE) && !func_0020A758(slot->req.side)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_STOP;
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (func_0020A218(slot->req.side, MOTION_END)) {
         event = &gShotEvent->side[slot->req.side];
         event->bits |= EVENT_END;
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     for (i = 0; i < gShotEvent->num; i++) {

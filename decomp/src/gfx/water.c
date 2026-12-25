@@ -260,13 +260,13 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 void func_00208798(s32 side, f32 *pos);
 void func_00208AA0(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *dir);
 f32 func_00208DC0(s32 side); /* guess: height of the fighter's feet */
 s32 func_0020A700(s32 side);
-void func_00210000(f32 *pos, s32 id); /* a sound */
+void Sound_PlayAt(f32 *pos, s32 id); /* a sound */
 void func_00276478(f32 *height);
 s32 func_00276AC8(void);
 void func_0029D920(VuMtx mtx);
@@ -413,15 +413,15 @@ s32 Water_AddSplash(s32 side, f32 *pos, f32 speed, u8 kind) {
     switch (kind) {
         case 0:
             WaterSplash_Add(&gWater->firstSplash, &gWater->lastSplash, place, 7, 4, 3, 2,
-                            func_00207EE8(side) * 0.05f * power);
+                            Side_GetHeight(side) * 0.05f * power);
             break;
         case 1:
             WaterSplash_Add(&gWater->firstSplash, &gWater->lastSplash, place, 4, 3, 2, 2,
-                            func_00207EE8(side) * 0.05f * power * 0.8f);
+                            Side_GetHeight(side) * 0.05f * power * 0.8f);
             break;
         case 2:
             WaterSplash_Add(&gWater->firstSplash, &gWater->lastSplash, place, 7, 4, 3, 2,
-                            func_00207EE8(side) * 0.05f * power * 1.2f);
+                            Side_GetHeight(side) * 0.05f * power * 1.2f);
             break;
     }
     return 1;
@@ -477,7 +477,7 @@ s32 Water_AddBurst(s32 side, s32 num, f32 delay) {
     if (Water_GetHeight(&surface)) {
         pos[1] = surface + -1.0f;
     }
-    up = func_00207EE8(side) * 0.05f * 7.0f;
+    up = Side_GetHeight(side) * 0.05f * 7.0f;
     step = 360.0f / num;
     base = RAND_FLOAT() * 360.0f;
     for (i = 0; i < num; i++) {
@@ -490,17 +490,17 @@ s32 Water_AddBurst(s32 side, s32 num, f32 delay) {
         pitch = RAND_FLOAT() * 10.0f + 50.0f;
         turnSpeed = RAND_FLOAT() * 5.0f + 14.0f;
 
-        radius = func_00207EE8(side) * 0.05f * radius;
-        speed = func_00207EE8(side) * 0.05f * speed;
-        sizeSpeed *= func_00207EE8(side) * 0.05f;
-        gravity = func_00207EE8(side) * 0.05f * gravity;
+        radius = Side_GetHeight(side) * 0.05f * radius;
+        speed = Side_GetHeight(side) * 0.05f * speed;
+        sizeSpeed *= Side_GetHeight(side) * 0.05f;
+        gravity = Side_GetHeight(side) * 0.05f * gravity;
         WaterSpiral_Add(&gWater->firstSpiral, &gWater->lastSpiral, pos, radius, up, base + step * i, turnSpeed, -7.0f,
                         pitch, RAND_FLOAT() * 360.0f, 0.9f, 0x8C, 0x8C, 0x8C, 3, 0, 0.75f, speed, size, sizeSpeed,
                         -5.0f,
                         gravity, 1.0f, 1.5f, life, delay);
     }
-    size = func_00207EE8(side) * 0.05f * 0.0f;
-    WaterRing_Add(&gWater->firstRing, &gWater->lastRing, pos, 0.0f, size, func_00207EE8(side) * 0.05f * 8.0f, -24.0f,
+    size = Side_GetHeight(side) * 0.05f * 0.0f;
+    WaterRing_Add(&gWater->firstRing, &gWater->lastRing, pos, 0.0f, size, Side_GetHeight(side) * 0.05f * 8.0f, -24.0f,
                   112.0f, 1.2f, delay, 0xFF, 0xFF, 0xFF, 2, 0, 0xD);
     step = 180.0f;
     base = RAND_FLOAT() * 360.0f;
@@ -512,10 +512,10 @@ s32 Water_AddBurst(s32 side, s32 num, f32 delay) {
         life = RAND_FLOAT() * 0.3f + 0.6f;
         pitch = RAND_FLOAT() * 10.0f + 30.0f;
 
-        func_00207EE8(side);
-        speed *= func_00207EE8(side) * 0.05f;
-        sizeSpeed *= func_00207EE8(side) * 0.05f;
-        gravity = func_00207EE8(side) * 0.05f * gravity;
+        Side_GetHeight(side);
+        speed *= Side_GetHeight(side) * 0.05f;
+        sizeSpeed *= Side_GetHeight(side) * 0.05f;
+        gravity = Side_GetHeight(side) * 0.05f * gravity;
         WaterDrop_Add(&gWater->firstDrop, &gWater->lastDrop, pos, base + step * i, pitch, speed, RAND_FLOAT() * 360.0f,
                       0.0f, size, sizeSpeed, -5.0f, 0x80, 0x80, 0x80, 1, 0, gravity, life, delay, 9);
     }
@@ -529,10 +529,10 @@ s32 Water_AddBurst(s32 side, s32 num, f32 delay) {
         life = RAND_FLOAT() * 0.3f + 0.7f;
         pitch = RAND_FLOAT() * 10.0f + 40.0f;
 
-        func_00207EE8(side);
-        speed *= func_00207EE8(side) * 0.05f;
-        sizeSpeed *= func_00207EE8(side) * 0.05f;
-        gravity = func_00207EE8(side) * 0.05f * gravity;
+        Side_GetHeight(side);
+        speed *= Side_GetHeight(side) * 0.05f;
+        sizeSpeed *= Side_GetHeight(side) * 0.05f;
+        gravity = Side_GetHeight(side) * 0.05f * gravity;
         WaterDrop_Add(&gWater->firstDrop, &gWater->lastDrop, pos, base + step * i, pitch, speed, RAND_FLOAT() * 360.0f,
                       0.0f, size, sizeSpeed, -5.0f, 0x8C, 0x8C, 0x8C, 4, 0, gravity, life, delay, 0x105);
     }
@@ -595,7 +595,7 @@ void Water_CheckEffect(Effect *effect) {
         Water_GetCrossing(cross, pos, prev);
         if (effect->type == 0) {
             Water_AddSplash(effect->side, cross, speed, 1);
-            func_00210000(cross, 0x3C);
+            Sound_PlayAt(cross, 0x3C);
         } else if (effect->data != NULL) {
             if (!PARAM_IS_BEAM(effect->data->param)) {
                 Water_AddSplash(effect->side, cross, dist, 2);
@@ -614,7 +614,7 @@ void Water_CheckEffect(Effect *effect) {
         Water_GetCrossing(cross, pos, prev);
         if (effect->type == 0) {
             Water_AddSplash(effect->side, cross, speed, 1);
-            func_00210000(cross, 0x3D);
+            Sound_PlayAt(cross, 0x3D);
         } else if (effect->data != NULL) {
             if (!PARAM_IS_BEAM(effect->data->param)) {
                 Water_AddSplash(effect->side, cross, dist, 2);
@@ -667,9 +667,9 @@ void Water_Init(EftTask *task, void *param) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
     if (file[0x13] != file[0x12]) {
-        func_001F3DC8(&gWater->tex, file + (file[0x12] >> 2));
+        TexSet_Read(&gWater->tex, file + (file[0x12] >> 2));
     } else {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -733,7 +733,7 @@ void Water_Draw(EftTask *task) {
     Vu0Cur_Pop();
 }
 
-#define WAKE_SCALE() (func_00207EE8(wake->side) * 0.05f * power)
+#define WAKE_SCALE() (Side_GetHeight(wake->side) * 0.05f * power)
 
 void WaterWake_Update(void) {
     f32 size;
@@ -1100,7 +1100,7 @@ s32 WaterTrail_IsEmpty(WaterTrail *trail) {
     return trail->firstRing == NULL;
 }
 
-#define TRAIL_SCALE() (func_00207EE8(side) * 0.05f * power)
+#define TRAIL_SCALE() (Side_GetHeight(side) * 0.05f * power)
 
 void WaterTrail_Add(WaterTrail **first, WaterTrail **last, s32 side, Effect *effect) {
     f32 size;

@@ -80,12 +80,12 @@ void LightFx_Update(EftTask *task) {
     func_002839B0(work->light, 0);
     func_002839D8(work->light, work->pos);
     if (work->flags & LIGHT_IS_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void LightFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void LightFx_PostUpdate(EftTask *task) {
@@ -97,7 +97,7 @@ void LightFx_TaskDraw(EftTask *task) {
 void LightFxSet_Init(EftTask *task, void *param) {
     gLightFx = EftHeap_Alloc(EftHeap_GetCur(), sizeof(LightFxSet));
     gLightFx->group = NULL;
-    gLightFx->group = func_001F3048(task, FX_MAX, sizeof(LightFxWork));
+    gLightFx->group = EftTask_MakeGroup(task, FX_MAX, sizeof(LightFxWork));
 }
 
 void LightFxSet_Term(EftTask *task) {
@@ -114,7 +114,7 @@ EftTask *LightFx_Create(LightFxParam *param) {
     if (gLightFx != NULL) {
         LightFxParam p = *param;
 
-        task = func_001F3398(gLightFx->group, &gLightFxClass, &p);
+        task = EftTask_Add(gLightFx->group, &gLightFxClass, &p);
     }
     return task;
 }

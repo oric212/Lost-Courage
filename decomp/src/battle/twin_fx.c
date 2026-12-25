@@ -85,13 +85,13 @@ void TwinFxSet_Init(EftTask *task, void *param) {
         gTwinFxDescDefault.isAhead[i] = 1;
     }
     set->desc = (LimbDesc *)BtlScene_GetCommonEntry(FILE_RING);
-    func_001F3FD8(&set->ring.tex, BtlScene_GetCommonEntry(FILE_RING + 1));
+    TexSet_Read16(&set->ring.tex, BtlScene_GetCommonEntry(FILE_RING + 1));
     set->ring.desc = (LimbRingDesc *)BtlScene_GetCommonEntry(FILE_RING + 2);
     set->ring.color = (LimbRingColor(*)[LIMB_RING_NUM])BtlScene_GetCommonEntry(FILE_RING + 3);
-    func_001F3FD8(&set->glow.tex, BtlScene_GetCommonEntry(FILE_RING + 4));
+    TexSet_Read16(&set->glow.tex, BtlScene_GetCommonEntry(FILE_RING + 4));
     set->glow.desc = BtlScene_GetCommonEntry(FILE_GLOW);
     set->glow.color = (LimbGlowColor *)BtlScene_GetCommonEntry(FILE_GLOW_COLOR);
-    gTwinFx->group = func_001F3048(task, LIMB_SLOT_NUM, sizeof(TwinFxWork));
+    gTwinFx->group = EftTask_MakeGroup(task, LIMB_SLOT_NUM, sizeof(TwinFxWork));
 }
 
 void TwinFxSet_Update(EftTask *task) {
@@ -162,14 +162,14 @@ void TwinFx_TaskUpdate(EftTask *task) {
             break;
     }
     self = task->work;
-    func_00208DE8(self->side, to, NODE_LEFT_END);
-    func_00208DE8(self->side, from, NODE_LEFT);
+    Side_GetNodePos(self->side, to, NODE_LEFT_END);
+    Side_GetNodePos(self->side, from, NODE_LEFT);
     Vec3_Sub(dir, to, from);
     Vec3_Normalize(dir, dir);
     Vec3_Copy(self->dir[0], dir);
     Vec3_Copy(self->pos[0], to);
-    func_00208DE8(self->side, to, NODE_RIGHT_END);
-    func_00208DE8(self->side, from, NODE_RIGHT);
+    Side_GetNodePos(self->side, to, NODE_RIGHT_END);
+    Side_GetNodePos(self->side, from, NODE_RIGHT);
     Vec3_Sub(dir, to, from);
     Vec3_Normalize(dir, dir);
     Vec3_Copy(self->dir[1], dir);
@@ -180,7 +180,7 @@ void TwinFx_TaskUpdate(EftTask *task) {
     TwinFx_HasRings(task);
     if (work->flags & LIMB_FREE) {
         TwinFx_FreeSlot(task, work->side);
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -196,7 +196,7 @@ void TwinFx_TaskReset(EftTask *task) {
     TwinFxWork *work = task->work;
 
     TwinFx_FreeSlot(task, work->side);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void TwinFx_TaskTerm(EftTask *task) {
@@ -405,7 +405,7 @@ void TwinFx_Start(s32 side, s32 color) {
 
     if (gTwinFx != NULL) {
         param.desc = gTwinFx->desc;
-        slot = TwinFx_AllocSlot(func_001F3398(gTwinFx->group, &gTwinFxClass, &param), side);
+        slot = TwinFx_AllocSlot(EftTask_Add(gTwinFx->group, &gTwinFxClass, &param), side);
         if (slot != NULL) {
             TwinFx_LinkSlot(&gTwinFx->first, &gTwinFx->last, slot);
         }

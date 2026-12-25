@@ -99,9 +99,9 @@ void EftObj_Show(void *model, s32 isShown);
 void EftObj_SetFlag10(void *model, s32 arg1);
 void EftObj_SetMtx(void *model, VuMtx mtx);
 void ShotEvent_TellHit(s32 side);
-f32 func_00207EE8(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 Side_GetHeight(s32 side);
+s32 Side_GetOther(s32 side); /* the other side */
+f32 asinf(f32 x); /* arc sine (guess) */
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
 void ShotRelay_Init(EftTask *task, void *param);
@@ -119,7 +119,7 @@ EftClass gShotRelaySlotClass = { ShotRelaySlot_Update, ShotRelaySlot_Init, ShotR
 EftClass gShotRelayClass = { ShotRelay_Update, ShotRelay_Init, ShotRelay_Term, ShotRelay_PostUpdate, ShotRelay_Reset, ShotRelay_Draw };
 
 void ShotRelay_CreateModels(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRelayWork *work = task->work;
     ShotRelaySlotWork *group = owner->work;
     s32 i;
@@ -146,7 +146,7 @@ void ShotRelay_SetModel(EftTask *task, RelayModel *model) {
     ShotRelayWork *work = task->work;
 
     Vec4_Copy(model->pos, work->hold);
-    model->angles[0] = func_0030D610(-work->dir[1]);
+    model->angles[0] = asinf(-work->dir[1]);
     model->angles[1] = atan2f(work->dir[0], work->dir[2]);
     if (model->angles[1] >= PI) {
         model->angles[1] -= TWO_PI;
@@ -162,7 +162,7 @@ void ShotRelay_SetModel(EftTask *task, RelayModel *model) {
 void ShotRelay_TurnModel(EftTask *task, RelayModel *model) {
     ShotRelayWork *work = task->work;
 
-    model->angles[0] = func_0030D610(-work->dir[1]);
+    model->angles[0] = asinf(-work->dir[1]);
     model->angles[1] = atan2f(work->dir[0], work->dir[2]);
     if (model->angles[1] >= PI) {
         model->angles[1] -= TWO_PI;
@@ -291,7 +291,7 @@ void ShotRelay_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotRelay_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRelayWork *work = task->work;
     ShotRelaySlotWork *group = owner->work;
     ShotState *state;
@@ -299,10 +299,10 @@ void ShotRelay_Init(EftTask *task, void *param) {
     memset(work, 0, sizeof(ShotRelayWork));
     work->slot = slot;
     state = slot->state;
-    work->target = func_0020B3D0(slot->req.side);
+    work->target = Side_GetOther(slot->req.side);
     work->speed = state->speed * SPEED_FIRST;
     work->size = state->size;
-    work->scale = func_00207EE8(work->target) / USUAL_HEIGHT;
+    work->scale = Side_GetHeight(work->target) / USUAL_HEIGHT;
     if (work->scale < 0.7f) {
         work->scale = 0.7f;
     }
@@ -311,7 +311,7 @@ void ShotRelay_Init(EftTask *task, void *param) {
 }
 
 void ShotRelay_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRelayWork *work = task->work;
     ShotRelaySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -322,7 +322,7 @@ void ShotRelay_Term(EftTask *task) {
 }
 
 void ShotRelay_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRelayWork *work = task->work;
     ShotRelaySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -344,7 +344,7 @@ void ShotRelay_Update(EftTask *task) {
         }
     }
     if (Shot_TestBits(slot->req.side, 0x10)) {
-        func_00208DE8(slot->req.side, work->path2, work->nodes.line[3].at[0].node);
+        Side_GetNodePos(slot->req.side, work->path2, work->nodes.line[3].at[0].node);
         Vec4_Copy(work->pos2, work->path2);
         EftAim_GetDir(work->dir, work->pos2, slot->req.side);
         Vec3_Scale(work->move2, work->dir, work->speed);
@@ -364,7 +364,7 @@ void ShotRelay_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -374,18 +374,18 @@ void ShotRelay_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -409,7 +409,7 @@ void ShotRelay_Update(EftTask *task) {
                     Vec3_Add(work->pos, work->pos, work->move);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT | FLAG_ALL_OVER;
@@ -429,7 +429,7 @@ void ShotRelay_Update(EftTask *task) {
         }
         Vec3_Add(work->pos2, work->pos2, work->move2);
     } else if (work->flags & FLAG_HELD) {
-        func_00208DE8(slot->req.side, work->pos2, work->nodes.line[3].at[0].node);
+        Side_GetNodePos(slot->req.side, work->pos2, work->nodes.line[3].at[0].node);
     }
     if (Shot_TestBits(slot->req.side, 0x80)) {
         if (!(work->flags & SHOT_FLAG_HIT)) {
@@ -445,7 +445,7 @@ void ShotRelay_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & FLAG_ALL_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -489,7 +489,7 @@ void ShotRelay_PostUpdate(EftTask *task) {
 }
 
 void ShotRelay_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRelay_Draw(EftTask *task) {
@@ -504,7 +504,7 @@ void ShotRelaySlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotRelaySlotWork));
     file = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, group->file, 1, file);
-    func_001F3048(task, 2, sizeof(ShotRelayWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotRelayWork));
 }
 
 void ShotRelaySlot_Term(EftTask *task) {

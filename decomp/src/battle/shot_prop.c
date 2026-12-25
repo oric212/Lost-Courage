@@ -94,7 +94,7 @@ void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 
 void ShotProp_Init(EftTask *task, void *param);
 void ShotProp_Term(EftTask *task);
@@ -111,7 +111,7 @@ EftClass gShotPropSlotClass = { ShotPropSlot_Update, ShotPropSlot_Init, ShotProp
 EftClass gShotPropClass = { ShotProp_Update, ShotProp_Init, ShotProp_Term, ShotProp_PostUpdate, ShotProp_Reset, ShotProp_Draw };
 
 void ShotProp_CreateModel(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPropWork *work = task->work;
     ShotPropSlotWork *group = owner->work;
     PropModel *model = &work->model;
@@ -207,7 +207,7 @@ void ShotProp_Flash(EftTask *task) {
     ShotPropWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (Shot_TestBits(func_0020B3D0(slot->req.side), 0x40)) {
+    if (Shot_TestBits(Side_GetOther(slot->req.side), 0x40)) {
         FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
 
         ScreenFlash_Add(&flash);
@@ -218,7 +218,7 @@ void ShotProp_Burst(EftTask *task) {
     ShotPropWork *work = task->work;
     ShotSlot *slot = work->slot;
 
-    if (Shot_TestBits(func_0020B3D0(slot->req.side), 0x40)) {
+    if (Shot_TestBits(Side_GetOther(slot->req.side), 0x40)) {
         BurstParam burst;
 
         burst = (BurstParam){ { { work->pos[0], work->pos[1], work->pos[2], 1.0f } }, slot->req.side, 0x47, 1, 1, 0 };
@@ -239,14 +239,14 @@ void ShotProp_Burst(EftTask *task) {
 void ShotProp_UpdateBlur(EftTask *task) {
     ShotPropWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuVec pos;
     f32 blur;
 
     if (slot->def->flags & 0x200) {
         if (Shot_TestBits(other, 0x10)) {
             work->flags |= FLAG_BLUR;
-            func_00208DE8(slot->req.side, pos, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, pos, NODE_FRONT);
             EftAim_GetDir(work->dir, pos, slot->req.side);
         }
         if (Shot_TestBits(other, 0x20)) {
@@ -277,7 +277,7 @@ void ShotProp_UpdateBlur(EftTask *task) {
 }
 
 void ShotProp_StartCamera(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPropWork *work = task->work;
     ShotPropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -293,7 +293,7 @@ void ShotProp_StartCamera(EftTask *task) {
 
 void ShotProp_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPropWork *work = task->work;
     ShotPropSlotWork *group = owner->work;
     ShotState *state;
@@ -308,7 +308,7 @@ void ShotProp_Init(EftTask *task, void *param) {
 }
 
 void ShotProp_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPropWork *work = task->work;
     ShotPropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -320,7 +320,7 @@ void ShotProp_Term(EftTask *task) {
 }
 
 void ShotProp_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotPropWork *work = task->work;
     ShotPropSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -344,7 +344,7 @@ void ShotProp_Update(EftTask *task) {
         work->modelFlags &= ~DRAW_MODEL;
     }
     if (work->flags & FLAG_HELD) {
-        func_00208DE8(slot->req.side, work->pos, Shot_GetAttrKind(slot->req.side, 0x10));
+        Side_GetNodePos(slot->req.side, work->pos, Shot_GetAttrKind(slot->req.side, 0x10));
     }
     ShotProp_UpdateModel(task);
     if (Shot_TestBits(slot->req.side, 0x80)) {
@@ -362,7 +362,7 @@ void ShotProp_Update(EftTask *task) {
         ShotProp_UpdateBlur(task);
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     }
@@ -385,7 +385,7 @@ void ShotProp_PostUpdate(EftTask *task) {
 }
 
 void ShotProp_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotProp_Draw(EftTask *task) {
@@ -401,7 +401,7 @@ void ShotPropSlot_Init(EftTask *task, void *param) {
     file = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, group->file, 1, file);
     group->camFile = BtlScene_GetPackEntry(slot->file, CAM_FILE);
-    func_001F3048(task, 2, sizeof(ShotPropWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotPropWork));
 }
 
 void ShotPropSlot_Term(EftTask *task) {

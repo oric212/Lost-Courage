@@ -113,15 +113,15 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void func_001F3B10(BubbleTex *tex, s32 arg1, s32 arg2);
-void func_001F3DC8(BubbleTex *tex, void *file);
-f32 func_00207EE8(s32 side);
+void TexSet_Read(BubbleTex *tex, void *file);
+f32 Side_GetHeight(s32 side);
 void func_00208798(s32 side, f32 *pos);
 void func_00208AA0(s32 side, f32 *speed);
 void func_00208BE0(s32 side, f32 *dir);
-void func_00208DE8(s32 side, f32 *pos, s32 bone);
+void Side_GetNodePos(s32 side, f32 *pos, s32 bone);
 s32 func_0020B268(s32 side);
 void func_0029D920(VuMtx mtx);
-f32 func_0029DFD0(f32 *v); /* the length */
+f32 Vec_Length(f32 *v); /* the length */
 
 extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 extern BubbleView *D_00387A38;
@@ -167,7 +167,7 @@ s32 Bubble_StartBurst(s32 side) {
         return 0;
     }
     func_00208AA0(side, speed);
-    amount = func_0029DFD0(speed) * 5.0f;
+    amount = Vec_Length(speed) * 5.0f;
     work->side = side;
     if (amount < 40.0f) {
         work->amount = 40.0f;
@@ -197,7 +197,7 @@ void Bubble_Init(EftTask *task, void *param) {
         gBubble->pool = EftHeap_Alloc(EftHeap_GetCur(), BUBBLE_NUM * sizeof(Bubble));
         memset(gBubble->pool, 0, BUBBLE_NUM * sizeof(Bubble));
     }
-    func_001F3DC8(gBubble->tex, BtlScene_GetCommonEntry(0xED));
+    TexSet_Read(gBubble->tex, BtlScene_GetCommonEntry(0xED));
 }
 
 void Bubble_Term(EftTask *task) {
@@ -257,17 +257,17 @@ void Bubble_EmitBody(s32 side, s32 chance, s32 view) {
     s32 j;
 
     func_00208AA0(side, dir);
-    dist = func_00207EE8(side) * 0.25f;
+    dist = Side_GetHeight(side) * 0.25f;
     if (dist < 6.0f) {
         dist = 6.0f;
     }
     for (i = 0; i < BODY_LINE_NUM; i++) {
-        func_00208DE8(side, pos, line[i].from);
+        Side_GetNodePos(side, pos, line[i].from);
         sceVu0CopyVector(start, pos);
         if (line[i].to >= 0) {
-            func_00208DE8(side, diff, line[i].to);
+            Side_GetNodePos(side, diff, line[i].to);
             sceVu0SubVector(diff, diff, pos);
-            len = func_0029DFD0(diff);
+            len = Vec_Length(diff);
             if (len > dist) {
                 num = len / dist + 1.0f;
                 sceVu0ScaleVectorXYZ(step, diff, 1.0f / num);
@@ -291,9 +291,9 @@ void Bubble_EmitBody(s32 side, s32 chance, s32 view) {
                 sway = RAND_FLOAT() * 0.2f + 0.1f;
                 rise = RAND_FLOAT() * -0.05f - 0.05f;
                 fadeTime = RAND_FLOAT() * 0.4f + 0.6f;
-                size *= func_00207EE8(side) * 0.05f;
-                sway *= func_00207EE8(side) * 0.05f;
-                rise *= func_00207EE8(side) * 0.05f;
+                size *= Side_GetHeight(side) * 0.05f;
+                sway *= Side_GetHeight(side) * 0.05f;
+                rise *= Side_GetHeight(side) * 0.05f;
                 sceVu0ScaleVector(speed, dir, RAND_FLOAT() * 0.3f + 0.7f);
                 pos[0] = start[0] + j * step[0];
                 pos[1] = start[1] + j * step[1];
@@ -322,10 +322,10 @@ void Bubble_EmitBurst(s32 side, s32 num) {
         rise = RAND_FLOAT() * -0.2f - 0.2f;
         sway = RAND_FLOAT() * 0.5f + 0.3f;
         dist = RAND_FLOAT() * 10.0f;
-        size *= func_00207EE8(side) * 0.05f;
-        rise *= func_00207EE8(side) * 0.05f;
-        sway *= func_00207EE8(side) * 0.05f;
-        dist *= func_00207EE8(side) * 0.05f;
+        size *= Side_GetHeight(side) * 0.05f;
+        rise *= Side_GetHeight(side) * 0.05f;
+        sway *= Side_GetHeight(side) * 0.05f;
+        dist *= Side_GetHeight(side) * 0.05f;
         Bubble_GetRandomDir(pos);
         sceVu0ScaleVector(pos, pos, dist);
         sceVu0AddVector(pos, pos, center);

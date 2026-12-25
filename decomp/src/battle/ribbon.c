@@ -112,8 +112,8 @@ void RibbonSet_Update(EftTask *task) {
 
 void RibbonSet_Init(EftTask *task, void *param) {
     gRibbonSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RibbonSet));
-    func_001F3DC8(&gRibbonSet->tex, BtlScene_GetCommonEntry(gRibbonTexFile));
-    gRibbonSet->group = func_001F3048(task, RIBBON_MAX, sizeof(RibbonWork));
+    TexSet_Read(&gRibbonSet->tex, BtlScene_GetCommonEntry(gRibbonTexFile));
+    gRibbonSet->group = EftTask_MakeGroup(task, RIBBON_MAX, sizeof(RibbonWork));
 }
 
 void RibbonSet_Term(EftTask *task) {
@@ -201,7 +201,7 @@ void Ribbon_Move(EftTask *task) {
         work->num = work->numMax;
     }
     if (work->time < 0.0f) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -390,7 +390,7 @@ void Ribbon_Create(RibbonVec dir, RibbonVec start, RibbonVec target) {
     Vec4_Copy(param.target, &target.x);
     Vec4_Copy(param.dir, &dir.x);
     param.start[3] = 1.0f;
-    func_001F3398(gRibbonSet->group, &gRibbonFxClass, &param);
+    EftTask_Add(gRibbonSet->group, &gRibbonFxClass, &param);
 }
 
 void Ribbon_CreateParam(RibbonParam *src) {
@@ -411,7 +411,7 @@ void Ribbon_CreateParam(RibbonParam *src) {
         param.width = 0.1f;
     }
     param.start[3] = 1.0f;
-    func_001F3398(gRibbonSet->group, &gRibbonFxClass, &param);
+    EftTask_Add(gRibbonSet->group, &gRibbonFxClass, &param);
 }
 
 void Ribbon_SendTex(s32 num) {

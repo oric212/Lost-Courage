@@ -177,7 +177,7 @@ void ShotVolley_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast
 }
 
 void ShotVolley_SendCloud(EftTask *task, s32 idx) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     CloudShape shape = { { 3.0f, 5.0f, 0.5f, 15.0f, 0.0f, 0.0f, 0.0f } };
@@ -218,7 +218,7 @@ void ShotVolley_SendCloud(EftTask *task, s32 idx) {
 
 void ShotVolley_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     ShotState *state;
@@ -234,7 +234,7 @@ void ShotVolley_Init(EftTask *task, void *param) {
 }
 
 void ShotVolley_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -246,7 +246,7 @@ void ShotVolley_Term(EftTask *task) {
 }
 
 void ShotVolley_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -277,7 +277,7 @@ void ShotVolley_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -289,21 +289,21 @@ void ShotVolley_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
-                func_00208DE8(slot->req.side, work->hand, NODE_HAND);
+                Side_GetNodePos(slot->req.side, work->hand, NODE_HAND);
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
                 EftAim_GetDir(work->dir, work->pos, slot->req.side);
                 Vec4_Copy(work->move, work->dir);
-                func_00208DE8(slot->req.side, work->aim, NODE_HAND);
+                Side_GetNodePos(slot->req.side, work->aim, NODE_HAND);
                 ShotVolley_SendCloud(task, work->num);
                 work->num++;
                 if (work->num >= work->max) {
@@ -348,7 +348,7 @@ void ShotVolley_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -358,7 +358,7 @@ void ShotVolley_Update(EftTask *task) {
 }
 
 void ShotVolley_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -380,7 +380,7 @@ void ShotVolley_PostUpdate(EftTask *task) {
 
 /* The scene starts anew: ends all that is to be seen. */
 void ShotVolley_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotVolleyWork *work = task->work;
     ShotVolleySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -389,7 +389,7 @@ void ShotVolley_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotVolley_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotVolley_Draw(EftTask *task) {
@@ -408,11 +408,11 @@ void ShotVolleySlot_Init(EftTask *task, void *param) {
     ShotFx_Load(slot, &group->fx);
     group->modelFile = BtlScene_GetPackEntry(slot->file, 0x17);
     group->texFile = BtlScene_GetPackEntry(slot->file, 0x18);
-    func_001F3DC8(group->tex, group->texFile);
+    TexSet_Read(group->tex, group->texFile);
     EftModel_Init(group->model, group->modelFile);
     EftModel_SetTex(group->model, group->tex);
     func_001EC370(group->model, 0);
-    func_001F3048(task, 3, sizeof(ShotVolleyWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotVolleyWork));
 }
 
 void ShotVolleySlot_Term(EftTask *task) {

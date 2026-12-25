@@ -1,8 +1,8 @@
 // The step of a fighter through its states, its counters and gauges.
-func_00213660 = 0x00213660; // type:func
+Fighter_TakeMotionTurn = 0x00213660; // type:func // guess
 func_00213738 = 0x00213738; // type:func
-func_00213B10 = 0x00213B10; // type:func
-func_00213D98 = 0x00213D98; // type:func
+Fighter_UpdateHover = 0x00213B10; // type:func // guess
+Fighter_CountTimes = 0x00213D98; // type:func // guess
 func_00214128 = 0x00214128; // type:func
-func_002142A8 = 0x002142A8; // type:func
-func_00214A08 = 0x00214A08; // type:func
+Fighter_UpdateGauges = 0x002142A8; // type:func // guess
+Fighter_UpdateState = 0x00214A08; // type:func // guess

@@ -53,10 +53,10 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-f32 func_00212970(void); /* 0 to 1, at random */
+f32 FightRand_Float(void); /* 0 to 1, at random */
 void EftMath_SetLength(f32 *out, f32 *in, f32 length); /* gives a vector a length */
 void EftMath_TurnY(f32 *out, f32 *in);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 f32 func_0030D658(f32 x, f32 y); /* power */
 
 void ShotRow_Init(EftTask *task, void *param);
@@ -118,7 +118,7 @@ void ShotRow_AddHit(EftTask *task) {
 
 #ifdef NON_MATCHING
 void ShotRow_Fire(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRowWork *work = task->work;
     ShotRowSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -170,7 +170,7 @@ void ShotRow_Fire(EftTask *task) {
                 f32 range = slot->state->size * ShotFx_GetHitScale(&work->fx) * work->scatter;
                 VuVec shift;
 
-                Vec3_Set(shift, (func_00212970() * (range + range) - range), (func_00212970() * (range + range) - range) + range, (func_00212970() * (range + range) - range));
+                Vec3_Set(shift, (FightRand_Float() * (range + range) - range), (FightRand_Float() * (range + range) - range) + range, (FightRand_Float() * (range + range) - range));
                 Vec3_Add(param.ball.from, param.ball.from, shift);
             }
         }
@@ -236,7 +236,7 @@ void ShotRow_FreeBalls(EftTask *task) {
 
 void ShotRow_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRowWork *work = task->work;
     ShotRowSlotWork *group = owner->work;
 
@@ -262,7 +262,7 @@ void ShotRow_Term(EftTask *task) {
 }
 
 void ShotRow_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRowWork *work = task->work;
     ShotRowSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -276,7 +276,7 @@ void ShotRow_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = work->nodes.line[0].at[0].node;
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             work->state = 1;
         }
@@ -285,10 +285,10 @@ void ShotRow_Update(EftTask *task) {
         work->state = 2;
         break;
     case 2:
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
         if (Shot_TestBits(slot->req.side, 0x10)) {
             Shot_SetHeldFlagA(slot->req.side);
-            func_00208DE8(func_0020B3D0(slot->req.side), work->path, NODE_FRONT);
+            Side_GetNodePos(Side_GetOther(slot->req.side), work->path, NODE_FRONT);
             Vec4_Copy(work->pos, work->path);
             Vec4_Copy(work->prevPos, work->pos);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
@@ -296,7 +296,7 @@ void ShotRow_Update(EftTask *task) {
         }
         if (Shot_TestBits(slot->req.side, 0x40)) {
             work->handNode = work->nodes.line[5].at[0].node;
-            func_00208DE8(slot->req.side, work->hand, work->handNode);
+            Side_GetNodePos(slot->req.side, work->hand, work->handNode);
             work->flags |= FLAG_HAND;
             ShotRow_Fire(task);
         }
@@ -313,7 +313,7 @@ void ShotRow_Update(EftTask *task) {
         if (work->fireNode == 0) {
             Vec4_Copy(work->from, work->path);
         } else {
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         }
         if (Shot_TestBits(slot->req.side, 8)) {
             work->flags |= SHOT_FLAG_OVER | FLAG_HIT;
@@ -335,7 +335,7 @@ void ShotRow_Update(EftTask *task) {
     ShotFx_CheckEnd(&work->fx);
     ShotRow_UpdateFx(slot->req.side, task, &group->fx, 0);
     if (!ShotFx_IsShown(&group->fx, &work->fx) && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         if (work->firedNum == 0) {
             work->flags |= SHOT_FLAG_FREE;
@@ -377,7 +377,7 @@ void ShotRow_PostUpdate(EftTask *task) {
 }
 
 void ShotRow_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRowWork *work = task->work;
     ShotRowSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -386,7 +386,7 @@ void ShotRow_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotRow_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRowSlot_Init(EftTask *task, void *param) {
@@ -396,7 +396,7 @@ void ShotRowSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotRowSlotWork));
     memset(group, 0, sizeof(ShotRowSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotRowWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotRowWork));
 }
 
 void ShotRowSlot_Term(EftTask *task) {

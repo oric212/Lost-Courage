@@ -111,8 +111,8 @@ void FlatBeam_SendTex(FlatBeamWork *work, FlatBeamParam *param) {
     s32 bit = 1;
 
     if (!(beam->tex.isSent & (bit << param->texIdx))) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= (u64)func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= (u64)EftTex_AddClut(&work->clut) << 37;
         beam->tex.entry[param->texIdx].tex0 = work->tex0;
         beam->tex.isSent |= bit << param->texIdx;
     } else {
@@ -279,7 +279,7 @@ void FlatBeam_Update(EftTask *task) {
         FlatBeam_Step(work);
     }
     if (work->flags & BEAM_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         FlatBeam_SendTex(work, &work->param);
     }
@@ -289,7 +289,7 @@ void FlatBeam_PostUpdate(EftTask *task) {
 }
 
 void FlatBeam_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void FlatBeam_Draw(EftTask *task) {
@@ -312,7 +312,7 @@ void FlatBeamMain_Init(EftTask *task, void *param) {
         beam->file = BtlScene_GetCommonEntry(0x112);
         func_001F3F28(&beam->tex, beam->file);
     }
-    gFlatBeamGroup = func_001F3048(task, BEAM_MAX, sizeof(FlatBeamWork));
+    gFlatBeamGroup = EftTask_MakeGroup(task, BEAM_MAX, sizeof(FlatBeamWork));
 }
 
 void FlatBeamMain_Term(EftTask *task) {
@@ -330,7 +330,7 @@ void FlatBeamMain_Reset(EftTask *task) {
 EftTask *FlatBeam_Create(FlatBeamParam *param) {
     FlatBeamParam copy = *param;
 
-    return func_001F3398(gFlatBeamGroup, &gFlatBeamClass, &copy);
+    return EftTask_Add(gFlatBeamGroup, &gFlatBeamClass, &copy);
 }
 
 s32 FlatBeam_Stop(EftTask *task) {

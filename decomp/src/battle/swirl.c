@@ -99,7 +99,7 @@ typedef struct {
     SwirlPoint *last;
 } SwirlWork; /* 0x190 */
 
-void func_001F3FD8(EmitTexSet *tex, void *file);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
 void SwirlMain_Init(EftTask *task, void *param);
@@ -139,8 +139,8 @@ void SwirlMain_Init(EftTask *task, void *param) {
     gSwirl = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwirlMain));
     memset(gSwirl, 0, sizeof(SwirlMain));
     gSwirl->file = BtlScene_GetCommonEntry(0x26);
-    func_001F3FD8(&gSwirl->tex, gSwirl->file);
-    gSwirl->group = func_001F3048(task, SWIRL_TASK_MAX, sizeof(SwirlWork));
+    TexSet_Read16(&gSwirl->tex, gSwirl->file);
+    gSwirl->group = EftTask_MakeGroup(task, SWIRL_TASK_MAX, sizeof(SwirlWork));
 }
 
 void SwirlMain_Update(EftTask *task) {
@@ -321,7 +321,7 @@ void Swirl_Update(EftTask *task) {
     Swirl_SendTex(work);
     if (work->flags & SWIRL_OVER) {
         do {
-            func_001F3638(task);
+            EftTask_End(task);
         } while (0);
     }
 }
@@ -335,7 +335,7 @@ void Swirl_Draw(EftTask *task) {
 }
 
 void Swirl_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Swirl_Term(EftTask *task) {
@@ -396,7 +396,7 @@ void Swirl_Step(SwirlWork *work) {
     }
     Vec3_Scale(cur, work->offset, work->scale);
     Mtx_StoreIdentity(work->mtx);
-    pitch = Mathf_WrapAngle(func_0030D610(-work->dir[1]));
+    pitch = Mathf_WrapAngle(asinf(-work->dir[1]));
     yaw = Mathf_WrapAngle(atan2f(work->dir[0], work->dir[2]));
     Mtx_RotateX(work->mtx, work->mtx, pitch);
     Mtx_RotateY(work->mtx, work->mtx, yaw);
@@ -671,8 +671,8 @@ void Swirl_SendTex(SwirlWork *work) {
         s32 mask = 1 << i;
 
         if (!(work->tex->isSent & mask)) {
-            work->tex0[i] = func_001F3918(&work->entry[i][0], 1, 0);
-            work->tex0[i] |= (u64)func_001F39D8(&work->entry[i][1]) << 37;
+            work->tex0[i] = EftTex_AddImage(&work->entry[i][0], 1, 0);
+            work->tex0[i] |= (u64)EftTex_AddClut(&work->entry[i][1]) << 37;
             work->tex->entry[i].tex0 = work->tex0[i];
             work->tex->isSent |= mask;
         } else {
@@ -811,7 +811,7 @@ EftTask *Swirl_Create(SwirlParam *param) {
     if (gSwirl == NULL) {
         return NULL;
     }
-    return func_001F3398(gSwirl->group, &gSwirlClass, &copy);
+    return EftTask_Add(gSwirl->group, &gSwirlClass, &copy);
 }
 
 static __inline__ u16 Swirl_HasFlag(SwirlWork *work, u16 flag) {

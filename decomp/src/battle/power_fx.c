@@ -169,9 +169,9 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3F28(FxTexB *tex, void *file);
-void func_001F3FD8(FxTexD *tex, void *file);
-f32 func_00207EE8(s32 side); /* the fighter's size (guess) */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void TexSet_Read16(FxTexD *tex, void *file);
+f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020AC98(s32 side);
 s32 func_0020AD28(s32 side);
 void func_0027BCC0(s32 side, f32 *pos, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
@@ -275,12 +275,12 @@ void PowerFx_Init(EftTask *task, void *arg) {
     memset(work, 0, sizeof(PowerFxWork));
     work->side = param->side;
     work->kind = 1;
-    work->scale = func_00207EE8(work->side) / CHARA_SIZE;
+    work->scale = Side_GetHeight(work->side) / CHARA_SIZE;
     if (work->scale < 0.5f) {
         work->scale = 0.5f;
     }
-    func_00208DE8(work->side, work->pos, NODE_BODY);
-    func_00208DE8(work->side, work->rootPos, NODE_ROOT);
+    Side_GetNodePos(work->side, work->pos, NODE_BODY);
+    Side_GetNodePos(work->side, work->rootPos, NODE_ROOT);
     kind = &files->kind[work->kind];
     for (i = 0; i < MODEL_NUM; i++) {
         PicRef_Init(&work->model[i]);
@@ -354,8 +354,8 @@ void PowerFx_Update(EftTask *task) {
 
     if (!func_001264F0(work->side)) {
         kind = &files->kind[work->kind];
-        func_00208DE8(work->side, work->pos, NODE_BODY);
-        func_00208DE8(work->side, work->rootPos, NODE_ROOT);
+        Side_GetNodePos(work->side, work->pos, NODE_BODY);
+        Side_GetNodePos(work->side, work->rootPos, NODE_ROOT);
         for (i = 0; i < JET_NUM; i++) {
             Vec4_Copy(pos, work->pos);
             pos[1] += data->jetY[i] * work->scale;
@@ -446,7 +446,7 @@ void PowerFx_Update(EftTask *task) {
         }
     }
     if (work->flags & POWER_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -456,7 +456,7 @@ void PowerFx_Reset(EftTask *task) {
     if (!BtlScene_IsWholeScreen()) {
         gPowerFx->isOn[work->side] = 0;
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void PowerFx_PostUpdate(EftTask *task) {
@@ -482,17 +482,17 @@ void PowerFxSet_Init(EftTask *task, void *param) {
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(0x3F);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(0x40);
     kind->ring.texFile = BtlScene_GetCommonEntry(0x3B);
-    func_001F3FD8(&kind->ring.tex, kind->ring.texFile);
+    TexSet_Read16(&kind->ring.tex, kind->ring.texFile);
     kind->ringDesc = (RingDesc *)BtlScene_GetCommonEntry(0x3C);
     kind->ringColor = (RingColor *)BtlScene_GetCommonEntry(0x3D);
     set->files.kind[0].model[0].texFile = BtlScene_GetCommonEntry(0x4E);
-    func_001F3DC8((TexSet *)&set->files.kind[0].model[0].tex, set->files.kind[0].model[0].texFile);
+    TexSet_Read((TexSet *)&set->files.kind[0].model[0].tex, set->files.kind[0].model[0].texFile);
     set->files.kind[0].modelFile[0] = BtlScene_GetCommonEntry(0x4F);
     set->files.kind[0].model[1].texFile = BtlScene_GetCommonEntry(0x50);
-    func_001F3DC8((TexSet *)&set->files.kind[0].model[1].tex, set->files.kind[0].model[1].texFile);
+    TexSet_Read((TexSet *)&set->files.kind[0].model[1].tex, set->files.kind[0].model[1].texFile);
     set->files.kind[0].modelFile[1] = BtlScene_GetCommonEntry(0x51);
     kind->light.texFile = BtlScene_GetCommonEntry(0x38);
-    func_001F3FD8(&kind->light.tex, kind->light.texFile);
+    TexSet_Read16(&kind->light.tex, kind->light.texFile);
     kind->lightDesc = BtlScene_GetCommonEntry(0x39);
     kind->lightColor = BtlScene_GetCommonEntry(0x3A);
     kind = &files->kind[1];
@@ -501,20 +501,20 @@ void PowerFxSet_Init(EftTask *task, void *param) {
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(0x48);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(0x49);
     kind->ring.texFile = BtlScene_GetCommonEntry(0x44);
-    func_001F3FD8(&kind->ring.tex, kind->ring.texFile);
+    TexSet_Read16(&kind->ring.tex, kind->ring.texFile);
     kind->ringDesc = (RingDesc *)BtlScene_GetCommonEntry(0x45);
     kind->ringColor = (RingColor *)BtlScene_GetCommonEntry(0x46);
     set->files.kind[1].model[0].texFile = BtlScene_GetCommonEntry(0x4A);
-    func_001F3DC8((TexSet *)&set->files.kind[1].model[0].tex, set->files.kind[1].model[0].texFile);
+    TexSet_Read((TexSet *)&set->files.kind[1].model[0].tex, set->files.kind[1].model[0].texFile);
     set->files.kind[1].modelFile[0] = BtlScene_GetCommonEntry(0x4B);
     set->files.kind[1].model[1].texFile = BtlScene_GetCommonEntry(0x4C);
-    func_001F3DC8((TexSet *)&set->files.kind[1].model[1].tex, set->files.kind[1].model[1].texFile);
+    TexSet_Read((TexSet *)&set->files.kind[1].model[1].tex, set->files.kind[1].model[1].texFile);
     set->files.kind[1].modelFile[1] = BtlScene_GetCommonEntry(0x4D);
     kind->light.texFile = BtlScene_GetCommonEntry(0x41);
-    func_001F3FD8(&kind->light.tex, kind->light.texFile);
+    TexSet_Read16(&kind->light.tex, kind->light.texFile);
     kind->lightDesc = BtlScene_GetCommonEntry(0x42);
     kind->lightColor = BtlScene_GetCommonEntry(0x43);
-    gPowerFxGroup = func_001F3048(task, gPowerFx->charNum * 4, sizeof(PowerFxWork));
+    gPowerFxGroup = EftTask_MakeGroup(task, gPowerFx->charNum * 4, sizeof(PowerFxWork));
 }
 
 void PowerFxSet_Term(EftTask *task) {
@@ -558,7 +558,7 @@ s32 PowerFx_Create(PowerParam *param) {
     if (gPowerFx->isOn[p.side]) {
         return 0;
     }
-    return func_001F3398(gPowerFxGroup, &gPowerFxClass, &p) != NULL;
+    return EftTask_Add(gPowerFxGroup, &gPowerFxClass, &p) != NULL;
 }
 
 void PowerFx_BeginScene(void) {
@@ -587,7 +587,7 @@ s32 PowerFx_StartScene(s32 side) {
         return 0;
     }
     param.side = side;
-    if (func_001F3398(gPowerFxGroup, &gPowerFxClass, &param) == NULL) {
+    if (EftTask_Add(gPowerFxGroup, &gPowerFxClass, &param) == NULL) {
         return 0;
     }
     PowerFx_BeginScene();

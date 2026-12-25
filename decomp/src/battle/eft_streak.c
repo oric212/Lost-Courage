@@ -72,10 +72,10 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void func_00208B40(s32 side, f32 *move);
 void func_00208BE0(s32 side, f32 *move);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 f32 func_00209110(s32 side, s32 node);
 void func_0029D920(VuMtx mtx);
 
@@ -157,11 +157,11 @@ s32 EftStreak_AddBody(s32 side) {
         f32 angle;
         f32 radius;
 
-        func_00208DE8(side, center, node[i][0]);
+        Side_GetNodePos(side, center, node[i][0]);
         if (node[i][1] >= 0) {
             f32 len;
 
-            func_00208DE8(side, diff, node[i][1]);
+            Side_GetNodePos(side, diff, node[i][1]);
             Vec4_Sub(diff, diff, center);
             len = Vec3_Length(diff);
             if (len > 6.0f) {
@@ -170,22 +170,22 @@ s32 EftStreak_AddBody(s32 side) {
         }
         angle = RAND_FLOAT() * 6.2831853f;
         radius = RAND_FLOAT() + 0.0f;
-        Vec4_Scale(move, axisX, Mathf_CosFast(angle) * radius * (func_00207EE8(side) * SIZE_RATE));
+        Vec4_Scale(move, axisX, Mathf_CosFast(angle) * radius * (Side_GetHeight(side) * SIZE_RATE));
         Vec4_Add(pos.f, center, move);
-        Vec4_Scale(move, axisY, Mathf_SinFast(angle) * radius * (func_00207EE8(side) * SIZE_RATE));
+        Vec4_Scale(move, axisY, Mathf_SinFast(angle) * radius * (Side_GetHeight(side) * SIZE_RATE));
         Vec4_Add(pos.f, pos.f, move);
-        Vec4_Scale(move, dir.f, (RAND_FLOAT() * 5.0f + 1.5f) * (func_00207EE8(side) * SIZE_RATE));
+        Vec4_Scale(move, dir.f, (RAND_FLOAT() * 5.0f + 1.5f) * (Side_GetHeight(side) * SIZE_RATE));
         Vec4_Add(pos.f, pos.f, move);
         EftStreak_Add(side, pos, dir);
         if (num > 0.0f) {
             for (j = 0; j < (s32)num; j++) {
                 angle = RAND_FLOAT() * 6.2831853f;
                 radius = RAND_FLOAT() + 0.0f;
-                Vec4_Scale(move, axisX, Mathf_CosFast(angle) * radius * (func_00207EE8(side) * SIZE_RATE));
+                Vec4_Scale(move, axisX, Mathf_CosFast(angle) * radius * (Side_GetHeight(side) * SIZE_RATE));
                 Vec4_Add(pos.f, center, move);
-                Vec4_Scale(move, axisY, Mathf_SinFast(angle) * radius * (func_00207EE8(side) * SIZE_RATE));
+                Vec4_Scale(move, axisY, Mathf_SinFast(angle) * radius * (Side_GetHeight(side) * SIZE_RATE));
                 Vec4_Add(pos.f, pos.f, move);
-                Vec4_Scale(move, dir.f, (RAND_FLOAT() * 5.0f + 1.5f) * (func_00207EE8(side) * SIZE_RATE));
+                Vec4_Scale(move, dir.f, (RAND_FLOAT() * 5.0f + 1.5f) * (Side_GetHeight(side) * SIZE_RATE));
                 Vec4_Add(pos.f, pos.f, move);
                 EftStreak_Add(side, pos, dir);
             }
@@ -213,7 +213,7 @@ s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node) {
     min = 0.8f;
     size = func_00209110(side, node) * 0.4f;
     if (size < min) {
-        size = func_00207EE8(side) * SIZE_RATE * min;
+        size = Side_GetHeight(side) * SIZE_RATE * min;
     }
     Vec4_Scale(back.f, dir, -1.0f);
     Vec3_Normalize(back.f, back.f);
@@ -226,7 +226,7 @@ s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node) {
         f32 radius;
         f32 dist;
 
-        func_00208DE8(side, pos.f, node);
+        Side_GetNodePos(side, pos.f, node);
         angle = RAND_FLOAT() * 6.2831853f;
         radius = (RAND_FLOAT() * 1.8f + 0.1f) * size;
         dist = (RAND_FLOAT() * 2.0f + 1.5f) * size;
@@ -238,7 +238,7 @@ s32 EftStreak_AddBurst(s32 side, f32 *dir, s32 node) {
         Vec4_Sub(pos.f, pos.f, move);
         Vec4_Scale(move, back.f, (RAND_FLOAT() * 3.0f + 3.0f) * size);
         Vec4_Add(end.f, pos.f, move);
-        EftStreak_AddLine(side, pos, end, back, (RAND_FLOAT() * 2.0f + 1.0f) * (func_00207EE8(side) * SIZE_RATE),
+        EftStreak_AddLine(side, pos, end, back, (RAND_FLOAT() * 2.0f + 1.0f) * (Side_GetHeight(side) * SIZE_RATE),
                           RAND_FLOAT() * 0.09f + 0.06f, 0.2f);
     }
     return 1;
@@ -263,7 +263,7 @@ s32 EftStreak_AddBurstNum(s32 side, f32 *dir, s32 node, s32 num, f32 unused, f32
     min = 0.8f;
     size = func_00209110(side, node) * 0.4f;
     if (size < min) {
-        size = func_00207EE8(side) * SIZE_RATE * min;
+        size = Side_GetHeight(side) * SIZE_RATE * min;
     }
     Vec4_Scale(back.f, dir, -1.0f);
     Vec3_Normalize(back.f, back.f);
@@ -276,7 +276,7 @@ s32 EftStreak_AddBurstNum(s32 side, f32 *dir, s32 node, s32 num, f32 unused, f32
         f32 radius;
         f32 dist;
 
-        func_00208DE8(side, pos.f, node);
+        Side_GetNodePos(side, pos.f, node);
         angle = RAND_FLOAT() * 6.2831853f;
         radius = (RAND_FLOAT() * 1.8f + 0.1f) * size;
         dist = (RAND_FLOAT() * 2.0f + 1.5f) * size;
@@ -288,7 +288,7 @@ s32 EftStreak_AddBurstNum(s32 side, f32 *dir, s32 node, s32 num, f32 unused, f32
         Vec4_Sub(pos.f, pos.f, move);
         Vec4_Scale(move, back.f, (RAND_FLOAT() * 3.0f + 2.0f) * size);
         Vec4_Add(end.f, pos.f, move);
-        EftStreak_AddLine(side, pos, end, back, (RAND_FLOAT() * 2.0f + 0.5f) * (func_00207EE8(side) * SIZE_RATE),
+        EftStreak_AddLine(side, pos, end, back, (RAND_FLOAT() * 2.0f + 0.5f) * (Side_GetHeight(side) * SIZE_RATE),
                           RAND_FLOAT() * timeRange + time, 0.075f);
     }
     return 1;
@@ -299,7 +299,7 @@ void EftStreak_Init(EftTask *task, void *param) {
         gEftStreak = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StreakWork));
         memset(gEftStreak, 0, sizeof(StreakWork));
     }
-    func_001F3DC8(&gEftStreak->tex, BtlScene_GetCommonEntry(TEX_FILE));
+    TexSet_Read(&gEftStreak->tex, BtlScene_GetCommonEntry(TEX_FILE));
 }
 
 void EftStreak_Term(EftTask *task) {
@@ -395,7 +395,7 @@ void EftStreak_Add(s32 side, StreakVec pos, StreakVec dir) {
     Vec4_Copy(streak->pos, pos.f);
     Vec4_Copy(streak->end, pos.f);
     Vec4_Copy(streak->dir, dir.f);
-    streak->size = (RAND_FLOAT() * 0.1f + SIZE_RATE) * (func_00207EE8(side) * SIZE_RATE);
+    streak->size = (RAND_FLOAT() * 0.1f + SIZE_RATE) * (Side_GetHeight(side) * SIZE_RATE);
     streak->alpha = 64.0f;
     streak->time = 2.0f;
     streak->flags = 1;
@@ -431,9 +431,9 @@ s32 EftStreak_Move(Streak *streak) {
 
     if (streak->flags & 1) {
         func_00208B40(streak->side, speed);
-        Vec4_Scale(move, speed, func_00207EE8(streak->side) * SIZE_RATE * 0.2f);
+        Vec4_Scale(move, speed, Side_GetHeight(streak->side) * SIZE_RATE * 0.2f);
         Vec4_Add(streak->pos, streak->pos, move);
-        Vec4_Scale(move, speed, -((RAND_FLOAT() * 0.8f + 0.8f) * (func_00207EE8(streak->side) * SIZE_RATE)));
+        Vec4_Scale(move, speed, -((RAND_FLOAT() * 0.8f + 0.8f) * (Side_GetHeight(streak->side) * SIZE_RATE)));
         Vec4_Add(streak->end, streak->pos, move);
         streak->time -= 1.0f;
     }

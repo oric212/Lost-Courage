@@ -89,7 +89,7 @@ EmitSet *gEmit = NULL;
 void EmitSet_Init(EftTask *task, void *param) {
     gEmit = EftHeap_Alloc(EftHeap_GetCur(), sizeof(EmitSet));
     memset(gEmit, 0, sizeof(EmitSet));
-    gEmit->group = func_001F3048(task, EMIT_TASK_NUM, sizeof(EmitWork));
+    gEmit->group = EftTask_MakeGroup(task, EMIT_TASK_NUM, sizeof(EmitWork));
 }
 
 void EmitSet_Update(EftTask *task) {
@@ -259,7 +259,7 @@ void Emit_Update(EftTask *task) {
     }
     if (work->first == NULL && (work->flags & EMIT_ENDS)) {
         work->flags = 0;
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -301,7 +301,7 @@ void Emit_Reset(EftTask *task) {
         EmitPart_Remove(&work->first, &work->last, part);
     }
     work->flags = 0;
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Emit_Term(EftTask *task) {
@@ -751,7 +751,7 @@ void EmitPart_SetLineQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, EmitVec dir,
     }
     Mtx_StoreIdentity(mtx.m);
     Vec3_Scale(&dir.x, &dir.x, -1.0f);
-    pitch = Mathf_WrapAngle(func_0030D610(-dir.y));
+    pitch = Mathf_WrapAngle(asinf(-dir.y));
     yaw = Mathf_WrapAngle(atan2f(dir.x, dir.z));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -777,7 +777,7 @@ void EmitPart_SetOutwardQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, f32 scale
     Mtx_Translate(mtx.m, mtx.m, offset);
     Mtx_ScaleDiagUniform(mtx.m, mtx.m, scale);
     Mtx_RotateZ(mtx.m, mtx.m, Mathf_WrapAngle(part->angle + part->yaw));
-    pitch = Mathf_WrapAngle(func_0030D610(-part->dir[1]));
+    pitch = Mathf_WrapAngle(asinf(-part->dir[1]));
     yaw = Mathf_WrapAngle(atan2f(part->dir[0], part->dir[2]));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -810,7 +810,7 @@ s32 EmitPart_SetFlatQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, f32 scale, f3
     Mtx_ScaleDiagUniform(mtx.m, mtx.m, scale);
     Mtx_RotateY(mtx.m, mtx.m, Mathf_WrapAngle(part->angle + part->yaw));
     Mtx_RotateZ(mtx.m, mtx.m, Mathf_WrapAngle(atan2f(view[0], view[1])));
-    pitch = Mathf_WrapAngle(func_0030D610(-part->dir[1]));
+    pitch = Mathf_WrapAngle(asinf(-part->dir[1]));
     yaw = Mathf_WrapAngle(atan2f(part->dir[0], part->dir[2]));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -1114,8 +1114,8 @@ void Emit_SendTex(EmitWork *work) {
     }
     bit = 1;
     if (!(work->tex->isSent & (bit << work->texIdx))) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= EftTex_AddClut(&work->clut) << 37;
         work->tex->entry[work->texIdx].tex0 = work->tex0;
         work->tex->isSent |= bit << work->texIdx;
     } else {
@@ -1147,14 +1147,14 @@ EftTask *Emit_Start(EmitDesc *desc, EmitColor *color, EmitTexSet *tex, EmitVec p
     param.scale = scale;
     param.time = time;
     param.texIdx = texIdx;
-    return func_001F3398(gEmit->group, &gEmitClass, &param);
+    return EftTask_Add(gEmit->group, &gEmitClass, &param);
 }
 
 EftTask *Emit_Create(EmitParam *param) {
     if (gEmit == NULL) {
         return NULL;
     }
-    return func_001F3398(gEmit->group, &gEmitClass, param);
+    return EftTask_Add(gEmit->group, &gEmitClass, param);
 }
 
 /* Sends out no more; what is there runs on. */

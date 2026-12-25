@@ -38,7 +38,7 @@ typedef struct {
     s32 num; /* 0x600 */
 } PicTexList; /* 0x604 */
 
-f32 func_0030D3C0(f32 x); /* floorf */
+f32 floorf(f32 x); /* floorf */
 
 void PicTexList_Init(void);
 void PicTexList_Term(void);
@@ -120,14 +120,14 @@ void PicTex_Send(PicPart *part, TexSet *tex) {
 
         if (send & bit) {
             if (clut[i] == PIC_NO_CLUT) {
-                tex->entry[i].tex0 = func_001F3830(&tex->entry[i], 1, 0);
+                tex->entry[i].tex0 = EftTex_Add(&tex->entry[i], 1, 0);
             } else {
-                u64 tex0 = func_001F3918(&tex->entry[i], 1, 0);
+                u64 tex0 = EftTex_AddImage(&tex->entry[i], 1, 0);
 
-                tex0 |= func_001F39D8(&tex->entry[i + clut[i]]) << 37;
+                tex0 |= EftTex_AddClut(&tex->entry[i + clut[i]]) << 37;
                 tex->entry[i + clut[i]].tex0 = tex0;
                 if (needsOwn & bit) {
-                    tex->entry[i].tex0 = func_001F3830(&tex->entry[i], 1, 0);
+                    tex->entry[i].tex0 = EftTex_Add(&tex->entry[i], 1, 0);
                 }
             }
         }
@@ -207,7 +207,7 @@ void PicPart_Stretch(PicPart *part, s32 from, s32 to, f32 angle, f32 *color, f32
     PicKeys *keys = &part->keys;
 
     keys->start = from;
-    keys->middle = func_0030D3C0((to + from) * 0.5f);
+    keys->middle = floorf((to + from) * 0.5f);
     keys->end = to;
     keys->spanA = keys->middle - keys->start;
     keys->spanB = keys->end - keys->middle;

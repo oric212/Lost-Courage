@@ -140,7 +140,7 @@ void GatherBall_TaskUpdate(EftTask *task) {
         isShown = ShotFx_IsShown(ball->param.group, &ball->fx) != 0;
     }
     if (!isShown && (ball->flags & BALL_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (ball->flags & BALL_THROWN) {
@@ -158,7 +158,7 @@ void GatherBall_TaskReset(EftTask *task) {
         ball->flags |= BALL_RESET;
         GatherBall_UpdateFx(ball->param.side, task);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void GatherBall_TaskDraw(EftTask *task) {
@@ -167,7 +167,7 @@ void GatherBall_TaskDraw(EftTask *task) {
 void GatherBall_Init(EftTask *task, void *param) {
     gGatherBall = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GatherBallSet));
     memset(gGatherBall, 0, sizeof(GatherBallSet));
-    gGatherBallGroup = func_001F3048(task, SIDE_NUM, sizeof(GatherBall));
+    gGatherBallGroup = EftTask_MakeGroup(task, SIDE_NUM, sizeof(GatherBall));
 }
 
 void GatherBall_Term(EftTask *task) {
@@ -188,7 +188,7 @@ s32 GatherBall_Start(GatherParam *from) {
     if (gGatherBall->task[param.side] != NULL) {
         return 0;
     }
-    task = func_001F3398(gGatherBallGroup, &gGatherBallTaskClass, &param);
+    task = EftTask_Add(gGatherBallGroup, &gGatherBallTaskClass, &param);
     if (task == NULL) {
         return 0;
     }

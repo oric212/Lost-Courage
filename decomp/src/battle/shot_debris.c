@@ -91,8 +91,8 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
-f32 func_00207EE8(s32 side); /* guess: height of the fighter */
+s32 Side_GetOther(s32 side); /* the other side */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 void ShotEvent_TellHit(s32 side);
 void *EftObj_Create(ModelBuf *buf, void *file);
 void EftObj_Delete(void *model);
@@ -117,7 +117,7 @@ EftClass gShotDebrisSlotClass = { ShotDebrisSlot_Update, ShotDebrisSlot_Init, Sh
 EftClass gShotDebrisClass = { ShotDebris_Update, ShotDebris_Init, ShotDebris_Term, ShotDebris_PostUpdate, ShotDebris_Reset, ShotDebris_Draw };
 
 void ShotDebris_SetModels(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDebrisSlotWork *group = owner->work;
     ShotDebrisWork *work = task->work;
     void **file = &group->file;
@@ -338,7 +338,7 @@ void ShotDebris_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
         isOver = work->flags & SHOT_FLAG_OVER;
         work->flags |= FLAG_HIT_FX_SEEN;
     } else {
-        func_00208DE8(work->other, node, 3);
+        Side_GetNodePos(work->other, node, 3);
         isOther = 1;
         Vec4_Copy(pos, node);
         isOver = isHitOver = work->flags & FLAG_ALL_OVER;
@@ -368,7 +368,7 @@ void ShotDebris_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotDebris_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDebrisWork *work = task->work;
     ShotDebrisSlotWork *group = owner->work;
     ShotState *state;
@@ -376,10 +376,10 @@ void ShotDebris_Init(EftTask *task, void *param) {
     memset(work, 0, sizeof(ShotDebrisWork));
     work->slot = slot;
     state = slot->state;
-    work->other = func_0020B3D0(slot->req.side);
+    work->other = Side_GetOther(slot->req.side);
     work->speed = state->speed;
     work->size = state->size;
-    work->otherSize = func_00207EE8(work->other) / 19.35f;
+    work->otherSize = Side_GetHeight(work->other) / 19.35f;
     if (work->otherSize < 0.7f) {
         work->otherSize = 0.7f;
     }
@@ -388,7 +388,7 @@ void ShotDebris_Init(EftTask *task, void *param) {
 }
 
 void ShotDebris_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDebrisWork *work = task->work;
     ShotDebrisSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -400,7 +400,7 @@ void ShotDebris_Term(EftTask *task) {
 }
 
 void ShotDebris_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotDebrisWork *work = task->work;
     ShotDebrisSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -426,7 +426,7 @@ void ShotDebris_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -436,18 +436,18 @@ void ShotDebris_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -471,7 +471,7 @@ void ShotDebris_Update(EftTask *task) {
                     Vec3_Add(work->pos, work->pos, work->move);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= FLAG_ALL_OVER | SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -503,7 +503,7 @@ void ShotDebris_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & FLAG_ALL_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -549,7 +549,7 @@ void ShotDebris_PostUpdate(EftTask *task) {
 }
 
 void ShotDebris_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotDebris_Draw(EftTask *task) {
@@ -565,7 +565,7 @@ void ShotDebrisSlot_Init(EftTask *task, void *param) {
     num = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, &group->file, 1, num);
     group->camFile = BtlScene_GetPackEntry(slot->file, 2);
-    func_001F3048(task, 2, sizeof(ShotDebrisWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotDebrisWork));
 }
 
 void ShotDebrisSlot_Term(EftTask *task) {

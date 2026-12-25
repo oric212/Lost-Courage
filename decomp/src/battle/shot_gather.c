@@ -59,7 +59,7 @@ f32 GatherBall_GetSize(s32 side); /* the ball's size (guess) */
 void GatherBall_GetOffset(s32 side, f32 *pos);
 void func_00208798(s32 side, f32 *pos);
 f32 func_00209D20(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 
 void ShotGather_Init(EftTask *task, void *param);
 void ShotGather_Term(EftTask *task);
@@ -124,7 +124,7 @@ void ShotGather_UpdateFx(u8 isThrown, s32 side, EftTask *task, ShotFxGroup *grou
 
 void ShotGather_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGatherWork *work = task->work;
     ShotGatherSlotWork *group = owner->work;
     ShotState *state;
@@ -140,7 +140,7 @@ void ShotGather_Init(EftTask *task, void *param) {
 
         work->power = func_00209D20(slot->req.side);
         Stage_GetStartPos(work->slot->req.side, work->pos);
-        func_00208798(func_0020B3D0(work->slot->req.side), to);
+        func_00208798(Side_GetOther(work->slot->req.side), to);
         Vec3_Sub(work->dir, to, work->pos);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
@@ -165,7 +165,7 @@ void ShotGather_Init(EftTask *task, void *param) {
 }
 
 void ShotGather_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGatherWork *work = task->work;
     ShotGatherSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -178,7 +178,7 @@ void ShotGather_Term(EftTask *task) {
 }
 
 void ShotGather_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotGatherWork *work = task->work;
     ShotGatherSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -212,7 +212,7 @@ void ShotGather_Update(EftTask *task) {
         }
         if (Shot_TestBits(slot->req.side, 4)) {
             GatherBall_Throw(slot->req.side);
-            func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
             EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
             Vec3_Scale(work->move, work->dir, work->speed);
             work->flags |= FLAG_THROWN;
@@ -229,7 +229,7 @@ void ShotGather_Update(EftTask *task) {
         work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_ENDED;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if (slot->def->kind == KIND_HIT && (work->flags & FLAG_THROWN)) {
@@ -258,7 +258,7 @@ void ShotGather_PostUpdate(EftTask *task) {
 }
 
 void ShotGather_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotGather_Draw(EftTask *task) {
@@ -271,7 +271,7 @@ void ShotGatherSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotGatherSlotWork));
     memset(group, 0, sizeof(ShotGatherSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotGatherWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotGatherWork));
 }
 
 void ShotGatherSlot_Term(EftTask *task) {

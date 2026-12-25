@@ -180,7 +180,7 @@ s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 void func_001F3F28(FxTexB *tex, void *file);
-void func_001F3FD8(FxTexD *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
 f32 func_0020A150(void); /* who pushes harder, -1 to 1 (guess) */
 s32 func_0020A830(s32 side); /* the fighter still pushes (guess) */
 void ShotEvent_TellDone(s32 side);
@@ -276,7 +276,7 @@ f32 Struggle_Start(f32 *pos, Effect *a, Effect *b) {
     param.effect[0].from[3] = 1.0f;
     dist = sqrtf(Struggle_DistSq(param.effect[1].from, param.effect[0].from));
     param.rate = sqrtf(Struggle_DistSq(param.effect[0].from, param.effect[0].pos)) / dist;
-    func_001F3398(gStruggle->group, &gStruggleClass, &param);
+    EftTask_Add(gStruggle->group, &gStruggleClass, &param);
     return param.rate;
 }
 
@@ -286,7 +286,7 @@ f32 Struggle_StartAt(f32 *pos) {
 
     memset(&param, 0, sizeof(StruggleParam));
     Vec4_Copy(param.pos, pos);
-    func_001F3398(gStruggle->group, &gStruggleClass, &param);
+    EftTask_Add(gStruggle->group, &gStruggleClass, &param);
     return param.rate;
 }
 
@@ -412,7 +412,7 @@ f32 Struggle_GetNearDist(void) {
 void StruggleSet_Init(EftTask *task, void *param) {
     gStruggle = EftHeap_Alloc(EftHeap_GetCur(), sizeof(StruggleSet));
     memset(gStruggle, 0, sizeof(StruggleSet));
-    gStruggle->group = func_001F3048(task, 1, sizeof(StruggleWork));
+    gStruggle->group = EftTask_MakeGroup(task, 1, sizeof(StruggleWork));
     Struggle_InitFiles();
 }
 
@@ -469,7 +469,7 @@ void Struggle_Update(EftTask *task) {
 }
 
 void Struggle_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Struggle_Draw(EftTask *task) {
@@ -499,7 +499,7 @@ void Struggle_UpdateBeams(EftTask *task) {
     if (work->flags & STRUGGLE_ENDS) {
         ShotEvent_TellDone(0);
         ShotEvent_TellDone(1);
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     a = &work->param.effect[0];
@@ -531,7 +531,7 @@ void Struggle_UpdateScene(EftTask *task) {
 
     work->time++;
     if (work->flags & STRUGGLE_ENDS) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     Struggle_MoveSceneFx(task);
@@ -557,24 +557,24 @@ void Struggle_InitFiles(void) {
     kind->jetDesc = (JetDesc *)BtlScene_GetCommonEntry(FILE_JET_DESC);
     kind->jetColor = (JetColor *)BtlScene_GetCommonEntry(FILE_JET_COLOR);
     kind->ring.texFile = BtlScene_GetCommonEntry(FILE_RING_TEX);
-    func_001F3FD8(&kind->ring.tex, kind->ring.texFile);
+    TexSet_Read16(&kind->ring.tex, kind->ring.texFile);
     kind->ringDesc = (RingDesc *)BtlScene_GetCommonEntry(FILE_RING_DESC);
     kind->ringColor = (RingColor *)BtlScene_GetCommonEntry(FILE_RING_COLOR);
     if (BtlScene_IsWholeScreen()) {
         kind->model.texFile = BtlScene_GetCommonEntry(FILE_SCENE_MODEL_TEX);
-        func_001F3DC8((TexSet *)&kind->model.tex, kind->model.texFile);
+        TexSet_Read((TexSet *)&kind->model.tex, kind->model.texFile);
         kind->modelFile = BtlScene_GetCommonEntry(FILE_SCENE_MODEL);
     } else {
         kind->model.texFile = BtlScene_GetCommonEntry(FILE_MODEL_TEX);
-        func_001F3DC8((TexSet *)&kind->model.tex, kind->model.texFile);
+        TexSet_Read((TexSet *)&kind->model.tex, kind->model.texFile);
         kind->modelFile = BtlScene_GetCommonEntry(FILE_MODEL);
     }
     kind->light.texFile = BtlScene_GetCommonEntry(FILE_LIGHT_TEX);
-    func_001F3FD8(&kind->light.tex, kind->light.texFile);
+    TexSet_Read16(&kind->light.tex, kind->light.texFile);
     kind->lightDesc = BtlScene_GetCommonEntry(FILE_LIGHT_DESC);
     kind->lightColor = BtlScene_GetCommonEntry(FILE_LIGHT_COLOR);
     kind->glow.texFile = BtlScene_GetCommonEntry(FILE_GLOW_TEX);
-    func_001F3FD8(&kind->glow.tex, kind->glow.texFile);
+    TexSet_Read16(&kind->glow.tex, kind->glow.texFile);
     kind->glowDesc = BtlScene_GetCommonEntry(FILE_GLOW_DESC);
     kind->glowColor = BtlScene_GetCommonEntry(FILE_GLOW_COLOR);
 }

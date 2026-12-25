@@ -84,13 +84,13 @@ void LimbFxSet_Init(EftTask *task, void *param) {
         gLimbFxDescDefault.isAhead[i] = 1;
     }
     set->desc = (LimbDesc *)BtlScene_GetCommonEntry(FILE_RING);
-    func_001F3FD8(&set->ring.tex, BtlScene_GetCommonEntry(FILE_RING + 1));
+    TexSet_Read16(&set->ring.tex, BtlScene_GetCommonEntry(FILE_RING + 1));
     set->ring.desc = (LimbRingDesc *)BtlScene_GetCommonEntry(FILE_RING + 2);
     set->ring.color = (LimbRingColor(*)[LIMB_RING_NUM])BtlScene_GetCommonEntry(FILE_RING + 3);
-    func_001F3FD8(&set->glow.tex, BtlScene_GetCommonEntry(FILE_RING + 4));
+    TexSet_Read16(&set->glow.tex, BtlScene_GetCommonEntry(FILE_RING + 4));
     set->glow.desc = BtlScene_GetCommonEntry(FILE_GLOW);
     set->glow.color = (LimbGlowColor *)BtlScene_GetCommonEntry(FILE_GLOW_COLOR);
-    gLimbFx->group = func_001F3048(task, LIMB_SLOT_NUM, sizeof(LimbFxWork));
+    gLimbFx->group = EftTask_MakeGroup(task, LIMB_SLOT_NUM, sizeof(LimbFxWork));
 }
 
 void LimbFxSet_Update(EftTask *task) {
@@ -164,11 +164,11 @@ void LimbFx_TaskUpdate(EftTask *task) {
     }
     self = task->work;
     if (self->color == 1) {
-        func_00208DE8(self->side, to, NODE_LEFT_END);
-        func_00208DE8(self->side, from, NODE_LEFT);
+        Side_GetNodePos(self->side, to, NODE_LEFT_END);
+        Side_GetNodePos(self->side, from, NODE_LEFT);
     } else {
-        func_00208DE8(self->side, to, NODE_RIGHT_END);
-        func_00208DE8(self->side, from, NODE_RIGHT);
+        Side_GetNodePos(self->side, to, NODE_RIGHT_END);
+        Side_GetNodePos(self->side, from, NODE_RIGHT);
     }
     Vec3_Sub(dir, to, from);
     Vec3_Normalize(dir, dir);
@@ -180,7 +180,7 @@ void LimbFx_TaskUpdate(EftTask *task) {
     LimbFx_HasRings(task);
     if (work->flags & LIMB_FREE) {
         LimbFx_FreeSlot(task, work->side);
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -196,7 +196,7 @@ void LimbFx_TaskReset(EftTask *task) {
     LimbFxWork *work = task->work;
 
     LimbFx_FreeSlot(task, work->side);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void LimbFx_TaskTerm(EftTask *task) {
@@ -387,7 +387,7 @@ void LimbFx_Start(f32 *pos, f32 *dir, s32 color, s32 side) {
         param.dir[1] = dir[1];
         param.dir[2] = dir[2];
         param.dir[3] = dir[3];
-        slot = LimbFx_AllocSlot(func_001F3398(gLimbFx->group, &gLimbFxClass, &param), side);
+        slot = LimbFx_AllocSlot(EftTask_Add(gLimbFx->group, &gLimbFxClass, &param), side);
         if (slot != NULL) {
             LimbFx_LinkSlot(&gLimbFx->first, &gLimbFx->last, slot);
         }

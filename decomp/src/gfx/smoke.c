@@ -88,7 +88,7 @@ EftClass gSmokeClass = { Smoke_TaskUpdate, Smoke_TaskInit, Smoke_TaskTerm, NULL,
 SmokeSet *gSmoke = NULL;
 
 EftTask *Smoke_Create(SmokeParam *param) {
-    return func_001F3398(gSmoke->group, &gSmokeClass, param);
+    return EftTask_Add(gSmoke->group, &gSmokeClass, param);
 }
 
 void Smoke_Stop(EftTask *task) {
@@ -149,8 +149,8 @@ void SmokeSet_Init(EftTask *task, void *param_) {
     if (gBattle->flags & 0x4000000000000000) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
-    func_001F3DC8(&gSmoke->tex, file + (file[0x12] >> 2));
-    gSmoke->group = func_001F3048(task, 17, sizeof(Smoke));
+    TexSet_Read(&gSmoke->tex, file + (file[0x12] >> 2));
+    gSmoke->group = EftTask_MakeGroup(task, 17, sizeof(Smoke));
     head = func_002768D8(11);
     if (head == NULL) {
         return;
@@ -189,7 +189,7 @@ void SmokeSet_Term(EftTask *task) {
 
 void SmokeSet_LoadTexture(EftTask *task) {
     if (gSmoke->group->first != NULL) {
-        gSmoke->tex.entry[2].tex0 = func_001F3830(&gSmoke->tex.entry[2], 1, 0);
+        gSmoke->tex.entry[2].tex0 = EftTex_Add(&gSmoke->tex.entry[2], 1, 0);
     }
 }
 
@@ -249,7 +249,7 @@ void Smoke_TaskUpdate(EftTask *task) {
             }
         }
         if (num == 0) {
-            func_001F3638(task);
+            EftTask_End(task);
             return;
         }
     }

@@ -60,8 +60,8 @@ typedef struct {
 extern VuVec gStageFxColorTo[];
 extern VuVec gStageFxColorFrom[];
 
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 
 void StageFx_AddB(s32 side, VuPoint pos, VuPoint dir, VuPoint colorFrom, VuPoint colorTo, f32 speed, f32 drag, f32 size,
                   f32 sizeStep, f32 sizeMax, f32 angle, f32 turn, f32 rise, u8 follows, u8 tex, u8 layer, f32 fadeIn,
@@ -94,18 +94,18 @@ void StageFx_AddLimbClouds(s32 side, VuPoint dir, f32 scale, f32 light) {
     s32 i;
     s32 j;
     s32 num;
-    f32 dist = func_00207EE8(side) * 0.25f;
+    f32 dist = Side_GetHeight(side) * 0.25f;
 
     if (dist < 6.0f) {
         dist = 6.0f;
     }
     for (i = 0; i < NODE_NUM; i++) {
-        func_00208DE8(side, pos.f, limb[i].node);
+        Side_GetNodePos(side, pos.f, limb[i].node);
         Vec4_Copy(from, pos.f);
         if (limb[i].to >= 0) {
             f32 len;
 
-            func_00208DE8(side, to.f, limb[i].to);
+            Side_GetNodePos(side, to.f, limb[i].to);
             Vec4_Sub(to.f, to.f, pos.f);
             len = StageFx_GetLength(to);
             if (len > dist) {
@@ -281,7 +281,7 @@ void StageFx_AddWakeAt(VuPoint pos, VuPoint dir, f32 angle, f32 angle2, f32 heig
     }
 }
 
-#define SIDE_SCALE(side) (func_00207EE8(side) * 0.06f)
+#define SIDE_SCALE(side) (Side_GetHeight(side) * 0.06f)
 
 /* Two dark clouds to both sides on the screen and four in a colour of the first list, sized after the fighter. */
 void StageFx_AddColorClouds(VuPoint pos, s32 side, s8 colorIdx, f32 unused) {
@@ -853,18 +853,18 @@ void StageFx_SendTex(s32 arg0, s32 arg1) {
     fx = gStageFx;
     memset(isUsed, 0, sizeof(isUsed));
     tex = &fx->tex;
-    tex0 = func_001F3918(&tex->entry[1], arg0, arg1);
+    tex0 = EftTex_AddImage(&tex->entry[1], arg0, arg1);
     StageFx_MarkUsedTex(isUsed);
     for (i = 0; i < USED_TEX_NUM; i++) {
         if (isUsed[i]) {
-            tex->entry[i + 1].tex0 = tex0 | (func_001F39D8(&tex->entry[i + 1]) << 37);
+            tex->entry[i + 1].tex0 = tex0 | (EftTex_AddClut(&tex->entry[i + 1]) << 37);
         }
     }
-    tex->entry[0].tex0 = func_001F3830(&tex->entry[0], arg0, arg1);
-    tex->entry[8].tex0 = func_001F3830(&tex->entry[8], arg0, arg1);
-    tex->entry[9].tex0 = func_001F3830(&tex->entry[9], arg0, arg1);
-    tex->entry[10].tex0 = func_001F3830(&tex->entry[10], arg0, arg1);
-    tex->entry[11].tex0 = func_001F3830(&tex->entry[11], arg0, arg1);
+    tex->entry[0].tex0 = EftTex_Add(&tex->entry[0], arg0, arg1);
+    tex->entry[8].tex0 = EftTex_Add(&tex->entry[8], arg0, arg1);
+    tex->entry[9].tex0 = EftTex_Add(&tex->entry[9], arg0, arg1);
+    tex->entry[10].tex0 = EftTex_Add(&tex->entry[10], arg0, arg1);
+    tex->entry[11].tex0 = EftTex_Add(&tex->entry[11], arg0, arg1);
 }
 
 /* Which colours the lists A and E use. */

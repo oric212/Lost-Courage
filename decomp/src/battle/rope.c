@@ -114,7 +114,7 @@ void func_003129D8(VuMtx out, VuMtx in, f32 *angle); /* sceVu0RotMatrix (guess) 
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
 f32 func_00207F60(s32 side); /* the size of the fighter (guess) */
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 
 s32 Rope_IsRope(EftTask *task);
 void RopeSet_Update(EftTask *task);
@@ -147,7 +147,7 @@ EftClass gRopeClass = { Rope_Update, Rope_Init, Rope_Term, Rope_PostUpdate, Rope
 RopeSet *gRope = NULL;
 
 EftTask *Rope_Create(RopeParam *param) {
-    return func_001F3398(gRope->group, &gRopeClass, param);
+    return EftTask_Add(gRope->group, &gRopeClass, param);
 }
 
 void Rope_End(EftTask *task) {
@@ -272,7 +272,7 @@ void Rope_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 void RopeSet_Init(EftTask *task, void *param) {
     gRope = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RopeSet));
     gRope->group = NULL;
-    gRope->group = func_001F3048(task, ROPE_MAX, sizeof(RopeWork));
+    gRope->group = EftTask_MakeGroup(task, ROPE_MAX, sizeof(RopeWork));
 }
 
 void RopeSet_Term(EftTask *task) {
@@ -285,7 +285,7 @@ void RopeSet_Update(EftTask *task) {
 
 void Rope_Init(EftTask *task, void *arg) {
     RopeParam *param = arg;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     RopeWork *work = task->work;
     RopeSet *set = owner->work;
     ShotSlot *slot = param->slot;
@@ -295,7 +295,7 @@ void Rope_Init(EftTask *task, void *arg) {
     work->param = *param;
     Vec4_Copy(work->from, param->pos.f);
     Vec4_Copy(work->pos, param->pos.f);
-    func_00208DE8(slot->req.side, front, NODE_FRONT);
+    Side_GetNodePos(slot->req.side, front, NODE_FRONT);
     Vec4_Set(work->prevPos, front[0], front[1], front[2], 1.0f);
     Vec4_Copy(work->prevPos, front);
     Vec4_Copy(work->dir, param->dir.f);
@@ -314,7 +314,7 @@ void Rope_Term(EftTask *task) {
 }
 
 void Rope_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Rope_Update(EftTask *task) {
@@ -336,7 +336,7 @@ void Rope_Update(EftTask *task) {
         work->flags |= ROPE_ENDED;
     }
     if (work->flags & ROPE_FREE) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (!(work->flags & ROPE_HOLDS)) {
@@ -356,7 +356,7 @@ void Rope_PostUpdate(EftTask *task) {
         if ((task->hit & 1) && !(task->hit & 2)) {
             if (!(work->flags & ROPE_HOLDS)) {
                 work->flags |= ROPE_HAS_HIT;
-                Rope_GetHeldPos(work->pos, func_0020B3D0(slot->req.side), work->param.idx);
+                Rope_GetHeldPos(work->pos, Side_GetOther(slot->req.side), work->param.idx);
             }
         } else {
             work->flags |= ROPE_OVER;
@@ -390,7 +390,7 @@ void Rope_Move(RopeWork *work) {
         work->flags &= ~ROPE_OPENS;
     }
     if (work->flags & ROPE_HOLDS) {
-        Rope_GetHeldPos(work->pos, func_0020B3D0(slot->req.side), work->param.idx);
+        Rope_GetHeldPos(work->pos, Side_GetOther(slot->req.side), work->param.idx);
     }
     if ((work->flags & ROPE_MOVES) && !(work->flags & ROPE_HOLDS)) {
         EftAim_TurnTo(dir, work->pos, work->dir, slot->req.side, param->speed, param->maxTurn);
@@ -451,14 +451,14 @@ void Rope_UpdateNodes(s32 side, ShotNodes *nodes, RopeWork *work) {
             }
         }
         if (ShotNodes_Has(nodes, i, 0)) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
         }
         if (ShotNodes_Has(nodes, i, 1)) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
         } else if (nodes->flags & 1) {
-            func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
         }
     }
 }
@@ -638,7 +638,7 @@ void Rope_FadeModel(RopeWork *work) {
 
 void Rope_ScaleModel(RopeWork *work, s32 what) {
     RopeModel *model = &work->model;
-    s32 other = func_0020B3D0(work->param.slot->req.side);
+    s32 other = Side_GetOther(work->param.slot->req.side);
 
     if (model->flags == 0) {
         return;
@@ -776,17 +776,17 @@ void Rope_MakeTurn(VuMtx out, f32 *axis, f32 angle) {
 void Rope_GetHeldPos(f32 *out, s32 side, s32 idx) {
     switch (idx) {
     case 0:
-        func_00208DE8(side, out, NODE_FRONT);
+        Side_GetNodePos(side, out, NODE_FRONT);
         break;
     case 1:
-        func_00208DE8(side, out, NODE_CENTER);
+        Side_GetNodePos(side, out, NODE_CENTER);
         break;
     case 2: {
         VuVec a;
         VuVec b;
 
-        func_00208DE8(side, a, 0xA);
-        func_00208DE8(side, b, 0xE);
+        Side_GetNodePos(side, a, 0xA);
+        Side_GetNodePos(side, b, 0xE);
         sceVu0AddVector(out, a, b);
         sceVu0ScaleVectorXYZ(out, out, 0.5f);
         break;

@@ -27,7 +27,10 @@ sceVu0AddVector = 0x00312638; // type:func
 sceVu0ScaleVector = 0x00312680; // type:func
 sceVu0RotMatrixZ = 0x003127E0; // type:func
 atanf = 0x0030CF58; // type:func // guess
+floorf = 0x0030D3C0; // type:func // guess
+tanf = 0x0030D580; // type:func // guess
 acosf = 0x0030D5F8; // type:func // guess
+asinf = 0x0030D610; // type:func // guess
 sceVu0ScaleVectorXYZ = 0x00312FB0; // type:func
 sceVu0RotMatrixY = 0x00312930; // type:func
 // libgcc: the matching LightFx_Init converts its float colours to u64 with it.
@@ -38,3 +41,6 @@ fptodp = 0x00321E88; // type:func
 dpmul = 0x003221E8; // type:func (StageFx_AddCloud)
 dpdiv = 0x00322470; // type:func
 dptofp = 0x00322788; // type:func
+
+// Length of the first three values of a vector.
+Vec_Length = 0x0029DFD0; // type:func // guess

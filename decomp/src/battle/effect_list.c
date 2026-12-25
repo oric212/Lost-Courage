@@ -33,8 +33,8 @@ void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void func_001F3710(EftTask *task, s32 flag);
 void func_001F3720(EftTask *task, f32 *pos);
-void func_00208DE8(s32 side, f32 *pos, s32 arg2);
-s32 func_0020B3D0(s32 side); /* the other side */
+void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
+s32 Side_GetOther(s32 side); /* the other side */
 f32 func_00272FA8(void); /* radius of the stage */
 void func_00276478(f32 *height);
 s32 func_00276908(s32 arg0);
@@ -868,7 +868,7 @@ void EftHit_SpawnTechImpact(Effect *effect) {
         }
     } else if (effect->task->hit & TASK_IS_MULTI) {
         if (EftHit_IsRushHit(effect)) {
-            func_00208DE8(func_0020B3D0(effect->side), pos, 0x11);
+            Side_GetNodePos(Side_GetOther(effect->side), pos, 0x11);
             HitSpark_Emit3(pos, effect->unk4);
         } else if (EftHit_GetHitCount(effect) == 1 && !(data->param->flags2 & 1)) {
             HitSpark_EmitByDist(effect->task->pos, effect->unk4);

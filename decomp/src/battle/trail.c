@@ -141,8 +141,8 @@ typedef struct {
     TrailGlow glow; /* 0x8 */
 } TrailSet;         /* 0x128 */
 
-u64 func_001F3918(TexEntry *entry, s32 arg1, s32 arg2);
-void func_001F3FD8(EmitTexSet *tex, void *file);
+u64 EftTex_AddImage(TexEntry *entry, s32 arg1, s32 arg2);
+void TexSet_Read16(EmitTexSet *tex, void *file);
 EftTask *LightTail_Add(u8 kind, s32 side, f32 *pos, f32 *color, EmitTexSet *tex, f32 width);
 void LightTail_FadeOut(EftTask *task, s32 time);
 void LightTail_SetPos(EftTask *task, f32 *pos);
@@ -750,8 +750,8 @@ void Trail_SendTex(TrailDesc *desc, TrailWork *work, TrailParam *param) {
 
     if (!(sent & mask)) {
         for (i = 0; i < work->texNum; i++) {
-            work->tex0[i] = func_001F3918(&work->entry[i][0], 1, 0);
-            work->tex0[i] |= (u64)func_001F39D8(&work->entry[i][1]) << 37;
+            work->tex0[i] = EftTex_AddImage(&work->entry[i][0], 1, 0);
+            work->tex0[i] |= (u64)EftTex_AddClut(&work->entry[i][1]) << 37;
             param->tex->entry[param->texIdx + i].tex0 = work->tex0[i];
         }
         param->tex->isSent |= 1 << param->texIdx;
@@ -762,10 +762,10 @@ void Trail_SendTex(TrailDesc *desc, TrailWork *work, TrailParam *param) {
     }
     if (!(glow->tex.isSent & work->glowTex)) {
         if (glow->tex.isSent == 0) {
-            glow->tex0 = func_001F3918(&glow->tex.entry[0], 1, 0);
+            glow->tex0 = EftTex_AddImage(&glow->tex.entry[0], 1, 0);
         }
         glow->tex.entry[work->glowTex].tex0 =
-            glow->tex0 | (u64)func_001F39D8(&glow->tex.entry[work->glowTex]) << 37;
+            glow->tex0 | (u64)EftTex_AddClut(&glow->tex.entry[work->glowTex]) << 37;
         glow->tex.isSent |= 1 << work->glowTex;
     }
 }
@@ -820,7 +820,7 @@ void Trail_Update(EftTask *task) {
         }
     }
     if (work->flags & TRAIL_IS_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->kind != TRAIL_LIGHT) {
         Trail_SendTex(desc, work, param);
     }
@@ -830,7 +830,7 @@ void Trail_PostUpdate(EftTask *task) {
 }
 
 void Trail_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Trail_Draw(EftTask *task) {
@@ -861,9 +861,9 @@ void TrailSet_Init(EftTask *task, void *param) {
         TrailGlow *glow = &gTrail->glow;
 
         glow->file = BtlScene_GetCommonEntry(COMMON_FILE_GLOW);
-        func_001F3FD8(&glow->tex, glow->file);
+        TexSet_Read16(&glow->tex, glow->file);
     }
-    gTrailGroup = func_001F3048(task, TRAIL_NUM, sizeof(TrailWork));
+    gTrailGroup = EftTask_MakeGroup(task, TRAIL_NUM, sizeof(TrailWork));
 }
 
 void TrailSet_Term(EftTask *task) {
@@ -882,7 +882,7 @@ void TrailSet_Draw(EftTask *task) {
 EftTask *Trail_Create(TrailParam *param) {
     TrailParam copy = *param;
 
-    return func_001F3398(gTrailGroup, &gTrailClass, &copy);
+    return EftTask_Add(gTrailGroup, &gTrailClass, &copy);
 }
 
 s32 Trail_End(EftTask *task) {

@@ -66,14 +66,14 @@ typedef struct {
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3FD8(FxTexD *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_SetPos(EftTask *task, f32 *pos);
 s32 Swarm_SetRest(EftTask *task, f32 time);
 s32 Swarm_SetKind(EftTask *task, s32 kind);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 
 void BodyRing_Update(EftTask *task);
 void BodyRing_Init(EftTask *task, void *param);
@@ -99,9 +99,9 @@ void BodyRing_TaskInit(EftTask *task, void *param) {
 
     memset(ring, 0, sizeof(BodyRing));
     ring->side = ((BodyRingParam *)param)->side;
-    ring->size = func_00207EE8(ring->side) / HEIGHT_NORMAL;
+    ring->size = Side_GetHeight(ring->side) / HEIGHT_NORMAL;
     ring->time = RING_TIME;
-    func_00208DE8(ring->side, ring->pos, NODE_CENTER);
+    Side_GetNodePos(ring->side, ring->pos, NODE_CENTER);
     files = &gBodyRing->files;
     {
         s32 tex = 1;
@@ -130,19 +130,19 @@ void BodyRing_TaskUpdate(EftTask *task) {
     if (BtlScene_IsTimeStopped()) {
         return;
     }
-    func_00208DE8(ring->side, ring->pos, NODE_CENTER);
+    Side_GetNodePos(ring->side, ring->pos, NODE_CENTER);
     Swarm_SetPos(ring->ring, ring->pos);
     ring->time -= 1.0f;
     if (ring->time <= 0.0f) {
         ring->flags |= RING_OVER;
     }
     if (ring->flags & RING_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void BodyRing_TaskReset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void BodyRing_TaskPostUpdate(EftTask *task) {
@@ -158,10 +158,10 @@ void BodyRing_Init(EftTask *task, void *param) {
     memset(gBodyRing, 0, sizeof(BodyRingSet));
     files = &gBodyRing->files;
     files->texFile = BtlScene_GetCommonEntry(FILE_TEX);
-    func_001F3FD8(&files->tex, files->texFile);
+    TexSet_Read16(&files->tex, files->texFile);
     files->desc = (RingDesc *)BtlScene_GetCommonEntry(FILE_DESC);
     files->color = (RingColor *)BtlScene_GetCommonEntry(FILE_COLOR);
-    gBodyRing->group = func_001F3048(task, SIDE_NUM, sizeof(BodyRing));
+    gBodyRing->group = EftTask_MakeGroup(task, SIDE_NUM, sizeof(BodyRing));
 }
 
 void BodyRing_Term(EftTask *task) {
@@ -180,6 +180,6 @@ void BodyRing_Start(s32 side) {
         BodyRingParam param;
 
         param.side = side;
-        func_001F3398(gBodyRing->group, &gBodyRingTaskClass, &param);
+        EftTask_Add(gBodyRing->group, &gBodyRingTaskClass, &param);
     }
 }

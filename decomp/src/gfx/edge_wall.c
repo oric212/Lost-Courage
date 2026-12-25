@@ -121,15 +121,15 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 void func_001F35D8(EftGroup *group);
-f32 func_00207EE8(s32 side);
-void func_00208DE8(s32 side, f32 *pos, s32 arg2);
+f32 Side_GetHeight(s32 side);
+void Side_GetNodePos(s32 side, f32 *pos, s32 arg2);
 f32 func_00209730(s32 side, f32 *pos);
 s32 func_0020A440(s32 side);
 s32 func_0020A508(s32 side);
 s32 func_0020A700(s32 side);
 s32 func_0020A758(s32 side);
 s32 func_0020A7D0(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 f32 func_00272FA8(void); /* radius of the stage */
 f32 func_00273000(void); /* the stage's highest place */
 f32 func_00273048(void); /* its lowest */
@@ -156,7 +156,7 @@ EftGroup *gEdgeWallGroup = NULL;
 void EdgeWall_Track(EdgeWall *edge, s32 *side) {
     VuVec dir;
 
-    func_00208DE8(*side, edge->pos, 3);
+    Side_GetNodePos(*side, edge->pos, 3);
     Vec3_Normalize(dir, edge->pos);
     edge->angle = atan2f(dir[0], dir[2]);
 }
@@ -473,7 +473,7 @@ void EdgeWall_TaskInit(EftTask *task, void *param_) {
 
     memset(edge, 0, sizeof(EdgeWall));
     edge->side = param->side;
-    edge->scale = func_00207EE8(param->side) / 19.35f;
+    edge->scale = Side_GetHeight(param->side) / 19.35f;
     if (edge->scale < 0.7f) {
         edge->scale = 0.7f;
     }
@@ -502,7 +502,7 @@ void EdgeWall_TaskUpdate(EftTask *task) {
     if (!gEdgeWall->isTexSent && (edge->front.isOn || edge->back.isOn)) {
         tex = &gEdgeWall->tex;
         for (i = 0; i < tex->num; i++) {
-            tex->entry[i].tex0 = func_001F3830(&tex->entry[i], 1, 0);
+            tex->entry[i].tex0 = EftTex_Add(&tex->entry[i], 1, 0);
         }
         gEdgeWall->isTexSent = 1;
     }
@@ -527,7 +527,7 @@ void EdgeWall_TaskDraw(EftTask *task) {
         if (func_0020A758(edge->side)) {
             return;
         }
-        if (func_0020A758(func_0020B3D0(edge->side))) {
+        if (func_0020A758(Side_GetOther(edge->side))) {
             return;
         }
     }
@@ -548,9 +548,9 @@ void EdgeWallSet_Init(EftTask *task, void *param) {
     gEdgeWall->file = BtlScene_GetCommonEntry(0x27);
     gEdgeWall->setting = (WallSetting *)BtlScene_GetCommonEntry(0x5E);
     gEdgeWall->color = (f32 *)BtlScene_GetCommonEntry(0x5F);
-    func_001F3DC8(&gEdgeWall->tex, gEdgeWall->file);
+    TexSet_Read(&gEdgeWall->tex, gEdgeWall->file);
     EdgeWall_Show();
-    gEdgeWallGroup = func_001F3048(task, 2, sizeof(EdgeWall));
+    gEdgeWallGroup = EftTask_MakeGroup(task, 2, sizeof(EdgeWall));
     EdgeWall_Create(0);
     EdgeWall_Create(1);
 }
@@ -569,7 +569,7 @@ s32 EdgeWall_Create(s32 side) {
     EdgeWallParam param;
 
     param.side = side;
-    return func_001F3398(gEdgeWallGroup, &gEdgeWallClass, &param) != NULL;
+    return EftTask_Add(gEdgeWallGroup, &gEdgeWallClass, &param) != NULL;
 }
 
 void EdgeWall_Show(void) {

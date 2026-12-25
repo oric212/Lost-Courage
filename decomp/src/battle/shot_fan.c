@@ -56,7 +56,7 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 
 void ShotFan_Init(EftTask *task, void *param);
 void ShotFan_Term(EftTask *task);
@@ -142,7 +142,7 @@ void ShotFan_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) {
 }
 /* Fires them: each a little to the side and by chance higher or lower. */
 void ShotFan_FireRays(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -160,7 +160,7 @@ void ShotFan_FireRays(EftTask *task) {
         Mtx_RotateX(m, m, (rand() / RAND_RANGE - rand() / RAND_RANGE) * 3.1415927f * PERCENT);
         Mtx_RotateY(m, m, (i - 2) * 3.1415927f * 0.005f);
         Mtx_MulVec4(dir, m, dir);
-        pitch = func_0030D610(-work->dir[1]);
+        pitch = asinf(-work->dir[1]);
         yaw = atan2f(work->dir[0], work->dir[2]);
         Mtx_StoreIdentity(m);
         Mtx_RotateX(m, m, pitch);
@@ -195,7 +195,7 @@ s32 ShotFan_UpdateRays(EftTask *task) {
 
 void ShotFan_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotState *state;
@@ -210,7 +210,7 @@ void ShotFan_Init(EftTask *task, void *param) {
 }
 
 void ShotFan_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -221,7 +221,7 @@ void ShotFan_Term(EftTask *task) {
     }
 }
 void ShotFan_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -248,7 +248,7 @@ void ShotFan_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -260,17 +260,17 @@ void ShotFan_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -281,7 +281,7 @@ void ShotFan_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -310,7 +310,7 @@ void ShotFan_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -320,7 +320,7 @@ void ShotFan_Update(EftTask *task) {
 }
 
 void ShotFan_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -341,7 +341,7 @@ void ShotFan_PostUpdate(EftTask *task) {
 }
 /* The scene starts anew: ends all that is to be seen. */
 void ShotFan_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotFanWork *work = task->work;
     ShotFanSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -350,7 +350,7 @@ void ShotFan_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotFan_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 void ShotFan_Draw(EftTask *task) {
 }
@@ -361,7 +361,7 @@ void ShotFanSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotFanSlotWork));
     memset(group, 0, sizeof(ShotFanSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotFanWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotFanWork));
 }
 
 void ShotFanSlot_Term(EftTask *task) {

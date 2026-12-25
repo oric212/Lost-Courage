@@ -63,9 +63,9 @@ typedef struct {
 } EffectPath; /* where the effect is, was and goes */
 
 void HitSpark_Emit3(f32 *pos, s32 arg1);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 
 void ShotSweep_Init(EftTask *task, void *param);
@@ -149,12 +149,12 @@ s32 ShotSweep_UpdateMarks(EftTask *task) {
 void ShotSweep_InitAim(EftTask *task) {
     ShotSweepWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuVec to;
     VuVec diff;
 
-    func_00208DE8(slot->req.side, diff, NODE_CENTER);
-    func_00208DE8(other, to, NODE_CENTER);
+    Side_GetNodePos(slot->req.side, diff, NODE_CENTER);
+    Side_GetNodePos(other, to, NODE_CENTER);
     Vec4_Sub(diff, to, diff);
     work->dist = sqrtf(Vec3_Dot(diff, diff)) + 50.0f;
     if (work->dist > MAX_DIST) {
@@ -167,7 +167,7 @@ void ShotSweep_InitAim(EftTask *task) {
 void ShotSweep_UpdateAim(EftTask *task) {
     ShotSweepWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuMtx side;
     VuMtx turn;
     VuVec diff;
@@ -175,8 +175,8 @@ void ShotSweep_UpdateAim(EftTask *task) {
     f32 pitch;
     f32 yaw;
 
-    func_00208DE8(slot->req.side, diff, NODE_CENTER);
-    func_00208DE8(other, to, NODE_CENTER);
+    Side_GetNodePos(slot->req.side, diff, NODE_CENTER);
+    Side_GetNodePos(other, to, NODE_CENTER);
     Vec4_Sub(diff, to, diff);
     work->dist = sqrtf(Vec3_Dot(diff, diff)) + 50.0f;
     if (work->dist > MAX_DIST) {
@@ -186,7 +186,7 @@ void ShotSweep_UpdateAim(EftTask *task) {
     Mtx_StoreIdentity(side);
     Mtx_RotateY(side, side, work->angle);
     Mtx_MulVec4(work->pos, side, work->pos);
-    pitch = func_0030D610(-work->dir[1]);
+    pitch = asinf(-work->dir[1]);
     yaw = atan2f(work->dir[0], work->dir[2]);
     Mtx_RotateX(turn, side, pitch);
     Mtx_RotateY(turn, turn, yaw);
@@ -245,7 +245,7 @@ void ShotSweep_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 void ShotSweep_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSweepWork *work = task->work;
     ShotSweepSlotWork *group = owner->work;
     ShotState *state;
@@ -260,7 +260,7 @@ void ShotSweep_Init(EftTask *task, void *param) {
 }
 
 void ShotSweep_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSweepWork *work = task->work;
     ShotSweepSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -272,7 +272,7 @@ void ShotSweep_Term(EftTask *task) {
 }
 
 void ShotSweep_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSweepWork *work = task->work;
     ShotSweepSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -298,7 +298,7 @@ void ShotSweep_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -307,16 +307,16 @@ void ShotSweep_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->flags |= FLAG_FIRED;
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
                 Vec4_Copy(work->prevPos, work->pos);
@@ -331,7 +331,7 @@ void ShotSweep_Update(EftTask *task) {
         case 4: {
             ColSeg seg;
 
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             ShotSweep_UpdateAim(task);
             func_00295CC0(&seg, work->from, work->pos);
             if (StgCol_TraceSegment(&seg)) {
@@ -362,7 +362,7 @@ void ShotSweep_Update(EftTask *task) {
     }
     isAny = ShotSweep_UpdateMarks(task);
     if (!isShown && !isAny && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -388,7 +388,7 @@ void ShotSweep_PostUpdate(EftTask *task) {
 }
 
 void ShotSweep_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotSweep_Draw(EftTask *task) {
@@ -401,7 +401,7 @@ void ShotSweepSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotSweepSlotWork));
     memset(group, 0, sizeof(ShotSweepSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 3, sizeof(ShotSweepWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotSweepWork));
 }
 
 void ShotSweepSlot_Term(EftTask *task) {

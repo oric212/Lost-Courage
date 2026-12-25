@@ -156,7 +156,7 @@ typedef struct {
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-void func_001F3FD8(RingTex *tex, void *file);
+void TexSet_Read16(RingTex *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
 s32 Swarm_IsReady(EftTask *task);
@@ -168,7 +168,7 @@ void PicRef_Free(s32 *model);
 void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, TexSet *tex, s32 side);
 s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
-f32 func_00207EE8(s32 side); /* the fighter's size (guess) */
+f32 Side_GetHeight(s32 side); /* the fighter's size (guess) */
 void func_002088F0(s32 side, f32 *angles);
 void func_003129D8(VuMtx out, VuMtx in, f32 *angles);
 
@@ -235,14 +235,14 @@ void CharaBurstSet_Init(EftTask *task, void *param) {
     }
     if (gCharaBurstRingTexFile >= 0) {
         files->ringTexFile = BtlScene_GetCommonEntry(gCharaBurstRingTexFile);
-        func_001F3FD8(&files->ringTex, files->ringTexFile);
+        TexSet_Read16(&files->ringTex, files->ringTexFile);
     }
     {
         void **file = &files->modelTexFile;
 
     if (gCharaBurstModelTexFile >= 0) {
         *file = BtlScene_GetCommonEntry(gCharaBurstModelTexFile);
-        func_001F3DC8(&files->modelTex, *file);
+        TexSet_Read(&files->modelTex, *file);
     } else {
         *file = NULL;
     }
@@ -259,8 +259,8 @@ void CharaBurstSet_Init(EftTask *task, void *param) {
     gCharaBurst->data = (BurstData *)BtlScene_GetCommonEntry(FILE_DATA);
     set->guardColor = (RingColor *)BtlScene_GetCommonEntry(FILE_GUARD_COLOR);
     set->guardDesc = (RingDesc *)BtlScene_GetCommonEntry(FILE_GUARD_DESC);
-    func_001F3FD8(&set->guardTex, BtlScene_GetCommonEntry(FILE_GUARD_TEX));
-    gCharaBurst->group = func_001F3048(task, BURST_NUM, sizeof(CharaBurst));
+    TexSet_Read16(&set->guardTex, BtlScene_GetCommonEntry(FILE_GUARD_TEX));
+    gCharaBurst->group = EftTask_MakeGroup(task, BURST_NUM, sizeof(CharaBurst));
 }
 
 void CharaBurstSet_Update(EftTask *task) {
@@ -292,7 +292,7 @@ void CharaBurst_Init(EftTask *task, void *arg) {
     f32 scale;
 
     memset(burst, 0, sizeof(CharaBurst));
-    scale = func_00207EE8(param->side) / CHARA_SIZE;
+    scale = Side_GetHeight(param->side) / CHARA_SIZE;
     set = gCharaBurst;
     files = &set->files;
     data = set->data;
@@ -361,7 +361,7 @@ void CharaBurst_Update(EftTask *task) {
     CharaBurst_MoveRings(burst);
     if (burst->flags == BURST_ENDS) {
         do {
-            func_001F3638(task);
+            EftTask_End(task);
         } while (0);
     }
 }
@@ -381,7 +381,7 @@ void CharaBurst_Reset(EftTask *task) {
 
     CharaBurst_EndModel(burst);
     CharaBurst_EndRings(burst);
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void CharaBurst_Term(EftTask *task) {
@@ -535,7 +535,7 @@ EftTask *CharaBurst_Start(u8 kind, f32 *pos, s32 side) {
     sceVu0UnitMatrix(mtx);
     func_003129D8(mtx, mtx, angles);
     sceVu0ApplyMatrix(param.dir, mtx, param.dir);
-    return func_001F3398(gCharaBurst->group, &gCharaBurstClass, &param);
+    return EftTask_Add(gCharaBurst->group, &gCharaBurstClass, &param);
 }
 #else
 __asm__(".section .lit4\n"
@@ -562,7 +562,7 @@ s32 CharaBurst_StartGuard(f32 *pos, s32 side, s32 colorIdx, f32 scale, f32 *to, 
     param.colorIdx = colorIdx;
     sceVu0SubVector(param.dir, to, from);
     sceVu0Normalize(param.dir, param.dir);
-    func_001F3398(gCharaBurst->group, &gCharaBurstClass, &param);
+    EftTask_Add(gCharaBurst->group, &gCharaBurstClass, &param);
     return 1;
 }
 

@@ -117,7 +117,7 @@ EftClass gGeyserClass = { Geyser_TaskUpdate, Geyser_TaskInit, Geyser_TaskTerm, N
 GeyserSet *gGeyser = NULL;
 
 EftTask *Geyser_Create(GeyserParam *param) {
-    return func_001F3398(gGeyser->group, &gGeyserClass, param);
+    return EftTask_Add(gGeyser->group, &gGeyserClass, param);
 }
 
 void *Geyser_GetWork(EftTask *task) {
@@ -135,7 +135,7 @@ void *Geyser_GetWork(EftTask *task) {
 
 void Geyser_Free(EftTask *task) {
     if (task != NULL && task->cls->update == Geyser_TaskUpdate && !(u8)(task->flags & 1)) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -149,11 +149,11 @@ void Geyser_Init(EftTask *parent, void *param) {
 
     gGeyser = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GeyserSet));
     memset(gGeyser, 0, sizeof(GeyserSet));
-    gGeyser->group = func_001F3048(parent, 10, sizeof(Geyser));
+    gGeyser->group = EftTask_MakeGroup(parent, 10, sizeof(Geyser));
     if (gBattle->flags & 0x4000000000000000) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
-    func_001F3DC8(&gGeyser->tex, file + (file[0x12] >> 2));
+    TexSet_Read(&gGeyser->tex, file + (file[0x12] >> 2));
     effect = func_002768D8(10);
     if (effect == NULL) {
         return;
@@ -190,7 +190,7 @@ void Geyser_Term(EftTask *task) {
 
 void Geyser_LoadTexture(EftTask *task) {
     if (gGeyser->group->first != NULL) {
-        gGeyser->tex.entry[1].tex0 = func_001F3830(&gGeyser->tex.entry[1], 1, 0);
+        gGeyser->tex.entry[1].tex0 = EftTex_Add(&gGeyser->tex.entry[1], 1, 0);
     }
 }
 

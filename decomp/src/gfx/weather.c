@@ -265,10 +265,10 @@ void Weather_Init(EftTask *task, void *param) {
     } else {
         file = gBattle->unk4;
     }
-    func_001F3DC8(&gWeather->tex, file + (file[11] >> 2));
-    gWeather->group = func_001F3048(task, 1, sizeof(WeatherPtcl) * PTCL_NUM);
+    TexSet_Read(&gWeather->tex, file + (file[11] >> 2));
+    gWeather->group = EftTask_MakeGroup(task, 1, sizeof(WeatherPtcl) * PTCL_NUM);
     gWeather->isEnabled = 1;
-    func_001F3398(gWeather->group, &gWeatherPtclClass, NULL);
+    EftTask_Add(gWeather->group, &gWeatherPtclClass, NULL);
 }
 
 void Weather_Term(EftTask *task) {

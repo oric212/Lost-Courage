@@ -352,7 +352,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
 - Limiting and easing a variable matched only as macros on the variable, not as inline functions (`fighter_view.c`).
 - A compare whose result is not used: an `if`/`else` with the same statement in both arms (`fighter_view.c`).
-- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`func_001FBF58` behind `func_001FA858` in `fighter_view.c`). The order of two arguments can differ for the same reason (`fighter_hit.c`).
+- `beqz` where the original has `beqzl`, one instruction only: the function that it calls stands earlier in the same file (`FighterView_Update` behind `func_001FA858` in `fighter_view.c`). The order of two arguments can differ for the same reason (`fighter_hit.c`).
 - Addresses added as (base + offset) + (index + k): an array inside `file->flight[idx]`, where `flight` is an array in the structure, not a pointer (`fighter_view.c`).
 - `slt v0,zero,x` with `movz`: `if (x < 1) x = 1;`, not `?:` (`fighter_hit.c`).
 - An integer argument prepared before the floats stands before them in the prototype.
@@ -377,7 +377,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - A choice between two calls stays a branch around `li` with one shared `jal` when both arms also hold the copy behind it: `speed = f(5); flight = speed;` in each (`func_0021BD30`).
 - `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
 - The compiler cuts the decimals of a float off instead of rounding: choose digits slightly above the value (quarter pi is `0.78539816f`). Only the image check shows a wrong last bit.
-- A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`func_00216618` in `fighter_steer.c`).
+- A function under `INCLUDE_ASM` needs a prototype when C behind it calls it (`Fighter_Stop` in `fighter_steer.c`).
 - `do { } while (0)` around a block moves what stands in the delay slots.
 - Cases with the same body: two labels on one body give `beql` with the shared value in the delay slot, or a range test; bodies written out separately keep two `beq` (`func_0021EF80`, `fighter_react.c`).
 - `c ? 0x2C : 0x2A` as a result can come out with its constants exchanged; two `return`s match then (`fighter_react.c`).

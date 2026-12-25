@@ -74,7 +74,7 @@ void SeRepeat_Add(BurstParam *param);
 s32 func_00207F88(s32 side);
 void func_00208F18(s32 side, f32 *dir, s32 node);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0020D3B0(s32 side, f32 *dir, f32 value);
 
 static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 bit) {
@@ -153,7 +153,7 @@ TwinRay *ShotTwin_FindRay(ShotTwinWork *work) {
 
 void ShotTwin_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTwinWork *work = task->work;
     ShotTwinSlotWork *group = owner->work;
     ShotState *state;
@@ -164,13 +164,13 @@ void ShotTwin_Init(EftTask *task, void *param) {
     work->speed = state->speed;
     work->size = state->size;
     ShotFx_Init(&group->fx, &work->fx);
-    if (func_00207F88(func_0020B3D0(work->slot->req.side)) & 0x80) {
+    if (func_00207F88(Side_GetOther(work->slot->req.side)) & 0x80) {
         work->flags |= FLAG_NO_HIT_FX;
     }
 }
 
 void ShotTwin_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTwinWork *work = task->work;
     ShotTwinSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -183,7 +183,7 @@ void ShotTwin_Term(EftTask *task) {
 }
 
 void ShotTwin_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTwinWork *work = task->work;
     ShotTwinSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -210,7 +210,7 @@ void ShotTwin_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = ShotTwin_GetNode(slot->req.side, 2, slot);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             task->state = 1;
@@ -220,17 +220,17 @@ void ShotTwin_Update(EftTask *task) {
         isNext = 1;
         break;
     case 2:
-        func_00208DE8(slot->req.side, pos, work->holdNode);
+        Side_GetNodePos(slot->req.side, pos, work->holdNode);
         Vec4_Copy(work->hold, pos);
         if (Shot_TestBits(slot->req.side, 0x40)) {
             work->handNode = ShotTwin_GetNode(slot->req.side, 0x40, slot);
-            func_00208DE8(slot->req.side, pos, work->handNode);
+            Side_GetNodePos(slot->req.side, pos, work->handNode);
             Vec4_Copy(work->hand, pos);
             work->flags |= FLAG_HAND;
         }
         if (Shot_TestBits(slot->req.side, 4)) {
             work->fireNode = ShotTwin_GetNode(slot->req.side, 4, slot);
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             Vec4_Copy(work->path, work->from);
             Vec4_Copy(work->pos, work->path);
@@ -304,7 +304,7 @@ void ShotTwin_Update(EftTask *task) {
         ShotTwin_AddHit(task);
     }
     if (!isAny && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -329,7 +329,7 @@ void ShotTwin_PostUpdate(EftTask *task) {
 }
 
 void ShotTwin_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotTwin_Draw(EftTask *task) {
@@ -342,7 +342,7 @@ void ShotTwinSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotTwinSlotWork));
     memset(group, 0, sizeof(ShotTwinSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotTwinWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotTwinWork));
 }
 
 void ShotTwinSlot_Term(EftTask *task) {
@@ -380,14 +380,14 @@ s32 ShotTwin_GetEvents(s32 side) {
 void ShotTwin_UpdateHit(EftTask *task) {
     ShotTwinWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 otherEvents = ShotTwin_GetEvents(other);
     s32 events = ShotTwin_GetEvents(slot->req.side);
 
     if (!work->isHitShown) {
         VuVec pos;
 
-        func_00208DE8(slot->req.side, pos, work->fireNode);
+        Side_GetNodePos(slot->req.side, pos, work->fireNode);
         Vec4_Copy(work->from, pos);
         Vec4_Copy(work->prevPos, work->pos);
         Vec3_Add(work->pos, work->pos, work->move);
@@ -426,7 +426,7 @@ void *ShotTwin_GetCamFile(ShotSlot *slot) {
 }
 
 void ShotTwin_AddRays(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotTwinWork *work = task->work;
     ShotTwinSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -523,14 +523,14 @@ void ShotTwin_FollowNodes(s32 side, ShotNodes *nodes, s32 events, f32 *pos) {
             }
         } else {
             if (ShotNodes_Has(nodes, i * 2)) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
             }
             if (ShotNodes_Has(nodes, i * 2 + 1)) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
             } else if (nodes->flags & 1) {
-                func_00208DE8(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
             }
         }
     }

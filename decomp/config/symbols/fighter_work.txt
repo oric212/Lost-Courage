@@ -1,15 +1,15 @@
 // Angles, the fighters and their bits, and where they are put.
-func_002111E8 = 0x002111E8; // type:func
+Angle_Wrap = 0x002111E8; // type:func // guess
 func_00211220 = 0x00211220; // type:func
-func_00211270 = 0x00211270; // type:func
-func_00211288 = 0x00211288; // type:func
+Fighter_GetNum = 0x00211270; // type:func // guess
+Fighter_Get = 0x00211288; // type:func // guess
 func_002112A0 = 0x002112A0; // type:func
-func_002112C8 = 0x002112C8; // type:func
+Fighter_GetBody = 0x002112C8; // type:func // guess
 func_002112D0 = 0x002112D0; // type:func
-func_00211310 = 0x00211310; // type:func
+Fighter_IsBit = 0x00211310; // type:func // guess
 func_00211328 = 0x00211328; // type:func
 func_00211360 = 0x00211360; // type:func
-func_002113C0 = 0x002113C0; // type:func
+Fighter_SetBit = 0x002113C0; // type:func // guess
 func_00211418 = 0x00211418; // type:func
 func_002115B0 = 0x002115B0; // type:func
 func_002115D0 = 0x002115D0; // type:func
@@ -25,3 +25,4 @@ func_00211FC8 = 0x00211FC8; // type:func
 func_002120A8 = 0x002120A8; // type:func
 func_00212170 = 0x00212170; // type:func
 func_00212240 = 0x00212240; // type:func
+gFighterSys = 0x00387930; // guess

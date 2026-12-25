@@ -69,8 +69,8 @@ typedef struct {
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void ShotEvent_TellKeep(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
-f32 func_00207EE8(s32 side); /* guess: height of the fighter */
+s32 Side_GetOther(s32 side); /* the other side */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 
 void ShotSurround_Init(EftTask *task, void *param);
 void ShotSurround_Term(EftTask *task);
@@ -118,11 +118,11 @@ void ShotSurround_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBla
 
 /* Throws the next orb to its place around the opponent. */
 void ShotSurround_ThrowOrb(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     NOrb *orb = &work->orb[work->count];
     VuMtx m;
     VuVec target;
@@ -141,7 +141,7 @@ void ShotSurround_ThrowOrb(EftTask *task) {
             ShotRay_SetHitFlag10(orb->task);
         }
         orb->flags |= ORB_USED;
-        func_00208DE8(other, target, NODE_TARGET);
+        Side_GetNodePos(other, target, NODE_TARGET);
         angle = work->count / 10.0f * PI * 2.0f;
         if (angle >= PI) {
             angle -= PI * 2.0f;
@@ -155,7 +155,7 @@ void ShotSurround_ThrowOrb(EftTask *task) {
         Mtx_StoreIdentity(m);
         Mtx_RotateY(m, m, angle);
         Mtx_MulVec4(dir, m, dir);
-        scale = func_00207EE8(other) / 19.35f;
+        scale = Side_GetHeight(other) / 19.35f;
         if (scale < 0.7f) {
             scale = 0.7f;
         }
@@ -193,7 +193,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
     ShotSlot *slot = work->slot;
     s32 isAlive = 0;
     s32 isAllThere = 1;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 i;
     VuVec pos;
     VuVec dir;
@@ -261,7 +261,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
         if (Shot_TestBits(slot->req.side, 0x40)) {
             f32 delay;
 
-            func_00208DE8(other, target, NODE_TARGET);
+            Side_GetNodePos(other, target, NODE_TARGET);
             delay = 0.0f;
             for (i = 0; i < ORB_NUM; i++) {
                 NOrb *orb = &work->orb[i];
@@ -290,7 +290,7 @@ s32 ShotSurround_UpdateOrbs(EftTask *task) {
 
 void ShotSurround_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotState *state;
@@ -305,7 +305,7 @@ void ShotSurround_Init(EftTask *task, void *param) {
 }
 
 void ShotSurround_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -320,7 +320,7 @@ void ShotSurround_Term(EftTask *task) {
 }
 
 void ShotSurround_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -347,7 +347,7 @@ void ShotSurround_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -359,17 +359,17 @@ void ShotSurround_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
@@ -380,7 +380,7 @@ void ShotSurround_Update(EftTask *task) {
             isNext = 1;
             break;
         case 4:
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -409,14 +409,14 @@ void ShotSurround_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     }
 }
 
 void ShotSurround_PostUpdate(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -437,7 +437,7 @@ void ShotSurround_PostUpdate(EftTask *task) {
 }
 
 void ShotSurround_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSurroundWork *work = task->work;
     ShotSurroundSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -446,7 +446,7 @@ void ShotSurround_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotSurround_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotSurround_Draw(EftTask *task) {
@@ -459,7 +459,7 @@ void ShotSurroundSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotSurroundSlotWork));
     memset(group, 0, sizeof(ShotSurroundSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotSurroundWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotSurroundWork));
 }
 
 void ShotSurroundSlot_Term(EftTask *task) {

@@ -118,11 +118,11 @@ void StageEft_CreateTasks(void) {
     if (gStageEft->group != NULL) {
         return;
     }
-    gStageEft->group = func_001F3048(gStageEft->parent, STAGE_EFT_MAX, 0);
+    gStageEft->group = EftTask_MakeGroup(gStageEft->parent, STAGE_EFT_MAX, 0);
     entry = gStageEftTable;
     for (i = 0; i < STAGE_EFT_MAX; i++, entry++) {
         if (entry->cls != NULL && StageEft_IsKindUsed(entry->kind)) {
-            func_001F3398(gStageEft->group, entry->cls, NULL);
+            EftTask_Add(gStageEft->group, entry->cls, NULL);
         }
     }
 }

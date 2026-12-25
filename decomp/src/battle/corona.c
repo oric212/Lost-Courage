@@ -577,7 +577,7 @@ void Corona_Start(CoronaWork *work, CoronaParam *param) {
         Vec4_Set(param->dir, 0.0f, 0.0f, 1.0f, 1.0f);
     }
     Mtx_StoreIdentity(work->mtx);
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);
@@ -1160,8 +1160,8 @@ void Corona_SendTex(CoronaWork *work, CoronaParam *param) {
     s32 mask = 1 << param->texIdx;
 
     if (!(param->tex->isSent & mask)) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= EftTex_AddClut(&work->clut) << 37;
         param->tex->entry[param->texIdx].tex0 = work->tex0;
         param->tex->isSent |= 1 << param->texIdx;
     } else {
@@ -1192,7 +1192,7 @@ void Corona_Update(EftTask *task) {
         Corona_Step(work, param);
     }
     if (work->flags & CORONA_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Corona_SendTex(work, param);
     }
@@ -1202,7 +1202,7 @@ void Corona_PostUpdate(EftTask *task) {
 }
 
 void Corona_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Corona_Draw(EftTask *task) {
@@ -1223,7 +1223,7 @@ void Corona_Draw(EftTask *task) {
         Vec4_Sub(dir, D_00387A34->pos, param->pos);
         dir[3] = 1.0f;
         Vec3_Normalize(dir, dir);
-        work->pitch = func_0030D610(-dir[1]);
+        work->pitch = asinf(-dir[1]);
         work->yaw = atan2f(dir[0], dir[2]);
         Mtx_RotateX(work->turn, work->mtx, work->pitch);
         Mtx_RotateY(work->turn, work->turn, work->yaw);
@@ -1260,7 +1260,7 @@ void CoronaMain_Init(EftTask *task, void *param) {
     memset(gCorona, 0, sizeof(CoronaMain));
     gCorona->part = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CoronaPart) * CORONA_PART_MAX);
     memset(gCorona->part, 0, sizeof(CoronaPart) * CORONA_PART_MAX);
-    gCoronaGroup = func_001F3048(task, CORONA_MAX, sizeof(CoronaWork));
+    gCoronaGroup = EftTask_MakeGroup(task, CORONA_MAX, sizeof(CoronaWork));
 }
 
 void CoronaMain_Term(EftTask *task) {
@@ -1278,7 +1278,7 @@ void CoronaMain_Reset(EftTask *task) {
 EftTask *Corona_Create(CoronaParam *param) {
     CoronaParam copy = *param;
 
-    return func_001F3398(gCoronaGroup, &gCoronaClass, &copy);
+    return EftTask_Add(gCoronaGroup, &gCoronaClass, &copy);
 }
 
 s32 Corona_Stop(EftTask *task) {
@@ -1410,7 +1410,7 @@ s32 Corona_SetDir(EftTask *task, f32 *dir) {
     } else {
         Vec4_Copy(param->dir, dir);
     }
-    work->pitch = func_0030D610(-param->dir[1]);
+    work->pitch = asinf(-param->dir[1]);
     work->yaw = atan2f(param->dir[0], param->dir[2]);
     Mtx_RotateX(work->turn, work->mtx, work->pitch);
     Mtx_RotateY(work->turn, work->turn, work->yaw);

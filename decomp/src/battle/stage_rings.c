@@ -37,9 +37,9 @@ typedef struct {
 
 extern VuPoint D_00344BE0; /* 0, 0, 0, 1 */
 
-f32 func_00207EE8(s32 side); /* guess: height of the fighter's head */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter's head */
 void func_002088F0(s32 side, f32 *angles);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 StageFx_MakeLeanMtx(VuMtx out, VuPoint dir, VuPoint pos);
 f32 StageFx_GetLength(VuPoint v); /* the length */
 void StageFx_DrawSprite(VuPoint pos, EmitMtx mtx, f32 size, f32 angle, u8 r, u8 g, u8 b, u8 a, f32 u0, f32 v0,
@@ -736,7 +736,7 @@ void StageFx_DrawListI(void) {
 }
 
 #define ABS(x) ((x) < 0.0f ? -(x) : (x))
-#define SIDE_SCALE(side) (func_00207EE8(side) * 0.05f)
+#define SIDE_SCALE(side) (Side_GetHeight(side) * 0.05f)
 
 /* A ring and a cloud that a fighter throws behind, `angle` and `angle2` in degrees. */
 void StageFx_AddWake(s32 side, f32 angle, f32 angle2, f32 light) {
@@ -839,19 +839,19 @@ void StageFx_AddLimbDust(s32 side, f32 light) {
     s32 i;
     s32 j;
     s32 num;
-    f32 dist = func_00207EE8(side) * 0.25f;
+    f32 dist = Side_GetHeight(side) * 0.25f;
 
     if (dist < 6.0f) {
         dist = 6.0f;
     }
     Vec4_Set(down.f, 0.0f, -1.0f, 0.0f, 1.0f);
     for (i = 0; i < NODE_NUM; i++) {
-        func_00208DE8(side, pos.f, limb[i].node);
+        Side_GetNodePos(side, pos.f, limb[i].node);
         Vec4_Copy(from, pos.f);
         if (limb[i].to >= 0) {
             f32 len;
 
-            func_00208DE8(side, to.f, limb[i].to);
+            Side_GetNodePos(side, to.f, limb[i].to);
             Vec4_Sub(to.f, to.f, pos.f);
             len = StageFx_GetLength(to);
             if (len > dist) {

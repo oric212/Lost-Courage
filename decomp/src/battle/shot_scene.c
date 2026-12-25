@@ -110,7 +110,7 @@ s32 func_00207F88(s32 side); /* bits about the fighter */
 void func_00208F18(s32 side, VuMtx out, s32 node);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0020D3B0(s32 side, f32 *dir, f32 value);
 void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
 
@@ -157,7 +157,7 @@ ShotRay *ShotScene_GetFreeRay(ShotSceneWork *work) {
 
 /* Kind 0x15A only: a ray with the second event. */
 s32 ShotScene_UpdateRay(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSceneWork *work = task->work;
     ShotSceneSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -180,7 +180,7 @@ s32 ShotScene_UpdateRay(EftTask *task) {
         Vec4_Copy(pos, work->hold);
         Vec4_Copy(dir, work->dir);
         if (slot->def->kind == 0x15A) {
-            func_00208DE8(2, pos, work->holdNode);
+            Side_GetNodePos(2, pos, work->holdNode);
             Vec4_Copy(work->rayNodes.line[0].at[0].pos.f, pos);
         }
         ray = ShotScene_GetFreeRay(work);
@@ -237,11 +237,11 @@ void ShotScene_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 void ShotScene_Fire(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuVec pos;
 
     work->fireNode = ShotScene_GetNode(slot->req.side, 4, slot);
-    func_00208DE8(slot->req.side, work->from, work->fireNode);
+    Side_GetNodePos(slot->req.side, work->from, work->fireNode);
     Vec4_Copy(work->path, work->from);
     Vec4_Copy(work->pos, work->path);
     Vec4_Copy(work->prevPos, work->pos);
@@ -252,28 +252,28 @@ void ShotScene_Fire(EftTask *task) {
         EftAim_GetDir(work->dir, work->pos, slot->req.side);
         break;
     case 0x97:
-        func_00208DE8(slot->req.side, work->dir, 0x22);
-        func_00208DE8(slot->req.side, pos, 0x23);
+        Side_GetNodePos(slot->req.side, work->dir, 0x22);
+        Side_GetNodePos(slot->req.side, pos, 0x23);
         Vec3_Sub(work->dir, pos, work->dir);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
         break;
     case 0xA3:
-        func_00208DE8(slot->req.side, work->dir, 0x14);
-        func_00208DE8(slot->req.side, pos, 0x15);
+        Side_GetNodePos(slot->req.side, work->dir, 0x14);
+        Side_GetNodePos(slot->req.side, pos, 0x15);
         Vec3_Sub(work->dir, pos, work->dir);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
         break;
     case 0x134:
-        func_00208DE8(slot->req.side, work->dir, 0x2E);
-        func_00208DE8(slot->req.side, pos, NODE_CENTER);
+        Side_GetNodePos(slot->req.side, work->dir, 0x2E);
+        Side_GetNodePos(slot->req.side, pos, NODE_CENTER);
         Vec3_Sub(work->dir, pos, work->dir);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
         break;
     default:
-        func_00208DE8(other, pos, NODE_CENTER);
+        Side_GetNodePos(other, pos, NODE_CENTER);
         Vec3_Sub(work->dir, pos, work->pos);
         work->dir[3] = 1.0f;
         Vec3_Normalize(work->dir, work->dir);
@@ -287,7 +287,7 @@ void ShotScene_Fire(EftTask *task) {
 void ShotScene_UpdateFlash(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
 
     if (Shot_TestBits(other, 0x40)) {
         FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
@@ -304,7 +304,7 @@ void ShotScene_UpdateFlash(EftTask *task) {
 void ShotScene_UpdateBursts(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
 
     if (slot->def->kind == 0x132) {
         VuMtx view;
@@ -343,7 +343,7 @@ void ShotScene_UpdateBursts(EftTask *task) {
 void ShotScene_UpdateBlur(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     f32 blur;
 
     if (slot->def->flags & 0x200) {
@@ -351,7 +351,7 @@ void ShotScene_UpdateBlur(EftTask *task) {
             VuVec pos;
 
             work->flags |= FLAG_BLUR;
-            func_00208DE8(slot->req.side, pos, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, pos, NODE_FRONT);
             EftAim_GetDir(work->dir, pos, slot->req.side);
         }
         if (Shot_TestBits(other, 0x20)) {
@@ -384,14 +384,14 @@ void ShotScene_UpdateSparks(EftTask *task) {
     VuVec pos;
     VuVec up = { 0.0f, -1.0f, 0.0f, 1.0f };
     f32 size = 1.0f;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
 
     if ((slot->def->flags & 0x400) && Shot_TestBits(other, 4)) {
         if (slot->def->kind == 0x122) {
-            func_00208DE8(slot->req.side, pos, NODE_HAND);
+            Side_GetNodePos(slot->req.side, pos, NODE_HAND);
             StageFx_AddCloud(pos, 5.0f, 2.0f, 0);
         } else {
-            func_00208DE8(other, pos, NODE_CENTER);
+            Side_GetNodePos(other, pos, NODE_CENTER);
             if (slot->def->kind == 0x9A) {
                 size = 2.0f;
             }
@@ -416,7 +416,7 @@ void ShotScene_StartCam(EftTask *task) {
 void ShotScene_UpdateKind(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     ParamVec pos;
 
     switch (slot->def->kind) {
@@ -457,8 +457,8 @@ void ShotScene_UpdateKind(EftTask *task) {
             work->flags |= FLAG_MOVE;
         }
         if (work->flags & FLAG_MOVE) {
-            func_00208DE8(slot->req.side, work->dir, 0x2E);
-            func_00208DE8(slot->req.side, pos.f, NODE_CENTER);
+            Side_GetNodePos(slot->req.side, work->dir, 0x2E);
+            Side_GetNodePos(slot->req.side, pos.f, NODE_CENTER);
             Vec3_Sub(work->dir, pos.f, work->dir);
             work->dir[3] = 1.0f;
             Vec3_Normalize(work->dir, work->dir);
@@ -481,9 +481,9 @@ void ShotScene_UpdateKind(EftTask *task) {
             work->flags |= FLAG_AT_OTHER;
         }
         if (work->flags & FLAG_AT_OTHER) {
-            func_00208DE8(func_0020B3D0(slot->req.side), work->pos, NODE_CENTER);
+            Side_GetNodePos(Side_GetOther(slot->req.side), work->pos, NODE_CENTER);
         } else {
-            func_00208DE8(slot->req.side, work->pos, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, work->pos, NODE_FRONT);
         }
         break;
     }
@@ -512,7 +512,7 @@ void ShotScene_UpdateKind(EftTask *task) {
 
 void ShotScene_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSceneWork *work = task->work;
     ShotSceneSlotWork *group = owner->work;
     ShotState *state;
@@ -528,13 +528,13 @@ void ShotScene_Init(EftTask *task, void *param) {
     if (group->hasFx) {
         ShotFx_Init(&group->fx, &work->fx);
     }
-    if (func_00207F88(func_0020B3D0(work->slot->req.side)) & 0x80) {
+    if (func_00207F88(Side_GetOther(work->slot->req.side)) & 0x80) {
         work->flags |= FLAG_LESS_FX;
     }
 }
 
 void ShotScene_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSceneWork *work = task->work;
     ShotSceneSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -546,7 +546,7 @@ void ShotScene_Term(EftTask *task) {
 }
 
 void ShotScene_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotSceneWork *work = task->work;
     ShotSceneSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -566,7 +566,7 @@ void ShotScene_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = ShotScene_GetNode(slot->req.side, 2, slot);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             task->state = 1;
         }
@@ -575,10 +575,10 @@ void ShotScene_Update(EftTask *task) {
         isNext = 1;
         break;
     case 2:
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
         if (Shot_TestBits(slot->req.side, 0x40)) {
             work->handNode = ShotScene_GetNode(slot->req.side, 0x40, slot);
-            func_00208DE8(slot->req.side, work->hand, work->handNode);
+            Side_GetNodePos(slot->req.side, work->hand, work->handNode);
             work->flags |= FLAG_HAND;
         }
         if (Shot_TestBits(slot->req.side, 4)) {
@@ -660,7 +660,7 @@ void ShotScene_Update(EftTask *task) {
         task->state++;
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -689,7 +689,7 @@ void ShotScene_PostUpdate(EftTask *task) {
 }
 
 void ShotScene_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotScene_Draw(EftTask *task) {
@@ -705,7 +705,7 @@ void ShotSceneSlot_Init(EftTask *task, void *param) {
         group->hasFx = 1;
         ShotFx_Load(slot, &group->fx);
     }
-    func_001F3048(task, 2, sizeof(ShotSceneWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotSceneWork));
 }
 
 void ShotSceneSlot_Term(EftTask *task) {
@@ -748,18 +748,18 @@ s32 ShotScene_GetEvents(s32 side) {
 void ShotScene_Move(EftTask *task, u8 isAtOther) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 otherEvents = ShotScene_GetEvents(other);
     s32 events = ShotScene_GetEvents(slot->req.side);
 
     switch (work->step) {
     case 0:
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->prevPos, work->pos);
         if (!isAtOther) {
             Vec3_Add(work->pos, work->pos, work->move);
         } else {
-            func_00208DE8(other, work->pos, NODE_CENTER);
+            Side_GetNodePos(other, work->pos, NODE_CENTER);
         }
         if (otherEvents & 0x40) {
             work->step = 1;
@@ -772,7 +772,7 @@ void ShotScene_Move(EftTask *task, u8 isAtOther) {
 void ShotScene_MoveTwoSteps(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 otherEvents = ShotScene_GetEvents(other);
     s32 events = ShotScene_GetEvents(slot->req.side);
     VuVec diff;
@@ -781,12 +781,12 @@ void ShotScene_MoveTwoSteps(EftTask *task) {
 
     switch (work->step) {
     case 0:
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->prevPos, work->pos);
         Vec3_Add(work->pos, work->pos, work->move);
         if (events & 0x10) {
-            func_00208DE8(other, to, NODE_FRONT);
-            func_00208DE8(slot->req.side, front, NODE_FRONT);
+            Side_GetNodePos(other, to, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, front, NODE_FRONT);
             Vec3_Sub(diff, front, to);
             Vec3_Normalize(diff, diff);
             Vec3_Scale(diff, diff, HIT_DIST);
@@ -796,8 +796,8 @@ void ShotScene_MoveTwoSteps(EftTask *task) {
         }
         break;
     case 1:
-        func_00208DE8(other, to, NODE_FRONT);
-        func_00208DE8(slot->req.side, front, NODE_FRONT);
+        Side_GetNodePos(other, to, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, front, NODE_FRONT);
         Vec3_Sub(diff, front, to);
         Vec3_Normalize(diff, diff);
         Vec3_Scale(diff, diff, HIT_DIST);
@@ -816,7 +816,7 @@ void ShotScene_MoveTwoSteps(EftTask *task) {
 void ShotScene_MoveToOther(EftTask *task) {
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 otherEvents = ShotScene_GetEvents(other);
     s32 events = ShotScene_GetEvents(slot->req.side);
     VuMtx view;
@@ -827,11 +827,11 @@ void ShotScene_MoveToOther(EftTask *task) {
     Mtx_InverseRT(view, *D_00387A34);
     switch (work->step) {
     case 0:
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->prevPos, work->pos);
         Vec3_Add(work->pos, work->pos, work->move);
-        func_00208DE8(other, to, NODE_FRONT);
-        func_00208DE8(slot->req.side, front, NODE_FRONT);
+        Side_GetNodePos(other, to, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, front, NODE_FRONT);
         Vec3_Sub(diff, front, to);
         Vec3_Normalize(diff, diff);
         Vec3_Scale(diff, diff, 0.0f);
@@ -846,7 +846,7 @@ void ShotScene_MoveGrow(EftTask *task) {
     f32 dist = HIT_DIST;
     ShotSceneWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     s32 otherEvents;
     s32 events;
     VuVec diff;
@@ -860,11 +860,11 @@ void ShotScene_MoveGrow(EftTask *task) {
     events = ShotScene_GetEvents(slot->req.side);
     switch (work->step) {
     case 0:
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         Vec4_Copy(work->prevPos, work->pos);
         Vec3_Add(work->pos, work->pos, work->move);
-        func_00208DE8(other, to, NODE_FRONT);
-        func_00208DE8(slot->req.side, front, NODE_FRONT);
+        Side_GetNodePos(other, to, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, front, NODE_FRONT);
         Vec3_Sub(diff, front, to);
         Vec3_Normalize(diff, diff);
         Vec3_Scale(diff, diff, dist);
@@ -873,8 +873,8 @@ void ShotScene_MoveGrow(EftTask *task) {
         work->step = 1;
         break;
     case 1:
-        func_00208DE8(other, to, NODE_FRONT);
-        func_00208DE8(slot->req.side, front, NODE_FRONT);
+        Side_GetNodePos(other, to, NODE_FRONT);
+        Side_GetNodePos(slot->req.side, front, NODE_FRONT);
         Vec3_Sub(diff, front, to);
         Vec3_Normalize(diff, diff);
         Vec3_Scale(diff, diff, dist);

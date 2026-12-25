@@ -133,7 +133,7 @@ void ShotStay_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 
 void ShotStay_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStayWork *work = task->work;
     ShotStaySlotWork *group = owner->work;
     ShotState *state;
@@ -149,7 +149,7 @@ void ShotStay_Init(EftTask *task, void *param) {
 }
 
 void ShotStay_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStayWork *work = task->work;
     ShotStaySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -161,7 +161,7 @@ void ShotStay_Term(EftTask *task) {
 }
 
 void ShotStay_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStayWork *work = task->work;
     ShotStaySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -187,8 +187,8 @@ void ShotStay_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = 0;
-                func_00208DE8(slot->req.side, work->hold, 0);
-                func_00208DE8(slot->req.side, pos, NODE_AHEAD);
+                Side_GetNodePos(slot->req.side, work->hold, 0);
+                Side_GetNodePos(slot->req.side, pos, NODE_AHEAD);
                 Vec3_Sub(work->dir, pos, work->hold);
                 Vec3_Normalize(work->dir, work->dir);
                 task->state = 1;
@@ -200,17 +200,17 @@ void ShotStay_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->holdNode = 4;
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, NODE_AHEAD);
+                Side_GetNodePos(slot->req.side, pos, NODE_AHEAD);
                 Vec4_Copy(work->prevPos, pos);
                 task->state = 3;
             }
@@ -231,8 +231,8 @@ void ShotStay_Update(EftTask *task) {
         }
     }
     if (task->state != 0 && !(work->flags & SHOT_FLAG_OVER)) {
-        func_00208DE8(slot->req.side, work->hold, work->holdNode);
-        func_00208DE8(slot->req.side, pos, NODE_AHEAD);
+        Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
+        Side_GetNodePos(slot->req.side, pos, NODE_AHEAD);
         Vec4_Copy(work->pos, work->hold);
         Vec3_Sub(work->dir, pos, work->hold);
         Vec3_Normalize(work->dir, work->dir);
@@ -250,7 +250,7 @@ void ShotStay_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -279,7 +279,7 @@ void ShotStay_PostUpdate(EftTask *task) {
 }
 
 void ShotStay_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotStayWork *work = task->work;
     ShotStaySlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -288,7 +288,7 @@ void ShotStay_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotStay_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotStay_Draw(EftTask *task) {
@@ -301,7 +301,7 @@ void ShotStaySlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotStaySlotWork));
     memset(group, 0, sizeof(ShotStaySlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotStayWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotStayWork));
 }
 
 void ShotStaySlot_Term(EftTask *task) {

@@ -113,7 +113,7 @@ extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 s32 EftHeap_GetCur(void);
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
-void func_001F3FD8(FxTexD *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
 void func_001F3E78(FxTexA *tex, void *file);
 EftTask *Swarm_Create(RingParam *param);
 s32 Swarm_Stop(EftTask *task);
@@ -126,9 +126,9 @@ s32 PicRef_Update(s32 *model);
 void PicRef_SetRest(s32 *model, s32 time);
 void PicRef_SetStopKind(s32 *model, s32 isOn);
 /* A picture that faces the camera. */
-void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
+void Prim_DrawFacing(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
-void func_00208DE8(s32 side, f32 *pos, s32 node);
+void Side_GetNodePos(s32 side, f32 *pos, s32 node);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020B498(s32 side); /* the target (guess) */
 void func_002822C8(s32 arg0, s32 arg1, f32 arg2);
@@ -167,8 +167,8 @@ void SolarFlare_Init(EftTask *task, void *param) {
     flare->side = ((SolarFlareParam *)param)->side;
     flare->unk20 = 90.0f;
     flare->scale = 1.0f;
-    func_00208DE8(flare->side, left, 0x17);
-    func_00208DE8(flare->side, right, 0x25);
+    Side_GetNodePos(flare->side, left, 0x17);
+    Side_GetNodePos(flare->side, right, 0x25);
     Vec3_Add(mid, left, right);
     Vec3_Scale(mid, mid, 0.5f);
     Vec4_Copy(flare->pos, mid);
@@ -205,12 +205,12 @@ void SolarFlare_Update(EftTask *task) {
         SolarFlare_UpdateFight(task);
     }
     if (flare->flags & FLARE_ENDS) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void SolarFlare_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void SolarFlare_PostUpdate(EftTask *task) {
@@ -226,8 +226,8 @@ void SolarFlare_Draw(EftTask *task) {
         uv[1] = flare->frame / 4 * 0.5f;
         uv[2] = uv[0] + 0.25f;
         uv[3] = uv[1] + 0.5f;
-        func_001F0418(0x80, 0x80, 0x80, 0x60, flare->pos[0], flare->pos[1], flare->pos[2], 0x10, 0x10, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
-        func_001F0418(0x80, 0x80, 0x80, 0x20, flare->pos[0], flare->pos[1], flare->pos[2], 0x40, 0x40, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
+        Prim_DrawFacing(0x80, 0x80, 0x80, 0x60, flare->pos[0], flare->pos[1], flare->pos[2], 0x10, 0x10, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
+        Prim_DrawFacing(0x80, 0x80, 0x80, 0x20, flare->pos[0], flare->pos[1], flare->pos[2], 0x40, 0x40, uv[0], uv[1], uv[2], uv[3], 0, flare->scale * 4096.0f, 0, 0.0f, 1, gSolarFlareSet->star.entry);
     }
 }
 
@@ -238,17 +238,17 @@ void SolarFlareSet_Init(EftTask *task, void *param) {
     memset(gSolarFlareSet, 0, sizeof(SolarFlareSet));
     files = &gSolarFlareSet->files;
     files->modelTexFile = BtlScene_GetCommonEntry(FILE_MODEL_TEX);
-    func_001F3DC8((TexSet *)&files->modelTex, files->modelTexFile);
+    TexSet_Read((TexSet *)&files->modelTex, files->modelTexFile);
     files->model = BtlScene_GetCommonEntry(FILE_MODEL);
     files->ringTexFile = BtlScene_GetCommonEntry(FILE_RING_TEX);
-    func_001F3FD8(&files->ringTex, files->ringTexFile);
+    TexSet_Read16(&files->ringTex, files->ringTexFile);
     files->ringDesc = (RingDesc *)BtlScene_GetCommonEntry(FILE_RING_DESC);
     files->ringColor = (RingColor *)BtlScene_GetCommonEntry(FILE_RING_COLOR);
     files->rayTexFile = BtlScene_GetCommonEntry(FILE_RAY_TEX);
     func_001F3E78(&files->rayTex, files->rayTexFile);
     files->rayTable = (RayTable *)BtlScene_GetCommonEntry(FILE_RAY_TABLE);
-    func_001F3DC8(&gSolarFlareSet->star, BtlScene_GetCommonEntry(FILE_STAR_TEX));
-    gSolarFlareSet->group = func_001F3048(task, 1, sizeof(SolarFlare));
+    TexSet_Read(&gSolarFlareSet->star, BtlScene_GetCommonEntry(FILE_STAR_TEX));
+    gSolarFlareSet->group = EftTask_MakeGroup(task, 1, sizeof(SolarFlare));
 }
 
 void SolarFlareSet_Term(EftTask *task) {
@@ -260,7 +260,7 @@ void SolarFlareSet_Update(EftTask *task) {
     if (gSolarFlareSet != NULL) {
         gSolarFlareSet->files.ringTex.isSent = 0;
         if (task->group->first != NULL) {
-            gSolarFlareSet->star.entry[0].tex0 = func_001F3830(&gSolarFlareSet->star.entry[0], 1, 0);
+            gSolarFlareSet->star.entry[0].tex0 = EftTex_Add(&gSolarFlareSet->star.entry[0], 1, 0);
         }
     }
 }
@@ -304,9 +304,9 @@ void SolarFlare_UpdateFight(EftTask *task) {
         VuMtx eye;
 
         if (flare->flags & FLARE_AT_TARGET) {
-            func_00208DE8(flare->target, pos, NODE_FACE);
+            Side_GetNodePos(flare->target, pos, NODE_FACE);
         } else {
-            func_00208DE8(flare->side, pos, NODE_FACE);
+            Side_GetNodePos(flare->side, pos, NODE_FACE);
         }
         Mtx_InverseRT(eye, *D_00387A34);
         Vec3_Lerp(mid, pos, eye[3], 0.5f);
@@ -429,7 +429,7 @@ void SolarFlare_StartScene(s32 side) {
         SolarFlareParam param;
 
         param.side = side;
-        gSolarFlareSet->task = func_001F3398(gSolarFlareSet->group, &gSolarFlareClass, &param);
+        gSolarFlareSet->task = EftTask_Add(gSolarFlareSet->group, &gSolarFlareClass, &param);
     }
 }
 
@@ -448,7 +448,7 @@ void SolarFlare_Start(s32 side) {
         SolarFlareParam param;
 
         param.side = side;
-        gSolarFlareSet->task = func_001F3398(gSolarFlareSet->group, &gSolarFlareClass, &param);
+        gSolarFlareSet->task = EftTask_Add(gSolarFlareSet->group, &gSolarFlareClass, &param);
     }
 }
 

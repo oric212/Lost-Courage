@@ -29,10 +29,10 @@ typedef struct {
 extern AimViewWork *D_00387A38;
 
 s32 EftDemo_GetTarget(s32 side); /* the target when both sides share the screen */
-void func_00208DE8(s32 side, f32 *pos, s32 point);
+void Side_GetNodePos(s32 side, f32 *pos, s32 point);
 void func_00208B40(s32 side, f32 *speed);
 s32 func_0020A440(s32 side); /* sees the other side */
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_002096C0(s32 side, f32 *dir, f32 *pos);
 void func_002088F0(s32 side, f32 *angle);
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
@@ -46,7 +46,7 @@ s32 EftAim_GetDir(f32 *dir, f32 *pos, s32 side) {
     VuVec target;
 
     if (BtlScene_IsWholeScreen()) {
-        func_00208DE8(EftDemo_GetTarget(side), target, AIM_POINT);
+        Side_GetNodePos(EftDemo_GetTarget(side), target, AIM_POINT);
         Vec3_Sub(dir, target, pos);
         Vec3_Normalize(dir, dir);
     } else if (func_0020A440(side)) {
@@ -67,7 +67,7 @@ s32 EftAim_GetDirOnce(AimEffect *effect, f32 *dir, f32 *pos, s32 side) {
     VuVec target;
 
     if (BtlScene_IsWholeScreen()) {
-        func_00208DE8(EftDemo_GetTarget(side), target, AIM_POINT);
+        Side_GetNodePos(EftDemo_GetTarget(side), target, AIM_POINT);
         Vec3_Sub(dir, target, pos);
         Vec3_Normalize(dir, dir);
     } else if (func_0020A440(side)) {
@@ -111,14 +111,14 @@ void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTur
     if (BtlScene_IsWholeScreen()) {
         other = EftDemo_GetTarget(side);
     } else {
-        other = func_0020B3D0(side);
+        other = Side_GetOther(side);
     }
     Vec3_Normalize(dir, dir);
     if (!func_0020A440(side)) {
         Vec4_Copy(out, dir);
         return;
     }
-    func_00208DE8(other, target, AIM_POINT);
+    Side_GetNodePos(other, target, AIM_POINT);
     Vec4_Sub(diff, target, pos);
     time = sqrtf(Vec3_Dot(diff, diff)) / speed;
     ahead = time;

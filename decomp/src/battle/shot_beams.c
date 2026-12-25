@@ -94,11 +94,11 @@ void ShotEvent_TellKeep(s32 side);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 void ScreenFlash_Add(FlashParam *param);
 void SeRepeat_Add(BurstParam *param);
-f32 func_00207EE8(s32 side); /* guess: height of the fighter */
+f32 Side_GetHeight(s32 side); /* guess: height of the fighter */
 void func_00208F18(s32 side, VuMtx out, s32 node);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_0020D3B0(s32 side, f32 *dir, f32 value);
 
 void ShotBeams_AddHit(EftTask *task);
@@ -197,11 +197,11 @@ void ShotBeams_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group) {
 
 /* One more beam; `dir` 0: to the opponent. */
 void ShotBeams_AddRay(EftTask *task, s32 bits, s32 start, s32 mode, f32 arg5, f32 size, f32 speed, f32 *dir) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotBeamsWork *work = task->work;
     ShotBeamsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     ShotRay *ray = &work->ray[work->rayNum];
     VuVec front;
     VuVec center;
@@ -209,12 +209,12 @@ void ShotBeams_AddRay(EftTask *task, s32 bits, s32 start, s32 mode, f32 arg5, f3
     VuVec rayDir;
     ShotRayParam param;
 
-    func_00208DE8(slot->req.side, from, Shot_GetAttrKind(slot->req.side, bits));
+    Side_GetNodePos(slot->req.side, from, Shot_GetAttrKind(slot->req.side, bits));
     if (dir) {
         Vec4_Copy(rayDir, work->dir);
     } else {
-        func_00208DE8(slot->req.side, front, NODE_FRONT);
-        func_00208DE8(other, center, NODE_CENTER);
+        Side_GetNodePos(slot->req.side, front, NODE_FRONT);
+        Side_GetNodePos(other, center, NODE_CENTER);
         Vec3_Sub(rayDir, center, front);
         if (slot->def->kind == 0xA7) {
             rayDir[1] = 0.0f;
@@ -232,7 +232,7 @@ void ShotBeams_AddRay(EftTask *task, s32 bits, s32 start, s32 mode, f32 arg5, f3
 void ShotBeams_UpdateRain(EftTask *task) {
     ShotBeamsWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     ShotRay *ray;
     VuVec pos;
     VuVec front;
@@ -260,8 +260,8 @@ void ShotBeams_UpdateRain(EftTask *task) {
         }
         return;
     }
-    func_00208DE8(slot->req.side, front, NODE_FRONT);
-    func_00208DE8(other, center, NODE_CENTER);
+    Side_GetNodePos(slot->req.side, front, NODE_FRONT);
+    Side_GetNodePos(other, center, NODE_CENTER);
     for (i = 0; i < RAY_NUM; i++) {
         ray = &work->ray[i];
         if ((ray->flags & RAY_FLIES) ? !(ray->flags & RAY_OVER) : 0) {
@@ -287,7 +287,7 @@ void ShotBeams_UpdateRain(EftTask *task) {
         f32 scale;
 
         ray = &work->ray[work->rayNum];
-        scale = func_00207EE8(other) / 19.35f;
+        scale = Side_GetHeight(other) / 19.35f;
         ray->height = (RAND_FLOAT() - RAND_FLOAT()) * scale * 10.0f;
         ray->flags |= RAY_FLIES;
         work->rayNum++;
@@ -442,7 +442,7 @@ s32 ShotBeams_UpdateRays(EftTask *task) {
 void ShotBeams_UpdateBlur(EftTask *task) {
     ShotBeamsWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     f32 blur;
 
     if (slot->def->flags & 0x200) {
@@ -450,7 +450,7 @@ void ShotBeams_UpdateBlur(EftTask *task) {
             VuVec pos;
 
             work->flags |= FLAG_BLUR;
-            func_00208DE8(slot->req.side, pos, NODE_FRONT);
+            Side_GetNodePos(slot->req.side, pos, NODE_FRONT);
             EftAim_GetDir(work->dir, pos, slot->req.side);
         }
         if (Shot_TestBits(other, 0x20)) {
@@ -479,7 +479,7 @@ void ShotBeams_UpdateBlur(EftTask *task) {
 
 void ShotBeams_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotBeamsWork *work = task->work;
     ShotBeamsSlotWork *group = owner->work;
     ShotState *state;
@@ -493,7 +493,7 @@ void ShotBeams_Init(EftTask *task, void *param) {
 }
 
 void ShotBeams_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotBeamsWork *work = task->work;
     ShotBeamsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -503,7 +503,7 @@ void ShotBeams_Term(EftTask *task) {
 }
 
 void ShotBeams_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotBeamsWork *work = task->work;
     ShotBeamsSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -525,7 +525,7 @@ void ShotBeams_Update(EftTask *task) {
     case 0:
         if (Shot_TestBits(slot->req.side, 2)) {
             work->holdNode = work->nodes.line[0].at[0].node;
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             EftAim_GetDir(work->dir, work->hold, slot->req.side);
             task->state = 1;
@@ -535,17 +535,17 @@ void ShotBeams_Update(EftTask *task) {
         isNext = 1;
         break;
     case 2:
-        func_00208DE8(slot->req.side, pos, work->holdNode);
+        Side_GetNodePos(slot->req.side, pos, work->holdNode);
         Vec4_Copy(work->hold, pos);
         if (Shot_TestBits(slot->req.side, 0x40)) {
             work->handNode = work->nodes.line[5].at[0].node;
-            func_00208DE8(slot->req.side, pos, work->handNode);
+            Side_GetNodePos(slot->req.side, pos, work->handNode);
             Vec4_Copy(work->hand, pos);
             work->flags |= FLAG_HAND;
         }
         if (Shot_TestBits(slot->req.side, 4)) {
             work->fireNode = work->nodes.line[1].at[0].node;
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             Vec4_Copy(work->path, work->from);
             Vec4_Copy(work->pos, work->path);
@@ -566,10 +566,10 @@ void ShotBeams_Update(EftTask *task) {
             Vec4_Scale(push, work->dir, -1.0f);
             func_0020D3B0(slot->req.side, push, 4.0f);
         }
-        func_00208DE8(slot->req.side, pos, work->fireNode);
+        Side_GetNodePos(slot->req.side, pos, work->fireNode);
         Vec4_Copy(work->from, pos);
         Vec4_Copy(work->prevPos, work->pos);
-        if (Shot_TestBits(func_0020B3D0(slot->req.side), 0x40)) {
+        if (Shot_TestBits(Side_GetOther(slot->req.side), 0x40)) {
             FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
             BurstParam burst;
 
@@ -616,7 +616,7 @@ void ShotBeams_Update(EftTask *task) {
         ShotFx_GrowHit(&group->fx, &work->fx);
     }
     if (!isAlive && !isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     if (work->flags & SHOT_FLAG_OVER) {
@@ -644,7 +644,7 @@ void ShotBeams_PostUpdate(EftTask *task) {
 }
 
 void ShotBeams_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotBeams_Draw(EftTask *task) {
@@ -658,7 +658,7 @@ void ShotBeamsSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotBeamsSlotWork));
     ShotFx_Load(slot, &group->fx);
     group->camFile = BtlScene_GetPackEntry(slot->file, 2);
-    func_001F3048(task, 2, sizeof(ShotBeamsWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotBeamsWork));
 }
 
 void ShotBeamsSlot_Term(EftTask *task) {

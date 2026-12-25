@@ -45,7 +45,7 @@ typedef struct {
 extern FighterModelWork *D_00387A40;
 
 void func_002070D8(Fighter *fighter, f32 *pos, f32 *angles);
-void func_00206A98(FighterModel *model, Fighter *fighter);
+void FighterFx_UpdateChara(FighterModel *model, Fighter *fighter);
 void func_0025E190(FighterModel *model, s32 arg1);
 void func_0025FE58(FighterModel *model, s32 motion);
 void func_00260A50(FighterModel *model);
@@ -84,7 +84,7 @@ void func_00206F18(Fighter *fighter) {
 
 void func_00206F90(Fighter *fighter) {
     if (HAS_MODEL(fighter)) {
-        func_00206A98(MODEL(fighter), fighter);
+        FighterFx_UpdateChara(MODEL(fighter), fighter);
     }
 }
 

@@ -47,7 +47,7 @@ void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
 s32 ShotEvent_Get(s32 side); /* events of the fighter's motion */
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_00208B40(s32 side, f32 *move);
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 
@@ -67,7 +67,7 @@ EftGroup *gRushBallGroup = NULL;
 
 /* One step towards where the opponent will be. */
 void RushBall_Move(RushBall *ball, s32 side, f32 *offset, u8 homing) {
-    s32 other = func_0020B3D0(side);
+    s32 other = Side_GetOther(side);
     VuVec target;
     VuVec move;
     VuVec diff;
@@ -80,7 +80,7 @@ void RushBall_Move(RushBall *ball, s32 side, f32 *offset, u8 homing) {
     if (other < 0) {
         return;
     }
-    func_00208DE8(other, target, NODE_FRONT);
+    Side_GetNodePos(other, target, NODE_FRONT);
     if (offset != NULL) {
         Vec3_Add(target, target, offset);
     }
@@ -285,7 +285,7 @@ void RushBall_Update(EftTask *task) {
             RushBall_UpdateFx(task, param->group, 0);
         }
         if (work->flags & BALL_FREE) {
-            func_001F3638(task);
+            EftTask_End(task);
         }
         if (work->frame >= param->delay) {
             if (--param->time <= 0) {
@@ -334,13 +334,13 @@ void RushBall_Reset(EftTask *task) {
         work->flags |= BALL_RESET;
         RushBall_UpdateFx(task, param->group, 1);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void RushBallSet_Init(EftTask *task, void *param) {
     gRushBall = EftHeap_Alloc(EftHeap_GetCur(), sizeof(RushBallSet));
     gRushBall->unk0 = 0;
-    gRushBallGroup = func_001F3048(task, BALL_MAX, sizeof(RushBallWork));
+    gRushBallGroup = EftTask_MakeGroup(task, BALL_MAX, sizeof(RushBallWork));
 }
 
 void RushBallSet_Term(EftTask *task) {
@@ -349,7 +349,7 @@ void RushBallSet_Term(EftTask *task) {
 }
 
 EftTask *RushBall_Create(RushBallParam *param) {
-    EftTask *task = func_001F3398(gRushBallGroup, &gRushBallClass, param);
+    EftTask *task = EftTask_Add(gRushBallGroup, &gRushBallClass, param);
 
     if (task != NULL) {
         task->state = 0;

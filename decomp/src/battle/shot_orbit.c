@@ -64,9 +64,9 @@ typedef struct {
 
 void ShotEvent_TellKeep(s32 side);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void func_00295CC0(ColSeg *seg, f32 *from, f32 *to);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 
 void ShotOrbit_AddBurst(EftTask *task);
 s32 ShotOrbit_UpdateBursts(EftTask *task);
@@ -154,12 +154,12 @@ s32 ShotOrbit_UpdateBursts(EftTask *task) {
 void ShotOrbit_InitTurn(EftTask *task) {
     ShotOrbitWork *work = task->work;
     ShotSlot *slot = work->slot;
-    s32 other = func_0020B3D0(slot->req.side);
+    s32 other = Side_GetOther(slot->req.side);
     VuVec pos;
     VuVec diff;
 
-    func_00208DE8(slot->req.side, diff, NODE_CENTER);
-    func_00208DE8(other, pos, NODE_CENTER);
+    Side_GetNodePos(slot->req.side, diff, NODE_CENTER);
+    Side_GetNodePos(other, pos, NODE_CENTER);
     Vec4_Sub(diff, pos, diff);
     work->radius = sqrtf(Vec3_Dot(diff, diff));
     if (work->radius > RADIUS_MAX) {
@@ -181,7 +181,7 @@ void ShotOrbit_Turn(EftTask *task) {
     Mtx_StoreIdentity(turn);
     Mtx_RotateY(turn, turn, work->angle);
     Mtx_MulVec4(work->pos, turn, work->pos);
-    pitch = func_0030D610(-work->dir[1]);
+    pitch = asinf(-work->dir[1]);
     yaw = atan2f(work->dir[0], work->dir[2]);
     Mtx_RotateX(aim, turn, pitch);
     Mtx_RotateY(aim, aim, yaw);
@@ -237,7 +237,7 @@ ShotRay *ShotOrbit_FindRay(ShotOrbitWork *work) {
 }
 
 s32 ShotOrbit_UpdateRays(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbitWork *work = task->work;
     ShotOrbitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -277,7 +277,7 @@ s32 ShotOrbit_UpdateRays(EftTask *task) {
 
 void ShotOrbit_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbitWork *work = task->work;
     ShotOrbitSlotWork *group = owner->work;
     ShotState *state;
@@ -292,7 +292,7 @@ void ShotOrbit_Init(EftTask *task, void *param) {
 }
 
 void ShotOrbit_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbitWork *work = task->work;
     ShotOrbitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -304,7 +304,7 @@ void ShotOrbit_Term(EftTask *task) {
 }
 
 void ShotOrbit_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotOrbitWork *work = task->work;
     ShotOrbitSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -328,7 +328,7 @@ void ShotOrbit_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -337,10 +337,10 @@ void ShotOrbit_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
@@ -360,7 +360,7 @@ void ShotOrbit_Update(EftTask *task) {
     if (!(work->flags & FLAG_FIRED)) {
         if (Shot_TestBits(slot->req.side, 4)) {
             work->fireNode = work->nodes.line[1].at[0].node;
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             Vec4_Copy(work->path, work->from);
             Vec4_Copy(work->pos, work->path);
             Vec4_Copy(work->prevPos, work->pos);
@@ -369,7 +369,7 @@ void ShotOrbit_Update(EftTask *task) {
         }
     }
     if (work->flags & FLAG_FIRED) {
-        func_00208DE8(slot->req.side, work->from, work->fireNode);
+        Side_GetNodePos(slot->req.side, work->from, work->fireNode);
         ShotOrbit_Turn(task);
         if (Shot_TestBits(slot->req.side, 4)) {
             ColSeg seg;
@@ -401,7 +401,7 @@ void ShotOrbit_Update(EftTask *task) {
     }
     isBurst = ShotOrbit_UpdateBursts(task);
     if (!isShown && !isBurst && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     }
@@ -419,7 +419,7 @@ void ShotOrbit_PostUpdate(EftTask *task) {
 }
 
 void ShotOrbit_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotOrbit_Draw(EftTask *task) {
@@ -432,7 +432,7 @@ void ShotOrbitSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotOrbitSlotWork));
     memset(group, 0, sizeof(ShotOrbitSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 3, sizeof(ShotOrbitWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotOrbitWork));
 }
 
 void ShotOrbitSlot_Term(EftTask *task) {

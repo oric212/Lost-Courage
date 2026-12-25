@@ -79,15 +79,15 @@ void Voice_Play(s32 id, s32 volume);
 void func_00297FE0(s32 kind, s32 id, s32 volume, s32 pan, s32 pitch); /* plays a sound */
 s32 func_002127C0(Fighter *fighter); /* the camera is that of the fighter (guess) */
 s32 func_00210D98(Fighter *fighter);
-s32 func_00210DD8(Fighter *fighter); /* side of the other one */
-f32 func_002111E8(f32 angle); /* brings it between -pi and pi */
-s32 func_002129F0(s32 num); /* the clock of the fight modulo that */
+s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
+f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
+s32 FightClock_Mod(s32 num); /* the clock of the fight modulo that */
 s32 func_002411E0(Fighter *fighter, s32 attack);
 s32 func_0025FBE8(Chara *chara, s64 mark);
-f32 func_0029DFD0(f32 *v); /* length */
+f32 Vec_Length(f32 *v); /* length */
 
 /* Volume and side of a sound at a place. */
-void func_0020FAD0(f32 *pos, s32 *volume, s32 *pan, f32 near, f32 far) {
+void Sound_GetVolumePan(f32 *pos, s32 *volume, s32 *pan, f32 near, f32 far) {
     VuVec way;
     VuVec dir;
     VuMtx view;
@@ -104,10 +104,10 @@ void func_0020FAD0(f32 *pos, s32 *volume, s32 *pan, f32 near, f32 far) {
     }
     sceVu0InversMatrix(view, *D_00387A34);
     sceVu0SubVector(way, pos, view[3]);
-    dist = func_0029DFD0(way);
+    dist = Vec_Length(way);
     sceVu0CopyVector(dir, view[2]);
     yaw = atan2f(way[0], way[2]);
-    angle = func_002111E8(yaw - atan2f(dir[0], dir[2]));
+    angle = Angle_Wrap(yaw - atan2f(dir[0], dir[2]));
     left = (1.0f - (dist - near) / (far - near)) * 127.0f;
     if (left < 0) {
         left = 0;
@@ -127,7 +127,7 @@ void func_0020FAD0(f32 *pos, s32 *volume, s32 *pan, f32 near, f32 far) {
 }
 
 /* Asks for a sound. */
-void func_0020FC38(Fighter *fighter, s32 num) {
+void Fighter_AskSound(Fighter *fighter, s32 num) {
     if ((u32)num < SOUND_BYTES * 8) {
         SOUND(fighter)->asked[num / 8] |= 1 << (num % 8);
     }
@@ -144,7 +144,7 @@ void func_0020FCB0(Fighter *fighter) {
     u32 i;
     s32 j;
 
-    func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
+    Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
     for (i = 0; i < SOUND_BYTES; i++) {
         if (SOUND(fighter)->asked[i] || SOUND(fighter)->oldAsked[i]) {
             for (j = 0; j < 8; j++) {
@@ -165,7 +165,7 @@ void func_0020FCB0(Fighter *fighter) {
                         steps = 1;
                     }
                     range = entry->pitchMax - entry->pitchMin;
-                    range = range * func_002129F0(steps) / (steps - 1);
+                    range = range * FightClock_Mod(steps) / (steps - 1);
                     pitch = entry->pitchMin + range;
                     if (HAS_BIT(((SoundWork *)gBattle)->lasting, id)) {
                         if (!((SOUND(fighter)->playing[i] >> j) & 1)) {
@@ -207,20 +207,20 @@ void func_0020FF28(Fighter *fighter) {
 }
 
 /* Plays a sound at a place. */
-void func_00210000(f32 *pos, s32 id) {
+void Sound_PlayAt(f32 *pos, s32 id) {
     SoundEntry *entry = &SOUNDS[id];
     s32 volume;
     s32 pan;
     s32 steps;
     s32 range;
 
-    func_0020FAD0(pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
+    Sound_GetVolumePan(pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
     steps = entry->steps;
     if (steps == 0) {
         steps = 1;
     }
     range = entry->pitchMax - entry->pitchMin;
-    func_00297FE0(PLAY_SOUND, id, volume, pan, entry->pitchMin + range * func_002129F0(steps) / (steps - 1));
+    func_00297FE0(PLAY_SOUND, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
 }
 
 /* Asks for a sound of the second kind. */
@@ -236,7 +236,7 @@ void func_00210110(Fighter *fighter) {
     u32 i;
     s32 j;
 
-    func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
+    Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
     for (i = 0; i < CRY_BYTES; i++) {
         if (SOUND(fighter)->cry[i] || SOUND(fighter)->oldCry[i]) {
             for (j = 0; j < 8; j++) {
@@ -257,14 +257,14 @@ void func_00210110(Fighter *fighter) {
                     }
                     range = entry->pitchMax - entry->pitchMin;
                     func_00297FE0(PLAY_CRY, id, volume, pan,
-                                  entry->pitchMin + range * func_002129F0(steps) / (steps - 1));
+                                  entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
                 }
             }
         }
     }
 }
 
-/* The same as func_00210000 for the second kind. */
+/* The same as Sound_PlayAt for the second kind. */
 void func_002102B0(f32 *pos, s32 id, f32 near, f32 far) {
     SoundEntry *entry = &CRIES[id];
     s32 volume;
@@ -272,19 +272,19 @@ void func_002102B0(f32 *pos, s32 id, f32 near, f32 far) {
     s32 steps;
     s32 range;
 
-    func_0020FAD0(pos, &volume, &pan, near, far);
+    Sound_GetVolumePan(pos, &volume, &pan, near, far);
     steps = entry->steps;
     if (steps == 0) {
         steps = 1;
     }
     range = entry->pitchMax - entry->pitchMin;
-    func_00297FE0(PLAY_CRY, id, volume, pan, entry->pitchMin + range * func_002129F0(steps) / (steps - 1));
+    func_00297FE0(PLAY_CRY, id, volume, pan, entry->pitchMin + range * FightClock_Mod(steps) / (steps - 1));
 }
 
 /* The voice at the start of a special attack (guess). */
 void func_00210360(Fighter *fighter) {
     s32 voice = -1;
-    s32 flags = func_001FA3A8(func_001FA390(fighter));
+    s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
     s32 volume;
     s32 pan;
 
@@ -298,7 +298,7 @@ void func_00210360(Fighter *fighter) {
         s32 side = fighter->side;
         s32 kind;
 
-        func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
+        Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
         kind = side + PLAY_VOICE;
         if (fighter->input.unkBC >= 0) {
             func_00297FE0(kind, voice + fighter->input.unkBC, volume, pan, 0);
@@ -310,7 +310,7 @@ void func_00210360(Fighter *fighter) {
 void func_00210410(Fighter *fighter) {
     s32 voice = -1;
     s32 attack = 2;
-    s32 flags = func_001FA3A8(func_001FA390(fighter));
+    s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
     s32 volume;
     s32 pan;
 
@@ -330,10 +330,10 @@ void func_00210410(Fighter *fighter) {
         s32 kind;
 
         if (flags & 0x10) {
-            side = func_00210DD8(fighter);
+            side = Fighter_GetOtherSide(fighter);
         }
         kind = side + PLAY_VOICE;
-        func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
+        Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, SOUND_NEAR, SOUND_FAR);
         if (func_0025FBE8(fighter->chara, 0x10000)) {
             func_00297FE0(kind, voice, volume, pan, 0);
         }
@@ -387,7 +387,7 @@ void func_00210670(Fighter *fighter) {
     u32 i;
     s32 j;
 
-    func_0020FAD0(func_002112C8(fighter)->pos, &volume, &pan, LINE_NEAR, LINE_FAR);
+    Sound_GetVolumePan(Fighter_GetBody(fighter)->pos, &volume, &pan, LINE_NEAR, LINE_FAR);
     level = (volume / 127.0f - 1.0f) * 200.0f;
     if (level > 0) {
         level = 0;

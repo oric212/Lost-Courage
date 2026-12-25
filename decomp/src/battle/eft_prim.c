@@ -141,7 +141,7 @@ extern PacketLink *D_00387ADC;
 extern PacketLink (*gPacketList)[2];
 extern PrimCamera *D_00387A34;
 
-s32 func_001F2A18(s32 x, s32 y, s32 z); /* 1: off the screen */
+s32 Prim_IsOffScreen(s32 x, s32 y, s32 z); /* 1: off the screen */
 s32 Prim_MakeFacingMtxSce(VuMtx out, f32 *dir, f32 angle);
 s32 Prim_MakeFacingMtx(VuMtx out, f32 *dir, f32 angle);
 void func_00312668(f32 *out, f32 *a, f32 *b); /* product of each part (guess) */
@@ -543,10 +543,10 @@ void Prim_DrawSceneLine(u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, 
     pos[1][2] = z1;
     pos[1][3] = 1.0f;
     func_00312EC0(screen, D_00387A34->toScreen, pos, 2, 1);
-    if (func_001F2A18(screen[0][0], screen[0][1], screen[0][2])) {
+    if (Prim_IsOffScreen(screen[0][0], screen[0][1], screen[0][2])) {
         return;
     }
-    if (func_001F2A18(screen[1][0], screen[1][1], screen[1][2])) {
+    if (Prim_IsOffScreen(screen[1][0], screen[1][1], screen[1][2])) {
         return;
     }
     z = (screen[0][2] + screen[1][2]) >> 9;
@@ -591,16 +591,16 @@ void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 wid
     if (width < 2 || height < 2) {
         return;
     }
-    if (func_001F2A18(screen[0] - width, screen[1] - height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] - width, screen[1] - height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] - width, screen[1] + height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] - width, screen[1] + height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + width, screen[1] + height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + width, screen[1] + height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + width, screen[1] - height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + width, screen[1] - height, screen[2])) {
         return;
     }
     packet = (PrimRect *)gPacketCur;
@@ -648,7 +648,7 @@ void Prim_DrawSceneRect(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32 wid
 #define PRIM_TEX0_CLUT(tex, clut) ((tex)->tex0 + ((u64)((tex)->image->clutBlocks * (clut)) << 37))
 
 /* A picture in the scene that looks at the camera. */
-void func_001F0418(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1,
+void Prim_DrawFacing(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 height, f32 s0, f32 t0, f32 s1, f32 t1,
                    s32 unused, u32 scale, s32 ctx, f32 angle, s32 layer, TexEntry *tex) {
     IVec4 screen[4];
     PrimCorner corner[4];
@@ -677,16 +677,16 @@ void func_001F0418(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 h
         corner[i].w = 1.0f;
     }
     Mtx_ProjectPoints(screen[0], D_00387A34->toScreen, (VuVec *)corner, 4, 1);
-    if (func_001F2A18(screen[0][0], screen[0][1], screen[0][2])) {
+    if (Prim_IsOffScreen(screen[0][0], screen[0][1], screen[0][2])) {
         return;
     }
-    if (func_001F2A18(screen[1][0], screen[1][1], screen[1][2])) {
+    if (Prim_IsOffScreen(screen[1][0], screen[1][1], screen[1][2])) {
         return;
     }
-    if (func_001F2A18(screen[2][0], screen[2][1], screen[2][2])) {
+    if (Prim_IsOffScreen(screen[2][0], screen[2][1], screen[2][2])) {
         return;
     }
-    if (func_001F2A18(screen[3][0], screen[3][1], screen[3][2])) {
+    if (Prim_IsOffScreen(screen[3][0], screen[3][1], screen[3][2])) {
         return;
     }
     packet = (PrimQuad *)gPacketCur;
@@ -721,16 +721,16 @@ void func_001F0418(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width, u32 h
     func_00312668(vecB, vecB, aspect); \
     func_00312710(cornerA, vecA); \
     func_00312710(cornerB, vecB); \
-    if (func_001F2A18(screen[0] - cornerA[0], screen[1] - cornerA[1], screen[2])) { \
+    if (Prim_IsOffScreen(screen[0] - cornerA[0], screen[1] - cornerA[1], screen[2])) { \
         return; \
     } \
-    if (func_001F2A18(screen[0] + cornerB[0], screen[1] + cornerB[1], screen[2])) { \
+    if (Prim_IsOffScreen(screen[0] + cornerB[0], screen[1] + cornerB[1], screen[2])) { \
         return; \
     } \
-    if (func_001F2A18(screen[0] - cornerB[0], screen[1] - cornerB[1], screen[2])) { \
+    if (Prim_IsOffScreen(screen[0] - cornerB[0], screen[1] - cornerB[1], screen[2])) { \
         return; \
     } \
-    if (func_001F2A18(screen[0] + cornerA[0], screen[1] + cornerA[1], screen[2])) { \
+    if (Prim_IsOffScreen(screen[0] + cornerA[0], screen[1] + cornerA[1], screen[2])) { \
         return; \
     }
 
@@ -776,7 +776,7 @@ void Prim_DrawTurnedOrder(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, u32 width
 }
 
 /* Moved by `offsetX` and `offsetY` from the point around which it turns. */
-void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 s0, f32 t0, f32 s1, f32 t1, f32 angle, s32 offsetX,
+void Prim_DrawTurnedOffset(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 s0, f32 t0, f32 s1, f32 t1, f32 angle, s32 offsetX,
                    s32 offsetY, u32 width, u32 height, s32 unused, u32 scale, s32 ctx, s32 layer, TexEntry *tex) {
     static VuVec aspect = { 1.0f, 1.16666663f, 1.0f, 1.0f };
     IVec4 screen;
@@ -837,16 +837,16 @@ void func_001F0EE8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 s0, f32 t0, 
         func_00312668(vec[i], vec[i], aspect);
         func_00312710(corner[i], vec[i]);
     }
-    if (func_001F2A18(screen[0] + corner[0][0], screen[1] + corner[0][1], screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + corner[0][0], screen[1] + corner[0][1], screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + corner[1][0], screen[1] + corner[1][1], screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + corner[1][0], screen[1] + corner[1][1], screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + corner[2][0], screen[1] + corner[2][1], screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + corner[2][0], screen[1] + corner[2][1], screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + corner[3][0], screen[1] + corner[3][1], screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + corner[3][0], screen[1] + corner[3][1], screen[2])) {
         return;
     }
     packet = (PrimQuad *)gPacketCur;
@@ -883,16 +883,16 @@ void Prim_DrawSceneRectClut(f32 x, f32 y, f32 z, s32 r, s32 g, s32 b, s32 a, u32
     if (width < 2 || height < 2) {
         return;
     }
-    if (func_001F2A18(screen[0] - width, screen[1] - height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] - width, screen[1] - height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] - width, screen[1] + height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] - width, screen[1] + height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + width, screen[1] + height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + width, screen[1] + height, screen[2])) {
         return;
     }
-    if (func_001F2A18(screen[0] + width, screen[1] - height, screen[2])) {
+    if (Prim_IsOffScreen(screen[0] + width, screen[1] - height, screen[2])) {
         return;
     }
     packet = (PrimRect *)gPacketCur;
@@ -1017,7 +1017,7 @@ typedef struct {
  * A picture that looks at the camera with its true perspective. `shiftX`, `shiftY`: from the point around which it
  * turns; `dist`: moved away from the camera; `isFront`: in front of everything.
  */
-void func_001F23B8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 shiftY, u32 width, u32 height,
+void Prim_DrawPicture(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 shiftY, u32 width, u32 height,
                    f32 dist, s32 unused, u32 scale, f32 left, f32 top, f32 right, f32 bottom, f32 angle, s32 ctx,
                    s32 layer, u8 isFront, TexEntry *tex) {
     IVec4 screen[4];
@@ -1104,7 +1104,7 @@ void func_001F23B8(u8 r, u8 g, u8 b, u8 a, f32 x, f32 y, f32 z, f32 shiftX, f32 
 }
 
 /* 1: off the screen. */
-s32 func_001F2A18(s32 x, s32 y, s32 z) {
+s32 Prim_IsOffScreen(s32 x, s32 y, s32 z) {
     if (z <= 0) {
         return 1;
     }

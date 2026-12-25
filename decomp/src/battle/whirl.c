@@ -140,7 +140,7 @@ WhirlSet *gWhirl = NULL;
 void WhirlSet_Init(EftTask *task, void *param) {
     gWhirl = EftHeap_Alloc(EftHeap_GetCur(), sizeof(WhirlSet));
     memset(gWhirl, 0, sizeof(WhirlSet));
-    gWhirl->group = func_001F3048(task, EMIT_TASK_NUM, sizeof(WhirlWork));
+    gWhirl->group = EftTask_MakeGroup(task, EMIT_TASK_NUM, sizeof(WhirlWork));
 }
 
 void WhirlSet_Update(EftTask *task) {
@@ -350,7 +350,7 @@ void Whirl_Update(EftTask *task) {
     }
     if (work->first == NULL && (work->flags & EMIT_ENDS)) {
         work->flags = 0;
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
@@ -393,7 +393,7 @@ void Whirl_Reset(EftTask *task) {
         WhirlPart_Remove(&work->first, &work->last, part);
     }
     work->flags = 0;
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Whirl_Term(EftTask *task) {
@@ -856,7 +856,7 @@ void WhirlPart_SetLineQuad(EmitPart *part, EmitMtx mtx, EmitVec dir, EmitVec pos
     }
     Mtx_StoreIdentity(mtx.m);
     Vec3_Scale(&dir.x, &dir.x, -1.0f);
-    pitch = Mathf_WrapAngle(func_0030D610(-dir.y));
+    pitch = Mathf_WrapAngle(asinf(-dir.y));
     yaw = Mathf_WrapAngle(atan2f(dir.x, dir.z));
     Mtx_RotateX(mtx.m, mtx.m, pitch);
     Mtx_RotateY(mtx.m, mtx.m, yaw);
@@ -883,7 +883,7 @@ void WhirlPart_SetOutwardQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, f32 scal
     Mtx_Translate(mtx.m, mtx.m, offset);
     Mtx_ScaleDiagUniform(mtx.m, mtx.m, scale);
     Mtx_RotateZ(mtx.m, mtx.m, Mathf_WrapAngle(part->angle + part->yaw));
-    pitch = func_0030D610(-part->dir[1]);
+    pitch = asinf(-part->dir[1]);
     yaw = atan2f(part->dir[0], part->dir[2]);
     Mtx_RotateX(mtx.m, mtx.m, Mathf_WrapAngle(pitch));
     Mtx_RotateY(mtx.m, mtx.m, Mathf_WrapAngle(yaw));
@@ -919,7 +919,7 @@ s32 WhirlPart_SetFlatQuad(EmitPart *part, EmitMtx mtx, EmitVec pos, f32 scale, f
     Mtx_ScaleDiagUniform(mtx.m, mtx.m, scale);
     Mtx_RotateY(mtx.m, mtx.m, Mathf_WrapAngle(part->angle + part->yaw));
     Mtx_RotateZ(mtx.m, mtx.m, Mathf_WrapAngle(atan2f(view[0], view[1])));
-    pitch = func_0030D610(-part->dir[1]);
+    pitch = asinf(-part->dir[1]);
     yaw = atan2f(part->dir[0], part->dir[2]);
     Mtx_RotateX(mtx.m, mtx.m, Mathf_WrapAngle(pitch));
     Mtx_RotateY(mtx.m, mtx.m, Mathf_WrapAngle(yaw));
@@ -1225,8 +1225,8 @@ void Whirl_SendTex(WhirlWork *work) {
     }
     bit = 1;
     if (!(work->tex->isSent & (bit << work->texIdx))) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= EftTex_AddClut(&work->clut) << 37;
         work->tex->entry[work->texIdx].tex0 = work->tex0;
         work->tex->isSent |= bit << work->texIdx;
     } else {
@@ -1258,14 +1258,14 @@ EftTask *Whirl_Start(WhirlDesc *desc, EmitColor *color, EmitTexSet *tex, EmitVec
     param.scale = scale;
     param.time = time;
     param.texIdx = texIdx;
-    return func_001F3398(gWhirl->group, &gWhirlClass, &param);
+    return EftTask_Add(gWhirl->group, &gWhirlClass, &param);
 }
 
 EftTask *Whirl_Create(WhirlParam *param) {
     if (gWhirl == NULL) {
         return NULL;
     }
-    return func_001F3398(gWhirl->group, &gWhirlClass, param);
+    return EftTask_Add(gWhirl->group, &gWhirlClass, param);
 }
 
 /* Sends out no more; what is there runs on. */

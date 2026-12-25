@@ -207,10 +207,10 @@ extern EmitCamera *D_00387A34;
 void *EftHeap_Alloc(s32 heap, s32 size);
 void EftHeap_Free(s32 heap, void *ptr);
 s32 EftHeap_GetCur(void);
-u64 func_001F3918(TexEntry *entry, s32 a, s32 b);
-u64 func_001F39D8(TexEntry *entry);
+u64 EftTex_AddImage(TexEntry *entry, s32 a, s32 b);
+u64 EftTex_AddClut(TexEntry *entry);
 void func_0029D920(VuMtx mtx);
-f32 func_0030D610(f32 x); /* arc sine */
+f32 asinf(f32 x); /* arc sine */
 void PolyVtx_DrawFixedZ(PolyVtx *poly, VuMtx mtx, TexEntry *tex, s32 layer, u32 depth);
 
 #define PACKET_SPRITE_REGS 0xF42424242160 /* PRIM, TEX0, RGBAQ, then ST, XYZF2 of each corner */

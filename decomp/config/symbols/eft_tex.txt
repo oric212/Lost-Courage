@@ -7,9 +7,9 @@ func_001F37C0 = 0x001F37C0; // type:func
 EftTex_SetNext = 0x001F37F8; // type:func // guess
 // Returns where they go.
 EftTex_GetNext = 0x001F3810; // type:func // guess
-func_001F3830 = 0x001F3830; // type:func
-func_001F3918 = 0x001F3918; // type:func
-func_001F39D8 = 0x001F39D8; // type:func
+EftTex_Add = 0x001F3830; // type:func // guess
+EftTex_AddImage = 0x001F3918; // type:func // guess
+EftTex_AddClut = 0x001F39D8; // type:func // guess
 // Puts a picture into the list, with places from the caller.
 EftTex_AddAt = 0x001F3A60; // type:func // guess
 func_001F3B10 = 0x001F3B10; // type:func
@@ -18,15 +18,15 @@ func_001F3B90 = 0x001F3B90; // type:func
 EftTexSet8_Send = 0x001F3C10; // type:func // guess
 // The same for 16.
 EftTexSet16_Send = 0x001F3C90; // type:func // guess
-func_001F3D10 = 0x001F3D10; // type:func
+EftTex_SendAll = 0x001F3D10; // type:func // guess
 func_001F3D98 = 0x001F3D98; // type:func
 // Empty; gets the number of a file's pictures and how many the set holds.
 EftTex_CheckNum = 0x001F3DC0; // type:func // guess
-func_001F3DC8 = 0x001F3DC8; // type:func
+TexSet_Read = 0x001F3DC8; // type:func // guess
 func_001F3E78 = 0x001F3E78; // type:func
 func_001F3F28 = 0x001F3F28; // type:func
-func_001F3FD8 = 0x001F3FD8; // type:func
-func_001F4088 = 0x001F4088; // type:func
+TexSet_Read16 = 0x001F3FD8; // type:func // guess
+TexSet_Read34 = 0x001F4088; // type:func // guess
 // The next place minus the first one.
 EftTex_GetUsed = 0x001F4138; // type:func // guess
 // Returns a constant that fits the size of the memory.

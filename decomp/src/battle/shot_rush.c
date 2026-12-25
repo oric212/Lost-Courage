@@ -91,10 +91,10 @@ void EftMath_SetLength(f32 *out, f32 *in, f32 length); /* gives a vector a lengt
 void EftMath_GetToOpponent(s32 side, f32 *out); /* from the fighter to the opponent */
 f32 EftMath_GetFighterDistSq(void); /* square of the distance between the fighters */
 f32 EftMath_Lerp(f32 a, f32 b, f32 t);
-void func_00208860(s32 side, f32 *pos);
+void Side_GetPos(s32 side, f32 *pos);
 s32 func_0020A440(s32 side);
-void *func_00211288(s32 side); /* the fighter in play */
-f32 func_00217330(void *chara); /* height above the ground */
+void *Fighter_Get(s32 side); /* the fighter in play */
+f32 Fighter_GetGroundDist(void *chara); /* height above the ground */
 f32 func_00272FA8(void); /* radius of the stage */
 void func_0029E038(f32 *out, f32 *vec, f32 *axis, f32 angle); /* turns a vector around an axis */
 void func_0029E208(f32 *out, f32 *in, f32 angle);
@@ -261,7 +261,7 @@ void ShotRush_FreeBalls(EftTask *task) {
 }
 
 void ShotRush_Fire(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRushWork *work = task->work;
     ShotRushSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -348,9 +348,9 @@ void ShotRush_Fire(EftTask *task) {
     param.task = task;
     param.group = &group->fx;
     param.slot = slot;
-    func_00208DE8(slot->req.side, param.ball.from, work->fireNode);
+    Side_GetNodePos(slot->req.side, param.ball.from, work->fireNode);
     Vec4_Copy(param.ball.pos, param.ball.from);
-    func_00208DE8(slot->req.side, param.ball.prevPos, NODE_FRONT);
+    Side_GetNodePos(slot->req.side, param.ball.prevPos, NODE_FRONT);
     EftAim_GetDirOnce(slot, param.ball.dir, work->path, slot->req.side);
     num = slot->def->num;
     spread = ShotFx_GetSpread(&group->fx);
@@ -462,7 +462,7 @@ void ShotRush_Fire(EftTask *task) {
         EftMath_GetToOpponent(slot->req.side, to);
         to[1] = 0.0f;
         EftMath_SetLength(to, to, 800.0f);
-        func_00208860(slot->req.side, pos);
+        Side_GetPos(slot->req.side, pos);
         pos[1] = 0.0f;
         Vec4_Add(to, to, pos);
         distSq = Vec3_LengthSq(to);
@@ -484,7 +484,7 @@ void ShotRush_Fire(EftTask *task) {
         break;
     }
     if (spread != SPREAD_UP && spread != SPREAD_UP_HOMING) {
-        if (func_00217330(func_00211288(slot->req.side)) < 30.0f && pitch < 0.0f) {
+        if (Fighter_GetGroundDist(Fighter_Get(slot->req.side)) < 30.0f && pitch < 0.0f) {
             pitch *= 0.4f;
         }
     }
@@ -505,7 +505,7 @@ void ShotRush_Fire(EftTask *task) {
 
 void ShotRush_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRushWork *work = task->work;
     ShotRushSlotWork *group = owner->work;
     ShotState *state;
@@ -524,7 +524,7 @@ void ShotRush_Init(EftTask *task, void *param) {
 }
 
 void ShotRush_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRushWork *work = task->work;
     ShotRushSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -537,7 +537,7 @@ void ShotRush_Term(EftTask *task) {
 }
 
 void ShotRush_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRushWork *work = task->work;
     ShotRushSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -563,7 +563,7 @@ void ShotRush_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -572,18 +572,18 @@ void ShotRush_Update(EftTask *task) {
             isNext = 1;
             break;
         case 2:
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
                 EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 task->state = 3;
@@ -604,7 +604,7 @@ void ShotRush_Update(EftTask *task) {
                     Vec3_Add(work->pos, work->pos, work->move);
                 }
             }
-            func_00208DE8(slot->req.side, work->from, work->fireNode);
+            Side_GetNodePos(slot->req.side, work->from, work->fireNode);
             if (Shot_TestBits(slot->req.side, 8)) {
                 task->state = 5;
             }
@@ -642,7 +642,7 @@ void ShotRush_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if ((work->flags & SHOT_FLAG_OVER) && (work->flags & FLAG_ALL_GONE)) {
         work->flags |= SHOT_FLAG_FREE;
     }
@@ -666,7 +666,7 @@ void ShotRush_PostUpdate(EftTask *task) {
 
 /* The scene starts anew: ends all that is to be seen. */
 void ShotRush_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotRushWork *work = task->work;
     ShotRushSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -675,7 +675,7 @@ void ShotRush_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotRush_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotRushSlot_Init(EftTask *task, void *param) {
@@ -685,7 +685,7 @@ void ShotRushSlot_Init(EftTask *task, void *param) {
     Shot_Stub(sizeof(ShotRushSlotWork));
     memset(group, 0, sizeof(ShotRushSlotWork));
     ShotFx_Load(slot, &group->fx);
-    func_001F3048(task, 2, sizeof(ShotRushWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotRushWork));
 }
 
 void ShotRushSlot_Term(EftTask *task) {

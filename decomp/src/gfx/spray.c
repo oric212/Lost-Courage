@@ -120,7 +120,7 @@ EftClass gSprayClass = { Spray_TaskUpdate, Spray_TaskInit, Spray_TaskTerm, NULL,
 SpraySet *gSpray = NULL;
 
 EftTask *Spray_Create(SprayParam *param) {
-    return func_001F3398(gSpray->group, &gSprayClass, param);
+    return EftTask_Add(gSpray->group, &gSprayClass, param);
 }
 
 void Spray_Stop(EftTask *task) {
@@ -170,11 +170,11 @@ void Spray_Init(EftTask *parent, void *param) {
 
     gSpray = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SpraySet));
     memset(gSpray, 0, sizeof(SpraySet));
-    gSpray->group = func_001F3048(parent, 11, sizeof(Spray));
+    gSpray->group = EftTask_MakeGroup(parent, 11, sizeof(Spray));
     if (gBattle->flags & 0x4000000000000000) {
         file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
     }
-    func_001F3DC8(&gSpray->tex, file + (file[0x12] >> 2));
+    TexSet_Read(&gSpray->tex, file + (file[0x12] >> 2));
     effect = func_002768D8(12);
     if (effect == NULL) {
         return;
@@ -215,7 +215,7 @@ void Spray_Term(EftTask *task) {
 
 void Spray_LoadTexture(EftTask *task) {
     if (gSpray->group->first != NULL) {
-        gSpray->tex.entry[3].tex0 = func_001F3830(&gSpray->tex.entry[3], 1, 0);
+        gSpray->tex.entry[3].tex0 = EftTex_Add(&gSpray->tex.entry[3], 1, 0);
     }
 }
 
@@ -243,7 +243,7 @@ void Spray_TaskUpdate(EftTask *task) {
         Spray_AddDrop(spray);
     }
     if ((spray->flags & SPRAY_IS_STOPPED) && spray->num <= 0) {
-        func_001F3638(task);
+        EftTask_End(task);
         return;
     }
     Spray_MoveDrops(spray);

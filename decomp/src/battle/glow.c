@@ -140,8 +140,8 @@ void Glow_SendTex(GlowWork *work, GlowParam *param) {
     s32 mask = 1 << param->texIdx;
 
     if (!(param->tex->isSent & mask)) {
-        work->tex0 = func_001F3918(&work->image, 1, 0);
-        work->tex0 |= func_001F39D8(&work->clut) << 37;
+        work->tex0 = EftTex_AddImage(&work->image, 1, 0);
+        work->tex0 |= EftTex_AddClut(&work->clut) << 37;
         param->tex->entry[param->texIdx].tex0 = work->tex0;
         param->tex->isSent |= 1 << param->texIdx;
     } else {
@@ -529,7 +529,7 @@ void Glow_Update(EftTask *task) {
         Glow_Step(work);
     }
     if (work->flags & GLOW_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else {
         Glow_SendTex(work, &work->param);
     }
@@ -539,7 +539,7 @@ void Glow_PostUpdate(EftTask *task) {
 }
 
 void Glow_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void Glow_Draw(EftTask *task) {
@@ -568,7 +568,7 @@ void Glow_Draw(EftTask *task) {
 void GlowMain_Init(EftTask *task, void *param) {
     gGlow = EftHeap_Alloc(EftHeap_GetCur(), sizeof(GlowMain));
     gGlow->num = 0;
-    gGlowGroup = func_001F3048(task, GLOW_MAX, sizeof(GlowWork));
+    gGlowGroup = EftTask_MakeGroup(task, GLOW_MAX, sizeof(GlowWork));
 }
 
 void GlowMain_Term(EftTask *task) {
@@ -585,7 +585,7 @@ void GlowMain_Reset(EftTask *task) {
 EftTask *Glow_Create(GlowParam *param) {
     GlowParam copy = *param;
 
-    return func_001F3398(gGlowGroup, &gGlowClass, &copy);
+    return EftTask_Add(gGlowGroup, &gGlowClass, &copy);
 }
 
 s32 Glow_Stop(EftTask *task) {

@@ -68,7 +68,7 @@ void EftObj_SetFlag10(void *model, s32 arg1);
 void EftObj_SetMtx(void *model, VuMtx mtx);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 void func_0020CB88(s32 side, s32 isOn);
-f32 func_0030D610(f32 x); /* arc sine (guess) */
+f32 asinf(f32 x); /* arc sine (guess) */
 s32 EftAim_GetDirOnce(ShotSlot *slot, f32 *dir, f32 *pos, s32 side);
 void EftAim_TurnTo(f32 *out, f32 *pos, f32 *dir, s32 side, f32 speed, f32 maxTurn);
 
@@ -87,7 +87,7 @@ EftClass gShotModelSlotClass = { ShotModelSlot_Update, ShotModelSlot_Init, ShotM
 EftClass gShotModelClass = { ShotModel_Update, ShotModel_Init, ShotModel_Term, ShotModel_PostUpdate, ShotModel_Reset, ShotModel_Draw };
 
 void ShotModel_CreateModel(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
 
@@ -117,7 +117,7 @@ void ShotModel_UpdateModel(EftTask *task) {
     }
     Mtx_StoreIdentity(work->mtx);
     Mtx_RotateY(work->mtx, work->mtx, Mathf_WrapAngle(PI));
-    pitch = func_0030D610(-work->dir[1]);
+    pitch = asinf(-work->dir[1]);
     yaw = atan2f(work->dir[0], work->dir[2]);
     Mtx_RotateX(work->mtx, work->mtx, Mathf_WrapAngle(pitch));
     Mtx_RotateY(work->mtx, work->mtx, Mathf_WrapAngle(yaw));
@@ -204,7 +204,7 @@ void ShotModel_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast)
 
 void ShotModel_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
     ShotState *state;
@@ -220,7 +220,7 @@ void ShotModel_Init(EftTask *task, void *param) {
 }
 
 void ShotModel_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -233,7 +233,7 @@ void ShotModel_Term(EftTask *task) {
 }
 
 void ShotModel_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -259,7 +259,7 @@ void ShotModel_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->holdNode);
+                Side_GetNodePos(slot->req.side, pos, work->holdNode);
                 Vec4_Copy(work->hold, pos);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
@@ -271,22 +271,22 @@ void ShotModel_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, pos, work->holdNode);
+            Side_GetNodePos(slot->req.side, pos, work->holdNode);
             Vec4_Copy(work->hold, pos);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, pos, work->handNode);
+                Side_GetNodePos(slot->req.side, pos, work->handNode);
                 Vec4_Copy(work->hand, pos);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = work->nodes.line[1].at[0].node;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, pos, work->fireNode);
+                Side_GetNodePos(slot->req.side, pos, work->fireNode);
                 Vec4_Copy(work->from, pos);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_FRONT);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_FRONT);
                 EftAim_GetDirOnce(slot, work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 func_0020CB88(slot->req.side, 1);
@@ -309,7 +309,7 @@ void ShotModel_Update(EftTask *task) {
                     Vec3_Copy(work->pos, task->pos);
                 }
             }
-            func_00208DE8(slot->req.side, pos, work->fireNode);
+            Side_GetNodePos(slot->req.side, pos, work->fireNode);
             Vec4_Copy(work->from, pos);
             if (Shot_TestBits(slot->req.side, 8)) {
                 work->flags |= SHOT_FLAG_OVER | SHOT_FLAG_HIT;
@@ -336,7 +336,7 @@ void ShotModel_Update(EftTask *task) {
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
         func_0020CB88(slot->req.side, 0);
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -365,7 +365,7 @@ void ShotModel_PostUpdate(EftTask *task) {
 }
 
 void ShotModel_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotModelWork *work = task->work;
     ShotModelSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -374,7 +374,7 @@ void ShotModel_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotModel_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotModel_Draw(EftTask *task) {
@@ -389,7 +389,7 @@ void ShotModelSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotModelSlotWork));
     file = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, group->file, 1, file);
-    func_001F3048(task, 3, sizeof(ShotModelWork));
+    EftTask_MakeGroup(task, 3, sizeof(ShotModelWork));
 }
 
 void ShotModelSlot_Term(EftTask *task) {

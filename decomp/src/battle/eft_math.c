@@ -7,8 +7,8 @@
 
 /* Small calculations for the effects. */
 
-s32 func_0020B3D0(s32 side); /* the opponent's side */
-void func_00208860(s32 side, f32 *pos);
+s32 Side_GetOther(s32 side); /* the opponent's side */
+void Side_GetPos(s32 side, f32 *pos);
 f32 func_00208DC0(s32 side); /* the height of the ground below (guess) */
 
 /* Gives a vector a length. */
@@ -35,8 +35,8 @@ void EftMath_GetToOpponent(s32 side, f32 *out) {
     VuVec to;
     VuVec from;
 
-    func_00208860(func_0020B3D0(side), to);
-    func_00208860(side, from);
+    Side_GetPos(Side_GetOther(side), to);
+    Side_GetPos(side, from);
     Vec4_Sub(out, to, from);
 }
 
@@ -46,15 +46,15 @@ f32 EftMath_GetFighterDistSq(void) {
     VuVec b;
     VuVec diff;
 
-    func_00208860(0, a);
-    func_00208860(1, b);
+    Side_GetPos(0, a);
+    Side_GetPos(1, b);
     Vec4_Sub(diff, a, b);
     return Vec3_Dot(diff, diff);
 }
 
 /* The place on the ground below a fighter. */
 void EftMath_GetGroundPos(s32 side, f32 *pos) {
-    func_00208860(side, pos);
+    Side_GetPos(side, pos);
     pos[1] = func_00208DC0(side);
 }
 

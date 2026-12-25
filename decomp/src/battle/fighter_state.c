@@ -44,7 +44,7 @@ typedef struct {
 
 extern StateViewWork *D_00387A38;
 
-s32 func_002127F8(Fighter *fighter);
+s32 Fighter_IsDown(Fighter *fighter);
 void func_0028C810(s32 port, s32 large, s32 small); /* sets the motors */
 void func_00212A18(Fighter *fighter, f32 power, f32 time);
 void func_00212A70(Fighter *fighter, f32 time);
@@ -55,9 +55,9 @@ s32 func_002413C0(Fighter *fighter, s32 attack, u8 arg2);
 f32 func_00241B20(Fighter *fighter, s32 attack);
 
 s32 func_00212320(Fighter *fighter) {
-    s32 flags = func_001FA3A8(func_001FA390(fighter));
+    s32 flags = Motion_GetFlags(Fighter_GetMotion(fighter));
 
-    switch (func_00217488(fighter)) {
+    switch (Fighter_GetState(fighter)) {
     case 0xDE:
         return 0;
     case 0xDF:
@@ -96,9 +96,9 @@ s32 func_00212408(Fighter *fighter, s32 attack, u8 arg2, u8 arg3) {
     } else {
         damage = func_002412A0(fighter, attack, arg3);
     }
-    if (func_00211310(fighter, 7, 0x20000)) {
+    if (Fighter_IsBit(fighter, 7, 0x20000)) {
         damage -= damage * 4 / 10;
-    } else if (func_00211310(fighter, 0, 0x800) && attack != 4) {
+    } else if (Fighter_IsBit(fighter, 0, 0x800) && attack != 4) {
         damage += damage / 5;
     }
     if (func_002411E0(fighter, attack) & 0x40000) {
@@ -113,7 +113,7 @@ s32 func_00212408(Fighter *fighter, s32 attack, u8 arg2, u8 arg3) {
 
 /* Which of the five the current motion is. */
 s32 func_00212560(Fighter *fighter) {
-    s32 motion = func_001FA390(fighter);
+    s32 motion = Fighter_GetMotion(fighter);
 
     if (IS_GROUP(motion, 0x133)) {
         return motion - 0x133;
@@ -137,7 +137,7 @@ s32 func_00212560(Fighter *fighter) {
 }
 
 s32 func_002125D8(Fighter *fighter) {
-    switch (func_00217488(fighter)) {
+    switch (Fighter_GetState(fighter)) {
     case 0x2E:
         return 0;
     case 0x2F:
@@ -151,7 +151,7 @@ s32 func_002125D8(Fighter *fighter) {
 }
 
 s32 func_00212638(Fighter *fighter) {
-    switch (func_00217488(fighter)) {
+    switch (Fighter_GetState(fighter)) {
     case 0x34:
     case 0x37:
         return 0;
@@ -171,14 +171,14 @@ s32 func_00212690(Fighter *fighter, s32 idx, s32 *chara, s32 *variant) {
     s32 j;
 
     for (i = 0; i < fighter->memberNum; i++) {
-        if (func_00202E60(fighter, i)->health > 0 && func_00202E60(fighter, i)->unk2C == 0) {
+        if (Fighter_GetMemberGauge(fighter, i)->health > 0 && Fighter_GetMemberGauge(fighter, i)->unk2C == 0) {
             for (j = 0; j < PICTURES; j++) {
-                if (func_00202DA0(fighter, i)->chara == func_0023F4D8(fighter, idx, j)) {
+                if (Fighter_GetMember(fighter, i)->chara == func_0023F4D8(fighter, idx, j)) {
                     if (chara != NULL) {
-                        *chara = func_00202DA0(fighter, i)->chara;
+                        *chara = Fighter_GetMember(fighter, i)->chara;
                     }
                     if (variant != NULL) {
-                        *variant = func_00202DA0(fighter, i)->variant;
+                        *variant = Fighter_GetMember(fighter, i)->variant;
                     }
                     return 1;
                 }
@@ -197,12 +197,12 @@ s32 func_002127C0(Fighter *fighter) {
 }
 
 /* Is it out of health? */
-s32 func_002127F8(Fighter *fighter) {
-    return func_00202E80(fighter)->health <= 0;
+s32 Fighter_IsDown(Fighter *fighter) {
+    return Fighter_GetGauge(fighter)->health <= 0;
 }
 
 s32 func_00212820(Fighter *fighter) {
-    if (func_002127F8(fighter) || func_00211310(fighter, 0, 0x4000)) {
+    if (Fighter_IsDown(fighter) || Fighter_IsBit(fighter, 0, 0x4000)) {
         return 0;
     }
     return fighter->unkB74 <= 0;
@@ -214,22 +214,22 @@ s32 func_00212878(void) {
 
 /* Makes the fight wait on that stage. */
 void func_00212890(s32 time) {
-    if (gBattle->setup.stageLoaded == STAGE_4 && D_00387930 != NULL) {
-        D_00387930->wait += time;
-        if (D_00387930->wait > WAIT_MAX) {
-            D_00387930->wait = WAIT_MAX;
+    if (gBattle->setup.stageLoaded == STAGE_4 && gFighterSys != NULL) {
+        gFighterSys->wait += time;
+        if (gFighterSys->wait > WAIT_MAX) {
+            gFighterSys->wait = WAIT_MAX;
         }
     }
 }
 
 /* Sets the start of the random numbers. */
 void func_002128D8(f32 seed) {
-    D_00387930->unkC = seed;
-    D_00387930->unk10 = seed;
+    gFighterSys->unkC = seed;
+    gFighterSys->unk10 = seed;
 }
 
 f32 func_002128F0(void) {
-    return D_00387930->unkC;
+    return gFighterSys->unkC;
 }
 
 /* The next random number, as the bits of a float. */
@@ -237,36 +237,36 @@ s32 func_00212900(void) {
     if (gBattle->flags & 0x3800) {
         return 0;
     }
-    if (D_00387930->unk10 == 0.0f) {
-        D_00387930->unk10 = 0.5f;
+    if (gFighterSys->unk10 == 0.0f) {
+        gFighterSys->unk10 = 0.5f;
     }
-    D_00387930->unk10 = D_00387930->unk10 * 3.9999f * (1.0f - D_00387930->unk10);
-    return *(s32 *)&D_00387930->unk10;
+    gFighterSys->unk10 = gFighterSys->unk10 * 3.9999f * (1.0f - gFighterSys->unk10);
+    return *(s32 *)&gFighterSys->unk10;
 }
 
 /* The same from 0 to 1. */
-f32 func_00212970(void) {
+f32 FightRand_Float(void) {
     if (gBattle->flags & 0x3800) {
         return 0.0f;
     }
-    if (D_00387930->unk10 == 0.0f) {
-        D_00387930->unk10 = 0.5f;
+    if (gFighterSys->unk10 == 0.0f) {
+        gFighterSys->unk10 = 0.5f;
     }
-    D_00387930->unk10 = D_00387930->unk10 * 3.9999f * (1.0f - D_00387930->unk10);
-    return D_00387930->unk10;
+    gFighterSys->unk10 = gFighterSys->unk10 * 3.9999f * (1.0f - gFighterSys->unk10);
+    return gFighterSys->unk10;
 }
 
 /* The pictures since the fight began. */
 s32 func_002129E0(void) {
-    return D_00387930->frame;
+    return gFighterSys->frame;
 }
 
 /* A number below another one, out of the clock. */
-s32 func_002129F0(s32 num) {
+s32 FightClock_Mod(s32 num) {
     if (num < 1) {
         num = 1;
     }
-    return D_00387930->frame % num;
+    return gFighterSys->frame % num;
 }
 
 /* How hard the controller shakes. */
@@ -292,13 +292,13 @@ void func_00212A70(Fighter *fighter, f32 time) {
     }
 }
 
-void func_00212AA0(Fighter *fighter, f32 power, f32 time) {
+void Fighter_Shake(Fighter *fighter, f32 power, f32 time) {
     func_00212A18(fighter, power, time);
     func_00212A70(fighter, time);
 }
 
 /* The motors of the controller. */
-void func_00212AD8(Fighter *fighter) {
+void Fighter_UpdateShake(Fighter *fighter) {
     FighterShake *shake = SHAKE(fighter);
     s32 port = fighter->unk153C;
     s32 large;

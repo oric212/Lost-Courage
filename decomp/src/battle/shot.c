@@ -55,7 +55,7 @@ s32 ShotEvent_Get(s32 id);
 void ShotEvent_Start(ShotSlot *slot, s32 frame, s32 time);
 s32 EftDemo_GetSide(void);
 void func_001F3258(EftTask *task);
-void func_001F3660(EftTask *task);
+void EftTask_Free(EftTask *task);
 u32 *func_00208738(s32 side, s32 idx);
 s32 func_0020A218(s32 side, u64 mask);
 s32 func_0020A258(s32 side, u64 mask);
@@ -373,8 +373,8 @@ void Shot_Init(EftTask *task, void *param) {
     size = gShot->num * sizeof(ShotChar);
     gShot->chara = EftHeap_Alloc(EftHeap_GetCur(), size);
     memset(gShot->chara, 0, size);
-    gShot->group = func_001F3048(task, gShot->num + 1, 0);
-    func_001F3398(gShot->group, &gShotEventMainClass, NULL);
+    gShot->group = EftTask_MakeGroup(task, gShot->num + 1, 0);
+    EftTask_Add(gShot->group, &gShotEventMainClass, NULL);
     {
         ShotCharParam first = { 0, 0 };
         ShotCharParam second = { 1, 0 };
@@ -382,9 +382,9 @@ void Shot_Init(EftTask *task, void *param) {
         ShotChar *chara;
 
         chara = &gShot->chara[0];
-        chara->task = func_001F3398(gShot->group, &gShotCharClass, &first);
+        chara->task = EftTask_Add(gShot->group, &gShotCharClass, &first);
         chara = &gShot->chara[1];
-        chara->task = func_001F3398(gShot->group, &gShotCharClass, &second);
+        chara->task = EftTask_Add(gShot->group, &gShotCharClass, &second);
     }
 }
 
@@ -414,7 +414,7 @@ void ShotChar_Init(EftTask *task, void *param_) {
 
     task->state = param->side;
     ShotChar_SetHeap(param->side);
-    chara->group = func_001F3048(task, SHOT_SLOT_NUM, 0x2000);
+    chara->group = EftTask_MakeGroup(task, SHOT_SLOT_NUM, 0x2000);
     for (i = 0; i < SHOT_FILE_NUM; i++) {
         if (ShotSlot_Init(param->side, i, ShotFile_Get(param->side, i))) {
             ShotSlot_Start(param->side, i);
@@ -488,7 +488,7 @@ void ShotSlot_Start(s32 side, s32 idx) {
     if (slot->file != NULL) {
         cls = gShotKind[slot->def->kind].slotClass;
         if (cls != NULL) {
-            slot->task = func_001F3398(chara->group, cls, slot);
+            slot->task = EftTask_Add(chara->group, cls, slot);
         }
     }
 }
@@ -500,7 +500,7 @@ void ShotChar_StopSlots(s32 side) {
     for (i = 0; i < SHOT_SLOT_NUM; i++, slot++) {
         if (slot->task != NULL) {
             func_001F3258(slot->task);
-            func_001F3660(slot->task);
+            EftTask_Free(slot->task);
             slot->task = NULL;
         }
     }
@@ -536,7 +536,7 @@ void ShotSlot_Fire(ShotRequest *req) {
         slot->req.side = EftDemo_GetSide();
     }
     ShotEvent_Start(slot, frame, slot->state->time);
-    func_001F3398(task->group, cls, slot);
+    EftTask_Add(task->group, cls, slot);
 }
 
 void ShotChar_Stop(s32 side) {
@@ -545,7 +545,7 @@ void ShotChar_Stop(s32 side) {
     if (chara->task != NULL) {
         BtlScene_Reset(side == 0 ? 2 : 3);
         ShotChar_SetHeap(side);
-        func_001F3660(chara->task);
+        EftTask_Free(chara->task);
         chara->task = NULL;
     }
 }
@@ -556,7 +556,7 @@ void ShotChar_Start(s32 side) {
     if (chara->task == NULL) {
         ShotCharParam param = { side, 0 };
 
-        chara->task = func_001F3398(gShot->group, &gShotCharClass, &param);
+        chara->task = EftTask_Add(gShot->group, &gShotCharClass, &param);
     }
 }
 

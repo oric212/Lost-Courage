@@ -217,8 +217,8 @@ extern PacketLink *gPacketList;
 
 s32 func_001264F0(s32 side);
 void func_001F3F28(VanishTexB *tex, void *file);
-void func_001F3FD8(VanishTexD *tex, void *file);
-f32 func_00207EE8(s32 side); /* the height of the fighter */
+void TexSet_Read16(VanishTexD *tex, void *file);
+f32 Side_GetHeight(s32 side); /* the height of the fighter */
 void func_0020C9B0(s32 side, s32 isHidden); /* guess */
 void func_0020CA90(s32 side);
 void func_0020CB20(void);
@@ -289,7 +289,7 @@ void VanishFx_Command(VanishParam *param, s32 command) {
     switch (command) {
     case 0:
         if (gVanish->task == NULL) {
-            gVanish->task = func_001F3398(gVanish->group, &gVanishFxClass, param);
+            gVanish->task = EftTask_Add(gVanish->group, &gVanishFxClass, param);
         }
         break;
     case 1:
@@ -316,7 +316,7 @@ void VanishFx_Create(s32 side) {
         VanishParam param;
 
         param.side = side;
-        gVanish->task = func_001F3398(gVanish->group, &gVanishFxClass, &param);
+        gVanish->task = EftTask_Add(gVanish->group, &gVanishFxClass, &param);
     }
 }
 
@@ -351,8 +351,8 @@ void VanishFx_Finish(s32 side) {
 void VanishMain_Init(EftTask *task, void *param) {
     gVanish = EftHeap_Alloc(EftHeap_GetCur(), sizeof(VanishMain));
     memset(gVanish, 0, sizeof(VanishMain));
-    func_001F3DC8(&gVanish->tex, BtlScene_GetCommonEntry(1));
-    gVanish->group = func_001F3048(task, VANISH_TASK_MAX, sizeof(VanishWork));
+    TexSet_Read(&gVanish->tex, BtlScene_GetCommonEntry(1));
+    gVanish->group = EftTask_MakeGroup(task, VANISH_TASK_MAX, sizeof(VanishWork));
     VanishSet_Load();
 }
 
@@ -387,7 +387,7 @@ void VanishFx_Term(EftTask *task) {
     func_002822C8(1, 0.0f, 1);
     func_0020CB20();
     StageEft_SetVisible(1);
-    func_00208DE8(param->side, pos, 3);
+    Side_GetNodePos(param->side, pos, 3);
     func_0027BCC0(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
     func_0027BCC0(param->side, pos, 0.6f, 10.0f, 50.0f, 10.0f, 0.4f);
     for (i = 0; i < VANISH_PIC_NUM; i++) {
@@ -396,7 +396,7 @@ void VanishFx_Term(EftTask *task) {
 }
 
 void VanishFx_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void VanishFx_Update(EftTask *task) {
@@ -409,7 +409,7 @@ void VanishFx_Update(EftTask *task) {
     if (gBattle->flags & VANISH_BATTLE_STOPPED) {
         return;
     }
-    func_00208DE8(param->side, pos, 3);
+    Side_GetNodePos(param->side, pos, 3);
     switch (task->state) {
     case 0:
         task->state++;
@@ -441,7 +441,7 @@ void VanishFx_Update(EftTask *task) {
         }
         break;
     case 3:
-        func_001F3638(task);
+        EftTask_End(task);
         break;
     }
     VanishFx_UpdateParts(task);
@@ -462,7 +462,7 @@ void VanishFx_StartLight(VanishWork *work) {
     IVec4 screen;
     VanishLight *light = &work->light;
 
-    func_00208DE8(work->param.side, pos, 3);
+    Side_GetNodePos(work->param.side, pos, 3);
     ((s32 (*)(s32 *, VuMtx, f32 *, s32))Mtx_ProjectPoint)(screen, D_00387A34->toScreen, pos, 1);
     if (BtlScene_IsWholeScreen()) {
         light->x = (screen[0] - 0x7000) >> 4;
@@ -585,12 +585,12 @@ void VanishFx_AddParts(EftTask *task) {
     VanishFiles *files;
     s32 i;
 
-    work->scale = func_00207EE8(param->side) / VANISH_HEIGHT;
+    work->scale = Side_GetHeight(param->side) / VANISH_HEIGHT;
     if (work->scale < 0.7f) {
         work->scale = 0.7f;
     }
-    func_00208DE8(param->side, work->center, 3);
-    func_00208DE8(param->side, work->foot, 0);
+    Side_GetNodePos(param->side, work->center, 3);
+    Side_GetNodePos(param->side, work->foot, 0);
     files = &set->files[work->look];
     for (i = 0; i < VANISH_PIC_NUM; i++) {
         PicRef_Init(&work->pic[i]);
@@ -674,9 +674,9 @@ void VanishFx_UpdateParts(EftTask *task) {
         return;
     }
     files = &set->files[work->look];
-    work->scale = func_00207EE8(param->side) / VANISH_HEIGHT;
-    func_00208DE8(param->side, work->center, 3);
-    func_00208DE8(param->side, work->foot, 0);
+    work->scale = Side_GetHeight(param->side) / VANISH_HEIGHT;
+    Side_GetNodePos(param->side, work->center, 3);
+    Side_GetNodePos(param->side, work->foot, 0);
     for (i = 0; i < VANISH_JET_NUM; i++) {
         Vec4_Copy(pos, work->center);
         pos[1] += desc->jetY[i] * work->scale;
@@ -694,7 +694,7 @@ void VanishFx_UpdateParts(EftTask *task) {
     pos[1] += desc->arcY * work->scale;
     ArcFx_SetPos(work->arc, pos);
     if (work->flags & VANISH_SECOND) {
-        func_00208DE8(work->param.side, work->center, 3);
+        Side_GetNodePos(work->param.side, work->center, 3);
         if (!(work->flags & VANISH_SECOND_DONE)) {
             {
                 VanishJetParam p;
@@ -769,19 +769,19 @@ void VanishSet_Load(void) {
     files->jetDesc = (VanishJetDesc *)BtlScene_GetCommonEntry(0x58);
     files->jetColor = (VanishJetColor *)BtlScene_GetCommonEntry(0x59);
     files->swarmFile = BtlScene_GetCommonEntry(0x55);
-    func_001F3FD8(&files->swarmTex, files->swarmFile);
+    TexSet_Read16(&files->swarmTex, files->swarmFile);
     files->swarmDesc = (VanishSwarmDesc *)BtlScene_GetCommonEntry(0x56);
     files->swarmColor = (VanishSwarmColor *)BtlScene_GetCommonEntry(0x57);
     i = 0;
     files->picTex[i].file = BtlScene_GetCommonEntry(0x4E);
-    func_001F3DC8(&files->picTex[i].tex, files->picTex[i].file);
+    TexSet_Read(&files->picTex[i].tex, files->picTex[i].file);
     files->picAnim[i] = BtlScene_GetCommonEntry(0x5A);
     i = 1;
     files->picTex[i].file = BtlScene_GetCommonEntry(0x50);
-    func_001F3DC8(&files->picTex[i].tex, files->picTex[i].file);
+    TexSet_Read(&files->picTex[i].tex, files->picTex[i].file);
     files->picAnim[i] = BtlScene_GetCommonEntry(0x5B);
     files->arcFile = BtlScene_GetCommonEntry(0x38);
-    func_001F3FD8(&files->arcTex, files->arcFile);
+    TexSet_Read16(&files->arcTex, files->arcFile);
     files->arcDesc = BtlScene_GetCommonEntry(0x53);
     files->arcColor = BtlScene_GetCommonEntry(0x54);
 }

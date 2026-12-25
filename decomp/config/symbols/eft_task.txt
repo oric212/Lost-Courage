@@ -11,7 +11,7 @@ func_001F2E60 = 0x001F2E60; // type:func
 func_001F2F90 = 0x001F2F90; // type:func
 // Makes the first group.
 EftTask_InitRoot = 0x001F3018; // type:func // guess
-func_001F3048 = 0x001F3048; // type:func
+EftTask_MakeGroup = 0x001F3048; // type:func // guess
 // Makes a group for the task that is updated.
 EftTask_MakeCurGroup = 0x001F3070; // type:func // guess
 func_001F30A8 = 0x001F30A8; // type:func
@@ -21,7 +21,7 @@ func_001F3258 = 0x001F3258; // type:func
 func_001F3288 = 0x001F3288; // type:func
 func_001F3308 = 0x001F3308; // type:func
 func_001F3358 = 0x001F3358; // type:func
-func_001F3398 = 0x001F3398; // type:func
+EftTask_Add = 0x001F3398; // type:func // guess
 // EftTask_AddBehind for the task that is updated.
 EftTask_AddBehindCur = 0x001F33D8; // type:func // guess
 // Links a new task behind another one.
@@ -35,10 +35,10 @@ EftTask_Init = 0x001F3568; // type:func // guess
 func_001F35D8 = 0x001F35D8; // type:func
 // Marks the task that is updated as ending.
 EftTask_EndCur = 0x001F3620; // type:func // guess
-func_001F3638 = 0x001F3638; // type:func
+EftTask_End = 0x001F3638; // type:func // guess
 // Frees the task that is updated.
 EftTask_FreeCur = 0x001F3648; // type:func // guess
-func_001F3660 = 0x001F3660; // type:func
+EftTask_Free = 0x001F3660; // type:func // guess
 func_001F3710 = 0x001F3710; // type:func
 func_001F3720 = 0x001F3720; // type:func
 func_001F3738 = 0x001F3738; // type:func
@@ -46,4 +46,4 @@ func_001F3738 = 0x001F3738; // type:func
 EftTask_GetRoot = 0x001F3748; // type:func // guess
 // Returns the task that is updated.
 EftTask_GetCur = 0x001F3750; // type:func // guess
-func_001F3758 = 0x001F3758; // type:func
+EftTask_GetOwner = 0x001F3758; // type:func // guess

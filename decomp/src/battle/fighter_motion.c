@@ -43,7 +43,7 @@ typedef struct {
 
 #define CHARA_MOVES(fighter) ((CharaMoves *)(fighter)->chara)
 
-s32 func_00210DD8(Fighter *fighter); /* side of the other one */
+s32 Fighter_GetOtherSide(Fighter *fighter); /* side of the other one */
 void func_0025F130(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_0025F210(void *arg0);
 void func_0025F990(Chara *chara, s32 motion, s32 arg2);
@@ -58,34 +58,34 @@ void func_001F9A20(void *arg0, s32 motion) {
     if (arg0 == NULL) {
         return;
     }
-    if (func_001FA3A8(motion) & 0x100) {
+    if (Motion_GetFlags(motion) & 0x100) {
         func_0025F130(arg0, 1, 1, 1);
-    } else if (func_001FA3A8(motion) & 0x200) {
+    } else if (Motion_GetFlags(motion) & 0x200) {
         func_0025F210(arg0);
-        if (func_001FA3A8(motion) & 2) {
+        if (Motion_GetFlags(motion) & 2) {
             func_0025F130(arg0, 1, 0, 0);
         }
     }
 }
 
 /* Starts a motion. */
-void func_001F9AC8(Fighter *fighter, s32 motion) {
-    if (func_001FA3A8(motion) & 0x80) {
-        func_0025FAF0(fighter->baseChara, func_00211288(func_00210DD8(fighter))->baseChara, motion);
+void Fighter_StartMotion(Fighter *fighter, s32 motion) {
+    if (Motion_GetFlags(motion) & 0x80) {
+        func_0025FAF0(fighter->baseChara, Fighter_Get(Fighter_GetOtherSide(fighter))->baseChara, motion);
     } else {
         func_0025F990(fighter->baseChara, motion, 1);
     }
     CHARA_MOVES(fighter)->flags &= ~0x20;
     CHARA_MOVES(fighter)->flags &= ~0x40;
-    if (func_00211310(fighter, 2, 0x600000)) {
+    if (Fighter_IsBit(fighter, 2, 0x600000)) {
         func_00267550(fighter->chara, 0, 0);
     }
-    func_002113C0(fighter, 2, 0x200000, 0);
-    func_002113C0(fighter, 2, 0x400000, 0);
-    func_002113C0(fighter, 9, 0x100000, 0);
+    Fighter_SetBit(fighter, 2, 0x200000, 0);
+    Fighter_SetBit(fighter, 2, 0x400000, 0);
+    Fighter_SetBit(fighter, 9, 0x100000, 0);
     func_001F9A20(CHARA_MOVES(fighter)->motion.unk28, motion);
-    func_002113C0(fighter, 2, 0x71, 0);
-    func_002113C0(fighter, 2, 2, 1);
+    Fighter_SetBit(fighter, 2, 0x71, 0);
+    Fighter_SetBit(fighter, 2, 2, 1);
     fighter->nextMotion = -1;
     fighter->motion = motion;
 }
@@ -93,8 +93,8 @@ void func_001F9AC8(Fighter *fighter, s32 motion) {
 void func_001F9C10(Fighter *fighter, s32 motion) {
     func_0025F990(fighter->baseChara, motion, 0);
     func_001F9A20(CHARA_MOVES(fighter)->motion.unk28, motion);
-    func_002113C0(fighter, 2, 0x71, 0);
-    func_002113C0(fighter, 2, 4, 1);
+    Fighter_SetBit(fighter, 2, 0x71, 0);
+    Fighter_SetBit(fighter, 2, 4, 1);
     fighter->nextMotion = -1;
     fighter->motion = motion;
 }
@@ -105,8 +105,8 @@ void func_001F9C90(Fighter *fighter) {
     fighter->motion = fighter->unk8EC;
     CHARA_MOVES(fighter)->flags &= ~0x20;
     CHARA_MOVES(fighter)->flags &= ~0x40;
-    func_002113C0(fighter, 2, 0x71, 0);
-    func_002113C0(fighter, 2, 2, 1);
+    Fighter_SetBit(fighter, 2, 0x71, 0);
+    Fighter_SetBit(fighter, 2, 2, 1);
 }
 
 void func_001F9D10(Fighter *fighter, s32 motion) {
@@ -122,17 +122,17 @@ void func_001F9D68(Fighter *fighter, f32 arg1) {
 }
 
 void Fighter_SetNextMotion(Fighter *fighter, s32 motion) {
-    func_002113C0(fighter, 2, 0x10, 1);
+    Fighter_SetBit(fighter, 2, 0x10, 1);
     fighter->nextMotion = motion;
 }
 
 void func_001F9DB8(Fighter *fighter, s32 motion) {
-    func_002113C0(fighter, 2, 0x20, 1);
+    Fighter_SetBit(fighter, 2, 0x20, 1);
     fighter->nextMotion = motion;
 }
 
 void func_001F9DF8(Fighter *fighter, f32 arg1) {
-    func_002113C0(fighter, 2, 8, 1);
+    Fighter_SetBit(fighter, 2, 8, 1);
     fighter->unk8F0 = arg1;
 }
 
@@ -175,7 +175,7 @@ void func_001F9E90(Fighter *fighter) {
 }
 
 void func_001F9F90(Fighter *fighter) {
-    func_002113C0(fighter, 2, 0x40, 1);
+    Fighter_SetBit(fighter, 2, 0x40, 1);
 }
 
 /* Moves the motion on by one picture. Returns 1 at its end. Bit 0 of `flags`: not while it is stopped. */
@@ -186,15 +186,15 @@ s32 Fighter_StepMotion(Fighter *fighter, s32 flags) {
     motion->stop -= motion->stopStep;
     if (motion->stop < 0.0f) {
         motion->stop = 0.0f;
-        func_002113C0(fighter, 2, 0x200, 0);
+        Fighter_SetBit(fighter, 2, 0x200, 0);
     } else {
-        func_002113C0(fighter, 2, 0x200, 1);
+        Fighter_SetBit(fighter, 2, 0x200, 1);
     }
     motion->oldFrame = motion->frame;
     if (!(flags & 1) || motion->stop == 0.0f) {
         motion->frame += motion->speed;
         if (motion->frame >= motion->length) {
-            func_002113C0(fighter, 2, 1, 1);
+            Fighter_SetBit(fighter, 2, 1, 1);
             motion->frame = motion->length;
             isEnd = 1;
         }
@@ -208,7 +208,7 @@ u8 Fighter_StepMotionTo(Fighter *fighter, s32 next, s32 flags) {
 
     if (isEnd) {
         Fighter_SetNextMotion(fighter, next);
-        func_002113C0(fighter, 2, 1, 0);
+        Fighter_SetBit(fighter, 2, 1, 0);
     }
     return isEnd;
 }
@@ -220,9 +220,9 @@ void Fighter_StepMotionLoop(Fighter *fighter, s32 flags) {
     motion->stop -= motion->stopStep;
     if (motion->stop < 0.0f) {
         motion->stop = 0.0f;
-        func_002113C0(fighter, 2, 0x200, 0);
+        Fighter_SetBit(fighter, 2, 0x200, 0);
     } else {
-        func_002113C0(fighter, 2, 0x200, 1);
+        Fighter_SetBit(fighter, 2, 0x200, 1);
     }
     motion->oldFrame = motion->frame;
     if (!(flags & 1) || motion->stop == 0.0f) {
@@ -263,27 +263,27 @@ s32 Fighter_IsMotionAtFrame(Fighter *fighter, f32 frame) {
 
 /* Whether this motion is at its end. */
 s32 Fighter_IsMotionOver(Fighter *fighter, s32 motion) {
-    if (func_001FA390(fighter) == motion && func_00211310(fighter, 2, 1)) {
+    if (Fighter_GetMotion(fighter) == motion && Fighter_IsBit(fighter, 2, 1)) {
         return 1;
     }
     return 0;
 }
 
 s32 func_001FA2E0(Fighter *fighter) {
-    return func_00211310(fighter, 2, 2) != 0;
+    return Fighter_IsBit(fighter, 2, 2) != 0;
 }
 
-f32 func_001FA308(Fighter *fighter) {
+f32 Fighter_GetMotionFrame(Fighter *fighter) {
     return CHARA_MOVES(fighter)->motion.frame;
 }
 
-f32 func_001FA318(Fighter *fighter) {
+f32 Fighter_GetMotionRate(Fighter *fighter) {
     CharaMotion *motion = &CHARA_MOVES(fighter)->motion;
 
     return motion->frame / motion->length;
 }
 
-f32 func_001FA340(Fighter *fighter) {
+f32 Fighter_GetMotionLength(Fighter *fighter) {
     return CHARA_MOVES(fighter)->motion.length;
 }
 
@@ -303,7 +303,7 @@ void func_001FA380(Fighter *fighter, f32 arg1) {
     CHARA_MOVES(fighter)->unkD84 = arg1;
 }
 
-s32 func_001FA390(Fighter *fighter) {
+s32 Fighter_GetMotion(Fighter *fighter) {
     return fighter->motion;
 }
 
@@ -315,9 +315,9 @@ s32 Fighter_GetOldMotion(Fighter *fighter) {
     return fighter->oldMotion;
 }
 
-s32 func_001FA3A8(s32 motion) {
+s32 Motion_GetFlags(s32 motion) {
     if (motion >= MOTION_NUM) {
         return 0;
     }
-    return D_00387930->unk14[motion];
+    return gFighterSys->unk14[motion];
 }

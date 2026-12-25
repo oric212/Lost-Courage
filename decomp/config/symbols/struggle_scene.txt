@@ -9,4 +9,4 @@ func_0020F070 = 0x0020F070; // type:func
 func_0020F1C0 = 0x0020F1C0; // type:func
 func_0020F218 = 0x0020F218; // type:func
 func_0020F7A8 = 0x0020F7A8; // type:func
-func_0020F9D8 = 0x0020F9D8; // type:func
+StruggleScene_Update = 0x0020F9D8; // type:func // guess

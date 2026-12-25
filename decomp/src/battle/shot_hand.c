@@ -76,7 +76,7 @@ typedef struct {
 
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020AB90(s32 side);
-s32 func_0020B3D0(s32 side); /* the other side */
+s32 Side_GetOther(s32 side); /* the other side */
 void ShotEvent_TellHit(s32 side);
 void *EftObj_Create(ModelBuf *buf, void *file);
 void EftObj_Delete(void *model);
@@ -100,7 +100,7 @@ EftClass gShotHandSlotClass = { ShotHandSlot_Update, ShotHandSlot_Init, ShotHand
 EftClass gShotHandClass = { ShotHand_Update, ShotHand_Init, ShotHand_Term, ShotHand_PostUpdate, ShotHand_Reset, ShotHand_Draw };
 
 void ShotHand_SetModel(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
 
@@ -111,7 +111,7 @@ void ShotHand_SetModel(EftTask *task) {
 
 /* Shows the model and puts it on the hand that holds it. */
 void ShotHand_UpdateModel(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -141,21 +141,21 @@ void ShotHand_UpdateModel(EftTask *task) {
     if (work->modelFlags & MODEL_USED) {
         isOther = 0;
         who = slot->req.side;
-        func_00208DE8(who, work->modelPos, NODE_HOLD);
+        Side_GetNodePos(who, work->modelPos, NODE_HOLD);
     }
     if (work->flags & FLAG_TOLD) {
         if (work->modelFlags & MODEL_AGAIN) {
             isOther = 1;
-            who = func_0020B3D0(slot->req.side);
-            func_00208DE8(func_0020B3D0(slot->req.side), work->modelPos, NODE_HOLD);
+            who = Side_GetOther(slot->req.side);
+            Side_GetNodePos(Side_GetOther(slot->req.side), work->modelPos, NODE_HOLD);
         }
     }
     Vec4_Set(up, 0.0f, -1.0f, 0.0f, 1.0f);
     Vec4_Set(scale, 1.0f, 1.0f, 1.0f, 1.0f);
-    func_00208DE8(who, from, NODE_FROM);
-    func_00208DE8(who, to, 0x19);
+    Side_GetNodePos(who, from, NODE_FROM);
+    Side_GetNodePos(who, to, 0x19);
     Vec3_Sub(ahead, to, from);
-    func_00208DE8(who, to, NODE_HOLD);
+    Side_GetNodePos(who, to, NODE_HOLD);
     Vec3_Sub(side, to, from);
     Vec3_Cross(up, ahead, side);
     Vec3_Cross(side, ahead, up);
@@ -253,7 +253,7 @@ void ShotHand_UpdateFx(s32 side, EftTask *task, ShotFxGroup *group, u8 isBlast) 
 
 void ShotHand_Init(EftTask *task, void *param) {
     ShotSlot *slot = param;
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
     ShotState *state;
@@ -270,7 +270,7 @@ void ShotHand_Init(EftTask *task, void *param) {
 }
 
 void ShotHand_Term(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -283,7 +283,7 @@ void ShotHand_Term(EftTask *task) {
 }
 
 void ShotHand_Update(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -308,7 +308,7 @@ void ShotHand_Update(EftTask *task) {
         case 0:
             if (Shot_TestBits(slot->req.side, 2)) {
                 work->holdNode = work->nodes.line[0].at[0].node;
-                func_00208DE8(slot->req.side, work->hold, work->holdNode);
+                Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
                 EftAim_GetDir(work->dir, work->hold, slot->req.side);
                 task->state = 1;
             }
@@ -319,19 +319,19 @@ void ShotHand_Update(EftTask *task) {
         case 2:
             work->charge = func_0020A068(slot->req.side);
             work->size = work->baseSize * (work->charge * 0.5f + 1.0f);
-            func_00208DE8(slot->req.side, work->hold, work->holdNode);
+            Side_GetNodePos(slot->req.side, work->hold, work->holdNode);
             if (Shot_TestBits(slot->req.side, 0x40)) {
                 work->handNode = work->nodes.line[5].at[0].node;
-                func_00208DE8(slot->req.side, work->hand, work->handNode);
+                Side_GetNodePos(slot->req.side, work->hand, work->handNode);
                 work->flags |= FLAG_HAND;
             }
             if (Shot_TestBits(slot->req.side, 4)) {
                 work->fireNode = NODE_FROM;
                 work->flags |= FLAG_FIRED;
-                func_00208DE8(slot->req.side, work->from, work->fireNode);
+                Side_GetNodePos(slot->req.side, work->from, work->fireNode);
                 Vec4_Copy(work->path, work->from);
                 Vec4_Copy(work->pos, work->path);
-                func_00208DE8(slot->req.side, work->prevPos, NODE_TARGET);
+                Side_GetNodePos(slot->req.side, work->prevPos, NODE_TARGET);
                 EftAim_GetDir(work->dir, work->pos, slot->req.side);
                 Vec3_Scale(work->move, work->dir, work->speed);
                 task->state = 3;
@@ -376,7 +376,7 @@ void ShotHand_Update(EftTask *task) {
         task->state++;
     }
     if (!isShown && (work->flags & SHOT_FLAG_FREE)) {
-        func_001F3638(task);
+        EftTask_End(task);
     } else if (work->flags & SHOT_FLAG_OVER) {
         work->flags |= SHOT_FLAG_FREE;
     } else if ((slot->def->flags & 1) && (work->flags & FLAG_FIRED)) {
@@ -394,7 +394,7 @@ void ShotHand_PostUpdate(EftTask *task) {
 }
 
 void ShotHand_Reset(EftTask *task) {
-    EftTask *owner = func_001F3758(task);
+    EftTask *owner = EftTask_GetOwner(task);
     ShotHandWork *work = task->work;
     ShotHandSlotWork *group = owner->work;
     ShotSlot *slot = work->slot;
@@ -403,7 +403,7 @@ void ShotHand_Reset(EftTask *task) {
         work->flags |= FLAG_RESET;
         ShotHand_UpdateFx(slot->req.side, task, &group->fx, 0);
     }
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ShotHand_Draw(EftTask *task) {
@@ -418,7 +418,7 @@ void ShotHandSlot_Init(EftTask *task, void *param) {
     memset(group, 0, sizeof(ShotHandSlotWork));
     num = ShotFx_Load(slot, &group->fx);
     ShotFx_GetFiles(slot, &group->model.file, 1, num);
-    func_001F3048(task, 2, sizeof(ShotHandWork));
+    EftTask_MakeGroup(task, 2, sizeof(ShotHandWork));
     group->model.scale = 1.0f;
     group->model.side[0] = 0.0f;
     group->model.ahead[0] = -0.9f;

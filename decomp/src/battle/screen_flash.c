@@ -93,7 +93,7 @@ EftClass gScreenFlashClass = {
 ScreenFlashSet *gScreenFlashSet = NULL;
 
 EftTask *ScreenFlash_Add(FlashParam *param) {
-    return func_001F3398(gScreenFlashSet->group, &gScreenFlashClass, param);
+    return EftTask_Add(gScreenFlashSet->group, &gScreenFlashClass, param);
 }
 
 /* 0 if the task is no flash any more. */
@@ -119,7 +119,7 @@ void ScreenFlash_SetPaused(EftTask *task, u8 isPaused) {
 void ScreenFlashSet_Init(EftTask *task, void *param) {
     gScreenFlashSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(ScreenFlashSet));
     gScreenFlashSet->group = NULL;
-    gScreenFlashSet->group = func_001F3048(task, FLASH_NUM, sizeof(ScreenFlash));
+    gScreenFlashSet->group = EftTask_MakeGroup(task, FLASH_NUM, sizeof(ScreenFlash));
 }
 
 void ScreenFlashSet_Term(EftTask *task) {
@@ -147,7 +147,7 @@ void ScreenFlash_Term(EftTask *task) {
 }
 
 void ScreenFlash_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void ScreenFlash_Update(EftTask *task) {
@@ -180,7 +180,7 @@ void ScreenFlash_Update(EftTask *task) {
         flash->rate = 1.0f - flash->timeOut / flash->timeOutMax;
         if (flash->timeOut <= 0.0f) {
             flash->timeOut = 0.0f;
-            func_001F3638(task);
+            EftTask_End(task);
         }
         break;
     }

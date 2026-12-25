@@ -83,7 +83,7 @@ SwirlSetMain *gSwirlSet = NULL;
 void SwirlSetMain_Init(EftTask *task, void *param) {
     gSwirlSet = EftHeap_Alloc(EftHeap_GetCur(), sizeof(SwirlSetMain));
     memset(gSwirlSet, 0, sizeof(SwirlSetMain));
-    gSwirlSet->group = func_001F3048(task, SWIRL_SET_MAX, sizeof(SwirlSetWork));
+    gSwirlSet->group = EftTask_MakeGroup(task, SWIRL_SET_MAX, sizeof(SwirlSetWork));
 }
 
 void SwirlSetMain_Update(EftTask *task) {
@@ -155,12 +155,12 @@ void SwirlSet_Update(EftTask *task) {
         work->flags |= SWIRL_SET_STOPS;
     }
     if (work->flags & SWIRL_SET_OVER) {
-        func_001F3638(task);
+        EftTask_End(task);
     }
 }
 
 void SwirlSet_Reset(EftTask *task) {
-    func_001F3638(task);
+    EftTask_End(task);
 }
 
 void SwirlSet_Term(EftTask *task) {
@@ -285,7 +285,7 @@ EftTask *SwirlSet_Create(SwirlSetParam *param) {
     if (gSwirlSet == NULL) {
         return NULL;
     }
-    return func_001F3398(gSwirlSet->group, &gSwirlSetClass, param);
+    return EftTask_Add(gSwirlSet->group, &gSwirlSetClass, param);
 }
 
 static __inline__ u16 SwirlSet_HasFlag(SwirlSetWork *work, u16 flag) {
