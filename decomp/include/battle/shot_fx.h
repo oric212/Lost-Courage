@@ -96,7 +96,7 @@ typedef struct {
     TexEntry entry[16];
     s32 num;
     s32 isSent;
-    u64 unk108;
+    u64 tex0; /* the picture, if the entries differ only in their colours */
 } FxTexD; /* 0x110 */
 
 /* The textures of a sort, with their file. */

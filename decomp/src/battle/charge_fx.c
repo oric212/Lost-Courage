@@ -124,11 +124,11 @@ typedef struct {
 } GlowParam; /* 0x40 */
 
 s32 func_001264F0(s32 side);
-void *func_001B3378(LightParam *param);
-s32 func_001B33E8(void *task);
-s32 func_001B34E0(void *task, f32 *pos);
-s32 func_001B3778(void *task, FxTexD *tex, s32 texIdx, s32 color);
-s32 func_001B3828(void *task, s32 kind);
+void *ArcFx_Add(LightParam *param);
+s32 ArcFx_Stop(void *task);
+s32 ArcFx_SetPos(void *task, f32 *pos);
+s32 ArcFx_SetTex(void *task, FxTexD *tex, s32 texIdx, s32 color);
+s32 ArcFx_SetKind(void *task, s32 kind);
 void *func_001BC440(RingParam *param);
 s32 func_001BC4B8(void *task);
 s32 func_001BC598(void *task, f32 *pos);
@@ -198,9 +198,9 @@ void ChargeFx_Init(EftTask *task, void *arg) {
                           &files->light.tex, files->light.desc, (LightColor *)files->light.color + work->color };
         Vec4_Copy(p.dir, work->pos);
         Vec4_Copy(p.pos, work->dir);
-        work->light = func_001B3378(&p);
-        func_001B3778(work->light, &files->light.tex, 0, work->color);
-        func_001B3828(work->light, 2);
+        work->light = ArcFx_Add(&p);
+        ArcFx_SetTex(work->light, &files->light.tex, 0, work->color);
+        ArcFx_SetKind(work->light, 2);
     }
     {
         GlowParam p;
@@ -234,7 +234,7 @@ void ChargeFx_Update(EftTask *task) {
             func_001BC598(work->ring[i], work->pos);
             func_001BC778(work->ring[i], work->dir);
         }
-        func_001B34E0(work->light, work->pos);
+        ArcFx_SetPos(work->light, work->pos);
         func_001CCAC8(work->glow, work->pos);
         func_001CCB20(work->glow, work->dir);
         if (!func_0020AC48(work->param.side)) {
@@ -250,7 +250,7 @@ void ChargeFx_Update(EftTask *task) {
             func_001BC4B8(work->ring[i]);
             work->ring[i] = NULL;
         }
-        func_001B33E8(work->light);
+        ArcFx_Stop(work->light);
         work->light = NULL;
         func_001CC9E8(work->glow);
         work->glow = NULL;

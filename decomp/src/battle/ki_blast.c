@@ -271,12 +271,12 @@ s32 func_001BC888(void *task, f32 time);
 s32 func_001BC918(void *task, FxTexD *tex, s32 texIdx, s32 color);
 s32 func_001BC9C0(void *task, s32 isOn);
 s32 func_001BCA90(void *task, s32 kind);
-void *func_001B3378(LightParam *param);
-void func_001B33E8(void *task);
-void func_001B3440(void *task);
-s32 func_001B3498(void *task);
-void func_001B34E0(void *task, f32 *pos);
-void func_001B3828(void *task, s32 kind);
+void *ArcFx_Add(LightParam *param);
+void ArcFx_Stop(void *task);
+void ArcFx_Free(void *task);
+s32 ArcFx_IsAlive(void *task);
+void ArcFx_SetPos(void *task, f32 *pos);
+void ArcFx_SetKind(void *task, s32 kind);
 void *func_001C7150(TrailParam *param);
 void func_001C71C0(void *task);
 void func_001C71F0(void *task);
@@ -430,7 +430,7 @@ void KiBlast_Stop(EftTask *task) {
     }
     if (work->flags & BLAST_IS_MODEL) {
         func_001E71D8(&work->model[work->modelIdx], 5);
-        func_001B33E8(work->light);
+        ArcFx_Stop(work->light);
         work->light = NULL;
     } else {
         func_001C7220(work->trail);
@@ -455,7 +455,7 @@ void KiBlast_Free(EftTask *task) {
     }
     if (work->flags & BLAST_IS_MODEL) {
         func_001E71D8(&work->model[work->modelIdx], 0);
-        func_001B3440(work->light);
+        ArcFx_Free(work->light);
         work->light = NULL;
     } else {
         func_001C71F0(work->trail);
@@ -551,8 +551,8 @@ void KiBlast_Init(EftTask *task, void *arg) {
                               files->lightDesc, &files->lightColor[work->color] };
             Vec4_Copy(p.dir, work->dir);
             Vec4_Copy(p.pos, work->pos);
-            work->light = func_001B3378(&p);
-            func_001B3828(work->light, 0);
+            work->light = ArcFx_Add(&p);
+            ArcFx_SetKind(work->light, 0);
         }
     } else {
         work->rest = 5.0f;
@@ -719,7 +719,7 @@ void KiBlast_Update(EftTask *task) {
         if (work->flags & BLAST_IS_MODEL) {
             func_001E7178(&work->model[work->modelIdx]);
             func_001E7238(&work->model[work->modelIdx], work->pos);
-            func_001B34E0(work->light, work->pos);
+            ArcFx_SetPos(work->light, work->pos);
         } else {
             if (work->flash != NULL) {
                 func_001CB470(work->flash, work->from);
@@ -756,7 +756,7 @@ void KiBlast_Update(EftTask *task) {
         if (!Jet_IsReady(work->jet)) {
             work->jet = NULL;
         }
-        if (!func_001B3498(work->light)) {
+        if (!ArcFx_IsAlive(work->light)) {
             work->light = NULL;
         }
         if (!func_001CCA88(work->glow)) {

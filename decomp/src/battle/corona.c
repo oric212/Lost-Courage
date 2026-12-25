@@ -744,8 +744,8 @@ void Corona_Step(CoronaWork *work, CoronaParam *param) {
     }
 }
 
-#ifdef NON_MATCHING
 void Corona_DrawStrips(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
+    s32 isOff;
     VuVec quad[4];
     VuVec eye;
     VuVec side;
@@ -790,7 +790,8 @@ void Corona_DrawStrips(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
             Vec3_Sub(quad[0], quad[0], along);
             Vec3_Sub(quad[1], quad[1], along);
         }
-        if (!Vu0Cur_ProjectPoints((s32 *)pos, quad, 4, 1)) {
+        isOff = !Vu0Cur_ProjectPoints((s32 *)pos, quad, 4, 1);
+        if (isOff) {
             continue;
         }
         packet = (CoronaPacket *)gPacketCur;
@@ -863,12 +864,9 @@ void Corona_DrawStrips(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
         Packet_Add(packet, z, part->layer);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/corona", Corona_DrawStrips);
-#endif
 
-#ifdef NON_MATCHING
 void Corona_DrawFlat(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
+    s32 isOff;
     VuVec quad[4];
     CoronaVec st[4];
     CoronaVec stq[4];
@@ -907,7 +905,8 @@ void Corona_DrawFlat(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
             Vec3_Sub(quad[0], quad[0], along);
             Vec3_Sub(quad[1], quad[1], along);
         }
-        if (!Vu0Cur_ProjectPoints((s32 *)pos, quad, 4, 1)) {
+        isOff = !Vu0Cur_ProjectPoints((s32 *)pos, quad, 4, 1);
+        if (isOff) {
             continue;
         }
         packet = (CoronaPacket *)gPacketCur;
@@ -980,9 +979,6 @@ void Corona_DrawFlat(CoronaWork *work, CoronaParam *param, CoronaDesc *desc) {
         Packet_Add(packet, z, part->layer);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/battle/corona", Corona_DrawFlat);
-#endif
 
 s32 Corona_IsOff(s32 x, s32 y, s32 z) {
     if (z <= 0) {

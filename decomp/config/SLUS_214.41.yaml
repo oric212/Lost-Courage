@@ -99,6 +99,7 @@ options:
     - config/symbols/blast_obj.txt
     - config/symbols/charge_fx.txt
     - config/symbols/ki_disc.txt
+    - config/symbols/arc_fx.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -257,7 +258,8 @@ segments:
       - [0x0ABF78, c, battle/blast_obj]
       - [0x0AD848, c, battle/charge_fx]
       - [0x0AE088, c, battle/ki_disc]
-      - [0x0B0CD0, asm, cod/0B0CD0]
+      - [0x0B0CD0, c, battle/arc_fx]
+      - [0x0B3880, asm, cod/0B3880]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -364,7 +366,8 @@ segments:
       - [0x242740, .data, battle/blast_obj]
       - [0x242770, .data, battle/charge_fx]
       - [0x2427A0, .data, battle/ki_disc]
-      - [0x2427D0, data, cod/2427D0]
+      - [0x2427D0, .data, battle/arc_fx]
+      - [0x242800, data, cod/242800]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -463,6 +466,8 @@ segments:
       - [0x26E870, .rodata, battle/eft_ray]
       - [0x26E8F0, .rodata, battle/orb]
       - [0x26E908, rodata, cod/26E908]
+      - [0x26E910, .rodata, battle/corona]
+      - [0x26E950, rodata, cod/26E950]
       - [0x26E960, .rodata, battle/rope]
       - [0x26E978, rodata, cod/26E978]
       - [0x26E990, .rodata, battle/thrown]
@@ -478,7 +483,8 @@ segments:
       - [0x26EAF0, .rodata, battle/blast_obj]
       - [0x26EB0C, rodata, cod/26EB0C]
       - [0x26EB10, .rodata, battle/ki_disc]
-      - [0x26EB20, rodata, cod/26EB20]
+      - [0x26EB20, .rodata, battle/arc_fx]
+      - [0x26EB60, rodata, cod/26EB60]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -587,7 +593,8 @@ segments:
       - [0x284EDC, .lit4, battle/ki_blast]
       - [0x284EF4, .lit4, battle/blast_obj]
       - [0x284F24, .lit4, battle/ki_disc]
-      - [0x284F60, lit4, cod/284F60]
+      - [0x284F60, .lit4, battle/arc_fx]
+      - [0x284FBC, lit4, cod/284FBC]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -651,7 +658,8 @@ segments:
       - [0x28784C, .sdata, battle/blast_obj]
       - [0x287850, .sdata, battle/charge_fx]
       - [0x287858, .sdata, battle/ki_disc]
-      - [0x287870, sdata, cod/287870]
+      - [0x287870, .sdata, battle/arc_fx]
+      - [0x287878, sdata, cod/287878]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

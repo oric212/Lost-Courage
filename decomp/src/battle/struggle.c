@@ -193,10 +193,10 @@ void *func_001BC440(RingParam *param);
 void func_001BC4B8(void *task);
 void func_001BC598(void *task, f32 *pos);
 s32 func_001BCA90(void *task, s32 kind);
-void *func_001B3378(LightParam *param);
-void func_001B33E8(void *task);
-void func_001B34E0(void *task, f32 *pos);
-void func_001B3828(void *task, s32 kind);
+void *ArcFx_Add(LightParam *param);
+void ArcFx_Stop(void *task);
+void ArcFx_SetPos(void *task, f32 *pos);
+void ArcFx_SetKind(void *task, s32 kind);
 void *func_001CC978(GlowParam *param);
 void func_001CC9E8(void *task);
 void func_001CCAC8(void *task, f32 *pos);
@@ -645,8 +645,8 @@ void Struggle_AddFx(EftTask *task) {
                               kind->lightColor };
         Vec4_Copy(param.pos, work->pos);
         Vec4_Set(param.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-        work->light = func_001B3378(&param);
-        func_001B3828(work->light, 2);
+        work->light = ArcFx_Add(&param);
+        ArcFx_SetKind(work->light, 2);
     }
     {
         GlowParam param;
@@ -683,7 +683,7 @@ void Struggle_EndFx(EftTask *task) {
         func_001E7078(&work->model[i]);
     }
     if (work->light != NULL) {
-        func_001B33E8(work->light);
+        ArcFx_Stop(work->light);
         work->light = NULL;
     }
     if (work->glow != NULL) {
@@ -732,7 +732,7 @@ void Struggle_MoveFx(EftTask *task) {
         func_001E7208(&work->model[idx], 2);
     }
     Vec4_Copy(pos, work->pos);
-    func_001B34E0(work->light, pos);
+    ArcFx_SetPos(work->light, pos);
     func_001CCAC8(work->glow, work->pos);
     func_001CCB20(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {
@@ -785,7 +785,7 @@ void Struggle_MoveSceneFx(EftTask *task) {
         func_001E7208(&work->model[idx], 2);
     }
     Vec4_Copy(pos, work->pos);
-    func_001B34E0(work->light, pos);
+    ArcFx_SetPos(work->light, pos);
     func_001CCAC8(work->glow, work->pos);
     func_001CCB20(work->glow, work->dir);
     for (i = 0; i < MODEL_NUM; i++) {

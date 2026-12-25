@@ -198,18 +198,18 @@ void Streak_SetScale(void *task, f32 size);
 s32 Streak_SetDelay(void *task, f32 time);
 void Streak_SetRest(void *task, f32 time);
 void Streak_SetKind(void *task, s32 isOn);
-void * func_001B3378(Fx7Param *param);
-void func_001B33E8(void *task);
-void func_001B3440(void *task);
-s32 func_001B3498(void *task);
-void func_001B34E0(void *task, f32 *pos);
-void func_001B3538(void *task, f32 *pos);
-void func_001B3630(void *task, f32 size);
-s32 func_001B3678(void *task, u8 arg1);
-s32 func_001B36E8(void *task, f32 time);
-s32 func_001B3730(void *task, f32 time);
-void func_001B37D0(void *task);
-void func_001B3828(void *task, s32 isOn);
+void * ArcFx_Add(Fx7Param *param);
+void ArcFx_Stop(void *task);
+void ArcFx_Free(void *task);
+s32 ArcFx_IsAlive(void *task);
+void ArcFx_SetPos(void *task, f32 *pos);
+void ArcFx_Jump(void *task, f32 *pos);
+void ArcFx_SetSize(void *task, f32 size);
+s32 ArcFx_SetPartNum(void *task, u8 arg1);
+s32 ArcFx_SetStartDelay(void *task, f32 time);
+s32 ArcFx_SetEndDelay(void *task, f32 time);
+void ArcFx_SetOnTop(void *task);
+void ArcFx_SetKind(void *task, s32 isOn);
 void *func_001B3880(GlowParam *param);
 void func_001B38F0(void *task, f32 *pos);
 void func_001B3970(void *task);
@@ -1055,33 +1055,33 @@ void ShotFx_Update7(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fil
         Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
         at[3] = 1.0f;
         Vec4_Copy(param.pos, at);
-        *task = func_001B3378(&param);
-        func_001B3678(*task, part->unk14);
-        func_001B36E8(*task, part->fadeIn);
-        func_001B3730(*task, part->fadeOut);
+        *task = ArcFx_Add(&param);
+        ArcFx_SetPartNum(*task, part->unk14);
+        ArcFx_SetStartDelay(*task, part->fadeIn);
+        ArcFx_SetEndDelay(*task, part->fadeOut);
         if (part->flags & 0x20) {
-            func_001B37D0(*task);
+            ArcFx_SetOnTop(*task);
         }
-        func_001B3828(*task, 1);
+        ArcFx_SetKind(*task, 1);
     }
     if (*task != NULL) {
         if (what & FX_MOVE) {
             Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
             at[3] = 1.0f;
             if (what & FX_JUMP) {
-                func_001B3538(*task, at);
+                ArcFx_Jump(*task, at);
             } else {
-                func_001B34E0(*task, at);
+                ArcFx_SetPos(*task, at);
             }
         }
         if (what & FX_SIZE) {
-            func_001B3630(*task, size);
+            ArcFx_SetSize(*task, size);
         }
         if (what & FX_FREE) {
-            func_001B3440(*task);
+            ArcFx_Free(*task);
             *task = NULL;
         } else if (what & FX_END) {
-            func_001B33E8(*task);
+            ArcFx_Stop(*task);
         }
     }
 }
@@ -1502,7 +1502,7 @@ void ShotFx_CheckEnd(ShotFx *fx) {
             }
         }
         for (i = 0; i < 5; i++) {
-            if (!func_001B3498(set->fx7[i])) {
+            if (!ArcFx_IsAlive(set->fx7[i])) {
                 set->fx7[i] = NULL;
             }
         }

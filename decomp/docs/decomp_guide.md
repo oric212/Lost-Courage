@@ -272,3 +272,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - Check every callee's return type and parameter order before suspecting register allocation.
 - `fdiff.py` counts a few differing instructions but lists none: the call goes to another function with the same arguments (`Vec3_Sub`, not `sceVu0SubVector`, `KiDisc_CreateHeld`).
 - Stores of floats scheduled in another place although all else fits: move the statement whose value is computed from an argument (`delay * FRAMES`) between the byte stores; a grid over its position finds it (`DiscPuff_Add`).
+- `beqzl` with the load of the next part in its slot, where ours has `beqz` with the load of `gPacketCur`: the result of the test was kept in a variable. `isOff = !Vu0Cur_ProjectPoints(...); if (isOff) { continue; }` instead of the call inside the `if` (`Arc_Draw`, `Corona_DrawStrips`, `Corona_DrawFlat`).
+- `x & (1 << n)` as `sllv` and `and` instead of `srav` and `andi`: a local `s32 bit = 1;`, shifted and used for the test and for setting (`ArcFx_SendTex`).
+- Corners on the screen as a structure `{ x, y, z, w }` instead of `IVec4` keep the compiler from walking a pointer through `screen[i].w` (`Arc_Draw`).
+- A function that becomes C brings its constants along: its `.rodata` needs a line in the yaml. One that goes back to assembly leaves its literals there: end the file's `.lit4` before them.

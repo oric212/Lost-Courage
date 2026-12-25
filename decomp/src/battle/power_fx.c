@@ -185,10 +185,10 @@ s32 func_001BC4B8(void *task);
 s32 func_001BC598(void *task, f32 *pos);
 s32 func_001BC8D0(void *task, f32 time);
 s32 func_001BCA90(void *task, s32 kind);
-void *func_001B3378(LightParam *param);
-void func_001B33E8(void *task);
-void func_001B34E0(void *task, f32 *pos);
-void func_001B3828(void *task, s32 kind);
+void *ArcFx_Add(LightParam *param);
+void ArcFx_Stop(void *task);
+void ArcFx_SetPos(void *task, f32 *pos);
+void ArcFx_SetKind(void *task, s32 kind);
 void func_001E7070(s32 *model);
 void func_001E7078(s32 *model);
 void func_001E70B0(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
@@ -259,7 +259,7 @@ void PowerFx_Stop(EftTask *task) {
     }
     func_001E71D8(&work->model[0], data->modelTime);
     if (work->kind == 1) {
-        func_001B33E8(work->light);
+        ArcFx_Stop(work->light);
         work->light = NULL;
     }
 }
@@ -324,8 +324,8 @@ void PowerFx_Init(EftTask *task, void *arg) {
         Vec4_Copy(p.pos, work->pos);
         p.pos[1] += data->lightY * work->scale;
         Vec4_Set(p.dir, 0.0f, -1.0f, 0.0f, 1.0f);
-        work->light = func_001B3378(&p);
-        func_001B3828(work->light, 2);
+        work->light = ArcFx_Add(&p);
+        ArcFx_SetKind(work->light, 2);
     }
     gPowerFx->scene.all = 0;
 }
@@ -372,7 +372,7 @@ void PowerFx_Update(EftTask *task) {
         if (work->kind == 1) {
             Vec4_Copy(pos, work->pos);
             pos[1] += data->lightY * work->scale;
-            func_001B34E0(work->light, pos);
+            ArcFx_SetPos(work->light, pos);
         }
         if (PowerFx_IsBurstWanted(work->side) == 1) {
             if (!(work->flags & POWER_BURST)) {

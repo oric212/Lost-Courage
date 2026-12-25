@@ -161,6 +161,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x1ABF78 | 0x1AD848 | `src/battle/blast_obj.c` (the blasts that are solid objects) |
 | 0x1AD848 | 0x1AE088 | `src/battle/charge_fx.c` (what is seen at the hand while an attack is prepared) |
 | 0x1AE088 | 0x1B0CD0 | `src/battle/ki_disc.c` (the spinning disc of energy: held, thrown, homing, with the lights it sheds) |
+| 0x1B0CD0 | 0x1B3880 | `src/battle/arc_fx.c` (arcs of electricity, guess: bands that grow out of a point) |
 
 ## Landmarks in the game's code
 
