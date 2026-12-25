@@ -8,7 +8,7 @@
 extern SpriteRect D_00387E80; /* the last sprite drawn, on the screen */
 
 void func_00112818(s32 (*dst)[4], Vec4 *src, s32 num);
-s32 func_00277E68(s32 y);
+s32 Picture_GetY(s32 y);
 void VifList_Add(void *packet, s32 size);
 void VifList_AddRef(void *data, s32 size);
 u64 *VifList_Begin(void);
@@ -173,16 +173,16 @@ void Sprite_WriteCopy(Sprite *sprite, u8 isCentered) {
             packet += 2;
             num++;
             packet[0] = SPRITE_UV(uv[0], half);
-            packet[1] = SPRITE_XY(sprite[i].corner[0][0], func_00277E68(sprite[i].corner[0][1]));
+            packet[1] = SPRITE_XY(sprite[i].corner[0][0], Picture_GetY(sprite[i].corner[0][1]));
             packet += 2;
             packet[0] = SPRITE_UV(uv[1], half);
-            packet[1] = SPRITE_XY(sprite[i].corner[1][0], func_00277E68(sprite[i].corner[1][1]));
+            packet[1] = SPRITE_XY(sprite[i].corner[1][0], Picture_GetY(sprite[i].corner[1][1]));
             packet += 2;
             packet[0] = SPRITE_UV(uv[2], half);
-            packet[1] = SPRITE_XY(sprite[i].corner[2][0], func_00277E68(sprite[i].corner[2][1]));
+            packet[1] = SPRITE_XY(sprite[i].corner[2][0], Picture_GetY(sprite[i].corner[2][1]));
             packet += 2;
             packet[0] = SPRITE_UV(uv[3], half);
-            packet[1] = SPRITE_XY(sprite[i].corner[3][0], func_00277E68(sprite[i].corner[3][1]));
+            packet[1] = SPRITE_XY(sprite[i].corner[3][0], Picture_GetY(sprite[i].corner[3][1]));
             packet += 2;
         }
     }
@@ -228,7 +228,7 @@ u64 *Sprite_Write(u64 *packet, SpriteTex *tex, Sprite *sprite, u8 isCentered, s3
             }
             for (j = 0; j < 4; j++) {
                 pos[j][0] = sprite[i].corner[j][0];
-                pos[j][1] = func_00277E68(sprite[i].corner[j][1]);
+                pos[j][1] = Picture_GetY(sprite[i].corner[j][1]);
             }
             D_00387E80.x0 = pos[0][0];
             D_00387E80.y0 = pos[0][1];
@@ -735,11 +735,11 @@ void Sprite_ClearAlpha(Sprite *sprite, u8 useCorners) {
         packet[0] = 0x4400000000008001;
         packet[1] = 0x5555;
         packet += 2;
-        packet[0] = SPRITE_XY(sprite->corner[0][0], func_00277E68(sprite->corner[0][1]));
-        packet[1] = SPRITE_XY(sprite->corner[1][0], func_00277E68(sprite->corner[1][1]));
+        packet[0] = SPRITE_XY(sprite->corner[0][0], Picture_GetY(sprite->corner[0][1]));
+        packet[1] = SPRITE_XY(sprite->corner[1][0], Picture_GetY(sprite->corner[1][1]));
         packet += 2;
-        packet[0] = SPRITE_XY(sprite->corner[2][0], func_00277E68(sprite->corner[2][1]));
-        packet[1] = SPRITE_XY(sprite->corner[3][0], func_00277E68(sprite->corner[3][1]));
+        packet[0] = SPRITE_XY(sprite->corner[2][0], Picture_GetY(sprite->corner[2][1]));
+        packet[1] = SPRITE_XY(sprite->corner[3][0], Picture_GetY(sprite->corner[3][1]));
         packet += 2;
     } else {
         packet[0] = 0x46;
@@ -748,8 +748,8 @@ void Sprite_ClearAlpha(Sprite *sprite, u8 useCorners) {
         packet[0] = 0x2400000000008001;
         packet[1] = 0x55;
         packet += 2;
-        packet[0] = ((u64)(sprite->rect.x0 + 0x700) << 4) | ((u64)((func_00277E68(sprite->rect.y0) << 4) + 0x7200) << 16);
-        packet[1] = ((u64)(sprite->rect.x1 + 0x700) << 4) | ((u64)((func_00277E68(sprite->rect.y1) << 4) + 0x7200) << 16);
+        packet[0] = ((u64)(sprite->rect.x0 + 0x700) << 4) | ((u64)((Picture_GetY(sprite->rect.y0) << 4) + 0x7200) << 16);
+        packet[1] = ((u64)(sprite->rect.x1 + 0x700) << 4) | ((u64)((Picture_GetY(sprite->rect.y1) << 4) + 0x7200) << 16);
         packet += 2;
     }
     VifList_End(packet);

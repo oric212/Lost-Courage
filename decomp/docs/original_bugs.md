@@ -168,3 +168,16 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** it waits for the last transfer only if `gDmaIsReady` is set, and that is set only inside of the same branch.
 - **Probably meant:** to set it after the first transfer.
 - **Effect:** the wait never runs.
+
+### A colour without its fourth value
+
+- **Where:** `Stage_GetColor`, `src/gfx/stage_info.c`.
+- **What it does:** it sets the fourth value only when there is no stage.
+- **Probably meant:** to set it in both cases.
+- **Effect:** none; nothing calls it.
+
+### A test that can not be true
+
+- **Where:** `StageSound_Update10`, `src/gfx/stage_sound.c`.
+- **What it does:** it tests bit 2 of the flags a second time, after it has already returned for it.
+- **Effect:** the part behind the second test never runs.

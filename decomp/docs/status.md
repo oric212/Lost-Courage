@@ -7,14 +7,14 @@ Written 2026-12-25. Rewrite this file when the state changes. `python scripts/pr
 | | Main executable | Overlay `DBZP.BIN` |
 | --- | --- | --- |
 | Rebuilt image | byte-identical | byte-identical |
-| Game code in C | 79.19 % | 0 % |
-| Functions that match | 5,662 | 0 |
-| Written, but not matching yet | 77 | 0 |
-| Not begun | about 1,290 | about 494 |
+| Game code in C | 80.77 % | 0 % |
+| Functions that match | 5,803 | 0 |
+| Written, but not matching yet | 79 | 0 |
+| Not begun | about 1,150 | about 494 |
 
 ## What is done
 
-Everything from 0x100258 to 0x25E2D0 is written in C, then the player of the menus' movies from 0x26BB48 to 0x2712B0, and memory card, memory and controllers from 0x288340 to 0x28C648:
+Everything from 0x100258 to 0x25E2D0 is written in C, then the player of the menus' movies and the drawing of the stage from 0x26BB48 to 0x278C80, and memory card, memory and controllers from 0x288340 to 0x28C648:
 
 - start-up, files, streamed sound
 - the frame of a battle: set-up, phases, menus, on-screen display
@@ -28,6 +28,7 @@ Everything from 0x100258 to 0x25E2D0 is written in C, then the player of the men
 - the screens around the story: choosing an item, the reward after a battle, saving, the windows over the map
 - the memory card, allocation, transfers and controllers
 - the cameras: recorded, shaken, moved with the pad, one or two views; the start of the fighters' models
+- the drawing of the stage: its file, zones, things that move or break, light and sounds; pictures on the screen
 - the player of the menus' moving pictures (converted Flash movies), and the change of the two frame buffers
 
 [text_map.md](text_map.md) lists every file with its address range.
@@ -36,7 +37,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Where to go on
 
-1. The rest of the main executable: 0x25E2D0 to 0x26BB48 (models), 0x2712B0 to 0x288340 (stage, drawing), 0x28C648 to 0x2B2388. Helpers are at work on it up to 0x29FEB0; their files that are not linked yet are not in the repository.
+1. The rest of the main executable: 0x25E2D0 to 0x26BB48 (models), 0x278C80 to 0x288340 (drawing), 0x28C648 to 0x2B2388. Helpers are at work on all of it; their files that are not linked yet are not in the repository.
 2. The functions that do not match, only with a new idea: [open_questions.md](open_questions.md).
 
 Not checked: the native build of `port/` has not been run from its new place. Its 434 Python tests pass there.

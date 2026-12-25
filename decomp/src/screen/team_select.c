@@ -98,7 +98,7 @@ extern s32 D_003876AC;
 void Bgm_Play(s32 id);
 s32 Bgm_FadeOut(void);
 void Adx_StopAll(void);
-void func_00277E70(ScreenTex *tex, s32 a, s32 b);
+void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
@@ -401,7 +401,7 @@ void TeamSelect_Draw(void) {
     s32 j;
     s32 rule;
 
-    func_00277E70(gTeamSelect->tex, 0, 0x80);
+    Picture_Draw(gTeamSelect->tex, 0, 0x80);
     movie = &gTeamSelect->movie[0];
     for (i = 0; i < BATTLE_SIDES; i++) {
         if ((gTeamSelect->flags & TEAM_PICTURE(i)) && !(gTeamSelect->flags & TEAM_HIDE(i))) {

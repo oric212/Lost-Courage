@@ -220,6 +220,7 @@ options:
     - config/symbols/mem.txt
     - config/symbols/spu_mem.txt
     - config/symbols/pad.txt
+    - config/symbols/picture.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -492,7 +493,19 @@ segments:
       - [0x16F180, c, gfx/movie_shape]
       - [0x16FBD0, c, gfx/movie_clip]
       - [0x170FF0, c, gfx/gfx_frame]
-      - [0x1712B0, asm, cod/1712B0]
+      - [0x1712B0, c, gfx/gfx_reg]
+      - [0x171F30, c, gfx/pack]
+      - [0x171FB0, c, gfx/stage]
+      - [0x1720D8, c, gfx/stage_item]
+      - [0x172C60, c, gfx/stage_file]
+      - [0x172E98, c, gfx/stage_zone]
+      - [0x173868, c, gfx/stage_load]
+      - [0x173A60, c, gfx/stage_obj]
+      - [0x174E48, c, gfx/stage_draw]
+      - [0x1762F0, c, gfx/stage_info]
+      - [0x176F80, c, gfx/stage_sound]
+      - [0x177E68, c, gfx/picture]
+      - [0x178C80, asm, cod/178C80]
       - [0x188340, c, sys/mc]
       - [0x18AFA0, c, sys/vif_list]
       - [0x18B290, c, sys/dma]
@@ -643,6 +656,10 @@ segments:
       - [0x2436D0, .data, battle/demo_shot]
       - [0x2438E0, .data, battle/fighter_step]
       - [0x244730, data, cod/244730]
+      - [0x244A10, .data, gfx/gfx_reg]
+      - [0x244A40, .data, gfx/stage_file]
+      - [0x244BA0, .data, gfx/stage_info]
+      - [0x244BD0, data, cod/244BD0]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -836,7 +853,14 @@ segments:
       - [0x276840, .rodata, gfx/movie_sprite]
       - [0x2768D8, .rodata, gfx/movie_draw]
       - [0x276908, .rodata, gfx/gfx_frame]
-      - [0x276948, rodata, cod/276948]
+      - [0x276948, .rodata, gfx/gfx_reg]
+      - [0x2769A8, rodata, cod/2769A8]
+      - [0x2769B0, .rodata, gfx/stage_file]
+      - [0x276A60, .rodata, gfx/stage_obj]
+      - [0x276A70, .rodata, gfx/stage_draw]
+      - [0x276B50, .rodata, gfx/stage_info]
+      - [0x276B60, .rodata, gfx/stage_sound]
+      - [0x276CA0, rodata, cod/276CA0]
       - [0x277420, .rodata, sys/mc]
       - [0x2776F0, rodata, cod/2776F0]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
@@ -1018,6 +1042,12 @@ segments:
       - [0x286E10, .lit4, battle/cam_shake]
       - [0x286E1C, .lit4, battle/free_cam]
       - [0x286E74, lit4, cod/286E74]
+      - [0x286FC0, .lit4, gfx/stage_item]
+      - [0x286FC8, .lit4, gfx/stage_file]
+      - [0x286FCC, .lit4, gfx/stage_obj]
+      - [0x287008, .lit4, gfx/stage_info]
+      - [0x28701C, .lit4, gfx/stage_sound]
+      - [0x287080, lit4, cod/287080]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1136,7 +1166,14 @@ segments:
       - [0x287A44, sdata, cod/287A44]
       - [0x287A48, .sdata, gfx/movie_keys]
       - [0x287A70, .sdata, gfx/movie_sprite]
-      - [0x287AB0, sdata, cod/287AB0]
+      - [0x287AB0, .sdata, gfx/stage]
+      - [0x287AB4, .sdata, gfx/stage_item]
+      - [0x287AB8, .sdata, gfx/stage_file]
+      - [0x287ABC, .sdata, gfx/stage_load]
+      - [0x287ABE, sdata, cod/287ABE]
+      - [0x287AC0, .sdata, gfx/stage_info]
+      - [0x287AC8, .sdata, gfx/stage_sound]
+      - [0x287ACC, sdata, cod/287ACC]
       - [0x287D20, .sdata, sys/mc]
       - [0x287D44, .sdata, sys/dma]
       - [0x287D48, .sdata, sys/mem]

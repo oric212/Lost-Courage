@@ -128,7 +128,7 @@ CharaEdit *gCharaEdit = NULL;
 extern s32 D_003876AC;
 
 s32 Voice_FadeOut(void);
-void func_00277E70(ScreenTex *tex, s32 a, s32 b);
+void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
@@ -568,7 +568,7 @@ void CharaEdit_Draw(void) {
     s32 j;
     s32 id;
 
-    func_00277E70(gCharaEdit->tex, 0, 0x80);
+    Picture_Draw(gCharaEdit->tex, 0, 0x80);
     movie = &gCharaEdit->movie[1];
     if (gCharaEdit->flags & EDIT_PICTURE) {
         gCharaEdit->alpha += 0.075f;

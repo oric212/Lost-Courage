@@ -126,7 +126,7 @@ void ScreenText_DrawLines(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arch
 s32 Voice_GetStat(void);
 void Voice_FadeOut(void);
 s32 Bgm_FadeOut(void);
-void func_00277E70(ScreenTex *tex, s32 a, s32 b);
+void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void SpuMem_Push(void);
@@ -367,7 +367,7 @@ void Shop_Draw(void) {
     s32 i;
     s32 j;
 
-    func_00277E70(gShop->tex[0], 0, 0x80);
+    Picture_Draw(gShop->tex[0], 0, 0x80);
     Movie_FindClip(&gShop->anim[1], "mc_textwindow", &ref);
     if (!(gShop->flags & SHOP_WIDE_TEXT)) {
         ScreenText_DrawLines(&gShop->anim[1], &ref, 0, 0, gShop->guideTexts, gShop->text, 0);

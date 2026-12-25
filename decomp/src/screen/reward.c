@@ -69,7 +69,7 @@ Reward *gReward = NULL;
 void Bgm_Play(s32 id);
 s32 Bgm_FadeOut(void);
 void Adx_StopAll(void);
-void func_00277E70(ScreenTex *tex, s32 a, s32 b);
+void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
@@ -278,7 +278,7 @@ void Reward_Draw(void) {
     s32 x = 0;
     s32 y = 0;
 
-    func_00277E70(gReward->tex, 0, 0x80);
+    Picture_Draw(gReward->tex, 0, 0x80);
     movie = &gReward->movie;
     if (gReward->flags & REWARD_HAS_ITEM) {
         for (i = 0; i < REWARD_ITEMS; i++) {

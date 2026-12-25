@@ -182,6 +182,7 @@ The same instructions, but two values have each other's register.
 - Exchanged saved registers around two arms that do the same: write the arms out twice (`Fighter_UpdateTouch`).
 - Two constants or addresses with the same number of uses and the same length of life get their registers in the order of the compiler's hash table, which depends on names and numbers: a tie. Look for a form that changes a length by one instruction. In `Reward_Draw` it was the position 0, 0 of the digits, kept in two variables `x` and `y`. The dump `.lreg` shows uses and lengths.
 - Such a tie also turns when the file's constants (`LC0`, `LC1` ...) get other numbers. Extra texts in front to reach this are no solution: they land in the image. A test over all open functions found none that depends on it.
+- A result stays apart from the parameter it is made of: a store that is overwritten, `alpha = 0; alpha = x * fade;` (`StageObj_GetAlpha`).
 
 ## Constants
 
@@ -229,6 +230,8 @@ Where a constant is loaded, and how often.
 - `li 1` in front of a branch: `x = 0; if (c) { x = 1; }` (`fighter_wish.c`).
 - Floats in `.sdata` that nothing reads, with the same values in `.lit4`: `const f32` globals (`body_sim.c`).
 - `x = v == 0.0f ? usual : v` instead of `if` / `else`: constant and value share a register, and 0 is loaded again for each test (`CharaModel_Setup`).
+- `fdiff.py` does not compare constants. The compiler cuts floats off: π as 0x40490FDA is `3.14159265f`, `3.1415925f` gives ...FD9; 2π is `6.2831853f`.
+- A constant is loaded anew behind a call: its first use overwrote its own variable, `max = 1500; max = radius + max` (`StageObj_Break`).
 
 ## Arithmetic
 
@@ -389,6 +392,8 @@ Order of arguments, prototypes, tail calls.
 - The order of arguments at a call changes when their assignments stand as statements before it (`func_0022A6D0`).
 - A sum whose result is not used keeps a last call from becoming a jump and changes the order (`Movie_Open`).
 - `slti $v1` where the original has `slti $v0`, just behind a call: the called function has no prototype in ours, so its unused result keeps `$v0`. `-Wimplicit` lists such calls (`TeamSelect_Draw`).
+- With ints and floats mixed, the order of the parameters in the prototype decides what lands in the delay slot (`Sim_Add`).
+- Values are not read again behind the call of a small function in the same file that touches no memory: it is `static` (`StageObj_GetFade`).
 
 ## Structures and the stack
 
@@ -417,6 +422,7 @@ Alignment, copies, frame size.
 - Local arrays in separate blocks do not share their place, so a frame that is too large can mean one array used for two purposes: the text in the last loop of `TeamSelect_Draw` stands in the array of clips.
 - Arrays in sibling blocks keep their places until the block around them ends; another pair of braces around a group gives them back (`Shop_Draw`).
 - `sw zero` for a `u8 digit[4]`: `memset(digit, 0, 4)`; `= { 0 }` gives a real call.
+- Variables of sibling blocks share their place on the stack only if each block is its own `{ }` inside the branch (`StageSound_Update10`).
 
 ## Order of instructions
 

@@ -1,0 +1,10 @@
+// src/gfx/picture.c: pictures of the whole screen and lists of flat sprites. The names say what the code does.
+Picture_GetY = 0x00277E68; // type:func // guess
+Picture_Draw = 0x00277E70; // type:func // guess
+Picture_DrawColor = 0x00278088; // type:func // guess
+Picture_DrawAt = 0x002782B8; // type:func // guess
+PicSprite_Write = 0x002784E0; // type:func // guess
+PicSprite_WriteAt = 0x002786A0; // type:func // guess
+PicSprite_Draw = 0x002788A0; // type:func // guess
+PicSprite_DrawAt = 0x00278958; // type:func // guess
+PicSprite_DrawTex = 0x00278A40; // type:func // guess

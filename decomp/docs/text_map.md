@@ -351,6 +351,23 @@ Converted Flash movies. The borders between the movie files are guesses.
 | 0x26FBD0 | 0x270FF0 | `src/gfx/movie_clip.c` (clips found by their name) |
 | 0x270FF0 | 0x2712B0 | `src/gfx/gfx_frame.c` (start of the graphics chip, change of the two frame buffers) |
 
+### Drawing of the stage
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x2712B0 | 0x271F30 | `src/gfx/gfx_reg.c` (single settings of the graphics chip, clearing) |
+| 0x271F30 | 0x271FB0 | `src/gfx/pack.c` (files of several parts) |
+| 0x271FB0 | 0x2720D8 | `src/gfx/stage.c` (begin and end) |
+| 0x2720D8 | 0x272C60 | `src/gfx/stage_item.c` (things with a model that moves) |
+| 0x272C60 | 0x272E98 | `src/gfx/stage_file.c` (which file, places of the camera) |
+| 0x272E98 | 0x273868 | `src/gfx/stage_zone.c` (zones, size, what is seen) |
+| 0x273868 | 0x273A60 | `src/gfx/stage_load.c` |
+| 0x273A60 | 0x274E48 | `src/gfx/stage_obj.c` (things that can be broken) |
+| 0x274E48 | 0x2762F0 | `src/gfx/stage_draw.c` (start is a guess: its first function can also end `stage_obj.c`) |
+| 0x2762F0 | 0x276F80 | `src/gfx/stage_info.c` (light, colours and other values) |
+| 0x276F80 | 0x277E68 | `src/gfx/stage_sound.c` |
+| 0x277E68 | 0x278C80 | `src/gfx/picture.c` (pictures and rectangles on the screen) |
+
 ### Memory card, memory and controllers
 
 | Start | End | File |

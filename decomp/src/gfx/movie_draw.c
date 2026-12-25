@@ -8,7 +8,7 @@
 #define PIC_BLOCK 0x3000 /* where the picture is put in the chip's memory */
 
 void GsReg_FlushTex(void); /* sends a TEXFLUSH */
-s32 func_00277E68(s32 y);
+s32 Picture_GetY(s32 y);
 void VifList_Add(void *packet, s32 size);
 void VifList_AddRef(void *data, s32 size);
 u64 *VifList_Begin(void); /* the place for the next packet */
@@ -65,16 +65,16 @@ u64 *MovieQuad_Write(u64 *pkt, MovieQuad *quad, u64 tex0) {
         rect.bottom = quad->rect.top;
     }
     pkt[0] = GS_UV(rect.left << 4, rect.top << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[0].x), GS_Y(func_00277E68(quad->corner[0].y)), 0);
+    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[0].x), GS_Y(Picture_GetY(quad->corner[0].y)), 0);
     pkt += 2;
     pkt[0] = GS_UV(rect.right << 4, rect.top << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[1].x), GS_Y(func_00277E68(quad->corner[1].y)), 0);
+    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[1].x), GS_Y(Picture_GetY(quad->corner[1].y)), 0);
     pkt += 2;
     pkt[0] = GS_UV(rect.left << 4, rect.bottom << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[2].x), GS_Y(func_00277E68(quad->corner[2].y)), 0);
+    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[2].x), GS_Y(Picture_GetY(quad->corner[2].y)), 0);
     pkt += 2;
     pkt[0] = GS_UV(rect.right << 4, rect.bottom << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[3].x), GS_Y(func_00277E68(quad->corner[3].y)), 0);
+    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[3].x), GS_Y(Picture_GetY(quad->corner[3].y)), 0);
     pkt += 2;
     return pkt;
 }

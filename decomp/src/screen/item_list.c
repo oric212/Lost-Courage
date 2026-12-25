@@ -71,7 +71,7 @@ ItemList *gItemList = NULL;
 
 extern s32 D_003876AC;
 
-void func_00277E70(ScreenTex *tex, s32 a, s32 b);
+void Picture_Draw(ScreenTex *tex, s32 a, s32 b);
 void VifList_Send(void);
 void VifList_Reset(void);
 void Pad_Update(void);
@@ -196,7 +196,7 @@ void ItemList_Draw(void) {
     s32 i;
     s32 j;
 
-    func_00277E70(gItemList->tex, 0, 0x80);
+    Picture_Draw(gItemList->tex, 0, 0x80);
     movie = &gItemList->movie[0];
     if (!IS_CHOICE) {
         rect.top = 0x40;
