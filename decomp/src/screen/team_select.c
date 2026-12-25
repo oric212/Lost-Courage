@@ -104,7 +104,7 @@ void VifList_Reset(void);
 void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define FACE_TEX(id) ((ScreenTex *)ARCHIVE_PART(gTeamSelect->faces, (id) + 1))
@@ -347,11 +347,11 @@ void TeamSelect_Init(void) {
     gTeamSelect->portrait[1] = Mem_Alloc(0x20560);
     gTeamSelect->loadState = LOAD_DONE;
     gTeamSelect->flags |= TEAM_CHANGED(1);
-    gTeamSelect->own = func_002AD4E0();
-    gTeamSelect->enemies = func_002AD588();
-    gTeamSelect->choiceNum = func_002AD540();
-    gTeamSelect->num[0] = func_002AD630()->num;
-    gTeamSelect->num[1] = func_002AD5E8();
+    gTeamSelect->own = StoryTeam_GetOwn();
+    gTeamSelect->enemies = StoryTeam_GetEnemy();
+    gTeamSelect->choiceNum = StoryTeam_CountOwn();
+    gTeamSelect->num[0] = StoryTeam_GetRule()->num;
+    gTeamSelect->num[1] = StoryTeam_CountEnemy();
     for (i = 0; i < TEAM_MAX; i++) {
         TeamSelect_ClearMember(i);
     }
@@ -518,7 +518,7 @@ void TeamSelect_Draw(void) {
     Movie_SetClipClut(movie, &ref, 1);
     Movie_FindClip(movie, "mc_confirmation_csr", &ref);
     Movie_SetClipPos(movie, &ref, 0, gTeamSelect->confirm * 32);
-    rule = func_002AD630()->rule;
+    rule = StoryTeam_GetRule()->rule;
     for (i = 0; i < 2; i++) {
         func_00325830((char *)number, "mc_dummy_rule_title%d", i + 1);
         Movie_FindClip(movie, (char *)number, &ref);
@@ -783,7 +783,7 @@ s32 TeamSelect_Run(void) {
         ScreenFade_Update();
         TeamSelect_Step();
         TeamSelect_Draw();
-        func_002A0800();
+        Text_Draw();
         ScreenFade_Draw();
         Gfx_WaitVsync();
         if (gTeamSelect->flags & TEAM_EDIT) {
@@ -837,7 +837,7 @@ s32 TeamSelect_Run(void) {
                                  info[gTeamSelect->team[i][j].id].unk4);
             }
         }
-        rule = func_002AD630();
+        rule = StoryTeam_GetRule();
         Battle_SetSetup(1, rule->bgm, rule->unk8, 0, rule->rule, rule->unk0);
         gGameWork->unk2C.unk10 = gTeamSelect->level[1];
     }

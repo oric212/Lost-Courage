@@ -50,11 +50,11 @@ typedef struct {
 #define FADE_STEP 0.075f
 #define VOICE_IS_OVER 5
 
-extern u32 *D_004213AC;
+extern u32 *gStoryFile;
 
 SceneIntro *gSceneIntro = NULL;
 
-void func_002A0800(void);
+void Text_Draw(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e);
 s32 Bgm_FadeOut(void);
@@ -269,7 +269,7 @@ void SceneIntro_Init(s32 part) {
 
     gSceneIntro = Mem_Alloc(sizeof(SceneIntro));
     memset(gSceneIntro, 0, sizeof(SceneIntro));
-    gSceneIntro->file = ARCHIVE_PART(D_004213AC, part);
+    gSceneIntro->file = ARCHIVE_PART(gStoryFile, part);
     gSceneIntro->archive = func_002B24C8(gSceneIntro->file, NULL, 0);
     for (i = 0; i < TEXTS; i++) {
         s32 texPart[TEXTS] = { 3, 4, 5, 7, 6 };
@@ -456,7 +456,7 @@ s32 SceneIntro_Run(s32 part) {
         ScreenFade_Update();
         SceneIntro_Step();
         SceneIntro_Draw();
-        func_002A0800();
+        Text_Draw();
         ScreenFade_Draw();
         Gfx_WaitVsync();
         if (ScreenFade_IsInOver() && !(Movie_GetFlags(&gSceneIntro->movie[1]) & 1)) {

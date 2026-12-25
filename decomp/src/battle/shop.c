@@ -137,7 +137,7 @@ void Sound_LoadBank(s32 a, s32 b);
 void Sound_FreeBank(void);
 void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                 /* and money */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void func_00298130(s32 a, s32 b);
@@ -1315,7 +1315,7 @@ s32 Shop_Run(void) {
             Shop_StepScene(&isOpen);
         }
         Shop_Draw();
-        func_002A0800();
+        Text_Draw();
         Movie_Draw(&gShop->anim[3]);
         ItemText_Draw(CHOSEN);
         ScreenFade_Draw();

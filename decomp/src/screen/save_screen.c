@@ -86,12 +86,12 @@ void VifList_Reset(void);
 void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_0024B468(s32 story); /* the number of chapters in front of a story */
 
 char *strcpy(char *dst, const char *src);
 
-extern SaveStory D_003B2600; /* the story as it goes on (guess) */
+extern SaveStory gStory; /* the story as it goes on (guess) */
 
 #define SE_OK 1
 #define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
@@ -111,15 +111,15 @@ void SaveScreen_Init(void) {
     YesNo_Init(ARCHIVE_PART(gSaveScreen->archive, 1), gSaveScreen->texts);
     gSaveScreen->state = SAVE_START;
     gSaveScreen->message = -1;
-    gSaveData->story.story = D_003B2600.story;
-    gSaveData->story.chapter = D_003B2600.chapter;
-    gSaveData->story.data = D_003B2600.data;
-    for (i = gGameWork->unk2C.chapter; i < D_003B2600.chapter; i++) {
+    gSaveData->story.story = gStory.story;
+    gSaveData->story.chapter = gStory.chapter;
+    gSaveData->story.data = gStory.data;
+    for (i = gGameWork->unk2C.chapter; i < gStory.chapter; i++) {
         if (gSaveData->cleared[func_0024B468(gGameWork->unk2C.story) + i] < gGameWork->unk2C.unkC + 1) {
             gSaveData->cleared[func_0024B468(gGameWork->unk2C.story) + i] = gGameWork->unk2C.unkC + 1;
         }
     }
-    gGameWork->unk2C.chapter = D_003B2600.chapter;
+    gGameWork->unk2C.chapter = gStory.chapter;
     gSaveScreen->save.icon[0] = ARCHIVE_PART(gSaveScreen->archive, 3);
     gSaveScreen->save.iconSize[0] = SAVE_ICON_SIZE;
     strcpy(gSaveScreen->save.title, SAVE_TITLE);
@@ -486,7 +486,7 @@ s32 SaveScreen_Run(void) {
         Pad_Update();
         Sound_Update();
         ScreenFade_Update();
-        func_002A0800();
+        Text_Draw();
         SaveScreen_Step();
         ScreenFade_Draw();
         Gfx_WaitVsync();

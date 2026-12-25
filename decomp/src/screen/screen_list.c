@@ -28,18 +28,18 @@ void Bgm_UpdateVolume(void);
 s32 rand(void);
 void Sound_SetStereo(s32 isStereo);
 
-s32 func_002A0D58(u32 *text);                      /* its width */
-s32 func_002A0EA8(u32 *text);                      /* its lines */
-void func_002A0F68(s32 x, s32 y, u32 *text);
-void func_002A1098(s32 x, s32 y, s32 a, s32 b);
-void func_002A1340(void);
-void func_002A13E8(void);
-void func_002A14D0(f32 x, f32 y);
-void func_002A1590(s32 align);
-void func_002A15D0(s32 a);
-void func_002A15F0(u32 color);
-void func_002A1610(s32 x, s32 y);
-void func_002A1648(u8 r, u8 g, u8 b, u8 a);
+s32 Text_GetWidth(u32 *text);                      /* its width */
+s32 Text_CountLines(u32 *text);                      /* its lines */
+void Text_PrintAt(s32 x, s32 y, u32 *text);
+void Text_PrintNumberAt(s32 x, s32 y, s32 a, s32 b);
+void Text_PushStyle(void);
+void Text_PopStyle(void);
+void Text_SetScaleXY(f32 x, f32 y);
+void Text_SetAlign(s32 align);
+void Text_SetEdge(s32 a);
+void Text_SetEdgeColor(u32 color);
+void Text_SetEdgeSize(s32 x, s32 y);
+void Text_SetColorRgba(u8 r, u8 g, u8 b, u8 a);
 
 #define CHARA_INFO ((CharaInfo *)gBattle->files.unk4)
 
@@ -462,14 +462,14 @@ void ScreenText_DrawNumber(Movie *anim, MovieRef *part, s32 dx, s32 dy, s32 numb
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    func_002A1340();
-    func_002A1590(align);
-    func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
-    func_002A1098(x + dx, y + dy, number, 0);
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetColorRgba(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PrintNumberAt(x + dx, y + dy, number, 0);
+    Text_PopStyle();
 }
 
 /* Draws a text of an archive at a part of an animation, pressed together if it is too wide. */
@@ -486,25 +486,25 @@ void ScreenText_DrawFit225(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arc
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    width = func_002A0D58(ARCHIVE_PART(archive, idx + 1));
+    width = Text_GetWidth(ARCHIVE_PART(archive, idx + 1));
     if (width > max) {
         scale = (f32)max / (f32)width;
     } else {
         scale = 1.0f;
     }
-    func_002A1340();
-    func_002A1590(align);
-    func_002A14D0(scale, 1.0f);
-    func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetScaleXY(scale, 1.0f);
+    Text_SetColorRgba(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
     if (align == 2) {
-        func_002A0F68(x + dx + 246, y + dy, ARCHIVE_PART(archive, idx + 1));
+        Text_PrintAt(x + dx + 246, y + dy, ARCHIVE_PART(archive, idx + 1));
     } else {
-        func_002A0F68(x + dx + 10, y + dy, ARCHIVE_PART(archive, idx + 1));
+        Text_PrintAt(x + dx + 10, y + dy, ARCHIVE_PART(archive, idx + 1));
     }
-    func_002A13E8();
+    Text_PopStyle();
 }
 
 /* The same in yellow, a little smaller. */
@@ -521,25 +521,25 @@ void ScreenText_DrawFit212(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arc
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    width = func_002A0D58(ARCHIVE_PART(archive, idx + 1));
+    width = Text_GetWidth(ARCHIVE_PART(archive, idx + 1));
     if (width > max) {
         scale = (f32)max / (f32)width;
     } else {
         scale = 1.0f;
     }
-    func_002A1340();
-    func_002A1590(align);
-    func_002A14D0(scale, 1.0f);
-    func_002A1648(0xFF, 0xFF, 0, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetScaleXY(scale, 1.0f);
+    Text_SetColorRgba(0xFF, 0xFF, 0, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
     if (align == 2) {
-        func_002A0F68(x + dx + 248, y + dy + 1, ARCHIVE_PART(archive, idx + 1));
+        Text_PrintAt(x + dx + 248, y + dy + 1, ARCHIVE_PART(archive, idx + 1));
     } else {
-        func_002A0F68(x + dx + 10, y + dy + 1, ARCHIVE_PART(archive, idx + 1));
+        Text_PrintAt(x + dx + 10, y + dy + 1, ARCHIVE_PART(archive, idx + 1));
     }
-    func_002A13E8();
+    Text_PopStyle();
 }
 
 /* Draws a text of up to four lines in the middle of a window. */
@@ -558,7 +558,7 @@ void ScreenText_DrawLines(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arch
     } else {
         x += 128;
     }
-    switch (func_002A0EA8(ARCHIVE_PART(archive, idx + 1))) {
+    switch (Text_CountLines(ARCHIVE_PART(archive, idx + 1))) {
     case 1:
         y += 36;
         break;
@@ -572,13 +572,13 @@ void ScreenText_DrawLines(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arch
         y += 6;
         break;
     }
-    func_002A1340();
-    func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
-    func_002A0F68(x + dx, y + dy, ARCHIVE_PART(archive, idx + 1));
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetColorRgba(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PrintAt(x + dx, y + dy, ARCHIVE_PART(archive, idx + 1));
+    Text_PopStyle();
 }
 
 void ScreenText_DrawFit(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, s32 max) {
@@ -593,21 +593,21 @@ void ScreenText_DrawFit(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archiv
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    width = func_002A0D58(ARCHIVE_PART(archive, idx));
+    width = Text_GetWidth(ARCHIVE_PART(archive, idx));
     if (width > max) {
         scale = (f32)max / (f32)width;
     } else {
         scale = 1.0f;
     }
-    func_002A1340();
-    func_002A1590(align);
-    func_002A14D0(scale, 1.0f);
-    func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
-    func_002A0F68(x + dx, y + dy, ARCHIVE_PART(archive, idx));
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetScaleXY(scale, 1.0f);
+    Text_SetColorRgba(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PrintAt(x + dx, y + dy, ARCHIVE_PART(archive, idx));
+    Text_PopStyle();
 }
 
 /* Colours: red, green, blue, alpha from the highest byte down. */
@@ -623,21 +623,21 @@ void ScreenText_DrawFitColor(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *a
     }
     Movie_GetClipPos(anim, part, &pos[0], &pos[1]);
     alpha = Movie_GetClipAlpha(anim, part);
-    width = func_002A0D58(ARCHIVE_PART(archive, idx));
+    width = Text_GetWidth(ARCHIVE_PART(archive, idx));
     if (width > max) {
         scale = (f32)max / (f32)width;
     } else {
         scale = 1.0f;
     }
-    func_002A1340();
-    func_002A1590(align);
-    func_002A14D0(scale, 1.0f);
-    func_002A1648(color >> 24, color >> 16, color >> 8, (s32)((color & 0xFF) * alpha));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0((shadow >> 24) | (((shadow >> 16) & 0xFF) << 8) | (((shadow >> 8) & 0xFF) << 16) | ((s32)((shadow & 0xFF) * alpha) << 24));
-    func_002A0F68(pos[0] + dx, pos[1] + dy, ARCHIVE_PART(archive, idx));
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetScaleXY(scale, 1.0f);
+    Text_SetColorRgba(color >> 24, color >> 16, color >> 8, (s32)((color & 0xFF) * alpha));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor((shadow >> 24) | (((shadow >> 16) & 0xFF) << 8) | (((shadow >> 8) & 0xFF) << 16) | ((s32)((shadow & 0xFF) * alpha) << 24));
+    Text_PrintAt(pos[0] + dx, pos[1] + dy, ARCHIVE_PART(archive, idx));
+    Text_PopStyle();
 }
 
 void ScreenText_Draw(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align) {
@@ -650,14 +650,14 @@ void ScreenText_Draw(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, 
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    func_002A1340();
-    func_002A1590(align);
-    func_002A1648(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020);
-    func_002A0F68(x + dx, y + dy, ARCHIVE_PART(archive, idx));
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetColorRgba(0xFF, 0xFF, 0xFF, (s32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020);
+    Text_PrintAt(x + dx, y + dy, ARCHIVE_PART(archive, idx));
+    Text_PopStyle();
 }
 
 void ScreenText_DrawColor(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *archive, s32 idx, s32 align, u32 color,
@@ -671,14 +671,14 @@ void ScreenText_DrawColor(Movie *anim, MovieRef *part, s32 dx, s32 dy, u32 *arch
     }
     Movie_GetClipPos(anim, part, &x, &y);
     alpha = Movie_GetClipAlpha(anim, part);
-    func_002A1340();
-    func_002A1590(align);
-    func_002A1648(color >> 24, color >> 16, color >> 8, (s32)((color & 0xFF) * alpha));
-    func_002A15D0(2);
-    func_002A1610(1, 2);
-    func_002A15F0((shadow >> 24) | (((shadow >> 16) & 0xFF) << 8) | (((shadow >> 8) & 0xFF) << 16) | ((s32)((shadow & 0xFF) * alpha) << 24));
-    func_002A0F68(x + dx, y + dy, ARCHIVE_PART(archive, idx));
-    func_002A13E8();
+    Text_PushStyle();
+    Text_SetAlign(align);
+    Text_SetColorRgba(color >> 24, color >> 16, color >> 8, (s32)((color & 0xFF) * alpha));
+    Text_SetEdge(2);
+    Text_SetEdgeSize(1, 2);
+    Text_SetEdgeColor((shadow >> 24) | (((shadow >> 16) & 0xFF) << 8) | (((shadow >> 8) & 0xFF) << 16) | ((s32)((shadow & 0xFF) * alpha) << 24));
+    Text_PrintAt(x + dx, y + dy, ARCHIVE_PART(archive, idx));
+    Text_PopStyle();
 }
 
 /* The digits of a number, blanks in front. */

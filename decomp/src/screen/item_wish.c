@@ -42,7 +42,7 @@ ItemWish *gItemWish = NULL;
 
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define SE_MOVE 0
@@ -147,14 +147,14 @@ void ItemWish_Draw(void) {
         Movie_ChangeClip(movie, &ref, MOVIE_CLIP_HIDE);
     }
     Movie_Draw(&gItemWish->movie);
-    func_002A0800();
+    Text_Draw();
     if (gItemWish->flags & WISH_SHOWN) {
         s32 idx;
 
         ItemText_Step();
         idx = gItemWish->flags & WISH_ASK ? gItemWish->cursor : gItemWish->shown;
         ItemText_Draw(gItemWish->id[idx]);
-        func_002A0800();
+        Text_Draw();
     }
 }
 

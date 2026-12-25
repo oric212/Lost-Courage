@@ -80,7 +80,7 @@ struct {
 
 s32 Curtain_IsOn(s32 a);
 void Curtain_Start(s32 a, s32 b, f32 c);
-s32 func_002A8678(void);
+s32 TaskQueue_Update(void);
 s64 func_00339410(void);
 
 void Loading_Throw(s32 player, s32 mark) {
@@ -442,7 +442,7 @@ void Loading_RunSequence(void) {
         s32 isBusy;
 
         Gfx_ShowFrame();
-        isBusy = func_002A8678();
+        isBusy = TaskQueue_Update();
         VifList_Send();
         Pad_Update();
         Loading_Step();

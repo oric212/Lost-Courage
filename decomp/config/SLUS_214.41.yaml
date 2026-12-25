@@ -274,6 +274,14 @@ options:
     - config/symbols/ripple.txt
     - config/symbols/gsc_arg.txt
     - config/symbols/depth_draw.txt
+    - config/symbols/text.txt
+    - config/symbols/pad_missing.txt
+    - config/symbols/text_icon.txt
+    - config/symbols/demo.txt
+    - config/symbols/demo_cmd.txt
+    - config/symbols/task_queue.txt
+    - config/symbols/story_state.txt
+    - config/symbols/story.txt
     - config/symbols/lib_math.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/undefined_funcs_auto.txt
@@ -538,7 +546,14 @@ segments:
       - [0x15E2D0, c, battle/chara_pose]
       - [0x161060, c, battle/scene_model]
       - [0x1625D0, c, battle/chara_glow]
-      - [0x1634F0, asm, cod/1634F0]
+      - [0x1634F0, c, battle/chara_draw]
+      - [0x166938, c, battle/chara_face]
+      - [0x167818, c, battle/chara_reg]
+      - [0x1684D0, c, battle/chara_shadow]
+      - [0x1699C0, c, battle/chara_node]
+      - [0x16A220, c, battle/chara_sway]
+      - [0x16A3E0, c, battle/chara_limb]
+      - [0x16B030, c, battle/chara_chain_link]
       - [0x16BB48, c, gfx/chara_chain]
       - [0x16BD80, c, gfx/movie_keys]
       - [0x16C4F8, c, gfx/movie_layer]
@@ -606,7 +621,15 @@ segments:
       - [0x19E318, c, gfx/draw_prog]
       - [0x19F080, c, game/gsc]
       - [0x19FC58, c, sys/list]
-      - [0x19FEB0, asm, cod/19FEB0]
+      - [0x19FEB0, c, game/gsc_arg]
+      - [0x1A0610, c, gfx/text]
+      - [0x1A2AF0, c, screen/pad_missing]
+      - [0x1A2C98, c, gfx/text_icon]
+      - [0x1A3170, c, game/demo]
+      - [0x1A4EF8, c, game/demo_cmd]
+      - [0x1A85B0, c, game/task_queue]
+      - [0x1A89E8, c, game/story_state]
+      - [0x1A8D90, asm, cod/1A8D90]
       - [0x1B2388, asm, cod/1B2388] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
       - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
       # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
@@ -749,12 +772,18 @@ segments:
       - [0x243600, .data, battle/eft_demo]
       - [0x2436D0, .data, battle/demo_shot]
       - [0x2438E0, .data, battle/fighter_step]
-      - [0x244730, data, cod/244730]
+      - [0x244730, .data, battle/chara_draw]
+      - [0x244750, .data, battle/chara_face]
+      - [0x244A00, .data, battle/chara_limb]
       - [0x244A10, .data, gfx/gfx_reg]
       - [0x244A40, .data, gfx/stage_file]
       - [0x244BA0, .data, gfx/stage_info]
       - [0x244BD0, .data, screen/loading]
       - [0x244BE0, data, cod/244BE0]
+      - [0x244C70, .data, gfx/text_icon]
+      - [0x244C96, data, cod/244C96]
+      - [0x244C98, .data, game/demo_cmd]
+      - [0x244F30, data, cod/244F30]
       - [0x26C148, data, cod/26C148] # .eh_frame
       - [0x26C180, .rodata, main] # .rodata
       - [0x26C1A8, rodata, cod/26C1A8] # main's strings, with main in assembly until it matches
@@ -948,7 +977,13 @@ segments:
       - [0x2764F0, .rodata, battle/scene_model]
       - [0x276534, rodata, cod/276534]
       - [0x276540, .rodata, battle/chara_glow]
-      - [0x276590, rodata, cod/276590]
+      - [0x276590, .rodata, battle/chara_draw]
+      - [0x2765AC, rodata, cod/2765AC]
+      - [0x2765B0, .rodata, battle/chara_face]
+      - [0x27664C, rodata, cod/27664C]
+      - [0x276650, .rodata, battle/chara_reg]
+      - [0x276790, .rodata, battle/chara_shadow]
+      - [0x2767C0, .rodata, battle/chara_node]
       - [0x276808, .rodata, gfx/movie_keys]
       - [0x276838, rodata, cod/276838]
       - [0x276840, .rodata, gfx/movie_sprite]
@@ -972,6 +1007,11 @@ segments:
       - [0x27789B, rodata, cod/27789B]
       - [0x2778A0, .rodata, sys/mtx_stack]
       - [0x2778B8, rodata, cod/2778B8]
+      - [0x2778D0, .rodata, gfx/text]
+      - [0x277950, .rodata, game/demo]
+      - [0x277974, rodata, cod/277974]
+      - [0x277980, .rodata, game/demo_cmd]
+      - [0x2779D4, rodata, cod/2779D4]
       - [0x283E00, .lit4, battle/battle_state] # .lit4
       - [0x283E0C, .lit4, battle/menu_text]
       - [0x283E1C, .lit4, battle/battle_phase]
@@ -1152,7 +1192,11 @@ segments:
       - [0x286E1C, .lit4, battle/free_cam]
       - [0x286E74, .lit4, battle/chara_pose]
       - [0x286E98, .lit4, battle/scene_model]
-      - [0x286E9C, lit4, cod/286E9C]
+      - [0x286E9C, .lit4, battle/chara_draw]
+      - [0x286EC4, .lit4, battle/chara_shadow]
+      - [0x286EEC, .lit4, battle/chara_sway]
+      - [0x286EF0, .lit4, battle/chara_limb]
+      - [0x286F68, .lit4, battle/chara_chain_link]
       - [0x286FC0, .lit4, gfx/stage_item]
       - [0x286FC8, .lit4, gfx/stage_file]
       - [0x286FCC, .lit4, gfx/stage_obj]
@@ -1173,7 +1217,9 @@ segments:
       - [0x287224, .lit4, sys/quat]
       - [0x2872B4, .lit4, sys/timer]
       - [0x2872B8, .lit4, sys/mtx_stack]
-      - [0x2872BC, lit4, cod/2872BC]
+      - [0x2872BC, .lit4, game/demo]
+      - [0x2872C4, .lit4, game/demo_cmd]
+      - [0x2872DC, lit4, cod/2872DC]
       - [0x287680, .sdata, sys/file] # .sdata
       - [0x2876A0, .sdata, battle/battle_main]
       - [0x2876B0, .sdata, battle/battle_state]
@@ -1289,7 +1335,7 @@ segments:
       - [0x287A38, .sdata, battle/battle_view]
       - [0x287A3C, .sdata, battle/free_cam]
       - [0x287A40, .sdata, battle/chara_model]
-      - [0x287A44, sdata, cod/287A44]
+      - [0x287A44, .sdata, battle/chara_shadow]
       - [0x287A48, .sdata, gfx/movie_keys]
       - [0x287A70, .sdata, gfx/movie_sprite]
       - [0x287AB0, .sdata, gfx/stage]
@@ -1323,6 +1369,11 @@ segments:
       - [0x287DB4, sdata, cod/287DB4]
       - [0x287DB8, .sdata, game/gsc]
       - [0x287DD8, sdata, cod/287DD8]
+      - [0x287DF0, .sdata, gfx/text]
+      - [0x287DFD, sdata, cod/287DFD]
+      - [0x287E00, .sdata, gfx/text_icon]
+      - [0x287E04, .sdata, game/task_queue]
+      - [0x287E08, sdata, cod/287E08]
       - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
       - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
       - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss

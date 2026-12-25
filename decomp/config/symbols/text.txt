@@ -1,0 +1,125 @@
+// Texts in the game's own fonts.
+func_002A0610 = 0x002A0610; // type:func
+func_002A0618 = 0x002A0618; // type:func
+// 0x2A0630(a, max): takes two fonts (parts 1 and 2 of the battle's archive 0x542, checked against "Fnt4"), and memory for
+// `max` texts and two stacks; sets the usual style. 0x2A0780 frees it.
+Text_Init = 0x002A0630; // type:func // guess
+Text_Term = 0x002A0780; // type:func // guess
+// 0x2A0800, 0x2A0818(first): send the fonts, then the texts from that number on, and forget these.
+Text_Draw = 0x002A0800; // type:func // guess
+Text_DrawFrom = 0x002A0818; // type:func // guess
+Text_GetNum = 0x002A0C10; // type:func // guess
+// 0x2A0C18: the flag that 0x2A0818 tests.
+Text_SetShown = 0x002A0C18; // type:func // guess
+Text_IsShown = 0x002A0C30; // type:func // guess
+// 0x2A0C38, 0x2A0C40: the same value, the font's height; it moves on a line in 0x2A18F8.
+Text_GetFontHeight = 0x002A0C38; // type:func // guess
+Text_GetLineHeight = 0x002A0C40; // type:func // guess
+// 0x2A0C48(text, kind): the widest line. Kind 0: characters of 16 bits, 1: of 8 bits (0x2A1F30).
+Text_MeasureWidth = 0x002A0C48; // type:func // guess
+Text_GetWidth = 0x002A0D58; // type:func // guess
+Text_GetWidthAscii = 0x002A0D70; // type:func // guess
+// 0x2A0D88(text, kind): 1 + the characters \n and \r.
+Text_MeasureLines = 0x002A0D88; // type:func // guess
+Text_GetHeight = 0x002A0E08; // type:func // guess
+Text_GetHeightAscii = 0x002A0E78; // type:func // guess
+Text_CountLines = 0x002A0EA8; // type:func // guess
+Text_CountLinesAscii = 0x002A0EC0; // type:func // guess
+// 0x2A0ED8(value, digits, kind): at the running place, which moves on; 0x2A0F10(x, y, ...): at a given one. Kinds 0 to 4 are
+// a text, an 8-bit text, one character, one 8-bit character, a number (0x2A16F8).
+Text_AddHere = 0x002A0ED8; // type:func // guess
+Text_AddAt = 0x002A0F10; // type:func // guess
+Text_Print = 0x002A0F48; // type:func // guess
+Text_PrintAt = 0x002A0F68; // type:func // guess
+Text_PrintChar = 0x002A0F88; // type:func // guess
+Text_PrintCharAt = 0x002A0FA8; // type:func // guess
+Text_PrintAscii = 0x002A0FC8; // type:func // guess
+Text_PrintAsciiAt = 0x002A0FE8; // type:func // guess
+Text_PrintAsciiChar = 0x002A1008; // type:func // guess
+Text_PrintAsciiCharAt = 0x002A1030; // type:func // guess
+Text_PrintNumber = 0x002A1058; // type:func // guess
+Text_PrintNumberAt = 0x002A1098; // type:func // guess
+// The place: 0x38B900, copied, stored on a stack, read and written by field.
+Text_SetPosAll = 0x002A10F8; // type:func // guess
+Text_PushPos = 0x002A1128; // type:func // guess
+Text_PopPos = 0x002A1170; // type:func // guess
+Text_SetPos = 0x002A11B8; // type:func // guess
+Text_GetPos = 0x002A11E0; // type:func // guess
+Text_SetCur = 0x002A1200; // type:func // guess
+Text_GetCur = 0x002A1218; // type:func // guess
+Text_ResetCur = 0x002A1238; // type:func // guess
+Text_NewLine = 0x002A1258; // type:func // guess
+// The style: 0x38B910 (0x40 bytes), copied, stored on a stack, read and written by field.
+Text_SetStyle = 0x002A12B0; // type:func // guess
+Text_PushStyle = 0x002A1340; // type:func // guess
+Text_PopStyle = 0x002A13E8; // type:func // guess
+Text_SetColor = 0x002A1490; // type:func // guess
+Text_GetColor = 0x002A14A0; // type:func // guess
+Text_SetScale = 0x002A14B0; // type:func // guess
+Text_GetScale = 0x002A14C0; // type:func // guess
+Text_SetScaleXY = 0x002A14D0; // type:func // guess
+Text_GetScaleXY = 0x002A14E8; // type:func // guess
+Text_SetSpace = 0x002A1508; // type:func // guess
+Text_GetSpace = 0x002A1520; // type:func // guess
+Text_SetClip = 0x002A1540; // type:func // guess
+Text_GetClip = 0x002A1560; // type:func // guess
+Text_SetAlign = 0x002A1590; // type:func // guess
+Text_GetAlign = 0x002A15A0; // type:func // guess
+Text_SetMode = 0x002A15B0; // type:func // guess
+Text_GetMode = 0x002A15C0; // type:func // guess
+Text_SetEdge = 0x002A15D0; // type:func // guess
+Text_GetEdge = 0x002A15E0; // type:func // guess
+Text_SetEdgeColor = 0x002A15F0; // type:func // guess
+Text_GetEdgeColor = 0x002A1600; // type:func // guess
+Text_SetEdgeSize = 0x002A1610; // type:func // guess
+Text_GetEdgeSize = 0x002A1628; // type:func // guess
+Text_SetColorRgba = 0x002A1648; // type:func // guess
+Text_SetEdgeColorRgba = 0x002A1678; // type:func // guess
+Text_SetBeginFunc = 0x002A16A8; // type:func // guess
+Text_SetStepFunc = 0x002A16B8; // type:func // guess
+Text_SetFlags = 0x002A16C8; // type:func // guess
+Text_GetFlags = 0x002A16E8; // type:func // guess
+// 0x2A16F8(packet, entry): draws one entry. The others are its steps for one character and its width.
+TextEntry_Draw = 0x002A16F8; // type:func // guess
+TextEntry_DrawChar = 0x002A18F8; // type:func // guess
+TextEntry_AlignX = 0x002A1A08; // type:func // guess
+TextEntry_GetWidth = 0x002A1A88; // type:func // guess
+TextEntry_AddWidth = 0x002A1BC0; // type:func // guess
+TextEntry_MoveCur = 0x002A1C80; // type:func // guess
+TextEntry_MoveChar = 0x002A1DF8; // type:func // guess
+TextChar_GetSize = 0x002A1F08; // type:func // guess
+TextChar_Read = 0x002A1F30; // type:func // guess
+TextChar_IsLineEnd = 0x002A1F68; // type:func // guess
+// 0x2A1F90: how many digits a number has. 0x2A1FD8(n): 10 to the power of n - 1.
+Text_CountDigits = 0x002A1F90; // type:func // guess
+Text_GetPow10 = 0x002A1FD8; // type:func // guess
+// 0x2A2018(character, font out): looks through the 8 fonts, 0x2A20D0 through a sorted list.
+Font_FindGlyph = 0x002A2018; // type:func // guess
+Font_FindGlyphIn = 0x002A20D0; // type:func // guess
+// 0x2A2170: the next free entry. 0x2A21A8 fills it from the style.
+Text_Alloc = 0x002A2170; // type:func // guess
+Text_SetNum = 0x002A21A0; // type:func // guess
+Text_Add = 0x002A21A8; // type:func // guess
+Font_Set = 0x002A2358; // type:func // guess
+// 0x2A2420(packet, entry, x, y, character, color): two corners for each copy, first the edge, then the character.
+Glyph_Draw = 0x002A2420; // type:func // guess
+func_002A2AC8 = 0x002A2AC8; // type:func
+func_002A2AD0 = 0x002A2AD0; // type:func
+func_002A2AD8 = 0x002A2AD8; // type:func
+func_002A2AE0 = 0x002A2AE0; // type:func
+func_002A2AE8 = 0x002A2AE8; // type:func
+// Data: whether there are fonts, and whether texts are drawn.
+gTextIsReady = 0x00387DF0; // size:0x1 // guess
+gTextIsShown = 0x00387DF1; // size:0x1 // guess
+gFontSpace = 0x00387ED4; // size:0x4 // guess
+gFontHeight = 0x00387ED8; // size:0x4 // guess
+gFont = 0x00387EDC; // size:0x4 // guess
+gTextPosStack = 0x00387EE0; // size:0x4 // guess
+gTextStyleStack = 0x00387EE4; // size:0x4 // guess
+gTextEntry = 0x00387EE8; // size:0x4 // guess
+gTextPosNum = 0x00387EEC; // size:0x4 // guess
+gTextStyleNum = 0x00387EF0; // size:0x4 // guess
+gTextNum = 0x00387EF4; // size:0x4 // guess
+gTextMax = 0x00387EF8; // size:0x4 // guess
+gTextPos = 0x0038B900; // size:0x10 // guess
+gTextStyle = 0x0038B910; // size:0x40 // guess

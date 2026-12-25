@@ -39,16 +39,16 @@ typedef struct {
 
 YesNo *gYesNo = NULL;
 
-void func_002A0800(void);
-s32 func_002A0EA8(u32 *text);                 /* its lines */
-void func_002A0F68(s32 x, s32 y, u32 *text);  /* draws a text */
-void func_002A1340(void);                     /* keeps the settings (guess) */
-void func_002A13E8(void);                     /* and brings them back */
-void func_002A1590(s32 align);
-void func_002A15D0(s32 a);
-void func_002A15F0(u32 color);
-void func_002A1610(s32 x, s32 y);
-void func_002A1648(u8 r, u8 g, u8 b, u8 a);
+void Text_Draw(void);
+s32 Text_CountLines(u32 *text);                 /* its lines */
+void Text_PrintAt(s32 x, s32 y, u32 *text);  /* draws a text */
+void Text_PushStyle(void);                     /* keeps the settings (guess) */
+void Text_PopStyle(void);                     /* and brings them back */
+void Text_SetAlign(s32 align);
+void Text_SetEdge(s32 a);
+void Text_SetEdgeColor(u32 color);
+void Text_SetEdgeSize(s32 x, s32 y);
+void Text_SetColorRgba(u8 r, u8 g, u8 b, u8 a);
 
 #define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 #define SE_MOVE 0
@@ -91,14 +91,14 @@ void YesNo_Term(void) {
 }
 
 #define DRAW_TEXT()                                      \
-    func_002A1340();                                     \
-    func_002A1590(1);                                    \
-    func_002A1648(255, 255, 255, (s32)(alpha * 128.0f)); \
-    func_002A15D0(2);                                    \
-    func_002A1610(1, 2);                                 \
-    func_002A15F0(((s32)(alpha * 64.0f) << 24) | 0x202020); \
-    func_002A0F68(x, y, text);                           \
-    func_002A13E8()
+    Text_PushStyle();                                     \
+    Text_SetAlign(1);                                    \
+    Text_SetColorRgba(255, 255, 255, (s32)(alpha * 128.0f)); \
+    Text_SetEdge(2);                                    \
+    Text_SetEdgeSize(1, 2);                                 \
+    Text_SetEdgeColor(((s32)(alpha * 64.0f) << 24) | 0x202020); \
+    Text_PrintAt(x, y, text);                           \
+    Text_PopStyle()
 
 /* The message alone, in the middle of the window. */
 void YesNo_DrawMessage(void) {
@@ -123,7 +123,7 @@ void YesNo_DrawMessage(void) {
     Movie_GetClipPos(movie, &ref, &x, &y);
     alpha = Movie_GetClipAlpha(movie, &ref);
     text = ARCHIVE_PART(gYesNo->texts, gYesNo->message);
-    switch (func_002A0EA8(text)) {
+    switch (Text_CountLines(text)) {
         case 1:
             y += 36;
             break;
@@ -193,7 +193,7 @@ void YesNo_DrawSmallMessage(void) {
     Movie_GetClipPos(movie, &ref, &x, &y);
     alpha = Movie_GetClipAlpha(movie, &ref);
     text = ARCHIVE_PART(gYesNo->texts, gYesNo->message + 1);
-    switch (func_002A0EA8(text)) {
+    switch (Text_CountLines(text)) {
         case 1:
             y += 40;
             break;
@@ -280,7 +280,7 @@ void YesNo_Draw(s32 isDim) {
         YesNo_DrawMessage();
     }
     Movie_Draw(&gYesNo->movie);
-    func_002A0800();
+    Text_Draw();
 }
 
 void YesNo_Move(s32 isClosing) {

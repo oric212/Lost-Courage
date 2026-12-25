@@ -77,7 +77,7 @@ void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
 void SaveData_AddItem(s32 id, s32 max, s32 num);                  /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                                  /* and money */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define SE_OK 1
@@ -121,7 +121,7 @@ void Reward_Init(s32 *isWon, s32 kind) {
     gReward->items = (Item *)(ARCHIVE_PART(gReward->archive, 16) + 1);
     gReward->param = (ItemParam *)(ARCHIVE_PART(gReward->archive, 17) + 1);
     result = &gBattle->result;
-    rule = func_002AD630();
+    rule = StoryTeam_GetRule();
     if (result->flags & 1) {
         if (kind) {
             ScreenBgm_Play(10, -80);
@@ -220,8 +220,8 @@ void Reward_Init(s32 *isWon, s32 kind) {
     gReward->forms = ARCHIVE_PART(gReward->archive, 19);
     gReward->texts = ARCHIVE_PART(gReward->archive, 20);
     gReward->font = (MovieRect *)ARCHIVE_PART(gReward->archive, 11);
-    gReward->own = func_002AD4E0();
-    gReward->charaNum = func_002AD540();
+    gReward->own = StoryTeam_GetOwn();
+    gReward->charaNum = StoryTeam_CountOwn();
     Reward_SetFaces();
     for (i = 0; i < gReward->charaNum; i++) {
         s32 save = CharaList_FindChara(gReward->own[i].id, gReward->listNum, gReward->list, 1);
@@ -461,7 +461,7 @@ s32 Reward_Run(s32 kind) {
         ScreenFade_Update();
         Reward_Step();
         Reward_Draw();
-        func_002A0800();
+        Text_Draw();
         ScreenFade_Draw();
         Gfx_WaitVsync();
         if (ScreenFade_IsOut()) {

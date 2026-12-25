@@ -277,9 +277,19 @@ options:
     - config/symbols/ripple.txt
     - config/symbols/gsc_arg.txt
     - config/symbols/depth_draw.txt
+    - config/symbols/text.txt
+    - config/symbols/pad_missing.txt
+    - config/symbols/text_icon.txt
+    - config/symbols/demo.txt
+    - config/symbols/demo_cmd.txt
+    - config/symbols/task_queue.txt
+    - config/symbols/story_state.txt
+    - config/symbols/story.txt
     - config/symbols/lib_math.txt
     - config/symbols/menu_greeting.txt
+    - config/symbols/menu_overlay.txt
     - config/symbols/menu_scene_intro.txt
+    - config/symbols/menu_story_select.txt
     - config/symbols/gfx_sprite.txt
   undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
   undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
@@ -295,7 +305,7 @@ segments:
     subsegments:
       - [0x000000, asm, "000000"]
       - [0x068E08, c, menu/greeting]
-      - [0x0697D8, asm, "0697D8"]
+      - [0x0697D8, c, menu/story_select]
       - [0x06C9D8, c, menu/scene_intro]
       - [0x06E200, data, "06E200"] # 0x421300, behind the last function's return at 0x4212F8
 
@@ -406,10 +416,10 @@ segments:
     align: 4
     subsegments:
       - [0x07CC70, .data, menu/greeting]
-      - [0x07CC74, data, "07CC74"]
+      - [0x07CC74, .data, menu/story_select]
       - [0x07CC78, .data, menu/scene_intro]
       - [0x07CC80, rodata, "07CC80"] # table of GreetingMode_Run
       - [0x07CCF0, .rodata, menu/greeting]
-      - [0x07CD68, rodata, "07CD68"]
+      - [0x07CD68, .rodata, menu/story_select]
       - [0x07D3C0, .rodata, menu/scene_intro]
   - [0x07D48F]

@@ -248,3 +248,29 @@ Seen in the code, but it is not known whether the game can get there.
 - **What it does:** it compares the place of a colour, already multiplied by 4, with 255.
 - **Probably meant:** to compare the number of the colour.
 - **Effect:** the branch never runs.
+
+### The light of a fading fighter is not set
+
+- **Where:** `CharaDraw_SetLight`, `src/battle/chara_draw.c`.
+- **What it does:** one of its cases does not give `rate` a value when the flash is 0.
+- **Effect:** the result depends on what was in the register.
+
+### A test of the picture before
+
+- **Where:** `CharaFace_Step`, `src/battle/chara_face.c`.
+- **What it does:** the third test of its loop looks at `pics[i - 1].time` for a second time; the loop for the jaw runs with the number of the pictures over a table of 4 rows.
+- **Probably meant:** `pics[i].time`.
+- **Effect:** the test is never true.
+
+### Too little counted for the shadow
+
+- **Where:** `CharaShadow_GetSize`, `src/battle/chara_shadow.c`.
+- **What it does:** it counts 36 words for each triangle, 48 are written.
+- **Effect:** none, the memory is large enough.
+
+### One edge of a letter is tested with the wrong corner
+
+- **Where:** `Glyph_Draw`, `src/gfx/text.c`.
+- **What it does:** the last copy compares its upper left corner with the lower right border.
+- **Probably meant:** the lower right corner, as in the copies for the edge.
+- **Effect:** not visible.

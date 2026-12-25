@@ -45,13 +45,13 @@ typedef struct {
 #define SE_OK 1
 #define PLAY_SE(se) Sound_Play(0, se, 0x40, 0x40, 1)
 
-extern u32 *D_004213AC;
+extern u32 *gStoryFile;
 
 Greeting *gGreeting = NULL;
 
-s32 func_0041F880(s32 a);
+s32 StorySelect_Run(s32 a);
 s32 SceneIntro_Run(s32 part);
-void func_002A0800(void);
+void Text_Draw(void);
 void func_00298158(s32 a);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e);
@@ -69,9 +69,9 @@ s32 GreetingMode_Run(void) {
     s32 isDone = 0;
     s32 ret = 1;
 
-    if (D_004213AC == NULL) {
+    if (gStoryFile == NULL) {
         File_LoadStep(gGameWork->fileBase + 0xF, 0, 1);
-        while ((D_004213AC = (u32 *)File_LoadStep(0, 0, 0)) == NULL) {
+        while ((gStoryFile = (u32 *)File_LoadStep(0, 0, 0)) == NULL) {
         }
     }
     func_00298158(0);
@@ -87,7 +87,7 @@ s32 GreetingMode_Run(void) {
                 break;
             case PHASE_7:
                 Bgm_Play(0x3E1F);
-                if (func_0041F880(1)) {
+                if (StorySelect_Run(1)) {
                     Adx_StopAll();
                     if (gGameWork->flags & GAME_FLAG_200) {
                         isDone = 1;
@@ -117,8 +117,8 @@ s32 GreetingMode_Run(void) {
     }
     Sound_FreeBank();
     SpuMem_Pop();
-    Mem_Free(D_004213AC);
-    D_004213AC = NULL;
+    Mem_Free(gStoryFile);
+    gStoryFile = NULL;
     return ret;
 }
 #else
@@ -135,7 +135,7 @@ void Greeting_Init(s32 part) {
 
     gGreeting = Mem_Alloc(sizeof(Greeting));
     memset(gGreeting, 0, sizeof(Greeting));
-    gGreeting->file = ARCHIVE_PART(D_004213AC, part);
+    gGreeting->file = ARCHIVE_PART(gStoryFile, part);
     gGreeting->archive = func_002B24C8(gGreeting->file, NULL, 0);
     LOAD_TEX(2);
     gGreeting->font = tex;
@@ -260,7 +260,7 @@ s32 Greeting_Run(s32 part) {
         Greeting_Speak();
         Greeting_Step();
         Greeting_Draw();
-        func_002A0800();
+        Text_Draw();
         ScreenFade_Draw();
         Gfx_WaitVsync();
         if (ScreenFade_IsOut()) {

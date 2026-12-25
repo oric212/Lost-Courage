@@ -9,6 +9,6 @@ typedef void (*LoadingFunc)(void);
 
 void Loading_Run(void); /* loads what the functions below put into the file queue */
 void Loading_SetStep(u8 idx, LoadingFunc begin, LoadingFunc end);
-void Loading_RunSequence(void); /* until func_002A8678 is over */
+void Loading_RunSequence(void); /* until TaskQueue_Update is over */
 
 #endif

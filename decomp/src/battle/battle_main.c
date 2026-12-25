@@ -108,12 +108,12 @@ void Sound_FreeBank(void);
 void func_00298158(s32 a);
 void Loading_RunSequence(void);
 void func_002A0618(s32 a);
-void func_002A0800(void);
-void func_002A2AF0(void);
-void func_002A85B0(void);
-void func_002A85D0(void);
-void func_002A8648(void);
-void func_002A8678(void);
+void Text_Draw(void);
+void PadMissing_Draw(void);
+void TaskQueue_Clear(void);
+void TaskQueue_Init(void);
+void TaskQueue_Term(void);
+void TaskQueue_Update(void);
 
 BattleWork *gBattle = NULL;
 GameWork *gGameWork = NULL;
@@ -498,7 +498,7 @@ void Battle_Restart(void) {
         Mem_Free(work->unk2C);
         work->unk2C = NULL;
     }
-    func_002A85B0();
+    TaskQueue_Clear();
     for (i = 0; i < BATTLE_SIDES; i++) {
         /* The original shifts flags2 where a test of bit i was probably meant. */
         if ((gBattle->side + i)->chara != (gBattle->side + i)->charaLoaded || (*gCharaModels)[i].unkE5C != 0 ||
@@ -530,7 +530,7 @@ void Battle_Restart(void) {
     BattleState_Reset();
     DropItem_Reset();
     Sim_Reset();
-    func_002A85B0();
+    TaskQueue_Clear();
     Curtain_Reset();
     Battle_ResetFaces();
 }
@@ -555,7 +555,7 @@ void Battle_Begin(void) {
     memset(gBattle, 0, 0x70);
     Battle_FinishSetup();
     Sound_StopAll();
-    func_002A85B0();
+    TaskQueue_Clear();
     Battle_LoadSounds(gBattle->setup.stageLoaded, gBattle->side[0].charaLoaded, gBattle->side[1].charaLoaded);
     Battle_LoadAll();
     Loading_RunSequence();
@@ -672,8 +672,8 @@ s32 Battle_Draw(void) {
     if (BattleState_Next()) {
         return 1;
     }
-    func_002A0800();
-    func_002A2AF0();
+    Text_Draw();
+    PadMissing_Draw();
     func_00281360();
     return 0;
 }
@@ -711,8 +711,8 @@ s32 Battle_DrawSplit(void) {
     if (BattleState_Next()) {
         return 1;
     }
-    func_002A0800();
-    func_002A2AF0();
+    Text_Draw();
+    PadMissing_Draw();
     func_00281360();
     return 0;
 }
@@ -727,7 +727,7 @@ void Battle_Loop(void) {
             Battle_Retry();
         }
         Gfx_ShowFrame();
-        func_002A8678();
+        TaskQueue_Update();
         VifList_Send();
         Pad_Update();
         Sound_Update();
@@ -750,7 +750,7 @@ void Battle_LoopSplit(void) {
             Battle_Retry();
         }
         Gfx_ShowFrame();
-        func_002A8678();
+        TaskQueue_Update();
         VifList_Send();
         Pad_Update();
         Sound_Update();
@@ -770,7 +770,7 @@ void Battle_LoopSplit(void) {
 
 /* One battle from loading to the end; the set-up was filled in before. */
 s32 Battle_Main(void) {
-    func_002A85D0();
+    TaskQueue_Init();
     gBattle->flags &= ~0x8000;
     gBattle->flags &= ~0x100;
     gBattle->flags &= ~0x800;
@@ -793,6 +793,6 @@ s32 Battle_Main(void) {
     gBattle->flags &= ~BATTLE_FLAG_SPLIT;
     gBattle->flags2 &= ~1;
     gBattle->flags2 &= ~2;
-    func_002A8648();
+    TaskQueue_Term();
     return 1;
 }

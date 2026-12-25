@@ -45,7 +45,7 @@ PassView *gPassView = NULL;
 s32 func_00287B80(PassChara *param);
 s32 func_00287D38(PassItem *param);
 s8 *func_00287EE8(void);
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 void PassView_Init(void *file) {
@@ -238,7 +238,7 @@ void PassView_Draw(void) {
         }
     }
     Movie_Draw(&gPassView->anim[0]);
-    func_002A0800();
+    Text_Draw();
 }
 
 /* The save data has room for 84 characters, so the last number reads what follows them. */

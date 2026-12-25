@@ -29,7 +29,7 @@ typedef struct {
 
 ItemText *gItemText = NULL;
 
-void func_002A0800(void);
+void Text_Draw(void);
 
 void ItemText_Init(u32 *file) {
     s32 i;
@@ -82,7 +82,7 @@ void ItemText_Draw(s32 item) {
     ScreenText_DrawColor(&gItemText->movie[0], &ref, 0, 0, gItemText->text3, gItemText->item[item].text3 + 1, 0,
                          COLOR_NAME, 0x6040);
     Movie_Draw(&gItemText->movie[0]);
-    func_002A0800();
+    Text_Draw();
 }
 
 void ItemText_Open(s32 rate) {

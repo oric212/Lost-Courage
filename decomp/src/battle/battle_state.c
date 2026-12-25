@@ -102,11 +102,11 @@ void Curtain_StepLast(void);
 void Curtain_Start(s32 a, s32 b, f32 c);
 u32 Pad_GetMissing(void);
 void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
-void func_002A85B0(void);
-void func_002A85D0(void);
-void func_002A8648(void);
-void func_002A8678(void);
-void func_002A86E8(BattleTask *task, s32 (*func)(BattleTask *task), s32 a);
+void TaskQueue_Clear(void);
+void TaskQueue_Init(void);
+void TaskQueue_Term(void);
+void TaskQueue_Update(void);
+void TaskQueue_Add(BattleTask *task, s32 (*func)(BattleTask *task), s32 a);
 
 ModelTest *gModelTest = NULL;
 BattleState *gBattleState = NULL;
@@ -185,7 +185,7 @@ s32 ModelTest_Load(s32 fileId) {
     task.unkC = fileId;
     task.voiceFile = -1;
     task.faceFile = -1;
-    func_002A86E8(&task, ModelTestTask_Load, 0);
+    TaskQueue_Add(&task, ModelTestTask_Load, 0);
     return 0;
 }
 #else
@@ -219,8 +219,8 @@ void ModelTest_Init(void) {
     gBattle->flags &= ~0x400;
     gBattle->flags &= ~1;
     gBattle->flags &= ~2;
-    func_002A85D0();
-    func_002A85B0();
+    TaskQueue_Init();
+    TaskQueue_Clear();
     ModelLoad_Clear();
     CamAnim_Init();
     CharaWork_Init(2);
@@ -242,12 +242,12 @@ void ModelTest_Exit(void) {
     func_00280DE8();
     CharaWork_Term();
     ModelLoad_Term();
-    func_002A8648();
+    TaskQueue_Term();
     FreeCam_Term();
 }
 
 void ModelTest_Update(void) {
-    func_002A8678();
+    TaskQueue_Update();
 }
 
 /* Loads, shows and leaves one character. Returns 1 at the end. */

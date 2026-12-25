@@ -134,7 +134,7 @@ void VifList_Reset(void);
 void Pad_Update(void);
 void Sound_Update(void);
 void Sound_Play(s32 a, s32 se, s32 volume, s32 pan, s32 e); /* plays a sound */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 /* The window with a question (0x29BB88). */
@@ -1335,7 +1335,7 @@ s32 CharaEdit_Run(s32 idx) {
         ScreenFade_Update();
         CharaEdit_Step();
         CharaEdit_Draw();
-        func_002A0800();
+        Text_Draw();
         ItemText_Draw(EDIT_SLOT.id - 1);
         if (gGameWork->unk1C != SCREEN_KIND_37) {
             PassView_Draw();

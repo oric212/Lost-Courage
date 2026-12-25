@@ -34,85 +34,85 @@ s32 func_0020C468(s32 fighter);
 s32 func_0020C4C0(s32 fighter);
 s32 func_0020C518(s32 fighter);
 void GsReg_SetZbuf(s32 a, s32 b);
-void func_002A0818(s32 value);
-s32 func_002A0C10(void);
-s32 func_002A0C40(void);                               /* lines of the text (guess) */
-void func_002A0F68(s32 x, s32 y, void *text);          /* draws a text */
-void func_002A1340(void);                              /* keeps the settings (guess) */
-void func_002A13E8(void);                              /* gives them back (guess) */
-void func_002A14B0(f32 scale);
-void func_002A14D0(f32 x, f32 y);
-void func_002A1508(s32 a, s32 b);
-void func_002A1540(s32 x0, s32 y0, s32 x1, s32 y1);    /* cuts off what is outside */
-void func_002A1590(s32 align);
-void func_002A15B0(s32 a);
-void func_002A15D0(s32 a);
-void func_002A1648(u8 r, u8 g, u8 b, u8 a);            /* color */
-void func_002A1678(u8 r, u8 g, u8 b, u8 a);            /* color of the edge (guess) */
-void func_002A16A8(void *func);
-void func_002A16B8(void *func);
-void func_002A2E08(void *archive);
-void func_002A2E10(void);
-void func_002A2E40(void);
+void Text_DrawFrom(s32 value);
+s32 Text_GetNum(void);
+s32 Text_GetLineHeight(void);                               /* lines of the text (guess) */
+void Text_PrintAt(s32 x, s32 y, void *text);          /* draws a text */
+void Text_PushStyle(void);                              /* keeps the settings (guess) */
+void Text_PopStyle(void);                              /* gives them back (guess) */
+void Text_SetScale(f32 scale);
+void Text_SetScaleXY(f32 x, f32 y);
+void Text_SetSpace(s32 a, s32 b);
+void Text_SetClip(s32 x0, s32 y0, s32 x1, s32 y1);    /* cuts off what is outside */
+void Text_SetAlign(s32 align);
+void Text_SetMode(s32 a);
+void Text_SetEdge(s32 a);
+void Text_SetColorRgba(u8 r, u8 g, u8 b, u8 a);            /* color */
+void Text_SetEdgeColorRgba(u8 r, u8 g, u8 b, u8 a);            /* color of the edge (guess) */
+void Text_SetBeginFunc(void *func);
+void Text_SetStepFunc(void *func);
+void TextIcon_SetTex(void *archive);
+void TextIcon_Begin(void);
+void TextIcon_Step(void);
 
 void *Menu_DrawPicture4(void *pkt, s32 x0, s32 x1, s32 y, s32 unused) {
     s32 mode = gBattle->setup.unk10;
-    s32 lines = func_002A0C40();
+    s32 lines = Text_GetLineHeight();
 
-    func_002A1340();
-    func_002A15D0(2);
-    func_002A1508(1, 2);
+    Text_PushStyle();
+    Text_SetEdge(2);
+    Text_SetSpace(1, 2);
     pkt = Menu_DrawPart(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
-    func_002A14B0(1.2f);
-    func_002A1648(252, 245, 222, 128);
-    func_002A1678(135, 79, 20, 128);
-    func_002A0F68(x0 + 26, y + 2, Menu_GetPictureText(0, 0));
-    func_002A14B0(1.0f);
-    func_002A1648(255, 255, 255, 128);
-    func_002A1678(0, 16, 16, 64);
-    func_002A0F68(x0 + 32, y + 37, Menu_GetPictureText(0, mode + 1));
+    Text_SetScale(1.2f);
+    Text_SetColorRgba(252, 245, 222, 128);
+    Text_SetEdgeColorRgba(135, 79, 20, 128);
+    Text_PrintAt(x0 + 26, y + 2, Menu_GetPictureText(0, 0));
+    Text_SetScale(1.0f);
+    Text_SetColorRgba(255, 255, 255, 128);
+    Text_SetEdgeColorRgba(0, 16, 16, 64);
+    Text_PrintAt(x0 + 32, y + 37, Menu_GetPictureText(0, mode + 1));
     pkt = Menu_DrawPart(pkt, x0, y + lines * 4 + 42, x1 - x0, 32, 21, 0, 0);
-    func_002A14B0(1.2f);
-    func_002A1648(252, 245, 222, 128);
-    func_002A1678(135, 79, 20, 128);
-    func_002A0F68(x0 + 26, y + lines * 4 + 44, Menu_GetPictureText(1, 0));
-    func_002A14B0(1.0f);
-    func_002A1648(255, 255, 255, 128);
-    func_002A1678(0, 16, 16, 64);
-    func_002A0F68(x0 + 32, y + lines * 4 + 79, Menu_GetPictureText(1, mode + 1));
-    func_002A13E8();
+    Text_SetScale(1.2f);
+    Text_SetColorRgba(252, 245, 222, 128);
+    Text_SetEdgeColorRgba(135, 79, 20, 128);
+    Text_PrintAt(x0 + 26, y + lines * 4 + 44, Menu_GetPictureText(1, 0));
+    Text_SetScale(1.0f);
+    Text_SetColorRgba(255, 255, 255, 128);
+    Text_SetEdgeColorRgba(0, 16, 16, 64);
+    Text_PrintAt(x0 + 32, y + lines * 4 + 79, Menu_GetPictureText(1, mode + 1));
+    Text_PopStyle();
     return pkt;
 }
 
 void *Menu_DrawPicture5(void *pkt, s32 x0, s32 x1, s32 y, s32 unused) {
     s32 mode = gGameWork->unk478.unkC;
-    s32 lines = func_002A0C40();
+    s32 lines = Text_GetLineHeight();
 
-    func_002A1340();
-    func_002A15D0(2);
-    func_002A1508(1, 2);
+    Text_PushStyle();
+    Text_SetEdge(2);
+    Text_SetSpace(1, 2);
     pkt = Menu_DrawPart(pkt, x0, y, x1 - x0, 32, 20, 0, 0);
-    func_002A14B0(1.2f);
-    func_002A1648(252, 245, 222, 128);
-    func_002A1678(135, 79, 20, 128);
-    func_002A0F68(x0 + 26, y + 2, Menu_GetPictureText2(0, 0));
-    func_002A14B0(1.0f);
-    func_002A1648(255, 255, 255, 128);
-    func_002A1678(0, 16, 16, 64);
-    func_002A0F68(x0 + 12, y + 37, Menu_GetPictureText2(0, mode + 1));
+    Text_SetScale(1.2f);
+    Text_SetColorRgba(252, 245, 222, 128);
+    Text_SetEdgeColorRgba(135, 79, 20, 128);
+    Text_PrintAt(x0 + 26, y + 2, Menu_GetPictureText2(0, 0));
+    Text_SetScale(1.0f);
+    Text_SetColorRgba(255, 255, 255, 128);
+    Text_SetEdgeColorRgba(0, 16, 16, 64);
+    Text_PrintAt(x0 + 12, y + 37, Menu_GetPictureText2(0, mode + 1));
     pkt = Menu_DrawPart(pkt, x0, y + lines * 5 + 42, x1 - x0, 32, 21, 0, 0);
-    func_002A14B0(1.2f);
-    func_002A1648(252, 245, 222, 128);
-    func_002A1678(135, 79, 20, 128);
-    func_002A0F68(x0 + 26, y + lines * 5 + 44, Menu_GetPictureText2(1, 0));
-    func_002A14B0(1.0f);
-    func_002A2E08(gMenuWork->archive);
-    func_002A16A8(func_002A2E10);
-    func_002A16B8(func_002A2E40);
-    func_002A1648(255, 255, 255, 128);
-    func_002A1678(0, 16, 16, 64);
-    func_002A0F68(x0 + 12, y + lines * 5 + 79, Menu_GetPictureText2(1, mode + 1));
-    func_002A13E8();
+    Text_SetScale(1.2f);
+    Text_SetColorRgba(252, 245, 222, 128);
+    Text_SetEdgeColorRgba(135, 79, 20, 128);
+    Text_PrintAt(x0 + 26, y + lines * 5 + 44, Menu_GetPictureText2(1, 0));
+    Text_SetScale(1.0f);
+    TextIcon_SetTex(gMenuWork->archive);
+    Text_SetBeginFunc(TextIcon_Begin);
+    Text_SetStepFunc(TextIcon_Step);
+    Text_SetColorRgba(255, 255, 255, 128);
+    Text_SetEdgeColorRgba(0, 16, 16, 64);
+    Text_PrintAt(x0 + 12, y + lines * 5 + 79, Menu_GetPictureText2(1, mode + 1));
+    Text_PopStyle();
     return pkt;
 }
 
@@ -189,7 +189,7 @@ u64 *Menu_DrawPicture(u64 *pkt, s32 x, s32 y, s32 width, s32 height, s32 idx) {
 
 u64 *Menu_DrawPower(u64 *pkt, s32 x, s32 y, u16 kind) {
     s32 idx = 0;
-    s32 width = func_002A0C40() * 20;
+    s32 width = Text_GetLineHeight() * 20;
 
     switch (kind) {
     case '0':
@@ -376,20 +376,20 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
     s32 skill;
     s32 last;
 
-    width = func_002A0C40() * 20;
+    width = Text_GetLineHeight() * 20;
     text++;
     isOn = 1;
     num = 0;
     last = 0;
     kind = -1;
     skill = 0;
-    func_002A1340();
-    func_002A15B0(1);
-    func_002A14D0(1.0f, 1.0f);
-    func_002A15D0(2);
-    func_002A1648(255, 255, 255, 128);
-    func_002A1678(0, 16, 16, 64);
-    func_002A1540(x0, y0, x1 - 1, y1 - 1);
+    Text_PushStyle();
+    Text_SetMode(1);
+    Text_SetScaleXY(1.0f, 1.0f);
+    Text_SetEdge(2);
+    Text_SetColorRgba(255, 255, 255, 128);
+    Text_SetEdgeColorRgba(0, 16, 16, 64);
+    Text_SetClip(x0, y0, x1 - 1, y1 - 1);
     pkt[0] = 0x1000000000008001;
     pkt[1] = 0xE;
     pkt += 2;
@@ -422,9 +422,9 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
             y = num == 0 ? y + 6 : y + 12;
             if (IS_VISIBLE(y)) {
                 pkt = Menu_DrawPower(pkt, x0, y - 3, text[1]);
-                func_002A1648((s32)(sMenuLight * 252.0f), (s32)(sMenuLight * 245.0f), (s32)(sMenuLight * 222.0f), 128);
-                func_002A1678((s32)(sMenuLight * 135.0f), (s32)(sMenuLight * 79.0f), (s32)(sMenuLight * 20.0f), 128);
-                func_002A0F68(x0 + 26, y + 3, text + 2);
+                Text_SetColorRgba((s32)(sMenuLight * 252.0f), (s32)(sMenuLight * 245.0f), (s32)(sMenuLight * 222.0f), 128);
+                Text_SetEdgeColorRgba((s32)(sMenuLight * 135.0f), (s32)(sMenuLight * 79.0f), (s32)(sMenuLight * 20.0f), 128);
+                Text_PrintAt(x0 + 26, y + 3, text + 2);
             }
             break;
         case TEXT_LINE:
@@ -432,9 +432,9 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
             case '0':
                 y += 6;
                 if (IS_VISIBLE(y)) {
-                    func_002A1648((s32)(sMenuLight * 253.0f), (s32)(sMenuLight * 251.0f), (s32)(sMenuLight * 2.0f), 128);
-                    func_002A1678((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 64.0f), 64);
-                    func_002A0F68(x0 + 20, y + 3, text + 2);
+                    Text_SetColorRgba((s32)(sMenuLight * 253.0f), (s32)(sMenuLight * 251.0f), (s32)(sMenuLight * 2.0f), 128);
+                    Text_SetEdgeColorRgba((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 64.0f), 64);
+                    Text_PrintAt(x0 + 20, y + 3, text + 2);
                     pkt = Menu_DrawPicture(pkt, x0 + 9, y, width - 12, 28, 31);
                     pkt = Menu_DrawPicture(pkt, x0 - 6, y, width - 12, 28, 32);
                 }
@@ -444,9 +444,9 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
                     y += 6;
                 }
                 if (IS_VISIBLE(y)) {
-                    func_002A1648((s32)(sMenuLight * 93.0f), (s32)(sMenuLight * 245.0f), (s32)(sMenuLight * 247.0f), 128);
-                    func_002A1678((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 64.0f), 64);
-                    func_002A0F68(x0 + 40, y + 3, text + 2);
+                    Text_SetColorRgba((s32)(sMenuLight * 93.0f), (s32)(sMenuLight * 245.0f), (s32)(sMenuLight * 247.0f), 128);
+                    Text_SetEdgeColorRgba((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 64.0f), 64);
+                    Text_PrintAt(x0 + 40, y + 3, text + 2);
                     pkt = Menu_DrawPicture(pkt, x0 + 29, y, width - 12, 28, 30);
                 }
                 break;
@@ -455,9 +455,9 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
                     y += 6;
                 }
                 if (IS_VISIBLE(y)) {
-                    func_002A1648((s32)(sMenuLight * 239.0f), (s32)(sMenuLight * 89.0f), (s32)(sMenuLight * 89.0f), 128);
-                    func_002A1678((s32)(sMenuLight * 64.0f), (s32)(sMenuLight * 17.0f), (s32)(sMenuLight * 0.0f), 64);
-                    func_002A0F68(x0 + 40, y + 3, text + 2);
+                    Text_SetColorRgba((s32)(sMenuLight * 239.0f), (s32)(sMenuLight * 89.0f), (s32)(sMenuLight * 89.0f), 128);
+                    Text_SetEdgeColorRgba((s32)(sMenuLight * 64.0f), (s32)(sMenuLight * 17.0f), (s32)(sMenuLight * 0.0f), 64);
+                    Text_PrintAt(x0 + 40, y + 3, text + 2);
                     pkt = Menu_DrawPicture(pkt, x0 + 29, y, width - 12, 28, 30);
                 }
                 break;
@@ -466,9 +466,9 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
                     y += 6;
                 }
                 if (IS_VISIBLE(y)) {
-                    func_002A1648((s32)(sMenuLight * 255.0f), (s32)(sMenuLight * 255.0f), (s32)(sMenuLight * 255.0f), 128);
-                    func_002A1678((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), 64);
-                    func_002A0F68(x0 + 40, y + 3, text + 2);
+                    Text_SetColorRgba((s32)(sMenuLight * 255.0f), (s32)(sMenuLight * 255.0f), (s32)(sMenuLight * 255.0f), 128);
+                    Text_SetEdgeColorRgba((s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), (s32)(sMenuLight * 0.0f), 64);
+                    Text_PrintAt(x0 + 40, y + 3, text + 2);
                     pkt = Menu_DrawPicture(pkt, x0 + 29, y, width - 12, 28, 30);
                 }
                 break;
@@ -486,7 +486,7 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
             break;
         default:
             if (IS_VISIBLE(y)) {
-                func_002A0F68(x0 + 20, y + 3, text);
+                Text_PrintAt(x0 + 20, y + 3, text);
             }
             break;
         }
@@ -499,7 +499,7 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
             break;
         }
     } while (isOn);
-    func_002A13E8();
+    Text_PopStyle();
     pkt[0] = 0x1000000000008001;
     pkt[1] = 0xE;
     pkt += 2;
@@ -510,7 +510,7 @@ u64 *Menu_DrawSkills(u64 *pkt, s32 x0, s32 x1, s32 y0, s32 y1, s32 scroll, s32 f
 }
 
 u64 *Menu_DrawScrollBar(u64 *pkt, s32 unused, s32 x, s32 y0, s32 y1, s32 scroll) {
-    s32 view = func_002A0C40() * 18;
+    s32 view = Text_GetLineHeight() * 18;
     s32 height = y1 - y0;
     s32 half = height / 2;
     f32 all;
@@ -543,7 +543,7 @@ s32 Menu_GetScrollMax(void) {
     s32 view;
     s32 c;
 
-    view = func_002A0C40() * 18;
+    view = Text_GetLineHeight() * 18;
     text++;
     do {
         c = *text;
@@ -605,28 +605,28 @@ u16 *Menu_FindName(s32 idx) {
 
 void Menu_DrawName(s32 x, s32 y, s32 idx, f32 alpha, s32 align) {
     u16 *text = Menu_FindName(idx);
-    s32 old = func_002A0C10();
+    s32 old = Text_GetNum();
 
-    func_002A1340();
-    func_002A15B0(1);
-    func_002A14B0(0.9f);
-    func_002A14D0(0.95f, 1.0f);
-    func_002A1648(255, 255, 255, (u32)(alpha * 128.0f));
-    func_002A15D0(2);
-    func_002A1678(32, 32, 255, (u32)(alpha * 64.0f));
+    Text_PushStyle();
+    Text_SetMode(1);
+    Text_SetScale(0.9f);
+    Text_SetScaleXY(0.95f, 1.0f);
+    Text_SetColorRgba(255, 255, 255, (u32)(alpha * 128.0f));
+    Text_SetEdge(2);
+    Text_SetEdgeColorRgba(32, 32, 255, (u32)(alpha * 64.0f));
     switch (align) {
     case 0:
-        func_002A1590(0);
+        Text_SetAlign(0);
         break;
     case 1:
-        func_002A1590(2);
+        Text_SetAlign(2);
         break;
     default:
-        func_002A1590(1);
+        Text_SetAlign(1);
         break;
     }
-    func_002A0F68(x, y, text);
-    func_002A13E8();
-    func_002A0818(old);
+    Text_PrintAt(x, y, text);
+    Text_PopStyle();
+    Text_DrawFrom(old);
     GsReg_SetZbuf(0xE0, 1);
 }

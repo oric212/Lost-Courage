@@ -54,7 +54,7 @@ s32 Sound_IsSending(void);
 void Sound_RequestSwap(s32 a, void *data);
 s32 Sound_IsSwapOver(void);
 void SndBank_SetLoopBits(void *data, s64 *a);
-void func_002A86E8(BattleTask *task, s32 (*step)(BattleTask *), s32 a);
+void TaskQueue_Add(BattleTask *task, s32 (*step)(BattleTask *), s32 a);
 
 /* The team entry of the fighter in play, or NULL. */
 BattleMember *Battle_GetCurrentMember(s32 idx) {
@@ -530,7 +530,7 @@ s32 Battle_ChangeStage(s32 stage) {
     task.state = 0;
     task.unk4 = stage;
     gBattle->setup.stageLoaded = stage;
-    func_002A86E8(&task, BattleTask_ChangeStage, 0);
+    TaskQueue_Add(&task, BattleTask_ChangeStage, 0);
     return 1;
 }
 
@@ -550,7 +550,7 @@ s32 Battle_ReloadStage(s32 stage) {
         return 0;
     }
     gBattle->setup.stageLoaded = stage;
-    func_002A86E8(&task, BattleTask_ReloadStage, 0);
+    TaskQueue_Add(&task, BattleTask_ReloadStage, 0);
     return 0;
 }
 
@@ -604,7 +604,7 @@ void Battle_CheckChangeFighter(s32 side) {
         } else if (side == 1) {
             gBattle->flags2 |= 2;
         }
-        func_002A86E8(&task, BattleTask_ChangeFighter, 0);
+        TaskQueue_Add(&task, BattleTask_ChangeFighter, 0);
         Fighter_SetBit(Fighter_Get(side), 0xC, 1, 0);
     }
 }
@@ -631,7 +631,7 @@ void Battle_CheckSwitchMember(s32 side) {
         task.voiceFile = -1;
         task.unkC = item + FILE_MODEL;
         task.side = side;
-        func_002A86E8(&task, BattleTask_LoadItem, 0);
+        TaskQueue_Add(&task, BattleTask_LoadItem, 0);
         task.state = 0;
         task.unk4 = chara + FILE_MODEL;
         task.unk8 = idx * 9 + FILE_MODEL_B;
@@ -649,7 +649,7 @@ void Battle_CheckSwitchMember(s32 side) {
         } else {
             task.faceFile = -1;
         }
-        func_002A86E8(&task, BattleTask_SwitchMember, 0);
+        TaskQueue_Add(&task, BattleTask_SwitchMember, 0);
         Fighter_SetBit(Fighter_Get(side), 0xC, 0x20, 0);
     }
 }
@@ -672,7 +672,7 @@ void Battle_CheckLoadItem(s32 side) {
         }
         task.voiceFile = -1;
         task.faceFile = -1;
-        func_002A86E8(&task, BattleTask_LoadItemBoth, 0);
+        TaskQueue_Add(&task, BattleTask_LoadItemBoth, 0);
         Fighter_SetBit(Fighter_Get(side), 0xC, 0x1000, 0);
     }
 }
@@ -710,7 +710,7 @@ void Battle_CheckReloadFighter(s32 side) {
             task.voiceFile = VOICE_FILE(idx);
         }
         gBattle->side[side].charaLoaded = chara;
-        func_002A86E8(&task, BattleTask_ReloadFighter, 0);
+        TaskQueue_Add(&task, BattleTask_ReloadFighter, 0);
         Fighter_SetBit(Fighter_Get(side), 0xC, 0x8000, 0);
     }
 }
@@ -771,7 +771,7 @@ void Battle_RestoreFighter(s32 side, s32 chara) {
     task.unkC = idx * 9 + FILE_MODEL_C;
     idx = chara / 9;
     task.voiceFile = VOICE_FILE(idx);
-    func_002A86E8(&task, BattleTask_RestoreFighter, 0);
+    TaskQueue_Add(&task, BattleTask_RestoreFighter, 0);
 }
 
 /* Reads up to four sound files and sends them to the sound processor one after the other. */
@@ -887,7 +887,7 @@ void Battle_LoadSounds(s32 stage, s32 chara0, s32 chara1) {
     task.unkC = VOICE_FILE(idx);
     idx = chara1 / 9;
     task.voiceFile = VOICE_FILE(idx);
-    func_002A86E8(&task, BattleTask_LoadSounds, 0);
+    TaskQueue_Add(&task, BattleTask_LoadSounds, 0);
 }
 
 /* Everything a battle needs: scene, both fighters, stage and pictures. */
@@ -934,5 +934,5 @@ void Battle_LoadAll(void) {
     BattleTask task;
 
     task.state = 0;
-    func_002A86E8(&task, BattleTask_LoadAll, 0);
+    TaskQueue_Add(&task, BattleTask_LoadAll, 0);
 }

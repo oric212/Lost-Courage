@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/story.h"
 #include "battle/battle_work.h"
 #include "battle/cam_anim.h"
 #include "battle/scene_model.h"
@@ -10,15 +11,9 @@
  * loaded for models and fighters.
  */
 
-typedef struct {
-    s32 flags; /* SCENE_OFF */
-    u8 unk4[0x44];
-    s32 view; /* 0x48 */
-} SceneWork;
 
 #define SCENE_OFF 0x100 /* guess */
 
-extern SceneWork D_003B2654;
 extern u8 gBattleFlagA8; /* the queue of files starts anew */
 
 void CharaDraw_SetA8(PoseChara *chara);
@@ -31,7 +26,7 @@ PoseChara *SceneModel_Get(u16 idx) {
 }
 
 void SceneModel_LoadFile(u16 idx, s32 fileId, s32 motionId) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         ModelLoad_Start(gBattleFlagA8, 0, idx, fileId, motionId, -1);
         if (gBattleFlagA8) {
             gBattleFlagA8 = 0;
@@ -40,13 +35,13 @@ void SceneModel_LoadFile(u16 idx, s32 fileId, s32 motionId) {
 }
 
 void SceneModel_FreeFiles(void) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         ModelLoad_FreeDescs();
     }
 }
 
 void SceneModel_Start(u16 desc, u16 idx) {
-    if (D_003B2654.flags & SCENE_OFF) {
+    if (gStory.run.flags & SCENE_OFF) {
         return;
     }
     SceneModel_Create(1, idx, desc);
@@ -56,7 +51,7 @@ void SceneModel_Start(u16 desc, u16 idx) {
 }
 
 void SceneModel_SetDraw2(u16 idx, u8 isOn) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         if (isOn) {
             SceneModel_Get(idx)->draw.flags |= 2;
         } else {
@@ -67,7 +62,7 @@ void SceneModel_SetDraw2(u16 idx, u8 isOn) {
 
 /* The same as the one before. */
 void SceneModel_SetDraw2B(u16 idx, u8 isOn) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         if (isOn) {
             SceneModel_Get(idx)->draw.flags |= 2;
         } else {
@@ -77,7 +72,7 @@ void SceneModel_SetDraw2B(u16 idx, u8 isOn) {
 }
 
 void SceneModel_SetDraw10(u16 idx, u8 isOn) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         if (isOn) {
             SceneModel_Get(idx)->draw.flags |= 0x10;
         } else {
@@ -87,13 +82,13 @@ void SceneModel_SetDraw10(u16 idx, u8 isOn) {
 }
 
 void SceneModel_SetLightKind(u16 idx, s32 kind) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaDraw_SetLightKind(SceneModel_Get(idx), kind);
     }
 }
 
 void SceneModel_SetDraw10000000(u16 idx, s32 isOn) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         if (isOn) {
             SceneModel_Get(idx)->draw.flags |= 0x10000000;
         } else {
@@ -103,7 +98,7 @@ void SceneModel_SetDraw10000000(u16 idx, s32 isOn) {
 }
 
 void SceneModel_SetPos(u16 idx, f32 *pos) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         PoseChara *model = SceneModel_Get(idx);
 
         sceVu0CopyVector(model->coord.pos, pos);
@@ -113,7 +108,7 @@ void SceneModel_SetPos(u16 idx, f32 *pos) {
 }
 
 void SceneModel_SetAngle(u16 idx, f32 *angle) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         PoseChara *model = SceneModel_Get(idx);
 
         sceVu0CopyVector(model->coord.angle, angle);
@@ -122,25 +117,25 @@ void SceneModel_SetAngle(u16 idx, f32 *angle) {
 }
 
 void SceneModel_Play(u16 idx, s32 motion, s32 mode) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaMotion_Play(SceneModel_Get(idx), motion, mode, 1, 0);
     }
 }
 
 void SceneModel_PlayB(u16 idx, s32 motion, s32 mode) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaMotion_Play(SceneModel_Get(idx), motion, mode, 1, 1);
     }
 }
 
 void SceneModel_SetMotionMode(u16 idx, s32 mode) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaMotion_SetMode(SceneModel_Get(idx), mode);
     }
 }
 
 s32 SceneModel_IsMoving(u16 idx) {
-    if (D_003B2654.flags & SCENE_OFF) {
+    if (gStory.run.flags & SCENE_OFF) {
         return 0;
     }
     return SceneModel_Get(idx)->motion.mode != MOTION_STOP;
@@ -149,7 +144,7 @@ s32 SceneModel_IsMoving(u16 idx) {
 void SceneModel_SetFace(u16 idx, s32 kind) {
     s32 face;
 
-    if (D_003B2654.flags & SCENE_OFF) {
+    if (gStory.run.flags & SCENE_OFF) {
         return;
     }
     switch (kind) {
@@ -199,7 +194,7 @@ void SceneModel_LineUp(void) {
     VuVec camPos;
     VuVec camAngle;
     PoseCoord *coord;
-    SceneWork *work = &D_003B2654;
+    StoryRun *work = &gStory.run;
     s32 i;
 
     memset(pos, 0, sizeof(VuVec));
@@ -210,7 +205,7 @@ void SceneModel_LineUp(void) {
     camPos[3] = 1.0f;
     memset(camAngle, 0, sizeof(VuVec));
     camAngle[3] = 1.0f;
-    if (work->view >= 0 && Stage_GetView(work->view, pos, angle) < 0) {
+    if (work->oldPoint >= 0 && Stage_GetView(work->oldPoint, pos, angle) < 0) {
         return;
     }
     pos[1] = -170.0f;
@@ -251,25 +246,25 @@ static inline PoseChara *SceneModel_GetInline(u16 idx) {
 }
 
 void SceneModel_SetFace2(u16 idx, s32 arg1) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaFace_Set(SceneModel_Get(idx), 2, arg1);
     }
 }
 
 void SceneModel_SetDraw80(u16 idx) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         SceneModel_GetInline(idx)->draw.flags |= 0x80;
     }
 }
 
 void SceneModel_SetDraw4000000(u16 idx) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         SceneModel_GetInline(idx)->draw.flags |= 0x4000000;
     }
 }
 
 void SceneModel_SetFixedFace(u16 idx, s32 kind) {
-    if (!(D_003B2654.flags & SCENE_OFF)) {
+    if (!(gStory.run.flags & SCENE_OFF)) {
         CharaFace_SetFixed(SceneModel_GetInline(idx), kind);
     }
 }

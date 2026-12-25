@@ -1,0 +1,16 @@
+// The choice of a story and one of its chapters with a guide that speaks: a list of stories, below it five chapters with
+// the marks of gSaveData->cleared, then a difficulty; the result goes into gGameWork->unk2C. Called by GreetingMode_Run.
+StorySelect_DrawName = 0x0041C8D8; // type:func // guess
+StorySelect_SetNameFirst = 0x0041CAD8; // type:func // guess
+StorySelect_SetFace = 0x0041CC90; // type:func // guess
+StorySelect_LoadMap = 0x0041CD90; // type:func // guess
+StorySelect_ReloadMap = 0x0041CF08; // type:func // guess
+StorySelect_Init = 0x0041CF48; // type:func // guess
+StorySelect_Term = 0x0041DB28; // type:func // guess
+StorySelect_Draw = 0x0041DBB0; // type:func // guess
+StorySelect_SetPrev = 0x0041E8E8; // type:func // guess
+StorySelect_Talk = 0x0041E928; // type:func // guess
+StorySelect_Step = 0x0041F138; // type:func // guess
+StorySelect_Control = 0x0041F198; // type:func // guess
+StorySelect_Run = 0x0041F880; // type:func // guess
+gStorySelect = 0x0042FD74; // size:0x4 // guess

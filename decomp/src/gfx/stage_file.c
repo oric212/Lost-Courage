@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/story.h"
 #include "gfx/stage.h"
 
 /* Which file the stage is read from, and the places of the camera in the scenes. */
@@ -8,14 +9,7 @@ typedef struct {
     VuVec angle; /* in degrees */
 } ScenePlace; /* 0x20 */
 
-typedef struct {
-    u8 unk0[0x3C];
-    s32 unk3C;
-    u8 unk40[0xC];
-    s32 unk4C;
-} SceneWork;
 
-extern SceneWork D_003B2654;
 extern u8 gBattleFlagA8;
 
 void func_00280BC0(void);
@@ -56,11 +50,12 @@ ScenePlace D_00344AE0[] = {
 };
 
 void func_00272CC8(f32 *pos, f32 *angle) {
+    StoryRun *run = &gStory.run;
     s32 idx = 0;
 
-    switch (D_003B2654.unk3C) {
+    switch (run->isNamek) {
         case 0:
-            switch (D_003B2654.unk4C) {
+            switch (run->lastPoint) {
                 case 4:
                 case 13:
                 case 17:
@@ -93,7 +88,7 @@ void func_00272CC8(f32 *pos, f32 *angle) {
             }
             break;
         case 1:
-            switch (D_003B2654.unk4C) {
+            switch (run->lastPoint) {
                 case 11:
                     idx = 0;
                     break;

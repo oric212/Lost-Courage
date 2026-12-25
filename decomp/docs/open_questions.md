@@ -99,6 +99,14 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 - **`GreetingMode_Run`** (`src/menu/greeting.c`): the place of `gGameWork` is read through a second register for the table of the music. `do { } while (0)` around the last statements gives the original's registers except for that one use. About 400 shapes were tried.
 
+### Shadows, hair and scenes
+
+- **`CharaShadow_DrawFrame`** (`src/battle/chara_shadow.c`): 1 of 143; the strips' left edge is counted with `daddiu` instead of `addiu`.
+- **`CharaModel_MoveTex`** (`src/battle/chara_node.c`): 10 of 176; the order of some reads and masks.
+- **`Limb_StepLink`** (`src/battle/chara_limb.c`): 1 of 578; the original reads -0.1 and leaves the place behind `sinf` empty, ours negates 0.1 there.
+- **`Chain_StepLink`** (`src/battle/chara_chain_link.c`): 2 of 696; the order of two reads.
+- **`Demo_Draw`** (`src/game/demo.c`): 2 of 111; a 1 and the address of `gDemo.line` are exchanged. About 180 shapes were tried.
+
 ### Drawing of the stage
 
 - **`GsReg_DrawVeil`** (`src/gfx/gfx_reg.c`): 6 of 74 instructions; the counter and the right edge have each other's register. About 2,300 shapes were tried.

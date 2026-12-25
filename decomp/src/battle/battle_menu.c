@@ -24,27 +24,27 @@ s32 Menu_GetScrollMax(void);
 void TexFile_Fix(void *a, void *b, void *c);
 s32 Pad_GetMissing(void);
 void Sound_Play(s32 a, s32 b, s32 c, s32 d, s32 e);
-s32 func_002A0C40(void);
+s32 Text_GetLineHeight(void);
 void TexFile_PlaceAll(void *archive, s32 addr, s32 clutAddr);
 u64 *VifList_Begin(void);
 void VifList_End(u64 *end);
-void func_002A0818(s32 value);
-s32 func_002A0C10(void);
-void func_002A0F48(void *text);
-void func_002A1128(void);
-void func_002A1170(void);
-void func_002A11B8(s32 x, s32 y);
-void func_002A1258(void);
-void func_002A1340(void);
-void func_002A13E8(void);
-void func_002A14B0(f32 scale);
-void func_002A1508(s32 a, s32 b);
-void func_002A1590(s32 align);
-void func_002A15D0(s32 a);
-void func_002A1610(s32 a, s32 b);
-void func_002A1648(u8 r, u8 g, u8 b, u8 a);
-void func_002A1678(u8 r, u8 g, u8 b, u8 a);
-s32 func_002A0D58(void *text);
+void Text_DrawFrom(s32 value);
+s32 Text_GetNum(void);
+void Text_Print(void *text);
+void Text_PushPos(void);
+void Text_PopPos(void);
+void Text_SetPos(s32 x, s32 y);
+void Text_NewLine(void);
+void Text_PushStyle(void);
+void Text_PopStyle(void);
+void Text_SetScale(f32 scale);
+void Text_SetSpace(s32 a, s32 b);
+void Text_SetAlign(s32 align);
+void Text_SetEdge(s32 a);
+void Text_SetEdgeSize(s32 a, s32 b);
+void Text_SetColorRgba(u8 r, u8 g, u8 b, u8 a);
+void Text_SetEdgeColorRgba(u8 r, u8 g, u8 b, u8 a);
+s32 Text_GetWidth(void *text);
 
 MenuItem *Menu_FindItem(Menu *menu, s32 id);
 MenuItem *Menu_FindChosen(Menu *parent, Menu *menu);
@@ -243,7 +243,7 @@ s32 BattleMenu_ScrollSkills(MenuCall *call) {
     s32 move;
 
     work = Menu_GetWork();
-    line = func_002A0C40() * 18;
+    line = Text_GetLineHeight() * 18;
     if (call->menu->state == MENU_STATE_READY) {
         move = 0;
         max = Menu_GetScrollMax();
@@ -527,14 +527,14 @@ s32 Menu_GetWidth(Menu *menu) {
         return 0;
     }
     if (Menu_IsSkills(menu)) {
-        width = func_002A0C40() * 20;
+        width = Text_GetLineHeight() * 20;
     } else if (Menu_IsKind4(menu)) {
-        width = func_002A0C40() * 16;
+        width = Text_GetLineHeight() * 16;
     } else if (Menu_IsKind5(menu)) {
-        width = func_002A0C40() * 22;
+        width = Text_GetLineHeight() * 22;
     } else {
         for (i = 0; i < menu->itemNum; i++) {
-            w = func_002A0D58(Menu_GetLineText(menu->items[i].text[player]));
+            w = Text_GetWidth(Menu_GetLineText(menu->items[i].text[player]));
             if (width < w) {
                 width = w;
             }
@@ -553,11 +553,11 @@ s32 Menu_GetHeight(Menu *menu) {
         return 0;
     }
     if (Menu_IsSkills(menu)) {
-        height = func_002A0C40() * 18;
+        height = Text_GetLineHeight() * 18;
     } else if (Menu_IsKind4(menu)) {
-        height = func_002A0C40() * 12;
+        height = Text_GetLineHeight() * 12;
     } else if (Menu_IsKind5(menu)) {
-        height = func_002A0C40() * 15;
+        height = Text_GetLineHeight() * 15;
     } else {
         height = menu->itemNum * 28;
     }
@@ -734,31 +734,31 @@ u64 *Menu_DrawTree(u64 *pkt, Menu *menu) {
                 pkt = Menu_DrawPicture5(pkt, x + marginX, x - marginX + width, y + marginY, y - marginY + height);
             } else {
                 line = y + marginY;
-                func_002A1340();
-                func_002A1128();
-                func_002A11B8(256, line + 42);
-                func_002A14B0(menu->scale);
-                func_002A1508(0, 28 - func_002A0C40());
-                func_002A1590(1);
-                func_002A15D0(2);
-                func_002A1678(0, 0, 0, 64);
-                func_002A1610(1, 2);
+                Text_PushStyle();
+                Text_PushPos();
+                Text_SetPos(256, line + 42);
+                Text_SetScale(menu->scale);
+                Text_SetSpace(0, 28 - Text_GetLineHeight());
+                Text_SetAlign(1);
+                Text_SetEdge(2);
+                Text_SetEdgeColorRgba(0, 0, 0, 64);
+                Text_SetEdgeSize(1, 2);
                 for (i = 0; i < menu->itemNum; i++) {
                     if (menu->cursor == i) {
-                        func_002A1648(255, 255, 255, 128);
+                        Text_SetColorRgba(255, 255, 255, 128);
                     } else {
-                        func_002A1648(64, 64, 64, 128);
+                        Text_SetColorRgba(64, 64, 64, 128);
                     }
                     text = menu->items[i].text[player];
                     if (text >= 0) {
-                        func_002A0F48(Menu_GetLineText(text));
-                        func_002A1258();
+                        Text_Print(Menu_GetLineText(text));
+                        Text_NewLine();
                     } else {
                         pkt = Menu_DrawPart(pkt, x + width / 2, line + 14, 256, 32, 19, ~text, 1);
                     }
                 }
-                func_002A1170();
-                func_002A13E8();
+                Text_PopPos();
+                Text_PopStyle();
             }
         }
         for (i = 0; i < menu->itemNum; i++) {
@@ -846,7 +846,7 @@ void Menu_Draw(void) {
 
     if (gMenuWork->isDirty && gMenuWork->menu != NULL) {
         TexFile_PlaceAll(gMenuWork->archive, 0x2A40, 0x2A00);
-        old = func_002A0C10();
+        old = Text_GetNum();
         pkt = VifList_Begin();
         pkt[0] = 0x1000000000008005;
         pkt[1] = 0xE;
@@ -867,7 +867,7 @@ void Menu_Draw(void) {
         pkt[1] = GS_CLAMP_1;
         pkt += 2;
         VifList_End(Menu_DrawTree(pkt, gMenuWork->menu));
-        func_002A0818(old);
+        Text_DrawFrom(old);
     }
 }
 

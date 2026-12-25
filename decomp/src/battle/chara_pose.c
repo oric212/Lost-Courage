@@ -12,7 +12,7 @@
 
 extern VuVec D_00344BE0; /* 0, 0, 0, 1 */
 
-s32 func_00325098(void *a, void *b, u32 size); /* memcmp (guess) */
+s32 memcmp(void *a, void *b, u32 size);
 void CharaShadow_Init(void);
 void CharaShadow_Term(void);
 PosePart *CharaModel_FindPart(PoseChara *chara, s32 id);
@@ -1281,7 +1281,7 @@ void CharaPose_MakeTurn(PoseChara *chara, VuMtx out, PoseNode *node, PoseTurn *t
 void CharaPose_MakeMatrix(PoseChara *chara) {
     PoseCoord *coord = &chara->coord;
     f32 scale = coord->scale;
-    s32 isTurned = func_00325098(chara->coord.angle, chara->coord.oldAngle, sizeof(VuVec)) != 0;
+    s32 isTurned = memcmp(chara->coord.angle, chara->coord.oldAngle, sizeof(VuVec)) != 0;
 
     chara->coord.pos[3] = 1.0f;
     chara->coord.angle[3] = 0.0f;

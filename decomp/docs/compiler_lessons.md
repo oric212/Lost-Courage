@@ -159,6 +159,7 @@ How a loop is entered and left, its counters, lists.
 - The saved registers are stored in another order in a function that is one loop: `for (;; p++)` instead of `while (1) { ...; p++; }`, or `while (1)` instead of `for (;;)` (`chara_pose.c`).
 - Edges of strips as `((base + (i + 1) * 16) << 4)`, not `base + i * 256`: only the first becomes a counter of its own (`motion_blur.c`).
 - `s32 w = 32, step = 32; num = 512 / step;` keeps the check for a division by zero (`warp_ring.c`).
+- `if (x <= 0) { x = 0; break; }` whose block stands in front of the loop: the counter's step is written before that test (`StorySelect_Init`).
 
 ## Exchanged registers
 
@@ -188,6 +189,9 @@ The same instructions, but two values have each other's register.
 - Such a tie also turns when the file's constants (`LC0`, `LC1` ...) get other numbers. Extra texts in front to reach this are no solution: they land in the image. A test over all open functions found none that depends on it.
 - A result stays apart from the parameter it is made of: a store that is overwritten, `alpha = 0; alpha = x * fade;` (`StageObj_GetAlpha`).
 - `sum = a + b; if (x > sum)`: a sum with a variable of its own changes the registers behind it, and so does one variable for the whole function instead of one for each block (`ColObb_VsObb`).
+- Buffers in blocks of their own share one place on the stack. If the original has a place for each, they belong to the function, or to one block that goes on to its end (`StorySelect_Draw`).
+- `x &= m; x |= y;` differs from `x = (x & m) | y`, and `mark--` before its uses from `mark - 1` in each.
+- A variable at the top that several blocks or cases share gets one register, a variable in each block others.
 
 ## Constants
 
@@ -239,6 +243,7 @@ Where a constant is loaded, and how often.
 - A constant is loaded anew behind a call: its first use overwrote its own variable, `max = 1500; max = radius + max` (`StageObj_Break`).
 - A constant that the original calculated must be written as its product, `9.8f * 15.0f` or `1e-6f * 1e-6f`, since the compiler cuts decimals off (`rigid_body.c`).
 - Without small data (`-G0`, the overlay) a float is built from two halves in `$1`; `sony_as.py` does that when it gets `-G0`.
+- The compiler cuts floats off instead of rounding them, so a constant may need one digit more or a last digit one higher than printed: 1388.8889f. `fdiff.py` does not compare the constants, only the image does.
 
 ## Arithmetic
 
@@ -406,6 +411,9 @@ Order of arguments, prototypes, tail calls.
 - Values stay in registers over a call, and are only read again behind the path of `sqrtf`: the function is declared `__attribute__((const))` (0x28DBB8, used by `ColObb_VsObb`).
 - `jal` and `b` at the end instead of a jump: the function is not `void` but has no `return` (`list.c`).
 - A test register `$v1` instead of `$v0` behind a call: the called function had no prototype (`SceneIntro_Init`).
+- Several `$v0` against `$v1` in one file: look for calls without a prototype first, with `gcc -Wimplicit` (`StorySelect_Control`).
+- Commands that return `u8` and take `u32` have no `slti` between the cases 1, 0 and 2. An extra one means `case 0: break;` (`demo_cmd.c`).
+- `1 << n` stays `sllv` with `and` when mask and word each have a variable; otherwise it becomes `srav` with `andi 1` (`StorySelect_Run`).
 
 ## Structures and the stack
 
@@ -460,6 +468,8 @@ Stores, loads and delay slots that stand elsewhere.
 - `li` in the delay slot of the first branch: the variable gets its value in its declaration, although a call follows (`func_0021A888`).
 - `do { } while (0)` around a block moves what stands in the delay slots.
 - The four fields of a rectangle: `top`, `bottom = top + 64`, `left`, `right = left + 64` (`ItemList_Draw`, `TeamSelect_Draw`).
+- The order in which the fields of a rectangle are set decides more than their stores: `top` before `left` gave the registers of a whole loop (`StorySelect_Draw`). Try all orders first; it is quick.
+- Three `else if` arms with the whole code repeated in each let a later call's arguments move in front of the test.
 
 ## Packets for the graphics chip
 

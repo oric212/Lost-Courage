@@ -61,3 +61,6 @@ sceGsSetDefLoadImage = 0x00310860; // type:func // guess
 sceGsExecLoadImage = 0x00310B88; // type:func // guess
 sceDmaGetChan = 0x00311D28; // type:func // guess
 sceDmaSend = 0x00312058; // type:func // guess
+// Compares the start of a font file with "Fnt4" (Font_Set), and whole vectors in CharaPose_MakeMatrix; lies in front of
+// memcpy and memset.
+memcmp = 0x00325098; // type:func

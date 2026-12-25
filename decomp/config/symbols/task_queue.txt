@@ -1,0 +1,18 @@
+// A row of up to four tasks, 0x2A85B0 to 0x2A89E8. 0x2A86E8(data, step, end) is what battle_task.c calls: the first function is
+// called each frame until it returns 1, then the second.
+gTaskQueue = 0x00387E04; // size:0x4 // guess
+TaskQueue_Clear = 0x002A85B0; // type:func // guess
+TaskQueue_Init = 0x002A85D0; // type:func // guess
+TaskQueue_Term = 0x002A8648; // type:func // guess
+TaskQueue_Update = 0x002A8678; // type:func // guess
+TaskQueue_Add = 0x002A86E8; // type:func // guess
+// 0x2A87B8 to 0x2A89E8: a single linked list with its own nodes: free ones, first one, how many were ever used.
+SlotList_Take = 0x002A87B8; // type:func // guess
+SlotList_GetLast = 0x002A8820; // type:func // guess
+SlotList_Init = 0x002A8858; // type:func // guess
+SlotList_Term = 0x002A88B0; // type:func // guess
+SlotList_Clear = 0x002A88E8; // type:func // guess
+SlotList_Add = 0x002A88F8; // type:func // guess
+SlotList_GetFirst = 0x002A8960; // type:func // guess
+SlotList_RemoveFirst = 0x002A8978; // type:func // guess
+SlotList_Count = 0x002A89B0; // type:func // guess

@@ -1,0 +1,91 @@
+// The story: small map, sounds, which scene comes next, loading it, and the loop that runs it, 0x2AA098 to 0x2AD668.
+// One file: its small data goes on from 0x387E08 to 0x387E18, and only a file that starts at 0x387E08 has the pair at 0x387E10.
+// 0x3B2600: story, chapter and found things as in SaveStory, then the state of the scene.
+gStory = 0x003B2600; // size:0x634 // guess
+gStoryMapTex = 0x00387E08; // size:0x4 // guess
+gStoryIsRetry = 0x00387E0C; // size:0x1 // guess
+gStoryPlayers = 0x00387E10; // size:0x8 // guess
+// 25 stories, each with its number of chapters and its map.
+gStoryInfo = 0x00344F30; // size:0x190 // guess
+// Six functions for each kind of scene, called by 0x2ABF30.
+gStorySceneFuncs = 0x003450C0; // size:0x78 // guess
+// The windows around the map (gStory + 0x40C) and the small map.
+StoryWindows_HideHelp = 0x002AA098; // type:func // guess
+StoryWindows_HideMapButton = 0x002AA0D0; // type:func // guess
+StoryWindows_ShowMapButton = 0x002AA0E8; // type:func // guess
+// 0x2AA100(story, chapter, file): counts through gStoryInfo, three numbers for each chapter.
+StoryScript_GetChapter = 0x002AA100; // type:func // guess
+// 0x2AA1D8(out, view, pos, zoom, scale, x, y): the stage's x and z become x and y.
+StoryMap_MakeMtx = 0x002AA1D8; // type:func // guess
+// 0x2AA360 to 0x2AAA20: parts of a packet; the marks are drawn like those of the radar (HudRadar_WriteMark).
+StoryMap_WriteTarget = 0x002AA360; // type:func // guess
+StoryMap_WriteBack = 0x002AA450; // type:func // guess
+StoryMap_WriteMark = 0x002AA660; // type:func // guess
+StoryMap_WriteScreen = 0x002AAA20; // type:func // guess
+StoryMap_Update = 0x002AAC58; // type:func // guess
+StoryMap_Draw = 0x002AAFC8; // type:func // guess
+StoryWindows_Reset = 0x002AB0E0; // type:func // guess
+StoryMap_InitTex = 0x002AB130; // type:func // guess
+StoryWindows_Update = 0x002AB170; // type:func // guess
+StoryWindows_Draw = 0x002AB188; // type:func // guess
+// Sounds. The step functions are handed to 0x2A86E8, as in battle_task.txt.
+StorySoundTask_Load = 0x002AB1A0; // type:func // guess
+StorySound_LoadAll = 0x002AB440; // type:func // guess
+// 0x2AB488: exchanges the banks 2 (stage) and 3 (voices) when their file is another one.
+StorySoundTask_Change = 0x002AB488; // type:func // guess
+StorySound_Change = 0x002AB6A8; // type:func // guess
+// 0x2AB6F8: runs part 1000 of the script, then reads what it put into the file queue.
+StoryScriptTask_Load = 0x002AB6F8; // type:func // guess
+StoryScript_LoadFiles = 0x002AB7B0; // type:func // guess
+StorySound_Load = 0x002AB7F0; // type:func // guess
+// Scenes.
+Story_CountCharas = 0x002AB860; // type:func // guess
+Story_Init = 0x002AB878; // type:func // guess
+Story_Term = 0x002ABA48; // type:func // guess
+Story_CheckRetry = 0x002ABB40; // type:func // guess
+Story_LoadScene = 0x002ABB98; // type:func // guess
+Story_FreeScene = 0x002ABE80; // type:func // guess
+Story_RunScene = 0x002ABF30; // type:func // guess
+Story_GoOn = 0x002AC1F8; // type:func // guess
+Story_RunScenes = 0x002AC308; // type:func // guess
+Story_ChooseTeam = 0x002AC450; // type:func // guess
+Story_GoBack = 0x002AC480; // type:func // guess
+Story_GiveReward = 0x002AC4A0; // type:func // guess
+// 0x2AC520: scenes, team, battle, reward, and again.
+Story_Loop = 0x002AC520; // type:func // guess
+Story_Reset = 0x002AC580; // type:func // guess
+// 0x2AC668(file, story, chapter, part): the first script of each story, three for each chapter.
+StoryScript_Find = 0x002AC668; // type:func // guess
+Story_Begin = 0x002AC948; // type:func // guess
+// 0x2AC9A0: empty; stands behind Story_Begin.
+Story_End = 0x002AC9A0; // type:func // guess
+Story_IsStopped = 0x002AC9A8; // type:func // guess
+Story_ClearFlags = 0x002AC9C0; // type:func // guess
+Story_ClearRun = 0x002AC9E0; // type:func // guess
+// 0x2ACA20: stage file in, sound file out.
+StorySound_FindFile = 0x002ACA20; // type:func // guess
+StoryChapter_IsOver = 0x002ACB20; // type:func // guess
+StoryChapter_GoNext = 0x002ACBD8; // type:func // guess
+Story_IsCamFree = 0x002ACE38; // type:func // guess
+Story_SetCamFree = 0x002ACE48; // type:func // guess
+Story_SetFile = 0x002ACE58; // type:func // guess
+Story_InitBattle = 0x002ACE70; // type:func // guess
+StoryMenu_Init = 0x002ACEE0; // type:func // guess
+StoryMenu_Exit = 0x002ACEF8; // type:func // guess
+StoryMenu_Update = 0x002ACF10; // type:func // guess
+StoryMenu_Draw = 0x002ACF68; // type:func // guess
+StoryScene_Reset = 0x002ACF90; // type:func // guess
+StoryScene_GetKind = 0x002AD188; // type:func // guess
+// 0x2AD1F0(point, file, isMain): runs part 2000 + point of the script (3000 + point on Namek).
+StoryPoint_Read = 0x002AD1F0; // type:func // guess
+StoryPoint_GetFile = 0x002AD340; // type:func // guess
+StoryVisit_GetPart = 0x002AD368; // type:func // guess
+StoryItem_SetFound = 0x002AD380; // type:func // guess
+StoryItem_IsFound = 0x002AD3E8; // type:func // guess
+// 0x2AD4E0 to 0x2AD630: read by team_select.c.
+StoryTeam_GetOwn = 0x002AD4E0; // type:func // guess
+StoryTeam_CountOwn = 0x002AD540; // type:func // guess
+StoryTeam_GetEnemy = 0x002AD588; // type:func // guess
+StoryTeam_CountEnemy = 0x002AD5E8; // type:func // guess
+StoryTeam_GetRule = 0x002AD630; // type:func // guess
+StoryField_GetTop = 0x002AD640; // type:func // guess

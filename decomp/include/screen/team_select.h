@@ -34,11 +34,11 @@ typedef struct {
     s32 item[2]; /* 0x18: negative: none */
 } TeamRule;
 
-TeamOwn *func_002AD4E0(void);
-s32 func_002AD540(void);
-TeamEnemy *func_002AD588(void);
-s32 func_002AD5E8(void);
-TeamRule *func_002AD630(void);
+TeamOwn *StoryTeam_GetOwn(void);
+s32 StoryTeam_CountOwn(void);
+TeamEnemy *StoryTeam_GetEnemy(void);
+s32 StoryTeam_CountEnemy(void);
+TeamRule *StoryTeam_GetRule(void);
 
 /* 0: the player went back (guess). */
 s32 TeamSelect_Run(void);

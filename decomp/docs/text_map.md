@@ -370,6 +370,19 @@ The borders between these four are guesses, from their work variables and caller
 | 0x27F2C8 | 0x27F7B0 | `src/gfx/part_glow.c` |
 | 0x27F7B0 | 0x2806E0 | `src/gfx/ripple.c` |
 
+### Drawing the fighters
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x2634F0 | 0x266938 | `src/battle/chara_draw.c` |
+| 0x266938 | 0x267818 | `src/battle/chara_face.c` (eyes and mouth) |
+| 0x267818 | 0x2684D0 | `src/battle/chara_reg.c` |
+| 0x2684D0 | 0x2699C0 | `src/battle/chara_shadow.c` |
+| 0x2699C0 | 0x26A220 | `src/battle/chara_node.c` (parts of a model by number) |
+| 0x26A220 | 0x26A3E0 | `src/battle/chara_sway.c` (hair and clothes that move with the wind) |
+| 0x26A3E0 | 0x26B030 | `src/battle/chara_limb.c` |
+| 0x26B030 | 0x26BB48 | `src/battle/chara_chain_link.c` (probably the start of `chara_chain.c`) |
+
 ### Moving pictures of the menus
 
 Converted Flash movies. The borders between the movie files are guesses.
@@ -457,7 +470,21 @@ Converted Flash movies. The borders between the movie files are guesses.
 | Start | End | File |
 | --- | --- | --- |
 | 0x41BF08 | 0x41C8D8 | `src/menu/greeting.c` (five spoken lines, and the function that runs this mode) |
+| 0x41C8D8 | 0x41FAD8 | `src/menu/story_select.c` | choice of story, chapter and difficulty |
 | 0x41FAD8 | 0x421300 | `src/menu/scene_intro.c` (introduction to one of 25 scenes) |
+
+### Texts, scenes, tasks
+
+| Start | End | File |
+| --- | --- | --- |
+| 0x29FEB0 | 0x2A0610 | `src/game/gsc_arg.c` (probably the end of `gsc.c`) |
+| 0x2A0610 | 0x2A2AF0 | `src/gfx/text.c` (texts in the game's fonts) |
+| 0x2A2AF0 | 0x2A2C98 | `src/screen/pad_missing.c` |
+| 0x2A2C98 | 0x2A3170 | `src/gfx/text_icon.c` (pictures of buttons in a text) |
+| 0x2A3170 | 0x2A4EF8 | `src/game/demo.c` (scenes that a script plays) |
+| 0x2A4EF8 | 0x2A85B0 | `src/game/demo_cmd.c` (the commands of those scripts) |
+| 0x2A85B0 | 0x2A89E8 | `src/game/task_queue.c` |
+| 0x2A89E8 | 0x2A8D90 | `src/game/story_state.c` (the state of the story, kept in the save data) |
 
 ## Landmarks in the game's code
 

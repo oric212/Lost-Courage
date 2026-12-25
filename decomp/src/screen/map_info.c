@@ -43,7 +43,7 @@ MapInfo *gMapInfo = NULL;
 
 void SaveData_AddItem(s32 id, s32 max, s32 num); /* gives the player an item */
 void SaveData_AddZeni(s32 zeni);                 /* and money */
-void func_002A0800(void);
+void Text_Draw(void);
 s32 func_00325830(char *dst, const char *format, ...);
 
 #define LOAD_TEX(part)                              \
@@ -217,7 +217,7 @@ void MapInfo_Draw(void) {
     for (i = 0; i < MAP_MOVIES; i++) {
         Movie_Draw(&gMapInfo->movie[i]);
     }
-    func_002A0800();
+    Text_Draw();
 }
 
 void MapInfo_Reset(void) {

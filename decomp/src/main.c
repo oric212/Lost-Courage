@@ -27,7 +27,7 @@ s64 func_00339410(void);
 
 void Sound_LoadBank(s32 a, s32 b);
 void Overlay_Main(s32 a);
-void func_002A8A38(s32 a);
+void Story_Main(s32 a);
 
 
 OverlayPath gOverlayPaths[] = {
@@ -133,7 +133,7 @@ int main(void) {
             Overlay_Main(0);
             if (gGameWork->flags & GAME_FLAG_200) {
                 gGameWork->flags ^= GAME_FLAG_200;
-                func_002A8A38(0);
+                Story_Main(0);
             } else {
                 Battle_Main();
             }
