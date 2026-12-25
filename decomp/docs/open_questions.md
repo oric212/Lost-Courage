@@ -19,13 +19,11 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 
 ### Hits, stage and computer opponent
 
-- **`StgCol_MoveFighter`** (`src/battle/stg_col.c`): 25 of 180 instructions differ; `contact` and the object's kind have each other's register. About 900 shapes were tried.
 - **`Com_CheckHeight`** (`src/battle/com_move.c`): 46 of 588 instructions differ; the lowest floor and the highest ceiling have the registers of the two angles, and one address is calculated a step earlier. About 1,700 shapes were tried. Its constants stand in front of it as assembly.
 
 ### Mathematics and drawing
 
 - **`Camera_MakeField`** (`src/gfx/camera.c`): 4 of 178 instructions; the first square root is in `$f1`, in the original in `$f2`. Several hundred shapes were tried.
-- **`ModelNode_Alloc`** (`src/battle/chara_model.c`): 2 of 34 instructions; the original ends with `move $v0,$a0; jr $ra; nop`, ours has the move in the delay slot. About 4,000 shapes were tried.
 
 ### Effects of the stages
 
@@ -76,7 +74,6 @@ How to read an entry: "8 of 270" means that 8 of the function's 270 instructions
 ### Shadows, hair and scenes
 
 - **`CharaModel_MoveTex`** (`src/battle/chara_node.c`): 10 of 176; the order of some reads and masks.
-- **`Limb_StepLink`** (`src/battle/chara_limb.c`): 1 of 578; the original reads -0.1 and leaves the place behind `sinf` empty, ours negates 0.1 there.
 
 ### Drawing over the whole screen, second part
 

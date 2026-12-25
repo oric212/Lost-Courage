@@ -76,8 +76,18 @@ RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result i
 LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*(?:jal|b|j)\s[^\n]*\n)")
 
 
+# The same with a label in between, if the filled slot was that of a call (Limb_StepLink); behind a branch the constant
+# goes into the slot (FigureDash_Next).
+LABEL_CALL = re.compile(r"(\n\s*jal\s[^\n]*\n[^\n]*\n\s*\.set\tmacro\n\s*\.set\treorder\n\n\$L\d+:\n\s*li\.s\s[^\n]*\n)"
+                        r"(\s*jal\s[^\n]*\n)")
+
+
 # After an aligned label, a constant loaded in front of a jump stays out of the delay slot (StageFx_AddHit).
 LOAD_JUMP = re.compile(r"(\.p2align 3,,7\n\$L\d+:\n\s*li\.s\s[^\n]*\n)(\s*(?:j|b)\s[^\n]*\n)")
+
+
+# The same for a `move` in front of the return (ModelNode_Alloc). RULES has made it a daddu.
+MOVE_RETURN = re.compile(r"(\.p2align 3,,7\n\$L\d+:\n\s*daddu\s[^\n]*\n)(\s*j\s+\$31[^\n]*\n)")
 
 
 # The same in front of a branch (func_00227E60). Only the constant is held fast: the assembler fills the slot.
@@ -109,7 +119,8 @@ def main():
         lines = f.read().split("\n")
     with open(sys.argv[1], "w", encoding="latin-1", newline="\n") as f:
         text = LOAD_BRANCH.sub(keep_load_branch, "\n".join(map(rewrite, lines)))
-        f.write(LOAD_JUMP.sub(keep_load, LOAD_CALL.sub(keep_load, text)))
+        text = MOVE_RETURN.sub(keep_load, text)
+        f.write(LOAD_JUMP.sub(keep_load, LOAD_CALL.sub(keep_load, LABEL_CALL.sub(keep_load, text))))
 
 
 if __name__ == "__main__":

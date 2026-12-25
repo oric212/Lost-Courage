@@ -70,9 +70,6 @@ f32 Limb_WrapAngle(f32 angle) {
     return angle;
 }
 
-#ifdef NON_MATCHING
-/* The code is the original's; only our assembler puts the load of -0.1 into the delay slot of `sinf`, where the
- * original has a nop. */
 void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     VuVec pos;
     VuVec dir;
@@ -284,62 +281,6 @@ void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out) {
     Quat_ToMtx(mtx, turn);
     sceVu0MulMatrix(out, parent, mtx);
 }
-#else
-void Limb_StepLink(DrawChara *chara, SwayLink *link, VuMtx parent, VuMtx out);
-__asm__(".section .lit4\n"
-        ".globl D_00386F04\n"
-        "D_00386F04: .word 0x40490FDA\n"
-        ".globl D_00386F08\n"
-        "D_00386F08: .word 0x3F060A90\n"
-        ".globl D_00386F0C\n"
-        "D_00386F0C: .word 0x3DB2B8C1\n"
-        ".globl D_00386F10\n"
-        "D_00386F10: .word 0x3E999999\n"
-        ".globl D_00386F14\n"
-        "D_00386F14: .word 0x44AD9C71\n"
-        ".globl D_00386F18\n"
-        "D_00386F18: .word 0x3E4CCCCC\n"
-        ".globl D_00386F1C\n"
-        "D_00386F1C: .word 0x3DCCCCCC\n"
-        ".globl D_00386F20\n"
-        "D_00386F20: .word 0x3E6B851E\n"
-        ".globl D_00386F24\n"
-        "D_00386F24: .word 0x3E8A3D70\n"
-        ".globl D_00386F28\n"
-        "D_00386F28: .word 0x3F666666\n"
-        ".globl D_00386F2C\n"
-        "D_00386F2C: .word 0x3E999999\n"
-        ".globl D_00386F30\n"
-        "D_00386F30: .word 0x3F666666\n"
-        ".globl D_00386F34\n"
-        "D_00386F34: .word 0x3DCCCCCC\n"
-        ".globl D_00386F38\n"
-        "D_00386F38: .word 0x3F333333\n"
-        ".globl D_00386F3C\n"
-        "D_00386F3C: .word 0x3FA66666\n"
-        ".globl D_00386F40\n"
-        "D_00386F40: .word 0x3E999999\n"
-        ".globl D_00386F44\n"
-        "D_00386F44: .word 0x3F666666\n"
-        ".globl D_00386F48\n"
-        "D_00386F48: .word 0x3DCCCCCC\n"
-        ".globl D_00386F4C\n"
-        "D_00386F4C: .word 0x3F333333\n"
-        ".globl D_00386F50\n"
-        "D_00386F50: .word 0x3FA66666\n"
-        ".globl D_00386F54\n"
-        "D_00386F54: .word 0x3F060A90\n"
-        ".globl D_00386F58\n"
-        "D_00386F58: .word 0x3DB2B8C1\n"
-        ".globl D_00386F5C\n"
-        "D_00386F5C: .word 0x3DCCCCCC\n"
-        ".globl D_00386F60\n"
-        "D_00386F60: .word 0x3E4CCCCC\n"
-        ".globl D_00386F64\n"
-        "D_00386F64: .word 0xBDCCCCCC\n"
-        ".section .text");
-INCLUDE_ASM("asm/nonmatchings/battle/chara_limb", Limb_StepLink);
-#endif
 
 void Limb_Init(DrawChara *chara) {
     SwayLink *parent[LIMB_LINKS];

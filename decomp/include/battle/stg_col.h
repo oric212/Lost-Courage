@@ -95,7 +95,7 @@ void StgShadow_Collect(s32 zone, StgShadow *shadow);
 s32 StageZone_FindNear(s32 zone, f32 *pos); /* the zone of a place */
 StgZone *StageZone_Get(s32 zone);
 void StageZone_ClearFlags(void); /* no zone visited */
-void StageObj_Break(s32 obj, f32 *dir); /* breaks an object */
+s32 StageObj_Break(s32 obj, f32 *dir); /* breaks an object */
 s32 StageObj_IsBroken(s32 obj); /* is broken */
 s32 StageObj_Hit(s32 obj, s32 damage); /* returns whether that breaks it */
 s32 StageObj_GetKind(s32 obj); /* its kind */
