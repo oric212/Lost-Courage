@@ -90,7 +90,7 @@ void func_001EDBA8(void *model);
 void func_001EDBD8(void *model, s32 isShown);
 void func_001EDC20(void *model, s32 arg1);
 void func_001EDD40(void *model, VuMtx mtx);
-void func_0019F8D0(FlashParam *param);
+void ScreenFlash_Add(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 s32 func_0020A758(s32 side);
 s32 func_0020AB90(s32 side);
@@ -210,7 +210,7 @@ void ShotProp_Flash(EftTask *task) {
     if (Shot_TestBits(func_0020B3D0(slot->req.side), 0x40)) {
         FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
 
-        func_0019F8D0(&flash);
+        ScreenFlash_Add(&flash);
     }
 }
 

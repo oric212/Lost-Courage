@@ -69,7 +69,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void func_0019F8D0(FlashParam *param);
+void ScreenFlash_Add(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 s32 func_001B3AC0(s32 side, f32 *pos, s32 arg2, s32 arg3, s32 arg4, f32 size);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
@@ -178,7 +178,7 @@ void ShotCine_Flash(EftTask *task, u8 hasBurst, f32 fadeIn, f32 hold, f32 fadeOu
         burst.unk14 = 0x47;
         func_001DBF28(&burst);
     }
-    func_0019F8D0(&flash);
+    ScreenFlash_Add(&flash);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/battle/shot_cine", ShotCine_Flash);

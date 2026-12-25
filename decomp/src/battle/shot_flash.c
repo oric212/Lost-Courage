@@ -72,7 +72,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-void func_0019F8D0(FlashParam *param);
+void ScreenFlash_Add(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 f32 func_0020A068(s32 side); /* how long the attack was held (guess) */
 s32 func_0020A758(s32 side);
@@ -280,7 +280,7 @@ void ShotFlash_Update(EftTask *task) {
                 burst.kind = 3;
                 burst.unk14 = 0x11;
                 func_001DBF28(&burst);
-                func_0019F8D0(&flash);
+                ScreenFlash_Add(&flash);
             }
         }
     }

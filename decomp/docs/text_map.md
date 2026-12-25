@@ -146,6 +146,7 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x19B650 | 0x19C3F8 | `src/battle/twin_fx.c` (the same at two limbs at once; nothing calls it) |
 | 0x19C3F8 | 0x19D848 | `src/battle/thrown.c` (the models that attacks throw, and a small blast shown as a model) |
 | 0x19D848 | 0x19F8D0 | `src/battle/hit_spark.c` (the sparks that fly out where a blow or a blast hits) |
+| 0x19F8D0 | 0x19FDC8 | `src/battle/screen_flash.c` (a colour over the whole picture that fades in, stays and fades out) |
 
 ## Landmarks in the game's code
 

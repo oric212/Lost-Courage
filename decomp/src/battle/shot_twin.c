@@ -69,7 +69,7 @@ typedef struct {
     s32 kind; /* 0x20 */
 } BurstParam; /* 0x30 */
 
-s32 func_0019F8D0(FlashParam *param);
+s32 ScreenFlash_Add(FlashParam *param);
 void func_001DBF28(BurstParam *param);
 s32 func_00207F88(s32 side);
 void func_00208F18(s32 side, f32 *dir, s32 node);
@@ -395,7 +395,7 @@ void ShotTwin_UpdateHit(EftTask *task) {
             FlashParam flash = { { 255.0f, 255.0f, 255.0f, 255.0f }, { 0.5f, 0.0f, 1.0f, 0.0f } };
             BurstParam burst;
 
-            func_0019F8D0(&flash);
+            ScreenFlash_Add(&flash);
             burst = (BurstParam){ { work->from[0], work->from[1], work->from[2], 1.0f }, slot->req.side, 0x47, 1, 1, 0 };
             burst.kind = 0;
             func_001DBF28(&burst);

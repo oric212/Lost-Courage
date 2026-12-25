@@ -100,7 +100,7 @@ extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 
 void ShotEvent_TellKeep(s32 side);
 void DashAura_Command(s32 side, s32 arg1);
-void func_0019F8D0(FlashParam *param);
+void ScreenFlash_Add(FlashParam *param);
 void func_001CE4D0(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
 void func_001D2288(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
 void func_001DBF28(BurstParam *param);
@@ -297,7 +297,7 @@ void ShotScene_UpdateFlash(EftTask *task) {
             flash.unk10[1] = 0.0f;
             flash.unk10[2] = 0.0f;
         }
-        func_0019F8D0(&flash);
+        ScreenFlash_Add(&flash);
     }
 }
 
