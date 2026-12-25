@@ -19,7 +19,7 @@ f32 func_00208670(s32 side);
 void func_00208798(s32 side, f32 *pos);
 void func_001F0418(s32 r, s32 g, s32 b, s32 a, f32 x, f32 y, f32 z, s32 width, s32 height, f32 u0, f32 v0, f32 u1,
                    f32 v1, s32 arg13, u32 scale, s32 arg15, f32 angle, s32 layer, TexEntry *tex);
-s32 func_001D1B90(s32 side, f32 scale);
+s32 StageFx_AddFork(s32 side, f32 scale);
 void StageFx_AddWake(s32 side, f32 angle, f32 dist, f32 scale);
 void StageFx_AddLimbDust(s32 side, f32 scale);
 f32 func_001DA640(VuPoint v); /* the length */
@@ -169,8 +169,8 @@ void StageFx_DrawListA(void) {
     }
 
 /* Dust that flies off in any direction. */
-void StageFx_AddA(VuPoint pos, s32 delay, s32 alpha, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
-                  f32 turn, f32 accel, f32 drag, f32 time, f32 light, s32 colorIdx) {
+void StageFx_AddA(VuPoint pos, s32 delay, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
+                  f32 turn, f32 accel, f32 drag, s32 alpha, f32 time, f32 light, s32 colorIdx) {
     VuVec from = { 128.0f, 128.0f, 128.0f, alpha };
     VuVec to = { 128.0f, 128.0f, 128.0f, 0.0f };
     StageFxA *part = StageFx_AllocA();
@@ -205,8 +205,8 @@ void StageFx_AddA(VuPoint pos, s32 delay, s32 alpha, f32 speed, f32 size, f32 si
 }
 
 /* The same, but it starts at some distance and leaves a trail. */
-void StageFx_AddThrownA(VuPoint pos, s32 delay, s32 alpha, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
-                        f32 turn, f32 accel, f32 drag, f32 dist, f32 time, f32 light, s32 colorIdx) {
+void StageFx_AddThrownA(VuPoint pos, s32 delay, f32 speed, f32 size, f32 sizeStep, f32 sizeMax, f32 angle,
+                        f32 turn, f32 accel, f32 drag, s32 alpha, f32 dist, f32 time, f32 light, s32 colorIdx) {
     VuVec from;
     VuVec to;
     StageFxA *part;
@@ -384,7 +384,7 @@ void StageFx_UpdateSides(void) {
                 if (gStageFx->side[i].timer[j] <= 0.0f) {
                     switch (j) {
                         case 0:
-                            func_001D1B90(gStageFx->side[i].idx, func_00208670(gStageFx->side[i].idx));
+                            StageFx_AddFork(gStageFx->side[i].idx, func_00208670(gStageFx->side[i].idx));
                             gStageFx->side[i].mask &= ~1;
                             break;
                     }

@@ -7,6 +7,7 @@ Each rule names the function that proves it. Add one only for a proven case. Ins
 alone by the assembler: it puts no nop around them and never moves them into a delay slot, as Sony's did.
 """
 
+import itertools
 import re
 import struct
 import sys
@@ -33,14 +34,16 @@ def load_constant(m):
 
 
 def load_double(m):
-    """li.d into a whole register: from .rodata through $1, where the modern assembler refuses (NodeSwarm_Init)."""
+    """li.d into a whole register: the constant stands in .rodata, on 8 bytes, and is read through $1."""
     bits, = struct.unpack("<Q", struct.pack("<d", float(m.group(2))))
-    label = f".Ldouble_{bits:x}"
-    return (f".section\t.rodata\n\t.align\t3\n{label}:\n\t.dword\t{bits:#x}\n\t.text\n"
-            f"\t.set\tnoat\n\tlui\t$1,%hi({label})\n\tld\t${m.group(1)},%lo({label})($1)\n\t.set\tat")
+    label = f"$LD{next(DOUBLES)}"
+    return (f".rdata\n\t.align 3\n{label}:\n\t.dword {bits:#x}\n\t.text\n\t.set noat\n\tlui\t$1,%hi({label})\n"
+            f"\tld\t${m.group(1)},%lo({label})($1)\n\t.set at")
 
 
+DOUBLES = itertools.count()
 RULES = [
+    # 64-bit constants (NodeSwarm_Init, StageFx_AddCloud).
     (rf"li\.d\s+{R},(\S+)", load_double),
     # `move` was daddu, everywhere.
     (rf"move\s+{R},{R}", lambda m: f"daddu\t${m.group(1)},${m.group(2)},$0"),
@@ -66,6 +69,10 @@ RULES = [(re.compile(rf"^\s*{pattern}\s*(#.*)?$"), result) for pattern, result i
 LOAD_CALL = re.compile(r"(\.set\treorder\n\s*li\.s\s[^\n]*\n)(\s*jal\s[^\n]*\n)")
 
 
+# After an aligned label, a constant loaded in front of a jump stays out of the delay slot (StageFx_AddHit).
+LOAD_JUMP = re.compile(r"(\.p2align 3,,7\n\$L\d+:\n\s*li\.s\s[^\n]*\n)(\s*(?:j|b)\s[^\n]*\n)")
+
+
 def keep_load(m):
     if ".set noat" in m.group(1):
         return m.group(0)
@@ -84,7 +91,7 @@ def main():
     with open(sys.argv[1], encoding="latin-1", newline="\n") as f:
         lines = f.read().split("\n")
     with open(sys.argv[1], "w", encoding="latin-1", newline="\n") as f:
-        f.write(LOAD_CALL.sub(keep_load, "\n".join(map(rewrite, lines))))
+        f.write(LOAD_JUMP.sub(keep_load, LOAD_CALL.sub(keep_load, "\n".join(map(rewrite, lines)))))
 
 
 if __name__ == "__main__":

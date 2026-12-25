@@ -27,7 +27,7 @@ void HitSpark_Emit2(f32 *pos, s32 arg1);
 void HitSpark_Emit3(f32 *pos, s32 arg1);
 void HitSpark_EmitByDist(f32 *pos, s32 arg1);
 void BlastObj_SetStageTri(EftTask *task, ColTri *tri);
-void func_001D1C78(f32 *pos, f32 *dir, s32 side, f32 scale);
+void StageFx_AddRingsLit(f32 *pos, f32 *dir, s32 side, f32 scale);
 void *func_001EBEB8(s32 heap, s32 size);
 void func_001EBF50(s32 heap, void *ptr);
 s32 func_001EBFD8(void);
@@ -886,10 +886,10 @@ void EftHit_SpawnTechImpact(Effect *effect) {
         Vec3_Normalize(dir, dir);
         if (func_00276908(7)) {
             if (height > effect->task->pos[1]) {
-                func_001D1C78(effect->task->pos, dir, effect->side, 1.0f);
+                StageFx_AddRingsLit(effect->task->pos, dir, effect->side, 1.0f);
             }
         } else {
-            func_001D1C78(effect->task->pos, dir, effect->side, 1.0f);
+            StageFx_AddRingsLit(effect->task->pos, dir, effect->side, 1.0f);
         }
     }
 }

@@ -120,6 +120,7 @@ options:
     - config/symbols/stage_fx.txt
     - config/symbols/stage_dust.txt
     - config/symbols/stage_rings.txt
+    - config/symbols/stage_add.txt
     - config/symbols/se_repeat.txt
     - config/symbols/node_swarm.txt
     - config/symbols/flat_beam.txt

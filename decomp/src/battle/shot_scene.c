@@ -101,8 +101,8 @@ extern VuMtx *D_00387A34; /* the camera: from the world to the view */
 void ShotEvent_TellKeep(s32 side);
 void DashAura_Command(s32 side, s32 arg1);
 void ScreenFlash_Add(FlashParam *param);
-void func_001CE4D0(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
-void func_001D2288(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
+void StageFx_AddCloud(f32 *pos, f32 arg1, f32 arg2, s32 arg3);
+void StageFx_AddRingsScaled(f32 *pos, f32 *dir, s32 side, f32 arg3, f32 arg4, f32 arg5);
 void SeRepeat_Add(BurstParam *param);
 void FlatBeam_Create(BeamParam *param);
 s32 func_00207EC0(s32 side); /* who the fighter is (guess) */
@@ -389,13 +389,13 @@ void ShotScene_UpdateSparks(EftTask *task) {
     if ((slot->def->flags & 0x400) && Shot_TestBits(other, 4)) {
         if (slot->def->kind == 0x122) {
             func_00208DE8(slot->req.side, pos, NODE_HAND);
-            func_001CE4D0(pos, 5.0f, 2.0f, 0);
+            StageFx_AddCloud(pos, 5.0f, 2.0f, 0);
         } else {
             func_00208DE8(other, pos, NODE_CENTER);
             if (slot->def->kind == 0x9A) {
                 size = 2.0f;
             }
-            func_001D2288(pos, up, other, 1.0f, size, size);
+            StageFx_AddRingsScaled(pos, up, other, 1.0f, size, size);
         }
     }
 }

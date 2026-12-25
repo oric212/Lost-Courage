@@ -59,8 +59,8 @@ typedef struct {
     s64 unk0[8];
 } EffectPath; /* where the effect is, was and goes */
 
-void func_001CF938(f32 *pos, f32 arg1, s32 arg2, f32 arg3, f32 arg4);
-void func_001CFBC0(f32 *pos, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
+void StageFx_AddSwirl(f32 *pos, f32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void StageFx_AddFastSwirl(f32 *pos, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
 void StageFx_SetColor(f32 *color);
 void StageFx_AddB(s32 arg0, f32 *pos, f32 *dir, f32 *colorA, f32 *colorB, f32 speed, f32 arg6, f32 sizeA, f32 sizeB,
                    f32 arg9, f32 angle, f32 turn, f32 arg12, f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17,
@@ -372,14 +372,14 @@ void ShotPress_Fly(EftTask *task) {
         ShotPress_AddRing(task, pos, 6.0f, 50.0f, 0.5f, 1.0f, 1.0f);
         a = RAND_FLOAT() + 3.0f;
         b = RAND_FLOAT() * 8.0f + 12.0f;
-        func_001CF938(pos, 2.0f, 8, a, b);
+        StageFx_AddSwirl(pos, 2.0f, 8, a, b);
     }
     if (work->time >= TIME_GROW && work->time < TIME_GROW_END) {
         if (work->time % 4 == 0) {
             f32 a = RAND_FLOAT() + 8.0f;
             f32 b = RAND_FLOAT() * 6.0f + 10.0f;
 
-            func_001CF938(pos, 2.6f, 8, a, b);
+            StageFx_AddSwirl(pos, 2.6f, 8, a, b);
         }
         pos[1] -= 5.0f;
         if (work->time % 2 == 0) {
@@ -395,7 +395,7 @@ void ShotPress_Fly(EftTask *task) {
         ringPos[1] -= 25.0f;
         a = RAND_FLOAT() + 20.0f;
         b = RAND_FLOAT() * 8.0f + 25.0f;
-        func_001CFBC0(ringPos, 2.5f, a, b, 2.0f, 0x20);
+        StageFx_AddFastSwirl(ringPos, 2.5f, a, b, 2.0f, 0x20);
         ShotPress_AddRing(task, ringPos, 20.0f, 140.0f, 0.5f, 2.0f, 1.0f);
     }
     switch (work->step) {

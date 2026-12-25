@@ -322,3 +322,7 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `c.le; bc1t` over a long arm: the short arm comes first in C, and its statements stand once more at the end of the long one (`blade_trail.c`).
 - Exchanged stack slots of values kept through a loop: calculate the index inside the inner loop (`BladeTrail_Draw`).
 - A `li.d` into a whole register is turned into a load from `.rodata` by `scripts/sony_as.py` (`NodeSwarm_Init`).
+- A constant that is loaded at the top of a loop instead of in front of it: its variable is set again later in the loop, even if that value is never used (`stage_add.c`).
+- `step * i` with the step as the first factor: `step` is a variable, not a constant written in place (`stage_add.c`).
+- A field that is read again after a test: a store through a variable index stood between, `timer[n]` (`stage_add.c`).
+- A `rand()` whose result is not used is a random value that the original drops; the call has to stay (`stage_add.c`).

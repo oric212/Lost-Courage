@@ -35,5 +35,6 @@ __fixunssfdi = 0x00321BD8; // type:func
 
 // Double arithmetic of the compiler's library: the calls it makes for `(f32)(x / 20.173162)` in NodeSwarm_Init, in this order.
 fptodp = 0x00321E88; // type:func
+dpmul = 0x003221E8; // type:func (StageFx_AddCloud)
 dpdiv = 0x00322470; // type:func
 dptofp = 0x00322788; // type:func
