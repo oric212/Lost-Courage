@@ -6,7 +6,7 @@
 
 /*
  * The state a fighter is forced into, and what it does while it is hit, thrown away or on its way back (guess): the
- * states 0x81, 0x8E to 0x9E, 0xA2 to 0xA9. The table at 0x3438E0 has four functions for each state: begin, each
+ * states 0x81, 0x8E to 0xAB. The table at 0x3438E0 has four functions for each state: begin, each
  * picture, choose the state that follows (or -1), end.
  */
 
@@ -16,6 +16,8 @@
 
 #define GRAVITY 0.9259259f /* added to the speed in each picture */
 #define STATE_NONE -1
+#define LANDING_TIME 4.4999998f /* pictures (guess) */
+#define TOUCH_ANGLE 1.2217303f /* 70 degrees */
 
 /* The rest of FighterBody.unkC4. */
 #define BODY_C4(body) (*(f32 *)&(body)->unkC4)
@@ -75,6 +77,8 @@ s32 func_0023F410(Fighter *fighter);
 s32 func_0023F420(Fighter *fighter); /* bits of what the character can do (guess) */
 s32 func_0023F930(Fighter *fighter, s32 arg1);
 s32 func_0023FB58(Fighter *fighter); /* ki (guess) */
+void func_00216770(Fighter *fighter);
+void func_00216890(Fighter *fighter, f32 to, f32 step);
 f32 func_0029DFD0(f32 *v);           /* length */
 
 /* The state it is forced into by what happened to it, or -1. */
@@ -1258,4 +1262,238 @@ void func_00222EF0(Fighter *fighter) {
 /* State 0x9F begins. */
 void func_00222EF8(Fighter *fighter) {
     func_001F9AC8(fighter, 0xC6);
+}
+
+/* State 0x9F, each picture. */
+void func_00222F10(Fighter *fighter) {
+    Fighter_StepMotionLoop(fighter, 0);
+    func_00215068(fighter, 5, 13, QUARTER_PI, 0.3f);
+    func_00215E88(fighter, 6, 0.3f);
+    func_00216208(fighter, 0.0f, GRAVITY);
+    func_00216678(fighter);
+    func_002113C0(fighter, 6, 4, 1);
+    func_002113C0(fighter, 6, 8, 1);
+    if (func_00211310(fighter, 0, 0x100)) {
+        func_002113C0(fighter, 0, 2, 1);
+    }
+}
+
+/* State 0x9F: the state that follows, or -1. */
+s32 func_00222FE8(Fighter *fighter) {
+    if (fighter->unkB74 <= 0) {
+        func_001F9DF8(fighter, 0.15f);
+        return func_0023C710(fighter);
+    }
+    return STATE_NONE;
+}
+
+/* State 0x9F ends. */
+void func_00223038(Fighter *fighter) {
+}
+
+/* State 0xAA begins. */
+void func_00223040(Fighter *fighter) {
+    func_001F9AC8(fighter, func_00218838(fighter, 0) ? 0xE4 : 0xE3);
+}
+
+/* State 0xAA, each picture. */
+void func_00223078(Fighter *fighter) {
+    Fighter_StepMotionLoop(fighter, 0);
+    func_00215068(fighter, 5, 13, QUARTER_PI, 0.3f);
+    func_00215E88(fighter, 6, 0.3f);
+    func_00216208(fighter, 0.0f, GRAVITY);
+    if (func_00211310(fighter, 0, 0x100)) {
+        func_00216890(fighter, 0.27777775f, GRAVITY);
+    } else {
+        func_00216770(fighter);
+    }
+    func_002113C0(fighter, 6, 4, 1);
+    func_002113C0(fighter, 6, 8, 1);
+    func_002113C0(fighter, 1, 0x2000000, 1);
+    if (func_00211310(fighter, 0, 0x100)) {
+        func_002113C0(fighter, 0, 2, 1);
+    }
+}
+
+/* State 0xAA: the state that follows, or -1. */
+s32 func_002231A0(Fighter *fighter) {
+    if (fighter->unkB74 <= 0) {
+        func_001F9DF8(fighter, 0.15f);
+        return func_0023C780(fighter);
+    }
+    return STATE_NONE;
+}
+
+/* State 0xAA ends. */
+void func_002231F0(Fighter *fighter) {
+}
+
+/* State 0xAB: it is thrown through the air (guess). Begins; the time gets shorter in mode 4. */
+void func_002231F8(Fighter *fighter) {
+    func_001F9AC8(fighter, func_00218838(fighter, 1) ? 0xD6 : 0xD5);
+    func_002113C0(fighter, 0, 2, 1);
+    fighter->unk8C0 = 32;
+    if (func_00212878()) {
+        fighter->unk8C0 = (1.0f - func_00203AC8(fighter)) * 32.0f;
+    }
+}
+
+/* State 0xAB, each picture. Two buttons ask for a landing on its feet, for ki (guess). */
+void func_00223288(Fighter *fighter) {
+    f32 speed = 18.518518f;
+
+    if (func_00212878()) {
+        speed = (1.0f - func_00203AC8(fighter)) * speed;
+    }
+    Fighter_StepMotionLoop(fighter, 0);
+    func_00215068(fighter, 5, 13, QUARTER_PI, 0.3f);
+    if (func_00218838(fighter, 0)) {
+        func_00215E88(fighter, 3, 0.3f);
+    } else {
+        func_00215E88(fighter, 5, 0.3f);
+    }
+    func_00216208(fighter, speed, 10000.0f);
+    func_00216678(fighter);
+    func_002113C0(fighter, 6, 4, 1);
+    func_002113C0(fighter, 6, 8, 1);
+    func_002113C0(fighter, 1, 0x1000, 1);
+    func_002113C0(fighter, 1, 0x800, 1);
+    func_002113C0(fighter, 1, 0x2000000, 1);
+    func_00206958(fighter, 0x100000000000);
+    if (fighter->unk8CC > LANDING_TIME && func_00212820(fighter) &&
+        func_00203858(fighter, func_0023FB58(fighter))) {
+        if (func_00207C30(fighter, 12)) {
+            func_002113C0(fighter, 1, 0x8000, 1);
+        } else if (func_00207C30(fighter, 13)) {
+            func_002113C0(fighter, 1, 0x4000, 1);
+        }
+    }
+}
+
+/* State 0xAB: the state that follows, or -1. It hits the ground or a wall, or lands on its feet. */
+s32 func_00223478(Fighter *fighter) {
+    s32 *time = &fighter->unk8C0;
+
+    (*time)--;
+    if (*time < 0 && func_00212820(fighter)) {
+        func_001F9DF8(fighter, 0.15f);
+        return 0x26;
+    }
+    if (func_00218540(fighter, TOUCH_ANGLE)) {
+        if (fighter->unk8CC > LANDING_TIME && func_00212820(fighter) && !func_00211310(fighter, 1, 0x80000)) {
+            if (func_00211310(fighter, 1, 0x4000)) {
+                func_00203888(fighter, func_0023FB58(fighter), 0);
+                return func_0023F410(fighter) & 0x1000 ? 0x27 : 0x29;
+            }
+            if (func_00211310(fighter, 1, 0x8000)) {
+                func_00203888(fighter, func_0023FB58(fighter), 0);
+                if (func_00211310(fighter, 0, 1)) {
+                    return 0x2B;
+                }
+                return func_0023F410(fighter) & 0x1000 ? 0x27 : 0x29;
+            }
+        }
+        func_00203310(fighter, 500, 0);
+        func_002113C0(fighter, 6, 0x10, 1);
+        func_0020D048(func_002112C8(fighter)->pos, 100.0f, 1000.0f, 3.0f, 0.4f);
+        func_0020D240(func_002112C8(fighter)->pos, 100.0f, 1000.0f, 0.8f, 0.2f);
+        func_002112C8(fighter)->unkC0 = 0.0f;
+        return 0xA8;
+    }
+    if (func_00218560(fighter, TOUCH_ANGLE)) {
+        if (fighter->chara->contact.poly.flags & 0x40) {
+            if (func_00212820(fighter)) {
+                return 0x9B;
+            }
+            return 0xA9;
+        }
+        if (fighter->unk8CC > LANDING_TIME && func_00212820(fighter) && !func_00211310(fighter, 1, 0x80000)) {
+            if (func_00211310(fighter, 1, 0x4000)) {
+                func_00203888(fighter, func_0023FB58(fighter), 0);
+                return 0x2A;
+            }
+            if (func_00211310(fighter, 1, 0x8000)) {
+                func_00203888(fighter, func_0023FB58(fighter), 0);
+                if (!func_00211310(fighter, 0, 1)) {
+                    return 0x2A;
+                }
+                return 0x2C;
+            }
+        }
+        func_00203310(fighter, 600, 0);
+        func_002113C0(fighter, 6, 0x10, 1);
+        func_0020D048(func_002112C8(fighter)->pos, 100.0f, 1000.0f, 3.0f, 0.4f);
+        func_0020D240(func_002112C8(fighter)->pos, 100.0f, 1000.0f, 0.8f, 0.2f);
+        return 0xA9;
+    }
+    return STATE_NONE;
+}
+
+/* State 0xAB ends. */
+void func_002237E8(Fighter *fighter) {
+}
+
+/* State 0xA0 begins. */
+void func_002237F0(Fighter *fighter) {
+    func_001F9AC8(fighter, 0xEA);
+}
+
+/* State 0xA0, each picture. */
+void func_00223808(Fighter *fighter) {
+    Fighter_StepMotion(fighter, 0);
+    func_00215068(fighter, 5, 13, QUARTER_PI, 0.3f);
+    func_00215E88(fighter, 6, 0.3f);
+    func_00216208(fighter, 0.0f, GRAVITY);
+    func_00216678(fighter);
+    func_002113C0(fighter, 6, 4, 1);
+    func_002113C0(fighter, 6, 8, 1);
+}
+
+/* State 0xA0: the state that follows, or -1. */
+s32 func_002238A0(Fighter *fighter) {
+    if (func_00211310(fighter, 2, 1)) {
+        func_001F9DF8(fighter, 0.15f);
+        func_002113C0(fighter, 0, 2, 0);
+        if (func_00211310(fighter, 0, 4)) {
+            return func_0023C780(fighter);
+        }
+        return 0x21;
+    }
+    return STATE_NONE;
+}
+
+/* State 0xA0 ends. */
+void func_00223930(Fighter *fighter) {
+}
+
+/* State 0xA1 begins. */
+void func_00223938(Fighter *fighter) {
+    func_001F9AC8(fighter, 0xE5);
+}
+
+/* State 0xA1, each picture. */
+void func_00223950(Fighter *fighter) {
+    Fighter_StepMotionLoop(fighter, 0);
+    func_00215068(fighter, 5, 13, QUARTER_PI, 0.3f);
+    func_00215E88(fighter, 6, 0.3f);
+    func_00216208(fighter, 0.0f, GRAVITY);
+    func_00216678(fighter);
+    func_002113C0(fighter, 6, 4, 1);
+    func_002113C0(fighter, 6, 8, 1);
+    if (func_00211310(fighter, 0, 0x100)) {
+        func_002113C0(fighter, 0, 2, 1);
+    }
+}
+
+/* State 0xA1: the state that follows, or -1. */
+s32 func_00223A28(Fighter *fighter) {
+    if (!func_00211310(fighter, 0, 0x4000)) {
+        func_001F9DF8(fighter, 0.15f);
+        return func_0023C710(fighter);
+    }
+    return STATE_NONE;
+}
+
+/* State 0xA1 ends. */
+void func_00223A88(Fighter *fighter) {
 }

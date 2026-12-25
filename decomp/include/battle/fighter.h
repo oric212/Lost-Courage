@@ -117,7 +117,9 @@ typedef struct {
     f32 unk150;
     u8 unk154[8];
     f32 unk15C;
-    u8 unk160[0x10];
+    u8 unk160[8];
+    f32 unk168; /* its angle seen from the camera when state 0x42 began (guess) */
+    u8 unk16C[4];
     f32 unk170;
     u8 unk174[0xC];
     VuVec unk180;

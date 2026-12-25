@@ -381,3 +381,5 @@ What the BT3 project found to matter most (its [guide](https://github.com/z3xox/
 - `do { } while (0)` around a block moves what stands in the delay slots.
 - Cases with the same body: two labels on one body give `beql` with the shared value in the delay slot, or a range test; bodies written out separately keep two `beq` (`func_0021EF80`, `fighter_react.c`).
 - `c ? 0x2C : 0x2A` as a result can come out with its constants exchanged; two `return`s match then (`fighter_react.c`).
+- `li a0,A; li v1,B; movz v1,a0,v0; b`: `if (!f()) { return A; } return B;`, not `?:` or a variable (`fighter_guard.c`).
+- `addiu -1; sltiu 2`: `x == 1 || x == 2`; a `switch` gives `slti` and `blez` (`fighter_guard.c`).

@@ -1,4 +1,4 @@
-// The state that a fighter is forced into, and the states of being hit: 0x81, 0x8E to 0x9E, 0xA2 to 0xA9.
+// The state that a fighter is forced into, and the states of being hit: 0x81, 0x8E to 0xAB.
 func_0021FB00 = 0x0021FB00; // type:func
 func_0021FE78 = 0x0021FE78; // type:func
 func_0021FE80 = 0x0021FE80; // type:func
@@ -43,3 +43,22 @@ func_00222DF8 = 0x00222DF8; // type:func
 func_00222E90 = 0x00222E90; // type:func
 func_00222EF0 = 0x00222EF0; // type:func
 func_00222EF8 = 0x00222EF8; // type:func
+func_00222F10 = 0x00222F10; // type:func
+func_00222FE8 = 0x00222FE8; // type:func
+func_00223038 = 0x00223038; // type:func
+func_00223040 = 0x00223040; // type:func
+func_00223078 = 0x00223078; // type:func
+func_002231A0 = 0x002231A0; // type:func
+func_002231F0 = 0x002231F0; // type:func
+func_002231F8 = 0x002231F8; // type:func
+func_00223288 = 0x00223288; // type:func
+func_00223478 = 0x00223478; // type:func
+func_002237E8 = 0x002237E8; // type:func
+func_002237F0 = 0x002237F0; // type:func
+func_00223808 = 0x00223808; // type:func
+func_002238A0 = 0x002238A0; // type:func
+func_00223930 = 0x00223930; // type:func
+func_00223938 = 0x00223938; // type:func
+func_00223950 = 0x00223950; // type:func
+func_00223A28 = 0x00223A28; // type:func
+func_00223A88 = 0x00223A88; // type:func

@@ -229,7 +229,8 @@ Boundaries proven by matching code and by the data each file emits.
 | 0x2175B0 | 0x219908 | `src/battle/fighter_act.c` (helpers of the states, the states 0x49 to 0x4F) |
 | 0x219908 | 0x21CAF0 | `src/battle/fighter_attack.c` (the states 0x50 to 0x65, 0x76 to 0x78, 0x7B to 0x7D: attacks from near and in flight) |
 | 0x21CAF0 | 0x21FB00 | `src/battle/fighter_combo.c` (the states 0x66 to 0x72, 0x74, 0x75, 0x79, 0x7A: hits that follow others, charged ones) |
-| 0x21FB00 | 0x222F10 | `src/battle/fighter_react.c` (the state a fighter is forced into; being hit: 0x81, 0x8E to 0x9E, 0xA2 to 0xA9) |
+| 0x21FB00 | 0x223A90 | `src/battle/fighter_react.c` (the state a fighter is forced into; being hit: 0x81, 0x8E to 0xAB) |
+| 0x223A90 | 0x225FF8 | `src/battle/fighter_guard.c` (the states 0x03 to 0x05, 0x2D, 0x3A to 0x48, among them guarding; its borders are guesses) |
 
 ## Landmarks in the game's code
 
