@@ -1,0 +1,16 @@
+// The rings and lights at the hand of a fighter who prepares an attack (src/battle/charge_fx.c). Names from what the code does.
+ChargeFx_Init = 0x001AD848; // type:func // guess
+ChargeFx_Term = 0x001ADC58; // type:func // guess
+ChargeFx_Update = 0x001ADC78; // type:func // guess
+ChargeFx_Reset = 0x001ADDE0; // type:func // guess
+ChargeFx_PostUpdate = 0x001ADDF8; // type:func // guess
+ChargeFx_Draw = 0x001ADE00; // type:func // guess
+ChargeFxSet_Init = 0x001ADE08; // type:func // guess
+ChargeFxSet_Term = 0x001ADF58; // type:func // guess
+ChargeFxSet_Update = 0x001ADF88; // type:func // guess
+ChargeFx_Create = 0x001ADFC0; // type:func // guess
+ChargeFx_Stop = 0x001AE050; // type:func // guess
+gChargeFxSetClass = 0x00342770; // guess
+gChargeFxClass = 0x00342788; // guess
+gChargeFx = 0x00387850; // guess
+gChargeFxGroup = 0x00387854; // guess
