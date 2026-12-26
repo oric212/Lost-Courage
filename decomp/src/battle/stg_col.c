@@ -169,11 +169,11 @@ s32 StgCol_QueryZone(StgColResult *result, StgZone *zone, ColBox *box, void *wor
         gStgColMesh = &gStage->file[zoneObj[i].mesh];
         if (ColTree_Visit(gStgColMesh, box, work, func)) {
             result->isHit = 1;
-            result->meshMask |= 1L << i;
+            result->meshMask |= (s64)1 << i;
             result->isObjHit = 1;
             if (!zoneObj[i].isBroken) {
                 result->isWholeObjHit = 1;
-                result->objMask |= 1L << zoneObj[i].obj;
+                result->objMask |= (s64)1 << zoneObj[i].obj;
             }
         }
     }

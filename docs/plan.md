@@ -10,7 +10,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | --- | --- |
 | 1. Trial | done |
 | 2. Vector math | done |
-| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared in 24 fights, the 25 episodes' openings and the main menu's screens. Next: whole story parts, playing by hand |
+| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
 | 4. What is left of the game's code | open |
 | 5. Extras | widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
 
@@ -78,12 +78,13 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **HD textures** are found by the names that PCSX2 gives them, made from the texture's data; the packs are named that way. The C knows a texture's file and number, but not that name: using them would need a table made from the disc, and the pictures are already read ahead when the game loads a file (907 of 979 in the recorded fight). So it stays as it is.
 - **Still outside the C:** quick start, fast loading, low input lag, the in-between pictures, volumes.
 
-## What was found (2026-12-25)
+## What was found (2026-12-26)
 
 - **Float operations:** 20 million random cases give the same bits as the runtime's model of the PS2 (`runtime/ee/ps2_fpu.cpp`).
 - **Single functions:** 1,612 were compared on their own calls in a fight. None differs in a way that matters: `Aura_TaskUpdate` (numbers that are never set), `Fighter_ClearBonuses` (a result that is never set), `Mem_Init` and `SceneModel_Create` (the library's own bookkeeping).
-- **24 fights** (48 fighters, 16 stages, 900 pictures each): fighters and effects end up equal. What differs is what the game copies from unused stack into drawing lists, and counters of sound and loading.
-- **The story:** the openings of all 25 episodes run and end equal but for the same leftovers; the menus' ten screens differ in 1 to 4 words.
+- **Everything run both ways** (`tools/check/sweep.py`, the computer plays both sides): the 200 story parts from map to results, the 73 towns, 65 fights with every fighter and stage, the ten menu screens. All reach the same end with the same fights, results and rewards. What differs in memory is what the game copies from unused stack into drawing lists, and counters of sound and loading.
+- **Breakable objects of a stage were mixed up** from the 32nd on: `1L << n` has 64 bits on the PS2 and 32 on the PC (`StgCol_QueryZone`). It showed in fight 18 against 111. No other `long` in the C does harm.
+- **Story part 3,2** draws a piece of a trail at another depth for eight pictures: a bug of the original that reads unset corners (`decomp/docs/original_bugs.md`), not one of the C.
 - **A recorded session** of the user: over its seven fights (24,000 pictures, plain graphics, 4:3) 227 of 228 pictures compared are identical to the recompiled game's, the last one all but identical.
 - **60 fps switched on in the menu** froze the game, unless super-sampling changed too: the second renderer waited for the first one's unfinished work (`GpuGsMirror::attachShared`).
 - **Mistakes found that way:** the old C of `Bolt_SetPoints` had wrong values (it matches the PS2's bytes since); the build script had sent `EdgeWall_DrawTri`'s calls to the wrong place, which ended two fights.
@@ -174,6 +175,6 @@ Our own code. What each system does differently stands behind one interface, so 
 ## How it is checked
 
 - **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.
-- **A whole run:** the same fight with the C and with `BT2_GAME_OFF=all`; then `tools/check/compare_memory.py`.
+- **A whole run:** the same scene with the C and with `BT2_GAME_OFF=all`, both with `BT2_FIXED_CLOCK=1` (the same random numbers); then `tools/check/compare_memory.py`. `tools/check/sweep.py` does that for many scenes.
 - **By eye and ear:** the user, at the end of steps 3 to 5.
 - **The decompilation:** both images stay byte-identical after every change to the C.

@@ -1552,6 +1552,16 @@ int main(int argc, char** argv) {
             if (screen) installScreenStarter(runtime, parseScreenStart(screen), std::getenv("BT2_START_SCREEN_PLAYERS") && std::string_view(std::getenv("BT2_START_SCREEN_PLAYERS")) == "1");
             if (episode) installEpisodeStarter(runtime, parseEpisodeStart(episode));
         }
+        // BT2_FIXED_CLOCK=1 (tool runs, tools/check/sweep.py): the C library's clock() (0x339410), which the game only asks for
+        // seeds of its random numbers, always gives 1. The time comes from counted calls, so the C and the recompiled code
+        // would get other seeds and play other fights.
+        if (const char* fixed = std::getenv("BT2_FIXED_CLOCK"); fixed && std::string_view(fixed) == "1") {
+            if (std::getenv("BT2_PLAYER_SETTINGS")) throw std::runtime_error("BT2_FIXED_CLOCK is for tool runs, not a player's session");
+            runtime.replaceFunction(0x339410u, [](std::uint8_t*, R5900Context* ctx, PS2Runtime*) {
+                ctx->r[2].low = 1;
+                ctx->pc = static_cast<std::uint32_t>(ctx->r[31].low);
+            });
+        }
         // BT2_QUICK_START=1 (the setting "Quick start"): to the main menu with the card's save loaded, the logos, films and
         // title passed by the game's own skips, unseen and in fast forward (probe/quick_start.h). Not with the starters,
         // an online session or the return to the title (BT2_QUICK_TITLE: the player asked for the title).

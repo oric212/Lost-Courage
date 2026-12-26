@@ -50,6 +50,13 @@ What the code does is certain, since it is seen in matching functions. What was 
 - **Probably meant:** the square root of that factor, which would hold the speed at the limit.
 - **Effect:** above the limit, a faster throw comes out slower.
 
+### A trail at the border of the picture gets a depth by chance
+
+- **Where:** `Vu0Cur_ProjectPoints`, `src/sys/vu0.c`, as used in `src/battle/light_tail.c`, `swirl.c` and `trail.c`.
+- **What it does:** it stops at the first corner outside the picture and leaves the corners behind it unset. The three effects do not look at its result and take the mean depth of all four corners, so what lay on the stack decides.
+- **Probably meant:** to go through all four corners, or to skip the piece as `arc_fx.c` and `comet.c` can.
+- **Effect:** a piece of the trail is drawn before or behind other effects at random. Seen in story part 3,2 for eight pictures.
+
 ### A matrix is copied, but the copy is not used
 
 - **Where:** `Mtx_AxisZToEuler`, `src/sys/vu0.c`.
