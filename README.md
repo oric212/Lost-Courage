@@ -129,8 +129,9 @@ in its own folder inside `data/textures`, then switch on **HD textures** in the 
 
 **Fights not smooth?** Lower the super-sampling first.
 
-**Something went wrong?** Press **F8** right after a glitch to record the last 20 seconds. That record and the messages of the last
-run (`last-run.log`) are in the `user` folder.
+**Something went wrong?** Press **F8** right after a glitch, or after a sound that seems wrong: "Record saved" appears. The last
+20 seconds are then in the `user` folder, as text (timing, buttons, the sounds played) and as sound (`.wav`), beside the messages of
+the last run (`last-run.log`). The newest five records are kept.
 
 ### Playing online
 

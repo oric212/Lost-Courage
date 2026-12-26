@@ -6,11 +6,14 @@
 // Written as a text file (record-<date>-<time>.txt in the user folder, the newest few kept) when a run crashes or
 // stops itself (a lost graphics device, a stalled game thread: host/crash_handler.h) and when the player presses
 // the record key; "Make a report" includes the newest (host/support_report.h).
+// Beside it, under the same name: the sound of those seconds as it was heard (.wav; silence where the run was free),
+// and in the text the sounds the game asked for, so that a wrong one can be named.
 // The game's thread adds the fields and is the only writer of the ring; the presenter's thread adds pictures through
 // atomics. A crash on another thread reads the ring as it stands (the newest entry may be half written).
 #pragma once
 #include "host/local_time.h"
 #include <algorithm>
+#include "host/wav_writer.h"
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -19,6 +22,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -73,6 +77,18 @@ public:
         auto seen=pending_gpu_us_.load(std::memory_order_relaxed);
         while(us>seen && !pending_gpu_us_.compare_exchange_weak(seen,us,std::memory_order_relaxed)) {}
     }
+    // A field's sound as it was heard, interleaved stereo at 48 kHz (the game's thread).
+    void sound(std::span<const std::int16_t> pcm,bool heard) {
+        std::uint64_t n=sound_count_.load(std::memory_order_relaxed);
+        for(const auto s:pcm)sound_[n++%sound_.size()]=heard?s:std::int16_t(0);
+        sound_count_.store(n,std::memory_order_release);
+    }
+    // A sound the game asked for (the game's thread): an effect of a loaded bank, or a file played as a stream.
+    struct Asked {std::uint64_t field=0;bool stream=false;unsigned bank=0,number=0,volume=0,pan=0;int cents=0;};
+    void asked(const Asked& a) {
+        const auto n=asked_count_.load(std::memory_order_relaxed);
+        asked_[n%asked_.size()]=a;asked_count_.store(n+1,std::memory_order_release);
+    }
     std::uint64_t fields() const {return count_.load(std::memory_order_acquire);}
     // The entries held, oldest first.
     std::vector<Entry> entries() const {
@@ -111,6 +127,18 @@ public:
                           e.f.calls,name(e.f.what),e.f.free_run?"+fast":"",padText(e.f.one).c_str(),padText(e.f.two).c_str(),name(e.in_between),unsigned(e.pictures),double(e.slowest_gpu_ms));
             out+=line;
         }
+        out+="\nSounds asked for. effect: bank (in a fight 1: the fight's, 2: cries, 3 and 4: the short voices of the two fighters;"
+             " +64: stop it, +128: may be stopped later), number, volume, pan (64: middle), pitch in cents. stream: the file's number,"
+             " a voice line, the announcer or music (decomp/src/sys/adx.c).\nfield ms what\n";
+        const std::uint64_t asked=asked_count_.load(std::memory_order_acquire);
+        for(std::uint64_t k=asked-std::min<std::uint64_t>(asked,asked_.size());k<asked;++k) {
+            const Asked& a=asked_[k%asked_.size()];
+            const auto at=std::find_if(held.begin(),held.end(),[&](const Entry& e){return e.f.field>=a.field;});
+            if(a.field<held.front().f.field || at==held.end())continue;
+            if(a.stream)std::snprintf(line,sizeof line,"%llu %.1f stream 0x%X\n",static_cast<unsigned long long>(a.field),at->at_ms-origin,a.number);
+            else std::snprintf(line,sizeof line,"%llu %.1f effect %u %u %u %u %d\n",static_cast<unsigned long long>(a.field),at->at_ms-origin,a.bank,a.number,a.volume,a.pan,a.cents);
+            out+=line;
+        }
         return out;
     }
     // Writes the record to `folder` as record-<date>-<time>.txt (older ones beyond the newest few deleted); returns
@@ -127,11 +155,18 @@ public:
             out<<text(why);
             if(!out)return {};
         }
+        if(const std::uint64_t n=sound_count_.load(std::memory_order_acquire)) {
+            const std::size_t size=sound_.size(),count=std::size_t(std::min<std::uint64_t>(n,size)),from=std::size_t((n-count)%size),first=std::min(count,size-from);
+            try {
+                WavWriter wav(fs::path(path).replace_extension(".wav"),sound_rate,2);
+                wav.write({sound_.data()+from,first});wav.write({sound_.data(),count-first});
+            } catch(const std::exception&) {} // The text is there without it.
+        }
         std::vector<fs::path> old;
         for(fs::directory_iterator at(folder,error),end;!error && at!=end;at.increment(error))
             if(isRecord(at->path()))old.push_back(at->path());
         std::sort(old.begin(),old.end()); // The names hold the date and time.
-        for(std::size_t n=0;n+kept_files<old.size();++n)fs::remove(old[n],error);
+        for(std::size_t n=0;n+kept_files<old.size();++n){fs::remove(old[n],error);fs::remove(fs::path(old[n]).replace_extension(".wav"),error);}
         return path;
     }
     static bool isRecord(const std::filesystem::path& path) {
@@ -142,7 +177,11 @@ public:
     static std::string pathText(const std::filesystem::path& path) {const auto t=path.u8string();return std::string(t.begin(),t.end());}
 
 private:
+    static constexpr unsigned sound_rate=48000;
     std::array<Entry,capacity> ring_{};
+    std::vector<std::int16_t> sound_=std::vector<std::int16_t>(std::size_t(sound_rate)*20*2);
+    std::atomic<std::uint64_t> sound_count_{0},asked_count_{0};
+    std::array<Asked,2048> asked_{};
     std::atomic<std::uint64_t> count_{0};
     std::atomic<std::uint8_t> pending_in_between_{std::uint8_t(InBetween::None)};
     std::atomic<std::uint32_t> pending_pictures_{0},pending_gpu_us_{0};

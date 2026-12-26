@@ -86,6 +86,8 @@ public:
     }
     // Whether a key (virtual-key code) is down right now.
     static bool keyDown(std::uint8_t key) {return (GetAsyncKeyState(key)&0x8000)!=0;}
+    // Down now, or tapped since the last call for this key.
+    static bool keyTapped(std::uint8_t key) {return GetAsyncKeyState(key)!=0;}
 
 private:
     static GamepadState xinputState(const XINPUT_GAMEPAD& g) {

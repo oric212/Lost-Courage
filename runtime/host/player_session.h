@@ -97,7 +97,8 @@ public:
         const bool focused=window_.focused();
         // The record key: the flight recorder's last 20 s to the user folder, for a report (host/flight_recorder.h).
         // Not while the key plays the game.
-        const bool record_key=focused && HostInput::keyDown(record_key_code)
+        const bool record_tapped=HostInput::keyTapped(record_key_code); // Asked in every field: a tap outside the window is not kept.
+        const bool record_key=record_tapped && focused
             && std::find(settings.mapping.keys.begin(),settings.mapping.keys.end(),std::uint8_t(record_key_code))==settings.mapping.keys.end();
         if(record_key && !record_held_)writeRecord();
         record_held_=record_key;

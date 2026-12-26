@@ -2,6 +2,7 @@
 // are written when the file is closed.
 #pragma once
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <span>
 #include <stdexcept>
@@ -9,8 +10,8 @@
 
 class WavWriter {
 public:
-    WavWriter(const std::string& path,unsigned rate,unsigned channels):file_(path,std::ios::binary),rate_(rate),channels_(channels) {
-        if(!file_)throw std::runtime_error("Cannot write "+path);
+    WavWriter(const std::filesystem::path& path,unsigned rate,unsigned channels):file_(path,std::ios::binary),rate_(rate),channels_(channels) {
+        if(!file_)throw std::runtime_error("Cannot write a sound file");
         header();
     }
     ~WavWriter() {file_.seekp(0);header();}

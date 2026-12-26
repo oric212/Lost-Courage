@@ -312,6 +312,7 @@ int main(int argc, char** argv) {
                             + runtime.file_load_idles + runtime.asset_poll_idles, !runtime.audio_mixer.audible, runtime.padButtonsHeld()});
                 }
                 if (wav) wav->write(pcm);
+                if (pacer) flight_recorder.sound(pcm, !pacer->freeRun());
                 if (pacer) {
                     if (quick_title && runtime.padButtonsHeld()) quick_title = pacer->free_run = false; // The player takes over.
                     if (sixty_fps::field_picture) sixty_fps::field_picture(); // An in-between picture, at this field's deadline.
@@ -1530,6 +1531,23 @@ int main(int argc, char** argv) {
             title_start = runtime.replaceFunction(0x24BE80, [](std::uint8_t* rdram, R5900Context* ctx, PS2Runtime* base) {
                 if (quick_title) {quick_title = pacer->free_run = false;}
                 title_start(rdram, ctx, base);
+            });
+        }
+        // The flight recorder's list of sounds: the effects and the files played as streams (ADXT_StartAfs: part, file).
+        if (pacer) {
+            if (!runtime.on_sound_evidence) runtime.on_sound_evidence = [&runtime](std::string_view kind, std::uint32_t number, std::span<const std::uint8_t> data) {
+                if (kind != "sounds" || number != 0x40) return;
+                for (unsigned k = 1; k <= data[0] && k <= 15; ++k) {
+                    std::int16_t cents;std::memcpy(&cents, data.data() + 0x80 + k * 2, 2);
+                    flight_recorder.asked({runtime.vblank_deliveries, false, data[k], data[0x20 + k], data[0x40 + k], data[0x60 + k], cents});
+                }
+            };
+            static PS2Runtime::RecompiledFunction stream_start = nullptr;
+            static auto& counted = runtime;
+            stream_start = runtime.replaceFunction(0x2F7040, [](std::uint8_t* rdram, R5900Context* ctx, PS2Runtime* base) {
+                constexpr unsigned part1_first = 0x33B2; // FILE_PART1_FIRST: the game's own numbers run on from part 0 to part 1.
+                flight_recorder.asked({counted.vblank_deliveries, true, 0, unsigned(ctx->r[6].low) + (ctx->r[5].low ? part1_first : 0u)});
+                stream_start(rdram, ctx, base);
             });
         }
         live_settings::toGame(runtime.memory()); // What the game's own C reads (decomp/include/pc_settings.h).
