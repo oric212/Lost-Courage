@@ -205,6 +205,9 @@ void MovieShape_Draw(MovieShape *shape, MovieLook *parent, Movie *movie) {
             }
             if (parent->flags & CLIP_SCROLL) {
                 quad.flags |= DRAW_REPEAT;
+#ifdef BT2_PC
+                quad.flags |= parent->flags & SCROLL_FRACTION(15, 15);
+#endif
             }
             if (parent->flags & CLIP_ADD) {
                 quad.flags |= DRAW_ADD;

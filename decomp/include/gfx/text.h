@@ -59,6 +59,13 @@ typedef struct {
     TextStepFunc step; /* before each character */
 } TextStyle; /* 0x40 */
 
+#ifdef BT2_PC
+/* PC: sixteenths of a pixel added to the texts until Text_PopStyle, for texts on a moving part of a movie. */
+void Text_SetFraction(s32 x, s32 y);
+s32 TextEntry_GetFractionX(struct TextEntry *entry);
+s32 TextEntry_GetFractionY(struct TextEntry *entry);
+#endif
+
 void func_002A0610(void);
 void Text_InitDefault(s32 a);
 void Text_Init(s32 a, s32 max);

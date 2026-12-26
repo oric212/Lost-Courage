@@ -78,6 +78,26 @@ typedef struct TextEntry {
     s32 block; /* what `begin` was given */
 } TextEntry; /* 0x4C */
 
+#ifdef BT2_PC
+/* In TextEntry.flags, above the game's own three: an entry of another size would move all of the game's memory. */
+#define FRACTION_SHIFT_X 16
+#define FRACTION_SHIFT_Y 24
+
+static s32 sTextFraction;
+
+void Text_SetFraction(s32 x, s32 y) {
+    sTextFraction = (x & 0xFF) << FRACTION_SHIFT_X | (y & 0xFF) << FRACTION_SHIFT_Y;
+}
+
+s32 TextEntry_GetFractionX(struct TextEntry *entry) {
+    return (s8)(entry->flags >> FRACTION_SHIFT_X);
+}
+
+s32 TextEntry_GetFractionY(struct TextEntry *entry) {
+    return (s8)(entry->flags >> FRACTION_SHIFT_Y);
+}
+#endif
+
 u8 gTextIsReady = 0;
 u8 gTextIsShown = 0;
 
@@ -202,6 +222,9 @@ void Text_DrawFrom(s32 first) {
     s32 block = TEXT_BLOCK;
     s32 i;
 
+#ifdef BT2_PC
+    Text_SetFraction(0, 0);
+#endif
     if (gTextIsReady && gTextIsShown && first < gTextNum) {
         font = gFont;
         for (i = 0; i < FONT_MAX; i++, font++) {
@@ -454,6 +477,9 @@ void Text_PushStyle(void) {
 void Text_PopStyle(void) {
     gTextStyleNum--;
     gTextStyle = gTextStyleStack[gTextStyleNum];
+#ifdef BT2_PC
+    Text_SetFraction(0, 0);
+#endif
 }
 
 void Text_SetColor(u32 color) {
@@ -924,6 +950,9 @@ TextEntry *Text_Add(s32 value, s32 digits, s32 x, s32 y, s32 lineX, s32 kind) {
     entry->begin = style->begin;
     entry->step = style->step;
     entry->block = -1;
+#ifdef BT2_PC
+    entry->flags |= sTextFraction;
+#endif
     if (!(entry->flags & 1)) {
         entry->y = Text_FitY(entry->y);
         entry->top = Text_FitY(entry->top);
@@ -998,6 +1027,10 @@ s32 Glyph_Draw(u64 **pkt, TextEntry *entry, s32 x, s32 y, u16 ch, u32 color) {
     tex0 = tex | 0x400000000;
     x0 = (x + 0x700) << 4;
     y0 = (y + 0x720) << 4;
+#ifdef BT2_PC
+    x0 += TextEntry_GetFractionX(entry);
+    y0 += TextEntry_GetFractionY(entry);
+#endif
     x1 = x0 + (s32)(width * entry->scaleX * 16.0f);
     y1 = y0 + (s32)(height * entry->scaleY * 16.0f);
     u0 = (gu << 4) + 8;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "gfx/movie_parts.h"
+#include "gfx/text.h"
 
 /* The clips of a movie: movies inside of it, with names. */
 
@@ -305,6 +306,21 @@ void MovieClipList_ChangeFlags(MovieClipList *list, MovieRef *ref, s32 flags, u8
     })
 }
 
+#ifdef BT2_PC
+/* PC: how far the picture has scrolled between two of its pixels, in sixteenths. */
+void MovieClipList_SetScroll(MovieClipList *list, MovieRef *ref, s32 x, s32 y) {
+    MovieClip *clip = &list->clip[ref->idx];
+    s32 bits = SCROLL_FRACTION(x, y);
+    s32 num;
+    u32 i;
+
+    clip->look.flags = (clip->look.flags & ~SCROLL_FRACTION(15, 15)) | bits;
+    FOR_OTHERS({
+        clip[i].look.flags = (clip[i].look.flags & ~SCROLL_FRACTION(15, 15)) | bits;
+    })
+}
+#endif
+
 /* Bug: the others are found, but the flags are set for the first one again. */
 void MovieClipList_AddLookFlags(MovieClipList *list, MovieRef *ref, s32 flags) {
     MovieClip *clip = &list->clip[ref->idx];
@@ -394,6 +410,14 @@ void MovieClipList_GetPos(MovieClipList *list, MovieRef *ref, s32 *x, s32 *y) {
         *x += look->x;
         *y += look->y;
     }
+#ifdef BT2_PC
+    {
+        s32 isMoved = (look->flags & CLIP_POS) != 0;
+
+        Text_SetFraction((s32)((mtx->m[0][2] + (isMoved ? look->x : 0.0f)) * 16.0f) - *x * 16,
+                         (s32)((mtx->m[1][2] + (isMoved ? look->y : 0.0f)) * 16.0f) - *y * 16);
+    }
+#endif
 }
 
 f32 MovieClipList_GetAlpha(MovieClipList *list, MovieRef *ref) {

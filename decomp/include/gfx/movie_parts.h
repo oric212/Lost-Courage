@@ -45,6 +45,11 @@ typedef struct {
 #define CLIP_FIXED 0x200
 #define CLIP_ADD 0x400
 #define CLIP_SUB 0x800
+#ifdef BT2_PC
+#define SCROLL_FRACTION(x, y) ((x) << 16 | (y) << 20) /* in MovieLook.flags and MovieQuad.flags */
+#define SCROLL_FRACTION_X(flags) ((flags) >> 16 & 15)
+#define SCROLL_FRACTION_Y(flags) ((flags) >> 20 & 15)
+#endif
 
 typedef struct {
     s32 flags;
@@ -248,6 +253,9 @@ void MovieClipList_SetAlpha(MovieClipList *list, MovieRef *ref, f32 alpha);
 void MovieClipList_SetScale(MovieClipList *list, MovieRef *ref, f32 x, f32 y);
 void MovieClipList_SetBright(MovieClipList *list, MovieRef *ref, f32 bright);
 void MovieClipList_ChangeFlags(MovieClipList *list, MovieRef *ref, s32 flags, u8 isOn);
+#ifdef BT2_PC
+void MovieClipList_SetScroll(MovieClipList *list, MovieRef *ref, s32 x, s32 y);
+#endif
 void MovieClipList_AddLookFlags(MovieClipList *list, MovieRef *ref, s32 flags);
 void MovieClipList_Play(MovieClipList *list, MovieRef *ref);
 void MovieClipList_Stop(MovieClipList *list, MovieRef *ref);

@@ -64,6 +64,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Story menus: hold up or down to scroll, faster with time, no wrapping | `story_select.c` |
 | Menus keep a button pressed while an entry still moves (the original loses it for 16 pictures), but not after a confirm; they act on it a picture sooner | `Pad_Keep`, `Pad_UpdateAfterVsync` in `pad.c`; fights read the controllers as before |
 | Menu artwork moves evenly: placed to a sixteenth of a PS2 pixel, not to whole ones | `CORNER_XYZ` in `movie_draw.c` |
+| Scrolling artwork moves by parts of its pixels too; texts move with the panel they stand on | `Movie_ScrollClipRect` in `movie.c`, `Text_SetFraction` in `text.c` |
 | Looping menu animations without a repeated picture at each round | `MovieSprite_Step` in `movie_sprite.c` |
 | New screens without standing still: the archives' unpacker in C | `func_002B24C8` in `file.c` |
 | Online: the own view on the whole screen, own radar and prompt | `battle_view.c`, `hud_radar.c`, `hud_center.c` |
@@ -123,6 +124,8 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 
 - **The standing still was unpacking** (`func_002B24C8`, a library function that ran recompiled): the runtime counts its loops as time of the PS2. The C one gives the same bytes for 19,904 archives of the disc.
 - **And waiting for files:** CRI's library takes one step at each picture's end. With fast loading it takes them at once (`EeRuntime::fileWait`; `BT2_FILES_AT_ONCE=0` turns it off; not online).
+- **Scrolling artwork** stands still in 22% of the pictures in the Data Center (50% before), in 24% in the tournament menu (48%).
+- **Not the cause of stutters, measured:** the times pictures are presented (even to about 0.5 ms), HD textures read late (nearly all before the main menu, 30 ms at most). The title bar's flame and the talking mouths change every fourth picture by design.
 - **Tried and taken out:** menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
 
 ## Speed

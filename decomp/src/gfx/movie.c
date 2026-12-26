@@ -196,6 +196,10 @@ void Movie_ScrollClipRect(Movie *movie, MovieRef *ref, MovieRect *rect, f32 *x, 
         return;
     }
     now = *rect;
+#ifdef BT2_PC
+    MovieClipList_SetScroll(movie->clips, ref, x != NULL && *x > 0.0f ? (s32)(*x * 16.0f) & 15 : 0,
+                            y != NULL && *y > 0.0f ? (s32)(*y * 16.0f) & 15 : 0);
+#endif
     if (x != NULL) {
         now.left += (s32)*x;
         now.right += (s32)*x;

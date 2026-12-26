@@ -29,6 +29,12 @@ u64 *TextIcon_Write(struct TextEntry *entry, u64 *pkt, s32 x, s32 y, s32 width, 
     s32 x1 = GS_X(x + width);
     s32 y1 = GS_Y(y + height);
 
+#ifdef BT2_PC
+    x0 += TextEntry_GetFractionX(entry);
+    y0 += TextEntry_GetFractionY(entry);
+    x1 += TextEntry_GetFractionX(entry);
+    y1 += TextEntry_GetFractionY(entry);
+#endif
     if (x0 > 0 && x1 <= 0xFFFF && y0 > 0 && y1 <= 0xFFFF) {
         s32 u = width << 4;
         s32 v = height << 4;
