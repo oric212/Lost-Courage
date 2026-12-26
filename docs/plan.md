@@ -23,6 +23,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
    - recompiled code calls C: the port's `replaceFunction` puts a stub at the function's address
    - C calls recompiled code: a stub copies the argument registers into the port's CPU context
    - C calls C through a slot, a jump that the runtime can turn to another function; so its hooks (the fight starter, online battles) and the switches still work
+   - the library's small functions that the C calls most (vectors, matrices, `memcpy`, `strcmp`, `rand`) are part of the block too: `game/library.c`
    - C calls through a pointer: the compiler sends these calls to a lookup by PS2 address (`-mindirect-branch=thunk-extern`)
 5. **Every function has a switch,** C or recompiled: `BT2_GAME_OFF=<names, @file or all>`. When something breaks, halving the list finds the function. Functions that take a whole structure can only be switched all together.
 6. **Unnamed constants** (strings, tables) lie at 0x00190000, over PS2 code that nothing runs any more, where recompiled code and transfers can read them.
@@ -133,6 +134,19 @@ At the user's settings the graphics card sets the speed. With plain graphics the
 - **Outline:** the same picture exactly.
 - **In-between pictures:** the C names each fighter's part in its packet (`NAME_PART`, `chara_draw.c`), so parts are found by name. A fighter that spins too fast to blend keeps the newer pose and moves to halfway as a whole. `BT2_NAMED_PARTS=0`: without.
 - **The fighters' light** is a strip of 256 shades, laid on by one value a corner (the second layer of `CharaDraw_DrawParts`): its edges are straight in each triangle, at any resolution. `CharaDraw_PaintShade` mixes palettes; filtering them gives wrong colours.
+
+**Calls out of the C (2026-12-26).** The C went out through the runtime about 5,000 times a picture, mostly to library functions of a few instructions. With `game/library.c`, 3,700 pictures, runs in turn:
+
+| | Before | After |
+| --- | --- | --- |
+| Plain graphics, pictures a second | 326 | 345 |
+| Plain graphics, processor time | 18.4 s | 16.6 s |
+| The user's settings, pictures a second | 167 | 166 |
+| The user's settings, the bridge's share of the game thread | 6.8% | 2.3% |
+
+At the user's settings the game's thread waits for the graphics about half of the time, so nothing is gained there but processor time. What still goes out: sine and cosine, sound and file status, the hardware. The other hooks run once a picture or only at the start.
+
+**Shaders compiled before play.** `runtime/gs/gpu/pipeline_list.inc` names every one; one that is missing is compiled when first drawn and can freeze the picture for up to half a second. After any change to a shader: record with `BT2_PIPELINE_RECORD` and add what is new. Compare without the size fields where subgroup control is 0; the renderer ignores them there.
 
 **What each part of a fight costs (2026-12-26, before the above).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
 

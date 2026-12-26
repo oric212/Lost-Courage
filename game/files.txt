@@ -392,3 +392,4 @@ sys/sound
 sys/spu_mem
 sys/timer
 sys/vif_list
+library # game/library.c: the PS2 library's small functions

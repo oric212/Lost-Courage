@@ -326,7 +326,7 @@ def inside(argv):
 
     def compile_(name):
         o = tmp / (name.replace("/", "_") + ".o")
-        r = subprocess.run(["gcc", *FLAGS, "-E", f"src/{name}.c", "-o", "-"], capture_output=True, text=True, cwd="/decomp")
+        r = subprocess.run(["gcc", *FLAGS, "-E", "/native/game/library.c" if name == "library" else f"src/{name}.c", "-o", "-"], capture_output=True, text=True, cwd="/decomp")
         source = r.stdout
         if r.returncode == 0:
             r = subprocess.run(["gcc", *(x for x in FLAGS if x != "-include" and not x.endswith("types_pc.h")), "-x", "cpp-output", "-S", "-",
@@ -401,6 +401,8 @@ def inside(argv):
     for s, name in sorted(functions.items()):
         if s.startswith("adapter_"):
             continue
+        if m := re.match(r"func_([0-9A-F]{8})$", s):
+            syms.setdefault(s, int(m[1], 16))
         sig = job["adapters"][s][0] if s in job["adapters"] else sigs.get(s, "?")
         if s not in syms or "?" in sig or s in files[name] or s in untranslated:
             why = "no address" if s not in syms else "switched off" if s in files[name] else "its assembly" if s in untranslated else "its values are not of a kind the bridge passes"
@@ -434,7 +436,7 @@ def inside(argv):
     # The runtime takes a field of time to have passed after so many calls of the main thread; the slots count for it.
     text.append(".section .slots,\"ax\"\n")
     text += [f".balign 16\n.globl slot_{s}\nslot_{s}: incl 184(%r15)\n jmp {s}\n" for s in sorted(own)]
-    text.append(".text\n")
+    text.append(".balign 16\n.text\n")  # The runtime writes over all 16 bytes of a slot, of the last one too.
     regs = {r: r[1:] if r.startswith("r1") else "e" + r[1:] for r in ("rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp")}
     for r, e in regs.items():
         text.append(f".globl __x86_indirect_thunk_{r}\n__x86_indirect_thunk_{r}:\n.globl __x86_indirect_thunk_{e}\n__x86_indirect_thunk_{e}: mov %{e},%r11d\n jmp indirect\n")
