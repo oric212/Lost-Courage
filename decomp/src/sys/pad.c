@@ -123,19 +123,18 @@ void Pad_Init(void) {
     PadVib_Update()
 
 #ifdef BT2_PC
-#define LATE_NONE 0
-#define LATE_USUAL 1
-#define LATE_SLOW 2
 #define KEEP_PICTURES 24 /* a press waits no longer than this */
 #define PAD_DIRECTIONS (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
 
-static s32 sPadLate; /* how the running menu reads the controllers */
+static s32 sPadIsLate; /* a menu asked for the buttons since the last wait */
 static s32 sPadIsFresh; /* read after the last wait for a picture */
 static s32 sPadPicture;
 static void *sPadMenu; /* the menu whose presses are kept */
 static s32 sPadKept[2];
 static s32 sPadKeptAt[2];
 static s32 sPadTakenAt[2];
+static s32 sPadIsBlocked; /* the menu took no buttons when it asked last */
+static s32 sPadAskedAt;
 static s32 sPadIsMove[2]; /* the last press the menu took was only a direction */
 
 /* As the original reads them: for fights. */
@@ -151,37 +150,30 @@ static void Pad_UpdateNowSlow(void) {
  * PC: menus act on the buttons after they waited for the picture, a picture after they read them. So they are read again
  * after that wait, and not at the next picture's beginning.
  */
-static void Pad_UpdateLate(s32 late) {
-    sPadLate = late;
+static void Pad_UpdateLate(void) {
+    sPadIsLate = 1;
     if (sPadIsFresh) {
         sPadIsFresh = 0;
     } else {
         sPadPicture++;
-        if (late == LATE_SLOW) {
-            Pad_UpdateNowSlow();
-        } else {
-            Pad_UpdateNow();
-        }
+        Pad_UpdateNowSlow(); /* everywhere: the shorter wait relied on the entries' slow moves */
     }
 }
 
 void Pad_Update(void) {
-    Pad_UpdateLate(LATE_USUAL);
+    Pad_UpdateLate();
 }
 
 void Pad_UpdateSlow(void) {
-    Pad_UpdateLate(LATE_SLOW);
+    Pad_UpdateLate();
 }
 
 /* After the wait for a picture. Only for a menu, which asked for the buttons since the last one. */
 void Pad_UpdateAfterVsync(void) {
-    s32 late = sPadLate;
-
     sPadIsFresh = 0;
-    sPadLate = LATE_NONE;
-    if (late != LATE_NONE) {
-        Pad_UpdateLate(late);
-        sPadLate = LATE_NONE;
+    if (sPadIsLate) {
+        Pad_UpdateLate();
+        sPadIsLate = 0;
         sPadIsFresh = 1;
     }
 }
@@ -200,6 +192,8 @@ void Pad_Keep(void *menu, s32 isTaking) {
             sPadIsMove[i] = 0;
         }
     }
+    sPadIsBlocked = !isTaking;
+    sPadAskedAt = sPadPicture;
     for (i = 0; i < 2; i++) {
         if (!isTaking) {
             if (sPadIsMove[i] && gPad[i].pressed != 0 && sPadTakenAt[i] != sPadPicture) {
@@ -218,6 +212,11 @@ void Pad_Keep(void *menu, s32 isTaking) {
             }
         }
     }
+}
+
+/* PC: the menu's animation keeps the player waiting. */
+s32 Pad_IsBlocked(void *menu) {
+    return sPadMenu == menu && sPadIsBlocked && sPadPicture - sPadAskedAt <= 1;
 }
 #else
 void Pad_Update(void) {

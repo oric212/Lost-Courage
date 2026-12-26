@@ -664,7 +664,7 @@ void UltimateChara_Control(s32 *isOn) {
                 gUltimateChara->flags |= CHARA_READY(SIDE);
                 gUltimateChara->flags |= CHARA_DONE(SIDE);
                 gUltimateChara->flags |= CHARA_COLOR(SIDE);
-                gUltimateChara->time = 15;
+                gUltimateChara->time = MENU_LEAVE_TIME;
                 Movie_GotoLabel(&gUltimateChara->movie[4 + SIDE], "fr_color_select_out");
                 gUltimateChara->flags &= ~0x1000 << SIDE;
                 gUltimateChara->flags &= ~0x800000 << SIDE;
@@ -702,7 +702,7 @@ void UltimateChara_Control(s32 *isOn) {
             if (COURSE.kind == COURSE_GIVEN) {
                 gUltimateChara->flags |= CHARA_READY(SIDE);
                 gUltimateChara->flags |= CHARA_DONE(SIDE);
-                gUltimateChara->time = 15;
+                gUltimateChara->time = MENU_LEAVE_TIME;
                 PLAY_SE(SE_OK);
                 if (SIDE == 0 && COURSE.kind == COURSE_PAIR) {
                     SIDE = 1;

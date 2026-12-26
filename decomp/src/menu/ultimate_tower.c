@@ -581,7 +581,7 @@ void UltimateTower_Talk(void) {
         case 3:
             gUltimateTower->flags |= TOWER_FLAG_1;
             gUltimateTower->flags |= TOWER_LEAVE;
-            gUltimateTower->time = 15;
+            gUltimateTower->time = MENU_LEAVE_TIME;
             gUltimateTower->talk = 0;
             break;
     }

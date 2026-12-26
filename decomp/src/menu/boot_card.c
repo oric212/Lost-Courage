@@ -293,7 +293,7 @@ void BootCard_Step(void) {
         if (YesNo_IsClosed()) {
             gBootCard->flags |= CARD_DONE;
             gBootCard->flags |= CARD_LEAVE;
-            gBootCard->time = 15;
+            gBootCard->time = MENU_LEAVE_TIME;
             gBootCard->state = CARD_OVER;
             Mc_ResetStep();
         }

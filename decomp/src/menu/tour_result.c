@@ -489,7 +489,7 @@ void TourResult_Control(s32 *isOn) {
         } else {
             gTourResult->flags |= RESULT_OVER;
             gTourResult->flags |= RESULT_LEAVE;
-            gTourResult->time = 15;
+            gTourResult->time = MENU_LEAVE_TIME;
         }
         PLAY_SE(SE_OK);
     }
@@ -528,7 +528,7 @@ void TourResult_Save(void) {
             gTourResult->state = SAVE_OVER;
             gTourResult->flags |= RESULT_OVER;
             gTourResult->flags |= RESULT_LEAVE;
-            gTourResult->time = 15;
+            gTourResult->time = MENU_LEAVE_TIME;
             return;
         }
 #endif
@@ -785,7 +785,7 @@ void TourResult_Save(void) {
             gTourResult->state = SAVE_OVER;
             gTourResult->flags |= RESULT_OVER;
             gTourResult->flags |= RESULT_LEAVE;
-            gTourResult->time = 15;
+            gTourResult->time = MENU_LEAVE_TIME;
         }
         break;
     case SAVE_ASK_LEAVE:

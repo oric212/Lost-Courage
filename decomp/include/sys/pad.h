@@ -52,6 +52,10 @@ void Pad_UpdateSlow(void);
 void Pad_UpdateNow(void);
 void Pad_UpdateAfterVsync(void);
 void Pad_Keep(void *menu, s32 isTaking);
+s32 Pad_IsBlocked(void *menu);
+#define MENU_LEAVE_TIME 4
+#else
+#define MENU_LEAVE_TIME 15 /* pictures from a choice to the fade */
 #endif
 void Pad_InitChoice(s32 player);
 s32 Pad_UpdateChoice(s32 player);

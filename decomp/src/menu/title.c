@@ -452,7 +452,7 @@ void Title_Control(s32 *ret) {
             if (gTitle->cursor == ENTRY_GO_ON) {
                 gTitle->flags |= TITLE_DONE;
                 gTitle->flags |= TITLE_LEAVE;
-                gTitle->time = 15;
+                gTitle->time = MENU_LEAVE_TIME;
             } else {
 #ifdef BT2_PC
                 /* A new game asks only before it writes over a save. */
@@ -461,7 +461,7 @@ void Title_Control(s32 *ret) {
                     if (Mc_SaveQuietly(&gTitle->save)) {
                         gTitle->flags |= TITLE_DONE;
                         gTitle->flags |= TITLE_LEAVE;
-                        gTitle->time = 15;
+                        gTitle->time = MENU_LEAVE_TIME;
                         PLAY_SE(SE_OK);
                         return;
                     }
@@ -579,7 +579,7 @@ void Title_Control(s32 *ret) {
         }
         gTitle->flags |= TITLE_DONE;
         gTitle->flags |= TITLE_LEAVE;
-        gTitle->time = 15;
+        gTitle->time = MENU_LEAVE_TIME;
     }
 }
 

@@ -276,11 +276,11 @@ void UltimateExp_Control(s32 *isOn) {
         if ((ULTIMATE.flags & (ULTIMATE_FLAG_4 | ULTIMATE_FLAG_10000)) == (ULTIMATE_FLAG_4 | ULTIMATE_FLAG_10000)) {
             gUltimateExp->flags |= EXP_FLAG_1;
             gUltimateExp->flags |= EXP_LEAVE;
-            gUltimateExp->time = 15;
+            gUltimateExp->time = MENU_LEAVE_TIME;
         } else {
             gUltimateExp->flags |= EXP_FLAG_1;
             gUltimateExp->flags |= EXP_LEAVE;
-            gUltimateExp->time = 15;
+            gUltimateExp->time = MENU_LEAVE_TIME;
             *isOn = 0;
             ULTIMATE.flags |= ULTIMATE_FLAG_10;
         }

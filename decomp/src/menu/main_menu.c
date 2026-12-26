@@ -345,7 +345,7 @@ void MainMenu_Control(s32 *isOn) {
         SET_TOP();
         gMainMenu->flags |= MENU_CHOSEN;
         gMainMenu->flags |= MENU_LEAVE;
-        gMainMenu->time = 15;
+        gMainMenu->time = MENU_LEAVE_TIME;
         Movie_GotoLabel(&gMainMenu->movie[ANIM_MENU], "fr_menu_next");
         PLAY_SE(SE_OK);
     } else if (gPad[0].pressed & PAD_TRIANGLE) {

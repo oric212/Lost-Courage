@@ -288,7 +288,7 @@ void GuideMenu_Control(s32 *isOn) {
     } else if (gPad[0].pressed & PAD_CROSS) {
         gGuideMenu->flags |= MENU_CHOSEN;
         gGuideMenu->flags |= MENU_LEAVE;
-        gGuideMenu->time = 15;
+        gGuideMenu->time = MENU_LEAVE_TIME;
         switch (gGuideMenu->cursor) {
             case 0:
                 Movie_GotoLabel(&gGuideMenu->movie[MOVIE_MENU], "fr_menu_chrsel");
