@@ -392,6 +392,22 @@ u64 *StoryMap_WriteBack(u64 *pkt) {
     return pkt;
 }
 
+#ifdef BT2_PC
+#define MAP_LEFT (gStory.windows.slide - 192)
+#define MAP_TOP Picture_GetY(240)
+#define MAP_BOTTOM Picture_GetY(440)
+
+/* From the map's own picture (its middle at 2048) to the place where the finished map stands on the screen. */
+static u64 StoryMap_PlaceXY(s32 x, s32 y) {
+    x = GS_X(MAP_LEFT) + (x - 0x7800) * 200 / MAP_SIZE;
+    y = GS_Y(MAP_TOP) + (y - 0x7800) * (MAP_BOTTOM - MAP_TOP) / MAP_SIZE;
+    return GS_UV(x, y);
+}
+#define MAP_XY(x, y) StoryMap_PlaceXY(x, y)
+#else
+#define MAP_XY(x, y) GS_UV(x, y)
+#endif
+
 u64 *StoryMap_WriteMark(u64 *pkt, MapMark *mark, f32 scale) {
     s32 point[4][4] __attribute__((aligned(16)));
     VuVec shape[4] = {
@@ -420,16 +436,16 @@ u64 *StoryMap_WriteMark(u64 *pkt, MapMark *mark, f32 scale) {
         }
         PUT(0x6400000000008002, 0xF5DD10);
         PUT(0x4, 0x3F80000000000000 | mark->color);
-        PUT(GS_UV(point[0][0], point[0][1]), GS_UV(point[3][0], point[3][1]));
-        PUT(GS_UV(point[2][0], point[2][1]), 0);
+        PUT(MAP_XY(point[0][0], point[0][1]), MAP_XY(point[3][0], point[3][1]));
+        PUT(MAP_XY(point[2][0], point[2][1]), 0);
         PUT(0xC4, 0x3F80000000000000 | mark->color);
-        PUT(GS_UV(point[1][0], point[1][1]), GS_UV(point[3][0], point[3][1]));
-        PUT(GS_UV(point[2][0], point[2][1]), 0);
+        PUT(MAP_XY(point[1][0], point[1][1]), MAP_XY(point[3][0], point[3][1]));
+        PUT(MAP_XY(point[2][0], point[2][1]), 0);
         PUT(0x8400000000008001, 0x55555D10);
         PUT(0x2, 0x3F80000080000000);
-        PUT(GS_UV(point[1][0], point[1][1]), GS_UV(point[2][0], point[2][1]));
-        PUT(GS_UV(point[0][0], point[0][1]), GS_UV(point[3][0], point[3][1]));
-        PUT(GS_UV(point[1][0], point[1][1]), GS_UV(point[2][0], point[2][1]));
+        PUT(MAP_XY(point[1][0], point[1][1]), MAP_XY(point[2][0], point[2][1]));
+        PUT(MAP_XY(point[0][0], point[0][1]), MAP_XY(point[3][0], point[3][1]));
+        PUT(MAP_XY(point[1][0], point[1][1]), MAP_XY(point[2][0], point[2][1]));
     } else {
         point[0][0] = (mark->x - 3) << 4;
         point[0][1] = (mark->y - 3) << 4;
@@ -437,12 +453,12 @@ u64 *StoryMap_WriteMark(u64 *pkt, MapMark *mark, f32 scale) {
         point[1][1] = (mark->y + 3) << 4;
         PUT(0x4400000000008001, 0x5510);
         PUT(0x6, 0x3F80000000000000 | mark->color);
-        PUT(GS_UV(point[0][0], point[0][1]), GS_UV(point[1][0], point[1][1]));
+        PUT(MAP_XY(point[0][0], point[0][1]), MAP_XY(point[1][0], point[1][1]));
         PUT(0x8400000000008001, 0xF5555D10);
         PUT(0x2, 0x3F80000080000000);
-        PUT(GS_UV(point[0][0], point[0][1]), GS_UV(point[0][0], point[1][1]));
-        PUT(GS_UV(point[1][0], point[1][1]), GS_UV(point[1][0], point[0][1]));
-        PUT(GS_UV(point[0][0], point[0][1]), 0);
+        PUT(MAP_XY(point[0][0], point[0][1]), MAP_XY(point[0][0], point[1][1]));
+        PUT(MAP_XY(point[1][0], point[1][1]), MAP_XY(point[1][0], point[0][1]));
+        PUT(MAP_XY(point[0][0], point[0][1]), 0);
     }
     return pkt;
 }
@@ -592,6 +608,42 @@ void StoryMap_Update(void) {
     }
 }
 
+#ifdef BT2_PC
+#define MAP_OPAQUE 0x70
+#define MAP_TEX_DECAL 0x800000000
+
+/*
+ * The map straight onto the screen. By way of a picture of its own, 256 pixels wide, it was no sharper than that,
+ * whatever its texture and the screen are. There, the glow around the land was blended twice, first with black: here it
+ * is drawn that much darker.
+ */
+static u64 *StoryMap_WriteDirect(u64 *pkt) {
+    u64 tex0 = gStoryMapTex->entry[0].tex0 | 0x5600C00002A00;
+    s32 width;
+    s32 height;
+    s32 i;
+
+    Tex_GetSize(tex0, &width, &height);
+    PUT(0x1000000000000004, 0xE);
+    PUT(0, GS_CLAMP_1);
+    PUT(0x44, GS_ALPHA_1);
+    PUT(0, GS_TEXFLUSH);
+    PUT(0x156, 0);
+    for (i = 0; i < 2; i++) { /* the glow, then the land */
+        PUT(0x1000000000000003, 0xE);
+        PUT(i == 0 ? tex0 & ~MAP_TEX_DECAL : tex0, GS_TEX0_1); /* the glow takes the colour below */
+        PUT(0x30001 | (i == 0 ? 2 : 5) << 1 | MAP_OPAQUE << 4, GS_TEST_1);
+        PUT(i == 0 ? 0x3F80000080383838 : 0x3F80000080808080, GS_RGBAQ_REG);
+        PUT(0x4400000000008001, 0x5353);
+        PUT(0x80008, GS_UV(GS_X(MAP_LEFT), GS_Y(MAP_TOP)));
+        PUT(GS_UV((width << 4) + 8, (height << 4) + 8), GS_UV(GS_X(MAP_LEFT + 200), GS_Y(MAP_BOTTOM)));
+    }
+    PUT(0x1000000000000001, 0xE);
+    PUT(0x30000, GS_TEST_1);
+    return pkt;
+}
+#endif
+
 void StoryMap_Draw(void) {
     StoryWindows *windows = &gStory.windows;
     StoryMap *map = &windows->map;
@@ -603,8 +655,12 @@ void StoryMap_Draw(void) {
     }
     TexFile_SendOne(gStoryMapTex, 0, MAP_TEX_BLOCK, MAP_CLUT_BLOCK);
     pkt = VifList_Begin();
+#ifdef BT2_PC
+    pkt = StoryMap_WriteDirect(pkt);
+#else
     pkt = StoryMap_WriteTarget(pkt, MAP_SIZE, MAP_SIZE);
     pkt = StoryMap_WriteBack(pkt);
+#endif
     for (i = 0; i < MAP_POINTS; i++) {
         if (map->point[i].isUsed) {
             pkt = StoryMap_WriteMark(pkt, &map->point[i], 1.0f);
@@ -614,7 +670,9 @@ void StoryMap_Draw(void) {
         pkt = StoryMap_WriteMark(pkt, &map->other, 1.0f);
     }
     pkt = StoryMap_WriteMark(pkt, &map->player, 1.0f);
+#ifndef BT2_PC
     pkt = StoryMap_WriteScreen(pkt);
+#endif
     VifList_End(pkt);
 }
 

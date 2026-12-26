@@ -58,6 +58,9 @@ public:
     // is still on it. Images are kept by file, so the names that find one file share its image.
     struct Found {const Image* image=nullptr;bool loading=false;};
     Found find(const Key& name);
+    // The story's speaking portraits (textures/loaded_portraits.h) that have no file: from now on `name` finds the game's own `pixels`,
+    // enlarged by a reader thread (textures/picture_sharpener.h). `ahead`: as for a file expected.
+    void sharpen(const Key& name,std::vector<std::uint32_t> pixels,unsigned width,unsigned height,bool ahead=false);
     // Follows the game's memory from now on: while it loads, a thread of its own looks for the pack's textures in it, and their files
     // are loaded ahead. noteLoads, at each flip: a count that grows with the game's loads; in a fight, where the music is read all the
     // time, it looks less often. stopFollowing, before the memory goes away (the pack can outlive it).
@@ -94,7 +97,7 @@ public:
 
     std::size_t names() const {return index_.size();}
     std::uint64_t budget() const {return budget_;}
-    unsigned duplicates=0,refused=0,loaded=0,evicted=0,found=0,missing=0,waiting=0,late=0; // late: files not ready within the frame's wait.
+    unsigned duplicates=0,refused=0,loaded=0,evicted=0,found=0,missing=0,waiting=0,late=0,sharpened_count=0; // late: files not ready within the frame's wait.
     double read_seconds=0,image_seconds=0; // The readers' time on files (summed over the threads), and the loader's on images.
     std::uint64_t resident_bytes=0,peak_bytes=0;
 
@@ -117,6 +120,10 @@ private:
     struct Colours {bool asked=false,done=false;std::vector<TextureColours> levels;}; // Largest level first.
     std::unordered_map<const std::filesystem::path*,Colours> colours_; // Variants' colours, kept (small).
     struct Entry;
+    struct Drawn {std::vector<std::uint32_t> pixels;unsigned width=0,height=0;};
+    std::unordered_map<const std::filesystem::path*,Drawn> drawn_; // By their place in own_.
+    std::unordered_map<Key,std::filesystem::path,KeyHash> own_; // Empty paths, one for each; not in index_, which other threads read.
+    static Dds sharpened(const Drawn& drawn);
     std::unordered_map<const std::filesystem::path*,Entry*> cache_; // By the file in index_ (its nodes stay put).
     struct Job {const std::filesystem::path* file;bool colours;bool ahead=false;}; // Make the image, or read the colours (and image) of a variant; `ahead`: not asked for yet.
     std::deque<Job> wanted_,variants_wanted_; // Files the renderers asked for, then variants; each in the order asked.

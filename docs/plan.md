@@ -141,6 +141,12 @@ The original draws them at 30 pictures a second, like the fights; the pictures i
 - **Fighters' flat shadows** (city stages) are blended with the ground they lie on (`blendFlatShadow`, `vif1_blend.cpp`); before, they vanished in the pictures in between while the camera moved.
 - **Looked at:** the maps of episodes 0, 4 and 10, a scene before a fight, and the scenes of episode 20, part 3. Towns and the other maps were not.
 
+## Portraits and minimap
+
+- **Minimap of the story map:** the original draws it into a picture 256 pixels wide and pastes that onto the screen, so it stayed blurred at any setting. The PC version draws it straight onto the screen, with the pack's texture (`StoryMap_WriteDirect`, `story.c`). The glow around the land, which the original blends twice, is darkened to match: 0.7 of 255 from the original on average.
+- **Speaking portraits:** the texture pack lacks some, such as Super Saiyan 4 Goku's. These are the game's own, enlarged four times with clean lines (`picture_sharpener.h`); no detail is added. The pack's own files always come first.
+- **When:** right after the dialogue is loaded, found by their entries in its files (`loaded_portraits.h`), so they are sharp from their first picture. About 0.2 s each, on a loader thread. Only with HD textures on.
+
 ## Speed
 
 The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`, one program at a time:

@@ -1,4 +1,7 @@
 #include "gs/gpu/hd_texture_pack.h"
+#include "gs/textures/bc7_encoder.h"
+#include "gs/textures/loaded_portraits.h"
+#include "gs/textures/picture_sharpener.h"
 #include "gs/textures/loaded_textures.h"
 #include "gs/textures/opaque_alpha.h"
 #include "host/thread_priority.h"
@@ -149,6 +152,7 @@ void HdTexturePack::follow() {
         const Key key{t.texture,0,t.format,false};
         return variants_.contains(key) || index_.contains(key);
     });
+    LoadedPortraits portraits;
     std::unique_lock<std::mutex> hold(lock_);
     for(;;) {
         changed_.wait(hold,[this]{return stop_ || stop_following_ || scan_wanted_;});
@@ -156,6 +160,11 @@ void HdTexturePack::follow() {
         scan_wanted_=false;hold.unlock();
         const auto began=std::chrono::steady_clock::now();
         const auto textures=loaded_textures.scan(ram_);
+        portraits.scan(ram_,[this](const GsTextureNames::Name& name,std::vector<std::uint32_t> pixels) {
+            const auto has=[&](std::uint64_t palette,bool with){return index_.contains(Key{name.texture,palette,name.format,with});};
+            if(!has(name.palette_used,true) && !has(name.palette,true) && !has(0,false))
+                sharpen(Key{name.texture,name.palette_used,name.format,true},std::move(pixels),128,256,true);
+        });
         const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();
         for(const auto& t:textures)expect(t.texture,t.format);
         hold.lock();
@@ -179,6 +188,7 @@ HdTexturePack::Found HdTexturePack::find(const Key& name) {
     if(const auto same=index_.find(name);same!=index_.end())file=&same->second;
     else if(name.has_palette)
         if(const auto every=index_.find(Key{name.texture,0,name.format,false});every!=index_.end())file=&every->second;
+    if(!file)if(const auto own=own_.find(name);own!=own_.end())file=&own->second;
     if(!file) {++missing;return {};}
     const bool first=!cache_.contains(file);
     entry(file);
@@ -198,6 +208,27 @@ HdTexturePack::Found HdTexturePack::find(const Key& name) {
     if(!e->image.handle) {++waiting;if(first)++late;return {nullptr,true};} // Drawn as the original until loaded.
     e->used=++tick_;++found;
     return {&e->image,false};
+}
+
+void HdTexturePack::sharpen(const Key& name,std::vector<std::uint32_t> pixels,unsigned width,unsigned height,bool ahead) {
+    if(pixels.size()!=std::size_t(width)*height)return;
+    std::lock_guard<std::mutex> hold(lock_);
+    const auto [it,added]=own_.emplace(name,std::filesystem::path{});
+    if(!added)return;
+    drawn_.emplace(&it->second,Drawn{std::move(pixels),width,height});++sharpened_count;
+    if(!ahead)return;
+    if(ahead_.empty())ahead_bytes_=0;
+    ahead_.push_back({&it->second,false,true});
+    changed_.notify_all();
+}
+
+HdTexturePack::Dds HdTexturePack::sharpened(const Drawn& drawn) {
+    auto large=picture_sharpener::sharpen(drawn.pixels,drawn.width,drawn.height);
+    for(auto& p:large)p=(p&0xFFFFFFu)|((p>>24)*128+127)/255<<24; // 128 is opaque.
+    Dds out;out.width=drawn.width*picture_sharpener::factor;out.height=drawn.height*picture_sharpener::factor;
+    out.format=VK_FORMAT_BC7_UNORM_BLOCK;out.block_bytes=16;
+    out.levels.push_back(bc7_encoder::encode(large,out.width,out.height));
+    return out;
 }
 
 void HdTexturePack::startFrame() {std::lock_guard<std::mutex> hold(lock_);wait_left_=frame_wait_seconds;}
@@ -321,13 +352,14 @@ void HdTexturePack::read() {
             const auto it=cache_.find(job.file);
             if(it==cache_.end() || it->second->done)continue; // Dropped for the budget, or made from a variant's read.
         }
+        const auto own=drawn_.find(job.file);const Drawn* drawn=own==drawn_.end()?nullptr:&own->second; // Stays put, and never changes.
         ++reading_;hold.unlock();
         // A variant's image is made from the same bytes as its colours (read ahead): the game relights a fighter
         // gradually, so the variants of a texture it draws are soon drawn too.
         Read done{job,{},{}};
         const auto began=std::chrono::steady_clock::now();
         try {
-            done.dds=readDds(readFile(*job.file));
+            done.dds=drawn?std::optional<Dds>(sharpened(*drawn)):readDds(readFile(*job.file));
             if(done.dds && done.dds->format==VK_FORMAT_BC3_UNORM_BLOCK)for(auto& level:done.dds->levels)opaque_alpha::fix(level);
             if(job.colours && done.dds)done.colours=variantColours(*done.dds);
         } catch(...) {done.dds.reset();}

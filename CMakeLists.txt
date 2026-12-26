@@ -81,8 +81,10 @@ set(BT2_RUNTIME_SOURCES
     runtime/gs/cpu/gs_command_sink.cpp
     runtime/gs/textures/gs_texture_names.cpp
     runtime/gs/textures/loaded_textures.cpp
+    runtime/gs/textures/loaded_portraits.cpp
     runtime/gs/textures/palette_painter.cpp
     runtime/gs/textures/texture_colours.cpp
+    runtime/gs/textures/picture_sharpener.cpp
     runtime/services/cri_service.cpp
     runtime/services/disc_service.cpp
     runtime/services/fileio_service.cpp
@@ -101,7 +103,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/vu/vu1_skinned_vertex_programs.cpp
     runtime/vu/vu1_triangle_clipper.cpp
     runtime/vu/vu1_triangle_strip_program.cpp)
-set_source_files_properties(runtime/gs/textures/gs_texture_names.cpp runtime/gs/textures/loaded_textures.cpp runtime/gs/gpu/same_output.cpp
+set_source_files_properties(runtime/gs/textures/gs_texture_names.cpp runtime/gs/textures/loaded_textures.cpp runtime/gs/textures/loaded_portraits.cpp runtime/gs/gpu/same_output.cpp
     PROPERTIES INCLUDE_DIRECTORIES "${BT2_XXHASH_DIR}")
 if(EXISTS "${BT2_GENERATED}/vu1/vu1_native.cpp")
     list(APPEND BT2_RUNTIME_SOURCES "${BT2_GENERATED}/vu1/vu1_native.cpp")

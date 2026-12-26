@@ -4,6 +4,7 @@
 #include "gs/gpu/gpu_gs_backend.h"
 #include "gs/gpu/pipeline_warmup.h"
 #include "gs/gpu/hd_texture_image.h"
+#include "gs/textures/loaded_portraits.h"
 #include "gs/gpu/gpu_window_presenter.h"
 #include "gs/gpu/gpu_busy_work.h"
 #include "gs/gpu/gpu_memory_reserve.h"
@@ -715,6 +716,11 @@ void GpuGsBackend::replaceTextures(GsTextureNames& names) {
                 std::copy(fit.gain.begin(),fit.gain.end(),recolour.gain);std::copy(fit.offset.begin(),fit.offset.end(),recolour.offset);
             }
         }
+        // A speaking portrait that the pack lacks: the game's own, enlarged with clean lines.
+        if(!image && !loading && name->has_palette && !name->palette_drawn && LoadedPortraits::is(desc.tex0.bits)) {
+            state_->pack->sharpen(key(name->palette_used),names.pixels(desc.tex0.bits),128,256);
+            image=look(name->palette_used);
+        }
         if(!image && loading)state_->gs.texture_replacement_pending=true; // The original is not kept meanwhile.
         if(!image && !loading && !state_->dump_folder.empty())dumpTexture(names,desc.tex0.bits,name->has_palette?name->textUsed():name->text());
         if(!image && !loading && state_->missing_marker)return state_->missing_marker;
@@ -766,7 +772,7 @@ std::string GpuGsBackend::hdTextureSummary() const {
     if(!state_ || !state_->pack)return {};
     const auto& p=*state_->pack;
     return "HD textures: "+std::to_string(p.names())+" in the pack ("+std::to_string(p.duplicates)+" duplicate names), "
-        +std::to_string(p.found)+" draws replaced, "+std::to_string(p.missing)+" without a replacement; "+std::to_string(p.variants_chosen)+" drawn palettes by a lit variant, "
+        +std::to_string(p.found)+" draws replaced, "+std::to_string(p.missing)+" without a replacement; "+std::to_string(p.sharpened_count)+" portraits sharpened; "+std::to_string(p.variants_chosen)+" drawn palettes by a lit variant, "
         +std::to_string(p.variants_too_far)+" with none near enough, "+std::to_string(p.palettes_unknown)+" draws of a palette drawn and overwritten left original, "+std::to_string(p.read_ahead)+" variants read ahead; "+std::to_string(p.loaded)+" loaded, "
         +std::to_string(p.expected)+" ahead from the game's loads ("+std::to_string(p.scans)+" scans, "+std::to_string(int(p.scan_seconds*1000))+" ms), "+std::to_string(p.late)+" not ready at their first draw, "+std::to_string(p.evicted)+" dropped for the budget, "+std::to_string(p.refused)+" files refused; peak "+std::to_string(p.peak_bytes>>20)+" MB of a budget of "+std::to_string(p.budget()>>20)+" MB; reading "+std::to_string(int(p.read_seconds*1000))+" ms (all readers), making images "+std::to_string(int(p.image_seconds*1000))+" ms";
 }
