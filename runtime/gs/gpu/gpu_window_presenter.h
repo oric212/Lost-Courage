@@ -30,6 +30,9 @@
 #include <optional>
 #include <thread>
 
+// The window's own shaders made known to the device, so that they can be compiled before play (pipeline_warmup.h).
+void preparePresenterPrograms(Vulkan::Device& device);
+
 class GpuWindowPresenter final : public WindowPresenter {
 public:
     // `renderer_picture`: the renderer's picture to show (empty when there is none), in

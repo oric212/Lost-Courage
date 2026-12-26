@@ -218,6 +218,15 @@ Vulkan::ResourceLayout samplerToStorage(unsigned push_size) {
     return layout;
 }
 
+Vulkan::Program* edgeFilterProgram(Vulkan::Device& device) {
+    auto layout=samplerToStorage(16);
+    return device.request_program(edge_filter_spv,sizeof edge_filter_spv,&layout);
+}
+Vulkan::Program* scaleSharpProgram(Vulkan::Device& device) {
+    auto layout=samplerToStorage(24);
+    return device.request_program(present_scale_spv,sizeof present_scale_spv,&layout);
+}
+
 // The picture with its edges smoothed (shaders/edge_filter.comp) into `filtered`, at its own size, left in
 // TRANSFER_SRC_OPTIMAL.
 void edgeFilter(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::Image& picture,Vulkan::ImageHandle& copy,Vulkan::ImageHandle& filtered) {
@@ -225,8 +234,8 @@ void edgeFilter(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::
     copyForSampling(device,cmd,picture,copy);
     prepareResult(device,cmd,w,h,filtered);
     struct {std::int32_t size[2];float texel[2];} push{{int(w),int(h)},{1.0f/float(w),1.0f/float(h)}};
-    auto layout=samplerToStorage(sizeof push);
-    cmd.set_program(device.request_program(edge_filter_spv,sizeof edge_filter_spv,&layout));
+    static_assert(sizeof push==16);
+    cmd.set_program(edgeFilterProgram(device));
     cmd.set_texture(0,0,copy->get_view(),Vulkan::StockSampler::LinearClamp);
     cmd.set_storage_texture(0,1,filtered->get_view());
     cmd.push_constants(&push,0,sizeof push);
@@ -243,8 +252,8 @@ void scaleSharp(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::
     copyForSampling(device,cmd,picture,copy);
     prepareResult(device,cmd,width,height,scaled);
     struct {std::int32_t size[2],source_size[2];float step[2];} push{{int(width),int(height)},{int(w),int(h)},{float(w)/float(width),float(h)/float(height)}};
-    auto layout=samplerToStorage(sizeof push);
-    cmd.set_program(device.request_program(present_scale_spv,sizeof present_scale_spv,&layout));
+    static_assert(sizeof push==24);
+    cmd.set_program(scaleSharpProgram(device));
     cmd.set_texture(0,0,copy->get_view(),Vulkan::StockSampler::NearestClamp);
     cmd.set_storage_texture(0,1,scaled->get_view());
     cmd.push_constants(&push,0,sizeof push);
@@ -252,6 +261,8 @@ void scaleSharp(Vulkan::Device& device,Vulkan::CommandBuffer& cmd,const Vulkan::
     finishResult(cmd,*scaled);
 }
 }
+
+void preparePresenterPrograms(Vulkan::Device& device) {edgeFilterProgram(device);scaleSharpProgram(device);}
 
 struct GpuWindowPresenter::State {
     std::optional<Vulkan::PresentMode> present_mode; // As last set through DXGI.

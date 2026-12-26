@@ -146,7 +146,7 @@ At the user's settings the graphics card sets the speed. With plain graphics the
 
 At the user's settings the game's thread waits for the graphics about half of the time, so nothing is gained there but processor time. What still goes out: sine and cosine, sound and file status, the hardware. The other hooks run once a picture or only at the start.
 
-**Shaders compiled before play.** `runtime/gs/gpu/pipeline_list.inc` names every one; one that is missing is compiled when first drawn and can freeze the picture for up to half a second. After any change to a shader: record with `BT2_PIPELINE_RECORD` and add what is new. Compare without the size fields where subgroup control is 0; the renderer ignores them there.
+**Shaders compiled before play.** `runtime/gs/gpu/pipeline_list.inc` names every one; one that is missing is compiled when first drawn and can freeze the picture for up to half a second. After any change to a shader: record with `BT2_PIPELINE_RECORD` and add what is new. Record in a window too: it has two shaders of its own. Compare without the size fields where subgroup control is 0; the renderer ignores them there.
 
 **What each part of a fight costs (2026-12-26, before the above).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
 
@@ -163,16 +163,15 @@ At the user's settings the game's thread waits for the graphics about half of th
 | Everything | 371 | 22 s | 0.5 ms | 0.4 ms |
 | 60 fps off | 130 | 62 s | 4.0 ms | |
 
-**Input lag in fights.** Each picture waits a margin past the usual moment, so that they come evenly (`early_moment_` in `in_between_frames.h`). In a window, the first 36 s of that fight:
+**Input lag in fights.** Each picture waits a margin past the usual moment, so that they come evenly (`early_moment_` in `in_between_frames.h`, `BT2_EARLY_MARGIN_US`). The first fight in a window at the user's settings (2026-12-26):
 
-| Margin | Picture shown, after its field's start | More than 2 ms off |
+| Margin | From the last controller reading to the picture | More than 2 ms off |
 | --- | --- | --- |
-| 11 ms (BT2-Recomp) | 11.5 ms | 2 |
-| **8 ms (chosen)** | 9.0 ms | 0 |
-| 5 ms | not measured | 8 |
-| 2 ms | 7.0 ms | 8 |
+| 8 ms | 22.2 ms | 0 |
+| **5 ms (chosen)** | 19.0 ms | 0 |
+| 3 ms | 17.8 ms | 2 |
 
-With 8 ms, three fights (4.2 minutes) had 4 such pictures and one gap of 33 ms at a fight's start.
+Three whole fights (4.2 minutes), one run each: with 5 ms 9 pictures were more than 2 ms off, the longest gap 21.8 ms; with 8 ms 4, the longest 41.6 ms. BT2-Recomp has 11 ms.
 
 ## Steps
 

@@ -151,7 +151,7 @@ void GpuGsBackend::init(unsigned super_sampling) {
     options.dynamic_super_sampling=live_settings::playing(); // The player may change it.
     // The pipelines BT2 draws with compiled first, with the native passes' programs (pipeline_warmup.h).
     pipeline_warmup::install(*state->device);
-    options.before_precompile=[device=state->device.get()] {NativePasses::preparePrograms(*device);pipeline_warmup::compileKnown(*device);};
+    options.before_precompile=[device=state->device.get()] {NativePasses::preparePrograms(*device);preparePresenterPrograms(*device);pipeline_warmup::compileKnown(*device);};
     state->samples=super_sampling;state->high_resolution=super_sampling>=4;
     if(!state->gs.init(state->device.get(),options))throw std::runtime_error("GPU GS: paraLLEl-GS initialization failed");
     // Its flushes only submit: the device changes its frame at a flip, a readback or a picture shown
