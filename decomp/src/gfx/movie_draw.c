@@ -43,6 +43,13 @@ u64 MoviePic_Send(MoviePic *pic, s32 idx, s32 block) {
     return image->tex0 | ((u64)1 << 34) | block | ((u64)clutBlock << 37);
 }
 
+#ifdef BT2_PC
+/* PC: to a sixteenth of a pixel. The original's whole ones make slow movements uneven: 1, 2, 2, 3, 2 pixels. */
+#define CORNER_XYZ(corner) GS_XYZ(GS_X(0) + (s32)((corner).x * 16.0f), GS_Y(0) + (s32)((corner).y * 16.0f), 0)
+#else
+#define CORNER_XYZ(corner) GS_XYZ(GS_X((s32)(corner).x), GS_Y(Picture_GetY((corner).y)), 0)
+#endif
+
 u64 *MovieQuad_Write(u64 *pkt, MovieQuad *quad, u64 tex0) {
     MovieRect rect;
 
@@ -65,16 +72,16 @@ u64 *MovieQuad_Write(u64 *pkt, MovieQuad *quad, u64 tex0) {
         rect.bottom = quad->rect.top;
     }
     pkt[0] = GS_UV(rect.left << 4, rect.top << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[0].x), GS_Y(Picture_GetY(quad->corner[0].y)), 0);
+    pkt[1] = CORNER_XYZ(quad->corner[0]);
     pkt += 2;
     pkt[0] = GS_UV(rect.right << 4, rect.top << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[1].x), GS_Y(Picture_GetY(quad->corner[1].y)), 0);
+    pkt[1] = CORNER_XYZ(quad->corner[1]);
     pkt += 2;
     pkt[0] = GS_UV(rect.left << 4, rect.bottom << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[2].x), GS_Y(Picture_GetY(quad->corner[2].y)), 0);
+    pkt[1] = CORNER_XYZ(quad->corner[2]);
     pkt += 2;
     pkt[0] = GS_UV(rect.right << 4, rect.bottom << 4);
-    pkt[1] = GS_XYZ(GS_X((s32)quad->corner[3].x), GS_Y(Picture_GetY(quad->corner[3].y)), 0);
+    pkt[1] = CORNER_XYZ(quad->corner[3]);
     pkt += 2;
     return pkt;
 }

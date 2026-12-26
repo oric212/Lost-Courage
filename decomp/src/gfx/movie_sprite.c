@@ -382,15 +382,64 @@ static inline u8 MovieSprite_IsStopped(MovieSprite *sprite) {
     return sprite->flags & SPRITE_STOPPED;
 }
 
+#ifdef BT2_PC
+static u32 Pose_Add(u32 sum, void *data, u32 size) {
+    u32 *word = data;
+    u32 i;
+
+    for (i = 0; i < size / 4; i++) {
+        sum = (sum ^ word[i]) * 0x01000193;
+    }
+    return sum;
+}
+
+/* PC: a number for what the sprite's depths show and where. */
+static u32 MovieSprite_GetPose(MovieSprite *sprite) {
+    u32 sum = 0x811C9DC5;
+    s32 i;
+
+    for (i = 0; i < sprite->layerNum; i++) {
+        MovieLayer *layer = &sprite->layer[i];
+
+        sum = Pose_Add(sum, &i, sizeof(i));
+        if (layer->shape != NULL) {
+            u32 id = layer->shape->id;
+
+            sum = Pose_Add(sum, &id, sizeof(id));
+            sum = Pose_Add(sum, &layer->shape->mtx, sizeof(MovieMtx));
+            sum = Pose_Add(sum, &layer->shape->color, sizeof(MovieColor));
+        }
+        if (layer->clip != NULL) {
+            u32 id = layer->clip->id;
+
+            sum = Pose_Add(sum, &id, sizeof(id));
+            sum = Pose_Add(sum, &layer->clip->look.mtx, sizeof(MovieMtx));
+            sum = Pose_Add(sum, &layer->clip->look.color, sizeof(MovieColor));
+        }
+    }
+    return sum;
+}
+#endif
+
 /* A frame that is not the next one is reached by carrying out all of them from the start, or from a given one. */
 void MovieSprite_Step(MovieSprite *sprite, s32 num, u8 isClip) {
     s32 step;
     s32 i;
 
     for (step = 0; step < num; step++) {
+#ifdef BT2_PC
+        s32 isJump = (sprite->flags & SPRITE_GOTO) != 0;
+        u32 pose = 0;
+#endif
         if (!(sprite->flags & SPRITE_PLAYING) && !(sprite->flags & SPRITE_GOTO)) {
             continue;
         }
+#ifdef BT2_PC
+        if (isJump) {
+            pose = MovieSprite_GetPose(sprite);
+        }
+    again:
+#endif
         if (sprite->flags & SPRITE_GOTO) {
             if (!isClip) {
                 s32 to = sprite->frame;
@@ -423,6 +472,14 @@ void MovieSprite_Step(MovieSprite *sprite, s32 num, u8 isClip) {
                 sprite->frame++;
             }
         }
+#ifdef BT2_PC
+        /* A loop's first frame shows what its last one did: the movement stood still for a picture at each round. */
+        if (isJump && (sprite->flags & SPRITE_PLAYING) && !(sprite->flags & SPRITE_GOTO)
+            && MovieSprite_GetPose(sprite) == pose) {
+            isJump = 0;
+            goto again;
+        }
+#endif
         if (isClip) {
             for (i = 0; i < sprite->layerNum; i++) {
                 MovieLayer_Step(&sprite->layer[i], num);

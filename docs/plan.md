@@ -63,6 +63,8 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Saving without questions, and the memory card icon | `Mc_AutoSave` in `mc.c`, called by the menus' and the story's save screens; `SaveIcon_Draw` in `screen_fade.c` |
 | Story menus: hold up or down to scroll, faster with time, no wrapping | `story_select.c` |
 | Menus keep a button pressed while an entry still moves (the original loses it for 16 pictures), but not after a confirm; they act on it a picture sooner | `Pad_Keep`, `Pad_UpdateAfterVsync` in `pad.c`; fights read the controllers as before |
+| Menu artwork moves evenly: placed to a sixteenth of a PS2 pixel, not to whole ones | `CORNER_XYZ` in `movie_draw.c` |
+| Looping menu animations without a repeated picture at each round | `MovieSprite_Step` in `movie_sprite.c` |
 | New screens without standing still: the archives' unpacker in C | `func_002B24C8` in `file.c` |
 | Online: the own view on the whole screen, own radar and prompt | `battle_view.c`, `hud_radar.c`, `hud_center.c` |
 | Online: each round starts locked on; no "Return to Main Menu" | `fighter.c`, `battle_menu.c` |
@@ -116,9 +118,12 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 | A second press within 16 pictures of the first | lost | taken |
 | From the press to the first changed picture | 5 pictures | 4 |
 | Standing still at new screens | 8, 17 and 6 pictures | none |
+| The main menu's background, pixels moved per picture (1280 wide) | 5, 7.5, 5, 5, 7.5 | 5.9, 5.9, 6.0, 6.0 |
+| The main menu's background stands still | one picture in 120 | never |
 
 - **The standing still was unpacking** (`func_002B24C8`, a library function that ran recompiled): the runtime counts its loops as time of the PS2. The C one gives the same bytes for 19,904 archives of the disc.
 - **And waiting for files:** CRI's library takes one step at each picture's end. With fast loading it takes them at once (`EeRuntime::fileWait`; `BT2_FILES_AT_ONCE=0` turns it off; not online).
+- **Tried and taken out:** menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
 
 ## Speed
 
