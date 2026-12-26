@@ -57,19 +57,19 @@ bool EeRuntime::dispatchGuestBranch(std::uint8_t* rdram, R5900Context* context, 
         // VBLANK_START per idle call, so woken helpers advance the request in observed order.
         // No frame timing is claimed; the original needed 120 VBlanks for this request.
         if(++load_poll_idles>1000)throw UnsupportedGuestBranch(target,source,resume);
-        deliverVblank(rdram,context);
+        fileWait(rdram,context);
     }
     if(target==0x2EF218 && source==0x100D20 && current_thread_id==1 && main_priority_admissions && !startup_scheduler_active
         && display_reset_phase==13) {
         // Main's synchronous file load (0x100CB8) polls the same file service; same logical time model.
         if(++file_load_idles>20000)throw UnsupportedGuestBranch(target,source,resume);
-        deliverVblank(rdram,context);
+        fileWait(rdram,context);
     }
     if(target==0x2EC990 && source==0x100E38 && current_thread_id==1 && frameGifContext() && timer1_stops) {
         // The overlay's indexed-asset loop polls the CRI file status with no idle call. The same
         // logical time model: each status poll is one idle point receiving one VBLANK_START.
         if(++asset_poll_idles>20000)throw UnsupportedGuestBranch(target,source,resume);
-        deliverVblank(rdram,context);
+        fileWait(rdram,context);
     }
     if(current_thread_id==1 && !in_interrupt_) {
         main_context_=context;

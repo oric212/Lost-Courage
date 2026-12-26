@@ -12,6 +12,9 @@
 #include "game/save_data.h"
 #include "sys/adx.h"
 #include "sys/file.h"
+#ifdef BT2_PC
+#define Pad_Update Pad_UpdateNow /* fights keep the original's timing */
+#endif
 
 /* Setting up a battle, its main loop and its end. */
 

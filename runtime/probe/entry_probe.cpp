@@ -298,6 +298,9 @@ int main(int argc, char** argv) {
             ~FastLoading() {if (on) std::cerr << std::dec << "Fast loading: " << skip.fields << " fields run free." << std::endl;}
         } fast_loading;
         fast_loading.on = pacer && std::getenv("BT2_FAST_LOADING") && std::string_view(std::getenv("BT2_FAST_LOADING")) == "1";
+        // Its second part, also with sound: a file the game waits for takes no fields (EeRuntime::fileWait). BT2_FILES_AT_ONCE=0: off.
+        runtime.files_at_once = std::getenv("BT2_FAST_LOADING") && std::string_view(std::getenv("BT2_FAST_LOADING")) == "1" && !std::getenv("BT2_NET")
+            && !(std::getenv("BT2_FILES_AT_ONCE") && std::string_view(std::getenv("BT2_FILES_AT_ONCE")) == "0");
         if (wav || pacer || field_log.is_open())
             runtime.on_audio_field = [&wav, &runtime](std::span<const std::int16_t> pcm) {
                 if (field_log.is_open() || fast_loading.on) {

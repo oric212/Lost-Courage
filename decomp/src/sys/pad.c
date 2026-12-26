@@ -122,6 +122,104 @@ void Pad_Init(void) {
     } \
     PadVib_Update()
 
+#ifdef BT2_PC
+#define LATE_NONE 0
+#define LATE_USUAL 1
+#define LATE_SLOW 2
+#define KEEP_PICTURES 24 /* a press waits no longer than this */
+#define PAD_DIRECTIONS (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
+
+static s32 sPadLate; /* how the running menu reads the controllers */
+static s32 sPadIsFresh; /* read after the last wait for a picture */
+static s32 sPadPicture;
+static void *sPadMenu; /* the menu whose presses are kept */
+static s32 sPadKept[2];
+static s32 sPadKeptAt[2];
+static s32 sPadTakenAt[2];
+static s32 sPadIsMove[2]; /* the last press the menu took was only a direction */
+
+/* As the original reads them: for fights. */
+void Pad_UpdateNow(void) {
+    PAD_UPDATE(REPEAT_FIRST);
+}
+
+static void Pad_UpdateNowSlow(void) {
+    PAD_UPDATE(REPEAT_FIRST_SLOW);
+}
+
+/*
+ * PC: menus act on the buttons after they waited for the picture, a picture after they read them. So they are read again
+ * after that wait, and not at the next picture's beginning.
+ */
+static void Pad_UpdateLate(s32 late) {
+    sPadLate = late;
+    if (sPadIsFresh) {
+        sPadIsFresh = 0;
+    } else {
+        sPadPicture++;
+        if (late == LATE_SLOW) {
+            Pad_UpdateNowSlow();
+        } else {
+            Pad_UpdateNow();
+        }
+    }
+}
+
+void Pad_Update(void) {
+    Pad_UpdateLate(LATE_USUAL);
+}
+
+void Pad_UpdateSlow(void) {
+    Pad_UpdateLate(LATE_SLOW);
+}
+
+/* After the wait for a picture. Only for a menu, which asked for the buttons since the last one. */
+void Pad_UpdateAfterVsync(void) {
+    s32 late = sPadLate;
+
+    sPadIsFresh = 0;
+    sPadLate = LATE_NONE;
+    if (late != LATE_NONE) {
+        Pad_UpdateLate(late);
+        sPadLate = LATE_NONE;
+        sPadIsFresh = 1;
+    }
+}
+
+/*
+ * PC: a button pressed while a menu still moves is kept until the menu takes buttons again; the original loses it. Not
+ * after anything but a direction, so that a second press does not answer the question that the first one opened.
+ */
+void Pad_Keep(void *menu, s32 isTaking) {
+    s32 i;
+
+    if (sPadMenu != menu) {
+        sPadMenu = menu;
+        for (i = 0; i < 2; i++) {
+            sPadKept[i] = 0;
+            sPadIsMove[i] = 0;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (!isTaking) {
+            if (sPadIsMove[i] && gPad[i].pressed != 0 && sPadTakenAt[i] != sPadPicture) {
+                sPadKept[i] = gPad[i].pressed;
+                sPadKeptAt[i] = sPadPicture;
+            }
+        } else {
+            if (sPadKept[i] != 0 && sPadPicture - sPadKeptAt[i] <= KEEP_PICTURES) {
+                gPad[i].pressed |= sPadKept[i];
+                gPad[i].repeat |= sPadKept[i];
+            }
+            sPadKept[i] = 0;
+            if ((gPad[i].pressed | gPad[i].repeat) != 0) {
+                sPadIsMove[i] = ((gPad[i].pressed | gPad[i].repeat) & ~PAD_DIRECTIONS) == 0;
+                sPadTakenAt[i] = sPadPicture;
+            }
+        }
+    }
+}
+#else
 void Pad_Update(void) {
     PAD_UPDATE(REPEAT_FIRST);
 }
@@ -130,6 +228,7 @@ void Pad_Update(void) {
 void Pad_UpdateSlow(void) {
     PAD_UPDATE(REPEAT_FIRST_SLOW);
 }
+#endif
 
 void Pad_InitChoice(s32 player) {
     gPad[player].choice = 1;

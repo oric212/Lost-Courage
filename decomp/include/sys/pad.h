@@ -48,6 +48,11 @@ extern Pad gPad[2];
 void Pad_Init(void);
 void Pad_Update(void);
 void Pad_UpdateSlow(void);
+#ifdef BT2_PC
+void Pad_UpdateNow(void);
+void Pad_UpdateAfterVsync(void);
+void Pad_Keep(void *menu, s32 isTaking);
+#endif
 void Pad_InitChoice(s32 player);
 s32 Pad_UpdateChoice(s32 player);
 s32 Pad_IsCrossPressed(s32 player);

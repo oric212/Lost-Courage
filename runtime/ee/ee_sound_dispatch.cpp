@@ -146,6 +146,19 @@ void EeRuntime::runIntcHandlers(std::uint8_t* rdram,R5900Context* interrupted,st
     in_interrupt_=false;delivering_cause_=0;
 }
 
+// Main waits for a file. The disc's data is there at once, but the game's CRI library takes one step at each VBLANK_START,
+// and the screen stood still for 5 to 8 fields at each file. With `files_at_once` it gets its interrupt and its threads
+// their turn without a field passing: no sound, no controller, no deadline. After `file_steps_per_field` of them in one
+// field, a real field.
+void EeRuntime::fileWait(std::uint8_t* rdram,R5900Context* interrupted) {
+    if(file_steps_field_!=vblank_deliveries) {file_steps_field_=vblank_deliveries;file_steps_=0;}
+    if(!files_at_once || !gs_display_flips || in_interrupt_ || current_thread_id!=1 || startup_scheduler_active || vsync_flag
+        || !(intc_mask&4u) || ++file_steps_>file_steps_per_field) {deliverVblank(rdram,interrupted);return;}
+    ++file_steps_without_field;
+    runIntcHandlers(rdram,interrupted,2,"VBLANK_START handler");
+    runReadyThreads(rdram,interrupted);
+}
+
 void EeRuntime::deliverVblank(std::uint8_t* rdram,R5900Context* interrupted) {
     constexpr std::uint32_t cause=2;
     if(in_interrupt_ || current_thread_id!=1 || startup_scheduler_active || !(intc_mask&(1u<<cause)))

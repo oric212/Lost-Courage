@@ -35,7 +35,10 @@ public:
     std::vector<GamepadState> gamepads() {
         std::vector<GamepadState> pads;
         unsigned slots=0;
+        // An empty slot takes Windows up to 2.5 ms to answer: each is asked once in 60 calls (a second), one slot at a time.
+        const unsigned turn=asked_++;
         for(DWORD user=0;user<XUSER_MAX_COUNT;++user) {
+            if(turn && !(xinput_slots_>>user&1) && turn%60!=user*15)continue;
             XINPUT_STATE x{};
             if(XInputGetState(user,&x)!=ERROR_SUCCESS)continue;
             pads.push_back(xinputState(x.Gamepad));slots|=1u<<user;
@@ -124,6 +127,7 @@ private:
         }
         if(timer)CloseHandle(timer);
     }
+    unsigned asked_=0; // gamepads()' calls so far.
     std::atomic<unsigned> xinput_slots_{0}; // The XInput slots connected at gamepads()' last call.
     std::mutex seen_mutex_;
     std::array<std::uint32_t,XUSER_MAX_COUNT> pressed_pads_{},held_pads_{};std::array<bool,256> pressed_keys_{},held_keys_{};

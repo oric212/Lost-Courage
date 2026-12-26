@@ -1,5 +1,8 @@
 #include "common.h"
 #include "gfx/movie_parts.h"
+#ifdef BT2_PC
+#include "sys/pad.h"
+#endif
 
 /* The functions for the screens that show a movie. */
 
@@ -112,6 +115,9 @@ void Movie_SetVisible(Movie *movie, u8 isVisible) {
 }
 
 s32 Movie_TakesPad(Movie *movie) {
+#ifdef BT2_PC
+    Pad_Keep(movie, (movie->flags & MOVIE_PAD) != 0);
+#endif
     return (movie->flags & MOVIE_PAD) != 0;
 }
 

@@ -111,6 +111,8 @@ public:
     // iterations (backward branches) since the last VBLANK a field has elapsed (logical CPU time; busy-wait
     // loops and long computations such as decompression rely on it). Delivered only with interrupts enabled.
     static constexpr unsigned main_calls_per_field=100000,main_checkpoints_per_field=500000;
+    bool files_at_once=false;unsigned file_steps_without_field=0; // A file's wait takes no fields (fileWait).
+    static constexpr unsigned file_steps_per_field=64;
     static constexpr unsigned frame_checkpoint_limit=400000000; // Loop iterations within one field once frames are presented.
     unsigned checkpoint_limit=0; // Diagnostic override of the runaway guard (BT2_EE_LOOP_LIMIT); 0 keeps the default.
     void countMainCalls(unsigned calls) {if(current_thread_id==1 && !in_interrupt_)main_calls_since_field_+=calls;} // Calls within the game's C.
@@ -136,6 +138,8 @@ public:
     unsigned vblank_deliveries=0,worker_wakes=0,worker_resumes=0,worker_sleep_returns=0;
     bool handleInterruptSyscall(std::uint8_t*,std::uint32_t,R5900Context*);
     void deliverVblank(std::uint8_t*,R5900Context*);
+    void fileWait(std::uint8_t* rdram,R5900Context* interrupted);
+    std::uint64_t file_steps_field_=0;unsigned file_steps_=0;
     void advanceLogicalField();
     void runIntcHandlers(std::uint8_t*,R5900Context*,std::uint32_t,const char*);
     void runReadyThreads(std::uint8_t*,R5900Context*);

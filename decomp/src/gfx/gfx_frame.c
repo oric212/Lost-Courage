@@ -2,6 +2,9 @@
 #include "sys/file.h"
 #include "sys/lib.h"
 #include "sys/gs.h"
+#ifdef BT2_PC
+#include "sys/pad.h"
+#endif
 
 /* Start-up of the graphics chip and the change of its two frame buffers. */
 
@@ -104,6 +107,9 @@ void Gfx_WaitVsync(void) {
     sceGsSyncPath(0, 0);
     gGfxState.field = sceGsSyncV(0) == 0;
     gGfxState.frame++;
+#ifdef BT2_PC
+    Pad_UpdateAfterVsync();
+#endif
 }
 
 void Gfx_EndFrame(void) {

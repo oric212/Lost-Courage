@@ -918,6 +918,11 @@ void StorySelect_Control(s32 *isOn) {
     if (!Movie_TakesPad(&gStorySelect->movie[1])) {
         return;
     }
+#ifdef BT2_PC
+    if (move == 0) { /* a kept press (Pad_Keep) */
+        move = gPad[0].pressed & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
+    }
+#endif
     switch (gStorySelect->mode) {
         case MODE_STORY:
             if (MOVES(PAD_UP)) {

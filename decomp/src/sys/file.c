@@ -342,3 +342,75 @@ s32 File_GetQueuePos(void) {
 s32 File_GetQueueState(void) {
     return gFileQueueState;
 }
+
+#ifdef BT2_PC
+/*
+ * PC: the unpacker of the game's archives, a library function that is not in C otherwise. Recompiled, its loops took 8 to 17
+ * pictures at each new screen, which stood still meanwhile. Blocks of byte pairs: a table of 256 entries, each a byte
+ * itself or two others, then the packed bytes. Before them the unpacked size and the packed one.
+ */
+u32 *func_002B24C8(void *file, void *dst, s32 size) {
+    u8 left[0x100];
+    u8 right[0x100];
+    u8 stack[0x100];
+    u8 *src = (u8 *)file + 8;
+    u8 *end = src + ((s32 *)file)[1];
+    u8 *out;
+    s32 code;
+    s32 count;
+    s32 depth;
+    s32 i;
+
+    if (size != 0) {
+        *(s32 *)size = *(s32 *)file;
+    }
+    if (dst == NULL) {
+        dst = Mem_Alloc(*(s32 *)file);
+    }
+    out = dst;
+    while (src != end) {
+        for (i = 0; i < 0x100; i++) {
+            left[i] = i;
+        }
+        code = 0;
+        while (1) {
+            count = *src++;
+            if (count >= 0x80) {
+                code += count - 0x7F;
+                count = 0;
+            }
+            if (code == 0x100) {
+                break;
+            }
+            for (i = 0; i <= count; i++, code++) {
+                left[code] = *src++;
+                if (left[code] != code) {
+                    right[code] = *src++;
+                }
+            }
+            if (code == 0x100) {
+                break;
+            }
+        }
+        count = src[0] << 8 | src[1];
+        src += 2;
+        while (count-- > 0) {
+            depth = 0;
+            code = *src++;
+            while (1) {
+                if (left[code] == code) {
+                    *out++ = code;
+                    if (depth == 0) {
+                        break;
+                    }
+                } else {
+                    stack[depth++] = right[code];
+                    stack[depth++] = left[code];
+                }
+                code = stack[--depth];
+            }
+        }
+    }
+    return dst;
+}
+#endif
