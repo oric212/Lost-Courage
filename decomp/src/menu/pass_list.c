@@ -355,7 +355,7 @@ void PassList_Save(void) {
             gPassList->state = SAVE_OVER;
             gPassList->flags |= LIST_SAVED;
             gPassList->flags |= LIST_LEAVE;
-            gPassList->time = MENU_LEAVE_TIME;
+            gPassList->time = 15;
             return;
         }
 #endif
@@ -616,7 +616,7 @@ void PassList_Save(void) {
             gPassList->state = SAVE_OVER;
             gPassList->flags |= LIST_SAVED;
             gPassList->flags |= LIST_LEAVE;
-            gPassList->time = MENU_LEAVE_TIME;
+            gPassList->time = 15;
         }
         break;
     case LIST_ASK_DELETE:

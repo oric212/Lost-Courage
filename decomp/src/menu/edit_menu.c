@@ -339,7 +339,7 @@ void EditMenu_Control(s32 *isOn) {
         }
         gEditMenu->flags |= MENU_CHOSEN;
         gEditMenu->flags |= MENU_LEAVE;
-        gEditMenu->time = MENU_LEAVE_TIME;
+        gEditMenu->time = 15;
         PLAY_SE(SE_OK);
     } else if (gPad[0].pressed & PAD_TRIANGLE) {
         gEditMenu->idle = 0;

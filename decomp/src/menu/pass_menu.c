@@ -465,7 +465,7 @@ void PassMenu_Control(s32 *isOn) {
             }
             gPassMenu->flags |= MENU_CHOSEN;
             gPassMenu->flags |= MENU_LEAVE;
-            gPassMenu->time = MENU_LEAVE_TIME;
+            gPassMenu->time = 15;
             PLAY_SE(SE_OK);
         }
     } else if (gPad[0].pressed & PAD_TRIANGLE) {

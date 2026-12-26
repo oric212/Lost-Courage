@@ -1073,7 +1073,7 @@ void TrainingMenu_Talk(s32 *isOn) {
         case 0x55:
             gTrainingMenu->flags |= MENU_CHOSEN;
             gTrainingMenu->flags |= MENU_LEAVE;
-            gTrainingMenu->time = MENU_LEAVE_TIME;
+            gTrainingMenu->time = 15;
             gGameWork->unk1C = TRAINING_KIND_LESSON;
             gTrainingMenu->talkStep = 0;
             break;
@@ -1276,7 +1276,7 @@ void TrainingMenu_Control(s32 *isOn) {
                     case 1:
                         gTrainingMenu->flags |= MENU_CHOSEN;
                         gTrainingMenu->flags |= MENU_LEAVE;
-                        gTrainingMenu->time = MENU_LEAVE_TIME;
+                        gTrainingMenu->time = 15;
                         gGameWork->unk1C = TRAINING_KIND_FREE;
                         break;
                 }

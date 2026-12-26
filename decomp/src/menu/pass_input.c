@@ -1038,7 +1038,7 @@ void PassInput_Save(void) {
             gPassInput->state = SAVE_OVER;
             gPassInput->flags |= INPUT_SAVED;
             gPassInput->flags |= INPUT_LEAVE;
-            gPassInput->time = MENU_LEAVE_TIME;
+            gPassInput->time = 15;
             return;
         }
 #endif
@@ -1299,7 +1299,7 @@ void PassInput_Save(void) {
             gPassInput->state = SAVE_OVER;
             gPassInput->flags |= INPUT_SAVED;
             gPassInput->flags |= INPUT_LEAVE;
-            gPassInput->time = MENU_LEAVE_TIME;
+            gPassInput->time = 15;
         }
         break;
     case SAVE_NEEDED:

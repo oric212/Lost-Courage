@@ -456,7 +456,7 @@ void TourMenu_Step(void) {
             gTourMenu->leaveStep = LEAVE_NOT;
             gTourMenu->flags |= MENU_CHOSEN;
             gTourMenu->flags |= MENU_LEAVE;
-            gTourMenu->time = MENU_LEAVE_TIME;
+            gTourMenu->time = 15;
             Sound_Play(2, 11, 0x40, 0x40, 1);
             Movie_GotoLabel(&gTourMenu->movie[ANIM_1], "fr_out");
             gTourMenu->pictureMenu[4] = NULL;

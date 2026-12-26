@@ -269,7 +269,7 @@ void TourBracket_Control(s32 *isOn) {
         if (gTourBracket->flags & BRACKET_OVER) {
             if (gTourBracket->text == 0) {
                 gTourBracket->flags |= BRACKET_LEAVE;
-                gTourBracket->time = MENU_LEAVE_TIME;
+                gTourBracket->time = 15;
                 *isOn = 0;
             }
         } else {
@@ -385,7 +385,7 @@ s32 TourBracket_Run(s32 part) {
         } else if (gTourBracket->flags & BRACKET_4000) {
             if (gTourBracket->flags & BRACKET_OVER) {
                 gTourBracket->flags |= BRACKET_LEAVE;
-                gTourBracket->time = MENU_LEAVE_TIME;
+                gTourBracket->time = 15;
                 isOn = 0;
             }
         } else {

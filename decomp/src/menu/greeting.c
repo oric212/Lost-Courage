@@ -149,7 +149,7 @@ void Greeting_Speak(void) {
                 } else {
                     gGreeting->flags |= GREETING_START;
                     gGreeting->flags |= GREETING_LEAVE;
-                    gGreeting->time = MENU_LEAVE_TIME;
+                    gGreeting->time = 15;
                     gGreeting->step = 0;
                 }
             }
@@ -169,7 +169,7 @@ void Greeting_Control(s32 *isOn) {
     if (gPad[0].pressed & PAD_START) {
         gGreeting->flags |= GREETING_START;
         gGreeting->flags |= GREETING_LEAVE;
-        gGreeting->time = MENU_LEAVE_TIME;
+        gGreeting->time = 15;
         PLAY_SE(SE_OK);
     }
 }

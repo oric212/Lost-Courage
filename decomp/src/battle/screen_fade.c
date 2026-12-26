@@ -15,11 +15,7 @@
 #define FADE_OUT_OVER 8
 
 #define FADE_MAX 0x80
-#ifdef BT2_PC
-#define FADE_STEP 13 /* half as long: a new screen is ready at once */
-#else
 #define FADE_STEP 6
-#endif
 
 typedef struct {
     s32 flags;

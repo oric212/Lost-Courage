@@ -67,25 +67,6 @@ void Movie_Close(Movie *movie) {
     memset(movie, 0, sizeof(Movie));
 }
 
-#ifdef BT2_PC
-#define BLOCKED_STEPS 3
-
-/* PC: an animation during which the menu takes no buttons runs three times as fast; what it reports is kept. */
-void Movie_Step(Movie *movie) {
-    s32 steps = Pad_IsBlocked(movie) ? BLOCKED_STEPS : 1;
-    s32 events = 0;
-
-    do {
-        movie->flags &= ~0x3F8;
-        if (movie->flags & MOVIE_ON) {
-            MovieKeys_Step(movie->keys);
-            MovieSprite_Step(movie->root, movie->steps, 0);
-        }
-        events |= movie->flags & 0x3F8;
-    } while (--steps > 0 && !(movie->flags & MOVIE_PAD));
-    movie->flags |= events;
-}
-#else
 void Movie_Step(Movie *movie) {
     if (movie->flags & 0x3F8) {
         movie->flags &= ~0x3F8;
@@ -95,7 +76,6 @@ void Movie_Step(Movie *movie) {
         MovieSprite_Step(movie->root, movie->steps, 0);
     }
 }
-#endif
 
 void Movie_Draw(Movie *movie) {
     if (!(movie->flags & MOVIE_HIDDEN)) {
