@@ -49,7 +49,7 @@ The compiler is settled: ee-gcc 2.96 with `-O2 -fno-strict-aliasing -G8`.
 
 ## Decided by the user
 
-- The project lives in `decomp/` of BT2-Native; BT2-Decompiled holds the same folder on its own (2026-12-26).
+- The project lives in `decomp/` of BT2-Native; BT2-Decompiled holds the original game's code only, without the `BT2_PC` parts (2026-12-26).
 - From Tenkaichi3Decomp only names and notes, no C code (2026-12-24).
 - Commits are the checkpoints; pushing only on request (2026-12-24).
 - Helper agents work in parallel, each on one block with a short brief; more than three at a time are allowed (2026-12-25).
