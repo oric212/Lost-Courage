@@ -69,7 +69,7 @@ struct Draw {
     std::uint32_t first=0,count=0;  // Vertices of Step::vertices (three a triangle), or batches of Step::batches.
     std::uint32_t constants=0;      // The first quad of Step::constants.
     std::uint64_t mesh=0;           // A model's vertices, by content.
-    float half[2]{0.5f,0.5f};       // Where in a texel a buffer is read for a pixel at a whole position (sprites: 0 or 0.5).
+    float half[2]{0.5f,0.5f};       // Where in a texel a buffer or picture is read for a pixel at a whole position (sprites: 0 or 0.5); matters where not smoothed.
     bool upright=false;             // Rectangles, or halves of them: read only as far as the game's own pixels read (shaders/scene.vert).
     std::uint32_t name=0;           // Step::names, what the C calls it (0: nothing).
     std::uint32_t at=0;             // The word of the list it comes from.
@@ -98,6 +98,6 @@ struct Step {
 // The vertices and constants at t between the step before (0) and this one (1).
 void between(const Step& step,float t,std::vector<Quad>& constants,std::vector<Vertex>& vertices);
 
-struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;};
+struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;bool outside=false;}; // outside: triangles with this vertex are not drawn.
 Placed place(Program program,unsigned list,const Quad* constants,const Quad* vertex);
 }

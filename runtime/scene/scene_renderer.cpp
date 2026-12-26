@@ -55,6 +55,71 @@ Blend blendOf(const State& s) {
 }
 }
 
+// The card's fixed settings of a draw: each combination is a pipeline, which takes the driver 20 to 200 ms the first time
+// ever (Renderer::prepare).
+struct Way {
+    unsigned screen=0,tests=0,writes=0,compare=1,mask=0,dated=0,sets=0,one=0;
+    unsigned blend=0; // 0: off (the shader's), 1: the source, 2: + target * factor, 3: source * its alpha +, 4: target * factor - source, 5: both.
+    std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12;}
+    static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7};}
+};
+namespace {
+// Those fights draw with, as recorded (BT2_SCENE_WAYS=1 prints a run's that are not here).
+constexpr std::uint32_t known_ways[]={
+#include "scene/scene_ways.inc"
+};
+void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
+    cmd.set_depth_test(w.tests,w.writes);
+    cmd.set_depth_compare(w.compare==0?VK_COMPARE_OP_NEVER:w.compare==1?VK_COMPARE_OP_ALWAYS:w.compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
+    cmd.set_color_write_mask(w.mask);
+    cmd.set_stencil_test(w.dated || w.sets);
+    if(w.dated || w.sets) {
+        cmd.set_stencil_ops(w.dated?VK_COMPARE_OP_EQUAL:VK_COMPARE_OP_ALWAYS,!w.sets || (w.dated && w.one)?VK_STENCIL_OP_KEEP:w.dated?VK_STENCIL_OP_INVERT:VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
+        cmd.set_stencil_reference(1,1,w.dated && !w.one?0:1);
+    }
+    cmd.set_blend_enable(w.blend!=0);
+    if(w.blend) {
+        cmd.set_blend_factors(w.blend==3 || w.blend==5?VK_BLEND_FACTOR_DST_ALPHA:VK_BLEND_FACTOR_ONE,VK_BLEND_FACTOR_ONE,w.blend>1?VK_BLEND_FACTOR_SRC1_COLOR:VK_BLEND_FACTOR_ZERO,VK_BLEND_FACTOR_SRC1_ALPHA);
+        cmd.set_blend_op(w.blend>=4?VK_BLEND_OP_REVERSE_SUBTRACT:VK_BLEND_OP_ADD,VK_BLEND_OP_ADD);
+    }
+}
+}
+
+std::vector<std::uint32_t> Renderer::newWays() const {
+    std::vector<std::uint32_t> fresh;
+    for(const auto w:ways_)if(std::find(std::begin(known_ways),std::end(known_ways),w)==std::end(known_ways))fresh.push_back(w);
+    return fresh;
+}
+
+bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
+    if(n>std::size(known_ways))return false;
+    auto info=Vulkan::ImageCreateInfo::render_target(8,8,VK_FORMAT_R8G8B8A8_UNORM);
+    info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT;
+    const auto colour=device_.create_image(info);
+    info.format=VK_FORMAT_D32_SFLOAT_S8_UINT;info.usage=VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;
+    const auto depth=device_.create_image(info);
+    const bool marks=n==std::size(known_ways);const auto w=marks?Way{1}:Way::of(known_ways[n]);
+    Vulkan::RenderPassInfo pass;
+    if(!marks) {pass.color_attachments[0]=&colour->get_view();pass.num_color_attachments=1;pass.load_attachments=pass.store_attachments=1;}
+    if(w.screen) {pass.depth_stencil=&depth->get_view();pass.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;}
+    cmd.begin_render_pass(pass);
+    cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+    if(marks) {
+        cmd.set_depth_test(false,false);cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
+        cmd.set_stencil_reference(0xFF,0xFF,1);cmd.set_program(marks_);
+    } else {
+        Vulkan::BufferCreateInfo b{};b.domain=Vulkan::BufferDomain::Device;b.size=4096;b.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+        const auto nothing=device_.create_buffer(b);
+        cmd.set_program(scene_);for(unsigned k=0;k<5;++k)cmd.set_storage_buffer(0,k,*nothing);
+        cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
+        const Push push{};cmd.push_constants(&push,0,sizeof push);setWay(cmd,w);
+    }
+    cmd.set_texture(1,0,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
+    cmd.set_scissor({{0,0},{1,1}});cmd.draw(0); // Nothing is drawn; its pipeline is made.
+    cmd.end_render_pass();
+    return true;
+}
+
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
     scene_=program(device,scene_vert_spv,scene_frag_spv,true);
     marks_=program(device,cover_vert_spv,marks_frag_spv,false);
@@ -195,8 +260,9 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         StateData o{};
         std::uint32_t flags=d.kind==Draw::DepthToAlpha?depth_to_alpha:d.kind==Draw::Ink?ink:0;
         const float ofx=d.kind==Draw::Model?float(s.offset&0xFFFF)/16:0,ofy=d.kind==Draw::Model?float((s.offset>>32)&0xFFFF)/16:0;
-        // The game's pixel k is drawn as the card's pixels from k on: half a pixel further, as those are drawn for their middles.
-        o.target[0]=0.5f/to.sx-ofx;o.target[1]=0.5f/to.sy-ofy;o.target[2]=2.0f*to.sx/float(to.width);o.target[3]=2.0f*to.sy/float(to.height);
+        // The chip draws its pixel k for the point k, and it is seen from k to k + 1: what is at k belongs in the middle. So all
+        // that is drawn goes half a pixel further, except upright rectangles, whose edges are the pixels' (scene.vert).
+        o.target[0]=0.5f-ofx;o.target[1]=0.5f-ofy;o.target[2]=2.0f*to.sx/float(to.width);o.target[3]=2.0f*to.sy/float(to.height);
         o.scale[0]=to.sx;o.scale[1]=to.sy;
         const bool ate=s.test&1;
         o.mode[1]=ate?std::uint32_t(((s.test>>1)&7)|(((s.test>>4)&0xFF)<<8)|(((s.test>>12)&3)<<16)):1u;
@@ -223,9 +289,10 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             if((s.tex1>>5)&1)flags|=linear;
             const unsigned ws=unsigned(s.clamp&3),wt=unsigned((s.clamp>>2)&3);
             const float limits[4]{float((s.clamp>>4)&0x3FF),float((s.clamp>>14)&0x3FF),float((s.clamp>>24)&0x3FF),float((s.clamp>>34)&0x3FF)};
-            const float inside=flags&linear?0.5f:0.0f;
-            if(ws==0)flags|=wrap_s;else if(ws==2) {o.region[0]=limits[0]+inside;o.region[2]=limits[1]+(flags&linear?0.5f:0.999f);}
-            if(wt==0)flags|=wrap_t;else if(wt==2) {o.region[1]=limits[2]+inside;o.region[3]=limits[3]+(flags&linear?0.5f:0.999f);}
+            const bool fine=t.buffer>=0 && !step.buffers[std::size_t(t.buffer)].reduced && !step.buffers[std::size_t(d.buffer)].reduced;
+            const float inside=!(flags&linear)?0.0f:fine?0.5f/targets_[std::size_t(t.buffer)].sx:0.5f,upto=flags&linear?1.0f-inside:0.999f;
+            if(ws==0)flags|=wrap_s;else if(ws==2) {o.region[0]=limits[0]+inside;o.region[2]=limits[1]+upto;}
+            if(wt==0)flags|=wrap_t;else if(wt==2) {o.region[1]=limits[2]+inside;o.region[3]=limits[3]+upto;}
             if(ws==3) {flags|=region_repeat_s;o.region[0]=limits[0];o.region[2]=limits[1];}
             if(wt==3) {flags|=region_repeat_t;o.region[1]=limits[2];o.region[3]=limits[3];}
             o.texture[0]=t.width;o.texture[1]=t.height;o.texture[2]=o.texture[3]=1;
@@ -325,30 +392,21 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             settle(cmd);begin(d.buffer);
         }
         cmd.set_scissor({{std::int32_t(x0),std::int32_t(y0)},{x1-x0,y1-y0}});
+        Way way;way.screen=to.screen;
         if(d.kind==Draw::DepthToAlpha) {
-            cmd.set_depth_test(false,false);cmd.set_stencil_test(false);cmd.set_blend_enable(false);cmd.set_color_write_mask(8);
+            way.mask=8;
             cmd.set_texture(1,0,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
         } else {
             const unsigned compare=(s.test>>16)&1?unsigned((s.test>>17)&3):1u;const bool writes=!((s.zbuf>>32)&1) && to.screen;
-            cmd.set_depth_test(to.screen && (compare!=1 || writes),writes);
-            cmd.set_depth_compare(compare==0?VK_COMPARE_OP_NEVER:compare==1?VK_COMPARE_OP_ALWAYS:compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
-            unsigned mask=0;
-            for(unsigned k=0;k<4;++k)if(((s.frameMask()>>(8*k))&0xFF)!=0xFF)mask|=1u<<k;
-            cmd.set_color_write_mask(mask);
+            way.tests=to.screen && (compare!=1 || writes);way.writes=writes;way.compare=compare;
+            for(unsigned k=0;k<4;++k)if(((s.frameMask()>>(8*k))&0xFF)!=0xFF)way.mask|=1u<<k;
             // A pixel written with its top alpha bit set is marked so at once: the next triangle's test sees it.
-            const bool alpha=mask&8,marked=marks==d.buffer,sets=alpha && s.fba && marked,one=flags&datm;
-            cmd.set_stencil_test(dated || sets);
-            if(dated || sets) {
-                cmd.set_stencil_ops(dated?VK_COMPARE_OP_EQUAL:VK_COMPARE_OP_ALWAYS,!sets || (dated && one)?VK_STENCIL_OP_KEEP:dated?VK_STENCIL_OP_INVERT:VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
-                cmd.set_stencil_reference(1,1,dated && !one?0:1);
-            }
+            const bool alpha=way.mask&8,marked=marks==d.buffer;
+            way.sets=alpha && s.fba && marked;way.dated=dated;way.one=(flags&datm)!=0;
             if(alpha && !s.fba && marked)marks=-1;
-            if(flags&feedback)cmd.set_blend_enable(false);
-            else {
+            if(!(flags&feedback)) {
                 const auto blend=blendOf(s);
-                cmd.set_blend_enable(true);
-                cmd.set_blend_factors(s.blended()?blend.source:VK_BLEND_FACTOR_ONE,VK_BLEND_FACTOR_ONE,s.blended()?VK_BLEND_FACTOR_SRC1_COLOR:VK_BLEND_FACTOR_ZERO,VK_BLEND_FACTOR_SRC1_ALPHA);
-                cmd.set_blend_op(s.blended()?blend.op:VK_BLEND_OP_ADD,VK_BLEND_OP_ADD);
+                way.blend=!s.blended()?1:blend.op==VK_BLEND_OP_REVERSE_SUBTRACT?(blend.source==VK_BLEND_FACTOR_DST_ALPHA?5:4):blend.source==VK_BLEND_FACTOR_DST_ALPHA?3:2;
             }
             const Vulkan::ImageView* view=&blank_->get_view();unsigned sampler=0;
             if(t && t->buffer>=0)view=&targets_[std::size_t(t->buffer)].image->get_view();
@@ -358,7 +416,10 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             }
             cmd.set_texture(1,0,*view,*samplers_[sampler]);
         }
-        Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright && t && t->buffer==-1?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
+        if(!way.tests)way.compare=1;
+        if(!way.dated)way.one=0;
+        setWay(cmd,way);ways_.insert(way.number());
+        Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
         if(mesh) {
             push.first=mesh->quad;
             if(block!=mesh->block) {cmd.set_storage_buffer(0,2,*blocks_[mesh->block].vertices);block=mesh->block;}

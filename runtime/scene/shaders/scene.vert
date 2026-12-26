@@ -18,7 +18,7 @@ vec4 mul4(uint n,vec4 v) {return mul(n,v.xyz,v.w);}
 
 void main() {
     const State s=states[push.state];
-    vec4 at;
+    vec4 at,box=vec4(0.0); // box: scene_place.cpp, past.
     const uint program=push.program&255u,list=(push.program>>8)&255u;
     limits=vec4(-1e9,-1e9,1e9,1e9);
     if(program==0u) {
@@ -28,10 +28,13 @@ void main() {
         st=vec3(v.s,v.t,v.q);
         colour=unpackUnorm4x8(v.rgba)*255.0;
         if((push.program>>16)!=0u) {
-            // A texture as high as its rectangle is read up to its last row's middle by the game's pixels, and past its end,
-            // into its first row again, by the finer ones between them: these stop where the game's last one reads.
+            // An upright rectangle's edges are the game's pixels', and so what is read is moved instead: the game's pixel k
+            // reads what belongs in its middle. A texture as high as its rectangle is read up to its last row's middle by the
+            // game's pixels, and past its end, into its first row again, by the finer ones: these stop where the game's last one reads.
+            gl_Position.xy=(vec2(v.x,v.y)+s.target.xy-0.5)*s.target.zw-1.0;
+            const uint flags=s.mode.x;
+            if((flags&TEXTURED)==0u)return;
             const uint one=uint(gl_VertexIndex)-(uint(gl_VertexIndex)-push.first)%3u;
-            const vec2 texels=(states[push.state].mode.x&TEXELS)!=0u?vec2(1.0):states[push.state].texture.xy/v.q;
             vec4 low=vec4(1e9),high=vec4(-1e9); // x and y, and what is read there.
             for(uint i=0u;i<3u;++i) {
                 const Corner n=corners[one+i];
@@ -41,6 +44,12 @@ void main() {
                 if(n.y>high.y)high.yw=vec2(n.y,n.t);
             }
             const vec2 per=(high.zw-low.zw)/max(high.xy-low.xy,vec2(1e-6));
+            const bool smoothed=(flags&LINEAR)!=0u && (flags&BUFFER_INDEX)==0u;
+            // (Attributes are read in the middle of the card's pixels: a pixel's half less is where the game reads.)
+            if(smoothed || (flags&BUFFER)==0u)st.xy-=per*0.5; else st.xy-=per*0.5/s.scale.xy;
+            if(!smoothed && (flags&BUFFER)==0u)st.xy+=(0.5-push.half_texel)*min(abs(per),vec2(1.0))/((flags&TEXELS)!=0u?vec2(1.0):s.texture.xy)*v.q;
+            if((flags&BUFFER)!=0u)return;
+            const vec2 texels=(flags&TEXELS)!=0u?vec2(1.0):s.texture.xy/v.q;
             const vec2 first=ceil(low.xy-0.001),last=ceil(high.xy-0.001)-1.0;
             const vec2 p=(low.zw+(first-low.xy)*per)*texels,q=(low.zw+(last-low.xy)*per)*texels;
             for(int i=0;i<2;++i)if(last[i]>=first[i]) {limits[i]=min(p[i],q[i]);limits[i+2]=max(p[i],q[i]);}
@@ -52,14 +61,15 @@ void main() {
     st=vec3(b.xy,1.0);colour=a;
     if(program==5u)at=mul4(0u,p);
     else if(program==6u)at=mul4(4u,mul4(0u,p));
-    else if(program==8u) {at=mul4(4u,mul(0u,p.xyz,1.0));colour.w=k(12u).w;}
+    else if(program==8u) {const vec4 world=mul(0u,p.xyz,1.0);at=mul4(4u,world);box=mul4(8u,world);colour.w=k(12u).w;}
     else if(program==7u) {
         at=mul(0u,p.xyz,1.0);colour=b;
         st=vec3((mul(12u,p.xyz,1.0).xy*k(16u).x+1.0)*0.5,1.0);
     } else {
         const vec4 one=mul(0u,p.xyz-k(8u).xyz,1.0),two=mul(4u,p.xyz-k(9u).xyz,1.0);
         const vec4 world=two+(one-two)*p.w;
-        at=mul(program==9u?10u:program==3u || program==4u?11u:14u,world.xyz,1.0);
+        const uint to=program==9u?10u:program==3u || program==4u?11u:14u;
+        at=mul(to,world.xyz,1.0);if(program!=4u)box=mul(to+4u,world.xyz,1.0);
         if(program==3u || program==4u)colour=k(10u);
         else if(program!=9u) {
             colour=k(22u+list);
@@ -75,4 +85,5 @@ void main() {
     colour=trunc(colour);
     if(at.w<0.0 && k(0u).w==0.0 && k(1u).w==0.0 && k(2u).w==0.0)at=-at; // Without perspective the sign says nothing.
     gl_Position=vec4((at.x+s.target.x*at.w)*s.target.z-at.w,(at.y+s.target.y*at.w)*s.target.w-at.w,at.z/16777216.0,at.w);
+    if(any(greaterThan(abs(box.xyz),vec3(abs(box.w)))))gl_Position=vec4(uintBitsToFloat(0x7FC00000u)); // Its triangles are not drawn.
 }

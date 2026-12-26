@@ -58,8 +58,10 @@ struct Card {
         device->unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
     }
 };
-struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
+struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0,wrongly=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
 }
+
+static bool clipsNothing(scene::Program p) {return p!=scene::Program::Still && p!=scene::Program::StillMtx && p!=scene::Program::Shadow;}
 
 int main(int argc,char** argv) {
     if(argc<3) {std::fprintf(stderr,"bt2-scene-check <folder> <first flip> [flips]\n");return 2;}
@@ -90,12 +92,15 @@ int main(int argc,char** argv) {
             std::uint64_t tag,names;std::memcpy(&tag,&packet[at],8);std::memcpy(&names,&packet[at+8],8);at+=16;
             const unsigned loops=unsigned(tag&0x7FFF),count=unsigned(tag>>60);
             if((names&0xFFF)==0x412 && count==3 && loops==b.count && ((tag>>47)&7)!=5) { // Not a fan: a triangle it clipped itself.
+                bool past[3]{};
                 for(unsigned k=0;k<loops;++k) {
                     const auto* v=&packet[at+k*48];
                     float st[3];std::uint32_t colour[4],xyz[4];std::memcpy(st,v,12);std::memcpy(colour,v+16,16);std::memcpy(xyz,v+32,16);
+                    const auto placed=scene::place(b.program,list,b.constants,b.vertices+k*scene::vertexQuads(b.program));
+                    past[k%3]=placed.outside;
+                    if(k>=2 && clipsNothing(b.program) && b.program!=scene::Program::Stage && (past[0] || past[1] || past[2])!=((xyz[3]&0x8000)!=0))++t.wrongly;
                     if(xyz[3]&0x8000) {++t.left_out;continue;}
                     ++t.vertices;
-                    const auto placed=scene::place(b.program,list,b.constants,b.vertices+k*scene::vertexQuads(b.program));
                     const double x=placed.x/placed.w,y=placed.y/placed.w,z=placed.z/placed.w*16;
                     if(x<0 || y<0 || x>=4096 || y>=4096) {++t.outside;continue;}
                     // The unit cuts to 1/16 pixel: how far ours is from what is cut to the same.
@@ -213,9 +218,9 @@ int main(int argc,char** argv) {
     }
     bool good=true;
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
-        std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet\n",program_names[k],
-            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched);
-        good=good && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
+        std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one\n",program_names[k],
+            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly);
+        good=good && !t.wrongly && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
     }
     std::printf(good?"vertices agree\n":"VERTICES DIFFER\n");
     return good?0:1;

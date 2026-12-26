@@ -268,11 +268,11 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             float half[2]{0.5f,0.5f};
             int reduced=-1;
             if(type==6) {
-                if(of_buffer && !of_depth && ((prim>>8)&1) && b.x!=a.x && b.y!=a.y) {
+                if(use && !of_depth && ((prim>>8)&1) && b.x!=a.x && b.y!=a.y) {
                     const float du=(b.s-a.s)/(b.x-a.x),dv=(b.t-a.t)/(b.y-a.y);
                     const auto part=[](float f) {f-=std::floor(f);return f>=0.25f && f<0.75f?0.5f:0.0f;};
                     half[0]=part(a.s-a.x*du);half[1]=part(a.t-a.y*dv);
-                    if(!buffers_[std::size_t(use->buffer)].reduced && (std::abs(du)>1.2f || std::abs(dv)>1.2f))reduced=1;
+                    if(of_buffer && !buffers_[std::size_t(use->buffer)].reduced && (std::abs(du)>1.2f || std::abs(dv)>1.2f))reduced=1;
                 } else if(!use && !s.blended() && !s.frameMask())reduced=0;
             }
             Draw::Kind kind=Draw::Triangles;
@@ -322,7 +322,7 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             const auto along=[](float xa,float xb,float xc,float sa,float sb,float sc) {
                 return (xa==xb || xb==xc || xa==xc) && !(xa==xb && xb==xc) && (xa!=xb || sa==sb) && (xb!=xc || sb==sc) && (xa!=xc || sa==sc);
             };
-            const bool upright=type==6 || (type>=3 && ((prim>>8)&1) && along(a.x,b.x,c.x,a.s,b.s,c.s) && along(a.y,b.y,c.y,a.t,b.t,c.t));
+            const bool upright=type==6 || type==0 || (type>=3 && ((prim>>8)&1) && along(a.x,b.x,c.x,a.s,b.s,c.s) && along(a.y,b.y,c.y,a.t,b.t,c.t));
             const auto count=std::uint32_t(step_.vertices.size())-first;
             auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();
             if(last && last->kind==kind && last->upright==upright && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)

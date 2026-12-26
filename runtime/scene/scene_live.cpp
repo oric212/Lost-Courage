@@ -42,7 +42,7 @@ struct Live::State {
         std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;
         Clock::time_point field_start{};bool shown=false;std::string path;std::pair<unsigned,unsigned> size;
     };
-    std::mutex lock;std::condition_variable changed;std::deque<Work> work;bool stop=false;
+    std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
     struct Pictures {Step step;Clock::time_point first{};unsigned width=0,height=0;bool shown=false;std::string path;};
     std::deque<Pictures> pictures;
@@ -64,7 +64,7 @@ struct Live::State {
         Vif1 vif;reader.start(memory,registers,vif);
         original.whilePausedAside([&]{renderer=std::make_unique<Renderer>(original.device());});
         reads=std::thread([this]{SampleProfiler::sampleThisThreadIfNamed("scene-read");run([this]{return readNext();});});
-        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this]{return drawNext();});});
+        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");prepare();run([this]{return drawNext();});});
     }
     ~State() {
         original.whilePausedAside([&]{renderer.reset();for(auto& i:shown_images)i.reset();marks.clear();});
@@ -133,6 +133,14 @@ struct Live::State {
         changed.notify_all();
     }
 
+    void prepare() { // The pipelines, while the game starts.
+        for(std::size_t n=0;!stop;++n) {
+            std::lock_guard hold(original.aside());
+            auto cmd=original.device().request_command_buffer();
+            const bool more=renderer->prepare(*cmd,n);original.device().submit(cmd);
+            if(!more)break;
+        }
+    }
     bool drawNext() {
         Pictures p;
         {
@@ -158,7 +166,7 @@ struct Live::State {
             const auto [at,t]=due[k];const bool last=k+1==due.size();
             if(p.shown) {
                 std::unique_lock hold(lock);
-                changed.wait_until(hold,at,[&]{return stop;});
+                changed.wait_until(hold,at,[&]{return stop.load();});
                 if(stop)return false;
                 // Behind by more than a picture, or the next step waits: only the step's last one matters.
                 if(!last && (Clock::now()>at+period || !pictures.empty())) {++dropped;continue;}
@@ -229,6 +237,7 @@ Live::~Live() {
     if(s.draws.joinable())s.draws.join();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
              <<s.dropped<<" left out); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+    if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<std::endl;}
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
 }
 

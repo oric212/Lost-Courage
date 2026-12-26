@@ -64,8 +64,8 @@ vec4 texel() {
             return mix(mix(block(low),block(low+vec2(1,0)),part.x),mix(block(low+vec2(0,1)),block(low+vec2(1,1)),part.x),part.y);
         }
         if(has(REDUCED_TEXTURE))return has(LINEAR)?fourPixels(at):atPixel(floor(at));
-        const vec2 p=(at-push.half_texel)*s.texture.zw+0.5;
-        return has(LINEAR) && !has(BUFFER_INDEX)?fourPixels(p):atPixel(floor(p));
+        if(has(LINEAR) && !has(BUFFER_INDEX))return fourPixels(at*s.texture.zw);
+        return atPixel(floor((at-push.half_texel)*s.texture.zw+0.5));
     }
     if(has(INDEXED))return has(LINEAR)?four(at):fetch(floor(at));
     return texture(picture,at/s.texture.xy)*255.0;

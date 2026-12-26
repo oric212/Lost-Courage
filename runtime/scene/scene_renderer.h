@@ -2,6 +2,7 @@
 #pragma once
 #include "scene/scene_step.h"
 #include "device.hpp"
+#include <set>
 #include <unordered_map>
 
 namespace scene {
@@ -11,6 +12,9 @@ public:
     explicit Renderer(Vulkan::Device& device);
     // Keeps the step's new models, pictures and palettes. True when the reader is to send everything again (Reader::forget).
     bool take(const Step& step);
+    // Makes the nth pipeline fights are drawn with (one a call, as each may take the driver long); false past the last.
+    bool prepare(Vulkan::CommandBuffer& cmd,std::size_t n);
+    std::vector<std::uint32_t> newWays() const; // Those drawn with that prepare does not know.
     // The game's 512 x 448 pixels become width x height; another size than before starts with empty buffers.
     void resize(unsigned width,unsigned height);
     // The picture at t between the step before (0) and `step` (1). Those before 1 leave the buffers that go from step to
@@ -38,6 +42,7 @@ private:
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
     std::vector<Quad> constants_;std::vector<Vertex> corners_;
     const Vulkan::Image* picture_=nullptr;
+    std::set<std::uint32_t> ways_;
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;
     struct Texture {Vulkan::ImageHandle image;bool indexed;};
     std::unordered_map<std::uint64_t,Texture> pictures_;std::size_t picture_bytes_=0;
