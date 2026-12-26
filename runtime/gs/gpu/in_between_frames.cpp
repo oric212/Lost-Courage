@@ -342,6 +342,9 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
                 }
                 if(!picture_.first || after>limit)++early_late;
                 else {
+                    // After a break (another screen, a film) the moment is learnt anew: the old one's margin was a gap of 35 ms.
+                    if(field-last_early_field_>10)early_moment_()=earlyMoment();
+                    last_early_field_=field;
                     early_moment_().setMargin(watching?watchingMargin():playingMargin());
                     early_moment_().note(after);
                     static const bool follows=[] {const char* p=std::getenv("BT2_EVEN_AFTER_LATE");return !p || *p!='0';}();

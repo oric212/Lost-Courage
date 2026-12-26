@@ -219,7 +219,7 @@ private:
     // Two of them: a fight's list comes after its field's end (run-ahead: the logic runs behind the controllers' reading), a
     // scene's or the map's about 15 ms before it. With one for both, each fight began at the scene's moment, 10 ms too
     // early, and its first 20 pictures were uneven while it rose (2026-12-26).
-    UsualMoment early_moments_[2]={earlyMoment(),earlyMoment()};unsigned early_kind_=0;
+    UsualMoment early_moments_[2]={earlyMoment(),earlyMoment()};unsigned early_kind_=0,last_early_field_=0;
     UsualMoment& early_moment_() {return early_moments_[early_kind_];}
     // A scene the player only watches (finishEarly's `watching`) waits longer: nobody feels its lag, and now and then the
     // processor needs three times as long for one of its pictures, 14 ms late at worst (2026-12-26). BT2_WATCHING_MARGIN_US.

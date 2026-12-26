@@ -249,10 +249,12 @@ A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the 
 | | BT2-Native, 9 ms | BT2-Recomp, 11 ms |
 | --- | --- | --- |
 | More than 2 ms off, after the fight's first pictures | 0 of 8,539 | 0 of 8,532 |
-| The same in the fight's first pictures | 2, the longest 34.3 ms | 1, 24.2 ms |
+| The same in the fight's first pictures | 2, the longest 34.3 ms (19 to 27 with the rule below) | 1, 24.2 ms |
 | The picture goes out after the refresh, median of each fight | 21.8 to 22.9 ms | 28.7 to 30.8 ms |
 
 With 7 ms two of four fights had one more than 2 ms off after their start.
+
+**The margin is grown into:** at a fight's start, and after any break without pictures in between, the first has 2 ms and each later one half a millisecond more (`UsualMoment::margin`). With all 9 at once the first waited though it was ready. The step before it, from the loading screen to the stage fading in, is 55 to 115 ms in both programs and stays.
 
 **Scenes the player only watches wait longer:** 14 ms, not 9 (`watching`, `BT2_WATCHING_MARGIN_US`). Now and then one of their pictures takes the processor three times as long with the same data, up to 14 ms late; nobody feels the lag there. On the map, which the player steers (`isMapOpen`), it stays 9. In "Another Super Saiyan 4" no picture of the scene came late in two runs; what is left are the steps from 30 to 60 pictures a second.
 

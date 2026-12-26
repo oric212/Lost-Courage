@@ -35,7 +35,7 @@ public:
         recent_[next_++%recent_.size()]=after;count_=std::min(count_+1,recent_.size());
         // The single slowest is left out from the second picture on, as the 99th percentile of 120 leaves it out: with
         // fewer counted that percentile was the slowest, and the run's first picture (95 ms) held the next 100 back.
-        const auto target=(count_>=2?std::min(percentile(99),nth(count_-2)):percentile(99))+margin_;
+        const auto target=(count_>=2?std::min(percentile(99),nth(count_-2)):percentile(99))+margin();
         const auto fall=std::max(fall_per_picture,(moment_-target-gentle_fall)/8);
         // The first second of pictures sets the moment; later ones move it.
         const bool gentle=rise_==Rise::Gentle && next_>30;
@@ -61,6 +61,11 @@ public:
     }
 
 private:
+    // A wide margin is grown into: the first picture has 2 ms, each later one half a millisecond more. With all of it at
+    // once a fight's first picture in between waited 9 ms though ready, 34 ms after the one before (2026-12-26).
+    Duration margin() const {
+        return rise_==Rise::Gentle?std::min<Duration>(margin_,std::chrono::milliseconds(2)+(count_-1)*gentle_rise):margin_;
+    }
     Duration nth(std::size_t n) const {auto sorted=recent_;std::sort(sorted.begin(),sorted.begin()+count_);return sorted[n];}
     std::array<Duration,120> recent_{};std::size_t next_=0,count_=0;Duration margin_,moment_{};Rise rise_;
 };
