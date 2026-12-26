@@ -67,6 +67,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Scrolling artwork moves by parts of its pixels too; texts move with the panel they stand on | `Movie_ScrollClipRect` in `movie.c`, `Text_SetFraction` in `text.c` |
 | Looping menu animations without a repeated picture at each round | `MovieSprite_Step` in `movie_sprite.c` |
 | New screens without standing still: the archives' unpacker in C | `func_002B24C8` in `file.c` |
+| Widescreen on a split screen: the left player's radar keeps its parts together at the middle line | `sprite.c`, `hud_radar.c` |
 | Online: the own view on the whole screen, own radar and prompt | `battle_view.c`, `hud_radar.c`, `hud_center.c` |
 | Online: each round starts locked on; no "Return to Main Menu" | `fighter.c`, `battle_menu.c` |
 | The right English win lines for Super Saiyan 2 Goku | `adx.c` |
@@ -137,7 +138,8 @@ The original draws them at 30 pictures a second, like the fights; the pictures i
 
 - **At real speed, the user's settings, 39 s of flying:** 1,138 pictures in between, none late; 16.7 ms from picture to picture in place of 33.4; 6 gaps more than 2 ms off, the longest 23.7 ms.
 - **The game itself is unchanged:** the same pictures of its own and the same memory with and without, but for leftovers on the stack.
-- **Looked at:** the maps of episodes 0, 4 and 10, and one scene before a fight. Towns and the other maps were not.
+- **Fighters' flat shadows** (city stages) are blended with the ground they lie on (`blendFlatShadow`, `vif1_blend.cpp`); before, they vanished in the pictures in between while the camera moved.
+- **Looked at:** the maps of episodes 0, 4 and 10, a scene before a fight, and the scenes of episode 20, part 3. Towns and the other maps were not.
 
 ## Speed
 

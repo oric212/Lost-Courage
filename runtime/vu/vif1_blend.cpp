@@ -293,6 +293,36 @@ bool sameLight(std::span<const std::uint32_t> older,std::size_t a,std::span<cons
     return std::equal(o.begin(),o.begin()+12,n.begin(),nearlySame) && std::equal(o.begin(),o.begin()+16,o.begin()+16) && std::equal(n.begin(),n.begin()+16,n.begin()+16)
         && nearlySame(o[15],n[15]) && (n[3]|n[7]|n[11])==0 && normal(n[15]);
 }
+// A fighter's shadow as the flattened fighter (the same 19 quadwords, on city stages): the camera's two matrices, each times
+// the flattening onto the ground. Between two frames: both frames' mean, and what the camera's blend has beyond the mean of
+// its matrices, times the flattening. Left at the newer frame's, the ground moved over it and the shadow was missing in the
+// in-between pictures (Goku against Omega Shenron, 2026-12-26). False: this camera is not the one in the block.
+bool blendFlatShadow(const std::uint32_t* older,const std::uint32_t* newer,const std::uint32_t* camera_older,const std::uint32_t* camera_newer,
+                     const std::uint32_t* camera_blend,double t,std::uint32_t* to) {
+    double m[4][8]; // The newer camera's matrix, and the block's: solved for the flattening.
+    for(unsigned r=0;r<4;++r)for(unsigned c=0;c<4;++c) {m[r][c]=double(wordFloat(camera_newer[c*4+r]));m[r][c+4]=double(wordFloat(newer[c*4+r]));}
+    for(unsigned c=0;c<4;++c) {
+        unsigned best=c;for(unsigned r=c+1;r<4;++r)if(std::abs(m[r][c])>std::abs(m[best][c]))best=r;
+        if(!(std::abs(m[best][c])>1e-9))return false;
+        if(best!=c)std::swap(m[best],m[c]);
+        for(unsigned r=0;r<4;++r)if(r!=c) {const double f=m[r][c]/m[c][c];for(unsigned k=c;k<8;++k)m[r][k]-=f*m[c][k];}
+    }
+    double flat[4][4];
+    for(unsigned r=0;r<4;++r)for(unsigned c=0;c<4;++c) {flat[r][c]=m[r][c+4]/m[r][r];if(!std::isfinite(flat[r][c]))return false;}
+    // Its last row is 0, 0, 0 and the scale of the whole: with another camera's matrix it is not.
+    const double scale=std::abs(flat[3][3]);
+    if(!(scale>1e-6) || std::abs(flat[3][0])+std::abs(flat[3][1])+std::abs(flat[3][2])>1e-2*scale)return false;
+    for(unsigned c=0;c<4;++c)for(unsigned r=0;r<4;++r) {
+        const double p=double(wordFloat(older[c*4+r])),q=double(wordFloat(newer[c*4+r]));
+        double v=q-(1-t)*(q-p);
+        for(unsigned k=0;k<4;++k) {
+            const double a=double(wordFloat(camera_older[k*4+r])),b=double(wordFloat(camera_newer[k*4+r]));
+            v+=(double(wordFloat(camera_blend[k*4+r]))-(b-(1-t)*(b-a)))*flat[k][c];
+        }
+        to[c*4+r]=floatWord(float(v));
+    }
+    return true;
+}
 // A camera block (12 quadwords): its last four (the viewport's scale and offset) are the same in both.
 bool sameCamera(std::span<const std::uint32_t> older,std::size_t a,std::span<const std::uint32_t> newer,std::size_t b) {
     return std::equal(older.begin()+std::ptrdiff_t(a+32),older.begin()+std::ptrdiff_t(a+48),newer.begin()+std::ptrdiff_t(b+32));
@@ -429,7 +459,8 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
     if(t>=1)return; // The newer list as it is (out reset to it by the caller).
     std::size_t changed=0,others=0;
     // Each camera's screen matrices (its first eight quadwords, as the newer frame has them) and their blend.
-    struct Camera {std::array<std::uint32_t,32> newer,blend;};
+    struct Camera {std::array<std::uint32_t,32> newer,blend;const std::uint32_t* older;};
+    std::vector<std::pair<const Vif1Unpack*,const Vif1Unpack*>> flat_shadows; // Blended once all cameras are known.
     std::vector<Camera> cameras;std::vector<GsPacketCamera> screen_cameras;
     // A fighter's bones (quadwords 0 to 7 of its pieces' constant blocks) are blended only all together: when one turned
     // or moved too far (a fighter spinning round in a frame: 19 bones past 150 degrees, flip 1,295 of the CPU fight),
@@ -458,7 +489,7 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
         // A camera block: its screen matrices (projective, not rigid) blended linearly, and noted, so that every
         // copy of them in the list (objects carry the camera's matrices with their own data) moves with it.
         if(quadwords==12 && sameCamera(older,x.start,newer,y.start)) {
-            Camera c;
+            Camera c;c.older=older.data()+x.start;
             for(std::size_t w=0;w<32;++w) {
                 const std::uint32_t p=older[x.start+w],q=newer[y.start+w];
                 c.newer[w]=q;c.blend[w]=q;
@@ -499,6 +530,7 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
             }
             continue;
         }
+        if(quadwords==light_block)flat_shadows.emplace_back(&x,&y);
         // Rigid transforms (bones) where the older frame has one at the same place (the pair's unpacks have the
         // same code and size). A bone may turn by up to 150 degrees in a frame (fast moves; one left at the newer
         // pose beside blended ones tears the skin between them). Data that moved within its chunk (something
@@ -552,6 +584,14 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
         std::copy(bone.to.begin(),bone.to.end(),out.touch(*bone.block)+bone.at);changed+=12;
     }
     if(kinds)for(const char h:held)kinds->fighters_held+=std::size_t(h);
+    for(const auto& [x,y]:flat_shadows)for(const auto& c:cameras) {
+        std::array<std::uint32_t,32> made;bool good=true;
+        for(std::size_t half=0;good && half<32;half+=16)
+            good=blendFlatShadow(older.data()+x->start+44+half,newer.data()+y->start+44+half,c.older+half,c.newer.data()+half,c.blend.data()+half,double(t),made.data()+half);
+        if(!good)continue;
+        std::copy(made.begin(),made.end(),out.touch(*y)+y->start+44);changed+=32;
+        break;
+    }
     // Every copy of a camera's screen matrices in the newer list's V4-32 data: the blended camera. One walk over
     // the list for all cameras and both halves (a walk per camera and half read the 2.4 MB list again each
     // time); each walk goes on four quadwords after a copy, and the copies are written in the order of those
