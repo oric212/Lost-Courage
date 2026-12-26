@@ -113,11 +113,10 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 ## Menus
 
-Measured in the recorded session (2026-12-26). BT2-Recomp has the original's behaviour in all three.
+Measured in the recorded session (2026-12-26). BT2-Recomp has the original's behaviour in all of them.
 
 | | Before | Now |
 | --- | --- | --- |
-| A second press within 16 pictures of the first | lost | taken |
 | Standing still at new screens | 8, 17 and 6 pictures | none |
 | The main menu's background, pixels moved per picture (1280 wide) | 5, 7.5, 5, 5, 7.5 | 5.9, 5.9, 6.0, 6.0 |
 | The main menu's background stands still | one picture in 120 | never |
@@ -129,8 +128,9 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 - **Animations run at the original's speed** (six screens compared with the recompiled game). The title bar's flame, the icons, the eyes and the mouths are flip-books of a few drawings; they stay as they are (the user, 2026-12-26).
 - **Tried and taken out:**
   - Menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
+  - Keeping a press made while a menu still moves. The original loses it, and so does this version (the user, 2026-12-26).
   - Reading the buttons after the wait for the picture, one picture sooner. Windows look at the buttons before their menu does, so a press could count for both.
-- **One press counted twice** in the main menu when its contact broke for a picture: the second half was kept as a press of its own. Hence the 3 pictures. Held for a third of a second, a direction moves twice, as in the original.
+- **One press counted twice, in menus and fights (fixed, `press_latch.h`):** a press made just before a field was found by the field's own reading, and reported once more by the thread that samples between fields: about 1 press in 30. The slow answers of empty controller slots had hidden it until they were asked less often. In a simulation of 18,000 presses: 586 too many before, none after.
 
 ## Story map and scenes at 60 fps
 

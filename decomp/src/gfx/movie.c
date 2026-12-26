@@ -115,9 +115,6 @@ void Movie_SetVisible(Movie *movie, u8 isVisible) {
 }
 
 s32 Movie_TakesPad(Movie *movie) {
-#ifdef BT2_PC
-    Pad_Keep(movie, (movie->flags & MOVIE_PAD) != 0);
-#endif
     return (movie->flags & MOVIE_PAD) != 0;
 }
 

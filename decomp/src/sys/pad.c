@@ -122,89 +122,6 @@ void Pad_Init(void) {
     } \
     PadVib_Update()
 
-#ifdef BT2_PC
-#define KEEP_PICTURES 24 /* a press waits no longer than this */
-#define LOOSE_PICTURES 3 /* nothing was held for so long before a press that is kept */
-#define PAD_DIRECTIONS (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
-
-static s32 sPadPicture;
-static s32 sPadLoose[2]; /* pictures since a button was held */
-static s32 sPadIsClear[2]; /* this press followed such a rest: no thumb that rolls over the pad, no loose contact */
-static void *sPadMenu; /* the menu whose presses are kept */
-static s32 sPadKept[2];
-static s32 sPadKeptAt[2];
-static s32 sPadTakenAt[2];
-static s32 sPadIsMove[2]; /* the last press the menu took was only a direction */
-
-/* As the original reads them: for fights. */
-void Pad_UpdateNow(void) {
-    PAD_UPDATE(REPEAT_FIRST);
-}
-
-static void Pad_UpdateNowSlow(void) {
-    PAD_UPDATE(REPEAT_FIRST_SLOW);
-}
-
-static void Pad_NotePicture(void) {
-    s32 i;
-
-    sPadPicture++;
-    for (i = 0; i < 2; i++) {
-        if (gPad[i].pressed != 0) {
-            sPadIsClear[i] = sPadLoose[i] >= LOOSE_PICTURES;
-        }
-        sPadLoose[i] = gPad[i].now != 0 ? 0 : sPadLoose[i] + 1;
-    }
-}
-
-/*
- * At the picture's beginning and nowhere else: a menu's windows look at the buttons before the menu itself does. Read
- * between the two, the press that opens a window also answers it.
- */
-void Pad_Update(void) {
-    Pad_UpdateNow();
-    Pad_NotePicture();
-}
-
-void Pad_UpdateSlow(void) {
-    Pad_UpdateNowSlow();
-    Pad_NotePicture();
-}
-
-/*
- * PC: a button pressed while a menu still moves is kept until the menu takes buttons again; the original loses it. Not
- * after anything but a direction, so that a second press does not answer the question that the first one opened.
- */
-void Pad_Keep(void *menu, s32 isTaking) {
-    s32 i;
-
-    if (sPadMenu != menu) {
-        sPadMenu = menu;
-        for (i = 0; i < 2; i++) {
-            sPadKept[i] = 0;
-            sPadIsMove[i] = 0;
-        }
-    }
-    for (i = 0; i < 2; i++) {
-        if (!isTaking) {
-            if (sPadIsMove[i] && sPadIsClear[i] && gPad[i].pressed != 0 && sPadTakenAt[i] != sPadPicture) {
-                sPadKept[i] = gPad[i].pressed;
-                sPadKeptAt[i] = sPadPicture;
-            }
-        } else {
-            if (sPadKept[i] != 0 && sPadPicture - sPadKeptAt[i] <= KEEP_PICTURES) {
-                gPad[i].pressed |= sPadKept[i];
-                gPad[i].repeat |= sPadKept[i];
-            }
-            sPadKept[i] = 0;
-            if ((gPad[i].pressed | gPad[i].repeat) != 0) {
-                sPadIsMove[i] = ((gPad[i].pressed | gPad[i].repeat) & ~PAD_DIRECTIONS) == 0;
-                sPadTakenAt[i] = sPadPicture;
-            }
-        }
-    }
-}
-#else
 void Pad_Update(void) {
     PAD_UPDATE(REPEAT_FIRST);
 }
@@ -213,7 +130,6 @@ void Pad_Update(void) {
 void Pad_UpdateSlow(void) {
     PAD_UPDATE(REPEAT_FIRST_SLOW);
 }
-#endif
 
 void Pad_InitChoice(s32 player) {
     gPad[player].choice = 1;
