@@ -223,7 +223,6 @@ At the user's settings the game's thread waits for the graphics about half of th
 | Margin | From the last controller reading to the picture | More than 2 ms off |
 | --- | --- | --- |
 | 8 ms | 22.2 ms | 0 |
-| **7 ms (chosen)** | about 21 ms (not measured; the pictures wait 2 ms longer than with 5) | 0 to 2 in each of four other fights |
 | 5 ms | 19.0 ms | 0 |
 | 3 ms | 17.8 ms | 2 |
 
@@ -245,7 +244,17 @@ A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the 
 
 **Scenes and fights have a moment each** (`early_moments_` in `in_between_frames.h`). A fight's list is ready about 2 ms after the field's end, a scene's 15 ms before it. With one moment for both, each fight began 10 ms too early and rose by half a millisecond a picture: 6 to 14 uneven pictures at the start of "Another Super Saiyan 4", now 3.
 
-**Scenes the player only watches wait longer:** 14 ms, not 7 (`watching`, `BT2_WATCHING_MARGIN_US`). Now and then one of their pictures takes the processor three times as long with the same data, up to 14 ms late; nobody feels the lag there. On the map, which the player steers (`isMapOpen`), it stays 7. In "Another Super Saiyan 4" no picture of the scene came late in two runs; what is left are the steps from 30 to 60 pictures a second.
+**9 ms since then,** measured against BT2-Recomp in the same three fights, computer against computer, 47 s each (`BT2_START_BATTLE` 48,81,0; 24,105,8; 0,76,75):
+
+| | BT2-Native, 9 ms | BT2-Recomp, 11 ms |
+| --- | --- | --- |
+| More than 2 ms off, after the fight's first pictures | 0 of 8,539 | 0 of 8,532 |
+| The same in the fight's first pictures | 2, the longest 34.3 ms | 1, 24.2 ms |
+| The picture goes out after the refresh, median of each fight | 21.8 to 22.9 ms | 28.7 to 30.8 ms |
+
+With 7 ms two of four fights had one more than 2 ms off after their start.
+
+**Scenes the player only watches wait longer:** 14 ms, not 9 (`watching`, `BT2_WATCHING_MARGIN_US`). Now and then one of their pictures takes the processor three times as long with the same data, up to 14 ms late; nobody feels the lag there. On the map, which the player steers (`isMapOpen`), it stays 9. In "Another Super Saiyan 4" no picture of the scene came late in two runs; what is left are the steps from 30 to 60 pictures a second.
 
 **Memory for a fight** (`gpu_memory_reserve.cpp`) takes about 200 ms to set aside. It is made while the game loads and kept for one to two minutes after a fight or scene, so the next one finds it ready. Given back after 5 seconds, it was made again before every fight, and the game stood still for it.
 

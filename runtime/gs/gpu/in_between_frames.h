@@ -212,7 +212,7 @@ private:
     // (vif1SpareTransfer: run as they are, or left out).
     bool pairedToEnd() const;
     bool early_drawn_=false; // The thread's: the newer frame's picture was drawn early (finishEarly).
-    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 7 ms: the
+    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 9 ms: the
     // picture's processor work varies by a few ms from frame to frame with the same data, for no single cause, and a faster
     // pipeline only moves the moment earlier. With 5 ms a few pictures a minute came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
     // BT2_EARLY_MARGIN_US=<microseconds> sets it (for comparisons).
@@ -224,7 +224,7 @@ private:
     // A scene the player only watches (finishEarly's `watching`) waits longer: nobody feels its lag, and now and then the
     // processor needs three times as long for one of its pictures, 14 ms late at worst (2026-12-26). BT2_WATCHING_MARGIN_US.
     static Clock::duration watchingMargin() {static const int us=std::getenv("BT2_WATCHING_MARGIN_US")?std::atoi(std::getenv("BT2_WATCHING_MARGIN_US")):14000;return std::chrono::microseconds(us);}
-    static Clock::duration playingMargin() {static const int us=std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):7000;return std::chrono::microseconds(us);}
+    static Clock::duration playingMargin() {static const int us=std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):9000;return std::chrono::microseconds(us);}
     static UsualMoment earlyMoment() {return UsualMoment(playingMargin(),UsualMoment::Rise::Gentle);}
     // drawBeforeMain: the frame asked for (the game's thread), its hold on the main renderer's thread and when it was opened.
     std::optional<Clock::time_point> before_main_;
