@@ -1,0 +1,332 @@
+#include "scene/scene_renderer.h"
+#include "scene/shaders/cover_vert_spv.h"
+#include "scene/shaders/marks_frag_spv.h"
+#include "scene/shaders/scene_frag_spv.h"
+#include "scene/shaders/scene_vert_spv.h"
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <span>
+
+namespace scene {
+namespace {
+constexpr unsigned game_width=512,game_height=448;
+constexpr std::size_t block_quads=std::size_t(1)<<20,block_indices=std::size_t(1)<<20,most_blocks=16;
+constexpr std::size_t most_picture_bytes=std::size_t(1)<<30,most_palette_words=std::size_t(1)<<20;
+
+enum Flag : std::uint32_t { // shaders/scene_state.h
+    textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
+    blended=4096,wrap_colour=8192,short_target=16384,short_texture=32768,reduce=65536,date=131072,datm=262144,reduced_texture=524288,
+    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432
+};
+struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4];};
+struct Push {std::uint32_t state,constants,first,program;float half[2];};
+
+constexpr VkPipelineStageFlags2 drawing=VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT;
+
+void settle(Vulkan::CommandBuffer& cmd) { // What was drawn or copied is there for what follows.
+    cmd.barrier(drawing|VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_MEMORY_WRITE_BIT,drawing|VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_MEMORY_READ_BIT|VK_ACCESS_2_MEMORY_WRITE_BIT);
+}
+
+Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> vert,std::span<const std::uint32_t> frag,bool scene) {
+    Vulkan::ResourceLayout v,f;
+    if(scene) {
+        for(unsigned b=0;b<4;++b) {v.sets[0].storage_buffer_mask|=1u<<b;v.sets[0].meta[b].array_size=1;}
+        for(unsigned b:{1u,4u}) {f.sets[0].storage_buffer_mask|=1u<<b;f.sets[0].meta[b].array_size=1;}
+        f.output_mask=1;
+        v.push_constant_size=f.push_constant_size=sizeof(Push);
+    }
+    for(unsigned b=0;b<(scene?2u:1u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+    return device.request_program(device.request_shader(vert.data(),vert.size_bytes(),&v),device.request_shader(frag.data(),frag.size_bytes(),&f));
+}
+
+// How the card blends for ALPHA (shaders/scene.frag has the source's side); no factors: with what the target holds.
+struct Blend {bool card=true;VkBlendFactor source=VK_BLEND_FACTOR_ONE;VkBlendOp op=VK_BLEND_OP_ADD;};
+Blend blendOf(const State& s) {
+    const unsigned a=unsigned(s.alpha&3),b=unsigned((s.alpha>>2)&3),c=unsigned((s.alpha>>4)&3),d=unsigned((s.alpha>>6)&3);
+    Blend r;
+    const bool subtract=b==0 && ((a==2 && d==1) || (a==1 && d==2)),known=(a==0 && ((b==1 && d==1) || (b==2 && d>=1))) || subtract;
+    if(subtract)r.op=VK_BLEND_OP_REVERSE_SUBTRACT;
+    if(c==1) {
+        r.source=VK_BLEND_FACTOR_DST_ALPHA;
+        r.card=known && a!=1 && b!=1 && d==1;
+    } else r.card=known;
+    return r;
+}
+}
+
+Renderer::Renderer(Vulkan::Device& device):device_(device) {
+    scene_=program(device,scene_vert_spv,scene_frag_spv,true);
+    marks_=program(device,cover_vert_spv,marks_frag_spv,false);
+    for(unsigned k=0;k<samplers_.size();++k) {
+        Vulkan::SamplerCreateInfo info{};
+        info.mag_filter=info.min_filter=k&1?VK_FILTER_LINEAR:VK_FILTER_NEAREST;
+        info.mipmap_mode=k&1?VK_SAMPLER_MIPMAP_MODE_LINEAR:VK_SAMPLER_MIPMAP_MODE_NEAREST;
+        info.address_mode_u=k&2?VK_SAMPLER_ADDRESS_MODE_REPEAT:VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        info.address_mode_v=k&4?VK_SAMPLER_ADDRESS_MODE_REPEAT:VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        info.address_mode_w=VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        info.max_lod=k&8?VK_LOD_CLAMP_NONE:0.0f; // 8: a picture made smaller is read from its smaller copies.
+        info.anisotropy_enable=k&8 && k&1;info.max_anisotropy=8;
+        samplers_[k]=device.create_sampler(info);
+    }
+    const std::uint32_t none=0;const Vulkan::ImageInitialData data{&none,0,0};
+    blank_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(1,1,VK_FORMAT_R8G8B8A8_UNORM),&data);
+}
+
+bool Renderer::take(const Step& step) {
+    bool again=false;
+    if(blocks_.size()>=most_blocks) {blocks_.clear();meshes_.clear();again=true;}
+    if(picture_bytes_>=most_picture_bytes) {pictures_.clear();picture_bytes_=0;again=true;}
+    if(palette_words_.size()>=most_palette_words) {palette_words_.clear();palettes_.clear();palettes_sent_=0;again=true;}
+    if(!step.meshes.empty()) {
+        auto cmd=device_.request_command_buffer();
+        for(const auto& mesh:step.meshes) {
+            if(mesh.indices.empty() || meshes_.contains(mesh.key))continue;
+            if(blocks_.empty() || blocks_.back().quads+mesh.quads.size()>block_quads || blocks_.back().index+mesh.indices.size()>block_indices) {
+                Block block;Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;
+                info.size=block_quads*16;info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+                block.vertices=device_.create_buffer(info);
+                info.size=block_indices*4;info.usage=VK_BUFFER_USAGE_INDEX_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+                block.indices=device_.create_buffer(info);
+                blocks_.push_back(std::move(block));
+            }
+            auto& b=blocks_.back();
+            std::memcpy(cmd->update_buffer(*b.vertices,b.quads*16,mesh.quads.size()*16),mesh.quads.data(),mesh.quads.size()*16);
+            std::memcpy(cmd->update_buffer(*b.indices,b.index*4,mesh.indices.size()*4),mesh.indices.data(),mesh.indices.size()*4);
+            meshes_[mesh.key]={std::uint32_t(blocks_.size()-1),std::uint32_t(b.quads),std::uint32_t(b.index),std::uint32_t(mesh.indices.size())};
+            b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
+        }
+        cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,drawing,VK_ACCESS_2_MEMORY_READ_BIT);
+        device_.submit(cmd);
+    }
+    for(const auto& p:step.pictures) {
+        if(pictures_.contains(p.key))continue;
+        const Vulkan::ImageInitialData data{p.indexed?static_cast<const void*>(p.indices.data()):p.colours.data(),0,0};
+        const auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed);
+        pictures_[p.key]={device_.create_image(info,&data),p.indexed};
+        picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
+    }
+    for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second)
+        palette_words_.insert(palette_words_.end(),p.colours.begin(),p.colours.end());
+    return again;
+}
+
+void Renderer::resize(unsigned width,unsigned height) {
+    if(width==width_ && height==height_)return;
+    width_=width;height_=height;targets_.clear();picture_=nullptr;
+    auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
+    info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+    depth_=device_.create_image(info);
+    info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_R8G8B8A8_UNORM);
+    info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+    before_=device_.create_image(info);
+}
+
+Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index) {
+    if(targets_.size()<=index)targets_.resize(index+1);
+    auto& t=targets_[index];
+    const unsigned texels_x=buffer.width*64,texels_y=std::max(buffer.rows,1u);
+    if(t.image && t.texels_x==texels_x && t.texels_y>=texels_y)return t;
+    // The first draw into it, or it grew: what was in it is gone, as nothing reads it before it is drawn again.
+    t.texels_x=texels_x;t.texels_y=texels_y;
+    t.sx=buffer.reduced?1.0f:float(width_)/game_width;t.sy=buffer.reduced?1.0f:float(height_)/game_height;
+    t.width=unsigned(std::lround(float(texels_x)*t.sx));t.height=unsigned(std::lround(float(texels_y)*t.sy));
+    t.screen=t.width==width_ && t.height==height_;
+    auto info=Vulkan::ImageCreateInfo::render_target(t.width,t.height,VK_FORMAT_R8G8B8A8_UNORM);
+    info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+    t.image=device_.create_image(info);
+    cmd.clear_image(*t.image,{});settle(cmd);
+    return t;
+}
+
+const Vulkan::Buffer& Renderer::upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes) {
+    if(!buffer || buffer->get_create_info().size<bytes || !bytes) {
+        Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;
+        info.size=std::max<std::size_t>(bytes*2,65536);info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        if(!buffer || bytes)buffer=device_.create_buffer(info);
+    }
+    if(bytes)std::memcpy(cmd.update_buffer(*buffer,0,bytes),data,bytes);
+    return *buffer;
+}
+
+void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
+    counts={};
+    cmd.barrier(drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT|drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT);
+    for(std::size_t k=0;k<step.buffers.size();++k)target(cmd,step.buffers[k],k);
+
+    // Each draw's state for the shaders, once for each state, buffer and way to blend.
+    std::vector<StateData> data;std::vector<std::uint32_t> of_draw(step.draws.size());
+    std::unordered_map<std::uint64_t,std::uint32_t> known;
+    for(std::size_t n=0;n<step.draws.size();++n) {
+        const auto& d=step.draws[n];const auto& s=step.states[d.state];
+        const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|unsigned(d.kind),std::uint32_t(data.size()));
+        of_draw[n]=found->second;
+        if(!fresh)continue;
+        const auto& to=targets_[std::size_t(d.buffer)];
+        StateData o{};
+        std::uint32_t flags=d.kind==Draw::DepthToAlpha?depth_to_alpha:d.kind==Draw::Ink?ink:0;
+        const float ofx=d.kind==Draw::Model?float(s.offset&0xFFFF)/16:0,ofy=d.kind==Draw::Model?float((s.offset>>32)&0xFFFF)/16:0;
+        // The game's pixel k is drawn as the card's pixels from k on: half a pixel further, as those are drawn for their middles.
+        o.target[0]=0.5f/to.sx-ofx;o.target[1]=0.5f/to.sy-ofy;o.target[2]=2.0f*to.sx/float(to.width);o.target[3]=2.0f*to.sy/float(to.height);
+        o.scale[0]=to.sx;o.scale[1]=to.sy;
+        const bool ate=s.test&1;
+        o.mode[1]=ate?std::uint32_t(((s.test>>1)&7)|(((s.test>>4)&0xFF)<<8)|(((s.test>>12)&3)<<16)):1u;
+        o.mode[2]=std::uint32_t((s.alpha&0xFF)|(((s.alpha>>32)&0xFF)<<8));o.mode[3]=s.frameMask();
+        if(s.fba)flags|=fba;
+        if(!s.colclamp)flags|=wrap_colour;
+        if((s.frameFormat()&0xF)==2 && d.kind!=Draw::DepthToAlpha)flags|=short_target;
+        if((s.test>>14)&1)flags|=date|(((s.test>>15)&1)?datm:0u);
+        if(s.blended())flags|=blended;
+        // With what the target holds: ways to blend the card lacks, colours that wrap, masks inside a byte, and the
+        // destination alpha test where there are no marks for it.
+        bool partial=false;
+        for(int k=0;k<4;++k)if(const auto m=(s.frameMask()>>(8*k))&0xFF;m && m!=0xFF)partial=true;
+        const bool wraps=!s.colclamp && s.blended();
+        if(d.kind!=Draw::DepthToAlpha && ((s.blended() && !blendOf(s).card) || wraps || partial || ((flags&date) && !to.screen)))flags|=feedback;
+        o.region[2]=o.region[3]=1e9f;o.region[0]=o.region[1]=-1e9f;
+        if(s.texture>=0) {
+            const auto& t=step.textures[std::size_t(s.texture)];
+            const unsigned psm=unsigned((s.tex0>>20)&63),function=unsigned((s.tex0>>35)&3);
+            flags|=textured;
+            if((s.tex0>>34)&1)flags|=tcc;
+            if(function==1)flags|=decal; else if(function>=2)flags|=highlight;
+            if((s.prim>>8)&1)flags|=texels;
+            if((s.tex1>>5)&1)flags|=linear;
+            const unsigned ws=unsigned(s.clamp&3),wt=unsigned((s.clamp>>2)&3);
+            const float limits[4]{float((s.clamp>>4)&0x3FF),float((s.clamp>>14)&0x3FF),float((s.clamp>>24)&0x3FF),float((s.clamp>>34)&0x3FF)};
+            const float inside=flags&linear?0.5f:0.0f;
+            if(ws==0)flags|=wrap_s;else if(ws==2) {o.region[0]=limits[0]+inside;o.region[2]=limits[1]+(flags&linear?0.5f:0.999f);}
+            if(wt==0)flags|=wrap_t;else if(wt==2) {o.region[1]=limits[2]+inside;o.region[3]=limits[3]+(flags&linear?0.5f:0.999f);}
+            if(ws==3) {flags|=region_repeat_s;o.region[0]=limits[0];o.region[2]=limits[1];}
+            if(wt==3) {flags|=region_repeat_t;o.region[1]=limits[2];o.region[3]=limits[3];}
+            o.texture[0]=t.width;o.texture[1]=t.height;o.texture[2]=o.texture[3]=1;
+            o.more[1]=std::uint32_t((s.texa&0x80FF)|(((s.texa>>32)&0xFF)<<16));
+            if(psm==0x02 || psm==0x0A)flags|=short_texture; else if(psm==0x01)flags|=texture24;
+            if(t.buffer>=0) {
+                const auto& from=targets_[std::size_t(t.buffer)];
+                flags|=of_buffer;
+                if(psm==0x1B)flags|=buffer_index;
+                if(step.buffers[std::size_t(t.buffer)].reduced)flags|=reduced_texture;
+                else if(step.buffers[std::size_t(d.buffer)].reduced)flags|=reduce;
+                o.texture[2]=from.sx;o.texture[3]=from.sy;o.scale[2]=float(from.width);o.scale[3]=float(from.height);
+            } else if(t.buffer==-1)if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.indexed)flags|=indexed;
+            if(t.palette)if(const auto p=palettes_.find(t.palette);p!=palettes_.end())o.more[0]=p->second;
+        }
+        o.mode[0]=flags;
+        data.push_back(o);
+    }
+    const auto& constants=upload(cmd,constants_buffer_,step.constants.data(),step.constants.size()*16);
+    const auto& states=upload(cmd,states_buffer_,data.data(),data.size()*sizeof(StateData));
+    const auto& vertices=upload(cmd,vertices_buffer_,step.vertices.data(),step.vertices.size()*sizeof(Vertex));
+    if(palettes_sent_!=palette_words_.size() || !palettes_buffer_) { // Only the new ones, except when the buffer grows.
+        if(!palettes_buffer_ || palettes_buffer_->get_create_info().size<palette_words_.size()*4) {
+            Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;info.size=std::max<std::size_t>(palette_words_.size()*8,1<<20);
+            info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+            palettes_buffer_=device_.create_buffer(info);palettes_sent_=0;
+        }
+        if(const auto n=palette_words_.size()-palettes_sent_)std::memcpy(cmd.update_buffer(*palettes_buffer_,palettes_sent_*4,n*4),palette_words_.data()+palettes_sent_,n*4);
+        palettes_sent_=palette_words_.size();
+    }
+    cmd.clear_image(*depth_,VkClearValue{});
+    settle(cmd);
+
+    std::int32_t open=-1,marks=-1; // marks: the buffer whose alpha the stencil buffer follows.
+    std::uint32_t block=~0u;
+    const auto close=[&] {if(open>=0) {cmd.end_render_pass();settle(cmd);open=-1;}};
+    const auto bind=[&] {
+        cmd.set_program(scene_);
+        cmd.set_storage_buffer(0,0,constants);cmd.set_storage_buffer(0,1,states);cmd.set_storage_buffer(0,3,vertices);cmd.set_storage_buffer(0,4,*palettes_buffer_);
+        cmd.set_storage_buffer(0,2,blocks_.empty()?vertices:*blocks_[0].vertices);block=0;
+        cmd.set_texture(1,1,before_->get_view(),Vulkan::StockSampler::NearestClamp);
+    };
+    const auto begin=[&](std::int32_t to) {
+        const auto& t=targets_[std::size_t(to)];
+        Vulkan::RenderPassInfo info;
+        info.color_attachments[0]=&t.image->get_view();info.num_color_attachments=1;info.load_attachments=info.store_attachments=1;
+        if(t.screen) {info.depth_stencil=&depth_->get_view();info.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;}
+        info.render_area={{0,0},{t.width,t.height}};
+        cmd.begin_render_pass(info);++counts.passes;
+        cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+        cmd.set_viewport({0,0,float(t.width),float(t.height),0,1});
+        bind();open=to;
+    };
+    for(std::size_t n=0;n<step.draws.size();++n) {
+        const auto& d=step.draws[n];const auto& s=step.states[d.state];const auto& o=data[of_draw[n]];
+        const auto& to=targets_[std::size_t(d.buffer)];const std::uint32_t flags=o.mode[0];
+        const Kept* mesh=nullptr;
+        if(d.kind==Draw::Model) {const auto found=meshes_.find(d.mesh);if(found==meshes_.end())continue;mesh=&found->second;}
+        const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;
+        const bool dated=flags&date && !(flags&feedback);
+        if(dated && marks!=d.buffer) { // The stencil buffer gets the top bit of the picture's alpha.
+            close();++counts.marks;
+            Vulkan::RenderPassInfo info;info.depth_stencil=&depth_->get_view();
+            info.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;
+            cmd.begin_render_pass(info);
+            cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+            const VkClearRect all{{{0,0},{width_,height_}},0,1};VkClearAttachment nothing{};nothing.aspectMask=VK_IMAGE_ASPECT_STENCIL_BIT;
+            cmd.clear_quad(all,&nothing,1);
+            cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
+            cmd.set_stencil_reference(0xFF,0xFF,1);
+            cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);
+            cmd.draw(3);cmd.end_render_pass();settle(cmd);marks=d.buffer;
+        }
+        if(open!=d.buffer) {close();begin(d.buffer);}
+        else if(t && (t->buffer==d.buffer || t->buffer==TextureUse::depth_buffer)) {close();begin(d.buffer);}
+        if(flags&feedback) { // Its pixels as they are, for the shader.
+            close();++counts.copies;
+            cmd.copy_image(*before_,*to.image,{0,0,0},{0,0,0},{std::min(to.width,width_),std::min(to.height,height_),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+            settle(cmd);begin(d.buffer);
+        }
+        const auto edge=[](unsigned v,float scale,unsigned most) {return std::min(unsigned(std::lround(float(v)*scale)),most);};
+        const unsigned tall=d.kind==Draw::DepthToAlpha?2:1; // Its scissor counts rows of 16-bit pixels.
+        const unsigned x0=edge(unsigned(s.scissor&0x7FF),to.sx,to.width),x1=edge(unsigned((s.scissor>>16)&0x7FF)+1,to.sx,to.width);
+        const unsigned y0=edge(unsigned((s.scissor>>32)&0x7FF)/tall,to.sy,to.height),y1=edge((unsigned((s.scissor>>48)&0x7FF)+1)/tall,to.sy,to.height);
+        if(x0>=x1 || y0>=y1)continue;
+        cmd.set_scissor({{std::int32_t(x0),std::int32_t(y0)},{x1-x0,y1-y0}});
+        if(d.kind==Draw::DepthToAlpha) {
+            cmd.set_depth_test(false,false);cmd.set_stencil_test(false);cmd.set_blend_enable(false);cmd.set_color_write_mask(8);
+            cmd.set_texture(1,0,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
+        } else {
+            const unsigned compare=(s.test>>16)&1?unsigned((s.test>>17)&3):1u;const bool writes=!((s.zbuf>>32)&1) && to.screen;
+            cmd.set_depth_test(to.screen && (compare!=1 || writes),writes);
+            cmd.set_depth_compare(compare==0?VK_COMPARE_OP_NEVER:compare==1?VK_COMPARE_OP_ALWAYS:compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
+            unsigned mask=0;
+            for(unsigned k=0;k<4;++k)if(((s.frameMask()>>(8*k))&0xFF)!=0xFF)mask|=1u<<k;
+            cmd.set_color_write_mask(mask);
+            // A pixel written with its top alpha bit set is marked so at once: the next triangle's test sees it.
+            const bool alpha=mask&8,marked=marks==d.buffer,sets=alpha && s.fba && marked,one=flags&datm;
+            cmd.set_stencil_test(dated || sets);
+            if(dated || sets) {
+                cmd.set_stencil_ops(dated?VK_COMPARE_OP_EQUAL:VK_COMPARE_OP_ALWAYS,!sets || (dated && one)?VK_STENCIL_OP_KEEP:dated?VK_STENCIL_OP_INVERT:VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
+                cmd.set_stencil_reference(1,1,dated && !one?0:1);
+            }
+            if(alpha && !s.fba && marked)marks=-1;
+            if(flags&feedback)cmd.set_blend_enable(false);
+            else {
+                const auto blend=blendOf(s);
+                cmd.set_blend_enable(true);
+                cmd.set_blend_factors(s.blended()?blend.source:VK_BLEND_FACTOR_ONE,VK_BLEND_FACTOR_ONE,s.blended()?VK_BLEND_FACTOR_SRC1_COLOR:VK_BLEND_FACTOR_ZERO,VK_BLEND_FACTOR_SRC1_ALPHA);
+                cmd.set_blend_op(s.blended()?blend.op:VK_BLEND_OP_ADD,VK_BLEND_OP_ADD);
+            }
+            const Vulkan::ImageView* view=&blank_->get_view();unsigned sampler=0;
+            if(t && t->buffer>=0)view=&targets_[std::size_t(t->buffer)].image->get_view();
+            else if(t && t->buffer==-1)if(const auto p=pictures_.find(t->key);p!=pictures_.end()) {
+                view=&p->second.image->get_view();
+                sampler=(flags&linear?9u:0u)|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);
+            }
+            cmd.set_texture(1,0,*view,*samplers_[sampler]);
+        }
+        Push push{of_draw[n],d.constants,0,unsigned(d.program)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
+        if(mesh) {
+            push.first=mesh->quad;
+            if(block!=mesh->block) {cmd.set_storage_buffer(0,2,*blocks_[mesh->block].vertices);block=mesh->block;}
+            cmd.push_constants(&push,0,sizeof push);
+            cmd.set_index_buffer(*blocks_[mesh->block].indices,0,VK_INDEX_TYPE_UINT32);
+            cmd.draw_indexed(mesh->count,1,mesh->index,0);
+        } else {cmd.push_constants(&push,0,sizeof push);cmd.draw(d.count,1,d.first);}
+        ++counts.draws;
+        if(step.buffers[std::size_t(d.buffer)].models && to.screen)picture_=to.image.get();
+    }
+    close();
+}
+}

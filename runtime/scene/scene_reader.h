@@ -25,6 +25,7 @@ public:
     struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;};
     std::function<void(const Batch&)> on_batch;
     GsTextureNames& names() {return names_;}
+    void forget() {meshes_.clear();pictures_.clear();palettes_.clear();} // The renderer has let go of what it kept.
 private:
     void reg(unsigned r,std::uint64_t value);
     void packet(const std::uint8_t* data,std::size_t quads);
@@ -34,8 +35,10 @@ private:
     void batch(unsigned top);
     void endModel();
     std::uint32_t state(unsigned prim,bool models);
+    std::uint32_t keep(const State& s); // Its place in Step::states.
+    bool ink(const State& s,std::int32_t edges);
     std::int32_t texture(State& s);
-    std::int32_t buffer(const State& s,bool models);
+    std::int32_t buffer(const State& s,bool models,int reduced=-1); // reduced -1: as what is there.
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
 
@@ -52,11 +55,13 @@ private:
     // The vertices since PRIM.
     std::array<Vertex,3> queue_{};unsigned queued_=0;
     std::uint32_t open_state_=~0u;bool state_changed_=true;
+    std::int32_t ink_buffer_=-1;std::uint32_t ink_state_=0; // The outline's edge buffer in this step, and the state it is drawn with here.
     // The model being read: its batches in runs of one state.
     struct Run {std::uint32_t state[2];std::vector<std::pair<std::uint32_t,std::uint32_t>> batches;}; // batches: first vertex, count.
     std::vector<Run> runs_;std::vector<Quad> quads_;
     std::array<Quad,most_constants> model_constants_{}; // The unit's first values as the model's program started.
     std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
+    std::vector<Buffer> buffers_; // Kept from step to step: a step reads the one before.
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
     std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_;
 };

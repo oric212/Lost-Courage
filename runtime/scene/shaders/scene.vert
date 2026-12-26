@@ -1,0 +1,58 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// What the game's vector unit programs do to a vertex (scene_place.cpp has the same in C++, checked against the unit),
+// and the vertices of everything that is not a model.
+#include "scene_state.h"
+layout(std430,set=0,binding=0) readonly buffer Constants {vec4 c[];};
+layout(std430,set=0,binding=2) readonly buffer Mesh {vec4 mesh[];};
+struct Corner {float x,y;uint z,rgba;float s,t,q,fog;};
+layout(std430,set=0,binding=3) readonly buffer Corners {Corner corners[];};
+layout(location=0) out vec3 st;
+layout(location=1) noperspective out vec4 colour;
+invariant gl_Position;
+
+vec4 k(uint n) {return c[push.constants+n];}
+vec4 mul(uint n,vec3 v,float w) {return k(n)*v.x+k(n+1)*v.y+k(n+2)*v.z+k(n+3)*w;}
+vec4 mul4(uint n,vec4 v) {return mul(n,v.xyz,v.w);}
+
+void main() {
+    const State s=states[push.state];
+    vec4 at;
+    const uint program=push.program&255u,list=push.program>>8;
+    if(program==0u) {
+        const Corner v=corners[gl_VertexIndex];
+        // Exact for 24 bits.
+        gl_Position=vec4((v.x+s.target.x)*s.target.z-1.0,(v.y+s.target.y)*s.target.w-1.0,min(float(v.z),16777215.0)/16777216.0,1.0);
+        st=vec3(v.s,v.t,v.q);
+        colour=unpackUnorm4x8(v.rgba)*255.0;
+        return;
+    }
+    const uint per=program==7u?4u:3u,first=push.first+uint(gl_VertexIndex)*per;
+    const vec4 p=mesh[first],a=mesh[first+1u],b=mesh[first+2u];
+    st=vec3(b.xy,1.0);colour=a;
+    if(program==5u)at=mul4(0u,p);
+    else if(program==6u)at=mul4(4u,mul4(0u,p));
+    else if(program==8u) {at=mul4(4u,mul(0u,p.xyz,1.0));colour.w=k(12u).w;}
+    else if(program==7u) {
+        at=mul(0u,p.xyz,1.0);colour=b;
+        st=vec3((mul(12u,p.xyz,1.0).xy*k(16u).x+1.0)*0.5,1.0);
+    } else {
+        const vec4 one=mul(0u,p.xyz-k(8u).xyz,1.0),two=mul(4u,p.xyz-k(9u).xyz,1.0);
+        const vec4 world=two+(one-two)*p.w;
+        at=mul(program==9u?10u:program==3u || program==4u?11u:14u,world.xyz,1.0);
+        if(program==3u || program==4u)colour=k(10u);
+        else if(program!=9u) {
+            colour=k(22u+list);
+            if(list==1u && program==1u) {
+                // The light over each bone's matrix; the bones' places are left out.
+                const vec4 l=k(13u);
+                const vec4 n1=mul4(10u,vec4((k(0u)*a.x+k(1u)*a.y+k(2u)*a.z)))+l;
+                const vec4 n2=mul4(10u,vec4((k(4u)*a.x+k(5u)*a.y+k(6u)*a.z)))+l;
+                st=vec3((n2+(n1-n2)*p.w).x*0.5+0.5,0.0,1.0);
+            } else if(list==1u)st=vec3((mul(10u,a.xyz,1.0).xy+1.0)*0.5,1.0);
+        }
+    }
+    colour=trunc(colour);
+    if(at.w<0.0 && k(0u).w==0.0 && k(1u).w==0.0 && k(2u).w==0.0)at=-at; // Without perspective the sign says nothing.
+    gl_Position=vec4((at.x+s.target.x*at.w)*s.target.z-at.w,(at.y+s.target.y*at.w)*s.target.w-at.w,at.z/16777216.0,at.w);
+}

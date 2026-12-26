@@ -1,5 +1,6 @@
 #include "scene/scene_reader.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
@@ -42,11 +43,12 @@ void Reader::start(std::span<const std::uint32_t> gs_memory,const std::array<std
 }
 
 void Reader::begin() {
-    step_={};page_.fill(-1);state_changed_=true;open_state_=~0u;runs_.clear();
+    step_={};state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
 }
 
 Step Reader::take() {
     endModel();
+    step_.buffers=buffers_;
     return std::move(step_);
 }
 
@@ -121,13 +123,18 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
 
 void Reader::gif(std::span<const std::uint8_t> data) {packet(data.data(),data.size()/16);}
 
-std::int32_t Reader::buffer(const State& s,bool models) {
+std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
-    std::int32_t found=-1;
-    for(std::size_t k=0;k<step_.buffers.size() && found<0;++k)
-        if(const auto& b=step_.buffers[k];b.base==base && b.width==width && b.format==format)found=std::int32_t(k);
-    if(found<0) {found=std::int32_t(step_.buffers.size());step_.buffers.push_back({base,width,format});}
-    auto& b=step_.buffers[std::size_t(found)];
+    const auto same=[&](const Buffer& b) {return b.base==base && b.width==width && b.format==format;};
+    const auto there=page_[base%512];
+    std::int32_t found=reduced<0 && there>=0 && same(buffers_[std::size_t(there)])?there:-1;
+    for(std::size_t k=0;k<buffers_.size() && found<0;++k)
+        if(same(buffers_[k]) && buffers_[k].reduced==(reduced>0))found=std::int32_t(k);
+    if(found<0) {found=std::int32_t(buffers_.size());buffers_.push_back({base,width,format,reduced>0});}
+    // The clear just before a small picture's first sprite is that picture's.
+    if(reduced>0 && there>=0 && there!=found && same(buffers_[std::size_t(there)]))
+        for(auto d=step_.draws.rbegin();d!=step_.draws.rend() && d->buffer==there && d->kind==Draw::Triangles && step_.states[d->state].texture<0;++d)d->buffer=found;
+    auto& b=buffers_[std::size_t(found)];
     const unsigned bottom=unsigned((s.scissor>>48)&0x7FF)+1,right=std::min(unsigned((s.scissor>>16)&0x7FF)/64+1,width);
     b.rows=std::max(b.rows,bottom);b.models=b.models || models;
     const unsigned high=pageHeight(format);
@@ -144,8 +151,14 @@ std::int32_t Reader::texture(State& s) {
     const unsigned zbase=unsigned(regs_[0x4E]&0x1FF)*32;
     if(drawn>=0 || (psm&0x30)==0x30) {
         use.buffer=drawn;
-        if(drawn<0) {use.buffer=-2;if(base<zbase)unknown("depth texture at "+hex(base));} // Depth, never drawn into as a picture.
-        else if(step_.buffers[std::size_t(drawn)].base*32!=base)unknown("texture "+hex(base)+" inside buffer "+hex(step_.buffers[std::size_t(drawn)].base*32));
+        if(psm==0x13 || psm==0x14)unknown("buffer read as "+hex(psm));
+        if(psm==0x1B || psm==0x24 || psm==0x2C) { // Its alpha is an index.
+            const auto entries=names_.palette(s.tex0);
+            use.palette=XXH3_64bits(entries.data(),sizeof entries);
+            if(palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,entries});
+        }
+        if((psm&0x30)==0x30) {use.buffer=TextureUse::depth_buffer;if(base!=zbase)unknown("depth texture at "+hex(base));}
+        else if(buffers_[std::size_t(drawn)].base*32!=base)unknown("texture "+hex(base)+" inside buffer "+hex(buffers_[std::size_t(drawn)].base*32));
     } else {
         const auto name=names_.name(s.tex0,s.texa);
         if(!name) {unknown("texture format "+hex(psm));return -1;}
@@ -184,9 +197,28 @@ std::uint32_t Reader::state(unsigned prim,bool models) {
         s.tex0=regs_[0x06+c]&~(7ull<<61);s.tex1=regs_[0x14+c];s.clamp=regs_[0x08+c];s.texa=regs_[0x3B];
         s.texture=texture(s);
     }
+    return keep(s);
+}
+
+std::uint32_t Reader::keep(const State& s) {
     for(std::size_t k=step_.states.size();k-->0;)if(step_.states[k]==s)return std::uint32_t(k);
     step_.states.push_back(s);
     return std::uint32_t(step_.states.size()-1);
+}
+
+// A copy of the outline's edge buffer (gfx/outline.c) into the picture's alpha: Draw::Ink takes the place of the buffer
+// and its copies, and reads what the edges were made from.
+bool Reader::ink(const State& s,std::int32_t edges) {
+    for(auto d=step_.draws.rbegin();d!=step_.draws.rend();++d) {
+        if(d->buffer!=edges)continue;
+        const auto& made=step_.states[d->state];
+        if(made.texture<0 || !step_.textures[std::size_t(made.texture)].palette)return false;
+        State one=s;one.tex0=made.tex0;one.texture=made.texture;one.test&=~std::uint64_t(1);
+        ink_buffer_=edges;ink_state_=keep(one);
+        std::erase_if(step_.draws,[&](const Draw& e) {return e.buffer==edges;});
+        break;
+    }
+    return ink_buffer_==edges;
 }
 
 void Reader::vertex(unsigned r,std::uint64_t value) {
@@ -206,36 +238,76 @@ void Reader::vertex(unsigned r,std::uint64_t value) {
     queue_[queued_<3?queued_:2]=v;
     if(++queued_<needed)return;
     if(drawing) {
-        if(names_.painted_sprites!=painted) {} // A palette the names' copy has drawn.
-        else if(needed<2 || type==1 || type==2)unknown(type?"lines":"points");
+        // A palette the names' copy has drawn. What is larger than one also covers a picture (the bloom's clear, where
+        // palettes had been).
+        const bool small=type==6 && std::abs(queue_[1].x-queue_[0].x)<=64 && std::abs(queue_[1].y-queue_[0].y)<=64;
+        if(names_.painted_sprites!=painted && small) {}
         else {
             if(!runs_.empty())endModel();
             if(state_changed_ || open_state_==~0u) {open_state_=state(prim,false);state_changed_=false;}
-            const auto& s=step_.states[open_state_];
-            const auto to=buffer(s,false);
+            const auto s=step_.states[open_state_];
+            const auto* use=s.texture>=0?&step_.textures[std::size_t(s.texture)]:nullptr;
+            const bool of_buffer=use && use->buffer!=-1,of_depth=use && use->buffer==TextureUse::depth_buffer;
+            Vertex a=queue_[0],b=queue_[1],c=queue_[2];
+            float half[2]{0.5f,0.5f};
+            int reduced=-1;
+            if(type==6) {
+                if(of_buffer && !of_depth && ((prim>>8)&1) && b.x!=a.x && b.y!=a.y) {
+                    const float du=(b.s-a.s)/(b.x-a.x),dv=(b.t-a.t)/(b.y-a.y);
+                    const auto part=[](float f) {f-=std::floor(f);return f>=0.25f && f<0.75f?0.5f:0.0f;};
+                    half[0]=part(a.s-a.x*du);half[1]=part(a.t-a.y*dv);
+                    if(!buffers_[std::size_t(use->buffer)].reduced && (std::abs(du)>1.2f || std::abs(dv)>1.2f))reduced=1;
+                } else if(!use && !s.blended() && !s.frameMask())reduced=0;
+            }
+            Draw::Kind kind=Draw::Triangles;
+            if(of_depth) {
+                if(s.frameFormat()==0x02 && s.frameMask()==0x3FFF && type==6)kind=Draw::DepthToAlpha;
+                else unknown("depth as a texture");
+            }
+            std::uint32_t with=open_state_;
+            if(type==6 && of_buffer && !of_depth && buffers_[std::size_t(use->buffer)].format==0x02 && s.frameMask()==0x00FFFFFF && ink(s,use->buffer)) {
+                if(std::abs(a.t-0.5f-a.y)>0.25f) {queued_=0;return;} // The copies that make the game's line thicker.
+                kind=Draw::Ink;with=ink_state_;
+            }
+            std::int32_t to;
+            if(kind==Draw::DepthToAlpha) {auto picture=s;picture.frame&=~(63ull<<24);picture.scissor=(picture.scissor&0xFFFFFFFFull)|(std::uint64_t(((s.scissor>>48)&0x7FF)/2)<<48);to=buffer(picture,false);}
+            else to=buffer(step_.states[with],false,reduced);
             auto& all=step_.vertices;
             const auto first=std::uint32_t(all.size());
-            Vertex a=queue_[0],b=queue_[1],c=queue_[2];
-            if(type==6) {
-                // Corners of a rectangle; colour, depth and Q are the second one's.
-                a.rgba=b.rgba;a.z=b.z;a.q=b.q;a.fog=b.fog;
-                Vertex d=a,e=a;d.x=b.x;d.s=b.s;e.y=b.y;e.t=b.t;
-                all.insert(all.end(),{a,d,e,e,d,b});
+            const auto rectangle=[&](Vertex from,Vertex upto) { // Corners; colour, depth and Q are the second one's.
+                from.rgba=upto.rgba;from.z=upto.z;from.q=upto.q;from.fog=upto.fog;
+                Vertex d=from,e=from;d.x=upto.x;d.s=upto.s;e.y=upto.y;e.t=upto.t;
+                all.insert(all.end(),{from,d,e,e,d,upto});
+            };
+            if(kind==Draw::DepthToAlpha) {
+                // The game's strips reach, as halves of 32-bit pixels, the whole picture: drawn once as such.
+                if(!step_.draws.empty() && step_.draws.back().kind==kind) {queued_=0;return;}
+                a.x=a.y=0;b.x=512;b.y=448;half[0]=half[1]=0.5f;
+            }
+            if(type==6)rectangle(a,b);
+            else if(type==0) {b=a;b.x+=1;b.y+=1;rectangle(a,b);}
+            else if(type==1 || type==2) { // A line is one of the game's pixels wide, across its longer direction.
+                if(!((prim>>3)&1))a.rgba=b.rgba;
+                Vertex d=a,e=b;
+                if(std::abs(b.x-a.x)>=std::abs(b.y-a.y)) {d.y+=1;e.y+=1;} else {d.x+=1;e.x+=1;}
+                all.insert(all.end(),{a,b,d,d,b,e});
             } else {
                 if(!((prim>>3)&1))a.rgba=b.rgba=c.rgba; // Flat: the last vertex's.
                 all.insert(all.end(),{a,b,c});
             }
             const auto count=std::uint32_t(all.size())-first;
-            if(!step_.draws.empty() && step_.draws.back().kind==Draw::Triangles && step_.draws.back().state==open_state_ && step_.draws.back().first+step_.draws.back().count==first)
-                step_.draws.back().count+=count;
+            auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();
+            if(last && last->kind==kind && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)
+                last->count+=count;
             else {
-                Draw d;d.buffer=to;d.state=open_state_;d.first=first;d.count=count;d.at=at_;
+                Draw d;d.kind=kind;d.buffer=to;d.state=with;d.first=first;d.count=count;d.at=at_;d.half[0]=half[0];d.half[1]=half[1];
                 step_.draws.push_back(d);
             }
         }
     }
     // What the next primitive keeps.
-    if(type==4) {queue_[0]=queue_[1];queue_[1]=queue_[2];queued_=2;}
+    if(type==2) {queue_[0]=queue_[1];queued_=1;}
+    else if(type==4) {queue_[0]=queue_[1];queue_[1]=queue_[2];queued_=2;}
     else if(type==5) {queue_[1]=queue_[2];queued_=2;}
     else queued_=0;
 }

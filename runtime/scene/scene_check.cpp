@@ -1,8 +1,13 @@
 // The scene reader against the original on recorded steps (docs/renderer.md): what the vector unit's programs put out
 // for each batch of model vertices is compared with scene::place. Needs a folder written with BT2_VIF1_DUMP
 // (runtime/probe/entry_probe.cpp).
-//     bt2-scene-check <folder> <first flip> [flips]
+// With a size, each step is also drawn by the new renderer, without a window: <folder>/scene-<flip>.ppm; and with
+// BT2_SCENE_BUFFERS=1 every buffer (scene-<flip>-<base>-<n>.ppm, -a.pgm its alpha). BT2_SCENE_REPEAT=<n> draws each that
+// often and prints the times.
+//     bt2-scene-check <folder> <first flip> [flips] [<width>x<height>]
 #include "scene/scene_reader.h"
+#include "scene/scene_renderer.h"
+#include "context.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -19,7 +24,36 @@ std::vector<char> load(const std::string& path) {
     return {std::istreambuf_iterator<char>(in),{}};
 }
 const char* const program_names[]={"None","Fighter","Over","PlainA","PlainB","Still","StillMtx","Shadow","Stage","Moving"};
-struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,far=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
+void write(const std::string& path,const std::uint8_t* rgba,unsigned width,unsigned height,bool alpha) {
+    std::ofstream out(path,std::ios::binary);out<<(alpha?"P5":"P6")<<"\n"<<width<<" "<<height<<"\n255\n";
+    std::vector<char> row;row.reserve(std::size_t(width)*height*3);
+    for(std::size_t k=0;k<std::size_t(width)*height;++k)if(alpha)row.push_back(char(rgba[k*4+3])); else for(int c=0;c<3;++c)row.push_back(char(rgba[k*4+std::size_t(c)]));
+    out.write(row.data(),std::streamsize(row.size()));
+}
+// The card without a window.
+struct Card {
+    Vulkan::ContextHandle context=Util::make_handle<Vulkan::Context>();
+    Vulkan::DeviceHandle device=Util::make_handle<Vulkan::Device>();
+    std::unique_ptr<scene::Renderer> renderer;
+    Card() {
+        if(!Vulkan::Context::init_loader(nullptr) || !context->init_instance_and_device(nullptr,0,nullptr,0,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT)) {std::fprintf(stderr,"no Vulkan device\n");std::exit(2);}
+        device->set_context(*context);renderer=std::make_unique<scene::Renderer>(*device);
+    }
+    ~Card() {device->wait_idle();}
+    void save(const Vulkan::Image& image,const std::string& path,bool alpha) {
+        const unsigned w=image.get_width(),h=image.get_height();
+        Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::CachedHost;info.size=std::size_t(w)*h*4;info.usage=VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        auto buffer=device->create_buffer(info);
+        auto cmd=device->request_command_buffer();
+        cmd->copy_image_to_buffer(*buffer,image,0,{0,0,0},{w,h,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+        cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
+        Vulkan::Fence fence;device->submit(cmd,&fence);fence->wait();
+        const auto* rgba=static_cast<const std::uint8_t*>(device->map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));
+        write(path+".ppm",rgba,w,h,false);if(alpha)write(path+"-a.pgm",rgba,w,h,true);
+        device->unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
+    }
+};
+struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
 }
 
 int main(int argc,char** argv) {
@@ -33,6 +67,10 @@ int main(int argc,char** argv) {
     if(state.size()!=4*1024*1024+sizeof registers+2*16384+sizeof vif->r) {std::fprintf(stderr,"state of another size: %zu\n",state.size());return 2;}
     get(memory.data(),memory.size()*4);get(registers.data(),sizeof registers);get(vif->vu.data.data(),16384);get(vif->vu.program.data(),16384);get(&vif->r,sizeof vif->r);
 
+    unsigned width=0,height=0;
+    if(argc>4 && std::sscanf(argv[4],"%ux%u",&width,&height)!=2) {std::fprintf(stderr,"a size is <width>x<height>\n");return 2;}
+    std::unique_ptr<Card> card;
+    if(width) {card=std::make_unique<Card>();card->renderer->resize(width,height);}
     auto reader=std::make_unique<scene::Reader>();
     reader->start(memory,registers,*vif);
     std::array<Tally,10> tallies{};
@@ -53,7 +91,7 @@ int main(int argc,char** argv) {
                     ++t.vertices;
                     const auto placed=scene::place(b.program,list,b.constants,b.vertices+k*scene::vertexQuads(b.program));
                     const double x=placed.x/placed.w,y=placed.y/placed.w,z=placed.z/placed.w*16;
-                    if(x<0 || y<0 || x>=4096 || y>=4096) {++t.far;continue;}
+                    if(x<0 || y<0 || x>=4096 || y>=4096) {++t.outside;continue;}
                     // The unit cuts to 1/16 pixel: how far ours is from what is cut to the same.
                     const auto from=[](double ours,std::uint32_t theirs) {const double d=ours-std::int32_t(theirs)/16.0;return d<0?-d:std::max(d-1/16.0,0.0);};
                     const double off=std::max(from(x,xyz[0]),from(y,xyz[1]));
@@ -78,23 +116,58 @@ int main(int argc,char** argv) {
         reader->begin();
         const auto began=std::chrono::steady_clock::now();
         for(const auto& words:lists)reader->list(words);
-        const auto step=reader->take();
+        auto step=reader->take();
         const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
         std::size_t models=0;for(const auto& d:step.draws)models+=d.kind==scene::Draw::Model;
         std::printf("flip %u: read in %.2f ms (with the check); %zu draws (%zu of models), %zu states, %zu textures, %zu buffers, %zu vertices, %zu constants, new: %zu meshes, %zu pictures, %zu palettes\n",
                     flip,ms,step.draws.size(),models,step.states.size(),step.textures.size(),step.buffers.size(),step.vertices.size(),step.constants.size(),step.meshes.size(),step.pictures.size(),step.palettes.size());
-        for(const auto& b:step.buffers)std::printf("  buffer %x width %u format %x rows %u%s\n",b.base,b.width,b.format,b.rows,b.models?" models":"");
+        for(const auto& b:step.buffers)std::printf("  buffer %x width %u format %x rows %u%s%s\n",b.base,b.width,b.format,b.rows,b.reduced?" reduced":"",b.models?" models":"");
         for(const auto& [what,n]:step.unknown)std::printf("  unknown: %s (%u)\n",what.c_str(),n);
+        if(card) {
+            auto& r=*card->renderer;auto& device=*card->device;
+            r.take(step);
+            if(const char* stop=std::getenv("BT2_SCENE_STOP"))step.draws.resize(std::min(step.draws.size(),std::size_t(std::atoi(stop)))); // Only the first draws.
+            // The first drawing is the picture; the last step is then drawn again for its times (each adds to the bloom's trail).
+            const char* often=std::getenv("BT2_SCENE_REPEAT");const unsigned repeat=often && flip+1==first+flips?std::max(1u,unsigned(std::atoi(often))):0u;
+            std::vector<double> records,draws;
+            std::vector<std::pair<Vulkan::QueryPoolHandle,Vulkan::QueryPoolHandle>> marks;
+            const auto drawOnce=[&] {
+                auto cmd=device.request_command_buffer();
+                auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
+                const auto at=std::chrono::steady_clock::now();
+                r.draw(*cmd,step);
+                records.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-at).count());
+                marks.emplace_back(std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT));
+                Vulkan::Fence fence;device.submit(cmd,&fence);fence->wait();
+                device.next_frame_context();
+            };
+            drawOnce();
+            const std::string path=folder+"/scene-"+std::to_string(flip);
+            if(r.picture())card->save(*r.picture(),path,true);
+            if(std::getenv("BT2_SCENE_BUFFERS"))for(std::size_t k=0;k<step.buffers.size();++k)if(const auto* image=r.image(k)) {
+                char name[32];std::snprintf(name,sizeof name,"-%x-%zu",step.buffers[k].base,k);card->save(*image,path+name,true);
+            }
+            if(repeat) {
+                records.clear();marks.clear();
+                for(unsigned k=0;k<repeat;++k)drawOnce();
+                for(int k=0;k<8;++k)device.next_frame_context(); // The card's times are read when a context comes round.
+                for(const auto& [start,end]:marks)if(start->is_signalled() && end->is_signalled())draws.push_back(device.convert_device_timestamp_delta(start->get_timestamp_ticks(),end->get_timestamp_ticks())*1000);
+                std::sort(records.begin(),records.end());std::sort(draws.begin(),draws.end());
+                std::printf("  drawn at %ux%u: %u draws, %u passes, %u copies, %u marks; median of %u: processor %.2f ms, graphics card %.2f ms\n",width,height,r.counts.draws,r.counts.passes,r.counts.copies,r.counts.marks,repeat,records[records.size()/2],draws.empty()?-1:draws[draws.size()/2]);
+            }
+        }
         if(std::getenv("BT2_SCENE_DRAWS"))for(const auto& d:step.draws) {
             const auto& s=step.states[d.state];const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;
-            std::printf("  %7u %-8s l%u to %x/%x mask %08x z %llx test %05llx prim %03x alpha %llx tex %s%llx %ux%u tfx %llx clamp %llx tex1 %llx fba %u cc %u n %u\n",d.at,d.kind==scene::Draw::Model?program_names[unsigned(d.program)]:"tris",d.list,s.frameBase(),s.frameFormat(),s.frameMask(),
-                (unsigned long long)s.zbuf,(unsigned long long)s.test,s.prim,(unsigned long long)s.alpha,t?t->buffer!=-1?"buffer ":t->palette?"lit ":"":"-",t?(unsigned long long)(s.tex0&0x3FFFFFF):0ull,t?t->width:0,t?t->height:0,(unsigned long long)((s.tex0>>34)&7),(unsigned long long)s.clamp,(unsigned long long)s.tex1,s.fba,s.colclamp,d.count);
+            std::printf("  %7u %-8s l%u to %x/%x mask %08x z %llx test %05llx prim %03x alpha %llx tex %s%llx %ux%u tfx %llx clamp %llx tex1 %llx fba %u cc %u n %u to %d half %.1f %.1f\n",d.at,d.kind==scene::Draw::Model?program_names[unsigned(d.program)]:"tris",d.list,s.frameBase(),s.frameFormat(),s.frameMask(),
+                (unsigned long long)s.zbuf,(unsigned long long)s.test,s.prim,(unsigned long long)s.alpha,t?t->buffer!=-1?"buffer ":t->palette?"lit ":"":"-",t?(unsigned long long)(s.tex0&0x3FFFFFF):0ull,t?t->width:0,t?t->height:0,(unsigned long long)((s.tex0>>34)&7),(unsigned long long)s.clamp,(unsigned long long)s.tex1,s.fba,s.colclamp,d.count,d.buffer,d.half[0],d.half[1]);
+            if(d.kind!=scene::Draw::Model && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(std::uint32_t v=d.first;v<d.first+std::min(d.count,6u);++v) {const auto& c=step.vertices[v];std::printf("      %.3f %.3f z %x rgba %08x st %.4f %.4f %.4f\n",c.x,c.y,c.z,c.rgba,c.s,c.t,c.q);}
+            if(t && t->palette && t->buffer>=0 && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(const auto& p:step.palettes)if(p.key==t->palette) {std::printf("      palette");for(int k=0;k<256;k+=5)std::printf(" %08x",p.colours[std::size_t(k)]);std::printf("\n");}
         }
     }
     bool good=true;
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
         std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet\n",program_names[k],
-            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.far,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched);
+            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched);
         good=good && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
     }
     std::printf(good?"vertices agree\n":"VERTICES DIFFER\n");

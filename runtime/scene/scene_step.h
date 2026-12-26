@@ -38,16 +38,19 @@ struct TextureUse {
     std::uint64_t key=0;      // Of the picture (with its palette when `palette` is 0).
     std::uint64_t palette=0;  // The palette's hash when it is applied while drawing; 0: colours are in the picture.
     std::uint64_t name=0,name_palette=0;std::uint32_t name_format=0; // The HD pack's name for it (GsTextureNames::Name).
-    std::int32_t buffer=-1;   // Step::buffers.
+    std::int32_t buffer=-1;   // Step::buffers; depth_buffer: the depth of the picture being drawn.
+    static constexpr std::int32_t depth_buffer=-2;
     std::uint16_t width=0,height=0;
     bool operator==(const TextureUse&) const=default;
 };
 struct Picture {std::uint64_t key;std::uint16_t width,height;bool indexed;std::vector<std::uint32_t> colours;std::vector<std::uint8_t> indices;};
 struct Palette {std::uint64_t key;std::array<std::uint32_t,256> colours;};
 
-// A buffer drawn into, from its first draw to the last read before something else is put there.
+// A buffer drawn into. The same place in GS memory is two buffers when the game first puts a picture made smaller there
+// (`reduced`, the blur's): that one is kept at the game's resolution, as the size of its pixels is the blur.
 struct Buffer {
     unsigned base=0,width=0,format=0; // FRAME's FBP, FBW, PSM.
+    bool reduced=false;
     unsigned rows=0;                  // The highest row drawn, plus one.
     bool models=false;                // Models are drawn into it (the screen's, a shadow map).
 };
@@ -55,7 +58,10 @@ struct Buffer {
 struct Vertex {float x,y;std::uint32_t z,rgba;float s,t,q,fog;}; // x and y in GS pixels, the offset taken off.
 
 struct Draw {
-    enum Kind : std::uint8_t {Triangles,Model} kind=Triangles;
+    // DepthToAlpha: the game copies the middle byte of the depth into the picture's alpha (gfx/depth_alpha.c).
+    // Ink: the fighters' outline into the picture's alpha, from the numbers of their parts. The game finds the edges in a
+    // buffer of their own and copies it three times, whole pixels apart: at a higher resolution lines with gaps.
+    enum Kind : std::uint8_t {Triangles,Model,DepthToAlpha,Ink} kind=Triangles;
     Program program=Program::None;
     std::uint8_t list=0;            // The second picture over the same vertices (Fighter, Over).
     std::int32_t buffer=0;          // Step::buffers.
@@ -63,6 +69,7 @@ struct Draw {
     std::uint32_t first=0,count=0;  // Vertices of Step::vertices (three a triangle), or batches of Step::batches.
     std::uint32_t constants=0;      // The first quad of Step::constants.
     std::uint64_t mesh=0;           // A model's vertices, by content.
+    float half[2]{0.5f,0.5f};       // Where in a texel a buffer is read for a pixel at a whole position (sprites: 0 or 0.5).
     std::uint32_t name=0;           // Step::names, what the C calls it (0: nothing).
     std::uint32_t at=0;             // The word of the list it comes from.
 };

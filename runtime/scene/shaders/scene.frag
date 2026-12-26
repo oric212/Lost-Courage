@@ -1,0 +1,144 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// The graphics chip's pixel: texture, alpha test, blending. Colours and alpha are the chip's own numbers over 255
+// (alpha 128 is one). Blending is the card's where it can be; with FEEDBACK this reads what the target holds (`before`).
+#include "scene_state.h"
+layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
+layout(set=1,binding=0) uniform sampler2D picture;
+layout(set=1,binding=1) uniform sampler2D before;
+layout(location=0) in vec3 st;
+layout(location=1) noperspective in vec4 colour;
+layout(location=0,index=0) out vec4 result;
+layout(location=0,index=1) out vec4 factor;
+
+State s;
+uint flags;
+
+float wrapped(float at,float size,bool wrap) {return wrap?mod(at,size):clamp(at,0.0,size-1.0);}
+vec4 entry(uint index) {return unpackUnorm4x8(palettes[s.more.x+index])*255.0;}
+bool has(uint flag) {return (flags&flag)!=0u;}
+
+vec4 texa(vec4 t) { // What a format without an alpha of 8 bits is read with.
+    const float ta0=float(s.more.y&255u),ta1=float(s.more.y>>16);
+    if(has(SHORT_TEXTURE)) {
+        const vec3 five=floor(t.rgb/8.0+0.001);
+        const bool black=five==vec3(0.0);
+        return vec4(five*8.0,t.a>=127.5?ta1:(black && (s.more.y&32768u)!=0u)?0.0:ta0);
+    }
+    if(has(TEXTURE24))return vec4(t.rgb,(t.rgb==vec3(0.0) && (s.more.y&32768u)!=0u)?0.0:ta0);
+    return t;
+}
+vec4 atPixel(vec2 p) { // A buffer's pixel.
+    const vec4 t=texelFetch(picture,ivec2(clamp(p,vec2(0.0),s.scale.zw-1.0)),0)*255.0;
+    return has(BUFFER_INDEX)?entry(uint(t.a+0.5)):texa(t);
+}
+vec4 fetch(vec2 texel) { // An indexed picture's texel.
+    const vec2 p=vec2(wrapped(texel.x,s.texture.x,has(WRAP_S)),wrapped(texel.y,s.texture.y,has(WRAP_T)));
+    return entry(uint(texelFetch(picture,ivec2(p),0).r*255.0+0.5));
+}
+vec4 four(vec2 at) {
+    const vec2 low=floor(at-0.5),part=at-0.5-low;
+    return mix(mix(fetch(low),fetch(low+vec2(1,0)),part.x),mix(fetch(low+vec2(0,1)),fetch(low+vec2(1,1)),part.x),part.y);
+}
+vec4 fourPixels(vec2 at) {
+    const vec2 low=floor(at-0.5),part=at-0.5-low;
+    return mix(mix(atPixel(low),atPixel(low+vec2(1,0)),part.x),mix(atPixel(low+vec2(0,1)),atPixel(low+vec2(1,1)),part.x),part.y);
+}
+vec4 block(vec2 texel) { // The mean of a buffer's pixels over one of the game's.
+    vec4 sum=vec4(0.0);
+    for(int y=0;y<4;++y)for(int x=0;x<4;++x)sum+=atPixel((clamp(texel,vec2(0.0),s.scale.zw/s.texture.zw-1.0)+(vec2(x,y)+0.5)*0.25)*s.texture.zw);
+    return sum/16.0;
+}
+
+vec4 texel() {
+    vec2 at=has(TEXELS)?st.xy:st.xy/st.z*s.texture.xy;
+    if(has(REGION_REPEAT_S))at.x=float((uint(int(floor(at.x)))&uint(s.region.x))|uint(s.region.z))+fract(at.x);
+    if(has(REGION_REPEAT_T))at.y=float((uint(int(floor(at.y)))&uint(s.region.y))|uint(s.region.w))+fract(at.y);
+    if(!has(REGION_REPEAT_S) && !has(REGION_REPEAT_T))at=clamp(at,s.region.xy,s.region.zw);
+    if(has(BUFFER)) {
+        if(has(REDUCE)) {
+            if(!has(LINEAR))return block(floor(at));
+            const vec2 low=floor(at-0.5),part=at-0.5-low;
+            return mix(mix(block(low),block(low+vec2(1,0)),part.x),mix(block(low+vec2(0,1)),block(low+vec2(1,1)),part.x),part.y);
+        }
+        if(has(REDUCED_TEXTURE))return has(LINEAR)?fourPixels(at):atPixel(floor(at));
+        const vec2 p=(at-push.half_texel)*s.texture.zw+0.5;
+        return has(LINEAR) && !has(BUFFER_INDEX)?fourPixels(p):atPixel(floor(p));
+    }
+    if(has(INDEXED))return has(LINEAR)?four(at):fetch(floor(at));
+    return texture(picture,at/s.texture.xy)*255.0;
+}
+
+float pick(uint which,float source,float target) {return which==0u?source:which==1u?target:0.0;}
+
+void main() {
+    s=states[push.state];flags=s.mode.x;
+    if(has(DEPTH_TO_ALPHA)) { // gfx/depth_alpha.c: the depth's middle byte.
+        const uint depth=uint(texelFetch(picture,ivec2(gl_FragCoord.xy),0).r*16777216.0+0.5);
+        result=vec4(0.0,0.0,0.0,float((depth>>8)&255u)/255.0);factor=vec4(0.0);
+        return;
+    }
+    if(has(INK)) { // Where parts meet that the game's palette tells apart: a thin line with soft sides.
+        const float part=atPixel(gl_FragCoord.xy).r;
+        const vec2 reach=0.42*s.scale.xy;
+        float other=0.0;
+        for(int i=0;i<12;++i) {const float turn=6.2831853*(float(i)+0.5)/12.0;other+=float(atPixel(gl_FragCoord.xy+reach*vec2(cos(turn),sin(turn))).r!=part);}
+        result=vec4(0.0,0.0,0.0,min(other/12.0*2.5,1.0));factor=vec4(0.0);
+        return;
+    }
+    vec4 c=clamp(floor(colour+0.001),0.0,255.0);
+    if(has(TEXTURED)) {
+        const vec4 t=floor(texel()+0.5);
+        if(has(DECAL))c=vec4(t.rgb,has(TCC)?t.a:c.a);
+        else if(has(HIGHLIGHT))c=vec4(min(t.rgb*c.rgb/128.0+c.a,255.0),has(TCC)?min(t.a+c.a,255.0):c.a);
+        else c=min(vec4(t.rgb*c.rgb/128.0,has(TCC)?t.a*c.a/128.0:c.a),255.0);
+        c=floor(c+0.02); // The chip rounds down at every step: many faint sprites on each other show it.
+    }
+    bool keep_alpha=false;
+    const uint compare=s.mode.y&255u;
+    if(compare!=1u) {
+        const float reference=float((s.mode.y>>8)&255u),a=floor(c.a+0.01);
+        const bool pass=compare==0u?false:compare==2u?a<reference:compare==3u?a<=reference:compare==4u?a==reference:compare==5u?a>=reference:compare==6u?a>reference:a!=reference;
+        if(!pass) {
+            if((s.mode.y>>16)==3u)keep_alpha=true; // Colour only.
+            else if((s.mode.y>>16)!=1u)discard;
+        }
+    }
+    const uint alpha=s.mode.z;
+    const uint A=alpha&3u,B=(alpha>>2)&3u,C=(alpha>>4)&3u,D=(alpha>>6)&3u;
+    const float fixed_alpha=float((alpha>>8)&255u);
+    if(has(FEEDBACK)) {
+        const vec4 old=texelFetch(before,ivec2(gl_FragCoord.xy),0)*255.0;
+        if(has(DATE) && (old.a>=127.5)!=has(DATM))discard;
+        vec3 mixed=c.rgb;
+        if(has(BLENDED)) {
+            const float f=(C==0u?c.a:C==1u?old.a:fixed_alpha)/128.0;
+            for(int i=0;i<3;++i)mixed[i]=(pick(A,c[i],old[i])-pick(B,c[i],old[i]))*f+pick(D,c[i],old[i]);
+            mixed=floor(mixed+0.01);
+            mixed=has(WRAP_COLOUR)?mod(mixed,256.0):clamp(mixed,0.0,255.0);
+        }
+        vec4 now=vec4(mixed,c.a);
+        if(has(FBA))now.a=float(uint(now.a)|128u);
+        if(has(SHORT_TARGET)) {now.rgb=floor(now.rgb/8.0)*8.0;now.a=now.a>=127.5?128.0:0.0;}
+        if(keep_alpha)now.a=old.a;
+        const uint mask=s.mode.w;
+        for(int i=0;i<4;++i) {
+            const uint m=(mask>>(8*i))&255u;
+            now[i]=float((uint(now[i]+0.5)&~m)|(uint(old[i]+0.5)&m));
+        }
+        result=now/255.0;factor=vec4(0.0);
+        return;
+    }
+    vec3 out_colour=c.rgb/255.0;
+    float over=0.0;
+    if(has(BLENDED)) {
+        const float f=clamp((C==0u?c.a:fixed_alpha)/128.0,0.0,2.0);
+        // scene_renderer.cpp's factors: what the source is multiplied with here, the target's in `factor`.
+        if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
+        else if(C==1u) {out_colour*=255.0/128.0;over=1.0;}                        // Cs * Ad: the card multiplies with it.
+        else if(A==1u) {out_colour*=f;over=min(f,1.0);}                           // (Cd - Cs) * C
+        else {out_colour=floor(c.rgb*f+0.01)/255.0;over=D==1u?1.0:0.0;}                                  // Cs * C, added or taken away
+    }
+    result=vec4(out_colour,keep_alpha?0.0:float(has(FBA)?uint(c.a)|128u:uint(c.a+0.01))/255.0);
+    factor=vec4(vec3(over),keep_alpha?1.0:0.0);
+}

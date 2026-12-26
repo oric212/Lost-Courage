@@ -146,6 +146,7 @@ if(NOT BT2_RENDERER_DONE STREQUAL BT2_RENDERER_STATE)
 endif()
 add_subdirectory("${BT2_RENDERER_DIR}" parallel-gs EXCLUDE_FROM_ALL)
 set(BT2_GPU_SOURCES
+    runtime/scene/scene_renderer.cpp
     runtime/gs/gpu/gpu_busy_work.cpp
     runtime/gs/gpu/gpu_gs_backend.cpp
     runtime/gs/gpu/gpu_gs_mirror.cpp
@@ -189,7 +190,7 @@ add_library(bt2-recompiled OBJECT ${BT2_START_FUNCTIONS})
 # The new renderer against the original on a recorded step (docs/renderer.md); not part of the program.
 add_executable(bt2-scene-check EXCLUDE_FROM_ALL runtime/scene/scene_check.cpp)
 bt2_target(bt2-scene-check)
-target_link_libraries(bt2-scene-check PRIVATE bt2-runtime)
+target_link_libraries(bt2-scene-check PRIVATE bt2-gpu bt2-runtime parallel-gs)
 
 # The program.
 set(BT2_PROGRAM_SOURCES

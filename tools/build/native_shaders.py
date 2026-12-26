@@ -1,5 +1,5 @@
-"""Compiles our own passes' shaders (runtime/gs/gpu/native/shaders/*.comp, *.vert, *.frag) into the headers the
-program embeds (<name>_spv.h next to a compute shader, <name>_vert_spv.h and <name>_frag_spv.h for the others), with
+"""Compiles our own passes' shaders (runtime/gs/gpu/native/shaders and runtime/scene/shaders:
+*.comp, *.vert, *.frag) into the headers the program embeds (<name>_spv.h next to a compute shader, <name>_vert_spv.h and <name>_frag_spv.h for the others), with
 the Vulkan SDK's glslc (on the path, or under VULKAN_SDK). A header is written only when it changes.
 
     python tools/build/native_shaders.py [--check] [name ...]
@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SHADERS = ROOT / "runtime/gs/gpu/native/shaders"
+SHADERS = [ROOT / "runtime/gs/gpu/native/shaders", ROOT / "runtime/scene/shaders"]
 FLAGS = ["--target-env=vulkan1.1", "-O"]
 STAGES = {".comp": ("compute", ""), ".vert": ("vertex", "_vert"), ".frag": ("fragment", "_frag")}
 
@@ -47,7 +47,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("names", nargs="*")
     args = parser.parse_args()
-    sources = sorted(p for p in SHADERS.iterdir() if p.suffix in STAGES and (not args.names or p.stem in args.names))
+    sources = sorted(p for folder in SHADERS for p in folder.iterdir() if p.suffix in STAGES and (not args.names or p.stem in args.names))
     if unknown := set(args.names) - {p.stem for p in sources}:
         sys.exit("no such shader: " + ", ".join(sorted(unknown)))
     compiler = glslc()

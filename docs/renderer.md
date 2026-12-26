@@ -27,7 +27,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 2. **Models stay on the graphics card,** found again by their content. Shaders do what the vector unit's programs do.
 3. **Pictures at any moment between two steps** blend only the matrices, the camera and the packets' corners, then draw.
 4. **Named in the C** (`#ifdef BT2_PC`): whose part, whose effect, where a full-screen effect starts and ends. The renderer never guesses what the C can say.
-5. **Full-screen effects** are passes of our own at the picture's real resolution.
+5. **Everything else is drawn as the game sends it,** with the card's rasterizer at the picture's real resolution: blur, bloom, shadows, display. Only what the higher resolution breaks is replaced: the outline is found from the parts' numbers in one pass.
 6. **One renderer** draws all pictures in the order they are due.
 
 ## Steps
@@ -35,8 +35,8 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 | Step | Done when | State |
 | --- | --- | --- |
 | 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | done for the four programs of the recorded fight (within 0.001 pixel after the unit's own rounding); Over, PlainA, StillMtx, Stage, Moving await a fight that uses them |
-| 2. Stage and fighters drawn, 4K, four pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | open |
-| 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | open |
+| 2. Stage and fighters drawn, 4K, four pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | drawn whole, effects included, without a window; 0.7 ms of processor, but 6.9 ms of graphics card at 3840 x 2688. Pictures between steps: open |
+| 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | three steps of the recorded fight do (mean difference 3 of 255, mostly edges and the display, which is sharper here) |
 | 4. Effects, by name | nothing jumps or stands still at 120, in slow motion | open |
 | 5. Fight display, split screen, scenes | whole fights without the original renderer | open |
 | 6. A setting in the menu | the user has played with it | open |
