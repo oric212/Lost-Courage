@@ -231,6 +231,7 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
     settle(cmd);
 
     std::int32_t open=-1,marks=-1; // marks: the buffer whose alpha the stencil buffer follows.
+    struct Area {int x0=0,y0=0,x1=0,y1=0;} marked_area; // Where it does.
     std::uint32_t block=~0u;
     const auto close=[&] {if(open>=0) {cmd.end_render_pass();settle(cmd);open=-1;}};
     const auto bind=[&] {
@@ -257,31 +258,43 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
         if(d.kind==Draw::Model) {const auto found=meshes_.find(d.mesh);if(found==meshes_.end())continue;mesh=&found->second;}
         const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;
         const bool dated=flags&date && !(flags&feedback);
-        if(dated && marks!=d.buffer) { // The stencil buffer gets the top bit of the picture's alpha.
-            close();++counts.marks;
-            Vulkan::RenderPassInfo info;info.depth_stencil=&depth_->get_view();
-            info.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;
-            cmd.begin_render_pass(info);
-            cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
-            const VkClearRect all{{{0,0},{width_,height_}},0,1};VkClearAttachment nothing{};nothing.aspectMask=VK_IMAGE_ASPECT_STENCIL_BIT;
-            cmd.clear_quad(all,&nothing,1);
-            cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
-            cmd.set_stencil_reference(0xFF,0xFF,1);
-            cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);
-            cmd.draw(3);cmd.end_render_pass();settle(cmd);marks=d.buffer;
-        }
-        if(open!=d.buffer) {close();begin(d.buffer);}
-        else if(t && (t->buffer==d.buffer || t->buffer==TextureUse::depth_buffer)) {close();begin(d.buffer);}
-        if(flags&feedback) { // Its pixels as they are, for the shader.
-            close();++counts.copies;
-            cmd.copy_image(*before_,*to.image,{0,0,0},{0,0,0},{std::min(to.width,width_),std::min(to.height,height_),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
-            settle(cmd);begin(d.buffer);
-        }
         const auto edge=[](unsigned v,float scale,unsigned most) {return std::min(unsigned(std::lround(float(v)*scale)),most);};
         const unsigned tall=d.kind==Draw::DepthToAlpha?2:1; // Its scissor counts rows of 16-bit pixels.
         const unsigned x0=edge(unsigned(s.scissor&0x7FF),to.sx,to.width),x1=edge(unsigned((s.scissor>>16)&0x7FF)+1,to.sx,to.width);
         const unsigned y0=edge(unsigned((s.scissor>>32)&0x7FF)/tall,to.sy,to.height),y1=edge((unsigned((s.scissor>>48)&0x7FF)+1)/tall,to.sy,to.height);
         if(x0>=x1 || y0>=y1)continue;
+        Area area{int(x0),int(y0),int(x1),int(y1)}; // What it can touch.
+        if(!mesh && (dated || flags&feedback)) {
+            float low[2]{1e9f,1e9f},high[2]{-1e9f,-1e9f};
+            for(std::uint32_t v=d.first;v<d.first+d.count;++v) {
+                const auto& c=step.vertices[v];
+                low[0]=std::min(low[0],c.x);low[1]=std::min(low[1],c.y);high[0]=std::max(high[0],c.x);high[1]=std::max(high[1],c.y);
+            }
+            const auto at=[](float v,float scale,int off,int from,int upto) {return std::clamp(int(std::clamp(v*scale,-1e6f,1e6f))+off,from,upto);};
+            area={at(low[0],to.sx,-2,area.x0,area.x1),at(low[1],to.sy,-2,area.y0,area.y1),at(high[0],to.sx,3,area.x0,area.x1),at(high[1],to.sy,3,area.y0,area.y1)};
+            if(area.x0>=area.x1 || area.y0>=area.y1)continue;
+        }
+        const VkRect2D rect{{area.x0,area.y0},{unsigned(area.x1-area.x0),unsigned(area.y1-area.y0)}};
+        if(dated && (marks!=d.buffer || area.x0<marked_area.x0 || area.y0<marked_area.y0 || area.x1>marked_area.x1 || area.y1>marked_area.y1)) { // The stencil buffer gets the top bit of the picture's alpha.
+            close();++counts.marks;
+            Vulkan::RenderPassInfo info;info.depth_stencil=&depth_->get_view();
+            info.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;
+            info.render_area=rect;cmd.begin_render_pass(info);
+            cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+            const VkClearRect all{rect,0,1};cmd.set_viewport({0,0,float(width_),float(height_),0,1});cmd.set_scissor(rect);VkClearAttachment nothing{};nothing.aspectMask=VK_IMAGE_ASPECT_STENCIL_BIT;
+            cmd.clear_quad(all,&nothing,1);
+            cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
+            cmd.set_stencil_reference(0xFF,0xFF,1);
+            cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);
+            cmd.draw(3);cmd.end_render_pass();settle(cmd);marks=d.buffer;marked_area=area;
+        }
+        if(open!=d.buffer) {close();begin(d.buffer);}
+        else if(t && (t->buffer==d.buffer || t->buffer==TextureUse::depth_buffer)) {close();begin(d.buffer);}
+        if(flags&feedback) { // Its pixels as they are, for the shader.
+            close();++counts.copies;
+            cmd.copy_image(*before_,*to.image,{area.x0,area.y0,0},{area.x0,area.y0,0},{std::min(rect.extent.width,width_-std::min(width_,unsigned(area.x0))),std::min(rect.extent.height,height_-std::min(height_,unsigned(area.y0))),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+            settle(cmd);begin(d.buffer);
+        }
         cmd.set_scissor({{std::int32_t(x0),std::int32_t(y0)},{x1-x0,y1-y0}});
         if(d.kind==Draw::DepthToAlpha) {
             cmd.set_depth_test(false,false);cmd.set_stencil_test(false);cmd.set_blend_enable(false);cmd.set_color_write_mask(8);
