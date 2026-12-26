@@ -854,6 +854,15 @@ int main(int argc, char** argv) {
             // window; BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
             static std::unique_ptr<scene::Live> new_renderer;
             static std::map<unsigned, std::string> scene_snapshots;
+            // While the new renderer's pictures are shown the original's, which nobody sees, are drawn with one sample a pixel:
+            // what follows the fight starts from them. BT2_SCENE_REST=0: as ever (comparisons).
+            static bool original_rests = false;
+            static const auto rest_original = [](bool rest) {
+                static const bool may = !std::getenv("BT2_SCENE_REST") || std::string_view(std::getenv("BT2_SCENE_REST")) != "0";
+                if (rest == original_rests || !may || super_sampling <= 1) return;
+                original_rests = rest;
+                gpu_mirror.change([rest](GpuGsBackend& gpu) {gpu.setSuperSampling(rest ? 1 : super_sampling);});
+            };
             if (live_settings::on("BT2_SCENE")) {
                 if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
                 if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT")) {
@@ -1152,6 +1161,7 @@ int main(int argc, char** argv) {
                         if (new_renderer) {
                             const auto shot = scene_snapshots.find(flip);
                             if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
+                                rest_original(true);
                                 if (player) player->shown();
                                 viewer.presentedElsewhere(low_lag::picture_size.first, low_lag::picture_size.second, flip);
                                 return true;
@@ -1268,6 +1278,7 @@ int main(int argc, char** argv) {
                         return;
                     }
                 }
+                if (new_renderer && !run_ahead::hidingFlips()) {new_renderer->leave();rest_original(false);}
                 // Low input lag: whether the picture after this flip may go out at the end of its field (not in fast
                 // forward, not in a fight with 60 fps, whose in-between picture needs that time), and whether this
                 // flip's own picture already went out so (host/early_picture.h).

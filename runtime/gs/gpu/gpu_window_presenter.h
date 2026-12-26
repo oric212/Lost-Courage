@@ -50,7 +50,7 @@ public:
     void freeRun(bool free_run) override {std::lock_guard guard(lock_);free_run_=free_run;}
     // What a picture is, for the presents log and BT2_PRESENT_DUMP: 'F' handed over by the game's thread (show),
     // 'B' an in-between picture, 'E' an early in-between picture, 'M' a frame's picture held for after it, 'P' a
-    // predicted picture.
+    // predicted picture, 'S' one of the new renderer's (whose time allows for its drawing: scene/scene_live.cpp).
     // From any thread: `picture` shown with the window's layout as last shown, `after` the picture before it was
     // presented. False before any picture was shown (no layout yet).
     bool showPicture(Vulkan::ImageHandle picture,std::chrono::steady_clock::duration after,char kind);

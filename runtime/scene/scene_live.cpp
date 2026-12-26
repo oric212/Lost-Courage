@@ -54,7 +54,10 @@ struct Live::State {
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
-    Times pairing,reading,recording,handing,card;std::deque<std::pair<Vulkan::QueryPoolHandle,Vulkan::QueryPoolHandle>> marks;
+    Times pairing,reading,recording,handing,card;
+    struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;};std::deque<Mark> marks;
+    // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
+    UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
     std::thread reads,draws;
 
     State(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):original(original),size(std::move(size)),
@@ -168,8 +171,7 @@ struct Live::State {
                 std::unique_lock hold(lock);
                 changed.wait_until(hold,at,[&]{return stop.load();});
                 if(stop)return false;
-                // Behind by more than a picture, or the next step waits: only the step's last one matters.
-                if(!last && (Clock::now()>at+period || !pictures.empty())) {++dropped;continue;}
+                if(!last && Clock::now()>at+period) {++dropped;continue;} // Behind by more than a picture: only the step's last one matters.
             } else if(!last && p.path.empty())continue; // Only the buffers that go from step to step.
             const auto began=Clock::now();
             auto& image=shown_images[next_image++%shown_images.size()];
@@ -188,7 +190,7 @@ struct Live::State {
                     cmd->copy_image(*image,*from,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
                 }
-                marks.emplace_back(std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT));
+                marks.push_back({std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),{}});
                 device.submit(cmd);
             });
             recording.add(ms(Clock::now()-began));
@@ -196,12 +198,17 @@ struct Live::State {
             if(p.shown && image) {
                 handing.add(ms(Clock::now()-at));
                 if(Clock::now()>at+period/2)++late;
-                original.presentAt(image,at,'S');
+                marks.back().handed=Clock::now()-at;
+                original.presentAt(image,at+std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16)),'S');
             }
             if(!p.path.empty() && image)save(*image,last?p.path:p.path.substr(0,p.path.size()-4)+"-t"+std::to_string(k+1)+".ppm");
             // The card's times are there some frames later.
-            while(!marks.empty() && marks.front().second->is_signalled()) {
-                card.add(original.device().convert_device_timestamp_delta(marks.front().first->get_timestamp_ticks(),marks.front().second->get_timestamp_ticks())*1000);marks.pop_front();
+            while(!marks.empty() && marks.front().end->is_signalled()) {
+                const auto& m=marks.front();
+                const double drew=original.device().convert_device_timestamp_delta(m.start->get_timestamp_ticks(),m.end->get_timestamp_ticks());
+                card.add(drew*1000);
+                if(m.handed.count())done.note(m.handed+std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(drew)));
+                marks.pop_front();
             }
         }
         return true;

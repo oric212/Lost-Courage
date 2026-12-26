@@ -473,13 +473,13 @@ void GpuWindowPresenter::run() {
             flight_recorder.picture(gpu_ms); // host/flight_recorder.h
             // A free run's pictures (fast loading saturates the GPU: about 60 ms each) would hold the paced ones after
             // it for 120 pictures; they are presented when done.
-            auto at=request.after_last?last_present_+*request.after_last:request.free_run?done:request.due+usualCompletion(done-started);
+            auto at=request.after_last?last_present_+*request.after_last:request.free_run?done:request.kind=='S'?request.present_at:request.due+usualCompletion(done-started);
             // With BT2_REFRESH_SLOTS=1 and BT2_PRESENT_WAIT=1 at the display's refreshes (no variable refresh): presented in the middle of the first refresh interval at
             // or after its time, never two in one interval (host/refresh_slots.h). The next picture scheduled a field
             // after this one counts from its time, not its slot, so the slots' rounding does not add up.
             // After a late picture the ones scheduled behind it come at most a millisecond early each: gaps of 20, 16 and 16 ms and
             // not of 20 and 13. Never held over 6 ms for that: after a long stall they catch up (60 fps fights, 2026-12-26).
-            if(!request.after_last && !request.free_run && request.present_at.time_since_epoch().count() && evenAfterLate())
+            if(request.kind!='S' && !request.after_last && !request.free_run && request.present_at.time_since_epoch().count() && evenAfterLate())
                 at=std::max(at,std::min(last_present_+std::chrono::microseconds(15683),at+std::chrono::milliseconds(6)));
             auto present_at=at;
             std::chrono::steady_clock::time_point refresh;std::chrono::steady_clock::duration period;
