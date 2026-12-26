@@ -91,6 +91,7 @@ inline std::chrono::steady_clock::duration partnerReadyAfterFlip() {
     return recent[std::min(partner_count - 1, partner_count * 99 / 100)] + std::chrono::milliseconds(1);
 }
 unsigned fight_waits = 0;
+unsigned story_waits = 0; // Those of the story's map and scenes alone, for the new renderer.
 bool watching = false; // The last of them was a story scene's that the player only watches.
 bool counting = false;
 // Early pictures (with Low input lag; BT2_SIXTY_FPS_EARLY=0 turns them off): a fight frame's in-between picture and its
@@ -878,6 +879,7 @@ int main(int argc, char** argv) {
                 }, rate ? std::stod(rate) : 120.0);
                 runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
+                new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                 std::cerr << "New renderer: on" << std::endl;
             }
             if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
@@ -1251,6 +1253,7 @@ int main(int argc, char** argv) {
                     if (changed(1, 3)) {
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
+                        if (new_renderer) new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                     }
                     if (changed(0, 1)) {
                         super_sampling = player->settings.super_sampling;
@@ -1278,11 +1281,26 @@ int main(int argc, char** argv) {
                         return;
                     }
                 }
-                if (new_renderer && !run_ahead::hidingFlips()) {new_renderer->leave();rest_original(false);}
+                // The new renderer in the story's map and scenes: a step is what the game drew from flip to flip, shown here
+                // in place of the original's picture.
+                static bool story_step = false;
+                bool ours = false;
+                if (new_renderer) {
+                    const bool story = std::exchange(sixty_fps::story_waits, 0u) > 0 && !(pacer && pacer->freeRun()) && !std::getenv("BT2_NET");
+                    if (story_step && story) {
+                        const auto shot = scene_snapshots.find(flip);
+                        const auto now = std::chrono::steady_clock::now();
+                        ours = new_renderer->finishStep(pacer ? std::min(now, pacer->deadline() - pacer->period()) : now, viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered(),
+                                                        shot == scene_snapshots.end() ? std::string() : shot->second);
+                    } else new_renderer->leave();
+                    if (story) new_renderer->startStep(runtime.vif1);
+                    story_step = story;
+                    rest_original(ours);
+                }
                 // Low input lag: whether the picture after this flip may go out at the end of its field (not in fast
                 // forward, not in a fight with 60 fps, whose in-between picture needs that time), and whether this
                 // flip's own picture already went out so (host/early_picture.h).
-                const bool low_lag_allowed = low_lag::field_picture && pacer && !pacer->freeRun() && !(in_between && sixty_fps::fight_waits > 0 && !sixty_fps::early);
+                const bool low_lag_allowed = low_lag::field_picture && pacer && !pacer->freeRun() && !story_step && !(in_between && sixty_fps::fight_waits > 0 && !sixty_fps::early);
                 const bool early_shown = low_lag::field_picture && low_lag::early.flipped(runtime.gs_privileged, runtime.gs_sink.transfers, low_lag_allowed);
                 // BT2_SAMPLE_PROFILE=<path>: sample where this thread executes, from flip
                 // BT2_SAMPLE_FROM (default 1) to the end of the run or to flip BT2_SAMPLE_TO (host/sample_profiler.h).
@@ -1389,7 +1407,7 @@ int main(int argc, char** argv) {
                 const bool ahead = pacer && !at_deadline && (ahead_sixty || !delayed);
                 // Low input lag: a picture that already went out presents nothing; one that did not goes out now, ahead of
                 // the deadline; either way the field's deadline is waited for at its end, after the next picture is drawn.
-                const bool skip_present = early_shown && !delayed;
+                const bool skip_present = (early_shown || ours) && !delayed;
                 const bool low_lag_flip = !delayed && on_gpu && (early_shown || low_lag_allowed);
                 Clock::time_point shown_at{};
                 if (low_lag_flip) {
@@ -1449,7 +1467,10 @@ int main(int argc, char** argv) {
                     }
                 } else {
                     delayed_main.pending = false;
-                    if (!skip_present) {
+                    if (ours) {
+                        if (player) player->shown();
+                        viewer.presentedElsewhere(width, height, flip);
+                    } else if (!skip_present) {
                         if (player) player->shown(on_gpu ? nullptr : &frame);
                         if (on_gpu) viewer.presentRenderer(width, height, flip); else viewer.present(frame, flip);
                     }
@@ -1681,7 +1702,7 @@ int main(int argc, char** argv) {
                 auto* ee = static_cast<EeRuntime*>(base);
                 // The waits of the fight's frame functions (EeRuntime::fight_step) and of the story's scenes, its map first
                 // (EeRuntime::scene_step): both get pictures in between. Other screens that wait the same way do not.
-                if (ee->scene_step && !ee->fight_step) ++sixty_fps::fight_waits;
+                if (ee->scene_step && !ee->fight_step) {++sixty_fps::fight_waits;++sixty_fps::story_waits;}
                 // On the map the player steers: its small map is open then (gStory.windows.isMapOpen).
                 sixty_fps::watching = ee->scene_step && !ee->fight_step && !rdram[0x3B2A0F];
                 if (ee->fight_step) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee->vblank_deliveries;}

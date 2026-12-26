@@ -59,7 +59,7 @@ void toGame(std::span<std::uint8_t> memory) {
     std::memcpy(memory.data()+settings+sizeof values+4,picture,sizeof picture);
     // The look of fights (gs/gpu/native/look.cpp), which wants 4, 16 or 32 samples a pixel: PcSettings.isEnergyLight on.
     const int rate=samples?std::atoi(samples):1;
-    const bool look=!scene && (rate==4 || rate==16 || rate==32); // The new renderer has none of them yet.
+    const bool look=scene || rate==4 || rate==16 || rate==32; // The new renderer draws them at any size (scene/scene_look.h).
     const std::int32_t looks[]{look && on("BT2_ENERGY_LIGHT"),look && on("BT2_CONTACT_SHADOWS"),look && on("BT2_RICH_COLOURS")};
     std::memcpy(memory.data()+settings+44,looks,sizeof looks);
 }

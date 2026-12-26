@@ -197,7 +197,7 @@ int main(int argc,char** argv) {
         for(const auto& [what,n]:step.unknown)std::printf("  unknown: %s (%u)\n",what.c_str(),n);
         if(card) {
             auto& r=*card->renderer;auto& device=*card->device;
-            r.take(step);
+            r.take(step);r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
             if(const char* stop=std::getenv("BT2_SCENE_STOP"))step.draws.resize(std::min(step.draws.size(),std::size_t(std::atoi(stop)))); // Only the first draws.
             // The first drawing is the picture; the last step is then drawn again for its times (each adds to the bloom's trail).
             const char* often=std::getenv("BT2_SCENE_REPEAT");const unsigned repeat=often && flip+1==first+flips?std::max(1u,unsigned(std::atoi(often))):0u;

@@ -1,4 +1,5 @@
 #include "scene/scene_step.h"
+#include <bit>
 #include <cmath>
 #include <cstring>
 
@@ -35,6 +36,11 @@ void between(const Step& step,float t,std::vector<Quad>& constants,std::vector<V
         std::uint32_t colour=0;
         for(unsigned c=0;c<32;c+=8)colour|=std::uint32_t(std::lround(mix(float((a.rgba>>c)&255),float((b.rgba>>c)&255))))<<c;
         b.rgba=colour;
+    }
+    for(const auto& d:step.draws)if(d.kind==Draw::Look)for(std::uint32_t k=d.first;k<d.first+d.count;++k) { // Numbers, not colours.
+        const auto a=step.vertices_before[k].rgba,b=step.vertices[k].rgba;
+        const bool area=k%3!=d.first%3 && step.vertices[k].z==Draw::look_view;
+        vertices[k].rgba=area?b:std::bit_cast<std::uint32_t>(mix(std::bit_cast<float>(a),std::bit_cast<float>(b)));
     }
 }
 }

@@ -1,8 +1,12 @@
 #include "scene/scene_renderer.h"
+#include "gs/gpu/hd_texture_image.h"
+#include "scene/scene_look.h"
 #include "scene/shaders/cover_vert_spv.h"
 #include "scene/shaders/marks_frag_spv.h"
 #include "scene/shaders/scene_frag_spv.h"
+#include "scene/shaders/scene_look_frag_spv.h"
 #include "scene/shaders/scene_vert_spv.h"
+#include "scene/shaders/smooth_frag_spv.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -17,9 +21,9 @@ constexpr std::size_t most_picture_bytes=std::size_t(1)<<30,most_palette_words=s
 enum Flag : std::uint32_t { // shaders/scene_state.h
     textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
     blended=4096,wrap_colour=8192,short_target=16384,short_texture=32768,reduce=65536,date=131072,datm=262144,reduced_texture=524288,
-    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432
+    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864
 };
-struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4];};
+struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4],gain[4],offset[4];};
 struct Push {std::uint32_t state,constants,first,program;float half[2];};
 
 constexpr VkPipelineStageFlags2 drawing=VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT;
@@ -36,7 +40,8 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
         f.output_mask=1;
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
-    for(unsigned b=0;b<(scene?2u:1u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+    if(!scene)f.output_mask=1;
+    for(unsigned b=0;b<2;++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
     return device.request_program(device.request_shader(vert.data(),vert.size_bytes(),&v),device.request_shader(frag.data(),frag.size_bytes(),&f));
 }
 
@@ -106,7 +111,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
     cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     if(marks) {
         cmd.set_depth_test(false,false);cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
-        cmd.set_stencil_reference(0xFF,0xFF,1);cmd.set_program(marks_);
+        cmd.set_stencil_reference(0xFF,0xFF,1);cmd.set_program(marks_);cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
     } else {
         Vulkan::BufferCreateInfo b{};b.domain=Vulkan::BufferDomain::Device;b.size=4096;b.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
         const auto nothing=device_.create_buffer(b);
@@ -123,6 +128,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
     scene_=program(device,scene_vert_spv,scene_frag_spv,true);
     marks_=program(device,cover_vert_spv,marks_frag_spv,false);
+    smooth_=program(device,cover_vert_spv,smooth_frag_spv,false);
     for(unsigned k=0;k<samplers_.size();++k) {
         Vulkan::SamplerCreateInfo info{};
         info.mag_filter=info.min_filter=k&1?VK_FILTER_LINEAR:VK_FILTER_NEAREST;
@@ -134,8 +140,45 @@ Renderer::Renderer(Vulkan::Device& device):device_(device) {
         info.anisotropy_enable=k&8 && k&1;info.max_anisotropy=8;
         samplers_[k]=device.create_sampler(info);
     }
+    {
+        Vulkan::ResourceLayout v,f;
+        v.push_constant_size=f.push_constant_size=sizeof(LookPush);f.output_mask=1;f.spec_constant_mask=1;
+        f.sets[0].storage_buffer_mask=1;f.sets[0].meta[0].array_size=1;
+        for(unsigned b=0;b<6;++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+        look_=device.request_program(device.request_shader(cover_vert_spv,sizeof cover_vert_spv,&v),device.request_shader(scene_look_frag_spv,sizeof scene_look_frag_spv,&f));
+    }
     const std::uint32_t none=0;const Vulkan::ImageInitialData data{&none,0,0};
     blank_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(1,1,VK_FORMAT_R8G8B8A8_UNORM),&data);
+}
+
+namespace {
+// The smaller copies of a picture with parts cut out (leaves), each a mean weighted by alpha: what stands unseen in the
+// gaps, often a bright colour, would else shine through at a distance. Empty for other pictures, whose copies the card makes.
+std::vector<std::vector<std::uint32_t>> cutOutCopies(const Picture& p) {
+    std::size_t gaps=0,full=0;
+    for(const auto c:p.colours) {const auto a=c>>24;gaps+=a<8;full+=a>=120;}
+    if(gaps*50<p.colours.size() || full*50<p.colours.size())return {};
+    std::vector<std::vector<std::uint32_t>> all;all.reserve(16);
+    const auto* from=&p.colours;unsigned w=p.width,h=p.height;
+    while(w>1 || h>1) {
+        const unsigned nw=std::max(w/2,1u),nh=std::max(h/2,1u);
+        std::vector<std::uint32_t> to(std::size_t(nw)*nh);
+        for(unsigned y=0;y<nh;++y)for(unsigned x=0;x<nw;++x) {
+            unsigned sum[3]{},weights=0,alpha=0;
+            for(unsigned k=0;k<4;++k) {
+                const auto c=(*from)[std::size_t(std::min(y*2+k/2,h-1))*w+std::min(x*2+k%2,w-1)];
+                const unsigned a=c>>24,weight=a>=127?4096:a*a/16+1; // The game draws only where it is full.
+                for(unsigned i=0;i<3;++i)sum[i]+=((c>>(8*i))&255)*weight;
+                weights+=weight;alpha+=a;
+            }
+            std::uint32_t c=((alpha+2)/4)<<24;
+            for(unsigned i=0;i<3;++i)c|=((sum[i]+weights/2)/weights)<<(8*i);
+            to[std::size_t(y)*nw+x]=c;
+        }
+        all.push_back(std::move(to));from=&all.back();w=nw;h=nh;
+    }
+    return all;
+}
 }
 
 bool Renderer::take(const Step& step) {
@@ -167,14 +210,80 @@ bool Renderer::take(const Step& step) {
     }
     for(const auto& p:step.pictures) {
         if(pictures_.contains(p.key))continue;
-        const Vulkan::ImageInitialData data{p.indexed?static_cast<const void*>(p.indices.data()):p.colours.data(),0,0};
-        const auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed);
-        pictures_[p.key]={device_.create_image(info,&data),p.indexed};
+        const auto copies=p.indexed?std::vector<std::vector<std::uint32_t>>{}:cutOutCopies(p);
+        std::vector<Vulkan::ImageInitialData> data{{p.indexed?static_cast<const void*>(p.indices.data()):p.colours.data(),0,0}};
+        for(const auto& c:copies)data.push_back({c.data(),0,0});
+        auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed && copies.empty());
+        if(!copies.empty())info.levels=unsigned(data.size());
+        pictures_[p.key]={device_.create_image(info,data.data()),p.indexed};
         picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
     }
     for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second)
         palette_words_.insert(palette_words_.end(),p.colours.begin(),p.colours.end());
+    if(lit_.size()>=4096) {lit_.clear();again=true;}
+    for(const auto& l:step.lit)lit_[{l.picture,l.palette}]={l.colours,false,{},{}};
+    findHd(step);
     return again;
+}
+
+// As GpuGsBackend::replaceTextures finds them for the original.
+void Renderer::findHd(const Step& step) {
+    hd_.assign(step.textures.size(),{});
+    if(!pack)return;
+    for(std::size_t k=0;k<step.textures.size();++k) {
+        const auto& t=step.textures[k];auto& hd=hd_[k];
+        if(t.buffer!=-1 || t.name_unsure)continue;
+        bool loading=false;
+        const auto look=[&](std::uint64_t palette) {
+            const auto found=pack->find({t.name,palette,t.name_format,t.name_palettes});loading=loading || found.loading;
+            if(found.image)hd.image=found.image->handle;
+            return found.image!=nullptr;
+        };
+        if((t.name_palettes && look(t.name_used)) || look(t.name_palette) || loading || !t.palette)continue;
+        const auto at=lit_.find({t.key,t.palette});
+        if(at==lit_.end())continue;
+        auto& choice=at->second;
+        if(!choice.chosen) {
+            const auto c=pack->closest(t.name,t.name_format,choice.colours);
+            if(c.loading)continue;
+            choice.chosen=true;choice.key=c.key;choice.fit=c.fit;
+        }
+        if(choice.key && look(choice.key->palette)) {hd.recoloured=true;hd.fit=choice.fit;}
+    }
+}
+
+void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners) {
+    LookData data;LookPush push;
+    const auto& to=targets_[std::size_t(draw.buffer)];
+    if(!to.screen || !lookOf({corners.data()+draw.first,draw.count},data,push))return;
+    push.scale[0]=to.sx;push.scale[1]=to.sy;
+    const auto target_of=[&](Vulkan::ImageHandle& image,unsigned w,unsigned h,VkFormat format=VK_FORMAT_R16G16B16A16_SFLOAT) {
+        if(image)return;
+        auto info=Vulkan::ImageCreateInfo::render_target(w,h,format);
+        info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+        image=device_.create_image(info);
+    };
+    target_of(light_colours_,LookData::most_lights,1);target_of(closed_,game_width,game_height);target_of(most_,game_width,game_height);target_of(away_,game_width,game_height,VK_FORMAT_R32G32_SFLOAT);
+    const auto& numbers=upload(cmd,look_buffer_,&data,sizeof data);
+    const Vulkan::ImageView* parts=&blank_->get_view(); // The depth buffer's top byte (gfx/outline.c), a buffer of its own here.
+    const auto depth_base=unsigned(step.states[draw.state].zbuf&0x1FF);
+    for(std::size_t b=0;b<step.buffers.size();++b)if(step.buffers[b].base==depth_base && !step.buffers[b].reduced && step.buffers[b].format==0 && targets_[b].image) {parts=&targets_[b].image->get_view();break;}
+    cmd.copy_image(*before_,*to.image,{0,0,0},{0,0,0},{width_,height_,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});settle(cmd);
+    const auto pass=[&](unsigned number,const Vulkan::Image& image,bool keep) {
+        Vulkan::RenderPassInfo info;info.color_attachments[0]=&image.get_view();info.num_color_attachments=1;info.store_attachments=1;
+        if(keep)info.load_attachments=1;else info.clear_attachments=1;
+        cmd.begin_render_pass(info);cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+        cmd.set_color_write_mask(number==2?7:15); // The picture's alpha keeps its marks.
+        cmd.set_program(look_);cmd.set_specialization_constant_mask(1);cmd.set_specialization_constant(0,number);
+        cmd.set_storage_buffer(0,0,numbers);cmd.push_constants(&push,0,sizeof push);
+        const auto nearest=Vulkan::StockSampler::NearestClamp;
+        cmd.set_texture(1,0,before_->get_view(),nearest);cmd.set_texture(1,1,depth_->get_view(),nearest);cmd.set_texture(1,2,*parts,nearest);
+        cmd.set_texture(1,3,number?light_colours_->get_view():blank_->get_view(),nearest);cmd.set_texture(1,4,number==1?away_->get_view():number==2 || number==3?closed_->get_view():blank_->get_view(),nearest);cmd.set_texture(1,5,number==2?most_->get_view():blank_->get_view(),nearest);
+        cmd.draw(3);cmd.end_render_pass();cmd.set_specialization_constant_mask(0);settle(cmd);
+    };
+    pass(0,*light_colours_,false);
+    if(push.parts&2) {pass(4,*away_,false);pass(1,*closed_,false);pass(3,*most_,false);}
+    pass(2,*to.image,true);
 }
 
 void Renderer::resize(unsigned width,unsigned height) {
@@ -317,7 +426,11 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                 if(step.buffers[std::size_t(t.buffer)].reduced)flags|=reduced_texture;
                 else if(step.buffers[std::size_t(d.buffer)].reduced)flags|=reduce;
                 o.texture[2]=from.sx;o.texture[3]=from.sy;o.scale[2]=float(from.width);o.scale[3]=float(from.height);
-            } else if(t.buffer==-1)if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.indexed)flags|=indexed;
+            } else if(t.buffer==-1) {
+                if(const auto& hd=hd_[std::size_t(s.texture)];hd.image) {
+                    if(hd.recoloured) {flags|=recolour;for(unsigned k=0;k<3;++k) {o.gain[k]=hd.fit.gain[k];o.offset[k]=hd.fit.offset[k];}}
+                } else if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.indexed)flags|=indexed;
+            }
             if(t.palette)if(const auto p=palettes_.find(t.palette);p!=palettes_.end())o.more[0]=p->second;
         }
         o.mode[0]=flags;
@@ -359,9 +472,23 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         cmd.set_viewport({0,0,float(t.width),float(t.height),0,1});
         bind();open=to;
     };
+    // Edges are smoothed once the last model and its outline are drawn: before the effects and the display.
+    std::size_t last_model=~std::size_t(0);
+    if(smooth)for(std::size_t n=step.draws.size();n-->0;)if((step.draws[n].kind==Draw::Model || step.draws[n].kind==Draw::Ink) && step.buffers[std::size_t(step.draws[n].buffer)].models && targets_[std::size_t(step.draws[n].buffer)].screen) {last_model=n;break;}
+    const auto smoothEdges=[&](std::int32_t buffer) {
+        close();const auto& image=*targets_[std::size_t(buffer)].image;
+        cmd.copy_image(*before_,image,{0,0,0},{0,0,0},{width_,height_,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});settle(cmd);
+        Vulkan::RenderPassInfo info;info.color_attachments[0]=&image.get_view();info.num_color_attachments=1;info.load_attachments=info.store_attachments=1;
+        cmd.begin_render_pass(info);cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+        cmd.set_color_write_mask(7); // The alpha keeps its marks.
+        cmd.set_program(smooth_);cmd.set_texture(1,0,before_->get_view(),Vulkan::StockSampler::LinearClamp);cmd.set_texture(1,1,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
+        cmd.draw(3);cmd.end_render_pass();settle(cmd);
+    };
     for(std::size_t n=0;n<step.draws.size();++n) {
+        if(n && n-1==last_model)smoothEdges(step.draws[n-1].buffer);
         const auto& d=step.draws[n];const auto& s=step.states[d.state];const auto& o=data[of_draw[n]];
         const auto& to=targets_[std::size_t(d.buffer)];const std::uint32_t flags=o.mode[0];
+        if(d.kind==Draw::Look) {close();look(cmd,step,d,corners);continue;}
         const Kept* mesh=nullptr;
         if(d.kind==Draw::Model) {const auto found=meshes_.find(d.mesh);if(found==meshes_.end())continue;mesh=&found->second;}
         const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;
@@ -393,7 +520,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.clear_quad(all,&nothing,1);
             cmd.set_stencil_test(true);cmd.set_stencil_ops(VK_COMPARE_OP_ALWAYS,VK_STENCIL_OP_REPLACE,VK_STENCIL_OP_KEEP,VK_STENCIL_OP_KEEP);
             cmd.set_stencil_reference(0xFF,0xFF,1);
-            cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);
+            cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
             cmd.draw(3);cmd.end_render_pass();settle(cmd);marks=d.buffer;marked_area=area;
         }
         if(open!=d.buffer) {close();begin(d.buffer);}
@@ -422,7 +549,10 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             }
             const Vulkan::ImageView* view=&blank_->get_view();unsigned sampler=0;
             if(t && t->buffer>=0)view=&targets_[std::size_t(t->buffer)].image->get_view();
-            else if(t && t->buffer==-1)if(const auto p=pictures_.find(t->key);p!=pictures_.end()) {
+            else if(t && t->buffer==-1 && hd_[std::size_t(s.texture)].image) {
+                view=&hd_[std::size_t(s.texture)].image->get_view(); // Smoothed even where the game's own is not: it is mostly made smaller.
+                sampler=9u|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);
+            } else if(t && t->buffer==-1)if(const auto p=pictures_.find(t->key);p!=pictures_.end()) {
                 view=&p->second.image->get_view();
                 sampler=(flags&linear?9u:0u)|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);
             }

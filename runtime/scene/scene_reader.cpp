@@ -173,6 +173,7 @@ std::int32_t Reader::texture(State& s) {
         const auto name=names_.name(s.tex0,s.texa);
         if(!name) {unknown("texture format "+hex(psm));return -1;}
         use.name=name->texture;use.name_palette=name->palette;use.name_format=name->format;
+        use.name_used=name->palette_used;use.name_palettes=name->has_palette;use.name_unsure=name->palette_unknown;
         const bool lit=name->palette_drawn;
         const std::uint64_t form=name->format|(std::uint64_t(name->has_palette?0:s.texa&0x80FF)<<32);
         use.key=mixed(mixed(name->texture,form),name->has_palette && !lit?name->palette:0);
@@ -187,6 +188,8 @@ std::int32_t Reader::texture(State& s) {
             step_.pictures.push_back(std::move(made));
         }
         if(lit && palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
+        if(lit && match_lit && !use.name_unsure && lit_.insert(mixed(use.key,use.palette)).second)
+            if(const auto colours=names_.colours(s.tex0,s.texa))step_.lit.push_back({use.key,use.palette,*colours});
     }
     for(std::size_t k=step_.textures.size();k-->0;)if(step_.textures[k]==use)return std::int32_t(k);
     step_.textures.push_back(use);
@@ -280,6 +283,7 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
                 if(s.frameFormat()==0x02 && s.frameMask()==0x3FFF && type==6)kind=Draw::DepthToAlpha;
                 else unknown("depth as a texture");
             }
+            if(type==6 && !use && s.alpha==Draw::look_alpha)kind=Draw::Look;
             std::uint32_t with=open_state_;
             if(type==6 && of_buffer && !of_depth && buffers_[std::size_t(use->buffer)].format==0x02 && s.frameMask()==0x00FFFFFF && ink(s,use->buffer)) {
                 if(std::abs(a.t-0.5f-a.y)>0.25f) {queued_=0;return;} // The copies that make the game's line thicker.
@@ -300,7 +304,8 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
                 
                 a.x=a.y=0;b.x=512;b.y=448;
             }
-            if(type==6)rectangle(a,b);
+            if(kind==Draw::Look)all.insert(all.end(),{a,b,b});
+            else if(type==6)rectangle(a,b);
             else if(type==0) {b=a;b.x+=1;b.y+=1;rectangle(a,b);}
             else if(type==1 || type==2) { // A line is one of the game's pixels wide, across its longer direction.
                 if(!((prim>>3)&1))a.rgba=b.rgba;

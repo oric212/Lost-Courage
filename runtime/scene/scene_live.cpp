@@ -38,19 +38,19 @@ struct Live::State {
     GpuGsMirror& original;std::function<std::pair<unsigned,unsigned>()> size;Clock::duration period;
     // The reading thread's work, in the order of the game's data.
     struct Work {
-        enum Kind {Gif,List,Start,Finish,Leave} kind;
+        enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
         std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;
-        Clock::time_point field_start{};bool shown=false;std::string path;std::pair<unsigned,unsigned> size;
+        Clock::time_point field_start{};bool shown=false;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {Step step;Clock::time_point first{};unsigned width=0,height=0;bool shown=false;std::string path;};
+    struct Pictures {Step step;Clock::time_point first{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
     std::deque<Pictures> pictures;
     std::atomic<bool> usable{false},forget{false},failed{false};
     // The game's thread's.
     bool in_step=false,has_list=false;
     // The reading thread's.
-    Reader reader;std::vector<std::vector<std::uint32_t>> lists,older;std::size_t taken=0;UsualMoment ready;bool moves=false;
+    Reader reader;std::vector<std::vector<std::uint32_t>> lists,older;std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
@@ -99,6 +99,7 @@ struct Live::State {
             reader.follow(*w.vif);reader.begin();taken=0;moves=true;break;
         case Work::List:readList(std::move(w.words));break;
         case Work::Leave:older.clear();break;
+        case Work::Pack:pack=std::move(w.pack);reader.match_lit=pack!=nullptr;reader.forget();break;
         case Work::Finish:finish(w);break;
         }
         return true;
@@ -130,7 +131,7 @@ struct Live::State {
         usable=good;
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
-        p.shown=w.shown && good;p.path=std::move(w.path);
+        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
         changed.notify_all();
@@ -152,7 +153,7 @@ struct Live::State {
             p=std::move(pictures.front());pictures.pop_front();
         }
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
+        locked([&]{renderer->pack=std::move(p.pack);renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
         const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
         const bool moving=!p.step.constants_before.empty();
@@ -273,6 +274,10 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     const bool ours=w.shown;
     s.push(std::move(w));
     return ours;
+}
+
+void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {
+    State::Work w{State::Work::Pack};w.pack=std::move(pack);state_->push(std::move(w));
 }
 
 void Live::leave() {

@@ -88,6 +88,7 @@ public:
     // work submitted. With no second renderer attached.
     void change(const std::function<void(GpuGsBackend&)>& fn) {drain();whilePaused([&]{fn(gpu_);});}
     bool hasHdTextures() {return gpu_.hdTexturePack()!=nullptr;}
+    std::shared_ptr<HdTexturePack> sharedHdTextures() {drain();return gpu_.sharedHdTextures();}
     // A second renderer attached in the middle of a game: the GS registers as `primary`'s.
     void continueFrom(GpuGsMirror& primary) {
         primary.drain();

@@ -132,6 +132,7 @@ public:
     // The second renderer draws with `primary`'s pack (one copy in video memory), named by its own `names`;
     // `late_palettes`: it draws each frame after the primary's flip, so the palettes the primary drew reach
     // it one flip late (else at once, for a renderer that draws a frame while the primary does).
+    std::shared_ptr<HdTexturePack> sharedHdTextures() const; // The pack itself, for the new renderer; null: off.
     void shareHdTextures(const GpuGsBackend& primary,GsTextureNames& names,bool late_palettes);
     // GPU time by the renderer's stages (paraLLEl-GS timestamps), switched on before the first transfer;
     // the summary gives milliseconds per frame (per flush).

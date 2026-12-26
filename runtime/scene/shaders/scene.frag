@@ -14,6 +14,7 @@ layout(location=0,index=1) out vec4 factor;
 
 State s;
 uint flags;
+float smaller=0.0; // How far a picture is read from its smaller copies: 0 the picture itself, 1 the first of them or beyond.
 
 float wrapped(float at,float size,bool wrap) {return wrap?mod(at,size):clamp(at,0.0,size-1.0);}
 vec4 entry(uint index) {return unpackUnorm4x8(palettes[s.more.x+index])*255.0;}
@@ -68,7 +69,9 @@ vec4 texel() {
         return atPixel(floor((at-push.half_texel)*s.texture.zw+0.5));
     }
     if(has(INDEXED))return has(LINEAR)?four(at):fetch(floor(at));
-    return texture(picture,at/s.texture.xy)*255.0;
+    smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
+    const vec4 t=texture(picture,at/s.texture.xy)*255.0;
+    return has(RECOLOUR)?vec4(clamp(t.rgb*s.gain.rgb+s.offset.rgb,0.0,255.0),t.a):t;
 }
 
 float pick(uint which,float source,float target) {return which==0u?source:which==1u?target:0.0;}
@@ -90,7 +93,11 @@ void main() {
     }
     vec4 c=clamp(floor(colour+0.001),0.0,255.0);
     if(has(TEXTURED)) {
-        const vec4 t=floor(texel()+0.5);
+        vec4 t=floor(texel()+0.5);
+        // Leaves are drawn only where alpha is full, which a smaller copy's mean of leaf and gap hardly ever is: there from
+        // about two thirds on, or distant trees thin out. The texture's alpha alone: a tree that fades in has less of its own.
+        const uint test=s.mode.y&255u;
+        if(smaller>0.0 && (test==5u || test==6u) && ((s.mode.y>>8)&255u)>=96u && t.a<128.0 && t.a>=128.0*(1.0-0.3*smaller))t.a=128.0;
         if(has(DECAL))c=vec4(t.rgb,has(TCC)?t.a:c.a);
         else if(has(HIGHLIGHT))c=vec4(min(t.rgb*c.rgb/128.0+c.a,255.0),has(TCC)?min(t.a+c.a,255.0):c.a);
         else c=min(vec4(t.rgb*c.rgb/128.0,has(TCC)?t.a*c.a/128.0:c.a),255.0);
@@ -99,7 +106,8 @@ void main() {
     bool keep_alpha=false;
     const uint compare=s.mode.y&255u;
     if(compare!=1u) {
-        const float reference=float((s.mode.y>>8)&255u),a=floor(c.a+0.01);
+        const float reference=float((s.mode.y>>8)&255u);
+        const float a=floor(c.a+0.01);
         const bool pass=compare==0u?false:compare==2u?a<reference:compare==3u?a<=reference:compare==4u?a==reference:compare==5u?a>=reference:compare==6u?a>reference:a!=reference;
         if(!pass) {
             if((s.mode.y>>16)==3u)keep_alpha=true; // Colour only.

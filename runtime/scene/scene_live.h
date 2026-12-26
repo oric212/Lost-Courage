@@ -17,6 +17,7 @@
 #include <vector>
 
 class GpuGsMirror;
+class HdTexturePack;
 class Vif1;
 
 namespace scene {
@@ -33,6 +34,7 @@ public:
     // The step's list is complete; its field began at `field_start`. With `path` its last picture is also written there
     // (.ppm), those before it beside it (-t<k>). False: the original's picture is to be shown.
     bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={});
+    void useHdTextures(std::shared_ptr<HdTexturePack> pack); // Null: the game's own. From the next step on.
     void leave(); // The fight's loop ended: the next step has none before it.
 private:
     struct State;

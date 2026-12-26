@@ -772,6 +772,7 @@ std::string GpuGsBackend::timestampSummary() const {
 
 std::string GpuGsBackend::nativePassSummary() const {return state_ && state_->native?state_->native->summary():std::string();}
 
+std::shared_ptr<HdTexturePack> GpuGsBackend::sharedHdTextures() const {return state_?state_->pack:nullptr;}
 HdTexturePack* GpuGsBackend::hdTexturePack() {return state_?state_->pack.get():nullptr;}
 
 std::string GpuGsBackend::hdTextureSummary() const {

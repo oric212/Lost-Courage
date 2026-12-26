@@ -1,7 +1,10 @@
 // Draws a Step (scene_step.h) with the graphics card's rasterizer at any resolution (docs/renderer.md).
 #pragma once
 #include "scene/scene_step.h"
+#include "gs/gpu/hd_texture_pack.h"
 #include "device.hpp"
+#include <map>
+#include <memory>
 #include <set>
 #include <unordered_map>
 
@@ -22,10 +25,14 @@ public:
     void draw(Vulkan::CommandBuffer& cmd,const Step& step,float t=1,bool last=false);
     // The buffer of the step's picture, as drawn by the last draw().
     const Vulkan::Image* picture() const {return picture_;}
+    std::shared_ptr<HdTexturePack> pack; // HD textures; null: the game's own.
+    bool smooth=true; // Smooth edges (shaders/smooth.frag).
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: the image of a buffer of the last step drawn, by its index.
     const Vulkan::Image* image(std::size_t buffer) const {return buffer<targets_.size() && targets_[buffer].image?targets_[buffer].image.get():nullptr;}
 private:
+    void findHd(const Step& step);
+    void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners);
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
     struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0;};
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
@@ -34,11 +41,12 @@ private:
     const Vulkan::Buffer& upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes);
 
     Vulkan::Device& device_;
-    Vulkan::Program *scene_,*marks_;
+    Vulkan::Program *scene_,*marks_,*smooth_,*look_;
     std::array<Vulkan::SamplerHandle,16> samplers_;
     unsigned width_=0,height_=0;
     std::vector<Target> targets_;
-    Vulkan::ImageHandle depth_,before_,blank_;
+    Vulkan::ImageHandle depth_,before_,blank_,light_colours_,closed_,most_,away_; // The last four: look()'s.
+    Vulkan::BufferHandle look_buffer_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
     std::vector<Quad> constants_;std::vector<Vertex> corners_,all_;
     const Vulkan::Image* picture_=nullptr;
@@ -46,6 +54,10 @@ private:
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;
     struct Texture {Vulkan::ImageHandle image;bool indexed;};
     std::unordered_map<std::uint64_t,Texture> pictures_;std::size_t picture_bytes_=0;
+    // The pack's picture for each of the step's textures (null: none), and its colours' change to the game's.
+    struct Hd {Vulkan::ImageHandle image;bool recoloured=false;TextureColours::Fit fit;};std::vector<Hd> hd_;
+    struct LitChoice {TextureColours colours;bool chosen=false;std::optional<HdTexturePack::Key> key;TextureColours::Fit fit;};
+    std::map<std::pair<std::uint64_t,std::uint64_t>,LitChoice> lit_; // By picture and palette.
     std::vector<std::uint32_t> palette_words_;std::unordered_map<std::uint64_t,std::uint32_t> palettes_;std::size_t palettes_sent_=0;
     Vulkan::BufferHandle constants_buffer_,states_buffer_,vertices_buffer_,palettes_buffer_;
 };
