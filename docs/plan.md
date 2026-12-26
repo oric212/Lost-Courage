@@ -159,6 +159,21 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 | In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 in one run, 10 in another | 0 |
 | The longest gap between two pictures in the even run (16.7 ms is even) | 17.9 ms | 17.5 ms |
 
+BT2-Recomp ran in 4:3 and with the game's full distance blur in these runs: the script gave it this program's names for the two settings (corrected since, not run again).
+
+**A pair in a fight,** the game's picture and the one in between, from one to the next (2026-12-26). No speed limit, no window, every enhancement on in both, 1,344 pairs a fight, two runs each:
+
+| Fight | With the C | BT2-Recomp |
+| --- | --- | --- |
+| 48,81,0 | 9.5 ms | 10.8 ms |
+| 24,105,8 | 9.6 ms | 11.5 ms |
+| 0,76,75 | 8.9 ms | 10.7 ms |
+| **All, mean** | **9.3 ms** | **11.0 ms** |
+| 99% within | 11.5 to 13.2 ms | 13.5 to 14.7 ms |
+| Processor time of a run, loading included | 35.4 s | 45.5 s |
+
+At real speed a pair has 33.4 ms. About five pairs a fight took 30 to 100 ms, at nearly the same places in both programs; the cause is not known (not the reads from the disc image). At real speed no picture was late.
+
 At the user's settings the processor sets the speed, not the graphics card: less work for the card helps weaker cards and heavy moments.
 
 **Drawn from what the C knows (2026-12-26),** measured the same way, two runs each, before the direct calls below:
@@ -244,13 +259,15 @@ A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the 
 
 **Scenes and fights have a moment each** (`early_moments_` in `in_between_frames.h`). A fight's list is ready about 2 ms after the field's end, a scene's 15 ms before it. With one moment for both, each fight began 10 ms too early and rose by half a millisecond a picture: 6 to 14 uneven pictures at the start of "Another Super Saiyan 4", now 3.
 
-**9 ms since then,** measured against BT2-Recomp in the same three fights, computer against computer, 47 s each (`BT2_START_BATTLE` 48,81,0; 24,105,8; 0,76,75):
+**9 ms since then,** measured against BT2-Recomp in the same three fights (2026-12-26), computer against computer, 47 s each, every enhancement on in both (`BT2_START_BATTLE` 48,81,0; 24,105,8; 0,76,75):
 
 | | BT2-Native, 9 ms | BT2-Recomp, 11 ms |
 | --- | --- | --- |
-| More than 2 ms off, after the fight's first pictures | 0 of 8,539 | 0 of 8,532 |
-| The same in the fight's first pictures | 2, the longest 34.3 ms (19 to 27 with the rule below) | 1, 24.2 ms |
-| The picture goes out after the refresh, median of each fight | 21.8 to 22.9 ms | 28.7 to 30.8 ms |
+| Pictures on screen after the first one in between | 8,533 gaps | 8,531 gaps |
+| More than 2 ms off, dropped, game frames late | 0, 0, 0 | 0, 0, 0 |
+| 99% within, 99.9% within, the longest | 17.11, 17.48, 17.9 ms | 17.16, 17.56, 18.4 ms |
+| The step into the first picture in between | 15.9, 28.6, 8.7 ms | 39.9, 25.5, 39.6 ms |
+| The picture goes out after the refresh, median of each fight | 22.3 to 23.9 ms | 28.8 to 31.4 ms |
 
 With 7 ms two of four fights had one more than 2 ms off after their start.
 
