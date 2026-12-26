@@ -14,6 +14,9 @@ typedef struct {
     s32 isBlurLight; /* fights: the background blurs a quarter as much */
     s32 isBloomNative; /* the PC version draws the bloom from its parameters (runtime/gs/gpu/native/bloom.cpp) */
     s32 namesParts; /* 60 fps: the packets of the fighters' parts say whose they are (runtime/vu/vif1_blend.h) */
+    s32 shot; /* counted up when the camera may jump; not when it only turns fast */
+    s32 shotCamera; /* the camera drawn last */
+    s32 isDirect[2]; /* the camera of each side did not follow slowly in the last picture */
 } PcSettings;
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)

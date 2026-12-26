@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pc_settings.h"
 #include "battle/battle_work.h"
 #include "battle/chara.h"
 #include "battle/fighter.h"
@@ -931,6 +932,12 @@ void FighterView_Update(Fighter *fighter) {
     if (Fighter_WasBit(fighter, 14, 0x80)) {
         isSlow = 0;
     }
+#ifdef BT2_PC
+    if (!isSlow && !PC_SETTINGS->isDirect[fighter->side & 1]) {
+        PC_SETTINGS->shot++;
+    }
+    PC_SETTINGS->isDirect[fighter->side & 1] = !isSlow;
+#endif
     rate = FighterView_StepRate(fighter, pos, target);
     if (isSlow) {
         VuVec way;
@@ -1000,6 +1007,9 @@ void FighterView_StartFlight(Fighter *fighter, f32 *from, f32 *fromWay, f32 *loo
     view->timeMax = time;
     view->flags = flags;
     if (flags & VIEW_FLAG_1) {
+#ifdef BT2_PC
+        PC_SETTINGS->shot++;
+#endif
         Fighter_SetBit(fighter, 14, 0x40, 1);
     }
     if (flags & VIEW_FLAG_8) {

@@ -135,6 +135,11 @@ std::optional<std::vector<std::uint32_t>> blendVif1(std::span<const std::uint32_
 // The smallest cosine between a camera view axis of `older` and the same axis of `newer` over their
 // aligned camera blocks (1 when there is none, or when the lists do not pair): below cos 25 degrees the
 // camera cut.
+// A fast swing of the fight's camera turned up to 61 degrees between two pictures and was taken for a cut (19 of 75 "cuts" in
+// three fights, 2026-12-26). The game's C says which it is: the command after a camera block's values (DrawProg_BeginStill,
+// decomp/src/gfx/draw_prog.c) holds the shot's number, which changes when the camera jumps, and bit 14 when no recording
+// leads it. Within a shot firstCameraTurn and cameraTurn give 1 for turns up to vif1_swing. BT2_SWINGS=0: by the turn alone.
+constexpr float vif1_swing=0.0f; // cos 90 degrees.
 constexpr float vif1_camera_cut=0.906f; // cos 25 degrees: a cameraTurn below it is a cut (no in-between picture).
 float cameraTurn(const Vif1Pairing& pairing,std::span<const std::uint32_t> older,std::span<const std::uint32_t> newer);
 float cameraTurn(std::span<const std::uint32_t> older,std::span<const std::uint32_t> newer,std::size_t max_edits=vif1_pair_max_edits);

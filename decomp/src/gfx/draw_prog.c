@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pc_settings.h"
+#include "battle/cam_anim.h"
+#include "gfx/camera.h"
 #include "gfx/draw_prog.h"
 #include "sys/lib.h"
 #include "sys/mtx_stack.h"
@@ -11,6 +14,10 @@
  *
  * The packets are not filled completely here: who asks for one writes the rest of the values himself.
  */
+
+#ifdef BT2_PC
+extern CamAnimWork *gCamAnim;
+#endif
 
 /* The programs with the packets that load them; each ends where the next one begins. */
 extern u8 gProgFighter[];
@@ -194,6 +201,17 @@ void DrawProg_BeginStill(VuMtx toScreen) {
     Mtx24_Get(VALUES(packet, 0));
     Mtx20_Get(VALUES(packet, 4));
     CNT_PACKET(packet, 12, 0x8D, 0x1B4);
+#ifdef BT2_PC
+    /* The shot goes into the command after the values, one that does nothing: the pictures in between read it. */
+    if (PC_SETTINGS->shotCamera != (s32)gCamera) {
+        PC_SETTINGS->shotCamera = (s32)gCamera;
+        PC_SETTINGS->shot++;
+    }
+    packet[13 * 4 + 3] = (PC_SETTINGS->shot & 0x3FFF) | 0x8000;
+    if (gCamAnim == NULL || gCamera != &gCamAnim->camera) {
+        packet[13 * 4 + 3] |= 0x4000; /* not a recording: those have cuts of their own */
+    }
+#endif
 }
 
 /* The same with a matrix for each. */

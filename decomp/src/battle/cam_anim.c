@@ -159,6 +159,9 @@ void CamAnim_Term(void) {
 }
 
 void CamAnim_Set(CamAnim *anim) {
+#ifdef BT2_PC
+    PC_SETTINGS->shot++;
+#endif
     gCamAnim->anim = anim;
     CamAnim_FixOffsets(gCamAnim->anim);
     gCamAnim->unk2E8 = 0;

@@ -22,6 +22,79 @@ constexpr std::uint32_t part_name=0x50325442; // "BT2P" (Vif1Piece::named).
 bool meshCode(unsigned cmd) {return cmd==0x00 || cmd==0x02 || cmd==0x03 || cmd==0x10 || cmd==0x11 || cmd==0x13 || cmd==0x15 || cmd==0x17;}
 }
 
+namespace {
+float wordFloat(std::uint32_t w) {float f;std::memcpy(&f,&w,4);return f;}
+std::uint32_t floatWord(float f) {std::uint32_t w;std::memcpy(&w,&f,4);return w;}
+// Both camera blocks are of one shot of the fight's own camera, as the game's C says (vif1_swing).
+bool sameShot(std::span<const std::uint32_t> older,std::size_t a,std::span<const std::uint32_t> newer,std::size_t b) {
+    static const bool on=[]{const char* v=std::getenv("BT2_SWINGS");return !v || std::strcmp(v,"0")!=0;}();
+    if(!on || a+52>older.size() || b+52>newer.size())return false;
+    const std::uint32_t p=older[a+51],q=newer[b+51];
+    return p==q && (p&0xFFFFC000u)==0xC000u;
+}
+// A camera's matrix (four columns) taken apart: K, upper triangular (the lens), times the view's turn R (rows: right, down
+// or up, forward) and move. The depth row is a multiple of the forward one, and a constant.
+struct Lens {double k[3][3],r[3][3],move[3],depth[2];};
+bool takeApart(const std::uint32_t* m,Lens& out) {
+    double x[3][3],t[3];const unsigned row[3]={0,1,3};
+    for(unsigned n=0;n<3;++n) {for(unsigned c=0;c<3;++c)x[n][c]=double(wordFloat(m[c*4+row[n]]));t[n]=double(wordFloat(m[12+row[n]]));}
+    const auto dot=[](const double* a,const double* b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];};
+    out=Lens{};
+    for(int n=2;n>=0;--n) {
+        double v[3]={x[n][0],x[n][1],x[n][2]};
+        for(int o=2;o>n;--o) {out.k[n][o]=dot(x[n],out.r[o]);for(unsigned c=0;c<3;++c)v[c]-=out.k[n][o]*out.r[o][c];}
+        const double l=std::sqrt(dot(v,v));
+        if(!(l>1e-9) || !std::isfinite(l))return false;
+        out.k[n][n]=l;for(unsigned c=0;c<3;++c)out.r[n][c]=v[c]/l;
+    }
+    for(int n=2;n>=0;--n) {double v=t[n];for(int o=2;o>n;--o)v-=out.k[n][o]*out.move[o];out.move[n]=v/out.k[n][n];}
+    const double z[3]={double(wordFloat(m[2])),double(wordFloat(m[6])),double(wordFloat(m[10]))};
+    out.depth[0]=dot(z,out.r[2]);
+    out.depth[1]=double(wordFloat(m[14]))-out.depth[0]*out.move[2];
+    // The depth row must lie along the view, or this is no camera.
+    const double l=std::sqrt(dot(z,z));
+    return std::abs(std::abs(out.depth[0])-l)<=1e-3*(l+1e-9);
+}
+// The camera between two: its place halfway, its axes turned (a turn about one axis at an even speed), its lens blended.
+// The matrices' own blend shrinks the picture by the cosine of half the turn: 4% at 32 degrees. False: not cameras.
+bool blendCamera(const std::uint32_t* older,const std::uint32_t* newer,double t,std::uint32_t* to) {
+    Lens a,b;
+    if(!takeApart(older,a) || !takeApart(newer,b))return false;
+    double d[3][3]; // The turn from a to b: b's rows in a's axes.
+    for(unsigned n=0;n<3;++n)for(unsigned c=0;c<3;++c) {d[n][c]=0;for(unsigned k=0;k<3;++k)d[n][c]+=b.r[n][k]*a.r[c][k];}
+    const double cosine=std::clamp((d[0][0]+d[1][1]+d[2][2]-1)/2,-1.0,1.0);
+    if(cosine<-0.1)return false;
+    double axis[3]={d[2][1]-d[1][2],d[0][2]-d[2][0],d[1][0]-d[0][1]}; // Twice the sine long.
+    const double length=std::sqrt(axis[0]*axis[0]+axis[1]*axis[1]+axis[2]*axis[2]);
+    double part[3][3]={{1,0,0},{0,1,0},{0,0,1}};
+    if(length>1e-9) {
+        const double angle=std::atan2(length/2,cosine)*t,s=std::sin(angle),c=std::cos(angle);
+        for(auto& v:axis)v/=length;
+        const double cross[3][3]={{0,-axis[2],axis[1]},{axis[2],0,-axis[0]},{-axis[1],axis[0],0}};
+        for(unsigned n=0;n<3;++n)for(unsigned k=0;k<3;++k)part[n][k]=(n==k?c:0)+s*cross[n][k]+(1-c)*axis[n]*axis[k];
+    }
+    Lens m;
+    for(unsigned n=0;n<3;++n)for(unsigned c=0;c<3;++c) {
+        m.r[n][c]=0;for(unsigned k=0;k<3;++k)m.r[n][c]+=part[n][k]*a.r[k][c];
+        m.k[n][c]=a.k[n][c]+t*(b.k[n][c]-a.k[n][c]);
+    }
+    for(unsigned n=0;n<2;++n)m.depth[n]=a.depth[n]+t*(b.depth[n]-a.depth[n]);
+    double place[3]; // The eye: minus the move, turned back.
+    for(unsigned c=0;c<3;++c) {
+        double p=0,q=0;for(unsigned k=0;k<3;++k) {p-=a.r[k][c]*a.move[k];q-=b.r[k][c]*b.move[k];}
+        place[c]=p+t*(q-p);
+    }
+    for(unsigned n=0;n<3;++n) {m.move[n]=0;for(unsigned c=0;c<3;++c)m.move[n]-=m.r[n][c]*place[c];}
+    const unsigned row[3]={0,1,3};
+    for(unsigned n=0;n<3;++n)for(unsigned c=0;c<4;++c) {
+        double v=0;for(unsigned k=n;k<3;++k)v+=m.k[n][k]*(c<3?m.r[k][c]:m.move[k]);
+        to[c*4+row[n]]=floatWord(float(v));
+    }
+    for(unsigned c=0;c<4;++c)to[c*4+2]=floatWord(float(c<3?m.depth[0]*m.r[2][c]:m.depth[0]*m.move[2]+m.depth[1]));
+    return true;
+}
+}
+
 std::optional<Vif1Walk> walkVif1(std::span<const std::uint32_t> words) {
     Vif1Walk out;
     unsigned wl=1,cl=1;
@@ -158,8 +231,6 @@ std::optional<std::vector<std::pair<std::size_t,std::size_t>>> alignSequences(st
 }
 
 namespace {
-float wordFloat(std::uint32_t w) {float f;std::memcpy(&f,&w,4);return f;}
-std::uint32_t floatWord(float f) {std::uint32_t w;std::memcpy(&w,&f,4);return w;}
 // Four words equal (a quadword), compared in place.
 bool sameQuad(const std::uint32_t* a,const std::uint32_t* b) {return a[0]==b[0] && a[1]==b[1] && a[2]==b[2] && a[3]==b[3];}
 // A rigid transform at word `at`: three axes (w 0) of sensible length at nearly right angles, then a
@@ -395,6 +466,11 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
                 const float fp=wordFloat(p),fq=wordFloat(q);
                 c.blend[w]=floatWord(fq-(1-t)*(fq-fp));
             }
+            if(sameShot(older,x.start,newer,y.start))
+                for(std::size_t half=0;half<32;half+=16) {
+                    std::array<std::uint32_t,16> whole;
+                    if(blendCamera(older.data()+x.start+half,newer.data()+y.start+half,double(t),whole.data()))std::copy(whole.begin(),whole.end(),c.blend.begin()+std::ptrdiff_t(half));
+                }
             cameras.push_back(c);
             // One that projects (its w is not constant) with a viewport after it is the packets' camera too.
             const auto* w=newer.data()+y.start;
@@ -533,6 +609,7 @@ float cameraTurn(std::span<const std::uint32_t> older,std::span<const std::uint3
 float cameraTurn(const Vif1Pairing& pairing,std::span<const std::uint32_t> older,std::span<const std::uint32_t> newer) {
     float smallest=1;
     for(const auto& [i,j]:pairing.pairs) {
+        float turn=1;
         const auto& x=(*pairing.older)[i];const auto& y=(*pairing.newer)[j];
         if(y.format!=0xC || y.words!=12*4 || !sameCamera(older,x.start,newer,y.start))continue;
         for(unsigned q=4;q<7;++q) {
@@ -541,8 +618,10 @@ float cameraTurn(const Vif1Pairing& pairing,std::span<const std::uint32_t> older
                 const float p=wordFloat(older[x.start+q*4+k]),r=wordFloat(newer[y.start+q*4+k]);
                 dot+=p*r;la+=p*p;lb+=r*r;
             }
-            if(la>1e-12f && lb>1e-12f && std::isfinite(dot))smallest=std::min(smallest,dot/std::sqrt(la*lb));
+            if(la>1e-12f && lb>1e-12f && std::isfinite(dot))turn=std::min(turn,dot/std::sqrt(la*lb));
         }
+        if(turn<vif1_camera_cut && turn>vif1_swing && sameShot(older,x.start,newer,y.start))turn=1; // A swing.
+        smallest=std::min(smallest,turn);
     }
     return smallest;
 }
