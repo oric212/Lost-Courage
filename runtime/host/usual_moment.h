@@ -16,8 +16,13 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
+
+// How late the last in-between picture went out after its time (steady clock ticks; 0: in time), from the presenter's thread
+// to the one that sets their moment.
+inline std::atomic<std::chrono::steady_clock::duration::rep> in_between_late{0};
 
 class UsualMoment {
 public:
@@ -39,6 +44,10 @@ public:
         else moment_=std::max(target,moment_-fall);
         return moment_;
     }
+    // A picture finished `late` after its moment, though this thread's part was in time (the card's work): the moment is
+    // raised by that at once, by 1.5 ms at most, and falls back as usual. A scene that got heavier stays so for some
+    // pictures, and the next ones would be late too (60 fps fights, 2026-12-26).
+    void follow(Duration late) {if(count_)moment_+=std::clamp<Duration>(late,Duration::zero(),std::chrono::microseconds(1500));}
     // The usual moment (20 ms before any picture was counted).
     Duration now() const {return count_?moment_:std::chrono::milliseconds(20);}
     std::size_t count() const {return count_;}

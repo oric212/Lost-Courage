@@ -331,6 +331,9 @@ struct GpuWindowPresenter::PresentDump {
     }
 };
 
+// BT2_EVEN_AFTER_LATE=0: a late picture's successors at their own times, as before (for comparisons).
+static bool evenAfterLate() {static const bool on=[] {const char* p=std::getenv("BT2_EVEN_AFTER_LATE");return !p || *p!='0';}();return on;}
+
 double GpuWindowPresenter::refreshPhase() {return phase();}
 
 GpuWindowPresenter::GpuWindowPresenter(Vulkan::ContextHandle context,Vulkan::DeviceHandle device,std::function<Vulkan::ImageHandle()> renderer_picture,
@@ -470,10 +473,14 @@ void GpuWindowPresenter::run() {
             flight_recorder.picture(gpu_ms); // host/flight_recorder.h
             // A free run's pictures (fast loading saturates the GPU: about 60 ms each) would hold the paced ones after
             // it for 120 pictures; they are presented when done.
-            const auto at=request.after_last?last_present_+*request.after_last:request.free_run?done:request.due+usualCompletion(done-started);
+            auto at=request.after_last?last_present_+*request.after_last:request.free_run?done:request.due+usualCompletion(done-started);
             // With BT2_REFRESH_SLOTS=1 and BT2_PRESENT_WAIT=1 at the display's refreshes (no variable refresh): presented in the middle of the first refresh interval at
             // or after its time, never two in one interval (host/refresh_slots.h). The next picture scheduled a field
             // after this one counts from its time, not its slot, so the slots' rounding does not add up.
+            // After a late picture the ones scheduled behind it come at most a millisecond early each: gaps of 20, 16 and 16 ms and
+            // not of 20 and 13. Never held over 6 ms for that: after a long stall they catch up (60 fps fights, 2026-12-26).
+            if(!request.after_last && !request.free_run && request.present_at.time_since_epoch().count() && evenAfterLate())
+                at=std::max(at,std::min(last_present_+std::chrono::microseconds(15683),at+std::chrono::milliseconds(6)));
             auto present_at=at;
             std::chrono::steady_clock::time_point refresh;std::chrono::steady_clock::duration period;
             if(prepared && waitForRefresh() && !variableRefresh() && refreshSlots() && displayRefresh(refresh,period))
@@ -493,6 +500,7 @@ void GpuWindowPresenter::run() {
             if(timer && left>std::chrono::microseconds(0))timer.wait(left);
             while(std::chrono::steady_clock::now()<present_at)relaxCore();
             const auto flipped=std::chrono::steady_clock::now();
+            if(request.kind=='E' && flipped>present_at+std::chrono::microseconds(500))in_between_late.store((flipped-present_at).count());
             {
                 // Between two pictures of a 60 fps fight (host/drop_log.h).
                 if(!request.free_run && last_flipped_.time_since_epoch().count())

@@ -170,7 +170,19 @@ At the user's settings the game's thread waits for the graphics about half of th
 | **5 ms (chosen)** | 19.0 ms | 0 |
 | 3 ms | 17.8 ms | 2 |
 
-Three whole fights (4.2 minutes), one run each: with 5 ms 9 pictures were more than 2 ms off, the longest gap 21.8 ms; with 8 ms 4, the longest 41.6 ms. BT2-Recomp has 11 ms.
+**Evenness.** A picture comes late when a scene suddenly gets heavier: up to 65% more drawing data, 4 to 6 ms more processor work. Two rules keep that from showing twice (`follow` in `usual_moment.h`, `evenAfterLate` in `gpu_window_presenter.cpp`; `BT2_EVEN_AFTER_LATE=0` turns both off):
+
+- the moment rises at once by what a picture was late, 1.5 ms at most;
+- the pictures after a late one come at most 1 ms early each.
+
+Three whole fights (4.2 minutes, 15,000 pictures), two runs each at the same moment, 19.2 ms after the field's start:
+
+| | More than 2 ms off | Longest gap |
+| --- | --- | --- |
+| Without the rules | 10, 19 | 20.0, 42.3 ms |
+| **With them** | 1, 4 | 18.7, 19.7 ms |
+
+A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the longest gap 33.1 ms (a camera cut).
 
 ## Steps
 

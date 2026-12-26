@@ -341,7 +341,10 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
                 }
                 if(!picture_.first || after>limit)++early_late;
                 else {
-                    planned=field_end+early_moment_.note(after);
+                    early_moment_.note(after);
+                    static const bool follows=[] {const char* p=std::getenv("BT2_EVEN_AFTER_LATE");return !p || *p!='0';}();
+                    if(const auto late=in_between_late.exchange(0);follows && late)early_moment_.follow(Clock::duration(late));
+                    planned=field_end+early_moment_.now();
                     at=std::max(planned,field_end+after);
                     early_moment_now_=early_moment_.now().count();
                     shown_now=primary_.presentPictureAt(mirror_,at,'E',[held=main_hold_]{held->open();});
