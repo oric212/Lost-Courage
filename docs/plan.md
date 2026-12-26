@@ -104,7 +104,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Values that the C leaves unset** (`decomp/docs/original_bugs.md`) need a value on the PC.
 - **Two test tools** (`BT2_RERUN_CHECK`, `BT2_RUN_AHEAD_MEASURE`) watch the game's memory in a way that excludes the PS2's addresses and do not run with the C.
 
-## Speed (2026-12-25)
+## Speed
 
 The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`, one program at a time:
 
@@ -117,6 +117,21 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 | The longest gap between two pictures (16.7 ms is even) | 18.0 ms | 17.5 ms |
 
 At the user's settings the graphics card sets the speed. With plain graphics the whole program is about 1.5 times as fast.
+
+**What each part of a fight costs (2026-12-26).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
+
+| Left out | Pictures a second | Processor time | Graphics card, per picture | One in-between picture |
+| --- | --- | --- | --- | --- |
+| Nothing | 113 | 108 s | 6.7 ms | 11.2 ms |
+| Stage | 142 | 82 s | 5.0 ms | 8.0 ms |
+| Fighters and their layers | 127 | 77 s | 6.0 ms | 6.1 ms |
+| Shadows | 119 | 97 s | 6.4 ms | 9.7 ms |
+| Glow, auras, beams | 119 | 105 s | 6.1 ms | 10.8 ms |
+| Full-screen effects (outline, bloom, blur) | 141 | 97 s | 3.4 ms | 9.3 ms |
+| On-screen display | 117 | 105 s | 6.3 ms | 10.6 ms |
+| All 3D models | 166 | 41 s | 2.8 ms | 2.5 ms |
+| Everything | 371 | 22 s | 0.5 ms | 0.4 ms |
+| 60 fps off | 130 | 62 s | 4.0 ms | |
 
 **Input lag in fights.** Each picture waits a margin past the usual moment, so that they come evenly (`early_moment_` in `in_between_frames.h`). In a window, the first 36 s of that fight:
 
