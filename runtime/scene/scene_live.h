@@ -1,0 +1,41 @@
+// The new renderer in a running game (docs/renderer.md; BT2_SCENE=1): fights' pictures drawn from their lists by
+// scene::Renderer at the window's size, any number a second, in place of the original renderer's, which stays for
+// everything else and for what the new one cannot draw yet.
+//
+// It works beside run-ahead (probe/run_ahead.h), whose fight frames send their list right after the fight's wait: between
+// startStep and finishStep. A thread of its own reads the list, paired with the one before (vu/vif1_blend.h), into a step;
+// a second one draws the step's pictures, each when it is due: at t = 1/n to 1 between the step before and this one.
+#pragma once
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <span>
+#include <string>
+#include <utility>
+#include <vector>
+
+class GpuGsMirror;
+class Vif1;
+
+namespace scene {
+class Live {
+public:
+    using Clock=std::chrono::steady_clock;
+    // `registers`: the GS's now; `size`: the picture's in the window; `rate`: pictures a second.
+    Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate);
+    ~Live(); // Prints the summary.
+    // The game's thread, in the order of the game's data.
+    void gif(std::span<const std::uint8_t> data,bool from_vif1);
+    void list(std::span<const std::uint32_t> words);
+    void startStep(const Vif1& vif);
+    // The step's list is complete; its field began at `field_start`. With `path` its last picture is also written there
+    // (.ppm), those before it beside it (-t<k>). False: the original's picture is to be shown.
+    bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={});
+    void leave(); // The fight's loop ended: the next step has none before it.
+private:
+    struct State;
+    std::unique_ptr<State> state_;
+};
+}

@@ -1,0 +1,266 @@
+#include "scene/scene_live.h"
+#include "gs/gpu/gpu_gs_mirror.h"
+#include "host/sample_profiler.h"
+#include "host/frame_pacer.h"
+#include "host/usual_moment.h"
+#include "scene/scene_reader.h"
+#include "scene/scene_renderer.h"
+#include "vu/vif1_blend.h"
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <condition_variable>
+#include <cstdio>
+#include <deque>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <thread>
+
+namespace scene {
+namespace {
+constexpr unsigned draw_thread_index=1; // The device's command pools: the in-between renderer's, which is not made beside this one.
+double ms(std::chrono::steady_clock::duration d) {return std::chrono::duration<double,std::milli>(d).count();}
+struct Times { // Milliseconds of the last pictures or steps, for the summary.
+    std::vector<float> all;
+    void add(double v) {all.push_back(float(v));}
+    std::string text() {
+        if(all.empty())return "-";
+        std::sort(all.begin(),all.end());char t[64];
+        std::snprintf(t,sizeof t,"%.2f (99%% %.2f)",all[all.size()/2],all[std::min(all.size()-1,all.size()*99/100)]);return t;
+    }
+};
+}
+
+struct Live::State {
+    GpuGsMirror& original;std::function<std::pair<unsigned,unsigned>()> size;Clock::duration period;
+    // The reading thread's work, in the order of the game's data.
+    struct Work {
+        enum Kind {Gif,List,Start,Finish,Leave} kind;
+        std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;
+        Clock::time_point field_start{};bool shown=false;std::string path;std::pair<unsigned,unsigned> size;
+    };
+    std::mutex lock;std::condition_variable changed;std::deque<Work> work;bool stop=false;
+    // The drawing thread's: a step, and when its pictures are due.
+    struct Pictures {Step step;Clock::time_point first{};unsigned width=0,height=0;bool shown=false;std::string path;};
+    std::deque<Pictures> pictures;
+    std::atomic<bool> usable{false},forget{false},failed{false};
+    // The game's thread's.
+    bool in_step=false,has_list=false;
+    // The reading thread's.
+    Reader reader;std::vector<std::vector<std::uint32_t>> lists,older;std::size_t taken=0;UsualMoment ready;bool moves=false;
+    // The drawing thread's.
+    std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
+    std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
+    Times pairing,reading,recording,handing,card;std::deque<std::pair<Vulkan::QueryPoolHandle,Vulkan::QueryPoolHandle>> marks;
+    std::thread reads,draws;
+
+    State(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):original(original),size(std::move(size)),
+        period(std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1/rate))) {
+        // The reader starts from what the original holds now.
+        const auto memory=original.readVram();
+        Vif1 vif;reader.start(memory,registers,vif);
+        original.whilePausedAside([&]{renderer=std::make_unique<Renderer>(original.device());});
+        reads=std::thread([this]{SampleProfiler::sampleThisThreadIfNamed("scene-read");run([this]{return readNext();});});
+        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this]{return drawNext();});});
+    }
+    ~State() {
+        original.whilePausedAside([&]{renderer.reset();for(auto& i:shown_images)i.reset();marks.clear();});
+    }
+    template<class Next> void run(Next next) {
+        try {while(next()) {}}
+        catch(const std::exception& e) {
+            std::cerr<<"The new renderer stopped: "<<e.what()<<std::endl; // The original's pictures from here on.
+            failed=true;usable=false;std::lock_guard hold(lock);work.clear();pictures.clear();
+        }
+    }
+    void push(Work w) {
+        if(failed)return;
+        {std::lock_guard hold(lock);work.push_back(std::move(w));}
+        changed.notify_all();
+    }
+
+    bool readNext() {
+        Work w;
+        {
+            std::unique_lock hold(lock);changed.wait(hold,[this]{return stop || failed || !work.empty();});
+            if(stop || failed)return false;
+            w=std::move(work.front());work.pop_front();
+        }
+        switch(w.kind) {
+        case Work::Gif:reader.gif(w.data);break;
+        case Work::Start:
+            if(forget.exchange(false))reader.forget();
+            reader.follow(*w.vif);reader.begin();taken=0;moves=true;break;
+        case Work::List:readList(std::move(w.words));break;
+        case Work::Leave:older.clear();break;
+        case Work::Finish:finish(w);break;
+        }
+        return true;
+    }
+    void readList(std::vector<std::uint32_t> words) {
+        const auto began=Clock::now();
+        std::vector<std::uint32_t> before;
+        if(taken<older.size()) {
+            const auto& last=older[taken];
+            const auto a=walkVif1(last),b=walkVif1(words);
+            if(a && b && firstCameraTurn(*a,last,*b,words)<vif1_camera_cut) {++cuts;moves=false;}
+            else if(const auto pairs=a && b?pairVif1(*a,*b):std::nullopt;!pairs) {++unpaired;moves=false;}
+            else if(cameraTurn(*pairs,last,words)<vif1_camera_cut) {++cuts;moves=false;}
+            else blendVif1(before,*pairs,last,words,0.0f);
+        } else if(!vif1SpareTransfer(words.size()))moves=false;
+        const auto paired=Clock::now();
+        reader.list(words,before);
+        pairing.add(ms(paired-began));reading.add(ms(Clock::now()-paired));
+        if(lists.size()<=taken)lists.resize(taken+1);
+        lists[taken++]=std::move(words);
+    }
+    void finish(Work& w) {
+        Pictures p;p.step=reader.take();
+        lists.resize(taken);older.swap(lists);
+        if(!moves) {p.step.vertices_before.clear();p.step.constants_before.clear();}
+        ++steps;
+        const bool good=p.step.unknown.empty() && !p.step.empty();
+        if(!good) {++unusable;for(const auto& [what,n]:p.step.unknown)++unknown[what];}
+        usable=good;
+        const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
+        p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
+        p.shown=w.shown && good;p.path=std::move(w.path);
+        std::tie(p.width,p.height)=w.size;
+        {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
+        changed.notify_all();
+    }
+
+    bool drawNext() {
+        Pictures p;
+        {
+            std::unique_lock hold(lock);changed.wait(hold,[this]{return stop || failed || !pictures.empty();});
+            if(stop || failed)return false;
+            p=std::move(pictures.front());pictures.pop_front();
+        }
+        const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
+        locked([&]{renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
+        // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
+        const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
+        const bool moving=!p.step.constants_before.empty();
+        std::vector<std::pair<Clock::time_point,float>> due;
+        const auto count=std::chrono::duration<double>(length)/std::chrono::duration<double>(period);
+        if(std::abs(count-std::round(count))<0.02) { // Whole pictures a step: at the same moments of each.
+            const int n=std::max(1,int(std::lround(count)));
+            for(int k=1;k<=n;++k)due.emplace_back(p.first+length*(k-1)/n,float(k)/float(n));
+        } else {
+            auto at=Clock::time_point((p.first.time_since_epoch()+period-Clock::duration(1))/period*period);
+            for(;at<p.first+length;at+=period)due.emplace_back(at,std::min(1.0f,float(std::chrono::duration<double>(at-p.first+period)/std::chrono::duration<double>(length))));
+        }
+        for(std::size_t k=0;k<due.size();++k) {
+            const auto [at,t]=due[k];const bool last=k+1==due.size();
+            if(p.shown) {
+                std::unique_lock hold(lock);
+                changed.wait_until(hold,at,[&]{return stop;});
+                if(stop)return false;
+                // Behind by more than a picture, or the next step waits: only the step's last one matters.
+                if(!last && (Clock::now()>at+period || !pictures.empty())) {++dropped;continue;}
+            } else if(!last && p.path.empty())continue; // Only the buffers that go from step to step.
+            const auto began=Clock::now();
+            auto& image=shown_images[next_image++%shown_images.size()];
+            locked([&] {
+                auto& device=original.device();
+                auto cmd=device.request_command_buffer();
+                auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
+                renderer->draw(*cmd,p.step,last && !moving?1.0f:t,last);
+                if(const auto* from=renderer->picture()) {
+                    if(!image || image->get_width()!=from->get_width() || image->get_height()!=from->get_height()) {
+                        auto info=Vulkan::ImageCreateInfo::render_target(from->get_width(),from->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
+                        info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
+                        image=device.create_image(info);
+                    }
+                    cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
+                    cmd->copy_image(*image,*from,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+                    cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
+                }
+                marks.emplace_back(std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT));
+                device.submit(cmd);
+            });
+            recording.add(ms(Clock::now()-began));
+            ++drawn;
+            if(p.shown && image) {
+                handing.add(ms(Clock::now()-at));
+                if(Clock::now()>at+period/2)++late;
+                original.presentAt(image,at,'S');
+            }
+            if(!p.path.empty() && image)save(*image,last?p.path:p.path.substr(0,p.path.size()-4)+"-t"+std::to_string(k+1)+".ppm");
+            // The card's times are there some frames later.
+            while(!marks.empty() && marks.front().second->is_signalled()) {
+                card.add(original.device().convert_device_timestamp_delta(marks.front().first->get_timestamp_ticks(),marks.front().second->get_timestamp_ticks())*1000);marks.pop_front();
+            }
+        }
+        return true;
+    }
+    void save(const Vulkan::Image& image,const std::string& path) {
+        const unsigned w=image.get_width(),h=image.get_height();
+        Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::CachedHost;info.size=std::size_t(w)*h*4;info.usage=VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        auto& device=original.device();Vulkan::BufferHandle buffer;Vulkan::Fence fence;
+        {
+            std::lock_guard hold(original.aside());
+            buffer=device.create_buffer(info);auto cmd=device.request_command_buffer();
+            cmd->copy_image_to_buffer(*buffer,image,0,{0,0,0},{w,h,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+            cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
+            device.submit(cmd,&fence);
+        }
+        fence->wait();
+        const auto* rgba=static_cast<const std::uint8_t*>(device.map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));
+        std::ofstream out(path,std::ios::binary);out<<"P6\n"<<w<<' '<<h<<"\n255\n";
+        std::vector<char> rgb(std::size_t(w)*h*3);
+        for(std::size_t k=0;k<std::size_t(w)*h;++k)for(std::size_t c=0;c<3;++c)rgb[k*3+c]=char(rgba[k*4+c]);
+        out.write(rgb.data(),std::streamsize(rgb.size()));
+        device.unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
+    }
+};
+
+Live::Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):state_(std::make_unique<State>(original,registers,std::move(size),rate)) {}
+
+Live::~Live() {
+    auto& s=*state_;
+    {std::lock_guard hold(s.lock);s.stop=true;}
+    s.changed.notify_all();
+    if(s.reads.joinable())s.reads.join();
+    if(s.draws.joinable())s.draws.join();
+    std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
+             <<s.dropped<<" left out); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+    for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
+}
+
+void Live::gif(std::span<const std::uint8_t> data,bool from_vif1) {
+    auto& s=*state_;
+    if(from_vif1 && s.in_step)return; // The step's list says it.
+    State::Work w{State::Work::Gif};w.data.assign(data.begin(),data.end());s.push(std::move(w));
+}
+
+void Live::list(std::span<const std::uint32_t> words) {
+    auto& s=*state_;
+    if(!s.in_step)return;
+    State::Work w{State::Work::List};w.words.assign(words.begin(),words.end());s.push(std::move(w));
+}
+
+void Live::startStep(const Vif1& vif) {
+    auto& s=*state_;
+    State::Work w{State::Work::Start};w.vif=std::make_unique<Vif1>(vif);s.in_step=true;s.push(std::move(w));
+}
+
+bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string& path) {
+    auto& s=*state_;
+    if(!s.in_step)return false;
+    s.in_step=false;
+    State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();
+    const bool ours=w.shown;
+    s.push(std::move(w));
+    return ours;
+}
+
+void Live::leave() {
+    auto& s=*state_;
+    s.in_step=false;s.push(State::Work{State::Work::Leave});
+}
+}

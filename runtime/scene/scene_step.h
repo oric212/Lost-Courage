@@ -70,6 +70,7 @@ struct Draw {
     std::uint32_t constants=0;      // The first quad of Step::constants.
     std::uint64_t mesh=0;           // A model's vertices, by content.
     float half[2]{0.5f,0.5f};       // Where in a texel a buffer is read for a pixel at a whole position (sprites: 0 or 0.5).
+    bool upright=false;             // Rectangles, or halves of them: read only as far as the game's own pixels read (shaders/scene.vert).
     std::uint32_t name=0;           // Step::names, what the C calls it (0: nothing).
     std::uint32_t at=0;             // The word of the list it comes from.
 };

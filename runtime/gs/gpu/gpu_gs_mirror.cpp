@@ -19,7 +19,7 @@ void GpuGsMirror::attachShared(GsCommandSink& cpu,GpuGsMirror& primary,unsigned 
 }
 
 void GpuGsMirror::whileFollowersPaused(const std::function<void()>& fn,std::size_t from) {
-    if(from==followers_.size()) {fn();return;}
+    if(from==followers_.size()) {std::lock_guard hold(aside_);fn();return;}
     auto& follower=*followers_[from];
     const auto rest=[&]{whileFollowersPaused(fn,from+1);};
     if(follower.thread_)follower.thread_->whilePaused([&follower]{std::lock_guard hold(follower.use_);follower.gpu_.submit();},rest);else rest();

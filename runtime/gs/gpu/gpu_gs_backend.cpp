@@ -624,6 +624,12 @@ bool GpuGsBackend::presentPictureAt(const GpuGsBackend& source,std::chrono::stea
     return state_->presenter && source.state_->picture && state_->presenter->showPictureAt(source.state_->picture,at,kind,std::move(handed));
 }
 
+Vulkan::Device& GpuGsBackend::device() {return *state_->device;}
+
+bool GpuGsBackend::presentAt(const Util::IntrusivePtr<Vulkan::Image>& picture,std::chrono::steady_clock::time_point at,char kind) {
+    return state_->presenter && state_->presenter->showPictureAt(picture,at,kind);
+}
+
 bool GpuGsBackend::presentHeldAt(unsigned slot,std::chrono::steady_clock::time_point at,char kind) {
     const auto& picture=state_->held.at(slot);
     return state_->presenter && picture && state_->presenter->showPictureAt(picture,at,kind);

@@ -18,6 +18,7 @@ public:
     void gif(std::span<const std::uint8_t> data);
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
     void start(std::span<const std::uint32_t> gs_memory,const std::array<std::uint64_t,0x64>& registers,const Vif1& vif);
+    void follow(const Vif1& vif);                      // The vector unit as the next list finds it.
     void begin();                                      // A new step.
     // One transfer to VIF1 of the step. `before`: the same list with what moves where the step before had it (blendVif1 at
     // 0); the step then has both.
@@ -45,7 +46,7 @@ private:
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
 
-    Step step_;
+    Step step_;bool in_step_=false; // Outside a step only GS memory and the registers are followed.
     GsTextureNames names_;
     std::array<std::uint64_t,0x64> regs_{};
     float q_=1.0f;

@@ -38,16 +38,20 @@ void Reader::start(std::span<const std::uint32_t> gs_memory,const std::array<std
         regs_[r]=registers[r];
         if(r!=0x53 && r!=0x04 && r!=0x05 && r!=0x0C && r!=0x0D)names_.reg(r,(r==0x06 || r==0x07)?registers[r]&~(7ull<<61):registers[r]);
     }
-    data_=data_before_=vif.vu.data;cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
+    follow(vif);
     page_.fill(-1);
 }
 
+void Reader::follow(const Vif1& vif) {
+    data_=data_before_=vif.vu.data;cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
+}
+
 void Reader::begin() {
-    step_={};moves_=false;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    step_={};in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
 }
 
 Step Reader::take() {
-    endModel();
+    endModel();in_step_=false;
     step_.buffers=buffers_;
     if(!moves_) {step_.vertices_before.clear();step_.constants_before.clear();}
     return std::move(step_);
@@ -231,6 +235,7 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
     regs_[r]=value;
     const auto painted=names_.painted_sprites;
     names_.reg(r,value);
+    if(!in_step_)return;
     const bool drawing=r<0x0C,fogged=(r&1)==0;
     const std::uint32_t prim=(regs_[0x1A]&1)?std::uint32_t(regs_[0]&0x7FF):std::uint32_t((regs_[0]&7)|(regs_[0x1B]&0x7F8));
     const unsigned type=prim&7,context=(prim>>9)&1;
@@ -313,12 +318,17 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             }
             const bool flat=std::abs(b.x-a.x)>=std::abs(b.y-a.y);
             shape(step_.vertices,a,b,c,flat);shape(step_.vertices_before,queue_before_[0],queue_before_[1],queue_before_[2],flat);
+            // A rectangle, or half of one, with an upright picture in texels.
+            const auto along=[](float xa,float xb,float xc,float sa,float sb,float sc) {
+                return (xa==xb || xb==xc || xa==xc) && !(xa==xb && xb==xc) && (xa!=xb || sa==sb) && (xb!=xc || sb==sc) && (xa!=xc || sa==sc);
+            };
+            const bool upright=type==6 || (type>=3 && ((prim>>8)&1) && along(a.x,b.x,c.x,a.s,b.s,c.s) && along(a.y,b.y,c.y,a.t,b.t,c.t));
             const auto count=std::uint32_t(step_.vertices.size())-first;
             auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();
-            if(last && last->kind==kind && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)
+            if(last && last->kind==kind && last->upright==upright && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)
                 last->count+=count;
             else {
-                Draw d;d.kind=kind;d.buffer=to;d.state=with;d.first=first;d.count=count;d.at=at_;d.half[0]=half[0];d.half[1]=half[1];
+                Draw d;d.kind=kind;d.upright=upright;d.buffer=to;d.state=with;d.first=first;d.count=count;d.at=at_;d.half[0]=half[0];d.half[1]=half[1];
                 step_.draws.push_back(d);
             }
         }

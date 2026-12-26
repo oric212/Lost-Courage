@@ -147,6 +147,7 @@ if(NOT BT2_RENDERER_DONE STREQUAL BT2_RENDERER_STATE)
 endif()
 add_subdirectory("${BT2_RENDERER_DIR}" parallel-gs EXCLUDE_FROM_ALL)
 set(BT2_GPU_SOURCES
+    runtime/scene/scene_live.cpp
     runtime/scene/scene_renderer.cpp
     runtime/gs/gpu/gpu_busy_work.cpp
     runtime/gs/gpu/gpu_gs_backend.cpp

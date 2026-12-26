@@ -119,6 +119,11 @@ public:
         const auto [width,height]=clientSize();
         return std::min<unsigned>(height,unsigned(std::uint64_t(width)*448/pictureWidth(640,448)));
     }
+    // The pixels a renderer's picture of width x height takes in the window (what is drawn at its size is not scaled).
+    std::pair<unsigned,unsigned> shownSize(unsigned width,unsigned height) const {
+        const auto [w,h]=clientSize();const auto at=placement(LONG(w),LONG(h),width?width:640,height?height:448);
+        return {unsigned(std::max(at.width,1)),unsigned(std::max(at.height,1))};
+    }
     // The client area in pixels (640 x 448 times the scale before the window exists).
     std::pair<unsigned,unsigned> clientSize() const {
         RECT client{0,0,LONG(pictureWidth(640*scale_,448*scale_)),LONG(448*scale_)};

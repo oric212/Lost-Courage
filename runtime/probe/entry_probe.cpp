@@ -3,6 +3,7 @@
 #ifdef BT2_GPU_GS
 #include "gs/gpu/gpu_gs_mirror.h"
 #include "gs/gpu/in_between_frames.h"
+#include "scene/scene_live.h"
 #endif
 #include "host/live_settings.h"
 #include "host/viewer_window.h"
@@ -848,7 +849,29 @@ int main(int argc, char** argv) {
                 };
                 std::cerr << "60 fps battles: in-between pictures on" << (in_between->replay_only ? " (replay check)" : "") << std::endl;
             };
-            if (const char* sixty = std::getenv("BT2_SIXTY_FPS")) make_in_between(sixty, false);
+            // BT2_SCENE=1: fights drawn by the new renderer (scene/scene_live.h), BT2_SCENE_RATE pictures a second (default 120), in
+            // place of the 60 fps pictures. Its lists come with run-ahead. BT2_SCENE_SIZE=<w>x<h>: the pictures' size without a
+            // window; BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
+            static std::unique_ptr<scene::Live> new_renderer;
+            static std::map<unsigned, std::string> scene_snapshots;
+            if (live_settings::on("BT2_SCENE")) {
+                if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
+                if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT")) {
+                    std::stringstream entries(list);
+                    for (std::string entry; std::getline(entries, entry, ';');) scene_snapshots[unsigned(std::stoul(entry))] = entry.substr(entry.find(':') + 1);
+                }
+                const char* rate = std::getenv("BT2_SCENE_RATE");
+                new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [viewer_mode] {
+                    unsigned width = 1920, height = 1080;
+                    if (const char* size = std::getenv("BT2_SCENE_SIZE")) std::sscanf(size, "%ux%u", &width, &height);
+                    else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
+                    return std::pair(width, height);
+                }, rate ? std::stod(rate) : 120.0);
+                runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
+                runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
+                std::cerr << "New renderer: on" << std::endl;
+            }
+            if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
@@ -1095,6 +1118,7 @@ int main(int argc, char** argv) {
                     // is recorded from the one kept now, in the slot after the last flip's (60 fps keeps a slot at each flip,
                     // three in turn): not the one the in-between thread may still take.
                     [&runtime, viewer_mode] {
+                        if (new_renderer) new_renderer->startStep(runtime.vif1);
                         if (!in_between) return;
                         const unsigned slot = (runtime.gs_display_flips + 1) % GpuGsBackend::kept_slots;
                         gpu_mirror.keepOwnStateLater(slot);
@@ -1122,9 +1146,18 @@ int main(int argc, char** argv) {
                             writePpm(snapshot->second, gpu_mirror.scanout(registers, runtime.gs_crt_request[1], flip));
                             std::cerr << "Snapshot: flip " << flip << " (run ahead) at field " << runtime.vblank_deliveries << std::endl;
                         }
-                        if (!viewer_mode || !viewer.gpuPresented() || !pacer || viewer.covered()) return false;
+                        const bool shows = viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered();
                         using Clock = std::chrono::steady_clock;
-                        const Clock::time_point field_start = pacer->deadline() - pacer->period(), t0 = Clock::now();
+                        const Clock::time_point t0 = Clock::now(), field_start = pacer ? pacer->deadline() - pacer->period() : t0;
+                        if (new_renderer) {
+                            const auto shot = scene_snapshots.find(flip);
+                            if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
+                                if (player) player->shown();
+                                viewer.presentedElsewhere(low_lag::picture_size.first, low_lag::picture_size.second, flip);
+                                return true;
+                            }
+                        }
+                        if (!shows) return false;
                         const Clock::duration period = pacer->period();
                         // 60 fps: its in-between picture at the usual moment after the field's start (finished up to two fields
                         // after it: the list comes late in the field), its own picture a field later.

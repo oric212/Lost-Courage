@@ -89,7 +89,7 @@ int main(int argc,char** argv) {
         if(b.start<kicks.size())for(const auto& packet:kicks[b.start])for(std::size_t at=0;at+16<=packet.size() && list<lists;) {
             std::uint64_t tag,names;std::memcpy(&tag,&packet[at],8);std::memcpy(&names,&packet[at+8],8);at+=16;
             const unsigned loops=unsigned(tag&0x7FFF),count=unsigned(tag>>60);
-            if((names&0xFFF)==0x412 && count==3 && loops==b.count)  {
+            if((names&0xFFF)==0x412 && count==3 && loops==b.count && ((tag>>47)&7)!=5) { // Not a fan: a triangle it clipped itself.
                 for(unsigned k=0;k<loops;++k) {
                     const auto* v=&packet[at+k*48];
                     float st[3];std::uint32_t colour[4],xyz[4];std::memcpy(st,v,12);std::memcpy(colour,v+16,16);std::memcpy(xyz,v+32,16);

@@ -149,11 +149,12 @@ const Vulkan::Buffer& Renderer::upload(Vulkan::CommandBuffer& cmd,Vulkan::Buffer
     return *buffer;
 }
 
-void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t) {
+void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t,bool last) {
     counts={};
     cmd.barrier(drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT|drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT);
     for(std::size_t k=0;k<step.buffers.size();++k)target(cmd,step.buffers[k],k);
-    if(t>=1 || step.constants_before.empty()) {drawAll(cmd,step,step.constants,step.vertices);return;}
+    if(t>=1 || (last && step.constants_before.empty())) {drawAll(cmd,step,step.constants,step.vertices);return;}
+    const bool moving=!step.constants_before.empty();
     // Buffers read before they are drawn into, and then drawn into.
     std::vector<std::uint8_t> seen(step.buffers.size());
     std::vector<std::size_t> keep;
@@ -161,7 +162,7 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t) {
         const auto& s=step.states[d.state];
         if(s.texture>=0)if(const auto b=step.textures[std::size_t(s.texture)].buffer;b>=0 && !seen[std::size_t(b)])seen[std::size_t(b)]=1;
         auto& to=seen[std::size_t(d.buffer)];
-        if(to==1)keep.push_back(std::size_t(d.buffer));
+        if(to==1 && !last)keep.push_back(std::size_t(d.buffer));
         to=2;
     }
     const auto copy=[&](const Vulkan::Image& to,const Vulkan::Image& from) {
@@ -174,8 +175,8 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t) {
         copy(*to,from);
     }
     settle(cmd);
-    between(step,t,constants_,corners_);
-    drawAll(cmd,step,constants_,corners_);
+    if(moving)between(step,t,constants_,corners_);
+    drawAll(cmd,step,moving?constants_:step.constants,moving?corners_:step.vertices);
     for(const auto k:keep)copy(*targets_[k].image,*kept_[k]);
     settle(cmd);
 }
@@ -357,7 +358,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             }
             cmd.set_texture(1,0,*view,*samplers_[sampler]);
         }
-        Push push{of_draw[n],d.constants,0,unsigned(d.program)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
+        Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright && t && t->buffer==-1?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
         if(mesh) {
             push.first=mesh->quad;
             if(block!=mesh->block) {cmd.set_storage_buffer(0,2,*blocks_[mesh->block].vertices);block=mesh->block;}

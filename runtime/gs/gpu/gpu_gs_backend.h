@@ -16,6 +16,8 @@ class GsTextureNames;
 class WindowPresenter;
 
 class HdTexturePack;
+namespace Vulkan {class Device;class Image;}
+namespace Util {template<typename T> class IntrusivePtr;}
 
 class GpuGsBackend {
 public:
@@ -47,6 +49,9 @@ public:
     // The same with this renderer's held picture in `slot` (holdPicture), from any thread, at `at` (the early
     // pictures of 60 fps fights and Low input lag, in_between_frames.h).
     bool presentHeldAt(unsigned slot,std::chrono::steady_clock::time_point at,char kind='M');
+    // The new renderer (scene/scene_live.h) on this device: a picture of its own shown at `at`, as presentHeldAt.
+    Vulkan::Device& device();
+    bool presentAt(const Util::IntrusivePtr<Vulkan::Image>& picture,std::chrono::steady_clock::time_point at,char kind);
     // GIF data in 128-bit units, as the GIF receives it on PATH3.
     void transfer(std::span<const std::uint8_t> data);
     // Completes queued work and returns GS memory (4 MB, GS address order) for comparison.

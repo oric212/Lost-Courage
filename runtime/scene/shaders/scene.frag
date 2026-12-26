@@ -8,6 +8,7 @@ layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
 layout(location=0) in vec3 st;
 layout(location=1) noperspective in vec4 colour;
+layout(location=2) flat in vec4 limits;
 layout(location=0,index=0) out vec4 result;
 layout(location=0,index=1) out vec4 factor;
 
@@ -52,6 +53,7 @@ vec4 block(vec2 texel) { // The mean of a buffer's pixels over one of the game's
 
 vec4 texel() {
     vec2 at=has(TEXELS)?st.xy:st.xy/st.z*s.texture.xy;
+    at=clamp(at,limits.xy,limits.zw);
     if(has(REGION_REPEAT_S))at.x=float((uint(int(floor(at.x)))&uint(s.region.x))|uint(s.region.z))+fract(at.x);
     if(has(REGION_REPEAT_T))at.y=float((uint(int(floor(at.y)))&uint(s.region.y))|uint(s.region.w))+fract(at.y);
     if(!has(REGION_REPEAT_S) && !has(REGION_REPEAT_T))at=clamp(at,s.region.xy,s.region.zw);

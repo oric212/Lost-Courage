@@ -9,6 +9,7 @@ struct Corner {float x,y;uint z,rgba;float s,t,q,fog;};
 layout(std430,set=0,binding=3) readonly buffer Corners {Corner corners[];};
 layout(location=0) out vec3 st;
 layout(location=1) noperspective out vec4 colour;
+layout(location=2) flat out vec4 limits; // The texels an upright rectangle may be read at.
 invariant gl_Position;
 
 vec4 k(uint n) {return c[push.constants+n];}
@@ -18,13 +19,32 @@ vec4 mul4(uint n,vec4 v) {return mul(n,v.xyz,v.w);}
 void main() {
     const State s=states[push.state];
     vec4 at;
-    const uint program=push.program&255u,list=push.program>>8;
+    const uint program=push.program&255u,list=(push.program>>8)&255u;
+    limits=vec4(-1e9,-1e9,1e9,1e9);
     if(program==0u) {
         const Corner v=corners[gl_VertexIndex];
         // Exact for 24 bits.
         gl_Position=vec4((v.x+s.target.x)*s.target.z-1.0,(v.y+s.target.y)*s.target.w-1.0,min(float(v.z),16777215.0)/16777216.0,1.0);
         st=vec3(v.s,v.t,v.q);
         colour=unpackUnorm4x8(v.rgba)*255.0;
+        if((push.program>>16)!=0u) {
+            // A texture as high as its rectangle is read up to its last row's middle by the game's pixels, and past its end,
+            // into its first row again, by the finer ones between them: these stop where the game's last one reads.
+            const uint one=uint(gl_VertexIndex)-(uint(gl_VertexIndex)-push.first)%3u;
+            const vec2 texels=(states[push.state].mode.x&TEXELS)!=0u?vec2(1.0):states[push.state].texture.xy/v.q;
+            vec4 low=vec4(1e9),high=vec4(-1e9); // x and y, and what is read there.
+            for(uint i=0u;i<3u;++i) {
+                const Corner n=corners[one+i];
+                if(n.x<low.x)low.xz=vec2(n.x,n.s);
+                if(n.y<low.y)low.yw=vec2(n.y,n.t);
+                if(n.x>high.x)high.xz=vec2(n.x,n.s);
+                if(n.y>high.y)high.yw=vec2(n.y,n.t);
+            }
+            const vec2 per=(high.zw-low.zw)/max(high.xy-low.xy,vec2(1e-6));
+            const vec2 first=ceil(low.xy-0.001),last=ceil(high.xy-0.001)-1.0;
+            const vec2 p=(low.zw+(first-low.xy)*per)*texels,q=(low.zw+(last-low.xy)*per)*texels;
+            for(int i=0;i<2;++i)if(last[i]>=first[i]) {limits[i]=min(p[i],q[i]);limits[i+2]=max(p[i],q[i]);}
+        }
         return;
     }
     const uint per=program==7u?4u:3u,first=push.first+uint(gl_VertexIndex)*per;

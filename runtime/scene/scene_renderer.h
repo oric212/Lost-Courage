@@ -14,8 +14,8 @@ public:
     // The game's 512 x 448 pixels become width x height; another size than before starts with empty buffers.
     void resize(unsigned width,unsigned height);
     // The picture at t between the step before (0) and `step` (1). Those before 1 leave the buffers that go from step to
-    // step (the bloom's trail) as they were.
-    void draw(Vulkan::CommandBuffer& cmd,const Step& step,float t=1);
+    // step (the bloom's trail) as they were, unless it is the step's `last`.
+    void draw(Vulkan::CommandBuffer& cmd,const Step& step,float t=1,bool last=false);
     // The buffer of the step's picture, as drawn by the last draw().
     const Vulkan::Image* picture() const {return picture_;}
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.

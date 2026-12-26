@@ -59,6 +59,11 @@ public:
     // the pushing thread should not wait for.
     void queue(std::function<void()> task) {if(thread_)thread_->pushTask(std::move(task));else task();}
     bool presentHeldAt(unsigned slot,std::chrono::steady_clock::time_point at,char kind='M') {return gpu_.presentHeldAt(slot,at,kind);}
+    // The new renderer (scene/scene_live.h): it records and submits holding `aside`, which a frame change of the device takes.
+    std::mutex& aside() {return aside_;}
+    void whilePausedAside(const std::function<void()>& fn) {drain();whilePaused(fn);}
+    Vulkan::Device& device() {return gpu_.device();}
+    bool presentAt(const Util::IntrusivePtr<Vulkan::Image>& picture,std::chrono::steady_clock::time_point at,char kind) {return gpu_.presentAt(picture,at,kind);}
     // The frame's work is submitted before the second renderers stand still for the device's frame change.
     void flip() {if(!attached())return;const auto hold=use();FrameProfile::Scope timed(frame_profile.flush);gpu_.awaitFrameChange();gpu_.endFrame();whileFollowersPaused([this]{gpu_.changeFrame();});}
     void keepState(unsigned slot) {const auto hold=use();gpu_.keepState(slot);}
@@ -112,7 +117,7 @@ private:
     GpuGsMirror* primary_=nullptr;std::vector<GpuGsMirror*> followers_; // attachShared's.
     // The renderer's calls on the caller's thread hold this after draining (use), and so does a pause's
     // submit on the GS thread, which may come between the two.
-    std::mutex use_;
+    std::mutex use_,aside_;
     std::unique_lock<std::mutex> use() {drain();return std::unique_lock<std::mutex>(use_);}
     GpuGsBackend gpu_;
     void startThread(GsCommandSink& cpu,unsigned thread_index);
