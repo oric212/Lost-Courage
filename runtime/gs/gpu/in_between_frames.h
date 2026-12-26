@@ -212,12 +212,11 @@ private:
     // (vif1SpareTransfer: run as they are, or left out).
     bool pairedToEnd() const;
     bool early_drawn_=false; // The thread's: the newer frame's picture was drawn early (finishEarly).
-    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 8 ms: the
+    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 5 ms: the
     // picture's processor work varies by a few ms from frame to frame with the same data, for no single cause, and a faster
-    // pipeline only moves the moment earlier. With 5 or 2 ms
-    // pictures came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
+    // pipeline only moves the moment earlier. With 3 ms pictures came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
     // BT2_EARLY_MARGIN_US=<microseconds> sets it (for comparisons).
-    UsualMoment early_moment_{std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):8000),UsualMoment::Rise::Gentle};
+    UsualMoment early_moment_{std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):5000),UsualMoment::Rise::Gentle};
     // drawBeforeMain: the frame asked for (the game's thread), its hold on the main renderer's thread and when it was opened.
     std::optional<Clock::time_point> before_main_;
     // Shared with the calls other threads make later (the presenter's, the main GS thread's), which may outlive this.
