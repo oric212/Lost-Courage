@@ -111,6 +111,8 @@ public:
     // iterations (backward branches) since the last VBLANK a field has elapsed (logical CPU time; busy-wait
     // loops and long computations such as decompression rely on it). Delivered only with interrupts enabled.
     static constexpr unsigned main_calls_per_field=100000,main_checkpoints_per_field=500000;
+    // A stream (a voice, the announcer, music) begins at the VBLANK after its request (startStreams).
+    bool streams_at_once=false;unsigned streams_asked=0,streams_started=0,stream_steps=0,streams_late=0;
     bool files_at_once=false;unsigned file_steps_without_field=0; // A file's wait takes no fields (fileWait).
     static constexpr unsigned file_steps_per_field=64;
     static constexpr unsigned frame_checkpoint_limit=400000000; // Loop iterations within one field once frames are presented.
@@ -139,6 +141,8 @@ public:
     bool handleInterruptSyscall(std::uint8_t*,std::uint32_t,R5900Context*);
     void deliverVblank(std::uint8_t*,R5900Context*);
     void fileWait(std::uint8_t* rdram,R5900Context* interrupted);
+    void startStreams(std::uint8_t* rdram,R5900Context* interrupted);
+    void returnCriStreams(const R5900Context* interrupted);
     std::uint64_t file_steps_field_=0;unsigned file_steps_=0;
     void advanceLogicalField();
     void runIntcHandlers(std::uint8_t*,R5900Context*,std::uint32_t,const char*);

@@ -33,6 +33,7 @@ public:
     // A stretch of PCM a playing player consumed: its source, the channel's gains (0..255, see above),
     // whether the player is a one-channel stream (speech), the sampling rate and where the data lies.
     struct Heard {std::uint32_t source=0;unsigned left=0,right=0;bool speech=false;std::uint32_t hertz=0,address=0,bytes=0;};
+    unsigned starts=0; // Players started (command 2 with 1).
     unsigned played_blocks=0,announced_bytes=0,commands_for_destroyed_players=0;
     // Sound output: each stretch heard. Data a stop only reports back is not heard and is not passed
     // on. `on_silenced` names a source whose player was destroyed.
@@ -108,7 +109,7 @@ public:
         // A start or stop still queued for a player destroyed meanwhile (a skipped film) has nothing to act on.
         if(!players_.count(player) && (!argument || destroyed_.count(player))) {++commands_for_destroyed_players;return;}
         auto& p=known(players_,player,"CRI play command for an unknown player");
-        if(argument && !p.playing) {p.playing=true;p.clock=initial_phase;}
+        if(argument && !p.playing) {++starts;p.playing=true;p.clock=initial_phase;}
         if(!argument) {
             p.playing=false;
             for(auto& [source,s]:sources_)if(s.buffer==p.buffers[0] || s.buffer==p.buffers[1])

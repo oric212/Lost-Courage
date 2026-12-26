@@ -930,7 +930,7 @@ int main(int argc, char** argv) {
                     try {
                         if (!in_between->finishEarly(display, crt, field, field_end, limit,
                                                      [&pair](bool shown, std::chrono::steady_clock::time_point at, std::chrono::steady_clock::time_point planned) {
-                                                         drop_log.inBetween(shown ? DropLog::InBetween::Shown : DropLog::InBetween::NotReady);
+                                                         inBetweenOutcome(shown ? DropLog::InBetween::Shown : DropLog::InBetween::NotReady);
                                                          if (shown) sixty_fps::early_shown = true;
                                                          std::lock_guard hold(pair.lock);
                                                          pair.in_between_done = true;pair.in_between_shown = shown;pair.at = at;pair.planned = planned;
@@ -1534,7 +1534,15 @@ int main(int argc, char** argv) {
             });
         }
         // The flight recorder's list of sounds: the effects and the files played as streams (ADXT_StartAfs: part, file).
-        if (pacer) {
+        // BT2_STREAMS_AT_ONCE=1 (on in a paced run, 0: off): a stream begins at once (EeRuntime::startStreams).
+        const char* at_once = std::getenv("BT2_STREAMS_AT_ONCE");
+        runtime.streams_at_once = !std::getenv("BT2_NET") && (at_once ? std::string_view(at_once) == "1" : bool(pacer));
+        static struct Streams {
+            const EeRuntime* of = nullptr;
+            ~Streams() {if (of && of->streams_started + of->streams_late) std::cerr << std::dec << "Streams begun at once: " << of->streams_started << " (" << of->stream_steps << " steps), " << of->streams_late << " not." << std::endl;}
+        } streams;
+        if (runtime.streams_at_once) streams.of = &runtime;
+        if (pacer || runtime.streams_at_once) {
             if (!runtime.on_sound_evidence) runtime.on_sound_evidence = [&runtime](std::string_view kind, std::uint32_t number, std::span<const std::uint8_t> data) {
                 if (kind != "sounds" || number != 0x40) return;
                 for (unsigned k = 1; k <= data[0] && k <= 15; ++k) {
@@ -1546,6 +1554,7 @@ int main(int argc, char** argv) {
             static auto& counted = runtime;
             stream_start = runtime.replaceFunction(0x2F7040, [](std::uint8_t* rdram, R5900Context* ctx, PS2Runtime* base) {
                 constexpr unsigned part1_first = 0x33B2; // FILE_PART1_FIRST: the game's own numbers run on from part 0 to part 1.
+                ++counted.streams_asked;
                 flight_recorder.asked({counted.vblank_deliveries, true, 0, unsigned(ctx->r[6].low) + (ctx->r[5].low ? part1_first : 0u)});
                 stream_start(rdram, ctx, base);
             });

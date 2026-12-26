@@ -226,6 +226,8 @@ At the user's settings the game's thread waits for the graphics about half of th
 | **5 ms (chosen)** | 19.0 ms | 0 |
 | 3 ms | 17.8 ms | 2 |
 
+**Voices** begin 27 ms after the game asks for them, not 111 to 127 (`EeRuntime::startStreams`; `BT2_STREAMS_AT_ONCE=0` turns it off; not online). CRI's library opened, read and started each file in steps of one field; it now takes them at once. The fight and its other sounds are unchanged.
+
 **Evenness.** A picture comes late when a scene suddenly gets heavier: up to 65% more drawing data, 4 to 6 ms more processor work. Two rules keep that from showing twice (`follow` in `usual_moment.h`, `evenAfterLate` in `gpu_window_presenter.cpp`; `BT2_EVEN_AFTER_LATE=0` turns both off):
 
 - the moment rises at once by what a picture was late, 1.5 ms at most;

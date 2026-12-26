@@ -85,6 +85,11 @@ void EeRuntime::nativeCriVblank(const R5900Context* interrupted) {
         native_cri_audio.on_silenced=[this](std::uint32_t source) {audio_mixer.drop(source);};
     }
     native_cri_audio.field(); // The IOP's player advances one field.
+    returnCriStreams(interrupted);
+    if(on_audio_field) {const auto pcm=audio_mixer.field([this](std::span<std::int32_t> mix){sound_sampler.render(mix);});on_audio_field(pcm);++audio_fields;}
+}
+
+void EeRuntime::returnCriStreams(const R5900Context* interrupted) {
     for(auto& c:native_cri_channels_) {
         if(!c.pending)continue;
         const auto channel=unsigned(&c-native_cri_channels_.data());
@@ -98,5 +103,4 @@ void EeRuntime::nativeCriVblank(const R5900Context* interrupted) {
         std::memcpy(memory_.data()+c.ee+stream_size-4,&counter,4);
         c.pending=false;++native_cri_returns;
     }
-    if(on_audio_field) {const auto pcm=audio_mixer.field([this](std::span<std::int32_t> mix){sound_sampler.render(mix);});on_audio_field(pcm);++audio_fields;}
 }

@@ -159,6 +159,22 @@ void EeRuntime::fileWait(std::uint8_t* rdram,R5900Context* interrupted) {
     runReadyThreads(rdram,interrupted);
 }
 
+// The game asked for a stream. The library opens the file, reads it, decodes the first part and starts the player, a step
+// at each VBLANK_START: 5 fields before a voice was heard. With `streams_at_once` it takes those steps now, without a
+// field passing, until the player starts.
+void EeRuntime::startStreams(std::uint8_t* rdram,R5900Context* interrupted) {
+    constexpr unsigned most=24;
+    const unsigned before=native_cri_audio.starts,asked=streams_asked;streams_asked=0;
+    if(!streams_at_once || !(intc_mask&4u))return;
+    unsigned n=0;
+    for(;n<most && native_cri_audio.starts-before<asked;++n) {
+        returnCriStreams(interrupted);
+        runIntcHandlers(rdram,interrupted,2,"VBLANK_START handler");
+        runReadyThreads(rdram,interrupted);
+    }
+    stream_steps+=n;if(native_cri_audio.starts-before>=asked)++streams_started;else ++streams_late;
+}
+
 void EeRuntime::deliverVblank(std::uint8_t* rdram,R5900Context* interrupted) {
     constexpr std::uint32_t cause=2;
     if(in_interrupt_ || current_thread_id!=1 || startup_scheduler_active || !(intc_mask&(1u<<cause)))
@@ -201,5 +217,6 @@ void EeRuntime::deliverVblank(std::uint8_t* rdram,R5900Context* interrupted) {
     nativePadVblank(rdram);       // Pad state for this field, before EE handlers run; live input is read after that wait.
     runIntcHandlers(rdram,interrupted,cause,"VBLANK_START handler");
     runReadyThreads(rdram,interrupted); // Woken threads above the interrupted one run on return.
+    if(streams_asked)startStreams(rdram,interrupted);
 }
 
