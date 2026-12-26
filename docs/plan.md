@@ -62,7 +62,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Struggle buttons: Square in beam struggles and clashes | `fighter_land.c`, the prompt in `hud_center.c` |
 | Saving without questions, and the memory card icon | `Mc_AutoSave` in `mc.c`, called by the menus' and the story's save screens; `SaveIcon_Draw` in `screen_fade.c` |
 | Story menus: hold up or down to scroll, faster with time, no wrapping | `story_select.c` |
-| Menus keep a button pressed while an entry still moves (the original loses it for 16 pictures), but not after a confirm; they act on it a picture sooner | `Pad_Keep`, `Pad_UpdateAfterVsync` in `pad.c`; fights read the controllers as before |
+| Menus keep a button pressed while an entry still moves (the original loses it for 16 pictures), but not after a confirm, nor when nothing was held for less than 3 pictures before it | `Pad_Keep` in `pad.c`; fights read the controllers as before |
 | Menu artwork moves evenly: placed to a sixteenth of a PS2 pixel, not to whole ones | `CORNER_XYZ` in `movie_draw.c` |
 | Scrolling artwork moves by parts of its pixels too; texts move with the panel they stand on | `Movie_ScrollClipRect` in `movie.c`, `Text_SetFraction` in `text.c` |
 | Looping menu animations without a repeated picture at each round | `MovieSprite_Step` in `movie_sprite.c` |
@@ -117,7 +117,6 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 | | Before | Now |
 | --- | --- | --- |
 | A second press within 16 pictures of the first | lost | taken |
-| From the press to the first changed picture | 5 pictures | 4 |
 | Standing still at new screens | 8, 17 and 6 pictures | none |
 | The main menu's background, pixels moved per picture (1280 wide) | 5, 7.5, 5, 5, 7.5 | 5.9, 5.9, 6.0, 6.0 |
 | The main menu's background stands still | one picture in 120 | never |
@@ -126,7 +125,11 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 - **And waiting for files:** CRI's library takes one step at each picture's end. With fast loading it takes them at once (`EeRuntime::fileWait`; `BT2_FILES_AT_ONCE=0` turns it off; not online).
 - **Scrolling artwork** stands still in 22% of the pictures in the Data Center (50% before), in 24% in the tournament menu (48%).
 - **Not the cause of stutters, measured:** the times pictures are presented (even to about 0.5 ms), HD textures read late (nearly all before the main menu, 30 ms at most). The title bar's flame and the talking mouths change every fourth picture by design.
-- **Tried and taken out:** menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
+- **Animations run at the original's speed** (six screens compared with the recompiled game). The title bar's flame, the icons, the eyes and the mouths are flip-books of a few drawings; they stay as they are (the user, 2026-12-26).
+- **Tried and taken out:**
+  - Menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
+  - Reading the buttons after the wait for the picture, one picture sooner. Windows look at the buttons before their menu does, so a press could count for both.
+- **One press counted twice** in the main menu when its contact broke for a picture: the second half was kept as a press of its own. Hence the 3 pictures. Held for a third of a second, a direction moves twice, as in the original.
 
 ## Story map and scenes at 60 fps
 

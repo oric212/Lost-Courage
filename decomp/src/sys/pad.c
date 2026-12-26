@@ -123,15 +123,13 @@ void Pad_Init(void) {
     PadVib_Update()
 
 #ifdef BT2_PC
-#define LATE_NONE 0
-#define LATE_USUAL 1
-#define LATE_SLOW 2
 #define KEEP_PICTURES 24 /* a press waits no longer than this */
+#define LOOSE_PICTURES 3 /* nothing was held for so long before a press that is kept */
 #define PAD_DIRECTIONS (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
 
-static s32 sPadLate; /* how the running menu reads the controllers */
-static s32 sPadIsFresh; /* read after the last wait for a picture */
 static s32 sPadPicture;
+static s32 sPadLoose[2]; /* pictures since a button was held */
+static s32 sPadIsClear[2]; /* this press followed such a rest: no thumb that rolls over the pad, no loose contact */
 static void *sPadMenu; /* the menu whose presses are kept */
 static s32 sPadKept[2];
 static s32 sPadKeptAt[2];
@@ -147,43 +145,30 @@ static void Pad_UpdateNowSlow(void) {
     PAD_UPDATE(REPEAT_FIRST_SLOW);
 }
 
-/*
- * PC: menus act on the buttons after they waited for the picture, a picture after they read them. So they are read again
- * after that wait, and not at the next picture's beginning.
- */
-static void Pad_UpdateLate(s32 late) {
-    sPadLate = late;
-    if (sPadIsFresh) {
-        sPadIsFresh = 0;
-    } else {
-        sPadPicture++;
-        if (late == LATE_SLOW) {
-            Pad_UpdateNowSlow();
-        } else {
-            Pad_UpdateNow();
+static void Pad_NotePicture(void) {
+    s32 i;
+
+    sPadPicture++;
+    for (i = 0; i < 2; i++) {
+        if (gPad[i].pressed != 0) {
+            sPadIsClear[i] = sPadLoose[i] >= LOOSE_PICTURES;
         }
+        sPadLoose[i] = gPad[i].now != 0 ? 0 : sPadLoose[i] + 1;
     }
 }
 
+/*
+ * At the picture's beginning and nowhere else: a menu's windows look at the buttons before the menu itself does. Read
+ * between the two, the press that opens a window also answers it.
+ */
 void Pad_Update(void) {
-    Pad_UpdateLate(LATE_USUAL);
+    Pad_UpdateNow();
+    Pad_NotePicture();
 }
 
 void Pad_UpdateSlow(void) {
-    Pad_UpdateLate(LATE_SLOW);
-}
-
-/* After the wait for a picture. Only for a menu, which asked for the buttons since the last one. */
-void Pad_UpdateAfterVsync(void) {
-    s32 late = sPadLate;
-
-    sPadIsFresh = 0;
-    sPadLate = LATE_NONE;
-    if (late != LATE_NONE) {
-        Pad_UpdateLate(late);
-        sPadLate = LATE_NONE;
-        sPadIsFresh = 1;
-    }
+    Pad_UpdateNowSlow();
+    Pad_NotePicture();
 }
 
 /*
@@ -202,7 +187,7 @@ void Pad_Keep(void *menu, s32 isTaking) {
     }
     for (i = 0; i < 2; i++) {
         if (!isTaking) {
-            if (sPadIsMove[i] && gPad[i].pressed != 0 && sPadTakenAt[i] != sPadPicture) {
+            if (sPadIsMove[i] && sPadIsClear[i] && gPad[i].pressed != 0 && sPadTakenAt[i] != sPadPicture) {
                 sPadKept[i] = gPad[i].pressed;
                 sPadKeptAt[i] = sPadPicture;
             }
