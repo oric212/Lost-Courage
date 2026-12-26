@@ -90,6 +90,7 @@ inline std::chrono::steady_clock::duration partnerReadyAfterFlip() {
     return recent[std::min(partner_count - 1, partner_count * 99 / 100)] + std::chrono::milliseconds(1);
 }
 unsigned fight_waits = 0;
+bool watching = false; // The last of them was a story scene's that the player only watches.
 bool counting = false;
 // Early pictures (with Low input lag; BT2_SIXTY_FPS_EARLY=0 turns them off): a fight frame's in-between picture and its
 // own go out from the end of the field its list was sent in, a field apart (InBetweenFrames::finishEarly), instead of
@@ -928,7 +929,7 @@ int main(int argc, char** argv) {
                     }
                     const unsigned crt = runtime.gs_crt_request[1];
                     try {
-                        if (!in_between->finishEarly(display, crt, field, field_end, limit,
+                        if (!in_between->finishEarly(display, crt, field, field_end, limit, sixty_fps::watching,
                                                      [&pair](bool shown, std::chrono::steady_clock::time_point at, std::chrono::steady_clock::time_point planned) {
                                                          inBetweenOutcome(shown ? DropLog::InBetween::Shown : DropLog::InBetween::NotReady);
                                                          if (shown) sixty_fps::early_shown = true;
@@ -1627,6 +1628,8 @@ int main(int argc, char** argv) {
                 // The waits of the fight's frame functions (EeRuntime::fight_step) and of the story's scenes, its map first
                 // (EeRuntime::scene_step): both get pictures in between. Other screens that wait the same way do not.
                 if (ee->scene_step && !ee->fight_step) ++sixty_fps::fight_waits;
+                // On the map the player steers: its small map is open then (gStory.windows.isMapOpen).
+                sixty_fps::watching = ee->scene_step && !ee->fight_step && !rdram[0x3B2A0F];
                 if (ee->fight_step) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee->vblank_deliveries;}
                 if (ee->fight_step && rerun_check::on()) rerun_check::fightWait(*ee, *context);
                 else if (ee->fight_step && run_ahead::requested()) run_ahead::fightWait(*ee); // probe/run_ahead.h

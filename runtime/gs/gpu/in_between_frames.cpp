@@ -302,13 +302,13 @@ void InBetweenFrames::hand() {
 }
 
 bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,unsigned crt_mode,unsigned field,Clock::time_point field_end,
-                                  Clock::duration limit,std::function<void(bool shown,Clock::time_point at,Clock::time_point planned)> then) {
+                                  Clock::duration limit,bool watching,std::function<void(bool shown,Clock::time_point at,Clock::time_point planned)> then) {
     if(!recording_.streamed || recording_.early)return false;
     hand(); // What came after the list in this field.
     recording_.early=true;
     const auto answer=recording_.answer;
     answer->asked(std::move(then),field_end+Clock::duration(early_moment_now_.load()));
-    thread_.pushTask([this,display,crt_mode,field,field_end,limit,answer] {
+    thread_.pushTask([this,display,crt_mode,field,field_end,limit,watching,answer] {
         {std::unique_lock<std::mutex> hold(lock_);if(failure_) {hold.unlock();main_hold_->open();return;}}
         try {
             early_drawn_=true;
@@ -342,6 +342,7 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
                 }
                 if(!picture_.first || after>limit)++early_late;
                 else {
+                    early_moment_().setMargin(watching?watchingMargin():playingMargin());
                     early_moment_().note(after);
                     static const bool follows=[] {const char* p=std::getenv("BT2_EVEN_AFTER_LATE");return !p || *p!='0';}();
                     if(const auto late=in_between_late.exchange(0);follows && late)early_moment_().follow(Clock::duration(late));

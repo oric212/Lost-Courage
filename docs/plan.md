@@ -223,7 +223,8 @@ At the user's settings the game's thread waits for the graphics about half of th
 | Margin | From the last controller reading to the picture | More than 2 ms off |
 | --- | --- | --- |
 | 8 ms | 22.2 ms | 0 |
-| **5 ms (chosen)** | 19.0 ms | 0 |
+| **7 ms (chosen)** | about 21 ms (not measured; the pictures wait 2 ms longer than with 5) | 0 to 2 in each of four other fights |
+| 5 ms | 19.0 ms | 0 |
 | 3 ms | 17.8 ms | 2 |
 
 **Voices** begin 27 ms after the game asks for them, not 111 to 127 (`EeRuntime::startStreams`; `BT2_STREAMS_AT_ONCE=0` turns it off; not online). CRI's library opened, read and started each file in steps of one field; it now takes them at once. The fight and its other sounds are unchanged.
@@ -244,7 +245,11 @@ A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the 
 
 **Scenes and fights have a moment each** (`early_moments_` in `in_between_frames.h`). A fight's list is ready about 2 ms after the field's end, a scene's 15 ms before it. With one moment for both, each fight began 10 ms too early and rose by half a millisecond a picture: 6 to 14 uneven pictures at the start of "Another Super Saiyan 4", now 3.
 
-**Memory for a fight is set aside while it loads** (`gpu_memory_reserve.cpp`), and only the fight's first frame waits for what is missing. Before, the load itself waited, 125 to 165 ms in a session of the user.
+**Scenes the player only watches wait longer:** 14 ms, not 7 (`watching`, `BT2_WATCHING_MARGIN_US`). Now and then one of their pictures takes the processor three times as long with the same data, up to 14 ms late; nobody feels the lag there. On the map, which the player steers (`isMapOpen`), it stays 7. In "Another Super Saiyan 4" no picture of the scene came late in two runs; what is left are the steps from 30 to 60 pictures a second.
+
+**Memory for a fight** (`gpu_memory_reserve.cpp`) takes about 200 ms to set aside. It is made while the game loads and kept for one to two minutes after a fight or scene, so the next one finds it ready. Given back after 5 seconds, it was made again before every fight, and the game stood still for it.
+
+**Tried without gain:** a core of their own for the two threads of the pictures in between (3 and 5 slow pictures on the map without, 14 and 4 with). Most of a picture's time (5 of 9 ms) is its GS thread, whose work is spread thin: no single step to cut.
 
 ## Steps
 

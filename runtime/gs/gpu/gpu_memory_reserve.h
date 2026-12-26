@@ -7,7 +7,7 @@
 // granite_memory_reserve.patch), while the load goes on; the fight's first frame waits for what is left (up to
 // load_wait_seconds: without the wait its first frames still grew 17 blocks). Waiting at the load itself stopped the
 // sound and the picture for 125 to 165 ms each time (the user's session, 2026-12-26). A spare taken mid-fight is made again at once. The reserve is held
-// through the menus' loads (made once, not at each) until a fight has been: five seconds after its last frame and load
+// through the menus' loads (made once, not at each) until a fight has been: a minute or two after its last frame and load
 // the free blocks are given back to the driver (the user, 2026-12-15: reserve ahead of the fight, free at its end).
 // Before a session's first fight nothing is learnt: the blocks the user's 7 recorded fights used at most (16x, HD, 60 fps)
 // are the start, scaled to the super-sampling; the reserve aims at about 6 GB of video memory in use (the user), never
@@ -30,7 +30,9 @@ public:
     void expectTextures(std::uint64_t budget_bytes);
     // At each flip (the game's thread): whether the frame was a fight frame, and whether the game waited for a load.
     void flip(bool fight,bool loading);
-    static constexpr unsigned end_flips=150; // Flips without a fight frame or a load that end a fight (5 s).
+    // Flips without a fight frame or a load after which the blocks are given back: one to two minutes. With 5 s they were
+    // given back during a story's cutscene or between two fights and made again right before the next: 200 ms of standstill.
+    static constexpr unsigned end_flips=3600;
     static constexpr double load_wait_seconds=0.25;
 
 private:

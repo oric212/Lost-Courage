@@ -77,7 +77,7 @@ public:
     // after the planned moment. False, starting nothing, when the recording was not drawn as it came. The flip's job
     // then draws no picture of its own.
     using Clock=std::chrono::steady_clock;
-    bool finishEarly(const std::array<std::uint64_t,15>& display,unsigned crt_mode,unsigned field,Clock::time_point field_end,Clock::duration limit,
+    bool finishEarly(const std::array<std::uint64_t,15>& display,unsigned crt_mode,unsigned field,Clock::time_point field_end,Clock::duration limit,bool watching,
                      std::function<void(bool shown,Clock::time_point at,Clock::time_point planned)> then);
     // The next frame's in-between picture first on the graphics card: from its list on, the main renderer's input waits
     // until that picture's copy to the window is with the card, or no picture can come of it, or the main picture needs
@@ -212,16 +212,20 @@ private:
     // (vif1SpareTransfer: run as they are, or left out).
     bool pairedToEnd() const;
     bool early_drawn_=false; // The thread's: the newer frame's picture was drawn early (finishEarly).
-    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 5 ms: the
+    // When early pictures were drawn after their field's end. Its margin over the recent 99th percentile is 7 ms: the
     // picture's processor work varies by a few ms from frame to frame with the same data, for no single cause, and a faster
-    // pipeline only moves the moment earlier. With 3 ms pictures came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
+    // pipeline only moves the moment earlier. With 5 ms a few pictures a minute came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
     // BT2_EARLY_MARGIN_US=<microseconds> sets it (for comparisons).
     // Two of them: a fight's list comes after its field's end (run-ahead: the logic runs behind the controllers' reading), a
     // scene's or the map's about 15 ms before it. With one for both, each fight began at the scene's moment, 10 ms too
     // early, and its first 20 pictures were uneven while it rose (2026-12-26).
     UsualMoment early_moments_[2]={earlyMoment(),earlyMoment()};unsigned early_kind_=0;
     UsualMoment& early_moment_() {return early_moments_[early_kind_];}
-    static UsualMoment earlyMoment() {return UsualMoment(std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):5000),UsualMoment::Rise::Gentle);}
+    // A scene the player only watches (finishEarly's `watching`) waits longer: nobody feels its lag, and now and then the
+    // processor needs three times as long for one of its pictures, 14 ms late at worst (2026-12-26). BT2_WATCHING_MARGIN_US.
+    static Clock::duration watchingMargin() {static const int us=std::getenv("BT2_WATCHING_MARGIN_US")?std::atoi(std::getenv("BT2_WATCHING_MARGIN_US")):14000;return std::chrono::microseconds(us);}
+    static Clock::duration playingMargin() {static const int us=std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):7000;return std::chrono::microseconds(us);}
+    static UsualMoment earlyMoment() {return UsualMoment(playingMargin(),UsualMoment::Rise::Gentle);}
     // drawBeforeMain: the frame asked for (the game's thread), its hold on the main renderer's thread and when it was opened.
     std::optional<Clock::time_point> before_main_;
     // Shared with the calls other threads make later (the presenter's, the main GS thread's), which may outlive this.
