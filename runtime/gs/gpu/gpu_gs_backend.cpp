@@ -128,8 +128,8 @@ GpuGsBackend::~GpuGsBackend() {
 }
 
 void GpuGsBackend::init(unsigned super_sampling) {
-    if(super_sampling!=1 && super_sampling!=2 && super_sampling!=4 && super_sampling!=8 && super_sampling!=16)
-        throw std::runtime_error("GPU GS: super-sampling must be 1, 2, 4, 8 or 16");
+    if(super_sampling!=1 && super_sampling!=2 && super_sampling!=4 && super_sampling!=8 && super_sampling!=16 && super_sampling!=32)
+        throw std::runtime_error("GPU GS: super-sampling must be 1, 2, 4, 8, 16 or 32");
     if(!Vulkan::Context::init_loader(nullptr))throw std::runtime_error("GPU GS: Vulkan loader unavailable");
     auto state=std::make_unique<State>();
     // 0: the game's thread and the GS thread, one at a time; 1: the second renderer's (gpu_gs_mirror.h); 2: the

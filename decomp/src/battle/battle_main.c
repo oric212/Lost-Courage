@@ -7,6 +7,7 @@
 #include "battle/com.h"
 #include "game/game_work.h"
 #ifdef BT2_PC
+#include "gfx/look.h"
 #include "gfx/sprite.h"
 #endif
 #include "game/save_data.h"
@@ -672,6 +673,9 @@ s32 Battle_Draw(void) {
     BtlScene_Draw(1);
     Packet_Send();
     PostFx_DrawViews();
+#ifdef BT2_PC
+    Look_Draw();
+#endif
     if (BattleState_Next()) {
         return 1;
     }
@@ -711,6 +715,9 @@ s32 Battle_DrawSplit(void) {
     Packet_Send();
     PostFx_DrawViews();
     GsReg_SetScissor(0, 0x1FF, 0, 0x1BF);
+#ifdef BT2_PC
+    Look_Draw();
+#endif
     if (BattleState_Next()) {
         return 1;
     }

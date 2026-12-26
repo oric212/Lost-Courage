@@ -80,7 +80,11 @@ struct Record {
              "// One a line: shader hash, specialization constants in use (user, internal), robustness, subgroup control,\n"
              "// full group, minimum and maximum size (log2), size tag, then the constants' values. Numbers only.\n"
              "R\"(\n";
-        for(const auto& l:all)out<<l<<"\n";
+        std::size_t written=0;
+        for(const auto& l:all) {
+            if(written && written%200==0)out<<")\"\nR\"(\n"; // MSVC takes at most 16,380 bytes in one string, and joins several.
+            out<<l<<"\n";++written;
+        }
         out<<")\"\n";
         std::fprintf(stderr,"Pipelines recorded: %zu new, %zu in %s\n",all.size()-before,all.size(),path.c_str());
     }

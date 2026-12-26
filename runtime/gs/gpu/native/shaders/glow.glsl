@@ -5,14 +5,17 @@
 // the sample, as the renderer interpolates them), the blend. GS memory as paraLLEl-GS holds it: per 32-bit word the resolved value, the super-sample reference one plane
 // on, sample s at plane s + 2; a pixel keeps samples only where they differ and is resolved as the renderer does.
 layout(local_size_x = 8, local_size_y = 8) in;
-// Samples per pixel, 4 or 16, a constant: the loops over samples unroll and the samples stay in registers.
+// Samples per pixel, 4, 16 or 32, a constant: the loops over samples unroll and the samples stay in registers.
 layout(constant_id = 0) const uint SAMPLES = 16u;
+#include "sample_grid.glsl"
 // What the run needs besides, a constant so the others do not carry it (it cost them a tenth): 1 smoke, 2 replacements'
 // colours, 4 a frame mask that splits a colour or sums that wrap instead of stopping at 255.
 layout(constant_id = 1) const uint FEATURES = 7u;
 const bool SMOKE = (FEATURES & 1u) != 0u, RECOLOUR = (FEATURES & 2u) != 0u, GENERAL = (FEATURES & 4u) != 0u;
-// Samples shaded together: at 16x a 2 x 2 quarter of the pixel (samples 4g to 4g + 3), at 4x each sample.
-const uint GROUP = SAMPLES == 16u ? 4u : 1u;
+// Samples shaded together (4g to 4g + 3): at 16x a quarter of the pixel, at 32x an eighth (half a pixel wide, a quarter
+// high); at 4x each sample alone. And their middle, from the first of them, in 1/16 pixels.
+const uint GROUP = SAMPLES == 4u ? 1u : 4u;
+const vec2 GROUP_MIDDLE = SAMPLES == 4u ? vec2(0.0) : (SAMPLES == 32u ? vec2(3.0, 1.0) : vec2(2.0));
 
 layout(set = 0, binding = 0, std430) buffer GSMemory { uint words[]; };
 
@@ -133,13 +136,6 @@ uint word_at(uint block, uint width, uvec2 p, uint block_xor)
 	return (block * 64u + ((p.y >> 5u) * width + (p.x >> 6u)) * 2048u + b * 64u + pixel) & 0xFFFFFu;
 }
 
-// Sample s's place in the pixel as the renderer lays it out (bits 0 and 2 are y, bits 1 and 3 are x), in 1/16 pixels.
-ivec2 sample_offset(uint s, uint side)
-{
-	uint x = ((s >> 1u) & 1u) | ((s >> 2u) & 2u), y = (s & 1u) | ((s >> 1u) & 2u);
-	return ivec2(x, y) * int(16u / side);
-}
-
 // The edge from a to b at p, positive inside for a counter-clockwise triangle. Evaluated with its ends in one order
 // whichever way round it is asked for, then signed: two triangles sharing an edge get exactly opposite values, so the
 // tie rule gives a sample on it to one of them.
@@ -190,7 +186,6 @@ void main()
 		return;
 	uvec2 p = pass.area.xy + local;
 	uint plane = pass.memory.x;
-	const uint side = SAMPLES == 4u ? 2u : 4u;
 
 	uint ci = word_at(pass.buffers.x, pass.buffers.y, p, 0u);
 	uint zi = word_at(pass.buffers.z, pass.buffers.w, p, 0x18u);
@@ -211,7 +206,7 @@ void main()
 	bool loaded = false, changed = false;
 
 	ivec2 base = ivec2(p) * 16;
-	int reach = 16 - int(16u / side); // The last sample's offset in the pixel, in 1/16 pixels.
+	int reach = 16 - int(16u / GRID); // The last sample's offset in the pixel, in 1/16 pixels.
 	ivec2 tile_lo = ivec2(pass.area.xy + gl_WorkGroupID.xy * 8u), tile_hi = tile_lo + 7;
 	for (uint n = pass.run.x; n < pass.run.x + pass.run.y; n++)
 	{
@@ -234,7 +229,7 @@ void main()
 		bool inside = all(greaterThan(triangles[n].low + along, vec4(margin)));
 
 		// The pixel's covered samples.
-		uint covered = (1u << SAMPLES) - 1u;
+		uint covered = ALL_SAMPLES;
 		if (!inside)
 		{
 			// The outline's edges: a triangle's three, or a parallelogram's four (the renderer's: its fourth corner opposite
@@ -248,7 +243,7 @@ void main()
 			covered = 0u;
 			[[unroll]] for (uint s = 0u; s < SAMPLES; s++)
 			{
-				ivec2 q = base + sample_offset(s, side);
+				ivec2 q = base + sample_offset(s);
 				bool in_all = true;
 				[[unroll]] for (int k = 0; k < 4; k++)
 				{
@@ -268,7 +263,7 @@ void main()
 		Slot slot = pass.slots[slot_index];
 		bool minus_destination = (flags & FLAG_MINUS_DESTINATION) != 0u;
 		uint mask = triangles[n].info.z;
-		// The colour is shaded per sample at 4x and per quarter of the pixel at 16x (below), as the renderer interpolates
+		// The colour is shaded per sample at 4x and per group of samples above (GROUP), as the renderer interpolates
 		// these triangles' attributes per sample: shaded once per pixel, everything the pass draws (clouds, a dashing
 		// fighter's afterimages, glows, the water's shimmer) came out in game-pixel blocks at 16x; per quarter it costs a
 		// third less than per sample (fewer texture reads: 0.80 to 0.54 ms a call in fight 1, 2026-12-20) and the user
@@ -276,7 +271,7 @@ void main()
 		// centres them: their samples' average at the pixel. (The renderer shades once per pixel what it takes for flat
 		// 2D art, equal depths without perspective, unless its depth lies among the render pass's 3D; the runs this pass
 		// takes are drawn among the scene's 3D.)
-		vec2 shift = (flags & FLAG_PER_SAMPLE) != 0u ? vec2(float(16u / side) * float(side - 1u) * 0.5) : vec2(0.0);
+		vec2 shift = (flags & FLAG_PER_SAMPLE) != 0u ? vec2(float(16u / GRID) * float(GRID - 1u) * 0.5) : vec2(0.0);
 		bool z_test = (flags & FLAG_ZTEST) != 0u, z_greater = (flags & FLAG_ZGREATER) != 0u;
 		vec2 first = from_box * 16.0;
 		vec4 place = triangles[n].place, place_x = triangles[n].place_x, place_y = triangles[n].place_y;
@@ -313,7 +308,7 @@ void main()
 				passed = 0u;
 				[[unroll]] for (uint s = 0u; s < SAMPLES; s++)
 				{
-					vec2 o = vec2(sample_offset(s, side));
+					vec2 o = vec2(sample_offset(s));
 					uint z = uint(clamp(floor(z0 + zx * o.x + zy * o.y), 0.0, float(z_mask)));
 					if (z_greater ? z > depth[s] : z >= depth[s])
 						passed |= 1u << s;
@@ -337,16 +332,14 @@ void main()
 			vertex_y = triangles[n].colour_y;
 			vertex += vertex_x * first.x + vertex_y * first.y + 0.5;
 		}
-		// Shaded once per group of GROUP samples (at 16x a quarter of the pixel, at its four samples' centre), blended
+		// Shaded once per group of GROUP samples (at their middle), blended
 		// per sample.
 		[[unroll]] for (uint g = 0u; g < SAMPLES / GROUP; g++)
 		{
 			uint bits = (passed >> (g * GROUP)) & ((1u << GROUP) - 1u);
 			if (bits == 0u)
 				continue;
-			// A quarter's samples sit 4 apart in 1/16 pixels from (8, 8) times its x (bit 1 of g) and y (bit 0).
-			vec2 at = (GROUP == 1u ? vec2(sample_offset(g, side)) :
-			           vec2(8.0 * float(g >> 1u) + 2.0, 8.0 * float(g & 1u) + 2.0)) - shift;
+			vec2 at = vec2(sample_offset(g * GROUP)) + GROUP_MIDDLE - shift;
 			vec4 tint = gouraud ? floor(vertex + vertex_x * at.x + vertex_y * at.y) : vertex;
 			vec3 stq = place.yzw + place_x.yzw * at.x + place_y.yzw * at.y;
 			vec2 texels = (flags & FLAG_PERSPECTIVE) != 0u ? stq.xy / stq.z : stq.xy;
@@ -407,7 +400,7 @@ void main()
 				{
 					// Depths fall as one over the distance (the game's: 3.26 million over it, less 49): how much farther
 					// the scene is than the puff, in parts of the puff's distance, times the fade.
-					vec2 o = vec2(sample_offset(s, side));
+					vec2 o = vec2(sample_offset(s));
 					float z = z0 + zx * o.x + zy * o.y + 49.0;
 					float behind = clamp((z / (float(depth[s]) + 49.0) - 1.0) * fade, 0.0, 1.0);
 					weight *= behind * behind * (3.0 - 2.0 * behind);

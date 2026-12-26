@@ -9,6 +9,7 @@
 // result is the renderer's exactly.
 #include "gs/gpu/native/native_pass.h"
 #include "gs/gpu/native/native_passes.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/ink_edges_resolve_spv.h"
 #include "gs/gpu/native/shaders/ink_edges_spv.h"
 #include <algorithm>
@@ -59,7 +60,7 @@ std::uint32_t blendFields(std::uint32_t mode,std::uint32_t fix) {
 // no antialiasing, fog, alpha or destination alpha test.
 // Its programs (also made when the passes start: gpu/pipeline_warmup.h).
 void inkEdgesPrepare(Vulkan::Device& device) {
-    nativeComputeProgram(device,ink_edges_spv,2,0,1);nativeComputeProgram(device,ink_edges_resolve_spv,2,sizeof(ResolvePush),0,0,1);
+    nativeComputeProgram(device,ink_edges_spv,2,0,1,0,1);nativeComputeProgram(device,ink_edges_resolve_spv,2,sizeof(ResolvePush),0,0,1);
 }
 
 InkOutline inkOutline() {
@@ -88,8 +89,7 @@ bool inkEdges(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
     if(rp.num_instances!=1 || rp.num_textures!=1 || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None
        || !rp.num_primitives || rp.num_primitives>maxSprites)return false;
-    // Samples on a square grid, 1, 4 or 16 (the resolve extends edges down its columns).
-    if(pass.sampling_rate_x_log2!=pass.sampling_rate_y_log2)return false;
+    if(!nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2))return false;
     const auto& inst=rp.instances[0];
     const auto& frame=inst.fb.frame.desc;
     if(frame.PSM!=PSMCT16 || inst.z_sensitive || inst.z_write)return false;
@@ -193,7 +193,7 @@ bool inkEdges(const NativeRenderPass& pass,NativeContext& context) {
     uniforms.area[0]=std::uint32_t(area.x0);uniforms.area[1]=std::uint32_t(area.y0);uniforms.area[2]=width;uniforms.area[3]=height;
     uniforms.buffers[0]=frame.FBP*32u;uniforms.buffers[1]=frame.FBW;uniforms.buffers[2]=tex0.TBP0;uniforms.buffers[3]=tex0.TBW;
     uniforms.texture[0]=std::uint32_t(tex_w-1);uniforms.texture[1]=std::uint32_t(tex_h-1);uniforms.texture[2]=tex0.CBP;uniforms.texture[3]=count;
-    uniforms.memory[0]=plane_words;uniforms.memory[1]=samples;uniforms.memory[2]=reference;
+    uniforms.memory[0]=plane_words;uniforms.memory[2]=reference;
     // Above 1x: Continuous and Fine also find edges up and down (shaders/ink_edges.comp); Fine compares the ids half a
     // game pixel apart, a thin edge that the resolve does not extend down to the game pixel's edge, because ink-band
     // puts it into the frame per sample in place of the game's copies.
@@ -203,11 +203,13 @@ bool inkEdges(const NativeRenderPass& pass,NativeContext& context) {
     const ResolvePush push{{std::uint32_t(area.x0),std::uint32_t(area.y0)},{width,height},frame.FBP*32u,frame.FBW,
                            plane_words*2u,reference,fine?0u:1u};
 
-    auto* edges=nativeComputeProgram(context.device,ink_edges_spv,2,0,1);
+    auto* edges=nativeComputeProgram(context.device,ink_edges_spv,2,0,1,0,1);
     auto* resolve=nativeComputeProgram(context.device,ink_edges_resolve_spv,2,sizeof push,0,0,1); // As inkEdgesPrepare.
     const auto& scratch=context.scratch(VkDeviceSize(width)*height*samples*4u);
     gs.record_native_work([&](Vulkan::CommandBuffer& cmd) {
         cmd.set_program(edges);
+        cmd.set_specialization_constant_mask(1);
+        cmd.set_specialization_constant(0,samples); // Its samples a constant.
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
         cmd.set_storage_buffer(0,1,scratch);
         *static_cast<Uniforms*>(cmd.allocate_constant_data(0,2,sizeof uniforms))=uniforms;

@@ -26,6 +26,12 @@ void TextureColours::finish() {
     }
 }
 
+std::optional<std::uint8_t> TextureColours::flatAlpha(float opaque) const {
+    const float alpha=std::round(cover[0]*opaque);
+    for(const float c:cover)if(c>=1 || std::abs(c*opaque-alpha)>0.05f)return std::nullopt;
+    return std::uint8_t(alpha);
+}
+
 std::optional<float> TextureColours::distance(const TextureColours& a,const TextureColours& b) {
     constexpr float covered=1.0f/16; // A cell almost all transparent says little about its colour.
     float sum=0;unsigned n=0;

@@ -1,4 +1,5 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
 // Native pass "fighters" (runtime/gs/gpu/native/fighters.cpp): the fighters' textured triangles rasterized in compute
 // into paraLLEl-GS's samples. A fighter's piece is two layers at the same positions: an opaque base ((Cs - Cd) x FIX /
 // 128 + Cd with FIX 0x80: the source), depth-tested greater or equal with depth writes, and its cel shading subtracted
@@ -9,8 +10,9 @@
 // super-sample reference one plane on, sample s at plane s + 2; a pixel keeps samples only where they differ, the
 // colour resolved in the renderer's order of sums, the depth to its smallest sample under the word's top byte.
 layout(local_size_x = 8, local_size_y = 8) in;
-// Samples per pixel, 1, 4 or 16: the loops over samples unroll and the samples stay in registers.
+// Samples per pixel, 1, 4, 16 or 32: the loops over samples unroll and the samples stay in registers.
 layout(constant_id = 0) const uint SAMPLES = 16u;
+#include "sample_grid.glsl"
 
 layout(set = 0, binding = 0, std430) buffer GSMemory { uint words[]; };
 
@@ -104,13 +106,6 @@ uint word_at(uint block, uint width, uvec2 p, uint block_xor)
 	return (block * 64u + ((p.y >> 5u) * width + (p.x >> 6u)) * 2048u + b * 64u + pixel) & 0xFFFFFu;
 }
 
-// Sample s's place in the pixel as the renderer lays it out (bits 0 and 2 are y, bits 1 and 3 are x), in 1/16 pixels.
-ivec2 sample_offset(uint s, uint side)
-{
-	uint x = ((s >> 1u) & 1u) | ((s >> 2u) & 2u), y = (s & 1u) | ((s >> 1u) & 2u);
-	return ivec2(x, y) * int(16u / side);
-}
-
 // The edge from a to b at p, positive inside once the triangle's vertices are ordered (main); evaluated with its ends
 // in one order whichever way round it is asked for, so two triangles sharing an edge get exactly opposite values.
 float edge(ivec2 a, ivec2 b, ivec2 p)
@@ -147,7 +142,6 @@ void main()
 	uvec2 p = pass.area.xy + local;
 	uint plane = pass.memory.x;
 	bool reference = pass.memory.y != 0u && SAMPLES > 1u;
-	const uint side = SAMPLES == 16u ? 4u : (SAMPLES == 4u ? 2u : 1u);
 
 	uint ci = word_at(pass.buffers.x, pass.buffers.y, p, 0u);
 	uint zi = word_at(pass.buffers.z, pass.buffers.w, p, 0x18u);
@@ -157,7 +151,7 @@ void main()
 	bool loaded = false, colour_changed = false, depth_changed = false;
 
 	ivec2 base = ivec2(p) * 16;
-	int reach = 16 - int(16u / side);
+	int reach = 16 - int(16u / GRID);
 
 	uint tile = gl_WorkGroupID.y * pass.memory.z + gl_WorkGroupID.x;
 	uint first = lists[pass.memory.w + 2u * tile], count = inside_area ? lists[pass.memory.w + 2u * tile + 1u] : 0u;
@@ -205,13 +199,13 @@ void main()
 		if (outside)
 			continue;
 
-		uint covered = (1u << SAMPLES) - 1u;
+		uint covered = ALL_SAMPLES;
 		if (!whole)
 		{
 			covered = 0u;
 			for (uint s = 0u; s < SAMPLES; s++)
 			{
-				ivec2 q = base + sample_offset(s, side);
+				ivec2 q = base + sample_offset(s);
 				bool in_all = true;
 				for (int k = 0; k < 3; k++)
 				{
@@ -252,7 +246,7 @@ void main()
 		{
 			if ((covered & (1u << s)) == 0u)
 				continue;
-			vec2 o = vec2(sample_offset(s, side));
+			vec2 o = vec2(sample_offset(s));
 			uint z = uint(clamp(zs.x + roundEven(z0 + zx * o.x + zy * o.y), 0.0, 16777215.0));
 			if (greater ? z <= depth[s] : z < depth[s])
 				continue;
@@ -275,7 +269,7 @@ void main()
 		{
 			if ((passed & (1u << s)) == 0u)
 				continue;
-			vec2 at = vec2(sample_offset(s, side));
+			vec2 at = vec2(sample_offset(s));
 			vec3 w = w0 + wx * at.x + wy * at.y;
 			vec4 vertex = (flags & FLAG_GOURAUD) != 0u ?
 			              floor(channels(colours.x) * w.x + channels(colours.y) * w.y + channels(colours.z) * w.z + 0.5) :

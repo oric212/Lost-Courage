@@ -2,9 +2,10 @@
 // that it draws a bloom, how strong and with how much of the last picture's glow; with PcSettings.isBloomNative it sends
 // one sprite that carries this in its colour, in place of the forty that make it on the PS2: three smaller copies, ten
 // blurs, the trail and the way back. paraLLEl-GS shaded all of them at every sample and made a texture of each step.
-// Here six dispatches do it (shaders/bloom.comp). With super-sampling of 4 or 16 samples only; else the C sends the
-// game's own sprites.
+// Here six dispatches do it (shaders/bloom.comp). With super-sampling only; else the C sends the game's own
+// sprites.
 #include "gs/gpu/native/native_pass.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/bloom_spv.h"
 
 namespace {
@@ -26,8 +27,7 @@ bool bloomDraw(const RegisterState& registers) {
 
 bool bloom(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    const auto rate=pass.sampling_rate_x_log2;
-    if(rate!=pass.sampling_rate_y_log2 || rate<1 || rate>2 || !pass.super_sample_reference)return false;
+    if(!pass.sampling_rate_x_log2 || !nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2) || !pass.super_sample_reference)return false;
     if(rp.num_instances!=1 || rp.num_primitives!=1 || rp.num_textures!=0)return false;
     const auto& prim=pass.primitives[0];
     const auto& frame=rp.instances[0].fb.frame.desc;
@@ -47,7 +47,7 @@ bool bloom(const NativeRenderPass& pass,NativeContext& context) {
         cmd.set_storage_buffer(0,1,pictures);
         cmd.push_constants(&push,0,sizeof push);
         cmd.set_specialization_constant_mask(3);
-        cmd.set_specialization_constant(0,1u<<(2*rate));
+        cmd.set_specialization_constant(0,1u<<(pass.sampling_rate_x_log2+pass.sampling_rate_y_log2));
         constexpr std::uint32_t groups[6][2]={{16,16},{8,8},{8,8},{16,16},{32,32},{64,56}};
         for(std::uint32_t step=0;step<6;++step) {
             if(step)cmd.barrier(VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,

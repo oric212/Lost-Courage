@@ -97,8 +97,17 @@ uint shade(uvec4 state, uint texel, uint fb, inout bool written)
 	return (packed & ~mask) | (fb & mask);
 }
 
-// Stores a written pixel: its samples kept only where they differ, resolved in the renderer's order of sums.
-void store_samples(uint ci, uint plane, bool reference, uint colour[SAMPLES])
+// Which of a pixel's samples are its own, from its reference word: all of each, or the lower 24 bits (a 24-bit depth buffer
+// written as colour: BT2 keeps the fighters' material numbers in its top byte), or none (the resolved value).
+uint sampled_bits(uint reference)
+{
+	return reference == ~0u ? ~0u : ((reference & 0xFFFFFFu) == 0xFFFFFFu ? 0xFFFFFFu : 0u);
+}
+
+// Stores a written pixel: its samples kept only where they differ, resolved in the renderer's order of sums. Without
+// `lower_changed` (no sample's lower 24 bits differ from what was loaded) the resolved value keeps its lower 24 bits: they
+// may be a depth, whose bytes must not be averaged.
+void store_samples(uint ci, uint plane, bool reference, bool lower_changed, uint colour[SAMPLES])
 {
 	bool differ = false;
 	for (uint s = 1u; s < SAMPLES; s++)
@@ -125,6 +134,12 @@ void store_samples(uint ci, uint plane, bool reference, uint colour[SAMPLES])
 		for (uint s = 0u; s < SAMPLES; s++)
 			sum[s] = next[s];
 	}
-	words[ci] = packUnorm4x8(sum[0] / float(SAMPLES));
+	uint resolved = packUnorm4x8(sum[0] / float(SAMPLES));
+	words[ci] = lower_changed ? resolved : (resolved & 0xFF000000u) | (words[ci] & 0xFFFFFFu);
 	words[ci + plane] = ~0u;
+}
+
+void store_samples(uint ci, uint plane, bool reference, uint colour[SAMPLES])
+{
+	store_samples(ci, plane, reference, true, colour);
 }

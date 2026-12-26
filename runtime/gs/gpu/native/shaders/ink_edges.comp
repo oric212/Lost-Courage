@@ -1,4 +1,5 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
 // Native pass "ink-edges", step 1 (runtime/gs/gpu/native/ink_edges.cpp): the render pass that makes the ink outline's
 // edge buffer, applied per pixel and sample in the order the GS draws it. Its draws ("layers") are sprites into a
 // PSMCT16 buffer, flat or textured with the material ids (a T8H texture) through a PSMCT32 palette at a whole-texel
@@ -7,6 +8,9 @@
 // away in samples. The result per sample goes to the scratch buffer (step 2 writes GS memory). Where the ids are the same
 // all around a pixel, which is nearly everywhere, its samples are too: one is computed and marked with SAME.
 layout(local_size_x = 8, local_size_y = 8) in;
+// Samples per pixel, 1, 4, 16 or 32.
+layout(constant_id = 0) const uint SAMPLES = 16u;
+#include "sample_grid.glsl"
 
 layout(set = 0, binding = 0, std430) readonly buffer GSMemory { uint words[]; };
 layout(set = 0, binding = 1, std430) writeonly buffer Scratch { uint results[]; };
@@ -23,7 +27,7 @@ layout(set = 0, binding = 2, std140) uniform Pass
 	uvec4 area;    // Origin x, y and size of the pixels written.
 	uvec4 buffers; // The 16-bit buffer's block and width; the ids' block and width (64-word blocks, 64-pixel units).
 	uvec4 texture; // Texture width - 1, height - 1, palette block, number of layers.
-	uvec4 memory;  // Words per plane of GS memory, samples per pixel, reference planes (non-zero: present), flags
+	uvec4 memory;  // Words per plane of GS memory, (unused), reference planes (non-zero: present), flags
 	               // (1: edges up and down too, 2: the ids half a game pixel apart; above 1x).
 	Layer layers[8];
 } pass;
@@ -70,7 +74,7 @@ uint pack16(uint c)
 uint id_at(uvec2 p, uint s)
 {
 	uint i = ct32_word(pass.buffers.z, pass.buffers.w, p);
-	bool samples = pass.memory.y > 1u && pass.memory.z != 0u && (words[i + pass.memory.x] >> 24u) == 0xFFu;
+	bool samples = SAMPLES > 1u && pass.memory.z != 0u && (words[i + pass.memory.x] >> 24u) == 0xFFu;
 	return (samples ? words[i + (s + 2u) * pass.memory.x] : words[i]) >> 24u;
 }
 
@@ -87,14 +91,12 @@ int blend_input(uint mode, int source, int destination)
 }
 
 // A layer's texel for the sample at `at` (in samples): the id through the palette, as DECAL with the vertex colour's
-// alpha unless TCC. Samples lie on a side x side grid (x: bits 1 and 3 of the index, y: bits 0 and 2); at 1x the
-// sample is the pixel.
-uint texel_colour(ivec2 at, uint side, uint s, uint flags, uint vertex)
+// alpha unless TCC. The places read are whole, half or quarter game pixels from a sample's, so they hold samples.
+uint texel_colour(ivec2 at, uint flags, uint vertex)
 {
-	ivec2 inside = at & ivec2(int(side) - 1);
-	uint neighbour = uint(inside.y & 1) | (uint(inside.x & 1) << 1u) | (uint(inside.y >> 1) << 2u) | (uint(inside.x >> 1) << 3u);
-	uvec2 texel = uvec2(at >> int(findLSB(side))) & pass.texture.xy;
-	uint t = palette(id_at(texel, side == 1u ? s : neighbour));
+	uvec2 inside = uvec2(at) & (GRID - 1u);
+	uvec2 texel = uvec2(at >> findLSB(GRID)) & pass.texture.xy;
+	uint t = palette(id_at(texel, sample_at(inside)));
 	return (t & 0xFFFFFFu) | (((flags & FLAG_TCC) != 0u ? t : vertex) & 0xFF000000u);
 }
 
@@ -125,7 +127,7 @@ bool same_ids(uvec2 p)
 		if (any(greaterThan(abs(pass.layers[n].offset.xy), ivec2(1))))
 			return false;
 	int far = (pass.memory.w & 2u) != 0u ? 1 : 2;
-	bool planes = pass.memory.y > 1u && pass.memory.z != 0u;
+	bool planes = SAMPLES > 1u && pass.memory.z != 0u;
 	uint id = words[ct32_word(pass.buffers.z, pass.buffers.w, p & pass.texture.xy)] >> 24u;
 	for (int y = -far; y <= far; y++)
 		for (int x = -far; x <= far; x++)
@@ -141,7 +143,7 @@ uint shade_sample(uvec2 p, uint s, uint h)
 {
 	uint plane16 = pass.memory.x * 2u;
 	uint value = half_at(h);
-	if (pass.memory.y > 1u && pass.memory.z != 0u && half_at(h + plane16) == 0xFFFFu)
+	if (SAMPLES > 1u && pass.memory.z != 0u && half_at(h + plane16) == 0xFFFFu)
 		value = half_at(h + (s + 2u) * plane16);
 	uint destination = expand16(value);
 
@@ -153,29 +155,28 @@ uint shade_sample(uvec2 p, uint s, uint h)
 		uint flags = layer.state.w;
 		uint vertex = layer.state.y;
 		uint source = vertex;
-		uint side = pass.memory.y == 16u ? 4u : (pass.memory.y == 4u ? 2u : 1u);
-		ivec2 sample_at = ivec2(p) * int(side) + ivec2(((s >> 1u) & 1u) | ((s >> 2u) & 2u), (s & 1u) | ((s >> 1u) & 2u));
-		// How far apart the ids are compared, in samples: a game pixel, or half of one for the outline "Fine"; every
+		ivec2 place = ivec2(p) * int(GRID) + ivec2(sample_place(s));
+		// How far apart the ids are compared, in steps of the grid: a game pixel, or half of one for the outline "Fine"; every
 		// read is moved back by half of that, so the edge lies centred on the boundary.
-		int reach = (pass.memory.w & 2u) != 0u && side > 1u ? int(side >> 1u) : int(side);
-		int centre = side > 1u ? reach >> 1 : 0;
+		int reach = (pass.memory.w & 2u) != 0u && GRID > 1u ? int(GRID >> 1u) : int(GRID);
+		int centre = GRID > 1u ? reach >> 1 : 0;
 		if ((flags & FLAG_TEXTURED) != 0u)
 		{
 			// The ids a game pixel apart as the game compares them, with every read moved half a game pixel left:
 			// the band keeps the game's width (so its copies one and two pixels down join on slanted edges) but is
 			// centred on the boundary instead of lying a whole pixel beside it (the game's rule is one-sided, and
 			// a pixel's band outside a fighter's left side read as a shadow copy at 16x).
-			source = texel_colour(sample_at + layer.offset.xy * reach - ivec2(centre, 0), side, s, flags, vertex);
+			source = texel_colour(place + layer.offset.xy * reach - ivec2(centre, 0), flags, vertex);
 		}
 		uint result = (flags & FLAG_BLEND) != 0u ? blend_over(source, destination, layer.state.z, flags) : source;
 		// The continuous outline (above 1x): the game compares a pixel with its right-hand neighbour only (its other
 		// layer, read half a pixel up, finds the same texel), so a boundary above or below a pixel has no edge and a
 		// near-level edge shows as dashes a sample row apart. The layer that compares across also compares with the
 		// ids half a game pixel up, centred as across, and keeps the larger difference per channel.
-		if ((pass.memory.w & 1u) != 0u && side > 1u && (flags & (FLAG_TEXTURED | FLAG_BLEND)) == (FLAG_TEXTURED | FLAG_BLEND) &&
+		if ((pass.memory.w & 1u) != 0u && GRID > 1u && (flags & (FLAG_TEXTURED | FLAG_BLEND)) == (FLAG_TEXTURED | FLAG_BLEND) &&
 		    layer.offset.x != 0 && layer.offset.y == 0)
 		{
-			uint up = blend_over(texel_colour(sample_at - ivec2(0, centre), side, s, flags, vertex), destination,
+			uint up = blend_over(texel_colour(place - ivec2(0, centre), flags, vertex), destination,
 			                     layer.state.z, flags);
 			uint larger = result & 0xFF000000u;
 			for (uint channel = 0u; channel < 3u; channel++)
@@ -195,7 +196,7 @@ void main()
 		return;
 	uvec2 p = pass.area.xy + local;
 	uint h = ct16_half(pass.buffers.x, pass.buffers.y, p);
-	uint at = local.y * pass.area.z + local.x, samples = pass.memory.y;
+	uint at = local.y * pass.area.z + local.x, samples = SAMPLES;
 	bool own = samples > 1u && pass.memory.z != 0u && half_at(h + pass.memory.x * 2u) == 0xFFFFu;
 	if (samples > 1u && !own && same_ids(p))
 	{

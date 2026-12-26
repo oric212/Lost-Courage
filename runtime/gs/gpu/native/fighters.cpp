@@ -6,6 +6,7 @@
 // depth test and depth writes per sample, both layers' colour once per pixel. Not exact against the renderer (it
 // shades per sample); checked by pictures and by GS memory within limits.
 #include "gs/gpu/native/native_pass.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/fighters_spv.h"
 #include "device.hpp"
 #include <algorithm>
@@ -76,14 +77,14 @@ bool fightersDraw(const RegisterState& registers) {
 
 bool fighters(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    const std::uint32_t rate=pass.sampling_rate_x_log2;
-    if(rate!=pass.sampling_rate_y_log2 || rate>2 || (rate && !pass.super_sample_reference))return false;
+    if(!nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2) || (pass.sampling_rate_x_log2 && !pass.super_sample_reference))return false;
     if(rp.num_instances!=1 || !rp.num_textures || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None || !rp.num_primitives)
         return false;
     const auto& inst=rp.instances[0];
     const auto& frame=inst.fb.frame.desc;
     const auto& zbuf=inst.fb.z.desc;
-    if(frame.PSM!=PSMCT32 || (zbuf.PSM|0x30u)!=PSMZ24 || zbuf.ZBP==frame.FBP || inst.sampling_rate_x_log2!=rate || inst.sampling_rate_y_log2!=rate)
+    if(frame.PSM!=PSMCT32 || (zbuf.PSM|0x30u)!=PSMZ24 || zbuf.ZBP==frame.FBP || inst.sampling_rate_x_log2!=pass.sampling_rate_x_log2
+       || inst.sampling_rate_y_log2!=pass.sampling_rate_y_log2)
         return false;
 
     // Kept per renderer's thread from pass to pass (the pass runs once per piece group, many times a frame): no
@@ -243,7 +244,7 @@ bool fighters(const NativeRenderPass& pass,NativeContext& context) {
                 tri.s[k]=v[k].s;tri.t[k]=v[k].t;tri.q[k]=v[k].q;tri.s2[k]=v[k].s2;tri.t2[k]=v[k].t2;tri.q2[k]=v[k].q2;
                 bx0=std::min(bx0,v[k].x);by0=std::min(by0,v[k].y);bx1=std::max(bx1,v[k].x);by1=std::max(by1,v[k].y);
             }
-            // The pixels whose samples it may cover (a sample is at most 12/16 of a pixel right of or below the pixel's
+            // The pixels whose samples it may cover (a sample is at most 14/16 of a pixel right of or below the pixel's
             // corner), within the pass's area.
             bx0=std::max(lo_x,(bx0-15)>>4);by0=std::max(lo_y,(by0-15)>>4);bx1=std::min(hi_x,bx1>>4);by1=std::min(hi_y,by1>>4);
             if(bx1<bx0 || by1<by0)continue;
@@ -307,7 +308,7 @@ bool fighters(const NativeRenderPass& pass,NativeContext& context) {
                     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_READ_BIT|VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
         cmd.set_program(program);
         cmd.set_specialization_constant_mask(1);
-        cmd.set_specialization_constant(0,1u<<(2*rate));
+        cmd.set_specialization_constant(0,1u<<(pass.sampling_rate_x_log2+pass.sampling_rate_y_log2));
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
         cmd.set_storage_buffer(0,1,buffer,0,triangle_bytes);
         cmd.set_storage_buffer(0,2,buffer,triangle_bytes,list_bytes);

@@ -43,8 +43,12 @@ if which == "recomp":  # Its names for two settings (its runtime/game/game_main.
     env["BT2_GAME_PATCHES"] = "widescreen"
     if how != "light":
         env["BT2_DOF_STRENGTH"] = "25"
-if "BT2_EARLY_MARGIN_US" in os.environ:  # The wait that keeps a fight's pictures even (in_between_frames.h).
-    env["BT2_EARLY_MARGIN_US"] = os.environ["BT2_EARLY_MARGIN_US"]
+# Taken from the environment: the samples; the look of fights; the resolution without a window; the wait that keeps a
+# fight's pictures even (in_between_frames.h); the graphics card's time.
+for name in ("BT2_SUPER_SAMPLING", "BT2_ENERGY_LIGHT", "BT2_CONTACT_SHADOWS", "BT2_RICH_COLOURS", "BT2_SCANOUT_QUAD",
+             "BT2_EARLY_MARGIN_US", "BT2_GPU_TIMESTAMPS"):
+    if name in os.environ:
+        env[name] = os.environ[name]
 if which == "recompiled":
     env["BT2_GAME_OFF"] = "all"
 program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/bt2-native.exe"

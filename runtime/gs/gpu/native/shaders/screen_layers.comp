@@ -47,11 +47,11 @@ void main()
 	uint plane = push.memory.x;
 	bool reference = push.frame.w != 0u && SAMPLES > 1u;
 	uint ci = ct32_word(push.frame.x, push.frame.y, p);
-	bool colour_samples = reference && words[ci + plane] == ~0u;
+	uint sampled = reference ? sampled_bits(words[ci + plane]) : 0u, resolved = words[ci];
 
-	uint colour[SAMPLES];
+	uint colour[SAMPLES], loaded[SAMPLES];
 	for (uint s = 0u; s < SAMPLES; s++)
-		colour[s] = colour_samples ? words[ci + (s + 2u) * plane] : words[ci];
+		loaded[s] = colour[s] = sampled != 0u ? (words[ci + (s + 2u) * plane] & sampled) | (resolved & ~sampled) : resolved;
 
 	bool written = false;
 	for (uint l = 0u; l < push.frame.z; l++)
@@ -95,6 +95,8 @@ void main()
 	}
 	if (!written)
 		return;
-
-	store_samples(ci, plane, reference, colour);
+	uint changed = 0u;
+	for (uint s = 0u; s < SAMPLES; s++)
+		changed |= colour[s] ^ loaded[s];
+	store_samples(ci, plane, reference, (changed & 0xFFFFFFu) != 0u, colour);
 }

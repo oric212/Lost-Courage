@@ -11,6 +11,9 @@
 namespace {
 // Every pass, in the order a render pass is offered to them.
 constexpr std::array passes{
+    // A fight's blasts light what is near them, shadows where things meet, richer colours (look.cpp): only when the C sends
+    // them, by three settings that are off by default. First, for its sprites look like whole-screen layers to the passes below.
+    NativePass{"look",NativePass::On,lookDraw,look,lookPrepare},
     // The bloom from its parameters, when the C sends them (bloom.cpp; BT2_NATIVE_BLOOM).
     NativePass{"bloom",NativePass::On,bloomDraw,bloom,bloomPrepare},
     // The flat alpha byte written over a rectangle of a frame (the groundwork's check of the hook; the ink chain

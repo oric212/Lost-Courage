@@ -8,6 +8,7 @@
 // The samples of a pixel do not share one texel: an enlarging sprite's coordinates are taken per sample
 // (triangle_setup.comp clears STATE_BIT_SNAP_ATTRIBUTE for it), so the filter cannot run once per pixel.
 #include "gs/gpu/native/layer_state.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/filtered_layers_spv.h"
 #include <algorithm>
 #include <climits>
@@ -52,13 +53,12 @@ bool filteredLayersDraw(const RegisterState& registers) {
 
 bool filteredLayers(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    // With super-sampling on a regular grid only (4x and 16x): at 1x the renderer's pass costs little.
-    const auto rate=pass.sampling_rate_x_log2;
-    if(rate!=pass.sampling_rate_y_log2 || rate<1 || rate>2 || !pass.super_sample_reference)return false;
+    // With super-sampling only: at 1x the renderer's pass costs little.
+    if(!pass.sampling_rate_x_log2 || !nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2) || !pass.super_sample_reference)return false;
     if(rp.num_instances!=1 || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None || !rp.num_primitives || rp.num_textures!=1)return false;
     const auto& inst=rp.instances[0];
     const auto& frame=inst.fb.frame.desc;
-    if(frame.PSM!=PSMCT32 || inst.channel_shuffle || inst.sampling_rate_x_log2!=rate || inst.sampling_rate_y_log2!=rate)return false;
+    if(frame.PSM!=PSMCT32 || inst.channel_shuffle || inst.sampling_rate_x_log2!=pass.sampling_rate_x_log2 || inst.sampling_rate_y_log2!=pass.sampling_rate_y_log2)return false;
     // Single samples only in the texture: the renderer keeps the sprites' coordinates on whole pixels.
     const auto& texture=rp.textures[0];
     if(!texture.info.arrayed)return false;
@@ -121,7 +121,7 @@ bool filteredLayers(const NativeRenderPass& pass,NativeContext& context) {
     gs.record_native_work([&](Vulkan::CommandBuffer& cmd) {
         cmd.set_program(program);
         cmd.set_specialization_constant_mask(1);
-        cmd.set_specialization_constant(0,1u<<(2*rate));
+        cmd.set_specialization_constant(0,1u<<(pass.sampling_rate_x_log2+pass.sampling_rate_y_log2));
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
         cmd.set_texture(0,1,*texture.view,Vulkan::StockSampler::LinearWrap);
         cmd.set_texture(0,2,*texture.view,Vulkan::StockSampler::NearestWrap);

@@ -22,7 +22,7 @@ public:
     GpuGsBackend();
     ~GpuGsBackend();
     // Creates the Vulkan device and the GS; throws a named error when no usable device exists.
-    // `super_sampling` (1, 2, 4, 8 or 16 samples per pixel): with 4 or more the scanout is at twice the
+    // `super_sampling` (1, 2, 4, 8, 16 or 32 samples per pixel): with 4 or more the scanout is at twice the
     // resolution, built from the samples (docs/plans/graphics/IMAGE_QUALITY_PLAN.md).
     void init(unsigned super_sampling=1);
     // A second renderer on `primary`'s device (the in-between pictures of 60 fps battles), with its own

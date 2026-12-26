@@ -28,6 +28,9 @@ void write(const Settings& s) {
     flag("BT2_WIDESCREEN",s.widescreen);
     flag("BT2_SIXTY_FPS",s.sixty_fps);
     flag("BT2_LIGHT_BLUR",s.light_blur);
+    flag("BT2_ENERGY_LIGHT",s.energy_light);
+    flag("BT2_CONTACT_SHADOWS",s.contact_shadows);
+    flag("BT2_RICH_COLOURS",s.rich_colours);
     flag("BT2_QUICK_START",s.quick_start && !online);
     flag("BT2_VARIABLE_REFRESH",s.variable_refresh);
     // Always on: the game computes the same with them and nothing gets slower or worse. 0 by hand, for comparisons.
@@ -48,11 +51,16 @@ void toGame(std::span<std::uint8_t> memory) {
     const std::int32_t values[]{on("BT2_STRUGGLE_BUTTONS"),side?std::atoi(side):0};
     std::memcpy(memory.data()+settings,values,sizeof values);
     pictures=memory.data()+settings+sizeof values;
-    // The bloom in one pass (gs/gpu/native/bloom.cpp; BT2_NATIVE_BLOOM=0: the game's own), which wants 4 or 16 samples a pixel.
+    // The bloom in one pass (gs/gpu/native/bloom.cpp; BT2_NATIVE_BLOOM=0: the game's own), which wants 4, 16 or 32 samples a pixel.
     const char* samples=std::getenv("BT2_SUPER_SAMPLING");
-    const bool bloom=!off("BT2_NATIVE_BLOOM") && samples && (std::atoi(samples)==4 || std::atoi(samples)==16);
+    const bool bloom=!off("BT2_NATIVE_BLOOM") && samples && (std::atoi(samples)==4 || std::atoi(samples)==16 || std::atoi(samples)==32);
     const std::int32_t picture[]{on("BT2_WIDESCREEN"),on("BT2_LIGHT_BLUR"),bloom,on("BT2_SIXTY_FPS") && !off("BT2_NAMED_PARTS")};
     std::memcpy(memory.data()+settings+sizeof values+4,picture,sizeof picture);
+    // The look of fights (gs/gpu/native/look.cpp), which wants 4, 16 or 32 samples a pixel: PcSettings.isEnergyLight on.
+    const int rate=samples?std::atoi(samples):1;
+    const bool look=rate==4 || rate==16 || rate==32;
+    const std::int32_t looks[]{look && on("BT2_ENERGY_LIGHT"),look && on("BT2_CONTACT_SHADOWS"),look && on("BT2_RICH_COLOURS")};
+    std::memcpy(memory.data()+settings+44,looks,sizeof looks);
 }
 
 void atStart() {

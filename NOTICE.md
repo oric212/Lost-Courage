@@ -11,8 +11,8 @@ Changed here since (December 2026):
 | `runtime/ee/` | `ee_runtime.h`, `native_functions.h`, `ps2_fpu.cpp`, `ps2_runtime_dispatch.cpp`, `retained_ee_stack.cpp`, `state_hash.*`, `watched_memory.cpp` |
 | `runtime/gs/cpu/` | `gs_command_sink.*` |
 | `runtime/gs/gpu/` | `gpu_gs_backend.*`, `gpu_gs_mirror.*`, `gpu_window_presenter.*`, `gs_render_thread.cpp`, `hd_texture_pack.*`, `in_between_frames.h`, `pipeline_list.inc`, `pipeline_warmup.cpp` |
-| `runtime/gs/gpu/native/` | `glow.cpp`, `ink_edges.cpp`, `native_pass.h`, `native_passes.*`; in `shaders/`: `glow*`, `ink_band*`, `ink_edges*` |
-| `runtime/gs/textures/` | `gs_texture_names.*`, `palette_painter.cpp` |
+| `runtime/gs/gpu/native/` | `fighters.cpp`, `filtered_layers.cpp`, `glow.cpp`, `ink_band.cpp`, `ink_edges.cpp`, `native_pass.h`, `native_passes.*`, `screen_layers.cpp`, `underwater.cpp`; in `shaders/`: `alpha_fill*`, `fighters*`, `filtered_layers*`, `glow*`, `ink_band*`, `ink_edges*`, `layer_shading.glsl`, `screen_layers*`, `underwater*` |
+| `runtime/gs/textures/` | `gs_texture_names.*`, `palette_painter.cpp`, `texture_colours.*` |
 | `runtime/host/` | `audio_device.h`, `clipboard.h`, `connection_code.h`, `crash_handler.h`, `flight_recorder.h`, `frame_pacer.h`, `hid_gamepads.h`, `host_input.h`, `logo_image.h`, `menu_host.h`, `menu_input.h`, `menu_model.h`, `menu_renderer.h`, `net_lockstep.cpp`, `online_screens.h`, `overlay.h`, `player_session.h`, `power_throttling.h`, `program_path.h`, `sample_profiler.h`, `settings.h`, `stall_watchdog.h`, `stop_reasons.h`, `thread_priority.h`, `thread_time.h`, `upnp_port.cpp`, `usual_moment.h`, `utf8.h`, `viewer_window.h` |
 | `runtime/probe/` | `entry_probe.cpp`, `game_starter.*`, `native_check.cpp`, `online_session.*`, `probe_state.h`, `quick_start.cpp`, `run_ahead.h`, `run_ahead_measure.cpp` |
 | `runtime/services/` | `cri_audio.h`, `native_pad_state.h`, `pad_service.cpp` |
@@ -24,13 +24,14 @@ Changed here since (December 2026):
 
 - `decomp/`: the game's code in C, written from the PS2's disassembly. Working method, compiler findings and names from [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp); none of its C code is used
 - `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `bt2_native.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
-- `runtime/gs/gpu/native/bloom.cpp` and `shaders/bloom*`
+- In `runtime/gs/gpu/native/`: `bloom.cpp`, `look.cpp`, `sample_grid.h` and `shaders/`: `bloom*`, `look*`, `sample_grid.glsl`
+- `tools/build/native_shaders.py`, `tools/build/renderer_patch.py`
 - `game/`, `CMakeLists.txt`
 - `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/sweep.py`, `tools/check/player_folders_test.py`
 - `assets/icons/bt2-native.ico`, drawn by `tools/build/make_icons.py`
 
 ## Not in this repository, but part of the built program
 
-- [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build
+- [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build. This project changes paraLLEl-GS (LGPL-3.0) with `cmake/parallel-gs.patch`: 32 samples a pixel, and the depth of flat triangles for every sample
 - On Linux: [SDL 3](https://github.com/libsdl-org/SDL), the system's
 - The game's own code, made from your copy of the game

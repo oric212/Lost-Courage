@@ -8,6 +8,7 @@
 // only.
 #include "gs/gpu/native/native_pass.h"
 #include "gs/gpu/native/native_passes.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/ink_band_spv.h"
 #include <algorithm>
 #include <climits>
@@ -38,7 +39,7 @@ bool inkBandDraw(const RegisterState& registers) {
 
 bool inkBand(const NativeRenderPass& pass,NativeContext& context) {
     if(inkOutline()!=InkOutline::Fine || !context.ink_edges_on || !pass.sampling_rate_x_log2
-       || pass.sampling_rate_x_log2!=pass.sampling_rate_y_log2 || pass.sampling_rate_x_log2>2 || !pass.super_sample_reference)return false;
+       || !nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2) || !pass.super_sample_reference)return false;
     const auto& rp=pass.rp;
     // The copies read the edge buffer as one or two texture entries (the last copy's TEXA differs).
     if(rp.num_instances!=1 || !rp.num_textures || rp.num_textures>2 || rp.has_aa1 || rp.has_scanmsk

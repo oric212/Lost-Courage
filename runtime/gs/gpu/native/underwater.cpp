@@ -7,6 +7,7 @@
 // the game's wave and tint, the frame's detail. GS memory outside the frame (the copy) stays as the renderer draws it.
 // With super-sampling only: at 1x the renderer draws the strips, exact by construction.
 #include "gs/gpu/native/native_pass.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/underwater_spv.h"
 #include <algorithm>
 #include <vector>
@@ -15,7 +16,7 @@ namespace {
 using namespace ParallelGS;
 
 struct Triangle {std::int32_t x[4],y[4];float u[4],v[4];};
-struct Push {std::uint32_t block,width,plane,side,size[2],mode,count;float region[2];std::uint32_t colour,pad;};
+struct Push {std::uint32_t block,width,plane,mode,size[2],count,colour;float region[2];};
 
 // The copy the strips read: a PSMCT32 texture as wide as the frame, its 224 rows the frame's 448 halved; the strips hold
 // it with REGION_CLAMP to texels 0..512 and 0..224 (one past the copy, as the game sets it).
@@ -26,7 +27,7 @@ constexpr std::uint32_t copyWidth=512,copyRows=224;
 // the same width held to the copy's region; MODULATE, the alpha from the vertex (TCC 0), bilinear, one level, texture
 // coordinates in texels (FST); no fog, antialiasing, alpha or destination alpha test, no depth writes.
 // Its program (also made when the passes start: gpu/pipeline_warmup.h).
-void underwaterPrepare(Vulkan::Device& device) {nativeComputeProgram(device,underwater_spv,3,sizeof(Push));}
+void underwaterPrepare(Vulkan::Device& device) {nativeComputeProgram(device,underwater_spv,3,sizeof(Push),0,0,1);}
 
 bool underwaterDraw(const RegisterState& registers) {
     const auto& prim=registers.prim.desc;
@@ -46,8 +47,8 @@ bool underwaterDraw(const RegisterState& registers) {
 
 bool underwater(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    // With super-sampling on a square grid only (4x, 16x).
-    if(!pass.sampling_rate_x_log2 || pass.sampling_rate_x_log2!=pass.sampling_rate_y_log2 || pass.sampling_rate_x_log2>2
+    // With super-sampling only.
+    if(!pass.sampling_rate_x_log2 || !nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2)
        || !pass.super_sample_reference)return false;
     if(rp.num_instances!=1 || rp.num_textures!=1 || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None || !rp.num_primitives)
         return false;
@@ -98,17 +99,19 @@ bool underwater(const NativeRenderPass& pass,NativeContext& context) {
 
     auto& gs=context.gs;
     auto& device=context.device;
-    const std::uint32_t side=1u<<pass.sampling_rate_x_log2;
+    const std::uint32_t samples=1u<<(pass.sampling_rate_x_log2+pass.sampling_rate_y_log2);
     const std::uint32_t width=std::uint32_t(hi_x+1),height=std::uint32_t(hi_y+1);
-    const auto& source=context.scratch(VkDeviceSize(width)*side*height*side*4u);
+    const auto& source=context.scratch(VkDeviceSize(width)*height*samples*4u);
     Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::LinkedDeviceHost;
     info.size=triangles.size()*sizeof(Triangle);info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
     const auto buffer=device.create_buffer(info,triangles.data());
-    Push push{frame.FBP*32u,frame.FBW,gs.get_vram_size()/4u,side,{width,height},0,std::uint32_t(triangles.size()),
-              {float(copyWidth),float(copyRows)},colour,0};
-    auto* program=nativeComputeProgram(device,underwater_spv,3,sizeof push); // As underwaterPrepare.
+    Push push{frame.FBP*32u,frame.FBW,gs.get_vram_size()/4u,0,{width,height},std::uint32_t(triangles.size()),colour,
+              {float(copyWidth),float(copyRows)}};
+    auto* program=nativeComputeProgram(device,underwater_spv,3,sizeof push,0,0,1); // As underwaterPrepare.
     gs.record_native_work([&](Vulkan::CommandBuffer& cmd) {
         cmd.set_program(program);
+        cmd.set_specialization_constant_mask(1);
+        cmd.set_specialization_constant(0,samples);
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
         cmd.set_storage_buffer(0,1,source);
         cmd.set_storage_buffer(0,2,*buffer);

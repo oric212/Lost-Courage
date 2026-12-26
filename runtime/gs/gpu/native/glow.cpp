@@ -1,9 +1,10 @@
 // Native pass "glow": runs of textured triangles blended into the frame ((Cs - 0) x C / 128 + Cd, or (Cs - Cd) x C / 128
 // + Cd), depth-tested without depth writes, as a super attack's glow and the layers between them draw them (docs/plans/graphics/HYBRID_RENDERING_PLAN.md step 3). paraLLEl-GS
 // shades every sample of them, which at 16x costs up to 10 ms a frame; this pass shades each triangle per sample at 4x
-// and per quarter pixel at 16x, and does coverage, the depth test and the blend per sample (shaders/glow.comp). With super-sampling only: at
+// and per four samples above, and does coverage, the depth test and the blend per sample (shaders/glow.comp). With super-sampling only: at
 // 1x the renderer draws them, exact by construction.
 #include "gs/gpu/native/native_pass.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/glow_few_spv.h"
 #include "gs/gpu/native/shaders/glow_spv.h"
 #include <algorithm>
@@ -149,8 +150,8 @@ bool glowDraw(const RegisterState& registers) {
 
 bool glow(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    // With super-sampling on a square grid only (4x, 16x).
-    if(!pass.sampling_rate_x_log2 || pass.sampling_rate_x_log2!=pass.sampling_rate_y_log2 || !pass.super_sample_reference)return false;
+    // With super-sampling only.
+    if(!pass.sampling_rate_x_log2 || !nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2) || !pass.super_sample_reference)return false;
     if(rp.num_instances!=1 || !rp.num_textures || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None || !rp.num_primitives)
         return false;
     const auto& inst=rp.instances[0];
@@ -262,7 +263,7 @@ bool glow(const NativeRenderPass& pass,NativeContext& context) {
     std::vector<Prepared> prepared(triangles.size());
     for(std::size_t n=0;n<triangles.size();++n) {
         const auto& size=rp.textures[keys[n].texture].info.sizes;
-        if(!prepare(triangles[n],16-(16>>pass.sampling_rate_x_log2),size.x,size.y,prepared[n])) {
+        if(!prepare(triangles[n],nativeSampleReach(pass.sampling_rate_y_log2),size.x,size.y,prepared[n])) {
             prepared[n]={};prepared[n].x[3]=prepared[n].y[3]=INT_MAX; // Covers nothing.
         }
     }

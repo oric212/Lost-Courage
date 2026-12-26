@@ -17,6 +17,9 @@ typedef struct {
     s32 shot; /* counted up when the camera may jump; not when it only turns fast */
     s32 shotCamera; /* the camera drawn last */
     s32 isDirect[2]; /* the camera of each side did not follow slowly in the last picture */
+    s32 isEnergyLight; /* fights: blasts and beams light what is near them (src/gfx/look.c) */
+    s32 hasContactShadows; /* fights: it is darker where things meet */
+    s32 hasRichColors; /* fights: stronger colours */
 } PcSettings;
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)

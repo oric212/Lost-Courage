@@ -1,16 +1,18 @@
 #version 450
 // Native pass "ink-edges", step 2 (runtime/gs/gpu/native/ink_edges.cpp): the edge buffer from step 1 into GS memory.
 // With super-sampling, a sample without an edge takes the first edge below it within one game pixel, at the same
-// sample column: the game's copies one and two pixels apart then join into its band, as at 1x, instead of thin
+// sample column (with 32, the nearest sample of each row): the game's copies one and two pixels apart then join into its band, as at 1x, instead of thin
 // lines a sample row apart (docs/plans/graphics/IMAGE_QUALITY_PLAN.md step 5). At 1x nothing changes. Samples are
 // kept only where they differ and resolved as the renderer resolves a 16-bit buffer.
+#extension GL_GOOGLE_include_directive : require
 #extension GL_EXT_shader_16bit_storage : require
 #extension GL_EXT_shader_explicit_arithmetic_types_int16 : require
 #extension GL_EXT_control_flow_attributes : require
 layout(local_size_x = 8, local_size_y = 8) in;
-// Samples per pixel, 1, 4 or 16 (a square grid), a constant: the loops over samples unroll and the samples stay in
+// Samples per pixel, 1, 4, 16 or 32, a constant: the loops over samples unroll and the samples stay in
 // registers (read at run time, the per-sample arrays went to memory).
 layout(constant_id = 0) const uint SAMPLES = 16u;
+#include "sample_grid.glsl"
 
 layout(set = 0, binding = 0, std430) buffer GSMemory { uint16_t halves[]; };
 layout(set = 0, binding = 1, std430) readonly buffer Scratch { uint results[]; };
@@ -34,10 +36,6 @@ uint ct16_half(uint block, uint width, uvec2 p)
 	uint pixel = ((px & 8u) >> 3u) | ((px & 1u) << 1u) | ((py & 1u) << 2u) | ((px & 2u) << 2u) | ((px & 4u) << 2u);
 	return ((block + ((p.y >> 6u) * width + (p.x >> 6u)) * 32u + b) * 128u + (py >> 1u) * 32u + pixel) & 0x1FFFFFu;
 }
-
-// Sample s's position in the pixel's grid as the renderer places it: s's bits 0 and 2 are y, bits 1 and 3 are x.
-uvec2 position(uint s) { return uvec2(((s >> 1u) & 1u) | ((s >> 2u) & 2u), (s & 1u) | ((s >> 1u) & 2u)); }
-uint sample_at(uvec2 q) { return (q.y & 1u) | ((q.x & 1u) << 1u) | ((q.y & 2u) << 1u) | ((q.x & 2u) << 2u); }
 
 // The scratch buffer holds the area sample by sample, or only the first one, marked, where all are the same (ink_edges.comp).
 const uint SAME = 0x10000u;
@@ -76,7 +74,6 @@ void main()
 		halves[h + pass.plane] = uint16_t(0u);
 		return;
 	}
-	const uint side = SAMPLES == 4u ? 2u : 4u;
 	uint v[SAMPLES];
 	bool differ = false;
 	[[unroll]] for (uint s = 0u; s < SAMPLES; s++)
@@ -84,14 +81,14 @@ void main()
 		uint value = result(local, s);
 		if ((value & 0x7FFFu) == 0u && pass.extend != 0u)
 		{
-			uvec2 q = position(s);
-			for (uint k = 1u; k < side; k++)
+			uvec2 q = sample_place(s);
+			for (uint k = 1u; k < GRID; k++)
 			{
 				uint row = q.y + k, below;
-				if (row < side)
+				if (row < GRID)
 					below = result(local, sample_at(uvec2(q.x, row)));
 				else if (local.y + 1u < pass.size.y)
-					below = result(local + uvec2(0u, 1u), sample_at(uvec2(q.x, row - side)));
+					below = result(local + uvec2(0u, 1u), sample_at(uvec2(q.x, row - GRID)));
 				else
 					break;
 				if ((below & 0x7FFFu) != 0u)

@@ -645,10 +645,11 @@ bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
         if(save)saved_after=copyToHost(device,*cmd,*source);
     }
     // An enlargement by less than twice in both directions (the 4x picture on a 4K screen: 1.5 x 1.2) is resampled by
-    // Lanczos-2 (scaleSharp): bilinear made every edge soft (the user, 2026-11-10). A picture made smaller stays
-    // bilinear (the filter's fixed 4 x 4 footprint is for enlarging).
+    // Lanczos-2 (scaleSharp): bilinear made every edge soft (the user, 2026-11-10). A picture made much smaller stays
+    // bilinear (the filter's fixed 4 x 4 footprint is for enlarging); a little smaller is still sharp: 32 samples give 5,120
+    // columns for a 4K screen's 3,840.
     const bool sharp=source && smooth && sharpScaling() && at.width>0 && at.height>0
-                     && unsigned(at.width)>=source->get_width() && unsigned(at.height)>=source->get_height()
+                     && 3*unsigned(at.width)>=2*source->get_width() && unsigned(at.height)>=source->get_height()
                      && unsigned(at.width)<2*source->get_width() && unsigned(at.height)<2*source->get_height()
                      && (unsigned(at.width)!=source->get_width() || unsigned(at.height)!=source->get_height());
     if(sharp) {

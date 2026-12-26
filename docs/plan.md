@@ -59,6 +59,9 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Widescreen: the picture | `WIDE_OR` in the cameras' files; `Camera_FollowShape` for a fight that is running |
 | Widescreen: the fight display keeps its shape | `sprite.c`, `text.c`, `battle_main.c` |
 | Background blur "Light": a quarter of the game's | the palette in `depth_blur.c` |
+| Widescreen: the turning stick of the prompt stays in its star (a mirrored piece belongs to the right side, so it jumped) | `hud_center.c` |
+| Energy light, contact shadows, richer colours ([visuals.md](visuals.md)) | `look.c` |
+| The pressure ring without blocks | `warp_ring.c` |
 | Struggle buttons: Square in beam struggles and clashes | `fighter_land.c`, the prompt in `hud_center.c` |
 | Saving without questions, and the memory card icon | `Mc_AutoSave` in `mc.c`, called by the menus' and the story's save screens; `SaveIcon_Draw` in `screen_fade.c` |
 | Story menus: hold up or down to scroll, faster with time, no wrapping | `story_select.c` |
@@ -216,7 +219,7 @@ At the user's settings the processor sets the speed, not the graphics card: less
 
 At the user's settings the game's thread waits for the graphics about half of the time, so nothing is gained there but processor time. What still goes out: sine and cosine, sound and file status, the hardware. The other hooks run once a picture or only at the start.
 
-**Shaders compiled before play.** `runtime/gs/gpu/pipeline_list.inc` names every one; one that is missing is compiled when first drawn and can freeze the picture for up to half a second. After any change to a shader: record with `BT2_PIPELINE_RECORD` and add what is new. Record in a window too: it has two shaders of its own. Compare without the size fields where subgroup control is 0; the renderer ignores them there.
+**Shaders compiled before play.** `runtime/gs/gpu/pipeline_list.inc` names every one; one that is missing is compiled when first drawn and can freeze the picture for up to half a second. After any change to a shader: record with `BT2_PIPELINE_RECORD` at each super-sampling and add what is new. Record in a window too: it has two shaders of its own. Compare without the size fields where subgroup control is 0; the renderer ignores them there.
 
 **What each part of a fight costs (2026-12-26, before the above).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
 
@@ -289,7 +292,7 @@ Each step ends with a playable game and a commit.
    *Done when* fights, menus and story pass their comparison.
 4. **The rest of the game's code:** the 14 functions for the hardware.
    *Done when* no recompiled function of the game's own code runs.
-5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)).
+5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), two of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
 7. **The 3D models drawn straight from the C** (proposed, not decided). The largest saving left: without them the processor needs 41 s in place of 108. It would also allow light for every pixel on the fighters. First the stage alone, with a switch.

@@ -272,9 +272,19 @@ void WarpRing_DrawAll(u8 isSplit, s32 side) {
             s32 j;
 
             PUT(0x1000000000000001, PKT_AD);
+#ifdef BT2_PC
+            /* ST in the place of UV: the renderer then smooths between the copy's pixels, as the PS2 does. With UV it reads
+             * the samples of each pixel, which are all alike after the shrinking, and shows blocks. */
+            PUT(0x5C, GS_PRIM);
+#else
             PUT(0x15C, GS_PRIM);
+#endif
             for (band = 0; band < WARP_RING_LINES - 1; band++) {
+#ifdef BT2_PC
+                PUT(0x340000000000802A, 0x521);
+#else
                 PUT(0x340000000000802A, 0x531);
+#endif
                 for (j = 0; j < (WARP_RING_POINTS + 1) * 2; j++) {
                     s32 line = (j & 1) ? band + 1 : band;
                     s32 point = j / 2;
@@ -307,8 +317,26 @@ void WarpRing_DrawAll(u8 isSplit, s32 side) {
                         v = ring->shape.tex[2][point][1];
                     }
                     PUSH(((u64)a << 24) | 0x3F80000000808080);
+#ifdef BT2_PC
+                    {
+                        union {
+                            f32 st[2];
+                            u64 bits;
+                        } tex;
+
+                        /* Half a pixel of the screen back: a pixel of the copy is the mean over its whole area at a
+                         * higher resolution, on the PS2 it is the colour at its corner. */
+                        tex.st[0] = (u - 0.25f) / 256.0f;
+                        tex.st[1] = (v - 0.25f) / 256.0f;
+                        PUSH(tex.bits);
+                    }
+                    /* A depth that is not flat, and not used: the renderer takes flat triangles for menu pictures and gives
+                     * them one colour for each of the PS2's pixels, which are blocks at a higher resolution. */
+                    PUSH((u64)(x << 4) | ((u64)(y << 4) << 16) | ((u64)(j & 1) << 32));
+#else
                     PUSH((u64)(u << 4) | ((u64)(v << 4) << 16));
                     PUSH((u64)(x << 4) | ((u64)(y << 4) << 16));
+#endif
                 }
             }
         }

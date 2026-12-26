@@ -70,3 +70,6 @@ void bloomPrepare(Vulkan::Device& device);
 bool underwaterDraw(const ParallelGS::RegisterState& registers); // underwater.cpp
 bool underwater(const NativeRenderPass& pass,NativeContext& context);
 void underwaterPrepare(Vulkan::Device& device);
+bool lookDraw(const ParallelGS::RegisterState& registers); // look.cpp
+bool look(const NativeRenderPass& pass,NativeContext& context);
+void lookPrepare(Vulkan::Device& device);

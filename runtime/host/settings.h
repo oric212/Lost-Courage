@@ -19,9 +19,12 @@ struct Settings {
     bool variable_refresh=false;    // Pictures presented without waiting for the display's refresh, for VRR displays (gs/gpu/gpu_window_presenter.cpp).
     unsigned master_volume=100,music_volume=100,voice_volume=100,effects_volume=100; // Percent.
     bool hd_textures=false;         // The texture pack in data/textures (host/game_folders.h).
-    unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16); 4 and more draw at twice the resolution.
+    unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16, 32); 4 and more draw at twice the resolution.
     bool widescreen=false;          // 16:9, drawn so by the game's C (decomp/include/pc_settings.h).
     bool light_blur=false;          // Fights: the background blurs a quarter as much (decomp/src/gfx/depth_blur.c).
+    bool energy_light=false;        // Fights: blasts and beams light what is near them (decomp/src/gfx/look.c, gs/gpu/native/look.cpp).
+    bool contact_shadows=false;     // Fights: it is darker where things meet (the same).
+    bool rich_colours=false;        // Fights: stronger colours (the same).
     bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
     bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
@@ -52,7 +55,7 @@ struct Settings {
         std::ostringstream out;
         out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
            <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
-           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
+           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
            <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
            <<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
@@ -97,11 +100,14 @@ struct Settings {
             else if(key=="hd_textures")s.hd_textures=number(0,1);
             else if(key=="widescreen")s.widescreen=number(0,1);
             else if(key=="light_blur" || key=="light_depth_of_field")s.light_blur=number(0,1);
+            else if(key=="energy_light")s.energy_light=number(0,1);
+            else if(key=="contact_shadows")s.contact_shadows=number(0,1);
+            else if(key=="rich_colours")s.rich_colours=number(0,1);
             else if(key=="sixty_fps")s.sixty_fps=number(0,1);
             else if(key=="playstation_buttons")s.playstation_buttons=number(0,1);
             else if(key=="super_sampling") {
-                s.super_sampling=number(1,16);
-                if(s.super_sampling&(s.super_sampling-1))throw std::runtime_error("Setting super_sampling is not 1, 2, 4, 8 or 16: "+value);
+                s.super_sampling=number(1,32);
+                if(s.super_sampling&(s.super_sampling-1))throw std::runtime_error("Setting super_sampling is not 1, 2, 4, 8, 16 or 32: "+value);
             }
             else if(key=="fast_forward_key")s.fast_forward_key=number(0,255);
             else if(key=="fast_forward_button")s.fast_forward_button=button(true);

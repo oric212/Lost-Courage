@@ -126,7 +126,23 @@ endif()
 
 # The picture: paraLLEl-GS on the graphics card.
 set(PARALLEL_GS_STANDALONE ON CACHE BOOL "" FORCE)
-add_subdirectory("${BT2_PARALLEL_GS_DIR}" parallel-gs EXCLUDE_FROM_ALL)
+# Built from a copy of BT2-Recomp's, with this project's own changes (tools/build/renderer_patch.py): 32 samples a pixel.
+set(BT2_RENDERER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/renderer")
+set(BT2_RENDERER_PATCH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel-gs.patch")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BT2_RENDERER_PATCH}")
+file(SHA256 "${BT2_RENDERER_PATCH}" BT2_RENDERER_STATE)
+set(BT2_RENDERER_DONE "")
+if(EXISTS "${BT2_RENDERER_DIR}/patched.txt")
+    file(READ "${BT2_RENDERER_DIR}/patched.txt" BT2_RENDERER_DONE)
+endif()
+if(NOT BT2_RENDERER_DONE STREQUAL BT2_RENDERER_STATE)
+    file(COPY "${BT2_PARALLEL_GS_DIR}/" DESTINATION "${BT2_RENDERER_DIR}" PATTERN ".git" EXCLUDE)
+    find_package(Git REQUIRED)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --whitespace=nowarn --directory=build/renderer "${BT2_RENDERER_PATCH}"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" COMMAND_ERROR_IS_FATAL ANY)
+    file(WRITE "${BT2_RENDERER_DIR}/patched.txt" "${BT2_RENDERER_STATE}")
+endif()
+add_subdirectory("${BT2_RENDERER_DIR}" parallel-gs EXCLUDE_FROM_ALL)
 set(BT2_GPU_SOURCES
     runtime/gs/gpu/gpu_busy_work.cpp
     runtime/gs/gpu/gpu_gs_backend.cpp
@@ -143,6 +159,7 @@ set(BT2_GPU_SOURCES
     runtime/gs/gpu/native/glow.cpp
     runtime/gs/gpu/native/ink_band.cpp
     runtime/gs/gpu/native/ink_edges.cpp
+    runtime/gs/gpu/native/look.cpp
     runtime/gs/gpu/native/native_passes.cpp
     runtime/gs/gpu/native/screen_layers.cpp
     runtime/gs/gpu/native/underwater.cpp

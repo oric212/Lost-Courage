@@ -8,6 +8,7 @@
 // flips). Only the fade at a fight's start differs, by one level, where paraLLEl-GS's own result changes with where
 // its render passes break (the draw kinds split them).
 #include "gs/gpu/native/layer_state.h"
+#include "gs/gpu/native/sample_grid.h"
 #include "gs/gpu/native/shaders/screen_layers_spv.h"
 #include <algorithm>
 #include <climits>
@@ -42,7 +43,7 @@ bool screenLayersDraw(const RegisterState& registers) {
 
 bool screenLayers(const NativeRenderPass& pass,NativeContext& context) {
     const auto& rp=pass.rp;
-    if(pass.sampling_rate_x_log2!=pass.sampling_rate_y_log2 || pass.sampling_rate_x_log2>2
+    if(!nativeSampleGrid(pass.sampling_rate_x_log2,pass.sampling_rate_y_log2)
        || (pass.sampling_rate_x_log2 && !pass.super_sample_reference))return false;
     if(rp.num_instances!=1 || rp.has_aa1 || rp.has_scanmsk || rp.feedback_mode!=RenderPass::None || !rp.num_primitives)return false;
     const auto& inst=rp.instances[0];

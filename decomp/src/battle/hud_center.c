@@ -943,9 +943,11 @@ void HudWarning_SetSprites(Sprite *sprite, HudWarning *warning, s32 pic, u8 isFl
     sprite[3] = sprite[0];
     if (pic < 8) {
         Sprite_InitTexture(&sprite[4], 0, (SpriteTex *)files->unkC, pic);
+#ifndef BT2_PC
         if (isFlipped) {
             sprite[4].flags |= SPRITE_FLIP_U;
         }
+#endif
         scale = 0.8f;
     } else {
         Sprite_InitTexture(&sprite[4], 0, (SpriteTex *)files->unkC, pic);
@@ -967,6 +969,13 @@ void HudWarning_SetSprites(Sprite *sprite, HudWarning *warning, s32 pic, u8 isFl
     Sprite_Transform(&sprite[4], 1);
     Sprite_Transform(&sprite[5], 1);
     MtxStack_Pop(1);
+#ifdef BT2_PC
+    /* Mirrored only when it has its place: in widescreen a mirrored piece belongs to the right side (Hud_GetSide), and
+     * the turning stick jumped there for a part of each turn. */
+    if (pic < 8 && isFlipped) {
+        sprite[4].flags |= SPRITE_FLIP_U;
+    }
+#endif
     Sprite_SetColorNum(sprite, 128, 128, 128, warning->alpha, 7);
 }
 

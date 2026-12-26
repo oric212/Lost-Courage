@@ -24,6 +24,9 @@ struct TextureColours {
     // of their spreads, added in quadrature (so equal spreads leave the colour's alone); none when no cell is
     // covered in both.
     // Spreads compare only at the same width: take `b` at `a`'s width.
+    // The one alpha all pixels share, as the file or palette holds it, where `opaque` is a cover of 1; none where they differ or
+    // where it is that much or more.
+    std::optional<std::uint8_t> flatAlpha(float opaque) const;
     static std::optional<float> distance(const TextureColours& a,const TextureColours& b);
     // How far a variant's amount of detail (its spread over the cells both cover, averaged) is from the game's
     // texture's, as the logarithm of their ratio (each plus a small noise offset): as is when the variant has more,

@@ -205,7 +205,14 @@ HdTexturePack::Found HdTexturePack::find(const Key& name) {
     if(it==cache_.end()) {++waiting;return {nullptr,true};} // Dropped for the budget meanwhile: asked for again next time.
     auto* e=it->second;
     if(e->none) {++missing;return {};}
-    if(!e->image.handle) {++waiting;if(first)++late;return {nullptr,true};} // Drawn as the original until loaded.
+    if(!e->image.handle) {
+        // A variant being given its material number: the variant as it is meanwhile, where it is loaded.
+        if(const auto r=renumbered_.find(file);r!=renumbered_.end())
+            if(const auto plain=cache_.find(r->second.file);plain!=cache_.end() && plain->second->image.handle) {
+                plain->second->used=++tick_;++found;return {&plain->second->image,true};
+            }
+        ++waiting;if(first)++late;return {nullptr,true}; // Drawn as the original until loaded.
+    }
     e->used=++tick_;++found;
     return {&e->image,false};
 }
@@ -229,6 +236,15 @@ HdTexturePack::Dds HdTexturePack::sharpened(const Drawn& drawn) {
     out.format=VK_FORMAT_BC7_UNORM_BLOCK;out.block_bytes=16;
     out.levels.push_back(bc7_encoder::encode(large,out.width,out.height));
     return out;
+}
+
+void HdTexturePack::setAlpha(Dds& dds,std::uint8_t alpha) {
+    if(dds.format!=VK_FORMAT_BC3_UNORM_BLOCK)return; // Every body file of the pack is BC3.
+    for(auto& level:dds.levels)
+        for(std::size_t at=0;at+16<=level.size();at+=16) { // A block's two alphas, then its pixels' choices between them.
+            level[at]=level[at+1]=alpha;
+            std::fill_n(level.begin()+std::ptrdiff_t(at)+2,6,std::uint8_t(0));
+        }
 }
 
 void HdTexturePack::startFrame() {std::lock_guard<std::mutex> hold(lock_);wait_left_=frame_wait_seconds;}
@@ -266,7 +282,7 @@ HdTexturePack::Choice HdTexturePack::closest(std::uint64_t texture,std::uint32_t
     float least=candidates.front().detail;
     for(const auto& c:candidates)least=std::min(least,c.detail);
     const float equal=least+std::max(0.15f,0.1f*least); // Detail distances are log ratios.
-    const Key* best=nullptr;const TextureColours* best_level=nullptr;float nearest=0;
+    const Key* best=nullptr;const TextureColours* best_level=nullptr;float nearest=0; // The variant whose colours are nearest.
     for(const auto& c:candidates)
         if(c.detail<=equal && (!best || c.colour<nearest)) {best=c.key;best_level=c.level;nearest=c.colour;}
     // Its colours taken to the game's: the limit is on what that leaves.
@@ -288,6 +304,14 @@ HdTexturePack::Choice HdTexturePack::closest(std::uint64_t texture,std::uint32_t
     }
     if(nearest>variant_limit) {++variants_too_far;return {};}
     ++variants_chosen;
+    // Its material number (Choice), 128 being a cover of 1 in the game's palettes and 255 in the files.
+    const auto number=wanted.flatAlpha(128),its=best_level->flatAlpha(255);
+    if(number && its && *number!=*its) {
+        const Key own{texture,best->palette^(0x9E3779B97F4A7C15ull*(*number+1u)),format,true};
+        const auto [it,added]=own_.emplace(own,std::filesystem::path{});
+        if(added)renumbered_.emplace(&it->second,Renumbered{&index_.find(*best)->second,*number});
+        return {own,false,fit};
+    }
     return {*best,false,fit};
 }
 
@@ -352,6 +376,7 @@ void HdTexturePack::read() {
             const auto it=cache_.find(job.file);
             if(it==cache_.end() || it->second->done)continue; // Dropped for the budget, or made from a variant's read.
         }
+        const auto other=renumbered_.find(job.file);const Renumbered* renumbered=other==renumbered_.end()?nullptr:&other->second; // As drawn.
         const auto own=drawn_.find(job.file);const Drawn* drawn=own==drawn_.end()?nullptr:&own->second; // Stays put, and never changes.
         ++reading_;hold.unlock();
         // A variant's image is made from the same bytes as its colours (read ahead): the game relights a fighter
@@ -359,8 +384,9 @@ void HdTexturePack::read() {
         Read done{job,{},{}};
         const auto began=std::chrono::steady_clock::now();
         try {
-            done.dds=drawn?std::optional<Dds>(sharpened(*drawn)):readDds(readFile(*job.file));
+            done.dds=drawn?std::optional<Dds>(sharpened(*drawn)):readDds(readFile(renumbered?*renumbered->file:*job.file));
             if(done.dds && done.dds->format==VK_FORMAT_BC3_UNORM_BLOCK)for(auto& level:done.dds->levels)opaque_alpha::fix(level);
+            if(renumbered && done.dds)setAlpha(*done.dds,renumbered->number);
             if(job.colours && done.dds)done.colours=variantColours(*done.dds);
         } catch(...) {done.dds.reset();}
         const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();

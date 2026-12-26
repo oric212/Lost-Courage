@@ -209,7 +209,7 @@ inline MenuEntry number(std::string label,unsigned& value,unsigned low,unsigned 
 // A super-sampling choice with the resolution the game is drawn at (the user, 2026-12-09: show the real rendering
 // resolution). The game draws 640 x 448; 4 samples are 2 x 2 per pixel, 16 are 4 x 4 (gs/gpu/gpu_gs_backend.h); 2 and 8
 // add samples for smoother edges at the resolution of 1 and 4. At 16 the picture is 2,560 x 1,792 when the window
-// shows it taller than 896 lines (a fullscreen 1440p or 4K screen), else 1,280 x 896.
+// shows it taller than 896 lines (a fullscreen 1440p or 4K screen), else 1,280 x 896. 32 adds columns: 5,120 of them.
 inline std::string superSamplingName(unsigned samples) {
     switch(samples) {
     case 1:return "Off, 640 x 448";
@@ -217,6 +217,7 @@ inline std::string superSamplingName(unsigned samples) {
     case 4:return "4x, 1280 x 896";
     case 8:return "8x, 1280 x 896";
     case 16:return "16x, 2560 x 1792";
+    case 32:return "32x, 5120 x 1792";
     default:return std::to_string(samples)+"x";
     }
 }
@@ -275,10 +276,10 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     MenuScreen screen;
     MenuEntry samples;samples.label="Super-sampling";
     samples.value=[&s]{return superSamplingName(s.super_sampling);};
-    samples.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, round.
-        s.super_sampling=direction<0?(s.super_sampling==1?16:s.super_sampling/2):(s.super_sampling==16?1:s.super_sampling*2);changed();
+    samples.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, 32, round.
+        s.super_sampling=direction<0?(s.super_sampling==1?32:s.super_sampling/2):(s.super_sampling==32?1:s.super_sampling*2);changed();
     };
-    samples.note="The resolution the game is drawn at.";
+    samples.note="The resolution the game is drawn at. 32x: for a 4K screen and a fast graphics card.";
     screen.entries.push_back(samples);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
@@ -301,6 +302,10 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     depth.adjust=[&s,changed](int){s.light_blur=!s.light_blur;changed();};
     depth.note="Light: the fights' distance blur at a quarter.";
     screen.entries.push_back(depth);
+    // The look of fights, drawn over the game's own picture.
+    screen.entries.push_back(toggle("Energy light",s.energy_light,changed,"Fights: beams and blasts light what is near. Needs 4x, 16x or 32x."));
+    screen.entries.push_back(toggle("Contact shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x, 16x or 32x."));
+    screen.entries.push_back(toggle("Richer colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x, 16x or 32x."));
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {

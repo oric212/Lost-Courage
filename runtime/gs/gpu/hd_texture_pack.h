@@ -75,6 +75,10 @@ public:
     // format under a palette it has no file for, and the change of its colours to the texture's own (`fit`), which the
     // renderer draws it with. `key` none: no variant within variant_limit (or none in
     // the pack); `loading`: the loader is still reading the variants' colours.
+    // A body's palettes hold one alpha, not a transparency but its material number: which fighter and part it is, by which the
+    // game draws the outline and the glow around a fighter. The pack's variants carry the numbers of the fights they were taken
+    // from, so a variant with another number is given the texture's own (2026-12-26: Chiaotzu's head, 52, drawn with 32,
+    // was taken for another fighter's and lit up under his aura). `key` then names an image of its own.
     struct Choice {std::optional<Key> key;bool loading=false;TextureColours::Fit fit;};
     Choice closest(std::uint64_t texture,std::uint32_t format,const TextureColours& wanted);
     // The root mean square colour difference (0 to 255) beyond which a variant is not drawn; since 2026-12-21 what is
@@ -124,6 +128,10 @@ private:
     std::unordered_map<const std::filesystem::path*,Drawn> drawn_; // By their place in own_.
     std::unordered_map<Key,std::filesystem::path,KeyHash> own_; // Empty paths, one for each; not in index_, which other threads read.
     static Dds sharpened(const Drawn& drawn);
+    // Lit variants drawn with another material number than their file's (closest), by their place in own_.
+    struct Renumbered {const std::filesystem::path* file;std::uint8_t number;};
+    std::unordered_map<const std::filesystem::path*,Renumbered> renumbered_;
+    static void setAlpha(Dds& dds,std::uint8_t alpha);
     std::unordered_map<const std::filesystem::path*,Entry*> cache_; // By the file in index_ (its nodes stay put).
     struct Job {const std::filesystem::path* file;bool colours;bool ahead=false;}; // Make the image, or read the colours (and image) of a variant; `ahead`: not asked for yet.
     std::deque<Job> wanted_,variants_wanted_; // Files the renderers asked for, then variants; each in the order asked.
