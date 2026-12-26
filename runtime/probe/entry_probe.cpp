@@ -1,3 +1,4 @@
+#include "host/double_click.h"
 #include "host/waiting.h"
 #ifdef BT2_GPU_GS
 #include "gs/gpu/gpu_gs_mirror.h"
@@ -151,6 +152,9 @@ static void inBetweenOutcome(DropLog::InBetween outcome) {
 }
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    if (argc == 1) return double_click::play(); // Without a disc image: started by hand.
+#endif
 #if defined(_WIN32) && defined(_DEBUG)
     // Automated runs: the debug library's assertions and heap reports go to the error output, not a dialog.
     for (const int kind : {_CRT_WARN, _CRT_ERROR, _CRT_ASSERT}) {_CrtSetReportMode(kind, _CRTDBG_MODE_FILE);_CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);}

@@ -99,7 +99,8 @@ cmake -S . -B build -G "Ninja Multi-Config"
 cmake --build build --config Release --target bt2-native
 ```
 
-The first build takes a while. Put your `.iso` in the `data` folder and play:
+The first build takes a while. Put your `.iso` in the `data` folder and play: on Windows, double-click `build/Release/bt2-native.exe`
+(leave it where it is; a shortcut to it works anywhere). On Linux, or from a terminal:
 
 ```
 python tools/run.py --play
