@@ -292,10 +292,19 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     }
     screen.entries.push_back(hd);
     screen.entries.push_back(toggle("Widescreen",s.widescreen,changed,"16:9. The fight HUD keeps its shape."));
-    MenuEntry battle;battle.label="Frame rate";
-    battle.value=[&s]{return std::string(s.sixty_fps?"60":"30");};
-    battle.adjust=[&s,changed](int) {s.sixty_fps=!s.sixty_fps;changed();};
-    battle.note="Fights, the story's map and scenes. 60: a picture drawn between each two of the game's 30.";
+    screen.entries.push_back(toggle("New fight renderer",s.new_renderer,changed,"Fights and story scenes at the screen's resolution, up to 144 fps."));
+    MenuEntry battle;battle.label="Frame rate"; // The original renderer: 30 or 60; the new one: 60, 120 or the screen's.
+    battle.value=[&s]{return !s.new_renderer?std::string(s.sixty_fps?"60":"30"):s.new_renderer_rate?std::to_string(s.new_renderer_rate):std::string("Screen");};
+    battle.adjust=[&s,changed](int direction) {
+        if(!s.new_renderer)s.sixty_fps=!s.sixty_fps;
+        else {
+            const unsigned at=s.new_renderer_rate==0?2:s.new_renderer_rate<120?0:1;
+            constexpr unsigned rates[]{60,120,0};
+            s.new_renderer_rate=rates[(at+(direction<0?2:1))%3];
+        }
+        changed();
+    };
+    battle.note="Fights, the story's map and scenes: pictures drawn between the game's 30.";
     screen.entries.push_back(battle);
     MenuEntry depth;depth.label="Background blur";
     depth.value=[&s]{return std::string(s.light_blur?"Light":"Original");};
@@ -303,9 +312,9 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     depth.note="Light: the fights' distance blur at a quarter.";
     screen.entries.push_back(depth);
     // The look of fights, drawn over the game's own picture.
-    screen.entries.push_back(toggle("Energy light",s.energy_light,changed,"Fights: beams and blasts light what is near. Needs 4x or 16x."));
-    screen.entries.push_back(toggle("Contact shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x or 16x."));
-    screen.entries.push_back(toggle("Richer colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x or 16x."));
+    screen.entries.push_back(toggle("Energy light",s.energy_light,changed,"Fights: beams and blasts light what is near. Needs 4x, 16x or the new renderer."));
+    screen.entries.push_back(toggle("Contact shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x, 16x or the new renderer."));
+    screen.entries.push_back(toggle("Richer colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x, 16x or the new renderer."));
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {

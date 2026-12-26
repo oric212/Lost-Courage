@@ -119,6 +119,12 @@ public:
         const auto [width,height]=clientSize();
         return std::min<unsigned>(height,unsigned(std::uint64_t(width)*448/pictureWidth(640,448)));
     }
+    // How often the screen the window is on shows a picture, a second; 60 where it does not say.
+    double refreshRate() const {
+        MONITORINFOEXW monitor{};monitor.cbSize=sizeof monitor;DEVMODEW mode{};mode.dmSize=sizeof mode;
+        if(!GetMonitorInfoW(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor) || !EnumDisplaySettingsW(monitor.szDevice,ENUM_CURRENT_SETTINGS,&mode) || mode.dmDisplayFrequency<2)return 60;
+        return double(mode.dmDisplayFrequency);
+    }
     // The pixels a renderer's picture of width x height takes in the window (what is drawn at its size is not scaled).
     std::pair<unsigned,unsigned> shownSize(unsigned width,unsigned height) const {
         const auto [w,h]=clientSize();const auto at=placement(LONG(w),LONG(h),width?width:640,height?height:448);

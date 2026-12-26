@@ -864,24 +864,28 @@ int main(int argc, char** argv) {
                 original_rests = rest;
                 gpu_mirror.change([rest](GpuGsBackend& gpu) {gpu.setSuperSampling(rest ? 1 : super_sampling);});
             };
-            if (live_settings::on("BT2_SCENE")) {
+            static const auto make_scene = [&runtime, viewer_mode] {
                 if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
-                if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT")) {
+                if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT"); list && scene_snapshots.empty()) {
                     std::stringstream entries(list);
                     for (std::string entry; std::getline(entries, entry, ';');) scene_snapshots[unsigned(std::stoul(entry))] = entry.substr(entry.find(':') + 1);
                 }
                 const char* rate = std::getenv("BT2_SCENE_RATE");
+                double pictures = 120;
+                if (rate && std::string_view(rate) == "screen") pictures = viewer_mode ? std::clamp(viewer.refreshRate(), 60.0, 480.0) : 60;
+                else if (rate) pictures = std::stod(rate);
                 new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [viewer_mode] {
                     unsigned width = 1920, height = 1080;
                     if (const char* size = std::getenv("BT2_SCENE_SIZE")) std::sscanf(size, "%ux%u", &width, &height);
                     else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
                     return std::pair(width, height);
-                }, rate ? std::stod(rate) : 120.0);
+                }, pictures);
                 runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
-                std::cerr << "New renderer: on" << std::endl;
-            }
+                std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
+            };
+            if (live_settings::on("BT2_SCENE")) make_scene();
             if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
@@ -1224,10 +1228,10 @@ int main(int argc, char** argv) {
                 if (viewer.closed()) {std::cerr << "Viewer closed; ending the run." << std::endl; std::exit(0);}
             };
             // The settings the player changed in the menu, from the next picture on (host/live_settings.h).
-            static std::array<std::string, 4> renderer_settings;
+            static std::array<std::string, 6> renderer_settings;
             static const auto rendererSettings = [] {
-                std::array<std::string, 4> values;std::size_t n = 0;
-                for (const char* name : {"BT2_SUPER_SAMPLING", "BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_SIXTY_FPS"}) {
+                std::array<std::string, 6> values;std::size_t n = 0;
+                for (const char* name : {"BT2_SUPER_SAMPLING", "BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_SIXTY_FPS", "BT2_SCENE", "BT2_SCENE_RATE"}) {
                     const char* value = std::getenv(name);values[n++] = value ? value : "";
                 }
                 return values;
@@ -1250,16 +1254,22 @@ int main(int argc, char** argv) {
                         in_between_started = false;delayed_main.pending = false;in_between.reset();
                         sixty_fps::direct = false;
                     }
+                    const bool scene = live_settings::on("BT2_SCENE");
+                    if (new_renderer && (!scene || changed(4, 6))) { // Made again below; the original goes on where it is.
+                        runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
+                        new_renderer.reset();rest_original(false);
+                    }
                     if (changed(1, 3)) {
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
                         if (new_renderer) new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                     }
                     if (changed(0, 1)) {
-                        super_sampling = player->settings.super_sampling;
+                        super_sampling = player->settings.super_sampling;original_rests = false;
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.setSuperSampling(super_sampling);});
                     }
-                    if (player->settings.sixty_fps) make_in_between("1", true);
+                    if (!scene) {if (player->settings.sixty_fps) make_in_between("1", true);}
+                    else if (!new_renderer) try {make_scene();} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
                 }
                 decide_early();
             };

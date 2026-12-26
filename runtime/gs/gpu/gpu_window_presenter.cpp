@@ -637,7 +637,7 @@ bool GpuWindowPresenter::present(const Request& request,Vulkan::Fence& done) {
     // The edge filter works on the picture at its own size, before any scaling, so it smooths the game's pixel steps.
     // The status line is drawn after it.
     Vulkan::BufferHandle saved_before,saved_after;
-    if(source && edgeFiltering()) {
+    if(source && edgeFiltering() && request.kind!='S') { // The new renderer smooths its own (scene/shaders/smooth.frag), before the display on it.
         const bool save=!frame && edgeFilterSave().picture && ++s.filtered_pictures==edgeFilterSave().picture;
         if(save)saved_before=copyToHost(device,*cmd,*source);
         edgeFilter(device,*cmd,*source,s.edge_copy,s.filtered);
