@@ -1,0 +1,24 @@
+// What a shot leaves flying or standing: carries the shot's effects at a place of its own (made by ShotToss and ShotToss2).
+ShotHitSet_Init = 0x001C0D18; // type:func // guess
+ShotHitSet_Update = 0x001C0D68; // type:func // guess
+ShotHitSet_Term = 0x001C0D70; // type:func // guess
+ShotHit_Init = 0x001C0DA0; // type:func // guess
+ShotHit_Update = 0x001C0E60; // type:func // guess
+ShotHit_Reset = 0x001C0F18; // type:func // guess
+ShotHit_Term = 0x001C0F30; // type:func // guess
+ShotHit_UpdateFx = 0x001C0F50; // type:func // guess
+ShotHit_Create = 0x001C1048; // type:func // guess
+ShotHit_CreateFrom = 0x001C1198; // type:func // guess
+ShotHit_IsAlive = 0x001C1210; // type:func // guess
+ShotHit_End = 0x001C1238; // type:func // guess
+ShotHit_SetEvents = 0x001C1258; // type:func // guess
+ShotHit_SetDir = 0x001C1290; // type:func // guess
+ShotHit_SetPlace = 0x001C12C8; // type:func // guess
+ShotHit_SetNodes = 0x001C1368; // type:func // guess
+ShotHit_GetPlace = 0x001C1420; // type:func // guess
+ShotHit_GetDir = 0x001C1440; // type:func // guess
+ShotHit_SetOver = 0x001C1460; // type:func // guess
+ShotHit_SetEnded = 0x001C1480; // type:func // guess
+gShotHitSetClass = 0x00342938; // guess
+gShotHitClass = 0x00342950; // guess
+gShotHitSet = 0x00387894; // guess

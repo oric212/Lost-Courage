@@ -1,0 +1,49 @@
+// The motions of a fighter. Named after what the functions do.
+// Flag 0x100 of the motion calls MotionFile_ClearMove, 0x200 MotionFile_MoveToStart.
+Motion_ApplyFlags = 0x001F9A20; // type:func // guess
+Fighter_StartMotion = 0x001F9AC8; // type:func // guess
+// CharaMotion_Set with isFromStart 0: another motion goes on at the same time.
+Fighter_ReplaceMotion = 0x001F9C10; // type:func // guess
+// Calls CharaMotion_UseMix: the mixed motion becomes the main one.
+Fighter_UseMixMotion = 0x001F9C90; // type:func // guess
+// Calls CharaMotion_SetMix with a second motion.
+Fighter_SetMixMotion = 0x001F9D10; // type:func // guess
+// Stores motion.unk24: how much of the mixed motion shows; Fighter_AimBody sets it from the angle.
+Fighter_SetMixRate = 0x001F9D68; // type:func // guess
+// Bit 0x10 of word 2 and the number at 0x8E4; Fighter_StepMotionTo calls it at the end of a motion.
+Fighter_SetNextMotion = 0x001F9D78; // type:func // guess
+// Bit 2/0x20 and nextMotion: asks for Fighter_ReplaceMotion; turns the dash's motions.
+Fighter_SetReplaceMotion = 0x001F9DB8; // type:func // guess
+// Bit 2/8 and the time over which the next motion is blended in.
+Fighter_AskBlend = 0x001F9DF8; // type:func // guess
+// Marks one part of the model for Fighter_ApplyNodeSkips.
+Fighter_SkipNodeBlend = 0x001F9E38; // type:func // guess
+// Blend time 0: the next motion starts without blending.
+Fighter_SkipBlend = 0x001F9E78; // type:func // guess
+// Each marked part forgets where it was (old = now), so it is not blended; clears the marks.
+Fighter_ApplyNodeSkips = 0x001F9E90; // type:func // guess
+// Bit 2/0x40: asks for the change to the mixed motion.
+Fighter_AskMixMotion = 0x001F9F90; // type:func // guess
+// Adds the speed to the place in the motion.
+Fighter_StepMotion = 0x001F9FB0; // type:func // guess
+Fighter_StepMotionTo = 0x001FA0A0; // type:func // guess
+Fighter_StepMotionLoop = 0x001FA110; // type:func // guess
+// Compare the last and the present place in the motion with one.
+Fighter_IsMotionAtRate = 0x001FA1D0; // type:func // guess
+Fighter_IsMotionAtFrame = 0x001FA230; // type:func // guess
+Fighter_IsMotionOver = 0x001FA288; // type:func // guess
+// 1 in the first picture of a motion; voices and sounds start by it.
+Fighter_IsMotionNew = 0x001FA2E0; // type:func // guess
+Fighter_GetMotionFrame = 0x001FA308; // type:func // guess
+Fighter_GetMotionRate = 0x001FA318; // type:func // guess
+Fighter_GetMotionLength = 0x001FA340; // type:func // guess
+// Returns the speed of the motion; lengths are divided by it.
+Fighter_GetMotionSpeed = 0x001FA350; // type:func // guess
+// Stores the speed of the motion.
+Fighter_SetMotionSpeed = 0x001FA360; // type:func // guess
+func_001FA370 = 0x001FA370; // type:func
+func_001FA380 = 0x001FA380; // type:func
+Fighter_GetMotion = 0x001FA390; // type:func // guess
+Fighter_GetNextMotion = 0x001FA398; // type:func // guess
+Fighter_GetOldMotion = 0x001FA3A0; // type:func // guess
+Motion_GetFlags = 0x001FA3A8; // type:func // guess

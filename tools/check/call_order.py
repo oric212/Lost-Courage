@@ -25,7 +25,7 @@ def pairs(calls):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--decomp", type=Path, default=ROOT.parent / "bt2-decomp")
+    p.add_argument("--decomp", type=Path, default=ROOT / "decomp")
     a = p.parse_args()
     main_, overlay = (a.decomp / "disc" / n for n in ("SLUS_214.41.rom", "BIN/DBZP.BIN"))
     images = [(0x100000, main_.read_bytes()), (0x3B3100, overlay.read_bytes())]

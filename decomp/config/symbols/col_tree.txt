@@ -1,0 +1,14 @@
+// col_tree.c, 0x28D968 to 0x28DB98: walks a mesh's tree of boxes.
+ColTree_TestNode = 0x0028D968; // type:func // guess
+ColTree_CollectNode = 0x0028D990; // type:func // guess
+// 0x28DA48(max, out, mesh, box): the numbers of the triangles go to `out` as u16.
+ColTree_Collect = 0x0028DA48; // type:func // guess
+ColTree_VisitNode = 0x0028DAA8; // type:func // guess
+// 0x28DB40(mesh, box, work, func): stg_col.c and stg_trace.c hand their callbacks to it.
+ColTree_Visit = 0x0028DB40; // type:func // guess
+gColTreeNum = 0x00387D74; // size:0x4 // guess
+gColTreeMax = 0x00387D78; // size:0x4 // guess
+gColTreeOut = 0x00387D7C; // size:0x4 // guess
+gColTreeBox = 0x00387D80; // size:0x4 // guess
+gColTreeFunc = 0x00387D84; // size:0x4 // guess
+gColTreeWork = 0x00387EC8; // size:0x4 // guess

@@ -1,0 +1,12 @@
+// col_sphere.c, 0x293BE0 to 0x294788: two spheres, a sphere and a triangle.
+ColSphere_LengthSq = 0x00293BE0; // type:func // guess
+// 0x293C00(a, b): the squared distance against the squared sum of the radii.
+ColSphere_VsSphere = 0x00293C00; // type:func // guess
+ColSphere_VsSphereHit = 0x00293C60; // type:func // guess
+ColSphere_VsMovingSphere = 0x00293DD8; // type:func // guess
+ColSphere_PushApart = 0x00293F38; // type:func // guess
+// 0x2940F0(point, tri, u, v): the seven cases of Eberly's distance between a point and a triangle.
+ColTri_GetDistSq = 0x002940F0; // type:func // guess
+ColTri_GetPoint = 0x00294628; // type:func // guess
+ColSphere_VsTri = 0x002946D8; // type:func // guess
+Vec_GetDist = 0x00294750; // type:func // guess

@@ -1,0 +1,17 @@
+// Lights of effects (src/battle/light_fx.c): a light that stays at a point and follows it.
+// Names from what the code does; that it is a light is an inference (see the file).
+LightFx_Init = 0x001B52D8; // type:func // guess
+LightFx_Term = 0x001B53C8; // type:func // guess
+LightFx_Update = 0x001B5400; // type:func // guess
+LightFx_Reset = 0x001B54A0; // type:func // guess
+LightFx_PostUpdate = 0x001B54B8; // type:func // guess
+LightFx_TaskDraw = 0x001B54C0; // type:func // guess
+LightFxSet_Init = 0x001B54C8; // type:func // guess
+LightFxSet_Term = 0x001B5518; // type:func // guess
+LightFxSet_Update = 0x001B5548; // type:func // guess
+LightFx_Create = 0x001B5550; // type:func // guess
+LightFx_SetPos = 0x001B55C8; // type:func // guess
+LightFx_Stop = 0x001B5630; // type:func // guess
+gLightFxSetClass = 0x00342830; // size:0x18 // guess
+gLightFxClass = 0x00342848; // size:0x18 // guess
+gLightFx = 0x0038787C; // size:0x4 // guess

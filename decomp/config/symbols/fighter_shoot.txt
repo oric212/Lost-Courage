@@ -1,0 +1,75 @@
+// The states 0x87 to 0x8D, 0x06 and 0x07 of a fighter.
+// State 0x87, button 2: one ki shot each time, motions 0x7D and 0x7E in turns.
+FighterKiShot_Begin = 0x00225FF8; // type:func // guess
+// Aims shotDir at the other fighter and takes the ki of a shot.
+FighterKiShot_Update = 0x002260A0; // type:func // guess
+// The next shot or another attack follows as soon as the motion allows.
+FighterKiShot_GetNext = 0x002262F0; // type:func // guess
+// Does nothing.
+FighterKiShot_End = 0x00226480; // type:func // guess
+// State 0x88, button 3: ki shot that is charged as long as button 1 is held, up to the end of its motion.
+FighterChargedShot_Begin = 0x00226488; // type:func // guess
+// Motions 0x87 to 0x89: begins, charges, fires and takes the ki.
+FighterChargedShot_Update = 0x00226510; // type:func // guess
+// Ends with motion 0x89.
+FighterChargedShot_GetNext = 0x002267D8; // type:func // guess
+// Does nothing.
+FighterChargedShot_End = 0x00226830; // type:func // guess
+// State 0x89: button 2 in the jump 9 or the fall 0xA; a ki shot.
+FighterJumpShot_Begin = 0x00226838; // type:func // guess
+// Stands still in the air; without a target the shot goes up at 45 degrees.
+FighterJumpShot_Update = 0x00226898; // type:func // guess
+// Goes back to the fall 0xA.
+FighterJumpShot_GetNext = 0x002269D0; // type:func // guess
+// Does nothing.
+FighterJumpShot_End = 0x00226A20; // type:func // guess
+// State 0x8A: button 3 in the jump 9 or the fall 0xA; a charged ki shot.
+FighterJumpChargedShot_Begin = 0x00226A28; // type:func // guess
+// Motions 0x99 to 0x9B: begins, charges while button 1 is held, fires.
+FighterJumpChargedShot_Update = 0x00226AA0; // type:func // guess
+// Goes back to the fall 0xA.
+FighterJumpChargedShot_GetNext = 0x00226CD0; // type:func // guess
+// Does nothing.
+FighterJumpChargedShot_End = 0x00226D20; // type:func // guess
+// State 0x8B: button 2 in the short dash 0xD, 0xE; a ki shot to the front or a side.
+FighterDashShot_Begin = 0x00226D28; // type:func // guess
+// Goes on with the speed of the short dash, fires, then stops with motion 0x19.
+FighterDashShot_Update = 0x00226E40; // type:func // guess
+// Ends with motion 0x19.
+FighterDashShot_GetNext = 0x002272B8; // type:func // guess
+// Does nothing.
+FighterDashShot_End = 0x00227310; // type:func // guess
+// State 0x8C: button 3 in the short dash 0xD, 0xE; a charged ki shot to the front or a side.
+FighterDashChargedShot_Begin = 0x00227318; // type:func // guess
+// Goes on with the speed of the short dash, charges while button 1 is held, fires, stops.
+FighterDashChargedShot_Update = 0x00227460; // type:func // guess
+// Ends with motion 0x19.
+FighterDashChargedShot_GetNext = 0x00227A18; // type:func // guess
+// Does nothing.
+FighterDashChargedShot_End = 0x00227A70; // type:func // guess
+// State 0x8D: up to fifteen ki shots by itself; the smashes let it follow, but nothing that asks for it was found.
+FighterRapidShot_Begin = 0x00227A78; // type:func // guess
+// Plays the two motions of the ki shot in turns at six times the speed, 14 changes at most.
+FighterRapidShot_Update = 0x00227A90; // type:func // guess
+// Ends with the last motion.
+FighterRapidShot_GetNext = 0x00227D38; // type:func // guess
+// Does nothing.
+FighterRapidShot_End = 0x00227D98; // type:func // guess
+// The motion of state 0x20, in which it lies: 0xE3 to 0xE9 by speed, water and the side it lies on.
+Fighter_GetLieMotion = 0x00227DA0; // type:func // guess
+// State 6: the state it goes back to when nothing is asked for; starts the motion of Fighter_GetIdleMotion.
+FighterIdle_Begin = 0x00227E30; // type:func // guess
+// Repeats that motion, changes it when it leaves or reaches the ground.
+FighterIdle_Update = 0x00227E60; // type:func // guess
+// Asks for nearly every attack and wish; the glide 0x1A4 ends after 90 pictures.
+FighterIdle_GetNext = 0x00228118; // type:func // guess
+// Does nothing.
+FighterIdle_End = 0x002282B0; // type:func // guess
+// State 7: moves where the stick points; asked for by Fighter_GetWish without a target nearby.
+FighterFreeMove_Begin = 0x002282B8; // type:func // guess
+// Leans to the side it turns to and moves with speed 0 or 1.
+FighterFreeMove_Update = 0x00228398; // type:func // guess
+// Every attack and wish; ends when the stick is let go.
+FighterFreeMove_GetNext = 0x002287F8; // type:func // guess
+// Does nothing.
+FighterFreeMove_End = 0x002289C8; // type:func // guess

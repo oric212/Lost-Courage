@@ -1,0 +1,31 @@
+// What is drawn over a battle: announcements, health bars, clock (src/battle/battle_hud.c).
+gBattleHud = 0x003876C8; // size:0x4 // guess
+BattleHud_Reset = 0x0010ACE0; // type:func // guess
+BattleHud_Init = 0x0010AD18; // type:func // guess
+BattleHud_Exit = 0x0010AED8; // type:func // guess
+BattleHud_Update = 0x0010AF00; // type:func // guess
+BattleHud_Draw = 0x0010AF08; // type:func // guess
+// The same without the announcements; called with the battle's menus.
+BattleHud_DrawBars = 0x0010B008; // type:func // guess
+BattleHud_GetUnk91F0 = 0x0010B058; // type:func
+BattleHud_GetWork = 0x0010B078; // type:func
+BattleHud_GetFiles = 0x0010B080; // type:func
+BattleHud_GetSides = 0x0010B090; // type:func
+BattleHud_GetSide = 0x0010B0A0; // type:func
+// 0x10B0C8..0x10B568: start an announcement. The spoken line is one of seven for each value of setup.unkC,
+// in the order of the phases that call them: ready, fight, K.O., K.O. with bit 50 set, ring-out, time up.
+BattleHud_ShowReady = 0x0010B0C8; // type:func // guess
+BattleHud_ShowFight = 0x0010B158; // type:func // guess
+BattleHud_ShowKo = 0x0010B1E8; // type:func // guess
+BattleHud_ShowKo2 = 0x0010B278; // type:func // guess
+BattleHud_ShowTimeUp = 0x0010B308; // type:func // guess
+BattleHud_ShowRingOut = 0x0010B398; // type:func // guess
+BattleHud_ShowWin = 0x0010B428; // type:func // guess
+BattleHud_ShowLose = 0x0010B490; // type:func // guess
+BattleHud_ShowUnk119630 = 0x0010B4F8; // type:func
+BattleHud_StartUnkF70 = 0x0010B568; // type:func
+BattleHud_StartUnkD0 = 0x0010B5D0; // type:func
+BattleHud_StopUnkF70 = 0x0010B638; // type:func
+BattleHud_StopUnkD0 = 0x0010B658; // type:func
+// Sends the drawing environment for the display to the graphics chip.
+BattleHud_SetDrawEnv = 0x0010B678; // type:func // guess

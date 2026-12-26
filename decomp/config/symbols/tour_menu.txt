@@ -1,0 +1,11 @@
+// The menu of the tournaments, 0x3CB420 to 0x3CD988 of the overlay. The names follow the clips of its movie:
+// "mc_tenkaiti", "mc_cellgame", "mc_tenkaiti_dai", "mc_ninnzuu" (number of people), "mc_tornamentrecord".
+gTourMenu = 0x00423118; // size:0x4 // guess
+TourMenu_Init = 0x003CB420; // type:func // guess
+TourMenu_Term = 0x003CBDE8; // type:func // guess
+TourMenu_Draw = 0x003CBE58; // type:func // guess
+// 0x3CCE98: sets the guide's text for the chosen tournament and has it spoken.
+TourMenu_Say = 0x003CCE98; // type:func // guess
+TourMenu_Step = 0x003CCEE0; // type:func // guess
+TourMenu_Control = 0x003CD200; // type:func // guess
+TourMenu_Run = 0x003CD778; // type:func // guess

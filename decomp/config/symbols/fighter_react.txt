@@ -1,0 +1,134 @@
+// The state that a fighter is forced into, and the states of being hit: 0x81, 0x8E to 0xAB.
+Fighter_GetForcedState = 0x0021FB00; // type:func // guess
+Fighter_OnStateBegin = 0x0021FE78; // type:func // guess
+Fighter_NextVariant = 0x0021FE80; // type:func // guess
+// States 0x8E to 0x94, 0x9E, 0xA2, 0xA3, begins: reactions 3 to 9 to a hit, it stays on its feet; 0x9E is the recoil
+// of an attacker.
+FighterFlinch_Begin = 0x0021FEB8; // type:func // guess
+// States 0x8E to 0x94, 0x9E, 0xA2, 0xA3, each picture: reactions 3 to 9 to a hit, it stays on its feet; 0x9E is the
+// recoil of an attacker.
+FighterFlinch_Update = 0x00220040; // type:func // guess
+// States 0x8E to 0x94, 0x9E, 0xA2, 0xA3, the state that follows, or -1: reactions 3 to 9 to a hit, it stays on its
+// feet; 0x9E is the recoil of an attacker.
+FighterFlinch_GetNext = 0x00220200; // type:func // guess
+// States 0x8E to 0x94, 0x9E, 0xA2, 0xA3, ends: reactions 3 to 9 to a hit, it stays on its feet; 0x9E is the recoil of
+// an attacker.
+FighterFlinch_End = 0x00220298; // type:func // guess
+// States 0x81, 0x9C, 0x9D, begins: 0x9D follows a broken guard, 0x81 a throw torn off; pressing buttons shortens it.
+FighterDaze_Begin = 0x002202D0; // type:func // guess
+// States 0x81, 0x9C, 0x9D, each picture: 0x9D follows a broken guard, 0x81 a throw torn off; pressing buttons
+// shortens it.
+FighterDaze_Update = 0x00220390; // type:func // guess
+// States 0x81, 0x9C, 0x9D, the state that follows, or -1: 0x9D follows a broken guard, 0x81 a throw torn off;
+// pressing buttons shortens it.
+FighterDaze_GetNext = 0x002205D0; // type:func // guess
+// States 0x81, 0x9C, 0x9D, ends: 0x9D follows a broken guard, 0x81 a throw torn off; pressing buttons shortens it.
+FighterDaze_End = 0x00220668; // type:func // guess
+// States 0x97, 0x98, 0xA4, begins: flies back 4.6 a picture for one motion, then lies, hits a wall or falls.
+FighterKnockBack_Begin = 0x00220678; // type:func // guess
+// States 0x97, 0x98, 0xA4, each picture: flies back 4.6 a picture for one motion, then lies, hits a wall or falls.
+FighterKnockBack_Update = 0x002207E0; // type:func // guess
+// States 0x97, 0x98, 0xA4, the state that follows, or -1: flies back 4.6 a picture for one motion, then lies, hits a
+// wall or falls.
+FighterKnockBack_GetNext = 0x00220978; // type:func // guess
+// States 0x97, 0x98, 0xA4, ends: flies back 4.6 a picture for one motion, then lies, hits a wall or falls.
+FighterKnockBack_End = 0x00220B78; // type:func // guess
+// State 0x95, begins: starts with a speed upwards, falls again, lands lying (0xA7).
+FighterLaunch_Begin = 0x00220B80; // type:func // guess
+// State 0x95, each picture: starts with a speed upwards, falls again, lands lying (0xA7).
+FighterLaunch_Update = 0x00220BF0; // type:func // guess
+// State 0x95, the state that follows, or -1: starts with a speed upwards, falls again, lands lying (0xA7).
+FighterLaunch_GetNext = 0x00220D30; // type:func // guess
+// State 0x95, ends: starts with a speed upwards, falls again, lands lying (0xA7).
+FighterLaunch_End = 0x00221070; // type:func // guess
+// State 0x96, begins: hardly moves, sinks to the ground and lies (0xA6); buttons shorten it.
+FighterCrumple_Begin = 0x00221078; // type:func // guess
+// State 0x96, each picture: hardly moves, sinks to the ground and lies (0xA6); buttons shorten it.
+FighterCrumple_Update = 0x002210F0; // type:func // guess
+// State 0x96, the state that follows, or -1: hardly moves, sinks to the ground and lies (0xA6); buttons shorten it.
+FighterCrumple_GetNext = 0x00221300; // type:func // guess
+// State 0x96, ends: hardly moves, sinks to the ground and lies (0xA6); buttons shorten it.
+FighterCrumple_End = 0x00221460; // type:func // guess
+// State 0x99, begins: 50 pictures at 9.3 with its own sound until it brakes, crashes to the ground or a wall.
+FighterBlowAway_Begin = 0x00221468; // type:func // guess
+// State 0x99, each picture: 50 pictures at 9.3 with its own sound until it brakes, crashes to the ground or a wall.
+FighterBlowAway_Update = 0x00221520; // type:func // guess
+// State 0x99, the state that follows, or -1: 50 pictures at 9.3 with its own sound until it brakes, crashes to the
+// ground or a wall.
+FighterBlowAway_GetNext = 0x00221A40; // type:func // guess
+// State 0x99, ends: 50 pictures at 9.3 with its own sound until it brakes, crashes to the ground or a wall.
+FighterBlowAway_End = 0x00221EE8; // type:func // guess
+// State 0x9A, begins: flies off level for a time given by the strength of the hit (reactForce).
+FighterSlide_Begin = 0x00221F10; // type:func // guess
+// State 0x9A, each picture: flies off level for a time given by the strength of the hit (reactForce).
+FighterSlide_Update = 0x00221FE0; // type:func // guess
+// State 0x9A, the state that follows, or -1: flies off level for a time given by the strength of the hit (reactForce).
+FighterSlide_GetNext = 0x00222308; // type:func // guess
+// State 0x9A, ends: flies off level for a time given by the strength of the hit (reactForce).
+FighterSlide_End = 0x00222578; // type:func // guess
+// States 0xA5 to 0xA8, begins: it lands lying, 0xA8 with a crash; state 0x20 (lying) follows.
+FighterHitGround_Begin = 0x00222598; // type:func // guess
+// States 0xA5 to 0xA8, each picture: it lands lying, 0xA8 with a crash; state 0x20 (lying) follows.
+FighterHitGround_Update = 0x00222778; // type:func // guess
+// States 0xA5 to 0xA8, the state that follows, or -1: it lands lying, 0xA8 with a crash; state 0x20 (lying) follows.
+FighterHitGround_GetNext = 0x00222850; // type:func // guess
+// States 0xA5 to 0xA8, ends: it lands lying, 0xA8 with a crash; state 0x20 (lying) follows.
+FighterHitGround_End = 0x002229E8; // type:func // guess
+// State 0xA9, begins: chosen when it touches a wall in flight; drops down from it.
+FighterHitWall_Begin = 0x002229F0; // type:func // guess
+// State 0xA9, each picture: chosen when it touches a wall in flight; drops down from it.
+FighterHitWall_Update = 0x00222A78; // type:func // guess
+// State 0xA9, the state that follows, or -1: chosen when it touches a wall in flight; drops down from it.
+FighterHitWall_GetNext = 0x00222C08; // type:func // guess
+// State 0xA9, ends: chosen when it touches a wall in flight; drops down from it.
+FighterHitWall_End = 0x00222CD8; // type:func // guess
+// State 0x9B, begins: chosen at the edge of the stage; turned to or from the middle by its place.
+FighterHitBorder_Begin = 0x00222CE0; // type:func // guess
+// State 0x9B, each picture: chosen at the edge of the stage; turned to or from the middle by its place.
+FighterHitBorder_Update = 0x00222DF8; // type:func // guess
+// State 0x9B, the state that follows, or -1: chosen at the edge of the stage; turned to or from the middle by its
+// place.
+FighterHitBorder_GetNext = 0x00222E90; // type:func // guess
+// State 0x9B, ends: chosen at the edge of the stage; turned to or from the middle by its place.
+FighterHitBorder_End = 0x00222EF0; // type:func // guess
+// State 0x9F, begins: reactions 0x15 to 0x17, lasts until the time stunTime is over.
+FighterStun_Begin = 0x00222EF8; // type:func // guess
+// State 0x9F, each picture: reactions 0x15 to 0x17, lasts until the time stunTime is over.
+FighterStun_Update = 0x00222F10; // type:func // guess
+// State 0x9F, the state that follows, or -1: reactions 0x15 to 0x17, lasts until the time stunTime is over.
+FighterStun_GetNext = 0x00222FE8; // type:func // guess
+// State 0x9F, ends: reactions 0x15 to 0x17, lasts until the time stunTime is over.
+FighterStun_End = 0x00223038; // type:func // guess
+// State 0xAA, begins: the same time stunTime, but lying on the ground or in water.
+FighterStunLying_Begin = 0x00223040; // type:func // guess
+// State 0xAA, each picture: the same time stunTime, but lying on the ground or in water.
+FighterStunLying_Update = 0x00223078; // type:func // guess
+// State 0xAA, the state that follows, or -1: the same time stunTime, but lying on the ground or in water.
+FighterStunLying_GetNext = 0x002231A0; // type:func // guess
+// State 0xAA, ends: the same time stunTime, but lying on the ground or in water.
+FighterStunLying_End = 0x002231F0; // type:func // guess
+// State 0xAB, begins: reaction 0x26, 32 pictures at 18.5, twice as fast as 0x99.
+FighterHurl_Begin = 0x002231F8; // type:func // guess
+// State 0xAB, each picture: reaction 0x26, 32 pictures at 18.5, twice as fast as 0x99.
+FighterHurl_Update = 0x00223288; // type:func // guess
+// State 0xAB, the state that follows, or -1: reaction 0x26, 32 pictures at 18.5, twice as fast as 0x99.
+FighterHurl_GetNext = 0x00223478; // type:func // guess
+// State 0xAB, ends: reaction 0x26, 32 pictures at 18.5, twice as fast as 0x99.
+FighterHurl_End = 0x002237E8; // type:func // guess
+// State 0xA0, begins: Fighter_GetWish asks for it when the fighter has no health left; then it lies.
+FighterCollapse_Begin = 0x002237F0; // type:func // guess
+// State 0xA0, each picture: Fighter_GetWish asks for it when the fighter has no health left; then it lies.
+FighterCollapse_Update = 0x00223808; // type:func // guess
+// State 0xA0, the state that follows, or -1: Fighter_GetWish asks for it when the fighter has no health left; then it
+// lies.
+FighterCollapse_GetNext = 0x002238A0; // type:func // guess
+// State 0xA0, ends: Fighter_GetWish asks for it when the fighter has no health left; then it lies.
+FighterCollapse_End = 0x00223930; // type:func // guess
+// State 0xA1, begins: while bit 0x4000 of word 0 is set, which comes when the ki is used up.
+FighterExhausted_Begin = 0x00223938; // type:func // guess
+// State 0xA1, each picture: while bit 0x4000 of word 0 is set, which comes when the ki is used up.
+FighterExhausted_Update = 0x00223950; // type:func // guess
+// State 0xA1, the state that follows, or -1: while bit 0x4000 of word 0 is set, which comes when the ki is used up.
+FighterExhausted_GetNext = 0x00223A28; // type:func // guess
+// State 0xA1, ends: while bit 0x4000 of word 0 is set, which comes when the ki is used up.
+FighterExhausted_End = 0x00223A88; // type:func // guess

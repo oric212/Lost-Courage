@@ -1,0 +1,13 @@
+// The menu of the duel (game's unk1C 0x1E). Clips "mc_menutext_1pvscom", "mc_menutext_1pvs2p", "mc_menutext_comvscom",
+// "mc_tagsingle_on", labels "fr_singletag", "fr_go_battle_setting". Called by Duel_Run.
+// 0x41A928(): the volume of the films' sound (Map_SetVolume) for the player's setting of the music.
+DuelMenu_GetVolume = 0x0041A928; // type:func // guess
+DuelMenu_Init = 0x0041A988; // type:func // guess
+DuelMenu_Term = 0x0041ADE0; // type:func // guess
+DuelMenu_Draw = 0x0041AE58; // type:func // guess
+// 0x41B648: chooses the text of the entry and speaks it.
+DuelMenu_Say = 0x0041B648; // type:func // guess
+DuelMenu_Step = 0x0041B6A8; // type:func // guess
+DuelMenu_Control = 0x0041B7D8; // type:func // guess
+DuelMenu_Run = 0x0041BCE8; // type:func // guess
+gDuelMenu = 0x0042BB84; // size:0x4 // guess

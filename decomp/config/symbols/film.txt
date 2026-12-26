@@ -1,0 +1,15 @@
+// Films (CRI Sofdec) over the whole screen, 0x24B7F0 to 0x24BED8.
+// 0x24B7F0(n): (n - 1) * 2500. What it counts is open.
+// (n - 1) * 2500, added to the health.
+Chara_GetHealthBonus = 0x0024B7F0; // type:func // guess
+// 0x24B800: sceGsResetGraph, a double buffer of 512 x 448, the vertical blank callback. 0x24B898: first clears both buffers.
+Film_InitScreen = 0x0024B800; // type:func // guess
+Film_ResetScreen = 0x0024B898; // type:func // guess
+// 0x24B980(image, width, height): uploads strips of 16 pixels.
+Film_SendPicture = 0x0024B980; // type:func // guess
+// 0x24BA78(name): mwPlyInitSfdFx ... mwPlyGetCurFrm, until the end or START.
+Film_Play = 0x0024BA78; // type:func
+Film_ClearScreen = 0x0024BE18; // type:func // guess
+// 0x24BE80 plays "zs2usop.sfd", 0x24BEA8 "zs2used.sfd".
+Film_PlayOpening = 0x0024BE80; // type:func
+Film_PlayEnding = 0x0024BEA8; // type:func

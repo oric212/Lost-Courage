@@ -1,0 +1,6 @@
+// Voices of the figures, from 0x2B2230 to 0x2B24C8.
+// 0x2B2230: the same body as Figure_GetVolume (0x2B1B50), with floats of its own.
+FigureVoice_GetVolume = 0x002B2230; // type:func // guess
+// 0x2B2388(figure, bits): sets bits in the field that 0x2B2398 reads.
+MapFigure_AddVoice = 0x002B2388; // type:func // guess
+MapFigure_PlayVoices = 0x002B2398; // type:func // guess

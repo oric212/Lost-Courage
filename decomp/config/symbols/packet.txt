@@ -1,0 +1,35 @@
+// packet.c, 0x278C80 to 0x2793F0: the packets of a picture, sorted by depth into lists (gPacketOrder is the table that Packet_Add uses).
+Packet_Init = 0x00278C80; // type:func // guess
+Packet_Term = 0x00278D40; // type:func // guess
+Packet_InitAlpha = 0x00278D78; // type:func // guess
+Packet_ResetCur = 0x00278D98; // type:func // guess
+// 0x278DA8: empties the lists for the next picture.
+Packet_Restart = 0x00278DA8; // type:func // guess
+Packet_ClearLists = 0x00278E08; // type:func // guess
+// 0x278E38(layer, value): changes the ALPHA_1 value of a layer; nothing calls it.
+Packet_SetAlpha = 0x00278E38; // type:func // guess
+// 0x278E60, 0x278E70: put one packet or a row of them at the end of a list, as Packet_Add does; nothing calls them.
+Packet_Append = 0x00278E60; // type:func // guess
+Packet_AppendRow = 0x00278E70; // type:func // guess
+Packet_JoinLists = 0x00278E80; // type:func // guess
+// 0x278F00: joins the lists, copies them behind the packets already sent, starts anew.
+Packet_Send = 0x00278F00; // type:func // guess
+Packet_CopyLists = 0x00278F38; // type:func // guess
+// 0x278FC0, 0x2790B0: the settings of the graphics chip in front of the lists and behind them.
+Packet_Begin = 0x00278FC0; // type:func // guess
+Packet_End = 0x002790B0; // type:func // guess
+// 0x279180, 0x279188: only return 0; nothing calls them.
+func_00279180 = 0x00279180; // type:func
+func_00279188 = 0x00279188; // type:func
+Packet_GetSize = 0x00279190; // type:func // guess
+Packet_SetMem = 0x002791C8; // type:func // guess
+Packet_InitHeads = 0x00279220; // type:func // guess
+Packet_FreeHeads = 0x00279288; // type:func // guess
+Packet_AddAlpha = 0x002792E8; // type:func // guess
+Packet_WriteHeads = 0x00279340; // type:func // guess
+// 0x2793C8(size): rounds up to a multiple of 64.
+Packet_Align = 0x002793C8; // type:func // guess
+gPacketWork = 0x00387ACC; // size:0x4 // guess
+gPacketFirst = 0x00387AD0; // size:0x4 // guess
+gPacketLast = 0x00387AD4; // size:0x4 // guess
+gPacketFront = 0x00387ADC; // size:0x4 // guess

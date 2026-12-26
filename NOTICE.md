@@ -22,6 +22,7 @@ Changed here since (December 2026):
 
 ## Written for this project
 
+- `decomp/`: the game's code in C, written from the PS2's disassembly. Working method, compiler findings and names from [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp); none of its C code is used
 - `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `bt2_native.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
 - `game/`, `CMakeLists.txt`
 - `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/player_folders_test.py`

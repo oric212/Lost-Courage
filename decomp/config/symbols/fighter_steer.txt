@@ -1,0 +1,24 @@
+// Turning and moving of a fighter.
+Fighter_Turn = 0x00215068; // type:func // guess
+Fighter_TurnAround = 0x00215550; // type:func // guess
+Fighter_TurnByStick = 0x00215B80; // type:func // guess
+Fighter_TurnTo = 0x00215CA8; // type:func // guess
+Fighter_SetAngles = 0x00215E30; // type:func // guess
+Fighter_SetDir = 0x00215E88; // type:func // guess
+Fighter_Move = 0x00216208; // type:func // guess
+// Puts the fighter into the way of the other, some pictures ahead.
+Fighter_PutInWay = 0x002163B8; // type:func // guess
+// Puts the fighter in front of the other after vanishing.
+Fighter_PutBeforeOther = 0x00216550; // type:func // guess
+Fighter_Stop = 0x00216618; // type:func // guess
+Fighter_Fall = 0x00216678; // type:func // guess
+// Falls; in flight it only sinks slowly after a while, and stops in water.
+Fighter_FallOrSink = 0x002166C0; // type:func // guess
+// Falls faster and faster, up to FALL_MAX.
+Fighter_FallFree = 0x00216770; // type:func // guess
+// The same with its own largest speed.
+Fighter_FallLimited = 0x00216800; // type:func // guess
+// Brings the speed of the fall nearer to a value and moves the fighter.
+Fighter_StepFall = 0x00216890; // type:func // guess
+// Brings the speed of the fall to 0 step by step.
+Fighter_StopFall = 0x00216970; // type:func // guess

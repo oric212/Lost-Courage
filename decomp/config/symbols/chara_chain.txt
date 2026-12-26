@@ -1,0 +1,3 @@
+// chara_chain.c, 0x26BB48 to 0x26BD80: the end of the file of the character models. The names say what the code does.
+Chain_Init = 0x0026BB48; // type:func // guess
+Chain_Step = 0x0026BCB0; // type:func // guess

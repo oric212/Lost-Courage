@@ -1,0 +1,2 @@
+// Loads gTrainingFile and calls the screens by gGameWork->unk1C, from 0x3D to 0x40.
+TrainingMode_Run = 0x003EC690; // type:func // guess

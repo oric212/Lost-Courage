@@ -1,0 +1,20 @@
+// The solar flare: a white picture and a light in front of the fighter (src/battle/solar_flare.c). Names from what the code does.
+SolarFlare_Init = 0x0019FDC8; // type:func // guess
+SolarFlare_Term = 0x0019FF00; // type:func // guess
+SolarFlare_Update = 0x0019FFA8; // type:func // guess
+SolarFlare_Reset = 0x001A0028; // type:func // guess
+SolarFlare_PostUpdate = 0x001A0040; // type:func // guess
+SolarFlare_Draw = 0x001A0048; // type:func // guess
+SolarFlareSet_Init = 0x001A0210; // type:func // guess
+SolarFlareSet_Term = 0x001A0318; // type:func // guess
+SolarFlareSet_Update = 0x001A0348; // type:func // guess
+SolarFlare_AddModel = 0x001A0390; // type:func // guess
+SolarFlare_UpdateFight = 0x001A0428; // type:func // guess
+SolarFlare_UpdateScene = 0x001A0870; // type:func // guess
+SolarFlare_StartScene = 0x001A0B50; // type:func // guess
+SolarFlare_EndScene = 0x001A0B90; // type:func // guess
+SolarFlare_Start = 0x001A0BE8; // type:func // guess
+SolarFlare_End = 0x001A0C28; // type:func // guess
+gSolarFlareSetClass = 0x00342338; // guess
+gSolarFlareClass = 0x00342350; // guess
+gSolarFlareSet = 0x00387808; // guess

@@ -1,0 +1,8 @@
+// 0x2493C0 starts it together with a voice; the lists hold times and a flag; the talking pictures (0x249778) read it.
+VoiceText_Start = 0x00247E80; // type:func // guess
+VoiceText_Update = 0x00247F08; // type:func // guess
+VoiceText_IsOpen = 0x00248038; // type:func // guess
+VoiceText_Stop = 0x00248040; // type:func // guess
+gVoiceTextOpen = 0x00387970; // guess
+gVoiceTextWait = 0x00387974; // guess
+gVoiceText = 0x003889E8; // size:0x14 // guess

@@ -1,0 +1,8 @@
+// pad_vib.c, 0x28C7D8 to 0x28C948: the motors of the controllers. 0x320678 and 0x3206F8 are Sony's sceVibGetProfile
+// and sceVibSetActParam (guess): the first writes to a controller's work, the second gets (socket, 1, profile, 2, data).
+PadVib_Init = 0x0028C7D8; // type:func // guess
+// 0x28C810(player, speed, on): adds up to 127; does nothing when bit 2 or 4 of the save's options is set.
+PadVib_Add = 0x0028C810; // type:func // guess
+PadVib_Update = 0x0028C890; // type:func // guess
+gPadVibBig = 0x00387EB8; // size:0x8 // guess
+gPadVibSmall = 0x00387EC0; // size:0x8 // guess

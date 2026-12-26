@@ -1,0 +1,10 @@
+// What the chains of the models swing by (src/battle/chara_sway.c).
+CharaModel_GetLightRate = 0x0026A220; // type:func // guess
+CharaModel_SetColor = 0x0026A240; // type:func // guess
+// 0x1500: a push that gets weaker.
+CharaSway_Fade = 0x0026A270; // type:func // guess
+// 0x26A2B0(chara, push, max)
+CharaSway_Push = 0x0026A2B0; // type:func // guess
+CharaSway_SetMove = 0x0026A360; // type:func // guess
+CharaSway_Init = 0x0026A378; // type:func // guess
+CharaSway_Update = 0x0026A3B0; // type:func // guess

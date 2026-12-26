@@ -1,0 +1,10 @@
+// The introduction to one of the 25 scenes, whose text is spoken line by line; called by GreetingMode_Run.
+SceneIntro_LoadFaces = 0x0041FAD8; // type:func // guess
+SceneIntro_Init = 0x004206F8; // type:func // guess
+SceneIntro_Term = 0x00420968; // type:func // guess
+SceneIntro_PlayVoice = 0x004209F0; // type:func // guess
+SceneIntro_Step = 0x00420A40; // type:func // guess
+SceneIntro_Draw = 0x00420F10; // type:func // guess
+SceneIntro_Control = 0x00421158; // type:func // guess
+SceneIntro_Run = 0x004211D8; // type:func // guess
+gSceneIntro = 0x0042FD78; // size:0x4 // guess

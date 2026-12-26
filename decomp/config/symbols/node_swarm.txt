@@ -1,0 +1,27 @@
+// Swarms at nine places of a fighter's body. Named after what the functions do.
+NodeSwarmMain_Init = 0x001DC148; // type:func // guess
+NodeSwarmMain_Update = 0x001DC208; // type:func // guess
+NodeSwarmMain_Reset = 0x001DC218; // type:func // guess
+NodeSwarmMain_Term = 0x001DC238; // type:func // guess
+NodeSwarm_Init = 0x001DC268; // type:func // guess
+NodeSwarm_Update = 0x001DC358; // type:func // guess
+NodeSwarm_PostUpdate = 0x001DC520; // type:func // guess
+NodeSwarm_Draw = 0x001DC570; // type:func // guess
+NodeSwarm_Reset = 0x001DC578; // type:func // guess
+NodeSwarm_Term = 0x001DC5B8; // type:func // guess
+NodeSwarm_Move = 0x001DC5C0; // type:func // guess
+NodeSwarm_AddSwarms = 0x001DCA90; // type:func // guess
+NodeSwarm_PlaceSwarms = 0x001DCCC0; // type:func // guess
+NodeSwarm_IsActive = 0x001DCDB8; // type:func // guess
+NodeSwarm_StopSwarms = 0x001DCE58; // type:func // guess
+NodeSlot_Free = 0x001DCED8; // type:func // guess
+NodeSlot_Add = 0x001DCF40; // type:func // guess
+NodeSlot_Remove = 0x001DCF70; // type:func // guess
+NodeSlot_New = 0x001DCFD8; // type:func // guess
+NodeSwarm_Begin = 0x001DD030; // type:func // guess
+NodeSwarm_End = 0x001DD130; // type:func // guess
+NodeSwarm_GetMain = 0x001DD1E0; // type:func // guess
+gNodeSwarmDesc = 0x00343000; // guess
+gNodeSwarmMainClass = 0x00343190; // guess
+gNodeSwarmClass = 0x003431A8; // guess
+gNodeSwarm = 0x003878D0; // guess

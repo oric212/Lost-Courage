@@ -74,7 +74,7 @@ You need:
 
 - a graphics card with Vulkan
 - Python 3.12 or newer, and Docker (the image is named in `game/build.py`)
-- next to this folder: `bt2-decomp` (the C) and `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
+- next to this folder: `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
 
 | | Windows 10 or 11 (64-bit) | Linux (64-bit x86) |
 | :-- | :-- | :-- |

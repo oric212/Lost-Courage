@@ -1,0 +1,2 @@
+// 0x2A2AF0: if 0x28C648 says that a controller is missing, darkens the picture and writes part 10 + n of the archive 0x542 on it.
+PadMissing_Draw = 0x002A2AF0; // type:func // guess

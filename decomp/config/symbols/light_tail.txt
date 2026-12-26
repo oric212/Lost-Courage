@@ -1,0 +1,23 @@
+// A band of light that trails behind something (src/battle/light_tail.c). Names from what the code does.
+LightTail_AddHoming = 0x001A6358; // type:func // guess
+LightTail_Add = 0x001A64B0; // type:func // guess
+LightTail_FadeOut = 0x001A6648; // type:func // guess
+LightTail_SetColor = 0x001A6688; // type:func // guess
+LightTail_GetPos = 0x001A66D0; // type:func // guess
+LightTail_SetPos = 0x001A6720; // type:func // guess
+LightTail_SetWidth = 0x001A6768; // type:func // guess
+LightTailSet_Init = 0x001A67A0; // type:func // guess
+LightTailSet_Term = 0x001A6800; // type:func // guess
+LightTailSet_Update = 0x001A6830; // type:func // guess
+LightTail_Init = 0x001A6840; // type:func // guess
+LightTail_Term = 0x001A6888; // type:func // guess
+LightTail_Reset = 0x001A6890; // type:func // guess
+LightTail_Update = 0x001A68A8; // type:func // guess
+LightTail_Draw = 0x001A6A48; // type:func // guess
+LightTail_SendTex = 0x001A7240; // type:func // guess
+LightTail_SetTex = 0x001A7358; // type:func // guess
+LightTail_DrawGlow = 0x001A7390; // type:func // guess
+gLightTailSetClass = 0x00342670; // guess
+gLightTailClass = 0x00342688; // guess
+gLightTailNoTarget = 0x003426A0; // guess
+gLightTail = 0x00387834; // guess

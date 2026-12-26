@@ -41,17 +41,22 @@ inline std::string where(const void* address) {
     std::snprintf(text,sizeof text,"%p",address);
     return text;
 }
-inline std::string stackText(void* const* frames,int count) {
-    std::string text;
-    for(int n=0;n<count;++n)text+="  "+where(frames[n])+"\n";
-    return text;
+// The first `count` addresses of a call stack, one a line.
+inline std::string listed(void* const* addresses,int count) {
+    std::string lines;
+    std::for_each(addresses,addresses+count,[&](const void* one) {lines.append("  ").append(where(one)).push_back('\n');});
+    return lines;
+}
+inline std::string callStack() {
+    std::vector<void*> frames(48);
+    return listed(frames.data(),backtrace(frames.data(),int(frames.size())));
 }
 // Everything a crash writes; once per process.
 inline void report(const std::string& what,const std::string* lines=nullptr) {
     if(entered().exchange(true))return;
     std::string text="\n"+std::string(lines?"Stopped: ":"Crash: ")+what+"\n";
     if(lines)text+=*lines;
-    else {void* frames[48];text+="Crash: call stack (most recent first):\n"+stackText(frames,backtrace(frames,48));}
+    else text+="Crash: call stack (most recent first):\n"+callStack();
     std::fputs(text.c_str(),stderr);std::fflush(stderr); // Before anything that may fail.
     if(extra())try {const auto more=extra()();text+=more;std::fputs(more.c_str(),stderr);} catch(...) {}
     if(!folder().empty()) {

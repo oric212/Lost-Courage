@@ -1,0 +1,3 @@
+// Loads the archive of Ultimate Battle and runs its screens by unk1C (0xA to 0x15) until one of them leads to a battle or back
+// to the main menu; called by the menu's main loop.
+Ultimate_Run = 0x003F9300; // type:func // guess

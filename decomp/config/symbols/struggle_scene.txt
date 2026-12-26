@@ -1,0 +1,22 @@
+// The camera and the end of a struggle between two fighters.
+// Both fighters are in the states 0xE0 to 0xE3.
+BeamStruggle_IsOn = 0x0020EBD0; // type:func // guess
+// Bit 7/0x2000 for the fighters: the struggle is over.
+BeamStruggle_Release = 0x0020EC08; // type:func // guess
+// Both fighters are in the state 0xE4.
+HoldStruggle_IsOn = 0x0020EC60; // type:func // guess
+// Bit 7/0x8000 for the fighters: the struggle is over.
+HoldStruggle_Release = 0x0020EC98; // type:func // guess
+// Points the camera at one of the two.
+BeamStruggle_ShowFighter = 0x0020ECF0; // type:func // guess
+// Points the camera at the place where the beams meet.
+BeamStruggle_ShowMiddle = 0x0020EEF8; // type:func // guess
+// Turns the camera around the two fighters.
+HoldStruggle_TurnCamera = 0x0020F070; // type:func // guess
+// How far the meeting point has moved to one side.
+BeamStruggle_GetShift = 0x0020F1C0; // type:func // guess
+// Runs the struggle of two beams in each picture.
+BeamStruggle_Update = 0x0020F218; // type:func // guess
+// Runs the struggle of the state 0xE4 in each picture.
+HoldStruggle_Update = 0x0020F7A8; // type:func // guess
+StruggleScene_Update = 0x0020F9D8; // type:func // guess

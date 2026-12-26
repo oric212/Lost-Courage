@@ -1,0 +1,19 @@
+// Scenes of the story, 0x2A9740 to 0x2AA098. The table at 0x3450C0 has five sets of functions; 0x2ABF30 calls them in this
+// order: begin, update, draw, is it over, end, free.
+// Kinds 2 and 4: over when the part of the script is over.
+StoryEvent_Begin = 0x002A9740; // type:func // guess
+StoryEvent_Update = 0x002A9750; // type:func // guess
+StoryEvent_IsOver = 0x002A97E0; // type:func // guess
+// 0x2A98A8(chara, other): an angle from Stage_GetAngle. No caller.
+StoryVisit_TurnTo = 0x002A98A8; // type:func // guess
+StoryVisit_CountCharas = 0x002A9938; // type:func // guess
+StoryVisit_IsShown = 0x002A9980; // type:func // guess
+// 0x2A99B8: with the cross button or on touching a character it starts the part of the script that StoryVisit_GetPart names.
+StoryVisit_CheckTalk = 0x002A99B8; // type:func // guess
+// Kind 3: one figure walks (MapFigure_Init(1)), characters stand around, Shop_Run can be called.
+StoryVisit_Begin = 0x002A9B80; // type:func // guess
+StoryVisit_End = 0x002A9CD8; // type:func // guess
+StoryVisit_Update = 0x002A9CF0; // type:func // guess
+StoryVisit_Draw = 0x002A9E28; // type:func // guess
+StoryVisit_IsOver = 0x002A9E30; // type:func // guess
+StoryVisit_Free = 0x002A9FE0; // type:func // guess

@@ -1,0 +1,13 @@
+// The title (clips "mc_title_menu", "mc_trunks_ball"), its window for the memory card, and the demos, 0x3B84B8 to 0x3BB2A8.
+Title_Init = 0x003B84B8; // type:func // guess
+Title_Term = 0x003B8C78; // type:func // guess
+Title_Step = 0x003B8CE8; // type:func // guess
+Title_Draw = 0x003B8E88; // type:func // guess
+// 0x3B9710(ret): buttons; after 1800 pictures without one it calls Battle_SetSetup for a demo.
+Title_Control = 0x003B9710; // type:func // guess
+// 0x3B9D58: SaveData_Reset, Mc_Checksum, copy to gSaveData.
+Title_MakeSave = 0x003B9D58; // type:func // guess
+Title_StepCard = 0x003B9EF0; // type:func // guess
+// 0x3BAFE8(part of the menu's archive): called by Overlay_Main in the mode 1.
+Title_Run = 0x003BAFE8; // type:func // guess
+gTitle = 0x004213B0; // size:0x4 // guess

@@ -1,0 +1,15 @@
+// A colour over the whole picture that comes and goes (src/battle/screen_flash.c). Names from what the code does.
+ScreenFlash_Add = 0x0019F8D0; // type:func // guess
+ScreenFlash_GetPhase = 0x0019F8F8; // type:func // guess
+ScreenFlash_SetPaused = 0x0019F940; // type:func // guess
+ScreenFlashSet_Init = 0x0019F988; // type:func // guess
+ScreenFlashSet_Term = 0x0019F9D8; // type:func // guess
+ScreenFlashSet_Update = 0x0019FA08; // type:func // guess
+ScreenFlash_Init = 0x0019FA10; // type:func // guess
+ScreenFlash_Term = 0x0019FAA8; // type:func // guess
+ScreenFlash_Reset = 0x0019FAB0; // type:func // guess
+ScreenFlash_Update = 0x0019FAC8; // type:func // guess
+ScreenFlash_Draw = 0x0019FC08; // type:func // guess
+gScreenFlashSetClass = 0x00342308; // guess
+gScreenFlashClass = 0x00342320; // guess
+gScreenFlashSet = 0x00387804; // guess

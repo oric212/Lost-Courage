@@ -1,0 +1,19 @@
+// The windows over the map of the story, 0x259378 to 0x25A060: clips "mc_map_button", "mc_mappoint_text", "mc_zeni_%d", "mc_db_%d".
+gMapInfo = 0x00387A10; // size:0x4 // guess
+MapInfo_Init = 0x00259378; // type:func // guess
+MapInfo_Term = 0x002596F0; // type:func // guess
+MapInfo_Draw = 0x00259740; // type:func // guess
+MapInfo_Reset = 0x00259DE0; // type:func // guess
+MapInfo_Open = 0x00259E48; // type:func // guess
+MapInfo_Close = 0x00259E78; // type:func // guess
+MapInfo_OpenPoint = 0x00259EA0; // type:func // guess
+MapInfo_ClosePoint = 0x00259EE0; // type:func // guess
+MapInfo_SetPoint = 0x00259F08; // type:func // guess
+MapInfo_ShowHelp = 0x00259F20; // type:func // guess
+MapInfo_HideHelp = 0x00259F40; // type:func // guess
+MapInfo_SetHelp = 0x00259F58; // type:func // guess
+MapInfo_ShowMapButton = 0x00259F68; // type:func // guess
+MapInfo_HideMapButton = 0x00259F80; // type:func // guess
+// 0x259F98(item, zeni): gives the item, or money for the number 1000, and shows it.
+MapInfo_OpenGift = 0x00259F98; // type:func // guess
+MapInfo_CloseGift = 0x0025A038; // type:func // guess

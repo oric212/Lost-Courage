@@ -1,0 +1,8 @@
+// The window that tells what an item does, 0x250BF0 to 0x251100: clips "mc_dammy_itemname_s", "mc_dammy_sentence1".
+gItemText = 0x003879B0; // size:0x4
+ItemText_Init = 0x00250BF0; // type:func
+ItemText_Term = 0x00250D90; // type:func
+ItemText_Draw = 0x00250DC0; // type:func
+ItemText_Open = 0x00251030; // type:func
+ItemText_Close = 0x00251088; // type:func
+ItemText_Step = 0x002510E0; // type:func

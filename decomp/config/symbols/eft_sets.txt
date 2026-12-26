@@ -1,0 +1,8 @@
+// Walks a table of nearly all effect sets' classes and creates a task for each.
+EftSets_Init = 0x001C8758; // type:func // guess
+EftSets_Term = 0x001C88A0; // type:func // guess
+EftSets_Update = 0x001C88D8; // type:func // guess
+EftSets_Reset = 0x001C88E0; // type:func // guess
+gEftSetsClass = 0x00342A28; // guess
+gEftSetTable = 0x00342A40; // guess
+gEftSets = 0x003878B0; // guess

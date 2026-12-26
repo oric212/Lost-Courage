@@ -1,0 +1,14 @@
+// A doubly linked list, 0x29FC58 to 0x29FEB0: a head with the first, the last and the number, entries with the one before at 0 and the next at 4.
+List_Init = 0x0029FC58; // type:func // guess
+List_GetFirst = 0x0029FC68; // type:func // guess
+List_GetLast = 0x0029FC80; // type:func // guess
+List_GetNum = 0x0029FC98; // type:func // guess
+List_AddFirst = 0x0029FCB0; // type:func // guess
+List_AddLast = 0x0029FCF8; // type:func // guess
+List_AddBefore = 0x0029FD40; // type:func // guess
+List_AddAfter = 0x0029FDA0; // type:func // guess
+List_Remove = 0x0029FE00; // type:func // guess
+List_RemoveFirst = 0x0029FE50; // type:func // guess
+List_RemoveLast = 0x0029FE68; // type:func // guess
+List_GetPrev = 0x0029FE80; // type:func // guess
+List_GetNext = 0x0029FE98; // type:func // guess

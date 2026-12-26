@@ -1,0 +1,28 @@
+// The parts of the tournament's table, 0x3D1928 to 0x3D84C8 of the overlay, called by tour_bracket.c. "Tenkaichi", "Cell" and
+// "DaiTenkaichi" follow the kind that TourBracket_Run chooses each by.
+TourTalk_GetName = 0x003D1928; // type:func // guess
+// Each speaks the texts of one kind of tournament, by TourBracket.text.
+TourTalk_Tenkaichi = 0x003D1BB0; // type:func // guess
+TourTalk_Cell = 0x003D27A0; // type:func // guess
+TourTalk_DaiTenkaichi = 0x003D3338; // type:func // guess
+TourTable_Draw = 0x003D4518; // type:func // guess
+TourTable_Load = 0x003D5360; // type:func // guess
+TourTable_DecidePair = 0x003D6560; // type:func // guess
+// 0x3D66F8(kind): a switch whose 14 arms return a number; 0x3D6720 to 0x3D6798 are its arms, not functions
+TourTable_GetScroll = 0x003D66F8; // type:func size:0xA0 // guess
+TourTable_SetPairs = 0x003D6798; // type:func // guess
+TourTable_AreAllOut = 0x003D6D18; // type:func // guess
+TourTable_ChooseEntrants = 0x003D6D88; // type:func // guess
+TourTable_Shuffle = 0x003D7110; // type:func // guess
+TourTable_SetPortraits = 0x003D73E8; // type:func // guess
+TourTable_DecideOthers = 0x003D76A8; // type:func // guess
+TourTable_Next = 0x003D77A8; // type:func // guess
+TourTable_DecideLast = 0x003D7878; // type:func // guess
+TourTable_TakeResult = 0x003D7910; // type:func // guess
+TourTable_ShowVs = 0x003D7BE8; // type:func // guess
+TourTable_ShowWin = 0x003D7E48; // type:func // guess
+TourTable_StepLoad = 0x003D80E8; // type:func // guess
+TourTable_LoadPair = 0x003D82C0; // type:func // guess
+// 0x3D83D0(work), 0x3D8458(work): compare the round with the last one, or the one before, of each level
+TourTable_IsFinal = 0x003D83D0; // type:func // guess
+TourTable_IsSemifinal = 0x003D8458; // type:func // guess

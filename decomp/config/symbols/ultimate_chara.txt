@@ -1,0 +1,15 @@
+// Ultimate Battle, the choice of the characters: a list like that of the character edit screen (chara_edit.c) for the player
+// and, in courses of kind 2, for a partner ("fr_partnerselect"). Reads the archive gUltimateFile; called by Ultimate_Run.
+gUltimateChara = 0x0042A570; // size:0x4 // guess
+UltimateChara_SetFaces = 0x003F0748; // type:func // guess
+UltimateChara_Load = 0x003F0800; // type:func // guess
+UltimateChara_Change = 0x003F0AA0; // type:func // guess
+UltimateChara_SetForm = 0x003F0B00; // type:func // guess
+UltimateChara_Init = 0x003F0BF8; // type:func // guess
+UltimateChara_Term = 0x003F1630; // type:func // guess
+UltimateChara_Draw = 0x003F16E0; // type:func // guess
+UltimateChara_Step = 0x003F2438; // type:func // guess
+UltimateChara_Talk = 0x003F2498; // type:func // guess
+UltimateChara_Control = 0x003F25C0; // type:func // guess
+UltimateChara_Edit = 0x003F3810; // type:func // guess
+UltimateChara_Run = 0x003F3A90; // type:func // guess

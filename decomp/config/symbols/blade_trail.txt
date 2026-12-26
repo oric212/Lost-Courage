@@ -1,0 +1,23 @@
+// The trail that a blade draws through the air. Named after what the functions do.
+BladeTrail_Create = 0x001DDEA0; // type:func // guess
+BladeMain_Init = 0x001DDF10; // type:func // guess
+BladeMain_Term = 0x001DE288; // type:func // guess
+BladeMain_Update = 0x001DE2B8; // type:func // guess
+BladeTrail_Init = 0x001DE300; // type:func // guess
+BladeTrail_Term = 0x001DE3F8; // type:func // guess
+BladeTrail_Reset = 0x001DE400; // type:func // guess
+BladeTrail_AddPoint = 0x001DE408; // type:func // guess
+BladeTrail_Update = 0x001DE988; // type:func // guess
+BladeTrail_Draw = 0x001DEB28; // type:func // guess
+Blade_Curve = 0x001DF100; // type:func // guess
+Blade_GetLength = 0x001DF2B0; // type:func // guess
+Blade_GetColor = 0x001DF2E0; // type:func // guess
+Blade_CopyColor = 0x001DF2F8; // type:func // guess
+Blade_Get = 0x001DF378; // type:func // guess
+Blade_SetVec = 0x001DF3F8; // type:func // guess
+Blade_IsOff = 0x001DF410; // type:func // guess
+gBladeColor = 0x003431F0; // guess
+gBladeMainClass = 0x00343210; // guess
+gBladeTrailClass = 0x00343228; // guess
+gBladeMain = 0x003878DC; // guess
+gBlade = 0x003B0690; // size:0x1C0 // guess

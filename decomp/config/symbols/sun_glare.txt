@@ -1,0 +1,9 @@
+// sun_glare.c, 0x27E968 to 0x27EDD0: brightness that follows whether a point of the stage (Stage_GetVec30, taken for the sun) is on the screen.
+SunGlare_MakePalette = 0x0027E968; // type:func // guess
+// Empty; nothing calls it.
+func_0027E9E8 = 0x0027E9E8; // type:func
+SunGlare_Update = 0x0027E9F0; // type:func // guess
+SunGlare_Reset = 0x0027EBA8; // type:func // guess
+SunGlare_Init = 0x0027EBD0; // type:func // guess
+SunGlare_Draw = 0x0027EC18; // type:func // guess
+SunGlare_Set = 0x0027ED20; // type:func // guess

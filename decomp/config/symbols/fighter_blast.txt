@@ -1,0 +1,113 @@
+// The states 0xAC to 0xD8 of a fighter: its large attacks with ki and its attacks in flight (guess).
+// Starts the camera 0, 1 or 2 for the attack slots 2 to 4 when the first motion of a large attack begins.
+FighterBlast_StartView = 0x00230BB0; // type:func // guess
+// Starts camera 3 when motion 0x182 begins, which is played in front of the attack of slot 4.
+FighterBlast_StartFrontView = 0x00230C48; // type:func // guess
+// Sets the bits of word 3 that keep hits off, more of them before it fires than while it fires.
+FighterBlast_SetSafe = 0x00230C60; // type:func // guess
+// Shakes view and controller at the mark where the blast begins (step 0) and while it lasts (step 1).
+FighterBlast_Shake = 0x00230D30; // type:func // guess
+// Pushes the swaying parts of the model backwards with CharaSway_Push while a blast is fired.
+FighterBlast_PushSway = 0x002310B8; // type:func // guess
+// Adds up number of hits, first and last picture over the motions of a rush attack, one motion in each picture of the
+// state.
+FighterRush_SumHits = 0x00231188; // type:func // guess
+// States 0xAC to 0xAE: large blast of the slots 2 to 4 (kinds 0, 2, 8 of Tech_GetStateKind); takes its ki.
+FighterBlast_Begin = 0x00231300; // type:func // guess
+// Begins, gathers, fires, lasts until bit 2 of word 7, ends.
+FighterBlast_Update = 0x002314F8; // type:func // guess
+// When it has caught the other fighter (word 4, 0x4000000) goes on to 0xCD to 0xCF.
+FighterBlast_GetNext = 0x00231B58; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterBlast_End = 0x00231C90; // type:func // guess
+// States 0xAF to 0xB1: large attack of kind 3; takes its ki.
+FighterChargedBlast_Begin = 0x00231D48; // type:func // guess
+// Charges unkA30[0][0] up to 1 while button 1 is held, in the time of Large_GetChargeTime; then fires.
+FighterChargedBlast_Update = 0x00231F40; // type:func // guess
+// When it has caught the other fighter (word 4, 0x4000000) goes on to 0xCD to 0xCF.
+FighterChargedBlast_GetNext = 0x00232638; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterChargedBlast_End = 0x00232770; // type:func // guess
+// States 0xB2 to 0xB4: large attack of kind 1; takes its ki.
+FighterLateBlast_Begin = 0x002327E8; // type:func // guess
+// Like the blast, with two more motions behind it: a second one is repeated until bit 8 of word 7.
+FighterLateBlast_Update = 0x002329E0; // type:func // guess
+// Ends with the motion.
+FighterLateBlast_GetNext = 0x00232ED0; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterLateBlast_End = 0x00232F90; // type:func // guess
+// States 0xB5 to 0xB7: large attack of kind 4; takes its ki.
+FighterRepeatBlast_Begin = 0x00233008; // type:func // guess
+// Fires again with each press of button 1, up to ten times; each shot can cost health.
+FighterRepeatBlast_Update = 0x00233200; // type:func // guess
+// Ends with the motion; its test for 0xAC to 0xAE never holds.
+FighterRepeatBlast_GetNext = 0x002338B8; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterRepeatBlast_End = 0x002339F0; // type:func // guess
+// States 0xCD to 0xCF: follow a blast that has caught the other fighter; share the damage out over the hits of the
+// motion.
+FighterBlastCatch_Begin = 0x00233A90; // type:func // guess
+// Plays motion 0x131, 0x153 or 0x175; nothing can hit it.
+FighterBlastCatch_Update = 0x00233D20; // type:func // guess
+// Ends with the motion.
+FighterBlastCatch_GetNext = 0x00233EF8; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterBlastCatch_End = 0x00233F70; // type:func // guess
+// States 0xD0 to 0xD5: reactions 0x1B and 0x1C, the fighter that is caught by a blast; the counterpart of 0xCD to
+// 0xCF.
+FighterBlastCaught_Begin = 0x00233FE8; // type:func // guess
+// Plays its motion once, in 0xD3 to 0xD5 again and again.
+FighterBlastCaught_Update = 0x002340F0; // type:func // guess
+// blastEndReact, set from the attack, says how it goes on: lies, falls or flies away.
+FighterBlastCaught_GetNext = 0x002342B8; // type:func // guess
+// Does nothing.
+FighterBlastCaught_End = 0x002344E8; // type:func // guess
+// States 0xB8 to 0xBA and 0xBE to 0xC0: kinds 5 and 7, large attacks in which the fighter flies at the other one.
+FighterRushFlight_Begin = 0x002344F0; // type:func // guess
+// Flies until it meets it, for the time of Large_GetTime; also sums up the hits of what follows.
+FighterRushFlight_Update = 0x00234720; // type:func // guess
+// When it has met it (word 4, 0x800000) goes on to 0xC1 to 0xC3; thrown off to 0x97.
+FighterRushFlight_GetNext = 0x00234D78; // type:func // guess
+// Sets the rest after the attack; undoes the change of the model when it has not met the other one.
+FighterRushFlight_End = 0x00234E90; // type:func // guess
+// States 0xBB to 0xBD: kind 6, like 0xB8 to 0xBA with one single leap in place of the repeated flight.
+FighterRushLeap_Begin = 0x00234F50; // type:func // guess
+// Leaps at the other fighter while motion 0x11E, 0x140 or 0x162 plays.
+FighterRushLeap_Update = 0x002350E0; // type:func // guess
+// When it has met it (word 4, 0x800000) goes on to 0xC1 to 0xC3; thrown off to 0x97.
+FighterRushLeap_GetNext = 0x00235438; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterRushLeap_End = 0x00235530; // type:func // guess
+// States 0xC1 to 0xC6: a rush attack has met the other fighter; 0xC1 to 0xC3 for the attacker, 0xC4 to 0xC6 for the
+// one that is hit.
+FighterRushScene_Begin = 0x00235568; // type:func // guess
+// Plays the up to five motions of the attack one after the other for both, and asks for their places.
+FighterRushScene_Update = 0x00235990; // type:func // guess
+// The attacker is free again; the other one lies, falls or flies away as rushEndReact says.
+FighterRushScene_GetNext = 0x00235F38; // type:func // guess
+// Sets the rest after the attack and undoes the change of the model.
+FighterRushScene_End = 0x00236310; // type:func // guess
+// States 0xC7 to 0xC9: follow 0xC4 to 0xC6 (state + 3); the one that was hit flies away.
+FighterRushBlown_Begin = 0x00236438; // type:func // guess
+// Flies on in its direction with speed 13.9.
+FighterRushBlown_Update = 0x002364B8; // type:func // guess
+// Ends on the ground (0xA8) or at a wall (0xA9), with damage.
+FighterRushBlown_GetNext = 0x002365E0; // type:func // guess
+// Does nothing.
+FighterRushBlown_End = 0x002366E8; // type:func // guess
+// States 0xCA to 0xCC: kind 9, a large attack in which it flies where the stick steers it; takes its ki.
+FighterSteeredRush_Begin = 0x002366F0; // type:func // guess
+// Flies for the time of Large_GetTime with a camera of its own behind it.
+FighterSteeredRush_Update = 0x00236900; // type:func // guess
+// Ends with the motion.
+FighterSteeredRush_GetNext = 0x00236E10; // type:func // guess
+// Sets the rest after the attack, unkA30[0][1].
+FighterSteeredRush_End = 0x00236E70; // type:func // guess
+// States 0xD6 to 0xD8: reaction 0x27, with the motions of 0xC7 to 0xC9.
+FighterRushLifted_Begin = 0x00236EE8; // type:func // guess
+// Moves up with speed 13.9 while the motion plays.
+FighterRushLifted_Update = 0x00236F68; // type:func // guess
+// Goes on to state 0x98, thrown back.
+FighterRushLifted_GetNext = 0x00237030; // type:func // guess
+// Does nothing.
+FighterRushLifted_End = 0x00237080; // type:func // guess

@@ -1,0 +1,28 @@
+// Focus lines (src/battle/focus_lines.c): narrow bands around a point that shoot outwards at random angles.
+// Names from what the code does; the module's name is an inference.
+FocusLines_Create = 0x001B3880; // type:func // guess
+FocusLines_SetPos = 0x001B38F0; // type:func // guess
+FocusLines_Stop = 0x001B3970; // type:func // guess
+FocusLines_SetPauseKind = 0x001B39D0; // type:func // guess
+FocusLines_IsBusy = 0x001B3A28; // type:func // guess
+FocusLines_AddShort = 0x001B3A98; // type:func // guess
+FocusLines_AddFlash = 0x001B3AC0; // type:func // guess
+FocusLines_AddScreen = 0x001B3BB0; // type:func // guess
+FocusLines_CreateScreen = 0x001B3C98; // type:func // guess
+FocusSet_Init = 0x001B3CF0; // type:func // guess
+FocusSet_Term = 0x001B3D60; // type:func // guess
+FocusSet_Update = 0x001B3D90; // type:func // guess
+FocusLines_Init = 0x001B3DB8; // type:func // guess
+FocusLines_Term = 0x001B3E48; // type:func // guess
+FocusLines_Update = 0x001B3E68; // type:func // guess
+FocusLines_Reset = 0x001B4228; // type:func // guess
+FocusLines_TaskDraw = 0x001B4240; // type:func // guess
+FocusSet_ClearSent = 0x001B4258; // type:func // guess
+FocusLines_Start = 0x001B4278; // type:func // guess
+FocusLines_Draw = 0x001B45E0; // type:func // guess
+FocusLine_DrawClipped = 0x001B4AA0; // type:func // guess
+FocusLine_DrawScreen = 0x001B4C18; // type:func // guess
+FocusLine_DrawTris = 0x001B5150; // type:func // guess
+gFocusSetClass = 0x00342800; // size:0x18 // guess
+gFocusLinesClass = 0x00342818; // size:0x18 // guess
+gFocus = 0x00387878; // size:0x4 // guess

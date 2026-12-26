@@ -1,0 +1,33 @@
+// Packets that set registers of the graphics chip: TEX1, TEX0, then ALPHA, PABE, TEXA and FBA.
+Prim_SetFilter = 0x001EEF28; // type:func // guess
+Prim_SetTex0 = 0x001EEFA0; // type:func // guess
+Prim_SetTex0Fields = 0x001EF010; // type:func // guess
+Prim_SetTex1Fields = 0x001EF0E8; // type:func // guess
+Prim_SetBlend = 0x001EF228; // type:func // guess
+Prim_SetBlendList = 0x001EF2E8; // type:func // guess
+// Lines and rectangles, on the screen and in the scene; the kind is in the packet's PRIM value.
+Prim_DrawLine = 0x001EF3C0; // type:func // guess
+Prim_DrawRect = 0x001EF4F8; // type:func // guess
+Prim_DrawRectFlip = 0x001EF698; // type:func // guess
+Prim_DrawRectScaled = 0x001EF8B0; // type:func // guess
+Prim_DrawRectTurned = 0x001EFA68; // type:func // guess
+Prim_DrawSceneLine = 0x001EFE28; // type:func // guess
+Prim_DrawSceneRect = 0x001F00A8; // type:func // guess
+// The height is stretched by 7 / 6, for pixels that are not square.
+gPrimAspect = 0x003435B0; // size:0x10 // guess
+Prim_DrawFacing = 0x001F0418; // type:func // guess
+// A picture in the scene, turned on the screen, in the place of the order that the caller gives.
+Prim_DrawTurnedOrder = 0x001F0958; // type:func // guess
+Prim_DrawTurnedOffset = 0x001F0EE8; // type:func // guess
+// Prim_DrawSceneRect, but TEX0 gets another palette.
+Prim_DrawSceneRectClut = 0x001F14D8; // type:func // guess
+// Prim_DrawTurnedOrder with another palette, sorted by its own depth.
+Prim_DrawTurnedClut = 0x001F1868; // type:func // guess
+// Prim_DrawTurnedOrder with another palette.
+Prim_DrawTurnedClutOrder = 0x001F1E10; // type:func // guess
+Prim_DrawPicture = 0x001F23B8; // type:func // guess
+Prim_IsOffScreen = 0x001F2A18; // type:func // guess
+// Builds three axes from a direction and turns around it, with libvu0.
+Prim_MakeFacingMtxSce = 0x001F2A48; // type:func // guess
+// The same with the game's own functions.
+Prim_MakeFacingMtx = 0x001F2BB0; // type:func // guess

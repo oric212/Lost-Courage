@@ -1,0 +1,61 @@
+// Fills two lists of 140 characters from a table, leaving out those that the save data does not know.
+CharaList_Build = 0x00248708; // type:func
+CharaList_FindId = 0x00249288; // type:func
+// The entry that shows a character, also as one of its shapes; three groups of characters have fixed places.
+CharaList_FindChara = 0x002492E0; // type:func // guess
+// Plays a voice of the chosen language and starts the times for the mouth.
+ScreenVoice_Play = 0x002493C0; // type:func
+ScreenVoice_Stop = 0x002494A0; // type:func
+// 24 for each step of the volume option below 9: tenths of a decibel.
+ScreenBgm_GetVolume = 0x002494C0; // type:func // guess
+ScreenBgm_Play = 0x00249510; // type:func // guess
+ScreenBgm_Stop = 0x00249548; // type:func // guess
+// A random start below 32 for the counter of the next function (nothing calls it).
+ScreenEye_Init = 0x00249560; // type:func // guess
+// Changes a picture for a few frames after 32 frames and more, at random; hides it in between: eyes that blink.
+ScreenEye_Update = 0x002495A8; // type:func // guess
+ScreenEye_Reset = 0x00249708; // type:func // guess
+// Changes a picture at random while a voice is open.
+ScreenMouth_Update = 0x00249778; // type:func // guess
+ScreenMouth_Reset = 0x002498D8; // type:func // guess
+ScreenMouth_UpdateHidden = 0x00249948; // type:func // guess
+// 0x0026F118 gives the place of a part, 0x0026F148 its opacity; 0x002A1340 to 0x002A13E8 draw a text or number there.
+ScreenText_DrawNumber = 0x00249A98; // type:func
+ScreenText_DrawFit225 = 0x00249BB8; // type:func
+ScreenText_DrawFit212 = 0x00249DB8; // type:func
+ScreenText_DrawLines = 0x00249FB8; // type:func
+ScreenText_DrawFit = 0x0024A198; // type:func
+ScreenText_DrawFitColor = 0x0024A350; // type:func
+ScreenText_Draw = 0x0024A598; // type:func
+ScreenText_DrawColor = 0x0024A6D8; // type:func
+Digits_Set = 0x0024A8A0; // type:func
+Digits_SetZeros = 0x0024A9D0; // type:func
+Digits_Draw = 0x0024AB10; // type:func
+Digits_Count = 0x0024AC08; // type:func
+CharaList_IsChara = 0x0024ACB8; // type:func
+// Seven columns; they skip entries without a character.
+CharaList_MoveRight = 0x0024ACE8; // type:func // guess
+CharaList_MoveLeft = 0x0024AD60; // type:func // guess
+CharaList_MoveDown = 0x0024ADE8; // type:func // guess
+CharaList_MoveUp = 0x0024AEA0; // type:func // guess
+// Adds eight values of up to seven items to 1 each, with a limit.
+Items_AddParams = 0x0024B010; // type:func // guess
+Items_AddParamsById = 0x0024B110; // type:func // guess
+Items_SumParams = 0x0024B210; // type:func // guess
+// Adds points to items; at a limit the item becomes the next one and is marked in the save data.
+Items_AddExp = 0x0024B248; // type:func // guess
+ScreenOption_Apply = 0x0024B4C8; // type:func // guess
+Items_CanCarry = 0x0024B4F0; // type:func // guess
+// The battle's number of a stage from its place in the menu.
+StageList_GetStage = 0x0024AF50; // type:func // guess
+func_0024B000 = 0x0024B000; // type:func
+// Number of chapters of a story.
+StoryList_GetChapterNum = 0x0024B3D8; // type:func // guess
+// Sum of the chapters of all stories before it: its first place in the save data.
+StoryList_GetFirstChapter = 0x0024B468; // type:func // guess
+// Whether the player has done what an entry asks for; opens the courses of the tower.
+ScreenGoal_IsDone = 0x0024B598; // type:func // guess
+// How many colours of a character can be chosen, 2 and more by the save data.
+CharaList_GetColorNum = 0x0024B6C8; // type:func // guess
+// The two characters are the same or list each other as partner.
+CharaList_AreRelated = 0x0024B730; // type:func // guess

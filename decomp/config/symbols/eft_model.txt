@@ -1,0 +1,35 @@
+// The settings of an effect's model, see include/gfx/eft_model.h. Named after what the functions do.
+EftModel_Init = 0x001EC288; // type:func // guess
+EftModel_SetTex = 0x001EC308; // type:func // guess
+EftModel_SetMtx = 0x001EC310; // type:func // guess
+EftModel_Copy = 0x001EC328; // type:func // guess
+// Stores the layer into which the model is put.
+EftModel_SetLayer = 0x001EC368; // type:func // guess
+// Stores the frame of the model's animation.
+EftModel_SetFrame = 0x001EC370; // type:func // guess
+// Sets or clears MODEL_CLIPS: the model is clipped at the edge of the screen.
+EftModel_SetClip = 0x001EC378; // type:func // guess
+// Sets or clears the flag for clamping the texture.
+EftModel_SetClamp = 0x001EC3A0; // type:func // guess
+// Sets or clears the flag for writing the depth.
+EftModel_SetDepthWrite = 0x001EC3C8; // type:func // guess
+// Sets or clears the flag that draws the far parts first.
+EftModel_SetFarFirst = 0x001EC3F0; // type:func // guess
+// Stores the model's offset field.
+EftModel_SetOffset = 0x001EC418; // type:func // guess
+EftModel_SetScroll = 0x001EC420; // type:func // guess
+EftModel_SetRange = 0x001EC440; // type:func // guess
+EftModel_SetColor = 0x001EC448; // type:func // guess
+EftModel_Draw = 0x001EC460; // type:func // guess
+// Sends the model at once, clipped or whole; used by cloud.c.
+EftModel_Write = 0x001EC488; // type:func // guess
+// The four ways to draw an effect's model: cut at the edges of the view or whole triangles only; sorted by depth, or
+// written at once into the packet that is being sent (EftModel_Draw and EftModel_Write choose by a flag).
+EftModel_DrawClipped = 0x001EC4C0; // type:func // guess
+EftModel_WriteClipped = 0x001EC818; // type:func // guess
+EftModel_DrawWhole = 0x001ECB18; // type:func // guess
+EftModel_WriteWhole = 0x001ECF40; // type:func // guess
+// The same as PolyVtx_ClipPlaneSce, and the two loops over the triangles of what is left.
+ModelPoly_ClipPlane = 0x001ED2D8; // type:func // guess
+ModelPoly_Draw = 0x001ED648; // type:func // guess
+ModelPoly_Write = 0x001ED8F0; // type:func // guess

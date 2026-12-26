@@ -1,0 +1,22 @@
+// The effect around a fighter who gathers power, with a burst at its end (src/battle/power_fx.c). Names from what the code does.
+PowerFx_IsWanted = 0x001A9000; // type:func // guess
+PowerFx_IsBurstWanted = 0x001A9050; // type:func // guess
+PowerFx_Stop = 0x001A90A0; // type:func // guess
+PowerFx_Init = 0x001A9178; // type:func // guess
+PowerFx_Term = 0x001A96D0; // type:func // guess
+PowerFx_Update = 0x001A9748; // type:func // guess
+PowerFx_Reset = 0x001A9DC8; // type:func // guess
+PowerFx_PostUpdate = 0x001A9E10; // type:func // guess
+PowerFx_Draw = 0x001A9E18; // type:func // guess
+PowerFxSet_Init = 0x001A9E20; // type:func // guess
+PowerFxSet_Term = 0x001AA070; // type:func // guess
+PowerFxSet_Update = 0x001AA0A0; // type:func // guess
+PowerFx_Create = 0x001AA178; // type:func // guess
+PowerFx_BeginScene = 0x001AA1C0; // type:func // guess
+PowerFx_EndScene = 0x001AA1F0; // type:func // guess
+PowerFx_BurstScene = 0x001AA220; // type:func // guess
+PowerFx_StartScene = 0x001AA260; // type:func // guess
+gPowerFxSetClass = 0x003426E0; // guess
+gPowerFxClass = 0x003426F8; // guess
+gPowerFx = 0x00387840; // guess
+gPowerFxGroup = 0x00387844; // guess

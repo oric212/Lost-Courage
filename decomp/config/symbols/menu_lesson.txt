@@ -1,0 +1,16 @@
+// A lesson of the training: steps of kinds 1 to 5, one moving picture for each; the labels give them their names
+// ("fr_katari" telling, "fr_l_chara", "fr_r_chara", "fr_ouyou" use, "fr_kadai" task). Behind the first part a fight is
+// set up. Part 2 of gTrainingFile, run for the menu's value 0x3E.
+Lesson_LoadShot = 0x003EA1C8; // type:func // guess
+Lesson_ReloadShot = 0x003EA430; // type:func // guess
+Lesson_DrawTitle = 0x003EA470; // type:func // guess
+Lesson_DrawLines = 0x003EA5D8; // type:func // guess
+Lesson_DrawIconText = 0x003EA848; // type:func // guess
+Lesson_DrawIconLines = 0x003EA9C0; // type:func // guess
+Lesson_Init = 0x003EABC0; // type:func // guess
+Lesson_Term = 0x003EB090; // type:func // guess
+Lesson_Step = 0x003EB118; // type:func // guess
+Lesson_Draw = 0x003EB218; // type:func // guess
+Lesson_Control = 0x003EB9D0; // type:func // guess
+Lesson_Run = 0x003EC558; // type:func // guess
+gLesson = 0x00428F48; // size:0x4 // guess

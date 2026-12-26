@@ -1,0 +1,6 @@
+// The window that saves the game between two chapters, 0x258418 to 0x259378: calls Mc_CreateSave and Mc_Write with gSaveData.
+gSaveScreen = 0x00387A00; // size:0x4 // guess
+SaveScreen_Init = 0x00258418; // type:func // guess
+SaveScreen_Term = 0x00258770; // type:func // guess
+SaveScreen_Step = 0x002587A8; // type:func // guess
+SaveScreen_Run = 0x00259288; // type:func // guess

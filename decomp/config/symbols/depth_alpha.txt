@@ -1,0 +1,5 @@
+// depth_alpha.c, 0x285A18 to 0x285E78: palette with alpha 255 - depth
+DepthAlpha_MakePalette = 0x00285A18; // type:func // guess
+DepthAlpha_CopyScreen = 0x00285A78; // type:func // guess
+DepthAlpha_Init = 0x00285D68; // type:func // guess
+DepthAlpha_Draw = 0x00285D98; // type:func // guess

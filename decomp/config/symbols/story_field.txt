@@ -1,0 +1,8 @@
+// A scene of the story, 0x2AD668 to 0x2ADA80: the second row of the table at 0x3450C0, see story_visit.txt.
+// Three figures (the player and two followers); over when Side_IsFigureLeaving or Side_IsEnemyTouched reports a place or the enemy.
+StoryField_Begin = 0x002AD668; // type:func // guess
+StoryField_End = 0x002AD6D0; // type:func // guess
+StoryField_Update = 0x002AD6E8; // type:func // guess
+StoryField_IsOver = 0x002AD898; // type:func // guess
+StoryField_Draw = 0x002AD9F0; // type:func // guess
+StoryField_Free = 0x002ADA10; // type:func // guess

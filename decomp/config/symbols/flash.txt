@@ -1,0 +1,38 @@
+// Flashes, parts that shoot out of a place around a direction. ki_blast.c creates one where a blast begins.
+FlashPart_Add = 0x001C95C8; // type:func // guess
+FlashPart_RemoveAll = 0x001C9688; // type:func // guess
+Flash_AddPart = 0x001C96C0; // type:func // guess
+Flash_Start = 0x001C9D50; // type:func // guess
+Flash_UpdateParts = 0x001C9E48; // type:func // guess
+Flash_Emit = 0x001CA258; // type:func // guess
+Flash_Step = 0x001CA428; // type:func // guess
+// Along the part's direction, leaning towards the camera.
+Flash_MakeMtx = 0x001CA5D8; // type:func // guess
+Flash_DrawParts = 0x001CA860; // type:func // guess
+Flash_DrawAll = 0x001CAD68; // type:func // guess
+Flash_SendTex = 0x001CADB0; // type:func // guess
+// The functions of the class at 0x342C68.
+FlashFx_Init = 0x001CAF98; // type:func // guess
+FlashFx_Term = 0x001CB048; // type:func // guess
+FlashFx_Update = 0x001CB078; // type:func // guess
+FlashFx_PostUpdate = 0x001CB120; // type:func // guess
+FlashFx_Reset = 0x001CB128; // type:func // guess
+FlashFx_Draw = 0x001CB140; // type:func // guess
+gFlash = 0x003878B8; // size:0x4 // guess
+FlashSet_Init = 0x001CB198; // type:func // guess
+FlashSet_Term = 0x001CB2B0; // type:func // guess
+FlashSet_Update = 0x001CB2F8; // type:func // guess
+FlashSet_Reset = 0x001CB348; // type:func // guess
+Flash_Create = 0x001CB350; // type:func // guess
+Flash_Stop = 0x001CB3C0; // type:func // guess
+Flash_End = 0x001CB3F8; // type:func // guess
+Flash_IsReady = 0x001CB430; // type:func // guess
+Flash_SetPos = 0x001CB470; // type:func // guess
+Flash_SetSize = 0x001CB4C8; // type:func // guess
+Flash_SetDelay = 0x001CB510; // type:func // guess
+Flash_SetRest = 0x001CB558; // type:func // guess
+Flash_SetKind = 0x001CB5A0; // type:func // guess
+gFlashSetClass = 0x00342C50; // guess
+gFlashClass = 0x00342C68; // guess
+gFlashShape = 0x00342C80; // guess
+gFlashGroup = 0x003878BC; // guess

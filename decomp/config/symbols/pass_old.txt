@@ -1,0 +1,12 @@
+// menu/pass_old.c, 0x3BC6A0 to 0x3BE778: passwords of 36 letters. Only PassInput_Read uses them, before those of password.c, with
+// a table that turns their characters into those of this game; so they seem to be those of the first part.
+// 0x3BC6A0(pass): replaces each letter by its place in "ABC...xyz!#$%&@-+*()?"
+OldPassword_ToNumbers = 0x003BC6A0; // type:func // guess
+// 0x3BC798(pass, isText): calls the other four and returns the result of the last
+OldPassword_Read = 0x003BC798; // type:func // guess
+// 0x3BC7E8(bytes, pass): 36 times six bits into 27 bytes
+OldPassword_ToBytes = 0x003BC7E8; // type:func // guess
+// 0x3BCB28(bytes): turns the ends of the bytes by the first four, modulo their length
+OldPassword_Unscramble = 0x003BCB28; // type:func // guess
+// 0x3BCD00(pass, bytes): picks the values out bit by bit; compares two checksums, a parity and a sum; 0 or -1
+OldPassword_ReadBytes = 0x003BCD00; // type:func // guess

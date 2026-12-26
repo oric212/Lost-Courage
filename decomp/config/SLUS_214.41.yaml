@@ -1,0 +1,1425 @@
+name: Dragon Ball Z - Budokai Tenkaichi 2 (USA) (SLUS-21441)
+sha1: 64ca01af0124c6dc9be50e30e7ca861b9814fddd
+options:
+  basename: SLUS_214.41
+  target_path: disc/SLUS_214.41.rom
+  elf_path: build/SLUS_214.41.elf
+  base_path: ..
+  platform: ps2
+  compiler: EEGCC
+
+  # From the ELF's .reginfo: the start of .lit4 + 0x7FF0.
+  gp_value: 0x0038BDF0
+  ld_gp_expression: cod_LIT4_START + 0x7FF0
+
+  ld_script_path: build/SLUS_214.41.ld
+  ld_dependencies: True
+  ld_wildcard_sections: True
+  ld_bss_contains_common: True
+  create_asm_dependencies: False
+  find_file_boundaries: False
+  o_as_suffix: True
+
+  symbol_addrs_path:
+    - config/symbols/boot.txt
+    - config/symbols/overlay_base.txt
+    - config/symbols/lib_strings.txt
+    - config/symbols/lib_public.txt
+    - config/symbols/sys_file.txt
+    - config/symbols/sys_adx.txt
+    - config/symbols/battle_main.txt
+    - config/symbols/battle_task.txt
+    - config/symbols/battle_state.txt
+    - config/symbols/battle_menu.txt
+    - config/symbols/battle_phase.txt
+    - config/symbols/battle_hud.txt
+    - config/symbols/hud_env.txt
+    - config/symbols/hud_gauge.txt
+    - config/symbols/menu_text.txt
+    - config/symbols/hud_parts.txt
+    - config/symbols/hud_combo.txt
+    - config/symbols/hud_radar.txt
+    - config/symbols/hud_center.txt
+    - config/symbols/effect_hit.txt
+    - config/symbols/stg_col.txt
+    - config/symbols/com_seq.txt
+    - config/symbols/effect.txt
+    - config/symbols/vu0.txt
+    - config/symbols/math3d.txt
+    - config/symbols/poly.txt
+    - config/symbols/effect_aim.txt
+    - config/symbols/screen_tex.txt
+    - config/symbols/bubble.txt
+    - config/symbols/cloud.txt
+    - config/symbols/geyser.txt
+    - config/symbols/eft_root.txt
+    - config/symbols/stg_break.txt
+    - config/symbols/surface.txt
+    - config/symbols/spray.txt
+    - config/symbols/water.txt
+    - config/symbols/storm.txt
+    - config/symbols/smoke.txt
+    - config/symbols/edge_wall.txt
+    - config/symbols/weather.txt
+    - config/symbols/snow.txt
+    - config/symbols/shot.txt
+    - config/symbols/shot_kinds.txt
+    - config/symbols/shot_fx.txt
+    - config/symbols/shot_kinds2.txt
+    - config/symbols/eft_streak.txt
+    - config/symbols/aura.txt
+    - config/symbols/lightning.txt
+    - config/symbols/eft_ray.txt
+    - config/symbols/rush_ball.txt
+    - config/symbols/orb.txt
+    - config/symbols/emitter.txt
+    - config/symbols/whirl.txt
+    - config/symbols/jet.txt
+    - config/symbols/spiral.txt
+    - config/symbols/shot_ray.txt
+    - config/symbols/corona.txt
+    - config/symbols/body_fx.txt
+    - config/symbols/rope.txt
+    - config/symbols/dash_aura.txt
+    - config/symbols/limb_fx.txt
+    - config/symbols/twin_fx.txt
+    - config/symbols/thrown.txt
+    - config/symbols/hit_spark.txt
+    - config/symbols/screen_flash.txt
+    - config/symbols/solar_flare.txt
+    - config/symbols/gather_ball.txt
+    - config/symbols/body_ring.txt
+    - config/symbols/back_puff.txt
+    - config/symbols/streak.txt
+    - config/symbols/screen_patch.txt
+    - config/symbols/chara_burst.txt
+    - config/symbols/light_tail.txt
+    - config/symbols/struggle.txt
+    - config/symbols/power_fx.txt
+    - config/symbols/ki_blast.txt
+    - config/symbols/blast_obj.txt
+    - config/symbols/charge_fx.txt
+    - config/symbols/ki_disc.txt
+    - config/symbols/arc_fx.txt
+    - config/symbols/focus_lines.txt
+    - config/symbols/light_fx.txt
+    - config/symbols/body_spark.txt
+    - config/symbols/soft_puff.txt
+    - config/symbols/swarm.txt
+    - config/symbols/comet.txt
+    - config/symbols/shot_hit.txt
+    - config/symbols/particle.txt
+    - config/symbols/trail.txt
+    - config/symbols/drift_fx.txt
+    - config/symbols/ribbon.txt
+    - config/symbols/eft_sets.txt
+    - config/symbols/side_swarm.txt
+    - config/symbols/flash.txt
+    - config/symbols/glow.txt
+    - config/symbols/limb_swarm.txt
+    - config/symbols/stage_fx.txt
+    - config/symbols/stage_dust.txt
+    - config/symbols/stage_rings.txt
+    - config/symbols/stage_add.txt
+    - config/symbols/stage_hit.txt
+    - config/symbols/se_repeat.txt
+    - config/symbols/node_swarm.txt
+    - config/symbols/flat_beam.txt
+    - config/symbols/blade_trail.txt
+    - config/symbols/view_veil.txt
+    - config/symbols/pic_anim.txt
+    - config/symbols/pic_tex.txt
+    - config/symbols/pic_fx.txt
+    - config/symbols/chara_spark.txt
+    - config/symbols/vanish_fx.txt
+    - config/symbols/swirl.txt
+    - config/symbols/swirl_set.txt
+    - config/symbols/eft_pool.txt
+    - config/symbols/eft_heap.txt
+    - config/symbols/eft_model.txt
+    - config/symbols/eft_obj.txt
+    - config/symbols/eft_model_tri.txt
+    - config/symbols/eft_math.txt
+    - config/symbols/eft_prim.txt
+    - config/symbols/eft_task.txt
+    - config/symbols/eft_tex.txt
+    - config/symbols/eft_demo.txt
+    - config/symbols/demo_shot.txt
+    - config/symbols/fighter.txt
+    - config/symbols/fighter_level.txt
+    - config/symbols/fighter_motion.txt
+    - config/symbols/fighter_view.txt
+    - config/symbols/fighter_hit.txt
+    - config/symbols/fighter_member.txt
+    - config/symbols/fighter_fx.txt
+    - config/symbols/fighter_model.txt
+    - config/symbols/fighter_pad.txt
+    - config/symbols/fighter_side.txt
+    - config/symbols/fighter_move.txt
+    - config/symbols/struggle_scene.txt
+    - config/symbols/fighter_sound.txt
+    - config/symbols/fighter_other.txt
+    - config/symbols/fighter_work.txt
+    - config/symbols/fighter_state.txt
+    - config/symbols/fighter_voice.txt
+    - config/symbols/fighter_step.txt
+    - config/symbols/fighter_steer.txt
+    - config/symbols/fighter_fly.txt
+    - config/symbols/fighter_act.txt
+    - config/symbols/fighter_attack.txt
+    - config/symbols/fighter_combo.txt
+    - config/symbols/fighter_react.txt
+    - config/symbols/fighter_guard.txt
+    - config/symbols/fighter_shoot.txt
+    - config/symbols/fighter_dash.txt
+    - config/symbols/fighter_dodge.txt
+    - config/symbols/fighter_land.txt
+    - config/symbols/fighter_blast.txt
+    - config/symbols/fighter_throw.txt
+    - config/symbols/fighter_change.txt
+    - config/symbols/fighter_wish.txt
+    - config/symbols/fighter_param.txt
+    - config/symbols/drop_item.txt
+    - config/symbols/body_sim.txt
+    - config/symbols/screen_fade.txt
+    - config/symbols/shop.txt
+    - config/symbols/voice_text.txt
+    - config/symbols/pass_view.txt
+    - config/symbols/screen_list.txt
+    - config/symbols/film.txt
+    - config/symbols/screen_line.txt
+    - config/symbols/chara_chain.txt
+    - config/symbols/movie_keys.txt
+    - config/symbols/movie_layer.txt
+    - config/symbols/movie_data.txt
+    - config/symbols/movie_sprite.txt
+    - config/symbols/movie_draw.txt
+    - config/symbols/movie.txt
+    - config/symbols/movie_shape.txt
+    - config/symbols/movie_clip.txt
+    - config/symbols/gfx_frame.txt
+    - config/symbols/chara_edit.txt
+    - config/symbols/item_text.txt
+    - config/symbols/item_list.txt
+    - config/symbols/team_select.txt
+    - config/symbols/cam_anim.txt
+    - config/symbols/camera.txt
+    - config/symbols/scene_cam.txt
+    - config/symbols/battle_view.txt
+    - config/symbols/cam_shake.txt
+    - config/symbols/free_cam.txt
+    - config/symbols/chara_model.txt
+    - config/symbols/gfx_reg.txt
+    - config/symbols/stage.txt
+    - config/symbols/item_wish.txt
+    - config/symbols/reward.txt
+    - config/symbols/save_screen.txt
+    - config/symbols/map_info.txt
+    - config/symbols/mc.txt
+    - config/symbols/vif_list.txt
+    - config/symbols/dma.txt
+    - config/symbols/mem.txt
+    - config/symbols/spu_mem.txt
+    - config/symbols/pad.txt
+    - config/symbols/picture.txt
+    - config/symbols/chara_pose.txt
+    - config/symbols/scene_model.txt
+    - config/symbols/chara_glow.txt
+    - config/symbols/chara_chain_link.txt
+    - config/symbols/chara_draw.txt
+    - config/symbols/chara_face.txt
+    - config/symbols/chara_limb.txt
+    - config/symbols/chara_node.txt
+    - config/symbols/chara_reg.txt
+    - config/symbols/chara_shadow.txt
+    - config/symbols/chara_sway.txt
+    - config/symbols/tex_file.txt
+    - config/symbols/col_box.txt
+    - config/symbols/col_box_test.txt
+    - config/symbols/col_mesh.txt
+    - config/symbols/col_obb.txt
+    - config/symbols/col_shape.txt
+    - config/symbols/col_sphere.txt
+    - config/symbols/col_sweep.txt
+    - config/symbols/col_tree.txt
+    - config/symbols/quat.txt
+    - config/symbols/curtain.txt
+    - config/symbols/pad_ready.txt
+    - config/symbols/rand_mt.txt
+    - config/symbols/line_timer.txt
+    - config/symbols/pad_vib.txt
+    - config/symbols/mt19937.txt
+    - config/symbols/col_obb_test.txt
+    - config/symbols/rigid_body.txt
+    - config/symbols/hermite.txt
+    - config/symbols/snd_rpc.txt
+    - config/symbols/sound.txt
+    - config/symbols/save_data.txt
+    - config/symbols/loading.txt
+    - config/symbols/timer.txt
+    - config/symbols/yes_no.txt
+    - config/symbols/mtx_stack.txt
+    - config/symbols/draw_prog.txt
+    - config/symbols/gsc.txt
+    - config/symbols/list.txt
+    - config/symbols/packet.txt
+    - config/symbols/motion_blur.txt
+    - config/symbols/cross_fade.txt
+    - config/symbols/warp_ring.txt
+    - config/symbols/depth_blur.txt
+    - config/symbols/bloom.txt
+    - config/symbols/outline.txt
+    - config/symbols/sun_glare.txt
+    - config/symbols/tone_curve.txt
+    - config/symbols/part_glow.txt
+    - config/symbols/ripple.txt
+    - config/symbols/gsc_arg.txt
+    - config/symbols/depth_draw.txt
+    - config/symbols/text.txt
+    - config/symbols/pad_missing.txt
+    - config/symbols/text_icon.txt
+    - config/symbols/demo.txt
+    - config/symbols/demo_cmd.txt
+    - config/symbols/task_queue.txt
+    - config/symbols/story_state.txt
+    - config/symbols/story.txt
+    - config/symbols/depth_tint.txt
+    - config/symbols/post_fx.txt
+    - config/symbols/fx_fade.txt
+    - config/symbols/dash_blur.txt
+    - config/symbols/shock_wave.txt
+    - config/symbols/depth_near.txt
+    - config/symbols/water_warp.txt
+    - config/symbols/depth_alpha.txt
+    - config/symbols/password.txt
+    - config/symbols/story_chara.txt
+    - config/symbols/story_visit.txt
+    - config/symbols/map_figure.txt
+    - config/symbols/map_figure_voice.txt
+    - config/symbols/story_field.txt
+    - config/symbols/lib_sony.txt
+    - config/symbols/lib_math.txt
+    - config/symbols/gfx_sprite.txt
+  undefined_funcs_auto_path: build/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/undefined_syms_auto.txt
+
+  section_order: [".text", ".data", ".rodata", ".lit4", ".sdata", ".sbss", ".bss"]
+  auto_link_sections: []
+  # A function kept in assembly refers to its strings, which stay in a rodata piece of their own.
+  migrate_rodata_to_functions: False
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+
+segments:
+  - name: cod
+    type: code
+    start: 0x000000
+    vram: 0x00100000
+    bss_size: 0x2B1B8
+    subalign: null
+    align: 128
+    subsegments:
+      # Offset = address - 0x100000. The section bounds are those of the ELF's section table.
+      - [0x000000, asm, cod/000000] # .text: Sony's crt0
+      - [0x000258, c, main] # the game's own code
+      - [0x0006D8, c, sys/file]
+      - [0x0012D0, c, sys/adx]
+      - [0x001A10, c, battle/battle_main]
+      - [0x003168, c, battle/battle_task]
+      - [0x004E90, c, battle/battle_state]
+      - [0x0061B8, c, battle/battle_menu]
+      - [0x0081F0, c, battle/menu_text]
+      - [0x009BC8, c, battle/battle_phase]
+      - [0x00ACE0, c, battle/battle_hud]
+      - [0x00B938, c, battle/hud_env]
+      - [0x00CD18, c, battle/hud_gauge]
+      - [0x00E268, c, battle/hud_parts]
+      - [0x011328, c, battle/hud_combo]
+      - [0x012818, asm, cod/012818] # a loop written by hand for the vector unit
+      - [0x012850, c, gfx/sprite]
+      - [0x014570, c, battle/hud_radar]
+      - [0x0174B8, c, battle/hud_center]
+      - [0x01A620, c, battle/effect_hit]
+      - [0x01C6E8, c, battle/stg_col]
+      - [0x01D978, c, battle/stg_trace]
+      - [0x01E688, c, battle/com]
+      - [0x01EC10, c, battle/com_seq]
+      - [0x01FF78, c, battle/com_think]
+      - [0x020FF0, c, battle/com_pad]
+      - [0x021550, c, battle/com_move]
+      - [0x023140, c, battle/com_path]
+      - [0x024768, c, battle/com_state]
+      - [0x026098, c, battle/battle_scene]
+      - [0x026D40, c, battle/effect_cam]
+      - [0x027018, c, battle/effect_list]
+      - [0x028570, c, sys/rand]
+      - [0x0286B8, c, sys/vu0]
+      - [0x02A3F8, c, sys/mathf]
+      - [0x02A4B0, c, sys/math3d]
+      - [0x02B9B0, c, gfx/poly]
+      - [0x02D390, c, battle/effect_aim]
+      - [0x02D868, c, gfx/poly_prim]
+      - [0x02E888, c, gfx/screen_tex]
+      - [0x02F208, c, gfx/bubble]
+      - [0x030CC8, c, gfx/cloud]
+      - [0x0312A0, c, gfx/geyser]
+      - [0x032938, c, battle/eft_root]
+      - [0x032D78, c, battle/stg_break]
+      - [0x035F50, c, gfx/surface]
+      - [0x03A438, c, gfx/spray]
+      - [0x03B350, c, gfx/water]
+      - [0x042608, c, gfx/storm]
+      - [0x0437A8, c, gfx/smoke]
+      - [0x044200, c, gfx/edge_wall]
+      - [0x045A30, c, gfx/weather]
+      - [0x046D78, c, gfx/snow]
+      - [0x047CB0, c, battle/shot]
+      - [0x048AE0, c, battle/shot_link]
+      - [0x0497C8, c, battle/shot_volley]
+      - [0x04A508, c, battle/shot_ball]
+      - [0x04B078, c, battle/shot_ring]
+      - [0x04BF78, c, battle/shot_rush]
+      - [0x04D458, c, battle/shot_echo]
+      - [0x04E1E0, c, battle/shot_fx]
+      - [0x052A00, c, battle/shot_stick]
+      - [0x0533D8, c, battle/shot_fan]
+      - [0x054098, c, battle/shot_burst]
+      - [0x054D10, c, battle/shot_lob]
+      - [0x055868, c, battle/shot_rope]
+      - [0x0569D0, c, battle/shot_cine]
+      - [0x057688, c, battle/shot_twin]
+      - [0x0588E0, c, battle/shot_row]
+      - [0x059678, c, battle/shot_sweep]
+      - [0x05A370, c, battle/shot_gather]
+      - [0x05AD08, c, battle/shot_press]
+      - [0x05C038, c, battle/shot_orbs]
+      - [0x05CCB0, c, battle/shot_flash]
+      - [0x05D7C0, c, battle/shot_throw]
+      - [0x05E4E0, c, battle/shot_throw2]
+      - [0x05F260, c, battle/shot_relay]
+      - [0x0601A0, c, battle/shot_model]
+      - [0x060E20, c, battle/shot_stay]
+      - [0x061780, c, battle/shot_prop]
+      - [0x062350, c, battle/shot_timed]
+      - [0x064130, c, battle/shot_toss]
+      - [0x064AA0, c, battle/shot_toss2]
+      - [0x0652C0, c, battle/shot_salvo]
+      - [0x065F60, c, battle/shot_surround]
+      - [0x066ED0, c, battle/shot_show]
+      - [0x0676A8, c, battle/shot_main]
+      - [0x068158, c, battle/shot_hand]
+      - [0x068EE8, c, battle/shot_debris]
+      - [0x06A408, c, battle/shot_piece]
+      - [0x06B2D8, c, battle/shot_scene]
+      - [0x06D7D8, c, battle/shot_beams]
+      - [0x06EF50, c, battle/shot_split]
+      - [0x06FEC0, c, battle/shot_grab]
+      - [0x070A10, c, battle/shot_fall]
+      - [0x071970, c, battle/shot_stab]
+      - [0x072408, c, battle/shot_orbit]
+      - [0x073100, c, battle/shot_shake]
+      - [0x074010, c, battle/shot_event]
+      - [0x074C78, c, battle/shot_stream]
+      - [0x075A50, c, battle/shot_drop]
+      - [0x076858, c, battle/eft_streak]
+      - [0x078940, c, battle/aura]
+      - [0x07D558, c, battle/lightning]
+      - [0x080398, c, battle/eft_ray]
+      - [0x081B10, c, battle/eft_shock]
+      - [0x081F58, c, battle/rush_ball]
+      - [0x082B38, c, battle/orb]
+      - [0x084000, c, battle/emitter]
+      - [0x087DF8, c, battle/whirl]
+      - [0x08C308, c, battle/jet]
+      - [0x08E7D8, c, battle/spiral]
+      - [0x090AB0, c, battle/shot_ray]
+      - [0x091A60, c, battle/corona]
+      - [0x095220, c, battle/body_fx]
+      - [0x095818, c, battle/rope]
+      - [0x097108, c, battle/dash_aura]
+      - [0x09A9A8, c, battle/limb_fx]
+      - [0x09B650, c, battle/twin_fx]
+      - [0x09C3F8, c, battle/thrown]
+      - [0x09D848, c, battle/hit_spark]
+      - [0x09F8D0, c, battle/screen_flash]
+      - [0x09FDC8, c, battle/solar_flare]
+      - [0x0A0CA8, c, battle/gather_ball]
+      - [0x0A13B8, c, battle/body_ring]
+      - [0x0A1780, c, battle/back_puff]
+      - [0x0A2208, c, battle/streak]
+      - [0x0A4B58, c, battle/screen_patch]
+      - [0x0A5378, c, battle/chara_burst]
+      - [0x0A6358, c, battle/light_tail]
+      - [0x0A7818, c, battle/struggle]
+      - [0x0A9000, c, battle/power_fx]
+      - [0x0AA2B0, c, battle/ki_blast]
+      - [0x0ABF78, c, battle/blast_obj]
+      - [0x0AD848, c, battle/charge_fx]
+      - [0x0AE088, c, battle/ki_disc]
+      - [0x0B0CD0, c, battle/arc_fx]
+      - [0x0B3880, c, battle/focus_lines]
+      - [0x0B52D8, c, battle/light_fx]
+      - [0x0B5688, c, battle/body_spark]
+      - [0x0B77B8, c, battle/soft_puff]
+      - [0x0B8AA0, c, battle/swarm]
+      - [0x0BCB48, c, battle/comet]
+      - [0x0C0D18, c, battle/shot_hit]
+      - [0x0C14A0, c, battle/particle]
+      - [0x0C4E08, c, battle/trail]
+      - [0x0C7548, c, battle/drift_fx]
+      - [0x0C7760, c, battle/ribbon]
+      - [0x0C8758, c, battle/eft_sets]
+      - [0x0C88E8, c, battle/side_swarm]
+      - [0x0C95C8, c, battle/flash]
+      - [0x0CB5F0, c, battle/glow]
+      - [0x0CCD60, c, battle/limb_swarm]
+      - [0x0CDE48, c, battle/stage_add]
+      - [0x0D28A8, c, battle/stage_fx]
+      - [0x0D3088, c, battle/stage_dust]
+      - [0x0D5E30, c, battle/stage_rings]
+      - [0x0D8AE8, c, battle/stage_hit]
+      - [0x0DBF28, c, battle/se_repeat]
+      - [0x0DC148, c, battle/node_swarm]
+      - [0x0DD1E8, c, battle/flat_beam]
+      - [0x0DDEA0, c, battle/blade_trail]
+      - [0x0DF458, c, battle/view_veil]
+      - [0x0DF810, c, battle/pic_anim]
+      - [0x0E4C08, c, battle/pic_tex]
+      - [0x0E6640, c, battle/pic_fx]
+      - [0x0E7328, c, battle/chara_spark]
+      - [0x0E74D8, c, battle/vanish_fx]
+      - [0x0E8C38, c, battle/swirl]
+      - [0x0EB0F0, c, battle/swirl_set]
+      - [0x0EBC70, c, battle/eft_pool]
+      - [0x0EBDC8, c, battle/eft_heap]
+      - [0x0EC288, c, battle/eft_model]
+      - [0x0EDB20, c, battle/eft_obj]
+      - [0x0EDD98, c, battle/eft_model_tri]
+      - [0x0EEDB8, c, battle/eft_math]
+      - [0x0EEF28, c, battle/eft_prim]
+      - [0x0F2D18, c, battle/eft_task]
+      - [0x0F3768, c, battle/eft_tex]
+      - [0x0F4278, c, battle/eft_demo]
+      - [0x0F4AF0, c, battle/demo_shot]
+      - [0x0F5958, c, battle/fighter]
+      - [0x0F9138, c, battle/fighter_level]
+      - [0x0F9A20, c, battle/fighter_motion]
+      - [0x0FA3D0, c, battle/fighter_view]
+      - [0x0FCE88, c, battle/fighter_hit]
+      - [0x102DA0, c, battle/fighter_member]
+      - [0x103E58, c, battle/fighter_fx]
+      - [0x106E60, c, battle/fighter_model]
+      - [0x107260, c, battle/fighter_pad]
+      - [0x107EA0, c, battle/fighter_side]
+      - [0x10D450, c, battle/fighter_move]
+      - [0x10EBD0, c, battle/struggle_scene]
+      - [0x10FAD0, c, battle/fighter_sound]
+      - [0x1107B0, c, battle/fighter_other]
+      - [0x1111E8, c, battle/fighter_work]
+      - [0x112320, c, battle/fighter_state]
+      - [0x112C40, c, battle/fighter_voice]
+      - [0x113660, c, battle/fighter_step]
+      - [0x115068, c, battle/fighter_steer]
+      - [0x116990, c, battle/fighter_fly]
+      - [0x1175B0, c, battle/fighter_act]
+      - [0x119908, c, battle/fighter_attack]
+      - [0x11CAF0, c, battle/fighter_combo]
+      - [0x11FB00, c, battle/fighter_react]
+      - [0x123A90, c, battle/fighter_guard]
+      - [0x125FF8, c, battle/fighter_shoot]
+      - [0x1289D0, c, battle/fighter_dash]
+      - [0x12BF00, c, battle/fighter_dodge]
+      - [0x12F0D0, c, battle/fighter_land]
+      - [0x130BB0, c, battle/fighter_blast]
+      - [0x137088, c, battle/fighter_throw]
+      - [0x138200, c, battle/fighter_change]
+      - [0x13BD30, c, battle/fighter_wish]
+      - [0x13EAC0, c, battle/fighter_param]
+      - [0x142040, c, battle/drop_item]
+      - [0x142878, c, battle/body_sim]
+      - [0x1437E8, c, battle/screen_fade]
+      - [0x143BD8, c, battle/shop]
+      - [0x147E80, c, screen/voice_text]
+      - [0x148068, c, screen/pass_view]
+      - [0x148708, c, screen/screen_list]
+      - [0x14B7F0, c, screen/film]
+      - [0x14BED8, c, screen/screen_line]
+      - [0x14C148, c, screen/chara_edit]
+      - [0x150BF0, c, screen/item_text]
+      - [0x151100, c, screen/item_list]
+      - [0x153BE8, c, screen/team_select]
+      - [0x156360, c, screen/item_wish]
+      - [0x156E60, c, screen/reward]
+      - [0x158418, c, screen/save_screen]
+      - [0x159378, c, screen/map_info]
+      - [0x15A060, c, battle/cam_anim]
+      - [0x15AFE0, c, gfx/camera]
+      - [0x15B860, c, battle/scene_cam]
+      - [0x15BB38, c, battle/battle_view]
+      - [0x15C228, c, battle/cam_shake]
+      - [0x15C618, c, battle/free_cam]
+      - [0x15CC80, c, battle/chara_model]
+      - [0x15E2D0, c, battle/chara_pose]
+      - [0x161060, c, battle/scene_model]
+      - [0x1625D0, c, battle/chara_glow]
+      - [0x1634F0, c, battle/chara_draw]
+      - [0x166938, c, battle/chara_face]
+      - [0x167818, c, battle/chara_reg]
+      - [0x1684D0, c, battle/chara_shadow]
+      - [0x1699C0, c, battle/chara_node]
+      - [0x16A220, c, battle/chara_sway]
+      - [0x16A3E0, c, battle/chara_limb]
+      - [0x16B030, c, battle/chara_chain_link]
+      - [0x16BB48, c, gfx/chara_chain]
+      - [0x16BD80, c, gfx/movie_keys]
+      - [0x16C4F8, c, gfx/movie_layer]
+      - [0x16C9F0, c, gfx/movie_data]
+      - [0x16D090, c, gfx/movie_sprite]
+      - [0x16E310, c, gfx/movie_draw]
+      - [0x16E7F0, c, gfx/movie]
+      - [0x16F180, c, gfx/movie_shape]
+      - [0x16FBD0, c, gfx/movie_clip]
+      - [0x170FF0, c, gfx/gfx_frame]
+      - [0x1712B0, c, gfx/gfx_reg]
+      - [0x171F30, c, gfx/pack]
+      - [0x171FB0, c, gfx/stage]
+      - [0x1720D8, c, gfx/stage_item]
+      - [0x172C60, c, gfx/stage_file]
+      - [0x172E98, c, gfx/stage_zone]
+      - [0x173868, c, gfx/stage_load]
+      - [0x173A60, c, gfx/stage_obj]
+      - [0x174E48, c, gfx/stage_draw]
+      - [0x1762F0, c, gfx/stage_info]
+      - [0x176F80, c, gfx/stage_sound]
+      - [0x177E68, c, gfx/picture]
+      - [0x178C80, c, gfx/packet]
+      - [0x1793F0, c, gfx/motion_blur]
+      - [0x17A448, c, gfx/cross_fade]
+      - [0x17AC38, c, gfx/warp_ring]
+      - [0x17BE68, c, gfx/depth_blur]
+      - [0x17C4C8, c, gfx/bloom]
+      - [0x17DC10, c, gfx/outline]
+      - [0x17E968, c, gfx/sun_glare]
+      - [0x17EDD0, c, gfx/tone_curve]
+      - [0x17F2C8, c, gfx/part_glow]
+      - [0x17F7B0, c, gfx/ripple]
+      - [0x1806E0, c, gfx/depth_tint]
+      - [0x180BA0, c, gfx/post_fx]
+      - [0x1813F0, c, gfx/depth_draw]
+      - [0x181CA0, c, gfx/fx_fade]
+      - [0x1824C8, c, gfx/dash_blur]
+      - [0x183880, c, gfx/shock_wave]
+      - [0x184758, c, gfx/depth_near]
+      - [0x184888, c, gfx/curtain]
+      - [0x184F88, c, gfx/water_warp]
+      - [0x185A18, c, gfx/depth_alpha]
+      - [0x185E78, c, gfx/tex_file]
+      - [0x187110, c, sys/password]
+      - [0x188340, c, sys/mc]
+      - [0x18AFA0, c, sys/vif_list]
+      - [0x18B290, c, sys/dma]
+      - [0x18BA70, c, sys/mem]
+      - [0x18BC08, c, sys/spu_mem]
+      - [0x18BCF8, c, sys/pad]
+      - [0x18C648, c, sys/pad_ready]
+      - [0x18C718, c, sys/rand_mt]
+      - [0x18C760, c, sys/line_timer]
+      - [0x18C7D8, c, sys/pad_vib]
+      - [0x18C948, c, sys/mt19937]
+      - [0x18CEE8, c, gfx/col_box]
+      - [0x18D260, c, gfx/col_mesh]
+      - [0x18D348, c, gfx/col_obb]
+      - [0x18D520, c, gfx/col_box_test]
+      - [0x18D968, c, gfx/col_tree]
+      - [0x18DB98, c, gfx/col_obb_test]
+      - [0x192750, c, gfx/col_sweep]
+      - [0x193BE0, c, gfx/col_sphere]
+      - [0x194788, c, gfx/col_shape]
+      - [0x195F80, c, gfx/rigid_body]
+      - [0x197348, c, sys/hermite]
+      - [0x197420, c, sys/snd_rpc]
+      - [0x197908, c, sys/sound]
+      - [0x1982E8, c, game/save_data]
+      - [0x198548, c, screen/loading]
+      - [0x199A58, c, sys/quat]
+      - [0x19BAB0, c, sys/timer]
+      - [0x19BB88, c, screen/yes_no]
+      - [0x19C848, c, sys/mtx_stack]
+      - [0x19E318, c, gfx/draw_prog]
+      - [0x19F080, c, game/gsc]
+      - [0x19FC58, c, sys/list]
+      - [0x19FEB0, c, game/gsc_arg]
+      - [0x1A0610, c, gfx/text]
+      - [0x1A2AF0, c, screen/pad_missing]
+      - [0x1A2C98, c, gfx/text_icon]
+      - [0x1A3170, c, game/demo]
+      - [0x1A4EF8, c, game/demo_cmd]
+      - [0x1A85B0, c, game/task_queue]
+      - [0x1A89E8, c, game/story_state]
+      - [0x1A8D90, c, game/story_chara]
+      - [0x1A9740, c, game/story_visit]
+      - [0x1AA098, c, game/story]
+      - [0x1AD668, c, game/story_field]
+      - [0x1ADA80, c, game/map_figure]
+      - [0x1B2230, c, game/map_figure_voice]
+      - [0x1B24C8, asm, cod/1B24C8] # libraries: CRI, Sony, C library (exact start: docs/text_map.md)
+      - [0x23B680, textbin, cod/23B680] # .vutext: VU1 microprograms
+      # .text_nop, .ctors, .dtors and .reginfo: kept with the code, whose end the linker script aligns to 128.
+      - [0x23F350, textbin, cod/23F350]
+      - [0x23F400, .data, main] # .data
+      - [0x23F408, .data, battle/battle_state]
+      - [0x23F5C8, .data, battle/battle_menu]
+      - [0x23FFB8, .data, battle/menu_text]
+      - [0x23FFE0, data, cod/23FFE0]
+      - [0x240010, .data, gfx/bubble]
+      - [0x240028, .data, gfx/cloud]
+      - [0x240040, .data, gfx/geyser]
+      - [0x240070, .data, battle/eft_root]
+      - [0x2400E0, .data, battle/stg_break]
+      - [0x240110, .data, gfx/surface]
+      - [0x240128, .data, gfx/spray]
+      - [0x240158, .data, gfx/water]
+      - [0x240170, .data, gfx/storm]
+      - [0x240188, .data, gfx/smoke]
+      - [0x2401B8, .data, gfx/edge_wall]
+      - [0x2401E8, .data, gfx/weather]
+      - [0x240218, .data, gfx/snow]
+      - [0x240230, .data, battle/shot]
+      - [0x2413F8, .data, battle/shot_link]
+      - [0x241458, .data, battle/shot_volley]
+      - [0x241488, .data, battle/shot_ball]
+      - [0x2414B8, .data, battle/shot_ring]
+      - [0x2414E8, .data, battle/shot_rush]
+      - [0x241600, .data, battle/shot_echo]
+      - [0x241630, .data, battle/shot_stick]
+      - [0x241660, .data, battle/shot_fan]
+      - [0x241690, .data, battle/shot_burst]
+      - [0x2416C0, .data, battle/shot_lob]
+      - [0x2416F0, .data, battle/shot_rope]
+      - [0x241720, .data, battle/shot_cine]
+      - [0x241750, .data, battle/shot_twin]
+      - [0x241780, .data, battle/shot_row]
+      - [0x2417B0, .data, battle/shot_sweep]
+      - [0x2417E0, .data, battle/shot_gather]
+      - [0x241810, .data, battle/shot_press]
+      - [0x241840, .data, battle/shot_orbs]
+      - [0x241870, .data, battle/shot_flash]
+      - [0x2418A0, .data, battle/shot_throw]
+      - [0x2418D0, .data, battle/shot_throw2]
+      - [0x241900, .data, battle/shot_relay]
+      - [0x241930, .data, battle/shot_model]
+      - [0x241960, .data, battle/shot_stay]
+      - [0x241990, .data, battle/shot_prop]
+      - [0x2419C0, .data, battle/shot_timed]
+      - [0x2419F0, .data, battle/shot_toss]
+      - [0x241A20, .data, battle/shot_toss2]
+      - [0x241A50, .data, battle/shot_salvo]
+      - [0x241A80, .data, battle/shot_surround]
+      - [0x241AB0, .data, battle/shot_show]
+      - [0x241AE0, .data, battle/shot_main]
+      - [0x241B10, .data, battle/shot_hand]
+      - [0x241B40, .data, battle/shot_debris]
+      - [0x241B70, .data, battle/shot_piece]
+      - [0x241BA0, .data, battle/shot_scene]
+      - [0x241BD0, .data, battle/shot_beams]
+      - [0x241C00, .data, battle/shot_split]
+      - [0x241C30, .data, battle/shot_grab]
+      - [0x241C60, .data, battle/shot_fall]
+      - [0x241C90, .data, battle/shot_stab]
+      - [0x241CC0, .data, battle/shot_orbit]
+      - [0x241CF0, .data, battle/shot_shake]
+      - [0x241D20, .data, battle/shot_event]
+      - [0x241D50, .data, battle/shot_stream]
+      - [0x241D80, .data, battle/shot_drop]
+      - [0x241DB0, .data, battle/eft_streak]
+      - [0x241DC8, .data, battle/aura]
+      - [0x241DF8, .data, battle/lightning]
+      - [0x241E28, .data, battle/eft_ray]
+      - [0x241E88, .data, battle/eft_shock]
+      - [0x241EB8, .data, battle/rush_ball]
+      - [0x241EE8, .data, battle/orb]
+      - [0x241F18, data, cod/241F18]
+      - [0x241F20, .data, battle/emitter]
+      - [0x241F60, .data, battle/whirl]
+      - [0x241FA0, .data, battle/jet]
+      - [0x241FD0, .data, battle/spiral]
+      - [0x242000, .data, battle/shot_ray]
+      - [0x242030, .data, battle/corona]
+      - [0x242060, .data, battle/body_fx]
+      - [0x242078, .data, battle/rope]
+      - [0x2420A8, .data, battle/dash_aura]
+      - [0x2420D8, .data, battle/limb_fx]
+      - [0x2421B0, .data, battle/twin_fx]
+      - [0x242288, .data, battle/thrown]
+      - [0x2422B8, .data, battle/hit_spark]
+      - [0x242308, .data, battle/screen_flash]
+      - [0x242338, .data, battle/solar_flare]
+      - [0x242368, .data, battle/gather_ball]
+      - [0x242398, .data, battle/body_ring]
+      - [0x2423C8, .data, battle/back_puff]
+      - [0x2423F8, .data, battle/streak]
+      - [0x242530, .data, battle/screen_patch]
+      - [0x242548, .data, battle/chara_burst]
+      - [0x242668, data, cod/242668]
+      - [0x242670, .data, battle/light_tail]
+      - [0x2426B0, .data, battle/struggle]
+      - [0x2426E0, .data, battle/power_fx]
+      - [0x242710, .data, battle/ki_blast]
+      - [0x242740, .data, battle/blast_obj]
+      - [0x242770, .data, battle/charge_fx]
+      - [0x2427A0, .data, battle/ki_disc]
+      - [0x2427D0, .data, battle/arc_fx]
+      - [0x242800, .data, battle/focus_lines]
+      - [0x242830, .data, battle/light_fx]
+      - [0x242860, .data, battle/body_spark]
+      - [0x242878, .data, battle/soft_puff]
+      - [0x2428D8, .data, battle/swarm]
+      - [0x242908, .data, battle/comet]
+      - [0x242938, .data, battle/shot_hit]
+      - [0x242968, .data, battle/particle]
+      - [0x242998, .data, battle/trail]
+      - [0x2429C8, .data, battle/drift_fx]
+      - [0x2429F8, .data, battle/ribbon]
+      - [0x242A28, .data, battle/eft_sets]
+      - [0x242C18, .data, battle/side_swarm]
+      - [0x242C50, .data, battle/flash]
+      - [0x242D80, .data, battle/glow]
+      - [0x242DB0, .data, battle/limb_swarm]
+      - [0x242ED0, .data, battle/stage_dust]
+      - [0x242FB0, .data, battle/stage_fx]
+      - [0x242FC8, .data, battle/se_repeat]
+      - [0x242FF8, data, cod/242FF8]
+      - [0x243000, .data, battle/node_swarm]
+      - [0x2431C0, .data, battle/flat_beam]
+      - [0x2431F0, .data, battle/blade_trail]
+      - [0x243240, .data, battle/view_veil]
+      - [0x243258, .data, battle/pic_anim]
+      - [0x2434A8, .data, battle/pic_tex]
+      - [0x2434D8, .data, battle/pic_fx]
+      - [0x243508, .data, battle/chara_spark]
+      - [0x243520, .data, battle/vanish_fx]
+      - [0x243550, .data, battle/swirl]
+      - [0x243580, .data, battle/swirl_set]
+      - [0x2435B0, .data, battle/eft_prim]
+      - [0x243600, .data, battle/eft_demo]
+      - [0x2436D0, .data, battle/demo_shot]
+      - [0x2438E0, .data, battle/fighter_step]
+      - [0x244730, .data, battle/chara_draw]
+      - [0x244750, .data, battle/chara_face]
+      - [0x244A00, .data, battle/chara_limb]
+      - [0x244A10, .data, gfx/gfx_reg]
+      - [0x244A40, .data, gfx/stage_file]
+      - [0x244BA0, .data, gfx/stage_info]
+      - [0x244BD0, .data, screen/loading]
+      - [0x244BE0, data, cod/244BE0]
+      - [0x244C70, .data, gfx/text_icon]
+      - [0x244C96, data, cod/244C96]
+      - [0x244C98, .data, game/demo_cmd]
+      - [0x244F30, .data, game/story]
+      - [0x245138, .data, game/map_figure]
+      - [0x245208, data, cod/245208]
+      - [0x26C148, data, cod/26C148] # .eh_frame
+      - [0x26C180, .rodata, main] # .rodata
+      - [0x26C350, .rodata, sys/file]
+      - [0x26C380, .rodata, battle/battle_task]
+      - [0x26C3F0, .rodata, battle/battle_state]
+      - [0x26C418, rodata, cod/26C418]
+      - [0x26C420, .rodata, battle/battle_menu]
+      - [0x26C498, .rodata, battle/menu_text]
+      - [0x26C4F0, .rodata, battle/battle_phase]
+      - [0x26C588, .rodata, battle/hud_env]
+      - [0x26C688, .rodata, battle/hud_gauge]
+      - [0x26C748, .rodata, battle/hud_parts]
+      - [0x26C820, .rodata, battle/hud_combo] # a new source file: the tables before it are padded to 16
+      - [0x26C958, .rodata, gfx/sprite]
+      - [0x26C988, .rodata, battle/hud_radar]
+      - [0x26CA00, .rodata, battle/hud_center] # a new source file
+      - [0x26CBB0, .rodata, battle/effect_hit]
+      - [0x26CBF0, .rodata, battle/stg_col]
+      - [0x26CC00, .rodata, battle/stg_trace]
+      - [0x26CC20, .rodata, battle/com_seq]
+      - [0x26CE00, .rodata, battle/com_think]
+      - [0x26D0A8, rodata, cod/26D0A8]
+      - [0x26D0B0, .rodata, battle/com_path]
+      - [0x26D0C8, .rodata, battle/com_state]
+      - [0x26D450, .rodata, battle/battle_scene]
+      - [0x26D468, rodata, cod/26D468]
+      - [0x26D470, .rodata, battle/effect_list]
+      - [0x26D8D8, rodata, cod/26D8D8]
+      - [0x26D8E0, .rodata, sys/vu0]
+      - [0x26D990, .rodata, sys/math3d]
+      - [0x26DAD0, .rodata, gfx/bubble]
+      - [0x26DB70, .rodata, gfx/geyser]
+      - [0x26DBD0, .rodata, battle/stg_break]
+      - [0x26DCB0, .rodata, gfx/surface]
+      - [0x26DD10, .rodata, gfx/spray]
+      - [0x26DD20, .rodata, gfx/water]
+      - [0x26DD40, .rodata, gfx/storm]
+      - [0x26DDA0, .rodata, gfx/weather]
+      - [0x26DDF0, .rodata, gfx/snow]
+      - [0x26DE40, .rodata, battle/shot_link]
+      - [0x26DE80, .rodata, battle/shot_volley]
+      - [0x26DEC0, .rodata, battle/shot_ball]
+      - [0x26DEE0, .rodata, battle/shot_ring]
+      - [0x26DF00, .rodata, battle/shot_rush]
+      - [0x26E010, .rodata, battle/shot_echo]
+      - [0x26E028, rodata, cod/26E028]
+      - [0x26E030, .rodata, battle/shot_fx]
+      - [0x26E0F0, .rodata, battle/shot_stick]
+      - [0x26E110, .rodata, battle/shot_fan]
+      - [0x26E130, .rodata, battle/shot_burst]
+      - [0x26E150, .rodata, battle/shot_lob]
+      - [0x26E168, rodata, cod/26E168]
+      - [0x26E170, .rodata, battle/shot_rope]
+      - [0x26E1A0, .rodata, battle/shot_cine]
+      - [0x26E1B8, rodata, cod/26E1B8]
+      - [0x26E1C0, .rodata, battle/shot_twin]
+      - [0x26E228, rodata, cod/26E228]
+      - [0x26E230, .rodata, battle/shot_row]
+      - [0x26E24C, rodata, cod/26E24C]
+      - [0x26E250, .rodata, battle/shot_sweep]
+      - [0x26E268, rodata, cod/26E268]
+      - [0x26E270, .rodata, battle/shot_press]
+      - [0x26E2D0, .rodata, battle/shot_orbs]
+      - [0x26E300, .rodata, battle/shot_flash]
+      - [0x26E340, .rodata, battle/shot_throw]
+      - [0x26E380, .rodata, battle/shot_throw2]
+      - [0x26E3C0, .rodata, battle/shot_relay]
+      - [0x26E3E0, .rodata, battle/shot_model]
+      - [0x26E400, .rodata, battle/shot_stay]
+      - [0x26E420, .rodata, battle/shot_prop]
+      - [0x26E440, .rodata, battle/shot_timed]
+      - [0x26E4D0, .rodata, battle/shot_toss]
+      - [0x26E4F0, .rodata, battle/shot_toss2]
+      - [0x26E510, .rodata, battle/shot_salvo]
+      - [0x26E530, .rodata, battle/shot_surround]
+      - [0x26E550, .rodata, battle/shot_show]
+      - [0x26E570, .rodata, battle/shot_main]
+      - [0x26E590, .rodata, battle/shot_hand]
+      - [0x26E5B0, .rodata, battle/shot_debris]
+      - [0x26E5D0, .rodata, battle/shot_piece]
+      - [0x26E5F0, .rodata, battle/shot_scene]
+      - [0x26E650, .rodata, battle/shot_beams]
+      - [0x26E690, .rodata, battle/shot_split]
+      - [0x26E6B0, .rodata, battle/shot_grab]
+      - [0x26E6D0, .rodata, battle/shot_fall]
+      - [0x26E6F0, .rodata, battle/shot_stab]
+      - [0x26E710, .rodata, battle/shot_orbit]
+      - [0x26E730, .rodata, battle/shot_shake]
+      - [0x26E750, .rodata, battle/shot_stream]
+      - [0x26E770, .rodata, battle/shot_drop]
+      - [0x26E7C0, .rodata, battle/eft_streak]
+      - [0x26E850, .rodata, battle/aura]
+      - [0x26E870, .rodata, battle/eft_ray]
+      - [0x26E8F0, .rodata, battle/orb]
+      - [0x26E908, rodata, cod/26E908]
+      - [0x26E910, .rodata, battle/corona]
+      - [0x26E960, .rodata, battle/rope]
+      - [0x26E990, .rodata, battle/thrown]
+      - [0x26E9B0, .rodata, battle/screen_flash]
+      - [0x26E9C0, .rodata, battle/solar_flare]
+      - [0x26E9E0, .rodata, battle/back_puff]
+      - [0x26EA20, .rodata, battle/streak]
+      - [0x26EA30, .rodata, battle/chara_burst]
+      - [0x26EA40, .rodata, battle/light_tail]
+      - [0x26EA80, .rodata, battle/struggle]
+      - [0x26EAB0, .rodata, battle/ki_blast]
+      - [0x26EAE8, rodata, cod/26EAE8]
+      - [0x26EAF0, .rodata, battle/blast_obj]
+      - [0x26EB0C, rodata, cod/26EB0C]
+      - [0x26EB10, .rodata, battle/ki_disc]
+      - [0x26EB20, .rodata, battle/arc_fx]
+      - [0x26EB60, .rodata, battle/focus_lines]
+      - [0x26EC20, .rodata, battle/body_spark]
+      - [0x26EF10, .rodata, battle/soft_puff]
+      - [0x26EF20, .rodata, battle/swarm]
+      - [0x26EF30, .rodata, battle/comet]
+      - [0x26EF40, .rodata, battle/particle]
+      - [0x26EF60, .rodata, battle/trail]
+      - [0x26F060, .rodata, battle/ribbon]
+      - [0x26F080, .rodata, battle/glow]
+      - [0x26F090, .rodata, battle/stage_add]
+      - [0x26F0A0, .rodata, battle/stage_dust]
+      - [0x26F0B0, .rodata, battle/stage_rings]
+      - [0x26F160, .rodata, battle/stage_hit]
+      - [0x26F1D8, .rodata, battle/node_swarm]
+      - [0x26F1E0, .rodata, battle/flat_beam]
+      - [0x26F1F0, .rodata, battle/blade_trail]
+      - [0x26F240, .rodata, battle/pic_fx]
+      - [0x26F260, .rodata, battle/swirl]
+      - [0x26F2A0, .rodata, battle/eft_tex]
+      - [0x26F2D0, .rodata, battle/eft_demo]
+      - [0x26F308, rodata, cod/26F308]
+      - [0x26F310, .rodata, battle/fighter_hit]
+      - [0x26F840, .rodata, battle/fighter_member]
+      - [0x26F874, rodata, cod/26F874]
+      - [0x26F880, .rodata, battle/fighter_fx]
+      - [0x26F940, .rodata, battle/fighter_pad]
+      - [0x26F990, .rodata, battle/fighter_side]
+      - [0x26F9B8, rodata, cod/26F9B8]
+      - [0x26F9C0, .rodata, battle/struggle_scene]
+      - [0x26FA04, rodata, cod/26FA04]
+      - [0x26FA10, .rodata, battle/fighter_work]
+      - [0x26FA64, rodata, cod/26FA64]
+      - [0x26FA70, .rodata, battle/fighter_state]
+      - [0x26FAA8, rodata, cod/26FAA8]
+      - [0x26FAB0, .rodata, battle/fighter_steer]
+      - [0x26FB00, .rodata, battle/fighter_act]
+      - [0x26FEEC, rodata, cod/26FEEC]
+      - [0x26FEF0, .rodata, battle/fighter_attack]
+      - [0x2700FC, rodata, cod/2700FC]
+      - [0x270100, .rodata, battle/fighter_combo]
+      - [0x27026C, rodata, cod/27026C]
+      - [0x270270, .rodata, battle/fighter_react]
+      - [0x270394, rodata, cod/270394]
+      - [0x2703A0, .rodata, battle/fighter_guard]
+      - [0x270414, rodata, cod/270414]
+      - [0x270420, .rodata, battle/fighter_dash]
+      - [0x2706C8, rodata, cod/2706C8]
+      - [0x2706D0, .rodata, battle/fighter_dodge]
+      - [0x27076C, rodata, cod/27076C]
+      - [0x270770, .rodata, battle/fighter_land]
+      - [0x2707A8, rodata, cod/2707A8]
+      - [0x2707B0, .rodata, battle/fighter_blast]
+      - [0x27175C, rodata, cod/27175C]
+      - [0x271760, .rodata, battle/fighter_change]
+      - [0x271824, rodata, cod/271824]
+      - [0x271830, .rodata, battle/fighter_wish]
+      - [0x271E80, .rodata, battle/fighter_param]
+      - [0x272040, .rodata, battle/drop_item]
+      - [0x2720A0, .rodata, battle/shop]
+      - [0x2746E0, .rodata, screen/pass_view]
+      - [0x274870, .rodata, screen/screen_list]
+      - [0x274A38, .rodata, screen/film]
+      - [0x274A58, .rodata, screen/screen_line]
+      - [0x274A68, .rodata, screen/chara_edit]
+      - [0x275C80, .rodata, screen/item_text]
+      - [0x275D28, .rodata, screen/item_list]
+      - [0x276038, .rodata, screen/team_select]
+      - [0x276238, .rodata, screen/item_wish]
+      - [0x276290, .rodata, screen/reward]
+      - [0x276380, .rodata, screen/save_screen]
+      - [0x276410, .rodata, screen/map_info]
+      - [0x276490, .rodata, battle/cam_anim]
+      - [0x2764A0, .rodata, gfx/camera]
+      - [0x2764B0, .rodata, battle/chara_pose]
+      - [0x2764E4, rodata, cod/2764E4]
+      - [0x2764F0, .rodata, battle/scene_model]
+      - [0x276534, rodata, cod/276534]
+      - [0x276540, .rodata, battle/chara_glow]
+      - [0x276590, .rodata, battle/chara_draw]
+      - [0x2765AC, rodata, cod/2765AC]
+      - [0x2765B0, .rodata, battle/chara_face]
+      - [0x27664C, rodata, cod/27664C]
+      - [0x276650, .rodata, battle/chara_reg]
+      - [0x276790, .rodata, battle/chara_shadow]
+      - [0x2767C0, .rodata, battle/chara_node]
+      - [0x276808, .rodata, gfx/movie_keys]
+      - [0x276838, rodata, cod/276838]
+      - [0x276840, .rodata, gfx/movie_sprite]
+      - [0x2768D8, .rodata, gfx/movie_draw]
+      - [0x276908, .rodata, gfx/gfx_frame]
+      - [0x276948, .rodata, gfx/gfx_reg]
+      - [0x2769A8, rodata, cod/2769A8]
+      - [0x2769B0, .rodata, gfx/stage_file]
+      - [0x276A60, .rodata, gfx/stage_obj]
+      - [0x276A70, .rodata, gfx/stage_draw]
+      - [0x276B50, .rodata, gfx/stage_info]
+      - [0x276B60, .rodata, gfx/stage_sound]
+      - [0x276CA0, .rodata, gfx/packet]
+      - [0x276DB0, .rodata, gfx/fx_fade]
+      - [0x276E30, .rodata, gfx/shock_wave]
+      - [0x276EA0, .rodata, gfx/curtain]
+      - [0x276F00, .rodata, gfx/tex_file]
+      - [0x277050, .rodata, sys/password]
+      - [0x277418, rodata, cod/277418]
+      - [0x277420, .rodata, sys/mc]
+      - [0x2776F0, .rodata, gfx/col_obb_test]
+      - [0x277714, rodata, cod/277714]
+      - [0x277718, .rodata, screen/loading]
+      - [0x277798, rodata, cod/277798]
+      - [0x2777A0, .rodata, screen/yes_no]
+      - [0x27789B, rodata, cod/27789B]
+      - [0x2778A0, .rodata, sys/mtx_stack]
+      - [0x2778B8, .rodata, game/gsc]
+      - [0x2778D0, .rodata, gfx/text]
+      - [0x277950, .rodata, game/demo]
+      - [0x277974, rodata, cod/277974]
+      - [0x277980, .rodata, game/demo_cmd]
+      - [0x2779D4, rodata, cod/2779D4]
+      - [0x2779E0, .rodata, game/story_visit]
+      - [0x277A00, .rodata, game/story]
+      - [0x277C54, rodata, cod/277C54]
+      - [0x277C60, .rodata, game/map_figure]
+      - [0x277CC8, rodata, cod/277CC8]
+      - [0x283E00, .lit4, battle/battle_state] # .lit4
+      - [0x283E0C, .lit4, battle/menu_text]
+      - [0x283E1C, .lit4, battle/battle_phase]
+      - [0x283E28, .lit4, battle/hud_gauge]
+      - [0x283E34, .lit4, battle/hud_parts]
+      - [0x283EB4, .lit4, battle/hud_combo]
+      - [0x283EFC, .lit4, battle/hud_radar]
+      - [0x283F48, .lit4, battle/hud_center]
+      - [0x284044, .lit4, battle/effect_hit]
+      - [0x284070, .lit4, battle/stg_col]
+      - [0x28407C, .lit4, battle/stg_trace]
+      - [0x284084, .lit4, battle/com_seq]
+      - [0x284094, .lit4, battle/com_think]
+      - [0x2840A0, .lit4, battle/com_pad]
+      - [0x2840DC, .lit4, battle/com_move]
+      - [0x284118, .lit4, battle/com_path]
+      - [0x28411C, .lit4, battle/com_state]
+      - [0x284150, .lit4, battle/effect_list]
+      - [0x284158, .lit4, sys/vu0]
+      - [0x284160, .lit4, sys/mathf]
+      - [0x284168, .lit4, sys/math3d]
+      - [0x284178, .lit4, gfx/poly]
+      - [0x284180, .lit4, gfx/poly_prim]
+      - [0x284188, .lit4, gfx/bubble]
+      - [0x284208, .lit4, gfx/cloud]
+      - [0x284214, .lit4, gfx/geyser]
+      - [0x28422C, .lit4, battle/eft_root]
+      - [0x284230, .lit4, battle/stg_break]
+      - [0x2842B4, .lit4, gfx/surface]
+      - [0x2842F8, .lit4, gfx/spray]
+      - [0x284310, .lit4, gfx/water]
+      - [0x284504, .lit4, gfx/storm]
+      - [0x284514, .lit4, gfx/smoke]
+      - [0x284518, .lit4, gfx/edge_wall]
+      - [0x28452C, .lit4, gfx/weather]
+      - [0x284558, .lit4, gfx/snow]
+      - [0x28457C, .lit4, battle/shot]
+      - [0x284590, .lit4, battle/shot_link]
+      - [0x284594, .lit4, battle/shot_ball]
+      - [0x284598, .lit4, battle/shot_ring]
+      - [0x2845B0, .lit4, battle/shot_rush]
+      - [0x284624, .lit4, battle/shot_fx]
+      - [0x284674, .lit4, battle/shot_stick]
+      - [0x28467C, .lit4, battle/shot_fan]
+      - [0x28468C, .lit4, battle/shot_burst]
+      - [0x284690, .lit4, battle/shot_lob]
+      - [0x284698, .lit4, battle/shot_rope]
+      - [0x2846A8, .lit4, battle/shot_cine]
+      - [0x2846B8, .lit4, battle/shot_row]
+      - [0x2846BC, .lit4, battle/shot_sweep]
+      - [0x2846CC, .lit4, battle/shot_press]
+      - [0x28470C, .lit4, battle/shot_orbs]
+      - [0x284710, .lit4, battle/shot_relay]
+      - [0x28473C, .lit4, battle/shot_model]
+      - [0x284740, .lit4, battle/shot_prop]
+      - [0x284754, .lit4, battle/shot_timed]
+      - [0x28479C, .lit4, battle/shot_toss]
+      - [0x2847A4, .lit4, battle/shot_toss2]
+      - [0x2847A8, .lit4, battle/shot_salvo]
+      - [0x2847B8, .lit4, battle/shot_surround]
+      - [0x2847D8, .lit4, battle/shot_hand]
+      - [0x2847E0, .lit4, battle/shot_debris]
+      - [0x284844, .lit4, battle/shot_piece]
+      - [0x284870, .lit4, battle/shot_scene]
+      - [0x284890, .lit4, battle/shot_beams]
+      - [0x2848A4, .lit4, battle/shot_split]
+      - [0x2848B0, .lit4, battle/shot_grab]
+      - [0x2848B8, .lit4, battle/shot_fall]
+      - [0x2848D8, .lit4, battle/shot_stab]
+      - [0x2848E0, .lit4, battle/shot_orbit]
+      - [0x2848F0, .lit4, battle/shot_shake]
+      - [0x2848F8, .lit4, battle/shot_stream]
+      - [0x284910, .lit4, battle/shot_drop]
+      - [0x284918, .lit4, battle/eft_streak]
+      - [0x284998, .lit4, battle/aura]
+      - [0x284A60, .lit4, battle/lightning]
+      - [0x284B5C, .lit4, battle/eft_ray]
+      - [0x284B60, .lit4, battle/eft_shock]
+      - [0x284B64, .lit4, battle/orb]
+      - [0x284B98, .lit4, battle/emitter]
+      - [0x284BCC, .lit4, battle/whirl]
+      - [0x284C04, .lit4, battle/jet]
+      - [0x284C1C, .lit4, battle/spiral]
+      - [0x284C34, .lit4, battle/shot_ray]
+      - [0x284C48, .lit4, battle/corona]
+      - [0x284C80, .lit4, battle/body_fx]
+      - [0x284C88, .lit4, battle/rope]
+      - [0x284CC0, .lit4, battle/dash_aura]
+      - [0x284D6C, .lit4, battle/thrown]
+      - [0x284D74, .lit4, battle/hit_spark]
+      - [0x284E08, .lit4, battle/solar_flare]
+      - [0x284E10, .lit4, battle/gather_ball]
+      - [0x284E1C, .lit4, battle/body_ring]
+      - [0x284E20, .lit4, battle/back_puff]
+      - [0x284E64, .lit4, battle/streak]
+      - [0x284E84, .lit4, battle/chara_burst]
+      - [0x284E8C, .lit4, battle/light_tail]
+      - [0x284EBC, .lit4, battle/struggle]
+      - [0x284ED4, .lit4, battle/power_fx]
+      - [0x284EDC, .lit4, battle/ki_blast]
+      - [0x284EF4, .lit4, battle/blast_obj]
+      - [0x284F24, .lit4, battle/ki_disc]
+      - [0x284F60, .lit4, battle/arc_fx]
+      - [0x284FC0, .lit4, battle/focus_lines]
+      - [0x284FE8, .lit4, battle/body_spark]
+      - [0x285038, .lit4, battle/soft_puff]
+      - [0x285074, .lit4, battle/swarm]
+      - [0x285104, .lit4, battle/comet]
+      - [0x285148, .lit4, battle/particle]
+      - [0x28516C, .lit4, battle/trail]
+      - [0x285184, .lit4, battle/ribbon]
+      - [0x2851A0, .lit4, battle/side_swarm]
+      - [0x2851A8, .lit4, battle/flash]
+      - [0x2851D4, .lit4, battle/glow]
+      - [0x2851E8, .lit4, battle/limb_swarm]
+      - [0x2851EC, .lit4, battle/stage_add]
+      - [0x285494, .lit4, battle/stage_dust]
+      - [0x2854DC, .lit4, battle/stage_rings]
+      - [0x285540, .lit4, battle/stage_hit]
+      - [0x285628, .lit4, battle/flat_beam]
+      - [0x285638, .lit4, battle/blade_trail]
+      - [0x285660, .lit4, battle/pic_anim]
+      - [0x285698, .lit4, battle/pic_fx]
+      - [0x2856A8, .lit4, battle/vanish_fx]
+      - [0x2856C4, .lit4, battle/swirl]
+      - [0x2856E0, .lit4, battle/eft_model_tri]
+      - [0x2856E8, .lit4, battle/eft_prim]
+      - [0x285758, .lit4, battle/eft_demo]
+      - [0x285760, .lit4, battle/demo_shot]
+      - [0x285780, .lit4, battle/fighter]
+      - [0x285784, .lit4, battle/fighter_view]
+      - [0x285860, .lit4, battle/fighter_hit]
+      - [0x2858F8, .lit4, battle/fighter_member]
+      - [0x285900, .lit4, battle/fighter_fx]
+      - [0x285954, .lit4, battle/fighter_pad]
+      - [0x28595C, .lit4, battle/fighter_side]
+      - [0x2859B4, .lit4, battle/fighter_move]
+      - [0x2859BC, .lit4, battle/struggle_scene]
+      - [0x2859F8, .lit4, battle/fighter_sound]
+      - [0x285A10, .lit4, battle/fighter_other]
+      - [0x285A1C, .lit4, battle/fighter_work]
+      - [0x285A40, .lit4, battle/fighter_state]
+      - [0x285A4C, .lit4, battle/fighter_voice]
+      - [0x285A50, .lit4, battle/fighter_step]
+      - [0x285A74, .lit4, battle/fighter_steer]
+      - [0x285AD8, .lit4, battle/fighter_fly]
+      - [0x285AF4, .lit4, battle/fighter_act]
+      - [0x285BA8, .lit4, battle/fighter_attack]
+      - [0x285D78, .lit4, battle/fighter_combo]
+      - [0x285EF8, .lit4, battle/fighter_react]
+      - [0x2860F8, .lit4, battle/fighter_guard]
+      - [0x286240, .lit4, battle/fighter_shoot]
+      - [0x2863C4, .lit4, battle/fighter_dash]
+      - [0x28659C, .lit4, battle/fighter_dodge]
+      - [0x286774, .lit4, battle/fighter_land]
+      - [0x286854, .lit4, battle/fighter_blast]
+      - [0x286A34, .lit4, battle/fighter_throw]
+      - [0x286ABC, .lit4, battle/fighter_change]
+      - [0x286C30, .lit4, battle/fighter_wish]
+      - [0x286C88, .lit4, battle/fighter_param]
+      - [0x286D34, .lit4, battle/body_sim]
+      - [0x286D64, .lit4, battle/shop]
+      - [0x286D6C, .lit4, screen/film]
+      - [0x286D70, .lit4, screen/chara_edit]
+      - [0x286D78, .lit4, screen/item_list]
+      - [0x286D80, .lit4, screen/team_select]
+      - [0x286D84, .lit4, battle/cam_anim]
+      - [0x286DC0, .lit4, gfx/camera]
+      - [0x286DC8, .lit4, battle/battle_view]
+      - [0x286E10, .lit4, battle/cam_shake]
+      - [0x286E1C, .lit4, battle/free_cam]
+      - [0x286E74, .lit4, battle/chara_pose]
+      - [0x286E98, .lit4, battle/scene_model]
+      - [0x286E9C, .lit4, battle/chara_draw]
+      - [0x286EC4, .lit4, battle/chara_shadow]
+      - [0x286EEC, .lit4, battle/chara_sway]
+      - [0x286EF0, .lit4, battle/chara_limb]
+      - [0x286F68, .lit4, battle/chara_chain_link]
+      - [0x286FC0, .lit4, gfx/stage_item]
+      - [0x286FC8, .lit4, gfx/stage_file]
+      - [0x286FCC, .lit4, gfx/stage_obj]
+      - [0x287008, .lit4, gfx/stage_info]
+      - [0x28701C, .lit4, gfx/stage_sound]
+      - [0x287080, .lit4, gfx/motion_blur]
+      - [0x287090, .lit4, gfx/warp_ring]
+      - [0x2870C0, .lit4, gfx/ripple]
+      - [0x2870C4, .lit4, gfx/fx_fade]
+      - [0x2870C8, .lit4, gfx/shock_wave]
+      - [0x2870D0, .lit4, gfx/water_warp]
+      - [0x2870EC, .lit4, gfx/col_box]
+      - [0x2870F4, .lit4, gfx/col_box_test]
+      - [0x2870FC, .lit4, gfx/col_obb_test]
+      - [0x287188, .lit4, gfx/col_sweep]
+      - [0x287190, .lit4, gfx/col_sphere]
+      - [0x2871A0, .lit4, gfx/col_shape]
+      - [0x2871B4, .lit4, gfx/rigid_body]
+      - [0x28720C, .lit4, screen/loading]
+      - [0x287224, .lit4, sys/quat]
+      - [0x2872B4, .lit4, sys/timer]
+      - [0x2872B8, .lit4, sys/mtx_stack]
+      - [0x2872BC, .lit4, game/demo]
+      - [0x2872C4, .lit4, game/demo_cmd]
+      - [0x2872DC, .lit4, game/story_chara]
+      - [0x2872F0, .lit4, game/story]
+      - [0x28731C, .lit4, game/map_figure]
+      - [0x287660, .lit4, game/map_figure_voice]
+      - [0x287674, lit4, cod/287674]
+      - [0x287680, .sdata, sys/file] # .sdata
+      - [0x2876A0, .sdata, battle/battle_main]
+      - [0x2876B0, .sdata, battle/battle_state]
+      - [0x2876B8, .sdata, battle/battle_menu]
+      - [0x2876C0, .sdata, battle/menu_text]
+      - [0x2876C8, .sdata, battle/battle_hud]
+      - [0x2876D8, .sdata, battle/hud_parts]
+      - [0x2876E0, .sdata, battle/hud_combo]
+      - [0x2876E8, .sdata, battle/effect_hit]
+      - [0x2876EC, .sdata, battle/stg_col]
+      - [0x2876F0, .sdata, battle/stg_trace]
+      - [0x2876FC, .sdata, battle/com]
+      - [0x287700, .sdata, battle/battle_scene]
+      - [0x287708, .sdata, battle/effect_cam]
+      - [0x28770C, .sdata, battle/effect_list]
+      - [0x287714, .sdata, gfx/screen_tex]
+      - [0x287718, .sdata, gfx/cloud]
+      - [0x28771C, .sdata, gfx/geyser]
+      - [0x287720, .sdata, battle/eft_root]
+      - [0x287724, .sdata, battle/stg_break]
+      - [0x287738, .sdata, gfx/surface]
+      - [0x28773C, .sdata, gfx/spray]
+      - [0x287740, .sdata, gfx/storm]
+      - [0x287744, .sdata, gfx/smoke]
+      - [0x28774C, .sdata, gfx/edge_wall]
+      - [0x287754, .sdata, gfx/weather]
+      - [0x287758, .sdata, gfx/snow]
+      - [0x287760, .sdata, battle/shot]
+      - [0x287770, sdata, cod/287770]
+      - [0x287778, .sdata, battle/aura]
+      - [0x287790, .sdata, battle/lightning]
+      - [0x287798, .sdata, battle/eft_ray]
+      - [0x2877A0, .sdata, battle/eft_shock]
+      - [0x2877A4, .sdata, battle/rush_ball]
+      - [0x2877AC, .sdata, battle/orb]
+      - [0x2877B0, .sdata, battle/emitter]
+      - [0x2877B4, .sdata, battle/whirl]
+      - [0x2877B8, .sdata, battle/jet]
+      - [0x2877BC, .sdata, battle/spiral]
+      - [0x2877C0, .sdata, battle/shot_ray]
+      - [0x2877C8, .sdata, battle/corona]
+      - [0x2877D0, .sdata, battle/body_fx]
+      - [0x2877D4, .sdata, battle/rope]
+      - [0x2877D8, .sdata, battle/dash_aura]
+      - [0x2877E8, .sdata, battle/limb_fx]
+      - [0x2877EC, .sdata, battle/twin_fx]
+      - [0x2877F0, .sdata, battle/thrown]
+      - [0x2877F8, .sdata, battle/hit_spark]
+      - [0x287804, .sdata, battle/screen_flash]
+      - [0x287808, .sdata, battle/solar_flare]
+      - [0x28780C, .sdata, battle/gather_ball]
+      - [0x287814, .sdata, battle/body_ring]
+      - [0x287818, .sdata, battle/back_puff]
+      - [0x28781C, .sdata, battle/streak]
+      - [0x287824, .sdata, battle/screen_patch]
+      - [0x287828, .sdata, battle/chara_burst]
+      - [0x287834, .sdata, battle/light_tail]
+      - [0x28783C, .sdata, battle/struggle]
+      - [0x287840, .sdata, battle/power_fx]
+      - [0x287848, .sdata, battle/ki_blast]
+      - [0x28784C, .sdata, battle/blast_obj]
+      - [0x287850, .sdata, battle/charge_fx]
+      - [0x287858, .sdata, battle/ki_disc]
+      - [0x287870, .sdata, battle/arc_fx]
+      - [0x287878, .sdata, battle/focus_lines]
+      - [0x28787C, .sdata, battle/light_fx]
+      - [0x287880, .sdata, battle/soft_puff]
+      - [0x287884, .sdata, battle/swarm]
+      - [0x28788C, .sdata, battle/comet]
+      - [0x287894, .sdata, battle/shot_hit]
+      - [0x287898, .sdata, battle/particle]
+      - [0x28789C, .sdata, battle/trail]
+      - [0x2878A4, .sdata, battle/drift_fx]
+      - [0x2878A8, .sdata, battle/ribbon]
+      - [0x2878B0, .sdata, battle/eft_sets]
+      - [0x2878B4, .sdata, battle/side_swarm]
+      - [0x2878B8, .sdata, battle/flash]
+      - [0x2878C0, .sdata, battle/glow]
+      - [0x2878C8, .sdata, battle/limb_swarm]
+      - [0x2878CC, .sdata, battle/se_repeat]
+      - [0x2878D0, .sdata, battle/node_swarm]
+      - [0x2878D4, .sdata, battle/flat_beam]
+      - [0x2878DC, .sdata, battle/blade_trail]
+      - [0x2878E0, .sdata, battle/view_veil]
+      - [0x2878E4, .sdata, battle/pic_tex]
+      - [0x2878E8, .sdata, battle/pic_fx]
+      - [0x2878F0, .sdata, battle/chara_spark]
+      - [0x2878F4, .sdata, battle/vanish_fx]
+      - [0x2878F8, .sdata, battle/swirl]
+      - [0x287908, .sdata, battle/swirl_set]
+      - [0x28790C, .sdata, battle/eft_heap]
+      - [0x287914, .sdata, battle/eft_task]
+      - [0x28791C, .sdata, battle/eft_tex]
+      - [0x287920, .sdata, battle/eft_demo]
+      - [0x287930, sdata, cod/287930]
+      - [0x287938, .sdata, battle/fighter_pad]
+      - [0x28793C, .sdata, battle/drop_item]
+      - [0x287940, .sdata, battle/body_sim]
+      - [0x287958, .sdata, battle/shop]
+      - [0x287970, .sdata, screen/voice_text]
+      - [0x287978, .sdata, screen/pass_view]
+      - [0x287988, .sdata, screen/screen_line]
+      - [0x2879A0, .sdata, screen/chara_edit]
+      - [0x2879B0, .sdata, screen/item_text]
+      - [0x2879C0, .sdata, screen/item_list]
+      - [0x2879D0, .sdata, screen/team_select]
+      - [0x2879E8, .sdata, screen/item_wish]
+      - [0x2879F8, .sdata, screen/reward]
+      - [0x287A00, .sdata, screen/save_screen]
+      - [0x287A10, .sdata, screen/map_info]
+      - [0x287A30, .sdata, battle/cam_anim]
+      - [0x287A34, .sdata, gfx/camera]
+      - [0x287A38, .sdata, battle/battle_view]
+      - [0x287A3C, .sdata, battle/free_cam]
+      - [0x287A40, .sdata, battle/chara_model]
+      - [0x287A44, .sdata, battle/chara_shadow]
+      - [0x287A48, .sdata, gfx/movie_keys]
+      - [0x287A70, .sdata, gfx/movie_sprite]
+      - [0x287AB0, .sdata, gfx/stage]
+      - [0x287AB4, .sdata, gfx/stage_item]
+      - [0x287AB8, .sdata, gfx/stage_file]
+      - [0x287ABC, .sdata, gfx/stage_load]
+      - [0x287ABE, sdata, cod/287ABE]
+      - [0x287AC0, .sdata, gfx/stage_info]
+      - [0x287AC8, .sdata, gfx/stage_sound]
+      - [0x287ACC, .sdata, gfx/packet]
+      - [0x287AE8, .sdata, gfx/cross_fade]
+      - [0x287AEC, .sdata, gfx/warp_ring]
+      - [0x287AF0, .sdata, gfx/part_glow]
+      - [0x287AF8, .sdata, gfx/ripple]
+      - [0x287AFC, .sdata, gfx/post_fx]
+      - [0x287B00, .sdata, gfx/fx_fade]
+      - [0x287B04, .sdata, gfx/dash_blur]
+      - [0x287B0C, .sdata, gfx/water_warp]
+      - [0x287B14, sdata, cod/287B14]
+      - [0x287B18, .sdata, sys/password]
+      - [0x287D20, .sdata, sys/mc]
+      - [0x287D44, .sdata, sys/dma]
+      - [0x287D48, .sdata, sys/mem]
+      - [0x287D58, .sdata, sys/pad]
+      - [0x287D5C, sdata, cod/287D5C]
+      - [0x287D60, .sdata, sys/mt19937]
+      - [0x287D70, .sdata, gfx/col_mesh]
+      - [0x287D74, .sdata, gfx/col_tree]
+      - [0x287D88, .sdata, gfx/col_obb_test]
+      - [0x287D8C, .sdata, gfx/col_sweep]
+      - [0x287D90, .sdata, screen/loading]
+      - [0x287D9F, sdata, cod/287D9F]
+      - [0x287DA0, .sdata, screen/yes_no]
+      - [0x287DAF, sdata, cod/287DAF]
+      - [0x287DB0, .sdata, sys/mtx_stack]
+      - [0x287DB4, sdata, cod/287DB4]
+      - [0x287DB8, .sdata, game/gsc]
+      - [0x287DF0, .sdata, gfx/text]
+      - [0x287DFD, sdata, cod/287DFD]
+      - [0x287E00, .sdata, gfx/text_icon]
+      - [0x287E04, .sdata, game/task_queue]
+      - [0x287E08, .sdata, game/story]
+      - [0x287E18, .sdata, game/map_figure]
+      - [0x287E1C, sdata, cod/287E1C]
+      - { type: sbss, vram: 0x00387E80, name: cod/00387E80 } # .sbss
+      - { type: bss, vram: 0x00387F00, name: cod/00387F00 } # .scommon
+      - { type: bss, vram: 0x00387F80, name: cod/00387F80 } # .bss
+  - [0x287E80]

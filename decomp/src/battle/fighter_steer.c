@@ -1,0 +1,686 @@
+#include "common.h"
+#include "battle/battle_work.h"
+#include "battle/chara.h"
+#include "battle/fighter.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/* Where a fighter turns, in which direction and how fast it goes, and how it falls. */
+
+#define TURN_MIN 0.031415922f /* a hundredth of a half turn */
+#define PITCH_MAX 1.5607962f
+#define NEAR_ZERO 0.001f
+#define SPEED_STEP 0.9259259f
+#define FALL_STEP 0.46296293f
+#define FALL_MAX 27.777778f
+#define KEEP_MIN 4.6296296f
+
+/* Fighter_Turn: where it is to look. */
+#define YAW_PAD 0 /* where the controller points */
+#define YAW_OTHER 1 /* at the other fighter */
+#define YAW_AWAY 2
+#define YAW_OTHER_ADD 3 /* with an angle of its own added */
+#define YAW_SET 4
+#define YAW_KEEP 5
+#define YAW_CENTER 6 /* at the middle of the stage */
+#define YAW_OUT 7
+#define YAW_LIKE_OTHER 8 /* as the other fighter does (guess) */
+
+#define PITCH_AIM 9 /* to where the other fighter will be */
+#define PITCH_AIM_PAD 10 /* as far as the controller points up */
+#define PITCH_AIM_HIGH 11
+#define PITCH_NONE 12
+#define PITCH_KEEP 13
+
+/* Fighter_SetDir: where it goes. */
+#define DIR_PAD 0
+#define DIR_PAD_PITCH 1
+#define DIR_YAW 2
+#define DIR_LOOK 3
+#define DIR_YAW_BACK 4
+#define DIR_LOOK_BACK 5
+#define DIR_LEVEL 6 /* as before, but not up or down */
+#define DIR_KEEP 7
+
+/* Another view of FighterBody. */
+typedef struct {
+    VuVec pos;
+    VuVec angle;
+    VuVec dir;     /* where it goes */
+    VuVec moveDir; /* 0x30: the same, after the last change */
+    VuVec move;    /* 0x40: the way of the last picture (guess) */
+    VuVec unk50;
+    f32 shake[3]; /* 0x60: beside its place, only for the eye */
+    u8 unk6C[0x28];
+    f32 turn; /* 0x94: of the motion, taken over at its end (guess) */
+    u8 unk98[0x18];
+    f32 pitch; /* 0xB0: where it is to look */
+    f32 yaw;
+    f32 pitchAdd; /* 0xB8: of the controller */
+    f32 yawAdd;
+    f32 speed; /* 0xC0 */
+    f32 fall;
+    f32 hover; /* 0xC8: angle of the wave */
+    u8 unkCC[0x10];
+    s32 airTime; /* 0xDC: pictures in the air */
+} MoveBody; /* 0xE0 */
+
+#define BODY(fighter) ((MoveBody *)Fighter_GetBody(fighter))
+
+/* Another view of Fighter. */
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 leftX;
+    f32 leftY;
+    u8 unk10[0x140];
+    f32 viewYaw; /* 0x150: of its camera (guess) */
+    u8 unk154[0x8F4];
+    f32 yawAdd; /* 0xA48 */
+    u8 unkA4C[0x110];
+    f32 yaw; /* 0xB5C */
+} SteerFighter;
+
+#define STEER(fighter) ((SteerFighter *)(fighter))
+
+f32 fabsf(f32 x); /* built in */
+f32 FighterPad_GetMoveX(Fighter *fighter); /* the controller: to the side */
+f32 FighterPad_GetMoveY(Fighter *fighter); /* and down */
+f32 Side_GetRadius(s32 side); /* its size */
+void Fighter_GetOtherPos(Fighter *fighter, f32 *pos); /* of the other fighter */
+void Fighter_GetOtherAngles(Fighter *fighter, f32 *angle); /* of the other fighter */
+void Fighter_GetWayToOther(Fighter *fighter, f32 *way); /* to the other fighter */
+void Fighter_GetOtherStep(Fighter *fighter, f32 *move); /* the other fighter's FighterBody.unk40 */
+void Fighter_GetOtherMove(Fighter *fighter, f32 *move); /* and its unk50 */
+f32 Fighter_GetMidHeightDiff(Fighter *fighter);
+f32 Fighter_GetOtherRadius(Fighter *fighter); /* size of the other fighter */
+f32 Angle_Wrap(f32 angle); /* brings it between -pi and pi */
+s32 FighterPad_IsHeld(Fighter *fighter, s32 button);
+f32 Vec_Length(f32 *v); /* length */
+s32 Fighter_HasMaxPowerSkill(Fighter *fighter, s32 arg1);
+f32 asinf(f32 x); /* arc sine */
+
+void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate);
+void Fighter_Move(Fighter *fighter, f32 to, f32 step);
+void Fighter_FallFree(Fighter *fighter);
+void Fighter_StepFall(Fighter *fighter, f32 to, f32 step);
+void Fighter_StopFall(Fighter *fighter);
+
+/* Turns the body to where it looks, by `step` at most. */
+#define TURN(body, diff, step) \
+    if (diff < -step) { \
+        (body)->angle[1] = Angle_Wrap((body)->angle[1] - step); \
+    } else if (diff > step) { \
+        (body)->angle[1] = Angle_Wrap((body)->angle[1] + step); \
+    } else { \
+        (body)->angle[1] = (body)->yaw; \
+    }
+
+/* Brings a value nearer to `to`. */
+#define APPROACH(x, to, max) \
+    diff = to - x; \
+    step = fabsf(diff); \
+    if (step > max) { \
+        step = max; \
+    } \
+    if (diff < -step) { \
+        x -= step; \
+    } else if (diff > step) { \
+        x += step; \
+    } else { \
+        x = to; \
+    }
+
+#define CLAMP_SIGNED(x, max) \
+    if (x < -max) { \
+        x = -max; \
+    } \
+    if (x > max) { \
+        x = max; \
+    }
+
+#define CLAMP_UNIT(x) \
+    if (x < -1.0f) { \
+        x = -1.0f; \
+    } \
+    if (x > 1.0f) { \
+        x = 1.0f; \
+    }
+
+/* Turns the fighter, to the side and up or down. */
+void Fighter_Turn(Fighter *fighter, s32 yawKind, s32 pitchKind, f32 max, f32 rate) {
+    MoveBody *body = BODY(fighter);
+    f32 min = TURN_MIN;
+    f32 diff;
+    f32 step;
+
+    switch (yawKind) {
+    case YAW_PAD:
+        if (FighterPad_IsHeld(fighter, 8)) {
+            f32 x = FighterPad_GetMoveX(fighter);
+            f32 y = -FighterPad_GetMoveY(fighter);
+            f32 base;
+
+            if (Fighter_IsBit(fighter, 0, 1)) {
+                VuVec way;
+
+                Fighter_GetWayToOther(fighter, way);
+                base = atan2f(way[0], way[2]);
+            } else {
+                base = STEER(fighter)->viewYaw;
+            }
+            body->yaw = Angle_Wrap(atan2f(x, y) + base);
+        }
+        break;
+    case YAW_OTHER:
+        if (Fighter_IsBit(fighter, 0, 1)) {
+            VuVec way;
+
+            Fighter_GetWayToOther(fighter, way);
+            body->yaw = atan2f(way[0], way[2]);
+        }
+        break;
+    case YAW_OTHER_ADD:
+        if (Fighter_IsBit(fighter, 0, 1)) {
+            VuVec way;
+
+            Fighter_GetWayToOther(fighter, way);
+            body->yaw = Angle_Wrap(atan2f(way[0], way[2]) + STEER(fighter)->yawAdd);
+        }
+        break;
+    case YAW_AWAY:
+        if (Fighter_IsBit(fighter, 0, 1)) {
+            VuVec way;
+
+            Fighter_GetWayToOther(fighter, way);
+            body->yaw = atan2f(-way[0], -way[2]);
+        }
+        break;
+    case YAW_LIKE_OTHER:
+        if (Fighter_IsBit(fighter, 0, 1)) {
+            VuVec angle;
+
+            Fighter_GetOtherAngles(fighter, angle);
+            body->yaw = angle[1];
+        }
+        break;
+    case YAW_SET:
+        body->yaw = STEER(fighter)->yaw;
+        break;
+    case YAW_CENTER:
+        body->yaw = atan2f(-body->pos[0], -body->pos[2]);
+        break;
+    case YAW_OUT:
+        body->yaw = atan2f(body->pos[0], body->pos[2]);
+        break;
+    case YAW_KEEP:
+        break;
+    }
+    diff = Angle_Wrap(body->yaw - body->angle[1]);
+    step = fabsf(diff) * rate;
+    if (step < min) {
+        step = min;
+    }
+    if (step > max) {
+        step = max;
+    }
+    TURN(body, diff, step)
+    switch (pitchKind) {
+    case PITCH_KEEP:
+        break;
+    case PITCH_NONE:
+        body->pitch = 0.0f;
+        break;
+    case PITCH_AIM:
+    case PITCH_AIM_PAD:
+    case PITCH_AIM_HIGH:
+        if (Fighter_IsBit(fighter, 0, 1)) {
+            VuVec way;
+            VuVec move;
+            VuVec otherMove;
+            f32 size;
+            f32 otherSize;
+            f32 min;
+
+            Fighter_GetWayToOther(fighter, way);
+            if (pitchKind == PITCH_AIM_HIGH) {
+                way[1] *= 2.0f;
+            }
+            min = 0.01f;
+            way[1] += Fighter_GetMidHeightDiff(fighter);
+            sceVu0CopyVector(move, BODY(fighter)->move);
+            Fighter_GetOtherStep(fighter, otherMove);
+            size = Vec_Length(move);
+            otherSize = Vec_Length(otherMove);
+            if (size > min && otherSize > min) {
+                VuVec moveDir;
+                VuVec otherDir;
+                VuVec dir;
+                f32 dist;
+                f32 size2;
+                f32 speed;
+
+                sceVu0Normalize(moveDir, move);
+                sceVu0Normalize(otherDir, otherMove);
+                sceVu0Normalize(dir, way);
+                dist = Vec_Length(way);
+                size2 = Side_GetRadius(fighter->side);
+                dist -= (1.0f - fabsf(dir[1])) * size2;
+                size2 = Fighter_GetOtherRadius(fighter);
+                dist -= (1.0f - fabsf(dir[1])) * size2;
+                if (dist < 0.0f) {
+                    dist = 0.0f;
+                }
+                speed = size - otherSize * sceVu0InnerProduct(moveDir, otherDir);
+                if (speed > min) {
+                    f32 time = dist / speed;
+
+                    if (time < 1.0f) {
+                        way[1] *= time;
+                    }
+                }
+            }
+            sceVu0Normalize(way, way);
+            CLAMP_UNIT(way[1])
+            body->pitch = -asinf(way[1]);
+            if (pitchKind == PITCH_AIM_PAD) {
+                f32 up = -FighterPad_GetMoveY(fighter);
+
+                if (up < 0.0f) {
+                    up = 0.0f;
+                }
+                body->pitch *= up;
+            }
+        }
+        break;
+    }
+    body->pitchAdd = 0.0f;
+    body->yawAdd = 0.0f;
+}
+
+/* Turns the fighter to the other one while the controller leads it around that one. */
+void Fighter_TurnAround(Fighter *fighter, f32 speed, f32 yawStep, f32 pitchStep, f32 yawMax, f32 pitchMax,
+                   f32 turnMax, f32 turnRate, u8 hasPitch) {
+    VuVec way;
+    VuVec move;
+    VuVec otherMove;
+    f32 dist;
+    f32 size;
+    f32 otherSize;
+    f32 time;
+    f32 to;
+    f32 min = TURN_MIN;
+    f32 diff;
+    f32 step;
+
+    if (!Fighter_IsBit(fighter, 0, 1)) {
+        Fighter_Turn(fighter, YAW_KEEP, PITCH_KEEP, turnMax, turnRate);
+        return;
+    }
+    Fighter_GetWayToOther(fighter, way);
+    dist = Vec_Length(way);
+    dist -= Side_GetRadius(fighter->side);
+    dist -= Fighter_GetOtherRadius(fighter);
+    if (dist < 0.0f) {
+        dist = 0.0f;
+    }
+    sceVu0CopyVector(move, BODY(fighter)->unk50);
+    Fighter_GetOtherMove(fighter, otherMove);
+    size = Vec_Length(move);
+    otherSize = Vec_Length(otherMove);
+    if (size > NEAR_ZERO && otherSize > NEAR_ZERO) {
+        sceVu0ScaleVector(move, move, 1.0f / size);
+        sceVu0ScaleVector(otherMove, otherMove, 1.0f / otherSize);
+        speed -= otherSize * sceVu0InnerProduct(move, otherMove);
+    }
+    time = 1000000.0f;
+    if (speed > NEAR_ZERO) {
+        time = dist / speed;
+    }
+    BODY(fighter)->yaw = atan2f(way[0], way[2]);
+    to = time * 0.5f * yawStep * FighterPad_GetMoveX(fighter);
+    CLAMP_SIGNED(to, yawMax)
+    APPROACH(BODY(fighter)->yawAdd, to, yawStep)
+    BODY(fighter)->yaw = Angle_Wrap(BODY(fighter)->yaw + BODY(fighter)->yawAdd);
+    diff = Angle_Wrap(BODY(fighter)->yaw - BODY(fighter)->angle[1]);
+    step = fabsf(diff) * turnRate;
+    if (step < min) {
+        step = min;
+    }
+    if (step > turnMax) {
+        step = turnMax;
+    }
+    TURN(BODY(fighter), diff, step)
+    if (hasPitch) {
+        VuVec dir;
+        VuVec dirMove;
+        VuVec dirOther;
+        f32 min = NEAR_ZERO;
+
+        sceVu0CopyVector(dir, way);
+        dir[1] += Fighter_GetMidHeightDiff(fighter);
+        to = 0.0f;
+        sceVu0CopyVector(dirMove, BODY(fighter)->move);
+        Fighter_GetOtherStep(fighter, dirOther);
+        if (Vec_Length(dirMove) > min && Vec_Length(dirOther) > min) {
+            f32 cosine;
+
+            sceVu0Normalize(dirMove, dirMove);
+            sceVu0Normalize(dirOther, dirOther);
+            cosine = sceVu0InnerProduct(dirMove, dirOther);
+            if (cosine > to) {
+                dir[1] += dirOther[1] * cosine;
+            } else {
+                dir[1] += dirOther[1] * cosine * 0.5f;
+            }
+        }
+        sceVu0Normalize(dir, dir);
+        CLAMP_UNIT(dir[1])
+        BODY(fighter)->pitch = -asinf(dir[1]);
+        to = -(time * 0.5f) * pitchStep * FighterPad_GetMoveY(fighter);
+        CLAMP_SIGNED(to, pitchMax)
+        APPROACH(BODY(fighter)->pitchAdd, to, pitchStep)
+        BODY(fighter)->pitch = Angle_Wrap(BODY(fighter)->pitch + BODY(fighter)->pitchAdd);
+        if (time < 1.0f) {
+            BODY(fighter)->pitch *= time;
+        }
+    } else {
+        BODY(fighter)->pitch = 0.0f;
+    }
+}
+
+/* Turns the fighter directly with the left stick. */
+void Fighter_TurnByStick(Fighter *fighter, f32 yawStep, f32 pitchStep, f32 rate) {
+    MoveBody *body = BODY(fighter);
+    f32 min = TURN_MIN;
+    f32 diff;
+    f32 step;
+
+    body->pitch += pitchStep * -STEER(fighter)->leftY;
+    body->yaw += yawStep * STEER(fighter)->leftX;
+    if (body->pitch < -PITCH_MAX) {
+        body->pitch = -PITCH_MAX;
+    }
+    if (body->pitch > PITCH_MAX) {
+        body->pitch = PITCH_MAX;
+    }
+    body->yaw = Angle_Wrap(body->yaw);
+    diff = Angle_Wrap(body->yaw - body->angle[1]);
+    step = fabsf(diff) * rate;
+    if (step < min) {
+        step = min;
+    }
+    TURN(body, diff, step)
+}
+
+/* Turns the fighter to a place. */
+void Fighter_TurnTo(Fighter *fighter, f32 *pos, f32 max, f32 rate) {
+    MoveBody *body = BODY(fighter);
+    VuVec way;
+    f32 min = NEAR_ZERO;
+    f32 turnMin = TURN_MIN;
+    f32 diff;
+    f32 step;
+
+    sceVu0SubVector(way, pos, body->pos);
+    if (Vec_Length(way) > min) {
+        sceVu0Normalize(way, way);
+    }
+    if (fabsf(way[0]) > min || fabsf(way[2]) > min) {
+        body->yaw = atan2f(way[0], way[2]);
+    } else {
+        body->yaw = 0.0f;
+    }
+    diff = Angle_Wrap(body->yaw - body->angle[1]);
+    step = fabsf(diff) * rate;
+    if (step < turnMin) {
+        step = turnMin;
+    }
+    if (step > max) {
+        step = max;
+    }
+    TURN(body, diff, step)
+    CLAMP_UNIT(way[1])
+    body->pitch = -asinf(way[1]);
+    body->pitchAdd = 0.0f;
+    body->yawAdd = 0.0f;
+}
+
+/* Sets the angles at once. */
+void Fighter_SetAngles(Fighter *fighter, f32 yaw, f32 pitch) {
+    BODY(fighter)->pitch = pitch;
+    BODY(fighter)->yaw = yaw;
+    BODY(fighter)->angle[1] = yaw;
+}
+
+/* Sets the direction in which it goes. */
+void Fighter_SetDir(Fighter *fighter, s32 kind, f32 rate) {
+    VuVec dir;
+
+    switch (kind) {
+    case DIR_PAD:
+    case DIR_PAD_PITCH:
+        if (FighterPad_IsHeld(fighter, 8)) {
+            f32 x = FighterPad_GetMoveX(fighter);
+            f32 y = -FighterPad_GetMoveY(fighter);
+            f32 base;
+            f32 cosine;
+            f32 sine;
+
+            if (Fighter_IsBit(fighter, 0, 1)) {
+                VuVec pos;
+                VuVec way;
+
+                Fighter_GetOtherPos(fighter, pos);
+                sceVu0SubVector(way, pos, BODY(fighter)->pos);
+                base = -atan2f(way[0], way[2]);
+            } else {
+                base = -STEER(fighter)->viewYaw;
+            }
+            cosine = cosf(base);
+            sine = sinf(base);
+            dir[0] = x * cosine - y * sine;
+            dir[1] = 0.0f;
+            dir[2] = x * sine + y * cosine;
+            if (kind == DIR_PAD_PITCH) {
+                dir[1] = -sinf(BODY(fighter)->pitch);
+            }
+        } else {
+            sceVu0CopyVector(dir, BODY(fighter)->dir);
+            dir[1] = 0.0f;
+        }
+        break;
+    case DIR_YAW:
+        dir[0] = sinf(BODY(fighter)->yaw);
+        dir[1] = 0.0f;
+        dir[2] = cosf(BODY(fighter)->yaw);
+        break;
+    case DIR_LOOK:
+        dir[0] = cosf(BODY(fighter)->pitch) * sinf(BODY(fighter)->yaw);
+        dir[1] = -sinf(BODY(fighter)->pitch);
+        dir[2] = cosf(BODY(fighter)->pitch) * cosf(BODY(fighter)->yaw);
+        break;
+    case DIR_YAW_BACK:
+        dir[0] = -sinf(BODY(fighter)->yaw);
+        dir[1] = 0.0f;
+        dir[2] = -cosf(BODY(fighter)->yaw);
+        break;
+    case DIR_LOOK_BACK:
+        dir[0] = -cosf(BODY(fighter)->pitch) * sinf(BODY(fighter)->yaw);
+        dir[1] = sinf(BODY(fighter)->pitch);
+        dir[2] = -cosf(BODY(fighter)->pitch) * cosf(BODY(fighter)->yaw);
+        break;
+    case DIR_LEVEL:
+        dir[0] = BODY(fighter)->dir[0];
+        dir[1] = 0.0f;
+        dir[2] = BODY(fighter)->dir[2];
+        break;
+    case DIR_KEEP:
+        dir[0] = BODY(fighter)->dir[0];
+        dir[1] = BODY(fighter)->dir[1];
+        dir[2] = BODY(fighter)->dir[2];
+        break;
+    }
+    sceVu0Normalize(dir, dir);
+    sceVu0CopyVector(BODY(fighter)->dir, dir);
+    rate = 1.0f;
+    sceVu0InterVector(BODY(fighter)->moveDir, dir, BODY(fighter)->moveDir, rate);
+    BODY(fighter)->dir[3] = 1.0f;
+    BODY(fighter)->moveDir[3] = 1.0f;
+}
+
+/* Brings the speed nearer to `to` and moves the fighter. */
+void Fighter_Move(Fighter *fighter, f32 to, f32 step) {
+    f32 size;
+    f32 speed;
+
+    Fighter_HasMaxPowerSkill(fighter, 2);
+    do {
+        f32 now = BODY(fighter)->speed;
+
+        do {
+            if (now + step < to) {
+                BODY(fighter)->speed += step;
+            } else if (BODY(fighter)->speed - step > to) {
+                BODY(fighter)->speed -= step;
+            } else {
+                BODY(fighter)->speed = to;
+            }
+        } while (0);
+    } while (0);
+    size = Vec_Length(BODY(fighter)->moveDir);
+    if (size > 1.001f) {
+        sceVu0ScaleVector(BODY(fighter)->moveDir, BODY(fighter)->moveDir, 1.0f / size);
+    }
+    speed = BODY(fighter)->speed;
+    BODY(fighter)->pos[0] += BODY(fighter)->moveDir[0] * speed;
+    BODY(fighter)->pos[1] += BODY(fighter)->moveDir[1] * speed;
+    BODY(fighter)->pos[2] += BODY(fighter)->moveDir[2] * speed;
+    BODY(fighter)->pos[3] = 1.0f;
+}
+
+/* Puts the fighter in the way of the other one, `time` pictures ahead. */
+void Fighter_PutInWay(Fighter *fighter, f32 time) {
+    if (Fighter_IsBit(fighter, 0, 1)) {
+        VuVec pos;
+        VuVec way;
+        VuVec move;
+        f32 size;
+        f32 dist;
+
+        Fighter_GetOtherPos(fighter, pos);
+        Fighter_GetOtherStep(fighter, way);
+        if (Vec_Length(way) < KEEP_MIN) {
+            VuVec angle;
+
+            Fighter_GetOtherAngles(fighter, angle);
+            way[0] = -sinf(angle[1]) * KEEP_MIN;
+            way[1] = 0.0f;
+            way[2] = -cosf(angle[1]) * KEEP_MIN;
+            way[3] = 0.0f;
+        }
+        sceVu0ScaleVector(move, way, time);
+        sceVu0AddVector(pos, pos, move);
+        sceVu0CopyVector(move, way);
+        size = 0.0f;
+        size += Side_GetRadius(fighter->side);
+        size += Fighter_GetOtherRadius(fighter);
+        dist = move[0];
+        dist *= dist;
+        dist += move[2] * move[2];
+        dist = sqrtf(dist);
+        if (dist > 0.0001f) {
+            dist = size / dist;
+            move[0] *= dist;
+            move[2] *= dist;
+        }
+        sceVu0AddVector(BODY(fighter)->pos, pos, move);
+    }
+}
+
+/* Puts the fighter right in front of the other one. */
+void Fighter_PutBeforeOther(Fighter *fighter) {
+    if (Fighter_IsBit(fighter, 0, 1)) {
+        VuVec pos;
+        VuVec way;
+        f32 size;
+
+        Fighter_GetOtherPos(fighter, pos);
+        way[0] = sinf(BODY(fighter)->yaw);
+        way[1] = 0.0f;
+        way[2] = cosf(BODY(fighter)->yaw);
+        way[3] = 0.0f;
+        size = 0.0f;
+        size += Side_GetRadius(fighter->side);
+        size += Fighter_GetOtherRadius(fighter);
+        way[0] *= size;
+        way[2] *= size;
+        sceVu0SubVector(BODY(fighter)->pos, pos, way);
+    }
+}
+
+/* Lets the fighter come to a stop. */
+void Fighter_Stop(Fighter *fighter) {
+    Fighter_Turn(fighter, YAW_KEEP, PITCH_NONE, 0.78539815f, 0.3f);
+    Fighter_SetDir(fighter, DIR_KEEP, 0.3f);
+    Fighter_Move(fighter, 0.0f, SPEED_STEP);
+}
+
+/* Falls, unless it flies. */
+void Fighter_Fall(Fighter *fighter) {
+    if (Fighter_IsBit(fighter, 0, 2)) {
+        Fighter_StopFall(fighter);
+    } else {
+        Fighter_FallFree(fighter);
+    }
+}
+
+/* The same; after a while in the air it sinks slowly. */
+void Fighter_FallOrSink(Fighter *fighter) {
+    if (Fighter_IsBit(fighter, 0, 2)) {
+        if (Fighter_IsBit(fighter, 0, 0x100)) {
+            Fighter_StopFall(fighter);
+        } else {
+            f32 rate = BODY(fighter)->airTime * 0.016666667f;
+
+            if (rate > 1.0f) {
+                rate = 1.0f;
+            }
+            Fighter_StepFall(fighter, rate * 0.9259258f, SPEED_STEP);
+        }
+    } else {
+        Fighter_FallFree(fighter);
+    }
+}
+
+void Fighter_FallFree(Fighter *fighter) {
+    BODY(fighter)->fall += FALL_STEP;
+    if (BODY(fighter)->fall > FALL_MAX) {
+        BODY(fighter)->fall = FALL_MAX;
+    }
+    BODY(fighter)->pos[1] += BODY(fighter)->fall;
+}
+
+void Fighter_FallLimited(Fighter *fighter, f32 max) {
+    BODY(fighter)->fall += FALL_STEP;
+    if (BODY(fighter)->fall > max) {
+        BODY(fighter)->fall = max;
+    }
+    BODY(fighter)->pos[1] += BODY(fighter)->fall;
+}
+
+/* Brings the speed of the fall nearer to `to`. */
+void Fighter_StepFall(Fighter *fighter, f32 to, f32 step) {
+    if (BODY(fighter)->fall - step > to) {
+        BODY(fighter)->fall -= step;
+    } else if (BODY(fighter)->fall + step < to) {
+        BODY(fighter)->fall += step;
+    } else {
+        BODY(fighter)->fall = to;
+    }
+    BODY(fighter)->pos[1] += BODY(fighter)->fall;
+}
+
+void Fighter_StopFall(Fighter *fighter) {
+    Fighter_StepFall(fighter, 0.0f, SPEED_STEP);
+}

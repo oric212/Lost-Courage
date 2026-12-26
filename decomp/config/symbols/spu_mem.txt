@@ -1,0 +1,8 @@
+// spu_mem.c, 0x28BC08 to 0x28BCF8: a stack of marks (address, bytes left). The first address, 0x5010, is where the sound
+// chip's free memory begins, and the only caller of SpuMem_Alloc (0x297A78) loads sound banks.
+SpuMem_Init = 0x0028BC08; // type:func // guess
+SpuMem_Alloc = 0x0028BC68; // type:func // guess
+SpuMem_Push = 0x0028BCB0; // type:func // guess
+SpuMem_Pop = 0x0028BCE8; // type:func // guess
+gSpuMemDepth = 0x00387EB4; // size:0x4 // guess
+gSpuMemMark = 0x0038A638; // size:0x60 // guess

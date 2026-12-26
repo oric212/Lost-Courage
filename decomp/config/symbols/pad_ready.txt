@@ -1,0 +1,3 @@
+// 0x28C648(): 1, 2 or 3 when a controller of the fight is not ready or has no sticks (Pad_IsDigital); one controller
+// in a fight without the split screen. battle_phase.c and battle_menu.c stop for it.
+Pad_GetMissing = 0x0028C648; // type:func // guess

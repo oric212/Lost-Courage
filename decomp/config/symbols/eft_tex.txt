@@ -1,0 +1,42 @@
+// The pictures of the effects on their way to the graphics chip. Named after what the functions do.
+// The pictures of this frame, 0x80C bytes.
+gEftTexList = 0x0038791C; // size:0x4 // guess
+// Allocates the list of the effects' textures and sets its first free block and clut.
+EftTex_Init = 0x001F3768; // type:func // guess
+// Frees the list of the effects' textures.
+EftTex_Term = 0x001F37C0; // type:func // guess
+// Sets where the next picture and palette go.
+EftTex_SetNext = 0x001F37F8; // type:func // guess
+// Returns where they go.
+EftTex_GetNext = 0x001F3810; // type:func // guess
+EftTex_Add = 0x001F3830; // type:func // guess
+EftTex_AddImage = 0x001F3918; // type:func // guess
+EftTex_AddClut = 0x001F39D8; // type:func // guess
+// Puts a picture into the list, with places from the caller.
+EftTex_AddAt = 0x001F3A60; // type:func // guess
+// Sends the textures of a set to the graphics memory.
+TexSet_Send = 0x001F3B10; // type:func // guess
+// The same for a set of the effects with 4 bits for each pixel.
+EftTexSet4_Send = 0x001F3B90; // type:func // guess
+// Puts a set's pictures into the list; the set holds 8 (0x80 bytes in front of the number).
+EftTexSet8_Send = 0x001F3C10; // type:func // guess
+// The same for 16.
+EftTexSet16_Send = 0x001F3C90; // type:func // guess
+EftTex_SendAll = 0x001F3D10; // type:func // guess
+// Empties the list: the first free block and clut again, number 0.
+EftTex_Clear = 0x001F3D98; // type:func // guess
+// Empty; gets the number of a file's pictures and how many the set holds.
+EftTex_CheckNum = 0x001F3DC0; // type:func // guess
+TexSet_Read = 0x001F3DC8; // type:func // guess
+// Fills a set from a file, for pictures with 4 bits for each pixel.
+TexSet_Read4 = 0x001F3E78; // type:func // guess
+// The same for pictures with 8 bits for each pixel.
+TexSet_Read8 = 0x001F3F28; // type:func // guess
+TexSet_Read16 = 0x001F3FD8; // type:func // guess
+TexSet_Read34 = 0x001F4088; // type:func // guess
+// The next place minus the first one.
+EftTex_GetUsed = 0x001F4138; // type:func // guess
+// Returns a constant that fits the size of the memory.
+EftTex_GetTotal = 0x001F4158; // type:func // guess
+// Sends one picture and palette with BITBLTBUF.
+EftTex_Send = 0x001F4160; // type:func // guess

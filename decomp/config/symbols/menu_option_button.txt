@@ -1,0 +1,14 @@
+// The options of the buttons (game's unk1C 0x31): "mc_select_player_off_%dp", "mc_controller_type", "mc_vib_onoff",
+// "mc_button_text%d"; what is chosen goes to the save data's fields from 0x1008 on. Called by 0x3E3B98.
+OptionButton_Say = 0x003E1AE0; // type:func // guess
+OptionButton_Init = 0x003E1B58; // type:func // guess
+OptionButton_Term = 0x003E23A0; // type:func // guess
+OptionButton_Draw = 0x003E23E8; // type:func // guess
+OptionButton_Step = 0x003E2DB0; // type:func // guess
+OptionButton_Control = 0x003E2DD8; // type:func // guess
+// 0x3E38E8: steps and draws the window with message 0x23; yes sets the player's values to those at the start.
+OptionButton_Ask = 0x003E38E8; // type:func // guess
+OptionButton_Run = 0x003E3A48; // type:func // guess
+// 0x3E3B98(): runs the screens by game's unk1C, 0x30 to 0x33, while the archive gOptionFile is loaded.
+OptionMode_Run = 0x003E3B98; // type:func // guess
+gOptionButton = 0x004279C8; // size:0x4 // guess

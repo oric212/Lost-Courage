@@ -1,0 +1,27 @@
+// Jets, swarms and light around a fighter that vanishes (guess). Named after what the functions do.
+// vanish_fx.c, 0x1E74D8 to 0x1E8C38: jets, swarms, arcs and pictures at a fighter; hides the stage and shows a light.
+VanishFx_Command = 0x001E74D8; // type:func // guess
+VanishFx_Create = 0x001E7598; // type:func // guess
+VanishFx_End = 0x001E75E0; // type:func // guess
+VanishFx_Forget = 0x001E7618; // type:func // guess
+VanishFx_Begin = 0x001E7630; // type:func // guess
+VanishFx_Finish = 0x001E7648; // type:func // guess
+VanishMain_Init = 0x001E7670; // type:func // guess
+VanishMain_Term = 0x001E76E8; // type:func // guess
+VanishMain_Update = 0x001E7718; // type:func // guess
+VanishFx_Init = 0x001E7768; // type:func // guess
+VanishFx_Term = 0x001E77C8; // type:func // guess
+VanishFx_Reset = 0x001E78D8; // type:func // guess
+VanishFx_Update = 0x001E78F0; // type:func // guess
+VanishFx_Draw = 0x001E7B88; // type:func // guess
+VanishFx_StartLight = 0x001E7BA0; // type:func // guess
+VanishFx_StepLight = 0x001E7C60; // type:func // guess
+VanishFx_DrawLight = 0x001E7CD8; // type:func // guess
+VanishFx_AddParts = 0x001E7F30; // type:func // guess
+VanishFx_StopParts = 0x001E8450; // type:func // guess
+VanishFx_UpdateParts = 0x001E8518; // type:func // guess
+VanishSet_ClearSent = 0x001E8B08; // type:func // guess
+VanishSet_Load = 0x001E8B20; // type:func // guess
+gVanishMainClass = 0x00343520; // size:0x18 // guess
+gVanishFxClass = 0x00343538; // size:0x18 // guess
+gVanish = 0x003878F4; // size:0x4 // guess

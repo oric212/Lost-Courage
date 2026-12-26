@@ -1,0 +1,29 @@
+// Startup, read from the disassembly of 0x100000..0x100588. Nothing here is compiled or matched yet.
+
+// 0x100008: the ELF's entry point: clears the registers and .bss, sets up the main thread and the heap.
+_start = 0x00100008; // type:func
+// 0x100258: sceGs calls with 640 x 448, then sends two draw environments that clear the screen.
+Gfx_InitScreen = 0x00100258; // type:func // guess
+// 0x1002D8(n): opens the n-th path of gOverlayPaths, reads the whole file to 0x3B3100, FlushCache(0) and (2).
+Overlay_Load = 0x001002D8; // type:func
+// 0x100388: called by _start with argc and argv; reboots the IOP with IOPRP300.IMG and loads the IRX modules.
+main = 0x00100388; // type:func
+// 0x33F400: pairs of pointers {name, path}; the first is {"PROGRESS", "cdrom0:\BIN\DBZP.BIN;1"}.
+gOverlayPaths = 0x0033F400; // size:0x8
+Overlay_Main = 0x003B7FA8; // type:func // guess
+
+// Called by _start in the order of Sony's crt0.
+_InitSys = 0x00338520; // type:func // guess
+FlushCache = 0x0032EEE0; // type:func
+exit = 0x00324398; // type:func // guess
+
+// Called by main; named after their arguments and their place in the usual IOP start sequence.
+__main = 0x00321E50; // type:func // guess
+sceSifInitRpc = 0x00331FE8; // type:func // guess
+sceCdInit = 0x0031F8B0; // type:func // guess
+sceCdMmode = 0x00320488; // type:func // guess
+// 0x338158(path): repeated until it returns non-zero; the path is IOPRP300.IMG.
+sceSifRebootIop = 0x00338158; // type:func // guess
+sceSifSyncIop = 0x00338108; // type:func // guess
+// 0x337C28(path, 0, 0): repeated while negative, once for every .IRX path.
+sceSifLoadModule = 0x00337C28; // type:func // guess

@@ -1,0 +1,14 @@
+// warp_ring.c, 0x27AC38 to 0x27BE68: rings that spread from a point and show a half size copy of the picture, shifted; ten at most.
+WarpRing_FindFree = 0x0027AC38; // type:func // guess
+WarpRing_IsInside = 0x0027AC98; // type:func // guess
+WarpRing_UpdateShape = 0x0027AE58; // type:func // guess
+WarpRing_CopyScreen = 0x0027B198; // type:func // guess
+WarpRing_DrawAll = 0x0027B430; // type:func // guess
+WarpRing_Init = 0x0027B890; // type:func // guess
+WarpRing_Term = 0x0027B988; // type:func // guess
+WarpRing_Reset = 0x0027B9B8; // type:func // guess
+WarpRing_Update = 0x0027BA08; // type:func // guess
+WarpRing_Draw = 0x0027BBA0; // type:func // guess
+// 0x27BCC0(side, pos, seconds, radius, width, speed, noise): called with blasts and with fighters that vanish (vanish_fx.c, shot_salvo.c).
+WarpRing_Add = 0x0027BCC0; // type:func // guess
+gWarpRing = 0x00387AEC; // size:0x4 // guess

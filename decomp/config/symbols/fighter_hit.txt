@@ -1,0 +1,101 @@
+// What a hit does to both fighters.
+// Adds to hitCount[0] by the attack's number; called only for the fighter that an attack has just hit.
+FighterHit_CountHit = 0x001FCE88; // type:func // guess
+// Adds to hitCount[1] by the attack's number; called for the fighter that guarded, met, caught or tore off an attack.
+FighterHit_CountStopped = 0x001FCF88; // type:func // guess
+// After a hit: passes the kind of attack to Fighter_NoteLesson, which ticks off the tasks of the training's lessons.
+FighterHit_MarkLesson = 0x001FD088; // type:func // guess
+// After a hit: 30, 45 or 60 pictures for Fight_AddRingWait, longer for the heavier attacks.
+FighterHit_AddWait = 0x001FD138; // type:func // guess
+// From the kind of a reaction (react) to 0, 1 or 4; the result goes to Fighter_Say of the one that is hit.
+FighterHit_GetCryKind = 0x001FD1A8; // type:func // guess
+FighterHit_GetGuard = 0x001FD1F0; // type:func // guess
+// Sets the reaction (react) to 1, clears bits of the last hit, lets the motion's next attack hit again and counts
+// it.
+FighterHit_BeginPicture = 0x001FD300; // type:func // guess
+// Bit 0x10000 of word 3, set when the ki is full (motion 0x42): lets the attack touch the other one if it is near.
+FighterHit_CheckBurst = 0x001FD460; // type:func // guess
+// Skill with bit 0x80000 of word 3: the other one, near and facing it, is dazzled (dazzledTime, which forbids the search).
+FighterHit_CheckFlare = 0x001FD548; // type:func // guess
+// Bit 0x100000 of word 3, set only at the end of the taunt (state 0x48): takes ki, blast stock and points from the
+// other.
+FighterHit_CheckTaunt = 0x001FD718; // type:func // guess
+// Runs the burst, the flare and the taunt for every pair of fighters.
+FighterHit_UpdateSpecials = 0x001FD870; // type:func // guess
+// Techniques 2 to 4 in which the fighter flies at the other (bit 0x200 of word 3): evaded, guarded, caught, or two
+// meet.
+FighterHit_UpdateRush = 0x001FD940; // type:func // guess
+// 0 only for attack 0x4C when it comes from behind or the other one lies the wrong way.
+FighterHit_CanReach = 0x001FE0F8; // type:func // guess
+// 0 when the other one evades: a button in time (evadeWindow), an item's charges (unkAC4) or state 0x68; it then
+// vanishes.
+FighterHit_PassesEvade = 0x001FE1E8; // type:func // guess
+// 0 when the other's motion has bit 0x40000 and the attack has bit 2 of its flags.
+FighterHit_PassesMotion = 0x001FE498; // type:func // guess
+// Result 0 of the guard: bit 0x200 or 0x400 of word 4, for which the guard shows that it is hit.
+FighterHit_OnGuard = 0x001FE4F8; // type:func // guess
+// The other one is in its own blows in a row (bit 0x40000 of word 3) and both attacks meet; no damage by itself.
+FighterHit_OnBothAttack = 0x001FE698; // type:func // guess
+// It guards while it is being hit: the held direction gives bits 0x4000 to 0x40000 of word 4, the states 0x3C to
+// 0x40.
+FighterHit_OnLateGuard = 0x001FE828; // type:func // guess
+// Result 1 of the guard: bit 0x2000 of word 4 sends the guard to state 0x9D (dazed); it loses ki, the attacker gains
+// power.
+FighterHit_OnGuardBreak = 0x001FE9F0; // type:func // guess
+// Result 2 of the guard: the attacker recoils (bit 0x200000, state 0x9E), the guard holds and gains blast stock.
+FighterHit_OnRepel = 0x001FEB28; // type:func // guess
+// Result 4 for the states 0x66 and 0x67 that wait for an attack: bit 0x10 leads to 0x69 or 0x7E, the attacker
+// recoils.
+FighterHit_OnCatch = 0x001FEC50; // type:func // guess
+// Up and the attack button in time (counterWindow) while being hit: state 0x3B, then blows; the attacker recoils.
+FighterHit_OnCounter = 0x001FED88; // type:func // guess
+// The attack meets guard 8, the strong guard that costs ki: push only, no motion of being hit.
+FighterHit_OnStrongGuard = 0x001FEED0; // type:func // guess
+// Asks counter, late guard and FighterHit_GetGuard and runs what comes of it; 1 when nothing stopped the attack.
+FighterHit_PassesGuard = 0x001FF008; // type:func // guess
+// Attack 0x4A, the throw: 0 when the other is too heavy or tears itself off in time (throwEscapeWindow, state 0x81).
+FighterHit_PassesThrowEscape = 0x001FF478; // type:func // guess
+FighterHit_Update = 0x001FF648; // type:func // guess
+FighterHit_UpdateClash = 0x001FF818; // type:func // guess
+// The attack kept in hitSide hits: reaction, damage, push, ki, shaking, results and counters of both fighters.
+FighterHit_Apply = 0x001FF9F0; // type:func // guess
+// Direction with which a blast or technique comes, normalized; returns its yaw.
+FighterHit_GetEffectDir = 0x00200550; // type:func // guess
+// Effect of type 0 (ki blast) meets the guard: damage, sound, push; 1 when it was guarded.
+FighterHit_GuardBlast = 0x00200680; // type:func // guess
+// The same for techniques 0 and 1, with the values of Small_*.
+FighterHit_GuardSmall = 0x00200890; // type:func // guess
+// The same for techniques 2 to 4, with the values of Large_*.
+FighterHit_GuardLarge = 0x00200AD0; // type:func // guess
+// Effect of type 0 (ki blast) hits the fighter: reaction by EffectShot_GetReact, damage, push.
+FighterHit_TakeBlast = 0x00200EF8; // type:func // guess
+// The same for techniques 0 and 1, with the values of Small_*; some reactions stun it (stunTime).
+FighterHit_TakeSmall = 0x00201250; // type:func // guess
+// Technique 2 to 4 hits: reaction, angles, push, damage. Called by the function for Large_* hits.
+FighterHit_ReactToLarge = 0x00201568; // type:func // guess
+// The same without a reaction or a push: only sound, damage and shaking; for reaction 2.
+FighterHit_DamageByLarge = 0x00201968; // type:func // guess
+// Reactions 0x1B and 0x1C: both fighters get the attack's values, for the states 0xCD to 0xD5 that follow.
+FighterHit_StartLargeScene = 0x00201B90; // type:func // guess
+// Chooses the reaction to a technique 2 to 4 and calls one of the three functions in front of it.
+FighterHit_TakeLarge = 0x00201D90; // type:func // guess
+// Each picture, from the fighters' update: all attacks from near, clashes, and then the hits.
+FighterHit_UpdateAll = 0x00201F90; // type:func // guess
+// hitSide = -1: it has hit nobody in this picture.
+FighterHit_Clear = 0x00202078; // type:func // guess
+// First test for an effect that touches a fighter: 1 when it is out of reach or vanishes from it in time (evadeEffectWindow).
+FighterHit_EvadeEffect = 0x00202088; // type:func // guess
+// Second test: ki blasts are knocked away (bits 0x40, 0x80 of word 3, the states 0x43, 0x45, 0x46, or deflectWindow).
+FighterHit_DeflectEffect = 0x002023D0; // type:func // guess
+// Third test: ki blasts in state 0x44 (bit 0x100 of word 3); gives the effect another flag (0x80) than deflecting
+// (0x40).
+FighterHit_ReflectEffect = 0x00202630; // type:func // guess
+// Fourth test: turns a blast or technique into ki for the fighter (bits 0x30 of word 3, state 0x47).
+FighterHit_AbsorbEffect = 0x00202798; // type:func // guess
+// Calls the guard function that fits the effect; 1 when it was guarded.
+FighterHit_GuardEffect = 0x002029C8; // type:func // guess
+// Calls the function for being hit that fits the effect; 1 when it was hit.
+FighterHit_TakeEffect = 0x00202AA8; // type:func // guess
+func_00202BC0 = 0x00202BC0; // type:func
+// Both fighters got a reaction that binds them to the other's attack: clears both, they are thrown back instead.
+FighterHit_CancelScenes = 0x00202BC8; // type:func // guess

@@ -1,0 +1,17 @@
+// pad.c, 0x28BCF8 to 0x28C648: the two controllers, on Sony's libpad2. gPad is in battle_state.txt.
+Pad_Init = 0x0028BCF8; // type:func // guess
+Pad_Update = 0x0028BDA0; // type:func // guess
+// 0x28C0A8 is Pad_Update with 15 for 10, the wait before a held button repeats.
+Pad_UpdateSlow = 0x0028C0A8; // type:func // guess
+Pad_InitChoice = 0x0028C3B0; // type:func // guess
+Pad_UpdateChoice = 0x0028C3D8; // type:func // guess
+Pad_IsCrossPressed = 0x0028C468; // type:func // guess
+Pad_IsAnyPressed = 0x0028C490; // type:func // guess
+// 0x28C4B8(player): the profile is F9 FF 00 00, the buttons of a controller without sticks and pressure.
+Pad_IsDigital = 0x0028C4B8; // type:func // guess
+Pad_GetStick = 0x0028C520; // type:func // guess
+Pad_ScaleStick = 0x0028C598; // type:func // guess
+Pad_GetStickScaled = 0x0028C610; // type:func // guess
+func_0028C640 = 0x0028C640; // type:func
+// Set by func_0028C640 and never read.
+gPadUnused = 0x00387D58; // guess

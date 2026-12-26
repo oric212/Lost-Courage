@@ -1,0 +1,22 @@
+// Columns that shoot up from the ground of a stage (src/gfx/geyser.c). The names are inferences from the states and the
+// drawing.
+Geyser_Create = 0x001312A0; // type:func // guess
+Geyser_GetWork = 0x001312C8; // type:func // guess
+Geyser_Free = 0x00131308; // type:func // guess
+Geyser_Init = 0x00131360; // type:func // guess
+Geyser_Term = 0x00131570; // type:func // guess
+Geyser_LoadTexture = 0x001315A0; // type:func // guess
+Geyser_TaskInit = 0x001315E0; // type:func // guess
+Geyser_TaskTerm = 0x00131708; // type:func // guess
+Geyser_TaskStub = 0x00131758; // type:func // guess
+Geyser_TaskUpdate = 0x00131760; // type:func // guess
+Geyser_TaskDraw = 0x00131900; // type:func // guess
+Geyser_Start = 0x00131958; // type:func // guess
+Geyser_Draw = 0x00131A18; // type:func // guess
+Geyser_GetSmokeWork = 0x001323E0; // type:func // guess
+Geyser_GetSprayWork = 0x00132450; // type:func // guess
+Geyser_CreateSmoke = 0x001324C0; // type:func // guess
+Geyser_CreateSpray = 0x00132738; // type:func // guess
+gGeyserSetClass = 0x00340040; // size:0x18 // guess
+gGeyserClass = 0x00340058; // size:0x18 // guess
+gGeyser = 0x0038771C; // size:0x4 // guess

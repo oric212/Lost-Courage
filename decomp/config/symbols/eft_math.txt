@@ -1,0 +1,7 @@
+// Small calculations; the instructions say what they do.
+EftMath_SetLength = 0x001EEDB8; // type:func // guess
+EftMath_GetToOpponent = 0x001EEDE8; // type:func // guess
+EftMath_GetFighterDistSq = 0x001EEE50; // type:func // guess
+EftMath_GetGroundPos = 0x001EEEB0; // type:func // guess
+EftMath_TurnY = 0x001EEEF0; // type:func // guess
+EftMath_Lerp = 0x001EEF18; // type:func // guess

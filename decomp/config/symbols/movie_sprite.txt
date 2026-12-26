@@ -1,0 +1,16 @@
+// movie_sprite.c, 0x26D090 to 0x26E310: the frames of a movie or clip. The names say what the code does; the numbers
+// of the tags and actions are those of an SWF file.
+MovieSprite_Place = 0x0026D090; // type:func // guess
+MovieSprite_Place2 = 0x0026D250; // type:func // guess
+MovieSprite_Remove = 0x0026D528; // type:func // guess
+MovieSprite_Remove2 = 0x0026D640; // type:func // guess
+MovieSprite_RunActions = 0x0026D6A0; // type:func // guess
+MovieSprite_ShowFrame = 0x0026DC60; // type:func // guess
+MovieSprite_Init = 0x0026DE08; // type:func // guess
+MovieSprite_Term = 0x0026DEB8; // type:func // guess
+MovieSprite_Reset = 0x0026DEF0; // type:func // guess
+MovieSprite_Step = 0x0026DF68; // type:func // guess
+MovieSprite_Draw = 0x0026E170; // type:func // guess
+MovieSprite_GotoLabel = 0x0026E1F0; // type:func // guess
+MovieSprite_SkipToLabel = 0x0026E238; // type:func // guess
+MovieSprite_StepBy = 0x0026E288; // type:func // guess

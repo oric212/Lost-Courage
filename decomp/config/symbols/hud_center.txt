@@ -1,0 +1,17 @@
+// The large messages in the middle of the screen; each is the function that BattleHud_Show... of the same name sets.
+HudCenter_Ready = 0x001174B8; // type:func // guess
+HudCenter_Fight = 0x00117820; // type:func // guess
+HudCenter_Ko = 0x00117D10; // type:func // guess
+HudCenter_Ko2 = 0x00118200; // type:func // guess
+HudCenter_TimeUp = 0x001186F0; // type:func // guess
+HudCenter_RingOut = 0x00118AB8; // type:func // guess
+HudCenter_Win = 0x00118E80; // type:func // guess
+HudCenter_Lose = 0x00119258; // type:func // guess
+HudCenter_Unk119630 = 0x00119630; // type:func // guess
+// A sign that appears beside a fighter: one of eight kinds, or an arrow that turns in a circle.
+HudWarning_SetSprites = 0x00119B90; // type:func // guess
+HudWarning_Draw = 0x00119E90; // type:func // guess
+HudWarning_Update = 0x00119F30; // type:func // guess
+HudWarning_UpdateAll = 0x0011A3B0; // type:func // guess
+HudWarning_DrawAll = 0x0011A558; // type:func // guess
+HudWarning_Run = 0x0011A5F8; // type:func // guess

@@ -1,0 +1,11 @@
+// The player chooses some of seven items, 0x256360 to 0x256E60: clips "mc_item_plate%d", "mc_dummy_text_%d". At the end the
+// counts of the first seven entries of the second item list become 0, so it is probably the wish to the dragon.
+gItemWish = 0x003879E8; // size:0x4 // guess
+ItemWish_Init = 0x00256360; // type:func // guess
+ItemWish_Term = 0x00256590; // type:func // guess
+ItemWish_Step = 0x002565C0; // type:func // guess
+ItemWish_Draw = 0x002565E0; // type:func // guess
+ItemWish_Control = 0x002568D8; // type:func // guess
+// 0x256C58(num): how many may be chosen; picks the seven at random.
+ItemWish_Start = 0x00256C58; // type:func // guess
+ItemWish_IsOver = 0x00256DD0; // type:func // guess

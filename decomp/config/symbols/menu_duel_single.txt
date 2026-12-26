@@ -1,0 +1,24 @@
+// The choice of one character for each side, 0x405500 to 0x40A710 of the overlay. Its file comes from gDuelFile, or from
+// gTrainingFile when the training calls it (unk1C 0x3F). The functions have the shape of those of duel_chara.c.
+gSingleSelect = 0x0042BB74; // size:0x4 // guess
+SingleSelect_SetFaces = 0x00405500; // type:func // guess
+// 0x4055B8: builds the lists again after the second memory card's save data was read.
+SingleSelect_SetList = 0x004055B8; // type:func // guess
+// 0x405898: loads the picture of the character under the cursor.
+SingleSelect_Load = 0x00405898; // type:func // guess
+SingleSelect_Change = 0x00405B40; // type:func // guess
+SingleSelect_SetForm = 0x00405BA0; // type:func // guess
+SingleSelect_Init = 0x00405C98; // type:func // guess
+SingleSelect_Term = 0x00406BF0; // type:func // guess
+SingleSelect_Draw = 0x00406CA0; // Empty, behind SingleSelect_Draw.
+func_00407AC0 = 0x00407AC0; // type:func
+// type:func // guess
+SingleSelect_Step = 0x00407AC8; // type:func // guess
+// 0x407BC0: only starts the fade to black.
+SingleSelect_Leave = 0x00407BC0; // type:func // guess
+SingleSelect_Control = 0x00407BE0; // type:func // guess
+// 0x409338: runs CharaEdit_Run and ItemList_Run.
+SingleSelect_Edit = 0x00409338; // type:func // guess
+SingleSelect_StepCard = 0x00409698; // type:func // guess
+// 0x409BB8: hands the two characters to Battle_SetMember. Called by the duel (0x418410) and the training.
+SingleSelect_Run = 0x00409BB8; // type:func // guess

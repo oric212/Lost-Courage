@@ -1,0 +1,27 @@
+// The screen where a character gets its items, 0x24C148 to 0x250BF0: clips "mc_edit_menu_text_...", "mc_item_plate%d",
+// "mc_potara_%d" and the values "health", "ki", "attack", "def", "speed", "bl1", "bl2", "ub".
+gCharaEdit = 0x003879A0; // size:0x4
+// The save data of the player whose turn it is.
+CharaEdit_GetSave = 0x0024C148; // type:func
+// The places for items: those of the character, and those that its items add; at most 7.
+CharaEdit_CountSlots = 0x0024C188; // type:func
+// Takes back the items that stand in places which are gone.
+CharaEdit_CutSlots = 0x0024C380; // type:func
+CharaEdit_RemoveItem = 0x0024C528; // type:func
+CharaEdit_TakeNew = 0x0024C7A8; // type:func
+// 1: the same, 2: less, 3: more.
+CharaEdit_Compare = 0x0024CC48; // type:func
+CharaEdit_SetFaces = 0x0024CD30; // type:func // guess
+// Loads file 0x56B + character: a large picture of it, which then appears slowly.
+CharaEdit_Load = 0x0024CDD0; // type:func
+CharaEdit_ChangeChara = 0x0024CF40; // type:func
+CharaEdit_Init = 0x0024CF78; // type:func
+CharaEdit_Term = 0x0024DEF0; // type:func
+CharaEdit_Draw = 0x0024DFF8; // type:func
+CharaEdit_Update = 0x0024F558; // type:func
+CharaEdit_Step = 0x0024F6A0; // type:func
+CharaEdit_FadeOut = 0x0024F768; // type:func
+CharaEdit_Control = 0x0024F788; // type:func
+// The window that asks before an item is taken off or replaced.
+CharaEdit_Ask = 0x00250760; // type:func
+CharaEdit_Run = 0x00250978; // type:func

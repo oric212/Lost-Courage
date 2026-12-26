@@ -1,0 +1,8 @@
+// movie_keys.c, 0x26BD80 to 0x26C4F8: the buttons of a movie. The parts are named "btnLeft" and so on in the code.
+MovieKeys_Run = 0x0026BD80; // type:func // guess
+MovieKeys_Init = 0x0026C010; // type:func // guess
+MovieKeys_Clear = 0x0026C018; // type:func // guess
+MovieKeys_Step = 0x0026C038; // type:func // guess
+MovieKeys_Reset = 0x0026C1B0; // type:func // guess
+MovieKeys_Add = 0x0026C1F0; // type:func // guess
+MovieKeys_Remove = 0x0026C380; // type:func // guess

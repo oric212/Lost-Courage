@@ -1,0 +1,46 @@
+// Drawing of the models (src/battle/chara_draw.c), up to two views. Its work is gCharaModels of chara_model.c.
+// 0x2634F0(chara, draw, view, isPlain, white): paints a picture of 64 x 64 points, a copy with fog, a flash and white over it; the parts use it as a map (guess).
+CharaDraw_PaintShade = 0x002634F0; // type:func // guess
+// 0x263D00(view, near, far), 0x263DA8: values of 0 to 128 from the distance.
+DrawView_SetFog = 0x00263D00; // type:func // guess
+DrawView_SetLayer = 0x00263DA8; // type:func // guess
+// 0x263E60: 1 up to a distance of 40, 0 from 120 on.
+DrawView_SetNear = 0x00263E60; // type:func // guess
+// 0x263ED0: the colour of the light: that of the stage or a fixed one.
+DrawView_SetColor = 0x00263ED0; // type:func // guess
+// 0x264020: all eight corners of the model's box are outside on the same side.
+CharaDraw_IsOffScreen = 0x00264020; // type:func // guess
+CharaDraw_FindNodes = 0x002642D0; // type:func // guess
+// 0x264320(chara, idx, dist): fills in the DrawView of the current view.
+CharaDraw_SetView = 0x00264320; // type:func // guess
+CharaDraw_UseCamera = 0x002644F0; // type:func // guess
+// 0x264540(chara, view, mode, tex0, mask, color): mode 0 the parts, 1 their second layer, 2 in one colour.
+CharaDraw_DrawParts = 0x00264540; // type:func // guess
+CharaDraw_SetLight = 0x00264DA0; // type:func // guess
+// 0x2651B8(chara, num, isPrepared) in all views; 0x2652E8(chara, idx) in one.
+CharaDraw_DrawViews = 0x002651B8; // type:func // guess
+CharaDraw_DrawView = 0x002652E8; // type:func // guess
+CharaDraw_DrawLayer = 0x002653E8; // type:func // guess
+// 0x2655C0, 0x2658A8: all fighters; 0x265808, 0x265920: all other models.
+CharaDraw_DrawFighters = 0x002655C0; // type:func // guess
+CharaDraw_DrawModels = 0x00265808; // type:func // guess
+CharaDraw_DrawFighterLayers = 0x002658A8; // type:func // guess
+CharaDraw_DrawModelLayers = 0x00265920; // type:func // guess
+CharaDraw_EndFrame = 0x002659B8; // type:func // guess
+// 0x265AC8(chara, kind): changes bits 16 to 23 of the flags, which SetLight and SetColor read.
+CharaDraw_SetLightKind = 0x00265AC8; // type:func // guess
+// 0x265BC8: called once for each picture by the battle's states and its task, before 0x265D40 for each view and 0x265EB8.
+CharaDraw_Update = 0x00265BC8; // type:func // guess
+CharaDraw_SetViews = 0x00265D40; // type:func // guess
+CharaDraw_Draw = 0x00265EB8; // type:func // guess
+// 0xE58: added to the picture of 0x2634F0 as light, 0x2667F8 takes it back.
+CharaDraw_StartWhite = 0x002667E8; // type:func // guess
+CharaDraw_FadeWhite = 0x002667F8; // type:func // guess
+// 0xFC0: grows while the light is of kind 0, else falls.
+CharaDraw_StepFlash = 0x00266838; // type:func // guess
+CharaDraw_GetFlash = 0x002668A8; // type:func // guess
+CharaDraw_SetRatioA8 = 0x002668D0; // type:func // guess
+CharaDraw_SetA8 = 0x00266900; // type:func // guess
+CharaDraw_FadeA8 = 0x00266908; // type:func // guess
+// Two colours of 128.
+gCharaWhite = 0x00344730; // guess

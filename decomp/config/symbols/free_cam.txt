@@ -1,0 +1,20 @@
+// A camera moved with the pad (src/battle/free_cam.c). Work pointer gFreeCam, 0x290 bytes.
+gFreeCam = 0x00387A3C; // size:0x4 // guess
+FreeCam_InitCamera = 0x0025C618; // type:func // guess
+FreeCam_Reset = 0x0025C6B8; // type:func // guess
+FreeCam_Init = 0x0025C740; // type:func // guess
+FreeCam_Term = 0x0025C770; // type:func // guess
+// 0x25C798(port): the stick turns it or moves its target; also moves the chosen view of the battle.
+FreeCam_Move = 0x0025C798; // type:func // guess
+FreeCam_SetTarget = 0x0025CB50; // type:func // guess
+FreeCam_SetAngle = 0x0025CB70; // type:func // guess
+FreeCam_SetDist = 0x0025CB90; // type:func // guess
+FreeCam_SetDistRange = 0x0025CBA0; // type:func // guess
+FreeCam_SetUnk2C = 0x0025CBB8; // type:func // guess
+FreeCam_Update = 0x0025CBC8; // type:func // guess
+FreeCam_GetTarget = 0x0025CBF0; // type:func // guess
+FreeCam_GetAngle = 0x0025CC10; // type:func // guess
+FreeCam_GetDist = 0x0025CC28; // type:func // guess
+FreeCam_GetDistRange = 0x0025CC38; // type:func // guess
+FreeCam_GetUnk2C = 0x0025CC58; // type:func // guess
+FreeCam_ResetAngle = 0x0025CC68; // type:func // guess

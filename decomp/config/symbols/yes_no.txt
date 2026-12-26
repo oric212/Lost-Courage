@@ -1,0 +1,19 @@
+// The window with a message and the answers yes and no, 0x29BB88 to 0x29C848 (clips "mc_text_off_y", "mc_text_off_n", "mc_general_plate_yes_off").
+gYesNo = 0x00387DA0; // size:0x4 // guess
+YesNo_Init = 0x0029BB88; // type:func // guess
+YesNo_Term = 0x0029BD28; // type:func // guess
+YesNo_DrawMessage = 0x0029BD58; // type:func // guess
+YesNo_DrawTitle = 0x0029BF08; // type:func // guess
+YesNo_DrawSmallMessage = 0x0029C038; // type:func // guess
+YesNo_Draw = 0x0029C1E8; // type:func // guess
+YesNo_Move = 0x0029C550; // type:func // guess
+func_0029C638 = 0x0029C638; // type:func
+YesNo_Control = 0x0029C640; // type:func // guess
+YesNo_SetQuestion = 0x0029C7C0; // type:func // guess
+YesNo_SetPad = 0x0029C7D0; // type:func // guess
+YesNo_SetSmall = 0x0029C7E0; // type:func // guess
+YesNo_SetTexts = 0x0029C7F0; // type:func // guess
+YesNo_SetMessage = 0x0029C800; // type:func // guess
+YesNo_SetTitle = 0x0029C810; // type:func // guess
+YesNo_SetChoice = 0x0029C820; // type:func // guess
+YesNo_IsClosed = 0x0029C830; // type:func // guess

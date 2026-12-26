@@ -1,0 +1,14 @@
+// The dust, stones and rings of the ground; named after what the functions do.
+StageFx_GetColor = 0x001D28A8; // type:func // guess
+StageFx_SetColor = 0x001D28E0; // type:func // guess
+StageFx_LoadColor = 0x001D2900; // type:func // guess
+StageFx_Init = 0x001D29B0; // type:func // guess
+StageFx_Term = 0x001D2CB8; // type:func // guess
+StageFx_Update = 0x001D2EA0; // type:func // guess
+StageFx_PostUpdate = 0x001D2EB8; // type:func // guess
+StageFx_Draw = 0x001D2F28; // type:func // guess
+StageFx_Reset = 0x001D2FB8; // type:func // guess
+StageFx_ClearListA = 0x001D2FD8; // type:func // guess
+StageFx_AllocA = 0x001D3028; // type:func // guess
+gStageFxClass = 0x00342FB0; // guess
+gStageFx = 0x00387E9C; // guess

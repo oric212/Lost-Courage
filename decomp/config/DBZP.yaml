@@ -1,0 +1,610 @@
+name: Dragon Ball Z - Budokai Tenkaichi 2 (USA) - BIN/DBZP.BIN overlay
+sha1: 0463612b526e6e90a48636bb419720e212515ed1
+options:
+  basename: DBZP
+  target_path: disc/BIN/DBZP.BIN
+  elf_path: build/DBZP.elf
+  base_path: ..
+  platform: ps2
+  compiler: EEGCC
+
+  asm_path: asm/dbzp
+  src_path: src
+  build_path: build
+  nonmatchings_path: ../nonmatchings
+
+  ld_script_path: build/DBZP.ld
+  ld_dependencies: True
+  ld_wildcard_sections: True
+  create_asm_dependencies: False
+  generate_asm_macros_files: False
+  find_file_boundaries: False
+  o_as_suffix: True
+
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  auto_link_sections: []
+  symbol_addrs_path:
+    - config/symbols/boot.txt
+    - config/symbols/lib_strings.txt
+    - config/symbols/lib_public.txt
+    - config/symbols/sys_file.txt
+    - config/symbols/sys_adx.txt
+    - config/symbols/battle_main.txt
+    - config/symbols/battle_task.txt
+    - config/symbols/battle_state.txt
+    - config/symbols/battle_menu.txt
+    - config/symbols/battle_phase.txt
+    - config/symbols/battle_hud.txt
+    - config/symbols/hud_env.txt
+    - config/symbols/hud_gauge.txt
+    - config/symbols/menu_text.txt
+    - config/symbols/hud_parts.txt
+    - config/symbols/hud_combo.txt
+    - config/symbols/hud_radar.txt
+    - config/symbols/hud_center.txt
+    - config/symbols/effect_hit.txt
+    - config/symbols/stg_col.txt
+    - config/symbols/com_seq.txt
+    - config/symbols/effect.txt
+    - config/symbols/vu0.txt
+    - config/symbols/math3d.txt
+    - config/symbols/poly.txt
+    - config/symbols/effect_aim.txt
+    - config/symbols/screen_tex.txt
+    - config/symbols/bubble.txt
+    - config/symbols/cloud.txt
+    - config/symbols/geyser.txt
+    - config/symbols/eft_root.txt
+    - config/symbols/stg_break.txt
+    - config/symbols/surface.txt
+    - config/symbols/spray.txt
+    - config/symbols/water.txt
+    - config/symbols/storm.txt
+    - config/symbols/smoke.txt
+    - config/symbols/edge_wall.txt
+    - config/symbols/weather.txt
+    - config/symbols/snow.txt
+    - config/symbols/shot.txt
+    - config/symbols/shot_kinds.txt
+    - config/symbols/shot_fx.txt
+    - config/symbols/shot_kinds2.txt
+    - config/symbols/eft_streak.txt
+    - config/symbols/aura.txt
+    - config/symbols/lightning.txt
+    - config/symbols/eft_ray.txt
+    - config/symbols/rush_ball.txt
+    - config/symbols/orb.txt
+    - config/symbols/emitter.txt
+    - config/symbols/whirl.txt
+    - config/symbols/jet.txt
+    - config/symbols/spiral.txt
+    - config/symbols/shot_ray.txt
+    - config/symbols/corona.txt
+    - config/symbols/body_fx.txt
+    - config/symbols/rope.txt
+    - config/symbols/dash_aura.txt
+    - config/symbols/limb_fx.txt
+    - config/symbols/twin_fx.txt
+    - config/symbols/thrown.txt
+    - config/symbols/hit_spark.txt
+    - config/symbols/screen_flash.txt
+    - config/symbols/solar_flare.txt
+    - config/symbols/gather_ball.txt
+    - config/symbols/body_ring.txt
+    - config/symbols/back_puff.txt
+    - config/symbols/streak.txt
+    - config/symbols/screen_patch.txt
+    - config/symbols/chara_burst.txt
+    - config/symbols/light_tail.txt
+    - config/symbols/struggle.txt
+    - config/symbols/power_fx.txt
+    - config/symbols/ki_blast.txt
+    - config/symbols/blast_obj.txt
+    - config/symbols/charge_fx.txt
+    - config/symbols/ki_disc.txt
+    - config/symbols/arc_fx.txt
+    - config/symbols/focus_lines.txt
+    - config/symbols/light_fx.txt
+    - config/symbols/body_spark.txt
+    - config/symbols/soft_puff.txt
+    - config/symbols/swarm.txt
+    - config/symbols/comet.txt
+    - config/symbols/shot_hit.txt
+    - config/symbols/particle.txt
+    - config/symbols/trail.txt
+    - config/symbols/drift_fx.txt
+    - config/symbols/ribbon.txt
+    - config/symbols/eft_sets.txt
+    - config/symbols/side_swarm.txt
+    - config/symbols/flash.txt
+    - config/symbols/glow.txt
+    - config/symbols/limb_swarm.txt
+    - config/symbols/stage_fx.txt
+    - config/symbols/stage_dust.txt
+    - config/symbols/stage_rings.txt
+    - config/symbols/stage_add.txt
+    - config/symbols/stage_hit.txt
+    - config/symbols/se_repeat.txt
+    - config/symbols/node_swarm.txt
+    - config/symbols/flat_beam.txt
+    - config/symbols/blade_trail.txt
+    - config/symbols/view_veil.txt
+    - config/symbols/pic_anim.txt
+    - config/symbols/pic_tex.txt
+    - config/symbols/pic_fx.txt
+    - config/symbols/chara_spark.txt
+    - config/symbols/vanish_fx.txt
+    - config/symbols/swirl.txt
+    - config/symbols/swirl_set.txt
+    - config/symbols/eft_pool.txt
+    - config/symbols/eft_heap.txt
+    - config/symbols/eft_model.txt
+    - config/symbols/eft_obj.txt
+    - config/symbols/eft_model_tri.txt
+    - config/symbols/eft_math.txt
+    - config/symbols/eft_prim.txt
+    - config/symbols/eft_task.txt
+    - config/symbols/eft_tex.txt
+    - config/symbols/eft_demo.txt
+    - config/symbols/demo_shot.txt
+    - config/symbols/fighter.txt
+    - config/symbols/fighter_level.txt
+    - config/symbols/fighter_motion.txt
+    - config/symbols/fighter_view.txt
+    - config/symbols/fighter_hit.txt
+    - config/symbols/fighter_member.txt
+    - config/symbols/fighter_fx.txt
+    - config/symbols/fighter_model.txt
+    - config/symbols/fighter_pad.txt
+    - config/symbols/fighter_side.txt
+    - config/symbols/fighter_move.txt
+    - config/symbols/struggle_scene.txt
+    - config/symbols/fighter_sound.txt
+    - config/symbols/fighter_other.txt
+    - config/symbols/fighter_work.txt
+    - config/symbols/fighter_state.txt
+    - config/symbols/fighter_voice.txt
+    - config/symbols/fighter_step.txt
+    - config/symbols/fighter_steer.txt
+    - config/symbols/fighter_fly.txt
+    - config/symbols/fighter_act.txt
+    - config/symbols/fighter_attack.txt
+    - config/symbols/fighter_combo.txt
+    - config/symbols/fighter_react.txt
+    - config/symbols/fighter_guard.txt
+    - config/symbols/fighter_shoot.txt
+    - config/symbols/fighter_dash.txt
+    - config/symbols/fighter_dodge.txt
+    - config/symbols/fighter_land.txt
+    - config/symbols/fighter_blast.txt
+    - config/symbols/fighter_throw.txt
+    - config/symbols/fighter_change.txt
+    - config/symbols/fighter_wish.txt
+    - config/symbols/fighter_param.txt
+    - config/symbols/drop_item.txt
+    - config/symbols/body_sim.txt
+    - config/symbols/screen_fade.txt
+    - config/symbols/shop.txt
+    - config/symbols/voice_text.txt
+    - config/symbols/pass_view.txt
+    - config/symbols/screen_list.txt
+    - config/symbols/film.txt
+    - config/symbols/screen_line.txt
+    - config/symbols/chara_chain.txt
+    - config/symbols/movie_keys.txt
+    - config/symbols/movie_layer.txt
+    - config/symbols/movie_data.txt
+    - config/symbols/movie_sprite.txt
+    - config/symbols/movie_draw.txt
+    - config/symbols/movie.txt
+    - config/symbols/movie_shape.txt
+    - config/symbols/movie_clip.txt
+    - config/symbols/gfx_frame.txt
+    - config/symbols/chara_edit.txt
+    - config/symbols/item_text.txt
+    - config/symbols/item_list.txt
+    - config/symbols/team_select.txt
+    - config/symbols/cam_anim.txt
+    - config/symbols/camera.txt
+    - config/symbols/scene_cam.txt
+    - config/symbols/battle_view.txt
+    - config/symbols/cam_shake.txt
+    - config/symbols/free_cam.txt
+    - config/symbols/chara_model.txt
+    - config/symbols/gfx_reg.txt
+    - config/symbols/stage.txt
+    - config/symbols/item_wish.txt
+    - config/symbols/reward.txt
+    - config/symbols/save_screen.txt
+    - config/symbols/map_info.txt
+    - config/symbols/mc.txt
+    - config/symbols/vif_list.txt
+    - config/symbols/dma.txt
+    - config/symbols/mem.txt
+    - config/symbols/spu_mem.txt
+    - config/symbols/pad.txt
+    - config/symbols/picture.txt
+    - config/symbols/chara_pose.txt
+    - config/symbols/scene_model.txt
+    - config/symbols/chara_glow.txt
+    - config/symbols/chara_chain_link.txt
+    - config/symbols/chara_draw.txt
+    - config/symbols/chara_face.txt
+    - config/symbols/chara_limb.txt
+    - config/symbols/chara_node.txt
+    - config/symbols/chara_reg.txt
+    - config/symbols/chara_shadow.txt
+    - config/symbols/chara_sway.txt
+    - config/symbols/tex_file.txt
+    - config/symbols/col_box.txt
+    - config/symbols/col_box_test.txt
+    - config/symbols/col_mesh.txt
+    - config/symbols/col_obb.txt
+    - config/symbols/col_shape.txt
+    - config/symbols/col_sphere.txt
+    - config/symbols/col_sweep.txt
+    - config/symbols/col_tree.txt
+    - config/symbols/quat.txt
+    - config/symbols/curtain.txt
+    - config/symbols/pad_ready.txt
+    - config/symbols/rand_mt.txt
+    - config/symbols/line_timer.txt
+    - config/symbols/pad_vib.txt
+    - config/symbols/mt19937.txt
+    - config/symbols/col_obb_test.txt
+    - config/symbols/rigid_body.txt
+    - config/symbols/hermite.txt
+    - config/symbols/snd_rpc.txt
+    - config/symbols/sound.txt
+    - config/symbols/save_data.txt
+    - config/symbols/loading.txt
+    - config/symbols/timer.txt
+    - config/symbols/yes_no.txt
+    - config/symbols/mtx_stack.txt
+    - config/symbols/draw_prog.txt
+    - config/symbols/gsc.txt
+    - config/symbols/list.txt
+    - config/symbols/packet.txt
+    - config/symbols/motion_blur.txt
+    - config/symbols/cross_fade.txt
+    - config/symbols/warp_ring.txt
+    - config/symbols/depth_blur.txt
+    - config/symbols/bloom.txt
+    - config/symbols/outline.txt
+    - config/symbols/sun_glare.txt
+    - config/symbols/tone_curve.txt
+    - config/symbols/part_glow.txt
+    - config/symbols/ripple.txt
+    - config/symbols/gsc_arg.txt
+    - config/symbols/depth_draw.txt
+    - config/symbols/text.txt
+    - config/symbols/pad_missing.txt
+    - config/symbols/text_icon.txt
+    - config/symbols/demo.txt
+    - config/symbols/demo_cmd.txt
+    - config/symbols/task_queue.txt
+    - config/symbols/story_state.txt
+    - config/symbols/story.txt
+    - config/symbols/depth_tint.txt
+    - config/symbols/post_fx.txt
+    - config/symbols/fx_fade.txt
+    - config/symbols/dash_blur.txt
+    - config/symbols/shock_wave.txt
+    - config/symbols/depth_near.txt
+    - config/symbols/water_warp.txt
+    - config/symbols/depth_alpha.txt
+    - config/symbols/story_chara.txt
+    - config/symbols/story_visit.txt
+    - config/symbols/map_figure.txt
+    - config/symbols/map_figure_voice.txt
+    - config/symbols/story_field.txt
+    - config/symbols/lib_sony.txt
+    - config/symbols/lib_math.txt
+    - config/symbols/pass_old.txt
+    - config/symbols/pass_list.txt
+    - config/symbols/pass_menu.txt
+    - config/symbols/pass_input.txt
+    - config/symbols/menu_option_menu.txt
+    - config/symbols/menu_option_screen.txt
+    - config/symbols/menu_option_sound.txt
+    - config/symbols/password.txt
+    - config/symbols/menu_chara_guide.txt
+    - config/symbols/menu_text_guide.txt
+    - config/symbols/menu_guide_menu.txt
+    - config/symbols/menu_sound_test.txt
+    - config/symbols/menu_option_button.txt
+    - config/symbols/menu_lesson.txt
+    - config/symbols/menu_training_mode.txt
+    - config/symbols/menu_training_menu.txt
+    - config/symbols/tour_chara.txt
+    - config/symbols/tour.txt
+    - config/symbols/tour_menu.txt
+    - config/symbols/tour_result.txt
+    - config/symbols/tour_bracket.txt
+    - config/symbols/menu_main_menu.txt
+    - config/symbols/menu_film_tex.txt
+    - config/symbols/menu_sprite_anim.txt
+    - config/symbols/menu_title.txt
+    - config/symbols/menu_boot_card.txt
+    - config/symbols/menu_boot_logo.txt
+    - config/symbols/menu_pad_check.txt
+    - config/symbols/menu_item_fusion.txt
+    - config/symbols/ultimate_chara.txt
+    - config/symbols/ultimate_result.txt
+    - config/symbols/ultimate_tower.txt
+    - config/symbols/ultimate_exp.txt
+    - config/symbols/ultimate.txt
+    - config/symbols/menu_duel_chara.txt
+    - config/symbols/ultimate_menu.txt
+    - config/symbols/ultimate_ranking.txt
+    - config/symbols/menu_tag_select.txt
+    - config/symbols/menu_duel.txt
+    - config/symbols/menu_stage_select.txt
+    - config/symbols/menu_duel_menu.txt
+    - config/symbols/menu_duel_rule.txt
+    - config/symbols/menu_duel_single.txt
+    - config/symbols/menu_tour_table.txt
+    - config/symbols/menu_edit_menu.txt
+    - config/symbols/ultimate_rating.txt
+    - config/symbols/ultimate_save.txt
+    - config/symbols/ultimate_climb.txt
+    - config/symbols/menu_greeting.txt
+    - config/symbols/menu_overlay.txt
+    - config/symbols/menu_scene_intro.txt
+    - config/symbols/menu_story_select.txt
+    - config/symbols/gfx_sprite.txt
+  undefined_funcs_auto_path: build/dbzp_undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/dbzp_undefined_syms_auto.txt
+
+segments:
+  - name: dbzp
+    type: code
+    start: 0x000000
+    # Overlay_Load (0x1002D8) reads the file to this address; no code in it uses $gp.
+    vram: 0x003B3100
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x000000, c, menu/main_menu]
+      - [0x0012F0, c, menu/film_tex]
+      - [0x003B30, c, menu/sprite_anim]
+      - [0x004EA8, c, menu/overlay_main]
+      - [0x0053B8, c, menu/title]
+      - [0x0081A8, c, menu/boot_card]
+      - [0x008DF8, c, menu/boot_logo]
+      - [0x009360, c, menu/pad_check]
+      - [0x0095A0, c, menu/pass_old]
+      - [0x00B678, c, menu/pass_list]
+      - [0x00D790, c, menu/pass_menu]
+      - [0x00F740, c, menu/pass_input]
+      - [0x013308, c, menu/tour_chara]
+      - [0x0180D0, c, menu/tour]
+      - [0x018320, c, menu/tour_menu]
+      - [0x01A888, c, menu/tour_result]
+      - [0x01CBD0, c, menu/tour_bracket]
+      - [0x01E828, c, menu/tour_table]
+      - [0x0253C8, c, menu/item_fusion]
+      - [0x028728, c, menu/edit_menu]
+      - [0x0296A8, c, menu/chara_guide]
+      - [0x02B948, c, menu/text_guide]
+      - [0x02C8E8, c, menu/guide_menu]
+      - [0x02DA48, c, menu/sound_test]
+      - [0x02E9E0, c, menu/option_button]
+      - [0x030C38, c, menu/option_menu]
+      - [0x033748, c, menu/option_screen]
+      - [0x0352D8, c, menu/option_sound]
+      - [0x0370C8, c, menu/lesson]
+      - [0x039590, c, menu/training_mode]
+      - [0x039810, c, menu/training_menu]
+      - [0x03D648, c, menu/ultimate_chara]
+      - [0x040E90, c, menu/ultimate_result]
+      - [0x042650, c, menu/ultimate_tower]
+      - [0x045060, c, menu/ultimate_exp]
+      - [0x046200, c, menu/ultimate]
+      - [0x046508, c, menu/ultimate_menu]
+      - [0x0475B0, c, menu/ultimate_ranking]
+      - [0x048520, c, menu/ultimate_rating]
+      - [0x04AFC0, c, menu/ultimate_save]
+      - [0x04C050, c, menu/ultimate_climb]
+      - [0x04FD58, c, menu/duel_rule]
+      - [0x052400, c, menu/duel_single]
+      - [0x057610, c, menu/duel_chara]
+      - [0x05EFD0, c, menu/tag_select]
+      - [0x065310, c, menu/duel]
+      - [0x0655B8, c, menu/stage_select]
+      - [0x067828, c, menu/duel_menu]
+      - [0x068E08, c, menu/greeting_mode]
+      - [0x0690B8, c, menu/greeting]
+      - [0x0697D8, c, menu/story_select]
+      - [0x06C9D8, c, menu/scene_intro]
+      - [0x06E200, data, "06E200"] # 0x421300, behind the last function's return at 0x4212F8
+
+  # The overlay was linked from 12 source files, each with its .data in front of its .rodata: one segment for each.
+  - name: mode_main_data
+    type: code
+    start: 0x06E280
+    vram: 0x00421380
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06E280, .data, menu/main_menu]
+      - [0x06E284, .data, menu/film_tex]
+      - [0x06E288, .data, menu/overlay_main]
+      - [0x06E2B0, .data, menu/title]
+      - [0x06E2B4, data, "06E2B4"]
+      - [0x06E2C0, .rodata, menu/main_menu]
+      - [0x06E6D8, .rodata, menu/film_tex]
+      - [0x06E828, rodata, "06E828"]
+      - [0x06E830, .rodata, menu/sprite_anim]
+      - [0x06E850, .rodata, menu/overlay_main]
+      - [0x06E950, .rodata, menu/title]
+  - name: mode_title_data
+    type: code
+    start: 0x06EB00
+    vram: 0x00421C00
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06EB00, .data, menu/boot_card]
+      - [0x06EB04, .data, menu/boot_logo]
+      - [0x06EB08, .data, menu/pad_check]
+      - [0x06EB0C, data, "06EB0C"]
+      - [0x06EB10, .rodata, menu/boot_card]
+      - [0x06EB88, .rodata, menu/boot_logo]
+  - name: mode_3_data
+    type: code
+    start: 0x06EB94
+    vram: 0x00421C94
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x06EB94, .data, menu/pass_list]
+      - [0x06EB98, .data, menu/pass_menu]
+      - [0x06EB9C, data, "06EB9C"]
+      - [0x06EBA0, .data, menu/pass_input]
+      - [0x06EBF8, .rodata, menu/pass_old]
+      - [0x06EC40, .rodata, menu/pass_list]
+      - [0x06EDF0, .rodata, menu/pass_menu]
+      - [0x06F910, .rodata, menu/pass_input]
+  - name: mode_4_data
+    type: code
+    start: 0x070014
+    vram: 0x00423114
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x070014, .data, menu/tour_chara]
+      - [0x070018, .data, menu/tour_menu]
+      - [0x07001C, .data, menu/tour_result]
+      - [0x070020, .data, menu/tour_bracket]
+      - [0x070024, data, "070024"]
+      - [0x070030, .rodata, menu/tour_chara]
+      - [0x0706B0, .rodata, menu/tour_menu]
+      - [0x071C80, .rodata, menu/tour_result]
+      - [0x071DF0, .rodata, menu/tour_bracket]
+      - [0x071E18, rodata, "071E18"] # zeros: tour_table.c begins another original file
+  - name: mode_5_data
+    type: code
+    start: 0x071E20
+    vram: 0x00424F20
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x071E20, .rodata, menu/tour_table]
+  - name: mode_6_data
+    type: code
+    start: 0x0732E8
+    vram: 0x004263E8
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x0732E8, .data, menu/item_fusion]
+      - [0x0732EC, .data, menu/edit_menu]
+      - [0x0732F0, .rodata, menu/item_fusion]
+      - [0x073DD0, .rodata, menu/edit_menu]
+  - name: mode_7_data
+    type: code
+    start: 0x07422C
+    vram: 0x0042732C
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x07422C, .data, menu/chara_guide]
+      - [0x074230, .data, menu/text_guide]
+      - [0x074234, .data, menu/guide_menu]
+      - [0x074238, .data, menu/sound_test]
+      - [0x07423C, data, "07423C"]
+      - [0x074240, .rodata, menu/chara_guide]
+      - [0x0743E8, .rodata, menu/text_guide]
+      - [0x0744D0, .rodata, menu/guide_menu]
+      - [0x0747F0, .rodata, menu/sound_test]
+  - name: mode_8_data
+    type: code
+    start: 0x0748C8
+    vram: 0x004279C8
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x0748C8, .data, menu/option_button]
+      - [0x0748CC, .data, menu/option_menu]
+      - [0x0748D0, .data, menu/option_screen]
+      - [0x0748D4, .data, menu/option_sound]
+      - [0x0748D8, data, "0748D8"]
+      - [0x0748E0, .rodata, menu/option_button]
+      - [0x074B90, .rodata, menu/option_menu]
+      - [0x0758B0, .rodata, menu/option_screen]
+      - [0x075B50, .rodata, menu/option_sound]
+  - name: mode_9_data
+    type: code
+    start: 0x075E48
+    vram: 0x00428F48
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x075E48, .data, menu/lesson]
+      - [0x075E4C, .data, menu/training_menu]
+      - [0x075E50, .rodata, menu/lesson]
+      - [0x076990, .rodata, menu/training_menu]
+  - name: mode_10_data
+    type: code
+    start: 0x077470
+    vram: 0x0042A570
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x077470, .data, menu/ultimate_chara]
+      - [0x077474, .data, menu/ultimate_result]
+      - [0x077478, .data, menu/ultimate_tower]
+      - [0x07747C, .data, menu/ultimate_exp]
+      - [0x077480, .data, menu/ultimate_menu]
+      - [0x077484, .data, menu/ultimate_ranking]
+      - [0x077488, .data, menu/ultimate_rating]
+      - [0x07748C, .data, menu/ultimate_save]
+      - [0x077490, .data, menu/ultimate_climb]
+      - [0x077494, data, "077494"]
+      - [0x0774A0, .rodata, menu/ultimate_chara]
+      - [0x077A80, .rodata, menu/ultimate_result]
+      - [0x077E40, .rodata, menu/ultimate_tower]
+      - [0x078108, .rodata, menu/ultimate_exp]
+      - [0x0781B0, .rodata, menu/ultimate]
+      - [0x0781E0, .rodata, menu/ultimate_menu]
+      - [0x078480, .rodata, menu/ultimate_ranking]
+      - [0x078570, .rodata, menu/ultimate_rating]
+      - [0x078760, .rodata, menu/ultimate_save]
+      - [0x078800, .rodata, menu/ultimate_climb]
+  - name: mode_11_data
+    type: code
+    start: 0x078A70
+    vram: 0x0042BB70
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x078A70, .data, menu/duel_rule]
+      - [0x078A74, .data, menu/duel_single]
+      - [0x078A78, .data, menu/duel_chara]
+      - [0x078A7C, .data, menu/tag_select]
+      - [0x078A80, .data, menu/stage_select]
+      - [0x078A84, .data, menu/duel_menu]
+      - [0x078A88, data, "078A88"]
+      - [0x078A90, .rodata, menu/duel_rule]
+      - [0x07A810, .rodata, menu/duel_single]
+      - [0x07AE80, .rodata, menu/duel_chara]
+      - [0x07B530, .rodata, menu/tag_select]
+      - [0x07BC50, .rodata, menu/duel]
+      - [0x07BC70, .rodata, menu/stage_select]
+      - [0x07C3C8, .rodata, menu/duel_menu]
+  - name: mode_12_data
+    type: code
+    start: 0x07CC70
+    vram: 0x0042FD70
+    subalign: null
+    align: 4
+    subsegments:
+      - [0x07CC70, .data, menu/greeting]
+      - [0x07CC74, .data, menu/story_select]
+      - [0x07CC78, .data, menu/scene_intro]
+      - [0x07CC80, .rodata, menu/greeting_mode]
+      - [0x07CCF0, .rodata, menu/greeting]
+      - [0x07CD68, .rodata, menu/story_select]
+      - [0x07D3C0, .rodata, menu/scene_intro]
+  - [0x07D48F]

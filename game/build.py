@@ -1,6 +1,6 @@
 """Compiles the game's C for the PC and links it into one block (docs/plan.md, "How it works").
 
-    python game/build.py [--decomp ../bt2-decomp]
+    python game/build.py [--decomp decomp]
 
 Writes build/game/game.bin (the block, for address 0x04000000) and build/game/game.txt (its functions). Compiling runs
 in a container with GCC; the source tree is only read.
@@ -480,7 +480,7 @@ def inside(argv):
 def main():
     import json
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--decomp", type=Path, default=ROOT.parent / "bt2-decomp")
+    p.add_argument("--decomp", type=Path, default=ROOT / "decomp")
     decomp = p.parse_args().decomp.resolve()
     files = {}
     for line in (ROOT / "game/files.txt").read_text(encoding="utf8").splitlines():

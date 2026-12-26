@@ -1,0 +1,17 @@
+// Sets a row of digits; returns how many.
+HudNumber_Set = 0x00111328; // type:func // guess
+// The same with other pictures; returns the place of the first digit.
+HudNumber_SetSmall = 0x001114C0; // type:func // guess
+// The messages and counters beside a fighter during an attack.
+// Kinds 0 to 3 are pictures of the archive, 4 to 8 are names drawn by Menu_DrawName.
+HudMessage_Update = 0x00111690; // type:func // guess
+HudMessage_Start = 0x00111A98; // type:func // guess
+HudMessage_Draw = 0x00111B10; // type:func // guess
+HudMessage_Run = 0x00111B50; // type:func // guess
+// Five digits; its number (Side_GetShownDamage) is shown for the side that attacks.
+HudCombo_DrawDamage = 0x00111D00; // type:func // guess
+// Two digits, from two on; its number is Side_GetHits.
+HudCombo_DrawHits = 0x00111FE8; // type:func // guess
+// The number of button presses while two attacks clash (state 0xE4).
+HudCombo_DrawPresses = 0x001122D8; // type:func // guess
+HudCombo_Run = 0x001125B0; // type:func // guess

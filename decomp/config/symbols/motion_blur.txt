@@ -1,0 +1,9 @@
+// motion_blur.c, 0x2793F0 to 0x27A448: compares each camera's matrix with the last picture's and lays a small, shifted copy of the picture over it.
+MotionBlur_Init = 0x002793F0; // type:func // guess
+MotionBlur_Draw = 0x002794C0; // type:func // guess
+func_00279668 = 0x00279668; // type:func
+MotionBlur_MakePalette = 0x00279670; // type:func // guess
+MotionBlur_UpdateView = 0x002796E8; // type:func // guess
+MotionBlur_CopyScreen = 0x002799F8; // type:func // guess
+MotionBlur_DrawView = 0x00279C60; // type:func // guess
+MotionBlur_ResetRegs = 0x0027A368; // type:func // guess

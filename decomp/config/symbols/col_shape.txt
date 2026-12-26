@@ -1,0 +1,32 @@
+// col_shape.c, 0x294788 to 0x295F80: makes shapes out of others, and the points of lines that are nearest.
+ColBox_FromCapsule = 0x00294788; // type:func // guess
+ColBox_FromSphere = 0x00294890; // type:func // guess
+ColRay_FromSeg = 0x00294940; // type:func // guess
+ColBox_AddSphere = 0x00294990; // type:func // guess
+ColBox_FromObb = 0x00294A38; // type:func // guess
+ColBox_FromSeg = 0x00294A98; // type:func // guess
+// 0x294AE0(out, capsule): longer by the radius at both ends; 0x294BE0 also gives out the direction.
+ColSeg_FromCapsule = 0x00294AE0; // type:func // guess
+ColSeg_FromCapsuleDir = 0x00294BE0; // type:func // guess
+ColSphere_FromCapsule = 0x00294D00; // type:func // guess
+ColSeg_GetNearest = 0x00294D60; // type:func // guess
+// 0x294E08(point, a, b, near): the square of the distance to the line a, b.
+ColLine_GetDistSq = 0x00294E08; // type:func // guess
+ColLine_GetDist = 0x00294EF0; // type:func // guess
+ColLine_NearestToPoint = 0x00294F38; // type:func // guess
+ColSeg_NearestParallel = 0x00295060; // type:func // guess
+ColSeg_NearestClamp = 0x00295298; // type:func // guess
+ColSeg_Nearest = 0x00295630; // type:func // guess
+ColCapsule_Set = 0x00295988; // type:func // guess
+ColSeg_GetMiddleXYZ = 0x002959D8; // type:func // guess
+ColSweep_Set = 0x00295A20; // type:func // guess
+// 0x295B38(plane, a, b, c): normal of a, b, c and its distance from 0 with the sign changed.
+ColPlane_Set = 0x00295B38; // type:func // guess
+ColPlane_Project = 0x00295BE0; // type:func // guess
+// 0x295C78 and 0x295CC0 are the same code; com_path.c uses the second for a segment.
+ColRay_Set = 0x00295C78; // type:func // guess
+ColSeg_Set = 0x00295CC0; // type:func // guess
+ColSeg_GetMiddle = 0x00295D08; // type:func // guess
+ColSphere_Set = 0x00295D70; // type:func // guess
+ColTri_Set = 0x00295DA8; // type:func // guess
+ColTri_HasPoint = 0x00295E10; // type:func // guess

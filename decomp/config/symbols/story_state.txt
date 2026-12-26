@@ -1,0 +1,6 @@
+// 0x2A89E8(a): clears gStory, then 0x2AC948(a).
+Story_Start = 0x002A89E8; // type:func // guess
+// 0x2A8A20: calls 0x2AC9A0, whose loop runs the scenes.
+Story_Run = 0x002A8A20; // type:func // guess
+// 0x2A8A38: both, with what was found taken from gSaveData and written back.
+Story_Main = 0x002A8A38; // type:func // guess

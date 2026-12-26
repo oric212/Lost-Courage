@@ -1,0 +1,12 @@
+// The picture "now_loading" while files are read, 0x298548 to 0x299A58, with its small game (clips "mc_yamtya", "fr_damage").
+gLoading = 0x0038B058; // size:0x94 // guess
+gLoadingStep = 0x00344BD0; // size:0x10 // guess
+Loading_Throw = 0x00298548; // type:func // guess
+Loading_ThrowDown = 0x00298660; // type:func // guess
+Loading_Start = 0x002987A0; // type:func // guess
+Loading_Step = 0x00298A20; // type:func // guess
+Loading_Control = 0x00299110; // type:func // guess
+Loading_Draw = 0x00299380; // type:func // guess
+Loading_Run = 0x00299608; // type:func // guess
+Loading_SetStep = 0x002998B0; // type:func // guess
+Loading_RunSequence = 0x002998D8; // type:func // guess

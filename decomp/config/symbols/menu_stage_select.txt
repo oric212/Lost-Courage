@@ -1,0 +1,20 @@
+// The choice of the stage of a duel (game's unk1C 0x22, called by Duel_Run) and of a training (0x40). Clips
+// "mc_map_preview", "mc_mapname_text", "mc_bgmname_text". Its result goes to Battle_SetSetup.
+// 0x4186B8: writes a textured rectangle of a PicSprite into a packet, like PicSprite_WriteAt.
+StageSelect_WriteSprite = 0x004186B8; // type:func // guess
+StageSelect_WriteStill = 0x00418808; // type:func // guess
+// 0x418A68: as the function before it, but the texture's width comes from the film.
+StageSelect_WriteFilm = 0x00418A68; // type:func // guess
+StageSelect_DrawFilm = 0x00418CC8; // type:func // guess
+StageSelect_DrawStill = 0x00418E78; // type:func // guess
+StageSelect_StartFilm = 0x00419040; // type:func // guess
+StageSelect_PlayBgm = 0x004190C0; // type:func // guess
+StageSelect_Init = 0x00419110; // type:func // guess
+StageSelect_Term = 0x004197B0; // type:func // guess
+StageSelect_Draw = 0x00419820; // type:func // guess
+// 0x419E28: places the icons and lets the film of the stage wait for 20 pictures.
+StageSelect_Change = 0x00419E28; // type:func // guess
+StageSelect_Step = 0x00419E80; // type:func // guess
+StageSelect_Control = 0x00419F68; // type:func // guess
+StageSelect_Run = 0x0041A5D8; // type:func // guess
+gStageSelect = 0x0042BB80; // size:0x4 // guess

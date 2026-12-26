@@ -1,0 +1,16 @@
+// post_fx.c, 0x280BA0 to 0x2813F0: work with all effects on the finished picture; Battle_Draw calls the parts between the
+// drawing of the stage, the fighters and the scene.
+gPostFx = 0x00387AFC; // size:0x4 // guess
+PostFx_ResetGlare = 0x00280BA0; // type:func // guess
+PostFx_SetOff = 0x00280BB0; // type:func // guess
+PostFx_Reset = 0x00280BC0; // type:func // guess
+PostFx_Init = 0x00280CD8; // type:func // guess
+PostFx_Term = 0x00280DE8; // type:func // guess
+PostFx_Update = 0x00280E30; // type:func // guess
+PostFx_DrawModels = 0x00280E90; // type:func // guess
+PostFx_DrawStage = 0x00280F18; // type:func // guess
+// Calls FxFade's function 0x282260 (empty) unless the effects are off.
+PostFx_UpdateFade = 0x002810B0; // type:func // guess
+PostFx_DrawViews = 0x002810E8; // type:func // guess
+PostFx_DrawLast = 0x00281360; // type:func // guess
+PostFx_ClearTrail = 0x002813C0; // type:func // guess

@@ -1,4 +1,4 @@
-# The game's files that are compiled from C (../bt2-decomp/src), one per line. "-Name" behind a file leaves that function
+# The game's files that are compiled from C (decomp/src), one per line. "-Name" behind a file leaves that function
 # recompiled: here those that use the PS2's hardware registers, which the runtime sees only from recompiled code.
 sys/mt19937
 sys/rand_mt

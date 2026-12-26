@@ -1,0 +1,14 @@
+// movie_data.c, 0x26C9F0 to 0x26D090: reads a movie's file. The names say what the code does.
+MovieData_GetNum = 0x0026C9F0; // type:func // guess
+MovieData_GetPart = 0x0026CA00; // type:func // guess
+MovieData_GetPicture = 0x0026CA80; // type:func // guess
+MovieData_GetShape = 0x0026CB18; // type:func // guess
+MovieData_GetButton = 0x0026CBB0; // type:func // guess
+MovieData_GetClip = 0x0026CC60; // type:func // guess
+MovieData_GetFrame = 0x0026CCF8; // type:func // guess
+MovieData_FindLabel = 0x0026CD98; // type:func // guess
+MovieData_ReadString = 0x0026CE98; // type:func // guess
+MovieData_GetPictureWidth = 0x0026CF00; // type:func // guess
+MovieData_GetPictureHeight = 0x0026CF30; // type:func // guess
+MovieData_ReadMtx = 0x0026CF60; // type:func // guess
+MovieData_ReadColor = 0x0026CFE0; // type:func // guess

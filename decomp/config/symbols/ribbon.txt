@@ -1,0 +1,22 @@
+// Ribbons that fly after a target: up to ten places, a strip between them, drawn with file 0xC of the common ones.
+RibbonSet_Update = 0x001C7760; // type:func // guess
+RibbonSet_Init = 0x001C7798; // type:func // guess
+RibbonSet_Term = 0x001C77F8; // type:func // guess
+RibbonSet_Draw = 0x001C7820; // type:func // guess
+RibbonFx_Update = 0x001C7828; // type:func // guess
+RibbonFx_Init = 0x001C7858; // type:func // guess
+RibbonFx_Term = 0x001C7870; // type:func // guess
+RibbonFx_Draw = 0x001C7878; // type:func // guess
+Ribbon_Start = 0x001C78A0; // type:func // guess
+Ribbon_Move = 0x001C7A40; // type:func // guess
+Ribbon_Draw = 0x001C7C38; // type:func // guess
+Ribbon_UpdateSides = 0x001C7DF0; // type:func // guess
+Ribbon_DrawPiece = 0x001C7F20; // type:func // guess
+Ribbon_Create = 0x001C8380; // type:func // guess
+Ribbon_CreateParam = 0x001C84E8; // type:func // guess
+Ribbon_SendTex = 0x001C85D0; // type:func // guess
+Ribbon_GetColor = 0x001C85F8; // type:func // guess
+gRibbonSetClass = 0x003429F8; // guess
+gRibbonFxClass = 0x00342A10; // guess
+gRibbonTexFile = 0x003878A8; // guess
+gRibbonSet = 0x003878AC; // guess

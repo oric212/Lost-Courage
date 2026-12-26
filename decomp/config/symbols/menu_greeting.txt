@@ -1,0 +1,10 @@
+// The mode of the overlay that opens with five spoken lines; phases 6 to 8 of game's unk1C.
+GreetingMode_Run = 0x0041BF08; // type:func // guess
+Greeting_Init = 0x0041C1B8; // type:func // guess
+Greeting_Term = 0x0041C460; // type:func // guess
+Greeting_Draw = 0x0041C4A0; // type:func // guess
+Greeting_Speak = 0x0041C530; // type:func // guess
+Greeting_Step = 0x0041C6E0; // type:func // guess
+Greeting_Control = 0x0041C708; // type:func // guess
+Greeting_Run = 0x0041C788; // type:func // guess
+gGreeting = 0x0042FD70; // size:0x4 // guess

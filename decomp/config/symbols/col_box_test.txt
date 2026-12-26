@@ -1,0 +1,6 @@
+// col_box_test.c, 0x28D520 to 0x28D968: a box along the axes against other shapes.
+ColBox_VsBox = 0x0028D520; // type:func // guess
+// 0x28D5A0(box, ray, point): Woo's method of "Graphics Gems": left, right, middle; the largest time; the other axes.
+ColBox_VsRay = 0x0028D5A0; // type:func // guess
+// 0x28D800(box, seg): middle and half length of the segment, then six separating axes.
+ColBox_VsSeg = 0x0028D800; // type:func // guess

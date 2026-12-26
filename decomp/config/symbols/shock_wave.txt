@@ -1,0 +1,15 @@
+// shock_wave.c, 0x283880 to 0x284758: up to 8 squares in the scene that show a copy of the picture through a texture; light_fx.c
+// adds, moves and removes them. Work in .bss at 0x388DA0.
+ShockWave_Init = 0x00283880; // type:func // guess
+ShockWave_Term = 0x002838E0; // type:func // guess
+ShockWave_Reset = 0x002838E8; // type:func // guess
+ShockWave_Add = 0x00283910; // type:func // guess
+ShockWave_Remove = 0x00283988; // type:func // guess
+ShockWave_SetStopped = 0x002839B0; // type:func // guess
+ShockWave_SetPos = 0x002839D8; // type:func // guess
+ShockWave_DrawOne = 0x00283A20; // type:func // guess
+ShockWave_DrawAll = 0x00283D38; // type:func // guess
+ShockWave_CopyScreen = 0x00284058; // type:func // guess
+ShockWave_Draw = 0x00284530; // type:func // guess
+// The shock waves and their texture.
+gShockWave = 0x00388DA0; // guess

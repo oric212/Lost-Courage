@@ -1,0 +1,23 @@
+// The pictures of pic_anim.c on their way to the graphics chip, and quads cut at the edges of the view. Named after what the functions do.
+// pic_tex.c, 0x1E4C08 to 0x1E6640: helpers of the animated pictures. The names say what the code does.
+PicTexList_Init = 0x001E4C08; // type:func // guess
+PicTexList_Term = 0x001E4C40; // type:func // guess
+PicTexList_Clear = 0x001E4C70; // type:func // guess
+PicTexList_Add = 0x001E4C80; // type:func // guess
+PicTex_Send = 0x001E4CD0; // type:func // guess
+PicTexList_Send = 0x001E4ED0; // type:func // guess
+PicAnim_StretchPart = 0x001E4FB8; // type:func // guess
+PicPart_Stretch = 0x001E5098; // type:func // guess
+PicAnim_GetLastEnd = 0x001E52A8; // type:func // guess
+Pic_Sort = 0x001E5328; // type:func // guess
+Pic_FindPivot = 0x001E53C0; // type:func // guess
+Pic_Split = 0x001E5448; // type:func // guess
+Pic_CopyVec3 = 0x001E5548; // type:func // guess
+PicAnim_Nothing = 0x001E5568; // type:func // guess
+PicPoly_Draw = 0x001E5570; // type:func // guess
+PicPoly_DrawCur = 0x001E5D00; // type:func // guess
+Pic_DrawQuad = 0x001E6400; // type:func // guess
+PicTex_GetSize = 0x001E65C8; // type:func // guess
+// The data of these modules, from its uses in them.
+gPicTexSize = 0x003434A8; // size:0x2C // guess
+gPicTexList = 0x003878E4; // size:0x4 // guess

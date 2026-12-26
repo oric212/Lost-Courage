@@ -1,0 +1,23 @@
+// The edge of the stage lights up near a fighter. The names are ours, after what the code does.
+EdgeWall_Track = 0x00144200; // type:func // guess
+EdgeWall_Build = 0x00144258; // type:func // guess
+EdgeWall_DrawTri = 0x001448C8; // type:func // guess
+EdgeWall_DrawClipped = 0x00144EE0; // type:func // guess
+Wall_DrawFront = 0x00145368; // type:func // guess
+Wall_DrawBoth = 0x00145528; // type:func // guess
+EdgeWall_TaskInit = 0x00145680; // type:func // guess
+EdgeWall_TaskTerm = 0x00145758; // type:func // guess
+EdgeWall_TaskUpdate = 0x00145760; // type:func // guess
+EdgeWall_TaskStub = 0x00145818; // type:func // guess
+EdgeWall_TaskStub2 = 0x00145820; // type:func // guess
+EdgeWall_TaskDraw = 0x00145828; // type:func // guess
+EdgeWallSet_Init = 0x001458D8; // type:func // guess
+EdgeWallSet_Term = 0x00145988; // type:func // guess
+EdgeWallSet_Update = 0x001459C0; // type:func // guess
+EdgeWall_Create = 0x001459D0; // type:func // guess
+EdgeWall_Show = 0x00145A00; // type:func // guess
+EdgeWall_Hide = 0x00145A18; // type:func // guess
+gEdgeWallSetClass = 0x003401B8; // size:0x18 // guess
+gEdgeWallClass = 0x003401D0; // size:0x18 // guess
+gEdgeWall = 0x0038774C; // size:0x4 // guess
+gEdgeWallGroup = 0x00387750; // size:0x4 // guess

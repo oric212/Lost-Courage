@@ -1,0 +1,16 @@
+// A small copy of the picture, laid over the screen again as a texture (src/gfx/screen_tex.c). The names follow what the
+// registers of the graphics chip are set to.
+ScreenTex_Init = 0x0012E888; // type:func // guess
+ScreenTex_Term = 0x0012E8C8; // type:func // guess
+ScreenTex_Update = 0x0012E900; // type:func // guess
+ScreenTex_GetWork = 0x0012EAA0; // type:func // guess
+ScreenTex_AddTest = 0x0012EAA8; // type:func // guess
+ScreenTex_AddAlpha = 0x0012EB10; // type:func // guess
+ScreenTex_Shrink = 0x0012EB68; // type:func // guess
+ScreenTex_DrawBack = 0x0012ECA8; // type:func // guess
+ScreenTex_Clear = 0x0012EF78; // type:func // guess
+ScreenTex_AddTarget = 0x0012F040; // type:func // guess
+ScreenTex_AddFrame = 0x0012F178; // type:func // guess
+gScreenTex = 0x00387714; // size:0x4 // guess
+// a list of packets that is not sorted by depth
+gPacketList = 0x00387AE4; // size:0x4 // guess

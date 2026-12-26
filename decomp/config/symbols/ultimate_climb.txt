@@ -1,0 +1,18 @@
+// Ultimate Battle, the tower before each fight ("mc_tower_%d", "fr_down", "fr_vs_in", "fr_win_in"), with the one who comes
+// in between ("fr_intrude_out"); it sets up the fight. Called by Ultimate_Run (0x3F9300). ultimate_tower.c shows the same
+// tower for the choice of the course.
+gUltimateClimb = 0x0042A590; // size:0x4 // guess
+UltimateClimb_CheckIntruder = 0x003FF150; // type:func // guess
+UltimateClimb_SetFaces = 0x003FF340; // type:func // guess
+UltimateClimb_GoDown = 0x003FF930; // type:func // guess
+UltimateClimb_CopyPlate = 0x003FF990; // type:func // guess
+UltimateClimb_Load = 0x003FF9C0; // type:func // guess
+UltimateClimb_LoadAgain = 0x003FFD00; // type:func // guess
+UltimateClimb_Init = 0x003FFD60; // type:func // guess
+UltimateClimb_Term = 0x004009F8; // type:func // guess
+UltimateClimb_Draw = 0x00400AC0; // type:func // guess
+UltimateClimb_DrawIntruder = 0x004019C8; // type:func // guess
+UltimateClimb_Control = 0x00401BC0; // type:func // guess
+UltimateClimb_Step = 0x00401C28; // type:func // guess
+UltimateClimb_Play = 0x00401CE0; // type:func // guess
+UltimateClimb_Run = 0x004027B0; // type:func // guess

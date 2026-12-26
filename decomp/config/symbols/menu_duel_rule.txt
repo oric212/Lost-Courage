@@ -1,0 +1,11 @@
+// The rules of a duel: a menu of six entries (time, level, item, referee, transform, default, as its clips are called), the
+// values of the entry beside it, kept in gSaveData from 0x808 on. Called by the duel's mode at 0x418410 for unk1C = 0x23.
+DuelRule_Init = 0x00402E58; // type:func // guess
+DuelRule_Term = 0x004033B0; // type:func // guess
+DuelRule_Draw = 0x00403420; // type:func // guess
+DuelRule_SetEntry = 0x004047C8; // type:func // guess
+DuelRule_Step = 0x00404998; // type:func // guess
+DuelRule_Control = 0x004049F8; // type:func // guess
+DuelRule_Ask = 0x00405200; // type:func // guess
+DuelRule_Run = 0x00405360; // type:func // guess
+gDuelRule = 0x0042BB70; // size:0x4 // guess

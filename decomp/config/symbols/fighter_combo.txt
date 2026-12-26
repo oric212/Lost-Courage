@@ -1,0 +1,102 @@
+// The states 0x66 to 0x72, 0x74, 0x75, 0x79 and 0x7A of a fighter, found from gFighterStates.
+// States 0x66 to 0x68: motion 0x10D, in which it waits to be hit; FighterHit_OnCatch sets bit 0x10 of word 4 when a hit
+// meets it.
+FighterCounterStance_Begin = 0x0021CAF0; // type:func // guess
+// Holds the stance; 0x68 sets bit 0x8000 of word 3, with which it darts out of the way of blasts.
+FighterCounterStance_Update = 0x0021CB08; // type:func // guess
+// When caught, 0x66 goes on to the hit 0x69 and 0x67 to the throw 0x7E; ends when no button is held or ki is out.
+FighterCounterStance_GetNext = 0x0021CC08; // type:func // guess
+// Does nothing.
+FighterCounterStance_End = 0x0021CD18; // type:func // guess
+// State 0x69: follows the stance 0x66 when a hit has met it.
+FighterCounterHit_Begin = 0x0021CD20; // type:func // guess
+// Plays motion 0x10E once, turned to the other fighter.
+FighterCounterHit_Update = 0x0021CD58; // type:func // guess
+// Ends with the motion.
+FighterCounterHit_GetNext = 0x0021CE10; // type:func // guess
+// Does nothing.
+FighterCounterHit_End = 0x0021CE70; // type:func // guess
+// State 0x6A: charged finish of the combo 0x49, button 1; the other fighter slides back in state 0x9A.
+FighterSlideSmash_Begin = 0x0021CE78; // type:func // guess
+// Motions 0x9C to 0x9E: draws back, holds as long as the button is held, hits; other buttons cancel it.
+FighterSlideSmash_Update = 0x0021CEE8; // type:func // guess
+// While the other one slides, button 1 asks for the vanishing flight 0x6B.
+FighterSlideSmash_GetNext = 0x0021D1C0; // type:func // guess
+// Does nothing.
+FighterSlideSmash_End = 0x0021D338; // type:func // guess
+// State 0x6C: charged finish of the combo 0x49, button 1; the other fighter is stunned in state 0x9C.
+FighterStunSmash_Begin = 0x0021D340; // type:func // guess
+// Motions 0x53 to 0x55: draws back, holds as long as the button is held, hits; other buttons cancel it.
+FighterStunSmash_Update = 0x0021D3A8; // type:func // guess
+// While the other one is stunned, button 1 asks for the hit 0x7B.
+FighterStunSmash_GetNext = 0x0021D688; // type:func // guess
+// Does nothing.
+FighterStunSmash_End = 0x0021D808; // type:func // guess
+// State 0x6D: button 1 in state 0xB, which flew after the other fighter; motion 0x53 without a held charge.
+FighterAirCharge_Begin = 0x0021D810; // type:func // guess
+// Flies at the other fighter until it hits.
+FighterAirCharge_Update = 0x0021D850; // type:func // guess
+// After the hit button 0 asks for the row in the air, state 0x59.
+FighterAirCharge_GetNext = 0x0021D960; // type:func // guess
+// Does nothing.
+FighterAirCharge_End = 0x0021DA48; // type:func // guess
+// State 0x6E: asked for by the long dash 0x10 with button 1, only with bit 0x800 of word 0 (full power).
+FighterPowerDashHit_Begin = 0x0021DA50; // type:func // guess
+// Goes on flying with the speed of the long dash, charged while the button is held, and hits.
+FighterPowerDashHit_Update = 0x0021DA88; // type:func // guess
+// After the hit button 0 asks for the fast row 0x6F; without it the power in unk1C is taken away.
+FighterPowerDashHit_GetNext = 0x0021DEB0; // type:func // guess
+// Does nothing.
+FighterPowerDashHit_End = 0x0021DFC0; // type:func // guess
+// State 0x6F: eight fast hits counted by rowNum, only with bit 0x800 of word 0 (full power); follows 0x6E.
+FighterPowerCombo_Begin = 0x0021DFC8; // type:func // guess
+// Plays the hits at four times the speed; the camera turns around both or jumps to a random place.
+FighterPowerCombo_Update = 0x0021E0D0; // type:func // guess
+// Button 0 asks for the next hit, button 1 for the last one 0x5D; its end takes the power in unk1C away.
+FighterPowerCombo_GetNext = 0x0021E428; // type:func // guess
+// Sets bit 0x40 of word 14, whatever follows.
+FighterPowerCombo_End = 0x0021E5E8; // type:func // guess
+// State 0x70: follows a smash that has sent the other fighter away; vanishes, and the stick chooses the hit.
+FighterVanishSmash_Begin = 0x0021E608; // type:func // guess
+// Four steps: waits, is put next to where the other one flies to, appears, hits.
+FighterVanishSmash_Update = 0x0021E718; // type:func // guess
+// Can be followed by itself or the long dash, as often as vanishMax and longDashMax allow.
+FighterVanishSmash_GetNext = 0x0021EBE8; // type:func // guess
+// Counts a long dash or vanishing hit that follows, longDashNum and vanishNum.
+FighterVanishSmash_End = 0x0021ED80; // type:func // guess
+// State 0x71: hit in the combo 0x49 on button 1, without a charge; motion 0x9F.
+FighterComboLink_Begin = 0x0021EDC0; // type:func // guess
+// Plays the motion and sets bit 1 of word 5, which keeps the count of the combo.
+FighterComboLink_Update = 0x0021EDF0; // type:func // guess
+// Asks for the next combo hit or smash again.
+FighterComboLink_GetNext = 0x0021EEB8; // type:func // guess
+// Does nothing.
+FighterComboLink_End = 0x0021EF78; // type:func // guess
+// States 0x6B, 0x72, 0x79, 0x7A: vanishes and flies at the other fighter; the state or the stick chooses the hit.
+FighterVanishDash_Begin = 0x0021EF80; // type:func // guess
+// Four steps: waits, is put next to the other one, appears, flies at it with speed 13.9 and hits.
+FighterVanishDash_Update = 0x0021F098; // type:func // guess
+// State 0x79 leads to 0x7A with button 0.
+FighterVanishDash_GetNext = 0x0021F490; // type:func // guess
+// Does nothing.
+FighterVanishDash_End = 0x0021F590; // type:func // guess
+// States 0x74 and 0x75: left or right and button 1 next to the other fighter; the motions of the charged hits to the
+// side.
+FighterSideSmash_Begin = 0x0021F598; // type:func // guess
+// Draws back, holds as long as the button is held, hits; other buttons cancel it.
+FighterSideSmash_Update = 0x0021F618; // type:func // guess
+// After a hit button 0 asks for the combo 0x49.
+FighterSideSmash_GetNext = 0x0021F8F0; // type:func // guess
+// Does nothing.
+FighterSideSmash_End = 0x0021F9E0; // type:func // guess
+// State 0, which has no other functions: goes on to state 6 at once.
+FighterStart_GetNext = 0x0021F9E8; // type:func // guess
+// State 1, set when a fighter is put back (state = 1 in Fighter_ResetAll): lies in 0x20 if it was being hit, else
+// waits in 6.
+FighterReset_GetNext = 0x0021F9F0; // type:func // guess
+// State 2, set by Fighter_Restart after a scene: drops the blend and sets some bits, then goes on to state 6.
+FighterRestart_GetNext = 0x0021FA20; // type:func // guess
+// Called by Fighter_UpdateState before a state begins: with bit 1 of word 6 sets the angles askedYaw and askedPitch.
+Fighter_TakeAskedAngles = 0x0021FAA8; // type:func // guess
+// Called by Fighter_UpdateState before each picture of a state; does nothing, like Fighter_OnStateBegin.
+Fighter_OnStateUpdate = 0x0021FAF8; // type:func // guess

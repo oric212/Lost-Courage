@@ -1,0 +1,19 @@
+// A screen where the player puts together a team against a given one, 0x253BE8 to 0x256360: clips "mc_chara_plate_%d_e",
+// "mc_dummy_rule_title%d", labels "fr_finalconfirmation", "fr_rule".
+gTeamSelect = 0x003879D0; // size:0x4
+TeamSelect_SetFaces = 0x00253BE8; // type:func
+TeamSelect_SetEnemies = 0x00253C88; // type:func
+TeamSelect_ClearMember = 0x00253E50; // type:func
+// Loads the large pictures of a character of each side in turn.
+TeamSelect_Load = 0x00253EC8; // type:func
+TeamSelect_ChangeChara = 0x00254138; // type:func
+TeamSelect_SetMember = 0x002541B0; // type:func
+TeamSelect_Init = 0x002542F0; // type:func
+TeamSelect_Term = 0x00254B28; // type:func
+TeamSelect_Draw = 0x00254BD0; // type:func
+TeamSelect_Step = 0x002554E8; // type:func
+TeamSelect_Control = 0x00255580; // type:func
+// Opens the character edit screen for a member.
+TeamSelect_Edit = 0x00255C98; // type:func
+// Hands the two teams over to the battle.
+TeamSelect_Run = 0x00255EA0; // type:func

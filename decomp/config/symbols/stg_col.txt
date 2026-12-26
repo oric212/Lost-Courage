@@ -1,0 +1,45 @@
+// The stage against fighters, blasts, sight lines and shadows (src/battle/stg_col.c). The names follow Tenkaichi3Decomp,
+// whose functions stand in the same order; what BT2's code does agrees.
+StgGround_ExtendBoxDown = 0x0011C6E8; // type:func // guess
+StgGround_TestTri = 0x0011C768; // type:func // guess
+StgGround_Cb = 0x0011C888; // type:func // guess
+StgGround_Probe = 0x0011C948; // type:func // guess
+StgGround_UpdateFighter = 0x0011CA40; // type:func // guess
+StgCol_SetModeAll = 0x0011CB00; // type:func // guess
+StgCol_SetModeObjects = 0x0011CB08; // type:func // guess
+StgCol_QueryZone = 0x0011CB18; // type:func // guess
+StgCol_FirstBit = 0x0011CD00; // type:func // guess
+StgCol_SweepCb = 0x0011CD48; // type:func // guess
+StgCol_TraceSphere = 0x0011CE80; // type:func // guess
+StgCol_SplitStep = 0x0011D0E8; // type:func // guess
+StgCol_StepSphere = 0x0011D168; // type:func // guess
+StgCol_PushSphere = 0x0011D1C8; // type:func // guess
+StgCol_PushCb = 0x0011D298; // type:func // guess
+StgCol_MoveFighter = 0x0011D3A0; // type:func // guess
+StgCol_UpdateFighter = 0x0011D670; // type:func // guess
+StgCol_SegCb = 0x0011D978; // type:func // guess
+StgCol_CollectCb = 0x0011DA78; // type:func // guess
+StgCol_InitSegWork = 0x0011DB88; // type:func // guess
+StgCol_InitSphereWork = 0x0011DC20; // type:func // guess
+StgCol_GetZoneBox = 0x0011DCA8; // type:func // guess
+StgCol_ClipSegToZone = 0x0011DD88; // type:func // guess
+StgCol_TraceZone = 0x0011DF50; // type:func // guess
+StgCol_CollectZone = 0x0011E130; // type:func // guess
+StgCol_TraceSegment = 0x0011E1C8; // type:func // guess
+StgCol_GetHitPos = 0x0011E2D0; // type:func // guess
+StgCol_GetHit = 0x0011E310; // type:func // guess
+StgCol_CollectSphere = 0x0011E320; // type:func // guess
+StgShadow_AddTri = 0x0011E3B8; // type:func // guess
+StgShadow_Cb = 0x0011E4F8; // type:func // guess
+StgShadow_Collect = 0x0011E5B0; // type:func // guess
+// Counters of the segment trace; nothing reads them.
+gStgColMisses = 0x003876F0; // size:0x4 // guess
+gStgColVisits = 0x003876F4; // size:0x4 // guess
+// The collision mesh that is searched.
+gStgColMesh = 0x00387F28; // guess
+// 0: zones and objects, 1: unbroken objects.
+gStgColMode = 0x00387E88; // guess
+// The last result of the search along a line.
+gStgTraceHit = 0x003885A0; // guess
+// Working values of that search.
+gStgTraceWork = 0x003885F0; // guess

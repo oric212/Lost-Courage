@@ -1,0 +1,65 @@
+// Motions and poses of the models (src/battle/chara_pose.c), behind chara_model.c and with the same work pointer.
+// 0x25E2D0(kind), 0x25E5D8(): make and free the work of gCharaModels: fighters, other models, parts.
+CharaWork_Init = 0x0025E2D0; // type:func // guess
+CharaWork_Term = 0x0025E5D8; // type:func // guess
+// 0x25E638(chara, other), 0x25E7A0(chara, file): each key of a move: minus the part's place there, times the ratio of two
+// heights, plus the part's place here.
+CharaMotion_FitChara = 0x0025E638; // type:func // guess
+CharaMotion_Fit = 0x0025E7A0; // type:func // guess
+// 0x25E928, 0x25ED10: look for the keys around a time and calculate the place and the turn between them.
+MotionTrack_Get = 0x0025E928; // type:func // guess
+MotionTrack_GetTurn = 0x0025ED10; // type:func // guess
+CharaMotion_Unpack = 0x0025EF60; // type:func // guess
+CharaPose_Reset = 0x0025EFD0; // type:func // guess
+// 0x25F058(chara, time): keeps the place of the parts; CharaPose_Update leaves it by motion->blend.
+CharaMotion_StartBlend = 0x0025F058; // type:func // guess
+// 0x25F130(file, x, y, z), 0x25F210(file): change the keys of part 0.
+MotionFile_ClearMove = 0x0025F130; // type:func // guess
+MotionFile_MoveToStart = 0x0025F210; // type:func // guess
+CharaPose_Update = 0x0025F2A0; // type:func // guess
+// 0x25F5F8(chara): fills in the attack and the list of marks between the last and the present time.
+CharaMotion_UpdateMarks = 0x0025F5F8; // type:func // guess
+CharaMotion_Set = 0x0025F990; // type:func // guess
+CharaMotion_SetMix = 0x0025FA60; // type:func // guess
+CharaMotion_Borrow = 0x0025FAF0; // type:func // guess
+CharaMotion_UseMix = 0x0025FBA8; // type:func // guess
+CharaMotion_HasMark = 0x0025FBE8; // type:func // guess
+CharaMotion_GetMarkNodes = 0x0025FC20; // type:func // guess
+NodeMask_GetNode = 0x0025FC68; // type:func // guess
+CharaMotion_GetMark = 0x0025FD60; // type:func // guess
+CharaMotion_SetLoaded = 0x0025FE58; // type:func // guess
+CharaMotion_Play = 0x0025FED8; // type:func // guess
+CharaMotion_SetMode = 0x0025FFB0; // type:func // guess
+// 0x25FFB8(chara): time += speed; mode 1 stops at the end, mode 2 begins again.
+CharaMotion_Step = 0x0025FFB8; // type:func // guess
+// 0x260038(motion), 0x260068(chara): a byte for each of 49 motions, from file 0x3C29 of the battle: 1 clears the moves, 2
+// lets them begin at 0.
+SceneMotion_GetFlags = 0x00260038; // type:func // guess
+SceneMotion_FixAll = 0x00260068; // type:func // guess
+CharaMotion_SetSpeed = 0x00260100; // type:func // guess
+// 0x260108(body), 0x260620(chara), 0x2608E8(chara): body->sphere and body->oldSphere point to two spheres in turn.
+PoseBody_SwapSphere = 0x00260108; // type:func // guess
+PoseObb_Place = 0x00260138; // type:func // guess
+PoseSphere_SetPos = 0x00260248; // type:func // guess
+// 0x260260(chara, body): the sphere that src/battle/stg_col.c tests against the stage.
+PoseBody_PlaceSphere = 0x00260260; // type:func // guess
+PoseBody_PlaceShapes = 0x00260340; // type:func // guess
+PoseBody_PlaceDrawBox = 0x00260490; // type:func // guess
+PoseBody_Init = 0x002604A8; // type:func // guess
+// 0x2605A0(chara, kind): calls one of the three above.
+PoseBody_Place = 0x002605A0; // type:func // guess
+PoseChara_SwapSphere = 0x00260620; // type:func // guess
+CharaPose_MakeDrawBox = 0x00260638; // type:func // guess
+PoseChara_ResetSphere = 0x002608E8; // type:func // guess
+PoseChara_SetSpherePos = 0x00260910; // type:func // guess
+CharaPose_MakeTurn = 0x00260928; // type:func // guess
+// 0x260A50(chara): coord.mtx from pos, angle and scale, and its inverse.
+CharaPose_MakeMatrix = 0x00260A50; // type:func // guess
+CharaPose_SetMatrix = 0x00260B58; // type:func // guess
+// 0x260BA0(chara, angle): the turn of part 1.
+CharaPose_SetWaist = 0x00260BA0; // type:func // guess
+CharaPose_KeepRest = 0x00260BF8; // type:func // guess
+CharaPose_GetMove = 0x00260CB8; // type:func // guess
+// 0x260D48(chara): goes through the parts of the mesh and makes the matrix of each.
+CharaPose_MakeNodes = 0x00260D48; // type:func // guess
+SceneModel_UpdateAll = 0x00260F80; // type:func // guess

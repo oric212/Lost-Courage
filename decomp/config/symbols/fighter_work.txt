@@ -1,0 +1,48 @@
+// Angles, the fighters and their bits, and where they are put.
+Angle_Wrap = 0x002111E8; // type:func // guess
+// Angle_Wrap for each of three angles.
+Angle_Wrap3 = 0x00211220; // type:func // guess
+Fighter_GetNum = 0x00211270; // type:func // guess
+Fighter_Get = 0x00211288; // type:func // guess
+// The fighter that a half of the screen follows: the sides are exchanged while Fighter_SwapSides is in effect.
+Fighter_GetOfView = 0x002112A0; // type:func // guess
+Fighter_GetBody = 0x002112C8; // type:func // guess
+// The body of the last picture: body[1], or body[2] while bit 0x100 of word 1 is set.
+Fighter_GetOldBody = 0x002112D0; // type:func // guess
+Fighter_IsBit = 0x00211310; // type:func // guess
+// Was the bit set in the last picture; the counterpart of Fighter_IsBit.
+Fighter_WasBit = 0x00211328; // type:func // guess
+// Set now and not in the last picture.
+Fighter_IsBitNew = 0x00211360; // type:func // guess
+Fighter_SetBit = 0x002113C0; // type:func // guess
+// Only in mode 4, the training: notes that the player did what the current lesson asks for; isLessonDone when all of it is done.
+Fighter_NoteLesson = 0x00211418; // type:func // guess
+// word ^= bit.
+Fighter_FlipBit = 0x002115B0; // type:func // guess
+// Takes place and angles from the model into the body; behind each step that moves the model.
+Fighter_ReadPlace = 0x002115D0; // type:func // guess
+// The opposite: gives place and angles of the body to the model and makes its matrix.
+Fighter_WritePlace = 0x00211688; // type:func // guess
+// Keeps place, angles and centre in startPos, startDir, unk970; before a transformation, fusion or long attack.
+Fighter_SaveStart = 0x00211828; // type:func // guess
+// The same with values that are given.
+Fighter_SetStart = 0x00211898; // type:func // guess
+// Sets only the centre (unk970), which Fighter_PostUpdate gives to the body's sphere.
+Fighter_SetStartCenter = 0x002118F0; // type:func // guess
+// Lets unk910, the offset between the model's centre and its node 47, follow slowly.
+Fighter_UpdateLook = 0x00211908; // type:func // guess
+// Damage, health and ki of throws and rush attacks, dealt part by part at the marks of the motion.
+Fighter_DealPartDamage = 0x002119D0; // type:func // guess
+// Puts the fighter on a start place of the stage, when the battle is set up or begins again.
+Fighter_PutAtStart = 0x00211D80; // type:func // guess
+// Asks for a place of the technique's file (Tech_GetPlace): sets unkA50, unkA60 and bit 0x40 of word 7.
+Fighter_AskPlace = 0x00211F08; // type:func // guess
+// Carries out what Fighter_AskPlace asked for.
+Fighter_GoToAskedPlace = 0x00211FC8; // type:func // guess
+// At bit 0x400000 of word 9, set by the fusion: to Stage_GetStartAgain.
+Fighter_GoToStartAgain = 0x002120A8; // type:func // guess
+// At bit 0x1000000 of word 9, set by the states 4 and 5: to the stage's startAlone.
+Fighter_GoToStartAlone = 0x00212170; // type:func // guess
+// At bit 0x800000 of word 9, set at the end of the fusion: back to startPos.
+Fighter_GoBackToStart = 0x00212240; // type:func // guess
+gFighterSys = 0x00387930; // guess

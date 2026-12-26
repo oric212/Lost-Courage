@@ -1,0 +1,9 @@
+// Ultimate Battle, the experience after a battle ("mc_exp_namber_%d") and the characters' levels ("mc_lv_up_text"): it raises
+// the items by Items_AddExp. Called by Ultimate_Run.
+gUltimateExp = 0x0042A57C; // size:0x4 // guess
+UltimateExp_Init = 0x003F8160; // type:func // guess
+UltimateExp_Term = 0x003F8930; // type:func // guess
+UltimateExp_Draw = 0x003F89B0; // type:func // guess
+UltimateExp_Control = 0x003F8FB8; // type:func // guess
+UltimateExp_Step = 0x003F90B0; // type:func // guess
+UltimateExp_Run = 0x003F9170; // type:func // guess

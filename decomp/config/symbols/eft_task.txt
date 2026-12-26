@@ -1,0 +1,62 @@
+// The tasks of the effects. Named after what the functions do.
+// The first group (EftTask_InitRoot).
+gEftTaskRoot = 0x00387914; // size:0x4 // guess
+// Set before each task's update.
+gEftTaskCur = 0x00387918; // size:0x4 // guess
+// Updates the first group.
+EftTask_UpdateRoot = 0x001F2D18; // type:func // guess
+// Calls update of the class for each task of a group, and goes into the tasks' own groups.
+EftGroup_Update = 0x001F2D30; // type:func // guess
+// Calls the function 0xC of the class for each task; from BtlScene_PostUpdate.
+EftGroup_PostUpdate = 0x001F2DE0; // type:func // guess
+// Calls the function 0x10 of the class for each task, by kind of reset; from BtlScene_Reset.
+EftGroup_Reset = 0x001F2E60; // type:func // guess
+// Calls draw of the class for each task of a group.
+EftGroup_Draw = 0x001F2F90; // type:func // guess
+// Makes the first group.
+EftTask_InitRoot = 0x001F3018; // type:func // guess
+EftTask_MakeGroup = 0x001F3048; // type:func // guess
+// Makes a group for the task that is updated.
+EftTask_MakeCurGroup = 0x001F3070; // type:func // guess
+// Allocates a group with its tasks and their work.
+EftGroup_Create = 0x001F30A8; // type:func // guess
+// Frees the first group.
+EftTask_TermRoot = 0x001F3230; // type:func // guess
+// Frees the group that a task owns.
+EftTask_DeleteGroup = 0x001F3258; // type:func // guess
+// Ends all tasks of a group and frees it.
+EftGroup_Delete = 0x001F3288; // type:func // guess
+// Creates the first task of an empty group; BtlScene_Init makes the root task with it.
+EftGroup_AddFirst = 0x001F3308; // type:func // guess
+// Creates a task in front of all others of the group.
+EftGroup_AddFront = 0x001F3358; // type:func // guess
+EftTask_Add = 0x001F3398; // type:func // guess
+// EftTask_AddBehind for the task that is updated.
+EftTask_AddBehindCur = 0x001F33D8; // type:func // guess
+// Links a new task behind another one.
+EftTask_AddBehind = 0x001F3400; // type:func // guess
+// EftTask_AddBefore for the task that is updated.
+EftTask_AddBeforeCur = 0x001F34A0; // type:func // guess
+// Links a new task in front of another one.
+EftTask_AddBefore = 0x001F34C8; // type:func // guess
+// Clears a task and calls its class's init function.
+EftTask_Init = 0x001F3568; // type:func // guess
+// Frees all tasks of a group; the group stays.
+EftGroup_Clear = 0x001F35D8; // type:func // guess
+// Marks the task that is updated as ending.
+EftTask_EndCur = 0x001F3620; // type:func // guess
+EftTask_End = 0x001F3638; // type:func // guess
+// Frees the task that is updated.
+EftTask_FreeCur = 0x001F3648; // type:func // guess
+EftTask_Free = 0x001F3660; // type:func // guess
+// Adds bits to the task's hit; from EftHit_SetTaskFlag.
+EftTask_AddHit = 0x001F3710; // type:func // guess
+// Stores the position of the hit in the task.
+EftTask_SetHitPos = 0x001F3720; // type:func // guess
+// Adds 0x800, 0x1000 or 0x2000 to hit: which reset (side 0, side 1, blasts) frees the task.
+EftTask_SetResetKind = 0x001F3738; // type:func // guess
+// Returns the first group.
+EftTask_GetRoot = 0x001F3748; // type:func // guess
+// Returns the task that is updated.
+EftTask_GetCur = 0x001F3750; // type:func // guess
+EftTask_GetOwner = 0x001F3758; // type:func // guess

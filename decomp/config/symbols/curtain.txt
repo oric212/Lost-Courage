@@ -1,0 +1,12 @@
+// curtain.c, 0x284888 to 0x284F88: three colours over the screen; started by the loading screen and the battle's tasks.
+Curtain_StepColor = 0x00284888; // type:func // guess
+Curtain_DrawColor = 0x002848C0; // type:func // guess
+Curtain_Reset = 0x00284AC8; // type:func // guess
+Curtain_Init = 0x00284B18; // type:func // guess
+Curtain_Step = 0x00284B40; // type:func // guess
+Curtain_StepLast = 0x00284CD8; // type:func // guess
+Curtain_IsOn = 0x00284DE0; // type:func // guess
+Curtain_IsDone = 0x00284E08; // type:func // guess
+Curtain_Start = 0x00284E68; // type:func // guess
+// The curtains.
+gCurtains = 0x00388F30; // guess

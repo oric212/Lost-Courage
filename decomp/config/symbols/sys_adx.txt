@@ -1,0 +1,28 @@
+// Streamed sound (src/sys/adx.c): thin wrappers around the ADXT players that File_Init creates. The roles of the
+// players are inferred from who gets which buffer and volume option, and from BT3's player table.
+Adx_StopAll = 0x001012D0; // type:func
+Adx_BgmVolume = 0x001013B0; // type:func // guess
+Bgm_UpdateVolume = 0x00101408; // type:func // guess
+Bgm_Play = 0x00101438; // type:func // guess
+Bgm_FadeOut = 0x00101498; // type:func // guess
+Bgm_GetStat = 0x001014D0; // type:func // guess
+Map_SetVolume = 0x001014E8; // type:func // guess
+Map_Play = 0x00101508; // type:func // guess
+Map_Stop = 0x00101560; // type:func // guess
+Adx_VoiceVolume = 0x00101578; // type:func // guess
+AdxSe_Play = 0x00101608; // type:func // guess
+AdxSe_Stop = 0x00101700; // type:func // guess
+AdxSe_GetStat = 0x00101720; // type:func // guess
+Adx_PauseVoices = 0x00101740; // type:func // guess
+Adx_ResumeVoices = 0x00101798; // type:func // guess
+Voice_Play = 0x001017F0; // type:func // guess
+Voice_FadeOut = 0x00101890; // type:func // guess
+Voice_GetStat = 0x001018B8; // type:func // guess
+Voice_Stop = 0x001018D0; // type:func // guess
+Voice2_Play = 0x001018E8; // type:func // guess
+Voice2_FadeOut = 0x00101998; // type:func // guess
+Voice2_GetStat = 0x001019C0; // type:func // guess
+Voice2_Stop = 0x001019D8; // type:func // guess
+Adx_UpdateOutputMode = 0x001019F0; // type:func // guess
+// 0x387F2C: pointer to the options and save data; +0x10A4 mono, +0x10A8 / +0x10AC / +0x10B0 volumes 0..9 (9 = full).
+gSaveData = 0x00387F2C; // size:0x4 // guess

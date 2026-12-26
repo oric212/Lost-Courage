@@ -1,0 +1,4 @@
+// A value that goes to another one in a given time: 0x29BAC0 multiplies the seconds by 30 and divides the difference by the result.
+Timer_Stop = 0x0029BAB0; // type:func // guess
+Timer_Start = 0x0029BAC0; // type:func // guess
+Timer_Step = 0x0029BAF8; // type:func // guess

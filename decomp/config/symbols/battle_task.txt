@@ -1,0 +1,22 @@
+// Changing fighters and stage during a battle (src/battle/battle_task.c). Each task is stepped once per frame.
+Battle_GetCurrentMember = 0x00103168; // type:func
+BattleTask_ChangeFighter = 0x001031E0; // type:func // guess
+BattleTask_LoadItem = 0x00103488; // type:func // guess
+BattleTask_SwitchMember = 0x00103650; // type:func // guess
+BattleTask_LoadItemBoth = 0x001038F0; // type:func // guess
+BattleTask_ReloadFighter = 0x00103A90; // type:func // guess
+BattleTask_ChangeStage = 0x00103CB0; // type:func // guess
+BattleTask_ReloadStage = 0x00103F50; // type:func // guess
+Battle_ChangeStage = 0x001040E0; // type:func // guess
+Battle_ReloadStage = 0x00104150; // type:func // guess
+// 0x1041A0..0x104628(side), every frame: if the fighter asks for it (a bit of its word 0xC), start the task and clear it.
+Battle_CheckChangeFighter = 0x001041A0; // type:func // guess
+Battle_CheckSwitchMember = 0x001043A8; // type:func // guess
+Battle_CheckLoadItem = 0x00104570; // type:func // guess
+Battle_CheckReloadFighter = 0x00104628; // type:func // guess
+BattleTask_RestoreFighter = 0x00104790; // type:func // guess
+Battle_RestoreFighter = 0x001048F0; // type:func // guess
+BattleTask_LoadSounds = 0x00104990; // type:func // guess
+Battle_LoadSounds = 0x00104C10; // type:func // guess
+BattleTask_LoadAll = 0x00104CC0; // type:func // guess
+Battle_LoadAll = 0x00104E60; // type:func // guess

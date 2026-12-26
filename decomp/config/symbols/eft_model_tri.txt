@@ -1,0 +1,4 @@
+// One triangle as a packet; the same checks as PolyVtx_DrawTri and PolyVtx_IsOffScreen.
+ModelTri_Draw = 0x001EDD98; // type:func // guess
+ModelTri_Write = 0x001EE8B0; // type:func // guess
+ModelTri_IsOffScreen = 0x001EED70; // type:func // guess

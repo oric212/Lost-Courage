@@ -1,0 +1,11 @@
+// It draws the parts "mc_password_font_00" to "_31" from a text; two functions make the text from a character or numbers.
+PassView_Init = 0x00248068; // type:func
+PassView_Term = 0x00248150; // type:func
+PassView_Draw = 0x00248180; // type:func
+PassView_SetChara = 0x002484D8; // type:func // guess
+PassView_SetItem = 0x002485A8; // type:func // guess
+PassView_Open = 0x00248640; // type:func // guess
+// It plays the label "fr_out".
+PassView_Close = 0x00248690; // type:func
+PassView_Step = 0x002486E8; // type:func
+gPassView = 0x00387978;

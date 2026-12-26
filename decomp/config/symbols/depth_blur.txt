@@ -1,0 +1,8 @@
+// depth_blur.c, 0x27BE68 to 0x27C4C8: draws the depth through a palette into the picture's alpha and lays a half size copy over it.
+DepthBlur_DrawCopy = 0x0027BE68; // type:func // guess
+DepthBlur_MakePalette = 0x0027C1C8; // type:func // guess
+// Empty; nothing calls it.
+func_0027C2D8 = 0x0027C2D8; // type:func
+DepthBlur_Init = 0x0027C2E0; // type:func // guess
+DepthBlur_Draw = 0x0027C320; // type:func // guess
+DepthBlur_Set = 0x0027C3B0; // type:func // guess

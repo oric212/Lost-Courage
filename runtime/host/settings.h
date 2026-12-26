@@ -20,8 +20,8 @@ struct Settings {
     unsigned master_volume=100,music_volume=100,voice_volume=100,effects_volume=100; // Percent.
     bool hd_textures=false;         // The texture pack in data/textures (host/game_folders.h).
     unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16); 4 and more draw at twice the resolution.
-    bool widescreen=false;          // 16:9, drawn so by the game's C (../bt2-decomp, include/pc_settings.h).
-    bool light_blur=false;          // Fights: the background blurs a quarter as much (../bt2-decomp, src/gfx/depth_blur.c).
+    bool widescreen=false;          // 16:9, drawn so by the game's C (decomp/include/pc_settings.h).
+    bool light_blur=false;          // Fights: the background blurs a quarter as much (decomp/src/gfx/depth_blur.c).
     bool sixty_fps=false;           // 60 fps battles: pictures between the fight's frames (gs/gpu/in_between_frames.h).
     bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
@@ -31,7 +31,7 @@ struct Settings {
     unsigned fast_forward_button=GamepadState::Count;
     bool fast_forward_toggle=false;
     bool quick_start=false; // The game starts at its main menu with the save loaded, logos, films and title passed unseen (probe/quick_start.h).
-    bool struggle_buttons=true; // Two fighters struggle: Square in place of the sticks (../bt2-decomp, src/battle/fighter_land.c).
+    bool struggle_buttons=true; // Two fighters struggle: Square in place of the sticks (decomp/src/battle/fighter_land.c).
     // Port 2 connected: a second gamepad, or the keyboard when there is one gamepad, plays as player 2
     // (host/input_mapping.h, assignPlayers).
     bool second_controller=false;

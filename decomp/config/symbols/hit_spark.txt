@@ -1,0 +1,25 @@
+// The sparks where something hits (src/battle/hit_spark.c). Names from what the code does.
+HitSpark_Nop = 0x0019D848; // type:func // guess
+HitSpark_SetTex = 0x0019D850; // type:func // guess
+HitSpark_InitPart = 0x0019D880; // type:func // guess
+HitSpark_SetTracks = 0x0019DA58; // type:func // guess
+HitSpark_Emit = 0x0019E4E0; // type:func // guess
+HitSpark_EmitKeys = 0x0019ECF0; // type:func // guess
+HitSpark_Emit0 = 0x0019F2F0; // type:func // guess
+HitSpark_Emit1 = 0x0019F330; // type:func // guess
+HitSpark_Emit2 = 0x0019F370; // type:func // guess
+HitSpark_Emit3 = 0x0019F3B0; // type:func // guess
+HitSpark_EmitNear = 0x0019F3F0; // type:func // guess
+HitSpark_EmitMiddle = 0x0019F4A0; // type:func // guess
+HitSpark_EmitFar = 0x0019F550; // type:func // guess
+HitSpark_EmitByDist = 0x0019F600; // type:func // guess
+HitSpark_Load = 0x0019F688; // type:func // guess
+HitSpark_Unload = 0x0019F7F0; // type:func // guess
+HitSpark_Init = 0x0019F830; // type:func // guess
+HitSpark_Term = 0x0019F878; // type:func // guess
+HitSpark_Update = 0x0019F8B0; // type:func // guess
+HitSpark_Reset = 0x0019F8B8; // type:func // guess
+gHitSparkClass = 0x003422B8; // guess
+gHitSparkFiles = 0x003422D0; // guess
+gHitSpark = 0x003877F8; // guess
+gHitSparkBlink = 0x00387800; // guess

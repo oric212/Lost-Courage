@@ -1,0 +1,14 @@
+// The overlay's main function (Overlay_Main in boot.txt), 0x3B7FA8 to 0x3B84B8, and the archives that the menu keeps loaded.
+// Each archive is named after the mode that loads it (table in src/menu/overlay_main.c).
+gLogoFile = 0x00421388; // size:0x4 // guess
+gMenuFile = 0x0042138C; // size:0x4 // guess
+gTourFile = 0x00421390; // size:0x4 // guess
+gDuelFile = 0x00421394; // size:0x4 // guess
+gOptionFile = 0x00421398; // size:0x4 // guess
+gUltimateFile = 0x0042139C; // size:0x4 // guess
+gTrainingFile = 0x004213A0; // size:0x4 // guess
+gGuideFile = 0x004213A4; // size:0x4 // guess
+gDataFile = 0x004213A8; // size:0x4 // guess
+gStoryFile = 0x004213AC; // size:0x4 // guess
+// 0x3F8160 reads 0xB4 behind a pointer; splat takes it for an address.
+D_004300B4 = 0x004300B4; // ignore:true

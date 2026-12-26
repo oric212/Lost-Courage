@@ -1,0 +1,11 @@
+// The thing that a hit fighter drops: files 0x3DD9 + n (Dragon Balls) or 0x3DE5; the radar shows it.
+DropItem_FindTaker = 0x00242040; // type:func // guess
+DropItem_Lose = 0x00242188; // type:func // guess
+DropItem_Take = 0x00242218; // type:func // guess
+DropItem_Reset = 0x002422C8; // type:func // guess
+DropItem_Init = 0x00242300; // type:func // guess
+DropItem_Term = 0x002423C8; // type:func // guess
+DropItem_Update = 0x002423F8; // type:func // guess
+DropItem_Drop = 0x002425D8; // type:func // guess
+DropItem_GetPos = 0x00242828; // type:func // guess
+gDropWork = 0x0038793C; // guess

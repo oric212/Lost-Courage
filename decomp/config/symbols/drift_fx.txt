@@ -1,0 +1,14 @@
+// A picture drifting through the world; its set is never allocated, so the game does not use it.
+DriftFx_Create = 0x001C7548; // type:func // guess
+DriftSet_Init = 0x001C7570; // type:func // guess
+DriftSet_Term = 0x001C7578; // type:func // guess
+DriftSet_Update = 0x001C75A8; // type:func // guess
+DriftFx_Init = 0x001C75E8; // type:func // guess
+DriftFx_Term = 0x001C7650; // type:func // guess
+DriftFx_PostUpdate = 0x001C7658; // type:func // guess
+DriftFx_Reset = 0x001C7660; // type:func // guess
+DriftFx_Update = 0x001C7678; // type:func // guess
+DriftFx_Draw = 0x001C76F8; // type:func // guess
+gDriftSetClass = 0x003429C8; // guess
+gDriftFxClass = 0x003429E0; // guess
+gDriftSet = 0x003878A4; // guess

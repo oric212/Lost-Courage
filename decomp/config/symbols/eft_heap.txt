@@ -1,0 +1,16 @@
+// The memory of the effects. Named after what the functions do.
+gEftHeap = 0x0038790C; // size:0x4 // guess
+EftHeap_Init = 0x001EBDC8; // type:func // guess
+EftHeap_Term = 0x001EBE68; // type:func // guess
+EftHeap_GetTotal = 0x001EBFF0; // type:func // guess
+EftHeap_Divide = 0x001EC0D8; // type:func // guess
+EftHeap_SetBlock = 0x001EC248; // type:func // guess
+EftHeap_Align = 0x001EC260; // type:func // guess
+EftHeap_Alloc = 0x001EBEB8; // type:func // guess
+EftHeap_Free = 0x001EBF50; // type:func // guess
+EftHeap_Reset = 0x001EBF90; // type:func // guess
+EftHeap_SetCur = 0x001EBFC8; // type:func // guess
+EftHeap_GetCur = 0x001EBFD8; // type:func // guess
+func_001EBFE8 = 0x001EBFE8; // type:func
+// Set and never read.
+gEftHeapUnused = 0x00387910; // guess

@@ -1,0 +1,205 @@
+#include "common.h"
+#include "battle/battle_work.h"
+#include "battle/eft_root.h"
+#include "gfx/cloud.h"
+#include "gfx/eft_model.h"
+#include "gfx/poly.h"
+#include "gfx/tex_set.h"
+#include "sys/lib.h"
+#include "sys/math3d.h"
+#include "sys/vu0.h"
+
+/*
+ * A model of the stage that goes along with the camera while its texture drifts in one direction (guess: the clouds).
+ * It comes from parts 6 and 7 of the stage's file.
+ */
+
+#define RAND_FLOAT() ((f32)rand() / 2147483647.0f)
+
+#define TEX_BLOCK 0x2A20
+#define TEX_CLUT_BLOCK 0x2A00
+
+typedef struct {
+    s32 unk0[2];
+    TexSet tex;
+    EftModel model; /* 0x210 */
+    f32 dir[2];       /* 0x290 */
+    f32 s;            /* 0x298: how far the texture has moved */
+    f32 t;
+    f32 speed; /* 0x2A0 */
+    f32 range; /* 0x2A4 */
+    f32 unk2A8;
+    f32 angle; /* 0x2AC: degrees; below 0: any */
+    u8 isUsed; /* 0x2B0 */
+    u8 unk2B1[0xF];
+} CloudWork; /* 0x2C0 */
+
+typedef struct {
+    VuMtx mtx;
+    u8 unk40[0x1B0];
+    VuVec pos;
+} CloudCamera;
+
+void *EftHeap_Alloc(s32 heap, s32 size);
+void EftHeap_Free(s32 heap, void *ptr);
+s32 EftHeap_GetCur(void);
+s32 Stage_HasFlag10(void);
+u64 *VifList_Begin(void);
+void VifList_End(u64 *end);
+
+extern CloudCamera *gCamera;
+
+EftClass gCloudClass = { Cloud_Update, Cloud_Init, Cloud_Term, NULL, Cloud_Reset, Cloud_Stub };
+CloudWork *gCloud = NULL;
+
+void Cloud_SendTextures(s32 hasAlpha, s32 func);
+void Cloud_Load(void);
+
+void Cloud_Init(EftTask *task, void *param) {
+    gCloud = EftHeap_Alloc(EftHeap_GetCur(), sizeof(CloudWork));
+    memset(gCloud, 0, sizeof(CloudWork));
+    Cloud_Load();
+}
+
+void Cloud_Term(EftTask *task) {
+    EftHeap_Free(EftHeap_GetCur(), gCloud);
+    gCloud = NULL;
+}
+
+void Cloud_Update(EftTask *task) {
+    if (gBattle->flags & BATTLE_FLAG_100) {
+        return;
+    }
+    if (gBattle->flags & 0x2000) {
+        return;
+    }
+    if (gCloud->isUsed) {
+        gCloud->s += gCloud->dir[0] * gCloud->speed;
+        gCloud->t += gCloud->dir[1] * gCloud->speed;
+        if (gCloud->s > gCloud->range) {
+            gCloud->s -= gCloud->range;
+        } else if (gCloud->s < -gCloud->range) {
+            gCloud->s += gCloud->range;
+        }
+        if (gCloud->t > gCloud->range) {
+            gCloud->t -= gCloud->range;
+        } else if (gCloud->t < -gCloud->range) {
+            gCloud->t += gCloud->range;
+        }
+    }
+}
+
+void Cloud_Reset(EftTask *task) {
+    Cloud_Load();
+}
+
+void Cloud_Stub(EftTask *task) {
+}
+
+void Cloud_Draw(void) {
+    VuMtx mtx;
+    u64 *packet;
+
+    if (gCloud == NULL || (gBattle->flags & 0x2000)) {
+        return;
+    }
+    ViewClip_Init();
+    if (!gCloud->isUsed) {
+        return;
+    }
+    if (!StageEft_IsVisible()) {
+        return;
+    }
+    Cloud_SendTextures(1, 0);
+    packet = VifList_Begin();
+    packet[0] = 0x1000000000008003;
+    packet[1] = 0xE;
+    packet += 2;
+    packet[0] = 0x44;
+    packet[1] = 0x42;
+    packet += 2;
+    packet[0] = 0x50000;
+    packet[1] = 0x47;
+    packet += 2;
+    packet[0] = 0;
+    packet[1] = 8;
+    packet += 2;
+    VifList_End(packet);
+    sceVu0UnitMatrix(mtx);
+    if (Stage_HasFlag10()) {
+        mtx[3][0] = gCamera->pos[0];
+        mtx[3][1] = 0.0f;
+        mtx[3][2] = gCamera->pos[2];
+    } else {
+        mtx[3][0] = 0.0f;
+        mtx[3][1] = 0.0f;
+        mtx[3][2] = 0.0f;
+    }
+    EftModel_SetClamp(&gCloud->model, 1);
+    EftModel_SetRange(&gCloud->model, gCloud->range);
+    EftModel_SetScroll(&gCloud->model, gCloud->s, gCloud->t);
+    EftModel_SetMtx(&gCloud->model, mtx);
+    EftModel_Write(&gCloud->model, 1);
+}
+
+/* Puts the pictures one behind the other and writes their places into the registers. */
+void Cloud_SendTextures(s32 hasAlpha, s32 func) {
+    TexSet *set = &gCloud->tex;
+    s32 block = TEX_BLOCK;
+    s32 clut = TEX_CLUT_BLOCK;
+    s32 i;
+
+    for (i = 0; i < set->num; i++) {
+        set->entry[i].tex0 = (set->entry[i].tex0 & 0xFFF80003FFFFC000) | (u64)(u32)block | ((u64)hasAlpha << 34) | ((u64)func << 35) | ((u64)clut << 37);
+        TexEntry_Send(set->entry[i].image, block, clut);
+        block += set->entry[i].image->blocks;
+        clut += set->entry[i].image->clutBlocks;
+    }
+}
+
+void Cloud_Load(void) {
+    VuVec dir;
+    s32 value;
+    f32 degrees;
+    f32 angle;
+    u8 *data;
+    void *tex;
+    u32 *file;
+
+    if (gBattle->flags & 0x4000000000000000) {
+        file = (u32 *)((u8 *)gBattle->unk4 + 0x40);
+    } else {
+        file = gBattle->unk4;
+    }
+    if (file[7] == file[6] || file[8] == file[7]) {
+        gCloud->isUsed = 0;
+        return;
+    }
+    data = (u8 *)(file + (file[7] >> 2));
+    tex = file + (file[6] >> 2);
+    gCloud->isUsed = 1;
+    memcpy(&value, data, 4);
+    data += 4;
+    gCloud->range = value;
+    memcpy(&value, data, 4);
+    data += 4;
+    gCloud->unk2A8 = value;
+    memcpy(&value, data, 4);
+    data += 4;
+    gCloud->speed = value * 0.00001f * gCloud->range;
+    memcpy(&value, data, 4);
+    data += 4;
+    gCloud->angle = value;
+    degrees = gCloud->angle < 0.0f ? RAND_FLOAT() * 360.0f : gCloud->angle;
+    angle = Mathf_WrapAngle(degrees / 180.0f * 3.1415926f);
+    dir[0] = cosf(angle);
+    dir[1] = 0.0f;
+    dir[2] = sinf(angle);
+    dir[3] = 1.0f;
+    gCloud->dir[0] = dir[0];
+    gCloud->dir[1] = dir[2];
+    TexSet_Read(&gCloud->tex, tex);
+    EftModel_Init(&gCloud->model, data);
+    EftModel_SetTex(&gCloud->model, &gCloud->tex);
+    EftModel_SetClip(&gCloud->model, 1);
+}

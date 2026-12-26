@@ -1,0 +1,16 @@
+// ripple.c, 0x27F7B0 to 0x2806E0: draws a copy of the picture as a net whose points move at random; on where the stage has effect 9.
+Ripple_MakePalette = 0x0027F7B0; // type:func // guess
+Ripple_Reset = 0x0027F898; // type:func // guess
+Ripple_Init = 0x0027F968; // type:func // guess
+Ripple_Term = 0x0027F9E8; // type:func // guess
+Ripple_UpdatePalette = 0x0027FA28; // type:func // guess
+Ripple_Move = 0x0027FAC8; // type:func // guess
+Ripple_DrawDepth = 0x0027FCA8; // type:func // guess
+Ripple_DrawNet = 0x0027FD28; // type:func // guess
+Ripple_DrawHalf = 0x00280480; // type:func // guess
+Ripple_Draw = 0x00280500; // type:func // guess
+Ripple_SetSize = 0x002805A8; // type:func // guess
+Ripple_SetRange = 0x002805F0; // type:func // guess
+Ripple_SetColor = 0x00280638; // type:func // guess
+Ripple_SetSpeed = 0x00280698; // type:func // guess
+gRipple = 0x00387AF8; // size:0x4 // guess

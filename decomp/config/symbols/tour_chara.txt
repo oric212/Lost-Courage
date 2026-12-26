@@ -1,0 +1,26 @@
+// The choice of the characters for a tournament, 0x3C6408 to 0x3CB1D0 of the overlay. The clips of its movies are named
+// "mc_chara_entry", "mc_type_text_custom", "mc_select_color_on"; it fills TourWork.entrants.
+gTourChara = 0x00423114; // size:0x4 // guess
+TourChara_SetFaces = 0x003C6408; // type:func // guess
+// 0x3C64B8: builds the list again after the second memory card's save data was read.
+TourChara_SetList = 0x003C64B8; // type:func // guess
+TourChara_SetEntrants = 0x003C6670; // type:func // guess
+// 0x3C6770: loads the picture of the character under the cursor, as TeamSelect_Load.
+TourChara_Load = 0x003C6770; // type:func // guess
+TourChara_ChangeChara = 0x003C6928; // type:func // guess
+TourChara_SetForm = 0x003C6968; // type:func // guess
+// 0x3C6AA0, 0x3C6B98: voices by the tournament, at the start and when everybody is chosen.
+TourChara_Greet = 0x003C6AA0; // type:func // guess
+TourChara_SayOver = 0x003C6B98; // type:func // guess
+TourChara_Init = 0x003C6CC0; // type:func // guess
+TourChara_Term = 0x003C7A50; // type:func // guess
+TourChara_Draw = 0x003C7AE8; // type:func // guess
+// Empty; nothing calls it. The disassembler had it as the end of TourChara_Draw.
+func_003C8A40 = 0x003C8A40; // type:func
+TourChara_Step = 0x003C8A48; // type:func // guess
+TourChara_Leave = 0x003C8AA8; // type:func // guess
+TourChara_Control = 0x003C8AC8; // type:func // guess
+// 0x3CA360: runs CharaEdit_Run and ItemList_Run.
+TourChara_Edit = 0x003CA360; // type:func // guess
+TourChara_StepCard = 0x003CA688; // type:func // guess
+TourChara_Run = 0x003CABA8; // type:func // guess

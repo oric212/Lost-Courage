@@ -1,0 +1,14 @@
+// A ring at a fighter's body for half a second (src/battle/body_ring.c). Names from what the code does.
+BodyRing_TaskInit = 0x001A13B8; // type:func // guess
+BodyRing_TaskTerm = 0x001A1548; // type:func // guess
+BodyRing_TaskUpdate = 0x001A1588; // type:func // guess
+BodyRing_TaskReset = 0x001A1630; // type:func // guess
+BodyRing_TaskPostUpdate = 0x001A1648; // type:func // guess
+BodyRing_TaskDraw = 0x001A1650; // type:func // guess
+BodyRing_Init = 0x001A1658; // type:func // guess
+BodyRing_Term = 0x001A1700; // type:func // guess
+BodyRing_Update = 0x001A1730; // type:func // guess
+BodyRing_Start = 0x001A1748; // type:func // guess
+gBodyRingClass = 0x00342398; // guess
+gBodyRingTaskClass = 0x003423B0; // guess
+gBodyRing = 0x00387814; // guess

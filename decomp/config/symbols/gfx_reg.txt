@@ -1,0 +1,19 @@
+// gfx_reg.c, 0x2712B0 to 0x271F30: single settings of the graphics chip. The names say which register is written.
+GsReg_ShowBuffer = 0x002712B0; // type:func // guess
+GsReg_FlushTex = 0x00271370; // type:func // guess
+GsReg_SetFrame = 0x002713F8; // type:func // guess
+GsReg_SetClamp = 0x002714A0; // type:func // guess
+GsReg_SetScissor = 0x00271560; // type:func // guess
+GsReg_SetOffset = 0x00271610; // type:func // guess
+GsReg_SetZbuf = 0x002716B8; // type:func // guess
+GsReg_SetTex0 = 0x00271740; // type:func // guess
+GsReg_SetTex1 = 0x002717C0; // type:func // guess
+GsReg_SetFba = 0x00271840; // type:func // guess
+GsReg_SetColclamp = 0x002718C0; // type:func // guess
+GsReg_SetAlpha = 0x00271940; // type:func // guess
+// 0x2719E0(idx): six tables of 16 numbers of 4 bits; nothing calls it.
+GsReg_GetDither = 0x002719E0; // type:func // guess
+GsReg_FillRect = 0x00271A00; // type:func // guess
+GsReg_FillPicture = 0x00271B60; // type:func // guess
+GsReg_DrawVeil = 0x00271E08; // type:func // guess
+gDitherMtx = 0x00344A10; // guess

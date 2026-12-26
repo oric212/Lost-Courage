@@ -51,7 +51,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
 - **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
 - **Always on, no settings:** low input lag, fast loading (not online) and edge smoothing. Setting `BT2_LOW_INPUT_LAG`, `BT2_FAST_LOADING` or `BT2_EDGE_FILTER` to 0 turns them off for comparisons.
-- **In the game's own C** (`#ifdef BT2_PC` in bt2-decomp), told by the few numbers of `include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
+- **In the game's own C** (`#ifdef BT2_PC` in `decomp/`), told by the few numbers of `decomp/include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
 
 | Extra | Where in the C |
 | --- | --- |
@@ -100,7 +100,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Game time.** The slots count the calls between C functions; loops in C are not counted.
 - **Prototypes that disagree.** Three needed another C for the PC (`SceneModel_SetDrawA8`, `SpriteMtx_SetPos`, `StageFx_AddB`); the rest are harmless on the PC.
 - **Hardware.** 14 functions wait for or write to the PS2's hardware and stay recompiled: `game/files.txt` names them.
-- **Values that the C leaves unset** (bt2-decomp's `docs/original_bugs.md`) need a value on the PC.
+- **Values that the C leaves unset** (`decomp/docs/original_bugs.md`) need a value on the PC.
 - **Two test tools** (`BT2_RERUN_CHECK`, `BT2_RUN_AHEAD_MEASURE`) watch the game's memory in a way that excludes the PS2's addresses and do not run with the C.
 
 ## Speed (2026-12-25)

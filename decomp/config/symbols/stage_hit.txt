@@ -1,0 +1,41 @@
+// The second half of the ground's effects (stage_fx.c); named after what the functions do.
+// 0x1D8AE8: clouds of listB along ten pairs of the fighter's nodes, in the direction given.
+StageFx_AddLimbClouds = 0x001D8AE8; // type:func // guess
+// 0x1D9040: two parts of listC and two of listB at a place, like StageFx_AddWake.
+StageFx_AddWakeAt = 0x001D9040; // type:func // guess
+// 0x1D9B10: two and four parts of listE, the four in a colour of gStageFxColorTo and gStageFxColorFrom.
+StageFx_AddColorClouds = 0x001D9B10; // type:func // guess
+// 0x1DA1B0: calls Mtx_ProjectPoint with its parameters by value.
+StageFx_ProjectPoint = 0x001DA1B0; // type:func // guess
+// 0x1DA240: compares a place on the screen with one of five borders.
+StageFx_IsOnScreen = 0x001DA240; // type:func // guess
+// 0x1DA3E8: a matrix whose third axis is a direction, leaned to the camera, with a place.
+StageFx_MakeLeanMtx = 0x001DA3E8; // type:func // guess
+// 0x1DA640: calls Vec3_Length with its parameter by value.
+StageFx_GetLength = 0x001DA640; // type:func // guess
+// 0x1DA670: the quaternion between two directions: their cross product and half the root of 2 (1 + dot).
+StageFx_MakeQuat = 0x001DA670; // type:func // guess
+// 0x1DA788: the matrix of a quaternion.
+StageFx_QuatToMtx = 0x001DA788; // type:func // guess
+// 0x1DA8B8: like StageFx_MakeLeanMtx, but with the camera's second axis and without a place.
+StageFx_MakeUpMtx = 0x001DA8B8; // type:func // guess
+// 0x1DAA60: a sprite packet of four corners around a place, facing the camera.
+StageFx_DrawSprite = 0x001DAA60; // type:func // guess
+// 0x1DAF18: a packet of four corners turned by a matrix.
+StageFx_DrawTurned = 0x001DAF18; // type:func // guess
+// 0x1DB4B8: like StageFx_DrawSprite, four fifths of the height above the place.
+StageFx_DrawStanding = 0x001DB4B8; // type:func // guess
+// 0x1DB940: sets StageFx.isShown when any list has parts, and the tex0 of the pictures.
+StageFx_SendTex = 0x001DB940; // type:func // guess
+// 0x1DBAE0: a flag for each colour that the lists A and E use.
+StageFx_MarkUsedTex = 0x001DBAE0; // type:func // guess
+// 0x1DBB68: the partition step of StageFx_SortE, by StageFxE.depth.
+StageFx_SplitE = 0x001DBB68; // type:func // guess
+// 0x1DBC10: quicksort, calls itself.
+StageFx_SortE = 0x001DBC10; // type:func // guess
+// 0x1DBC80: root of the dot product of an axis and a difference; its result is stored in StageFxE.depth.
+StageFx_GetDepth = 0x001DBC80; // type:func // guess
+// 0x1DBCB8: fills StageFxE.depth and sorts the used parts by it.
+StageFx_SortListE = 0x001DBCB8; // type:func // guess
+// 0x1DBDF8: clears all lists and their counts.
+StageFx_ClearLists = 0x001DBDF8; // type:func // guess

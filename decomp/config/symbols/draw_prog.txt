@@ -1,0 +1,41 @@
+// Packets for the programs of the second vector unit (0x33B680 to 0x33F350), 0x29E318 to 0x29F080. Which program draws what: see the callers
+// (chara_draw.c, chara_shadow.c, stage_draw.c, stage_item.c).
+DrawProg_CallStage = 0x0029E318; // type:func // guess
+DrawProg_BeginStage = 0x0029E3C8; // type:func // guess
+DrawProg_CallChara = 0x0029E460; // type:func // guess
+DrawProg_BeginChara = 0x0029E4E0; // type:func // guess
+DrawProg_CallLayer = 0x0029E558; // type:func // guess
+DrawProg_BeginLayer = 0x0029E5D8; // type:func // guess
+DrawProg_CallFlat = 0x0029E650; // type:func // guess
+DrawProg_BeginFlat = 0x0029E6D0; // type:func // guess
+DrawProg_CallStill = 0x0029E770; // type:func // guess
+DrawProg_BeginStill = 0x0029E7E8; // type:func // guess
+DrawProg_CallPlaced = 0x0029E898; // type:func // guess
+DrawProg_BeginPlaced = 0x0029E938; // type:func // guess
+MovePart_SetTex = 0x0029E9F0; // type:func // guess
+MovePart_Pose = 0x0029EA78; // type:func // guess
+MovePart_Draw = 0x0029ED88; // type:func // guess
+DrawProg_CallMoving = 0x0029EE10; // type:func // guess
+DrawProg_BeginMoving = 0x0029EE90; // type:func // guess
+DrawProg_CallShadow = 0x0029EF08; // type:func // guess
+DrawProg_BeginShadow = 0x0029EF80; // type:func // guess
+// Program of the vector unit with the packet that loads it: fighters.
+gProgFighter = 0x0033B680; // guess
+// Program of the vector unit with the packet that loads it: a second picture over a part of a fighter.
+gProgOver = 0x0033BA80; // guess
+// Program of the vector unit with the packet that loads it: parts in one colour.
+gProgPlainA = 0x0033BE70; // guess
+// Program of the vector unit with the packet that loads it: parts in one colour, the other way.
+gProgPlainB = 0x0033C190; // guess
+// Program of the vector unit with the packet that loads it: models of the stage that do not move.
+gProgStill = 0x0033C4C0; // guess
+// Program of the vector unit with the packet that loads it: the same with a matrix for each.
+gProgStillMtx = 0x0033D150; // guess
+// Program of the vector unit with the packet that loads it: the shadows of the fighters.
+gProgShadow = 0x0033DED0; // guess
+// Program of the vector unit with the packet that loads it: the stage.
+gProgStage = 0x0033ED00; // guess
+// Program of the vector unit with the packet that loads it: the parts of a model that moves.
+gProgMoving = 0x0033F050; // guess
+// End of the last program.
+gProgEnd = 0x0033F350; // guess

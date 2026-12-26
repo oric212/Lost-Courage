@@ -1,0 +1,15 @@
+# The attack kinds
+
+What is known of `gShotKind`'s classes and what comes next. Finished files are listed in [text_map.md](text_map.md). All names are guesses.
+
+## How a kind is built
+
+- Two classes of 0x18 bytes follow each other in `.data`: the slot's (loads the pictures) and the shot's (one attack in flight). Their order is update, init, term, post-update, reset, draw. `shot.c` lists the classes of all 375 kinds; several kinds share a pair.
+- The code of a kind stands together: entering the hit, showing the pictures, the shot's six functions, the slot's four, then its own helpers. Helpers behind the slot's functions belong to the kind that calls them.
+- The shot's work begins with its flags, the points of the fighter, speed and size, then eight vectors (direction, held, from, hand, path, position, last position, movement), the slot, the pictures (`ShotFx`, 0x7AC bytes) and the points they follow (`ShotNodes`, 0x250 bytes). The kind's own fields come after that. A kind with its own camera has 0x10 bytes more in front.
+- Events of the fighter's motion drive it, read by the task of `shot_event.c` and tested with `Shot_TestBits`: 2 hold, 4 fire, 8 end, 0x40 hand, 0x80 stop; 0x10 and 0x20 differ from kind to kind.
+- Flags 1, 2 and 4 are over, free and ended in every kind; the others are the kind's own.
+
+## What is left
+
+Every pair of classes up to 0x341DB0 has its C. From there on the classes belong to other effects: the streaks of fast movement (`eft_streak.c`), then the aura.

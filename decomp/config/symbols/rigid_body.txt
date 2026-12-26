@@ -1,0 +1,30 @@
+// rigid_body.c, 0x295F80 to 0x297348: bodies with mass. Forces and torques are collected (0xB0, 0xC0) and used once in
+// each step; body_sim.c calls all of it.
+RigidVec_ScaleNeg = 0x00295F80; // type:func // guess
+// 0x295FB0(out, spin, torque, inertia): Euler's equations.
+RigidVec_GetSpinChange = 0x00295FB0; // type:func // guess
+RigidMtx_SetCross = 0x00296060; // type:func // guess
+RigidMtx_Mul = 0x002960B0; // type:func // guess
+RigidMtx_Add = 0x00296268; // type:func // guess
+RigidVec_ToBody = 0x00296300; // type:func // guess
+RigidVec_ToScene = 0x00296398; // type:func // guess
+RigidMtx_Straighten = 0x00296430; // type:func // guess
+func_00296518 = 0x00296518; // type:func
+RigidBody_AddForce = 0x00296520; // type:func // guess
+RigidBody_UseForces = 0x002965D8; // type:func // guess
+RigidBody_GetMtx = 0x00296768; // type:func // guess
+// 0x2967F8(body): a force of 9.8 times the mass along y.
+RigidBody_AddGravity = 0x002967F8; // type:func // guess
+RigidBody_Slow = 0x00296838; // type:func // guess
+RigidBody_UpdateCenter = 0x002968A0; // type:func // guess
+RigidBody_AddContact = 0x00296910; // type:func // guess
+func_00296C08 = 0x00296C08; // type:func
+RigidBody_Step = 0x00296C10; // type:func // guess
+RigidBody_SetPlace = 0x00296D18; // type:func // guess
+RigidBody_Reset = 0x00296DE8; // type:func // guess
+RigidBody_KeepPlace = 0x00296E00; // type:func // guess
+RigidBody_Throw = 0x00296E50; // type:func // guess
+RigidBody_Rest = 0x00296F70; // type:func // guess
+RigidBody_UpdateSphere = 0x002971E8; // type:func // guess
+// 0x297228(body, contacts, radius, density): the inertia is 2/5 m r^2, that of a sphere, times 20.
+RigidBody_InitSphere = 0x00297228; // type:func // guess

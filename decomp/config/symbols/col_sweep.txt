@@ -1,0 +1,10 @@
+// col_sweep.c, 0x292750 to 0x293BE0: a moving sphere, a segment, a ray, a line, and what they hit.
+ColLine2_Cross = 0x00292750; // type:func // guess
+// 0x2927E8(sweep, tri, point, time): first the face, then the three corners, then the three edges.
+ColSweep_VsTri = 0x002927E8; // type:func // guess
+// 0x292E88(seg, tri, point, time): the products of edges and direction of the usual test (Moeller, Trumbore).
+ColSeg_VsTri = 0x00292E88; // type:func // guess
+// 0x2930D0(sphere, obb, normal, point, depth): effect_hit.c calls it with a sphere and a part's obb.
+ColSphere_VsObb = 0x002930D0; // type:func // guess
+ColSphere_VsRay = 0x00293868; // type:func // guess
+ColSphere_VsLine = 0x002939B0; // type:func // guess

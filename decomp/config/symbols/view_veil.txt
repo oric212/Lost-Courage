@@ -1,0 +1,8 @@
+// Drawn over each side's view with the strength of Side_GetBlindRate; created by the list in eft_sets.c. Named after what the functions do.
+ViewVeil_Init = 0x001DF458; // type:func // guess
+ViewVeil_Update = 0x001DF4A8; // type:func // guess
+ViewVeil_Draw = 0x001DF550; // type:func // guess
+ViewVeil_Term = 0x001DF5D0; // type:func // guess
+ViewVeil_DrawSide = 0x001DF600; // type:func // guess
+gViewVeilClass = 0x00343240; // guess
+gViewVeil = 0x003878E0; // size:0x4 // guess

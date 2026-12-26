@@ -1,0 +1,44 @@
+// Parts of the battle display behind the bars (src/battle/hud_parts.c).
+// The five energy bars, their lights and the power that fills them again.
+HudKi_Update = 0x0010E268; // type:func // guess
+// The number of blast stocks, its bar and four signs beside it.
+HudBlast_Draw = 0x0010EA90; // type:func // guess
+HudBlast_SetNumber = 0x0010EBF0; // type:func // guess
+HudBlast_SetBar = 0x0010ED48; // type:func // guess
+HudBlast_Update = 0x0010EEA0; // type:func // guess
+// Moves the display in or out by 64 lines a frame.
+HudState_Slide = 0x0010F220; // type:func // guess
+// Counts and marks which of the four signs are to be seen.
+HudState_GetSigns = 0x0010F2A8; // type:func // guess
+// Pulses while less than one bar of health is left.
+HudState_WarnHealth = 0x0010F3F0; // type:func // guess
+// Shakes the display when the fighter is hit, by the damage.
+HudShake_Hit = 0x0010F570; // type:func // guess
+// Nine flickering pictures over the frame and a blue light.
+HudFrame_SetFlames = 0x0010F630; // type:func // guess
+HudFrame_Draw = 0x0010FAC0; // type:func // guess
+// The frame, the places of the four signs, the red light of low health.
+HudFrame_Update = 0x0010FBA0; // type:func // guess
+// The picture in the fighter's own data.
+HudPortrait_Draw = 0x0010FF18; // type:func // guess
+HudPortrait_Update = 0x0010FFA8; // type:func // guess
+// The part for teams of two or more; it leaves the screen when one fighter is left.
+HudTeam_Slide = 0x00110108; // type:func // guess
+HudTeam_Draw = 0x00110258; // type:func // guess
+HudTeam_Update = 0x001102B0; // type:func // guess
+HudFace_Draw = 0x001103F0; // type:func // guess
+HudFace_Update = 0x00110488; // type:func // guess
+HudSign_Draw = 0x00110570; // type:func // guess
+HudSign_SetBar = 0x001106D8; // type:func // guess
+// Two small bars; a light when the second one is full.
+HudSign_Update = 0x00110898; // type:func // guess
+HudArrow_Draw = 0x00110AD8; // type:func // guess
+// Two moving arrows, only with three or more fighters.
+HudArrow_Update = 0x00110B30; // type:func // guess
+HudState_Update = 0x00110CA0; // type:func // guess
+// All parts of both sides; they come in from the edges of the screen.
+HudParts_Update = 0x00110D20; // type:func // guess
+HudParts_Draw = 0x00111008; // type:func // guess
+HudParts_Run = 0x00111138; // type:func // guess
+// Two pictures of the archive for mode 6, the second one pulses.
+HudPause_Draw = 0x00111170; // type:func // guess

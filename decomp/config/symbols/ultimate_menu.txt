@@ -1,0 +1,12 @@
+// Ultimate Battle, its first menu: begin a course or look at the best scores ("mc_menutext_start", "mc_menutext_continue"),
+// and the pages of an explanation ("fr_details"). The first screen of the mode; called by Ultimate_Run (0x3F9300).
+gUltimateMenu = 0x0042A580; // size:0x4 // guess
+UltimateMenu_Init = 0x003F9608; // type:func // guess
+UltimateMenu_Term = 0x003F9B10; // type:func // guess
+UltimateMenu_Draw = 0x003F9B80; // type:func // guess
+// Empty, behind UltimateMenu_Draw.
+func_003F9F30 = 0x003F9F30; // type:func
+UltimateMenu_Talk = 0x003F9F38; // type:func // guess
+UltimateMenu_Control = 0x003FA268; // type:func // guess
+UltimateMenu_Step = 0x003FA430; // type:func // guess
+UltimateMenu_Run = 0x003FA4E8; // type:func // guess

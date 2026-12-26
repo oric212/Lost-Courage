@@ -1525,7 +1525,7 @@ int main(int argc, char** argv) {
                 title_start(rdram, ctx, base);
             });
         }
-        live_settings::toGame(runtime.memory()); // What the game's own C reads (../bt2-decomp, include/pc_settings.h).
+        live_settings::toGame(runtime.memory()); // What the game's own C reads (decomp/include/pc_settings.h).
         // BT2_START_BATTLE / BT2_START_SCREEN / BT2_START_EPISODE: a CPU-against-CPU battle, a screen or a
         // story episode without input, for tool runs (game_starter.h).
         {

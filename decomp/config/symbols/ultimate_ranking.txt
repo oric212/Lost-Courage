@@ -1,0 +1,10 @@
+// Ultimate Battle, the best scores: five courses at a time, one list for each level ("mc_level_sel"), with the sum of all
+// ("mc_dummy_text_totalsen"). Reads the records that UltimateResult_Step writes; called by Ultimate_Run (0x3F9300).
+gUltimateRanking = 0x0042A584; // size:0x4 // guess
+UltimateRanking_SetFaces = 0x003FA6B0; // type:func // guess
+UltimateRanking_Init = 0x003FA8F0; // type:func // guess
+UltimateRanking_Term = 0x003FACA8; // type:func // guess
+UltimateRanking_Step = 0x003FAD28; // type:func // guess
+UltimateRanking_Draw = 0x003FAD88; // type:func // guess
+UltimateRanking_Control = 0x003FB2D0; // type:func // guess
+UltimateRanking_Run = 0x003FB470; // type:func // guess

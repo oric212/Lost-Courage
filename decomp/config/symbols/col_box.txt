@@ -1,0 +1,12 @@
+// col_box.c, 0x28CEE8 to 0x28D260: boxes of two corners, { min[3], max[3] }.
+// 0x28CEE8(box): min = 1e10, max = -1e10.
+ColBox_Clear = 0x0028CEE8; // type:func // guess
+ColBox_Set = 0x0028CF10; // type:func // guess
+// 0x28CF78(box, point): like 0x28D010, and writes point[3] = 1.
+ColBox_AddPointW1 = 0x0028CF78; // type:func // guess
+ColBox_AddPoint = 0x0028D010; // type:func // guess
+ColBox_GetCenter = 0x0028D0A0; // type:func // guess
+ColBox_GetHalf = 0x0028D0F8; // type:func // guess
+ColBox_GetSize = 0x0028D150; // type:func // guess
+ColBox_IsValid = 0x0028D190; // type:func // guess
+ColBox_HasPoint = 0x0028D1E8; // type:func // guess

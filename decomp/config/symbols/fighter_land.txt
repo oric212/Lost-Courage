@@ -1,0 +1,71 @@
+// The states 0x22 to 0x2C, 0xD9 and 0xE0 to 0xE4 of a fighter: getting up, landing, blasts that meet (guess).
+// States 0x22 to 0x25, begins: chosen by the buttons while it lies: on the spot, to a side, forward.
+FighterGetUp_Begin = 0x0022F0D0; // type:func // guess
+// States 0x22 to 0x25, each picture: chosen by the buttons while it lies: on the spot, to a side, forward.
+FighterGetUp_Update = 0x0022F280; // type:func // guess
+// States 0x22 to 0x25, the state that follows, or -1: chosen by the buttons while it lies: on the spot, to a side,
+// forward.
+FighterGetUp_GetNext = 0x0022F320; // type:func // guess
+// States 0x22 to 0x25, ends: chosen by the buttons while it lies: on the spot, to a side, forward.
+FighterGetUp_End = 0x0022F420; // type:func // guess
+// State 0x26, begins: the way out of 0x21, 0x95, 0xAB while in the air; ends the fall.
+FighterAirRecover_Begin = 0x0022F428; // type:func // guess
+// State 0x26, each picture: the way out of 0x21, 0x95, 0xAB while in the air; ends the fall.
+FighterAirRecover_Update = 0x0022F4F8; // type:func // guess
+// State 0x26, the state that follows, or -1: the way out of 0x21, 0x95, 0xAB while in the air; ends the fall.
+FighterAirRecover_GetNext = 0x0022F5A8; // type:func // guess
+// State 0x26, ends: the way out of 0x21, 0x95, 0xAB while in the air; ends the fall.
+FighterAirRecover_End = 0x0022F690; // type:func // guess
+// States 0x27 to 0x2C, begins: a held button when it meets the ground or a wall, in place of 0xA7 to 0xA9; some go on
+// with a dash.
+FighterBreakfall_Begin = 0x0022F6B0; // type:func // guess
+// States 0x27 to 0x2C, each picture: a held button when it meets the ground or a wall, in place of 0xA7 to 0xA9; some
+// go on with a dash.
+FighterBreakfall_Update = 0x0022F850; // type:func // guess
+// States 0x27 to 0x2C, the state that follows, or -1: a held button when it meets the ground or a wall, in place of
+// 0xA7 to 0xA9; some go on with a dash.
+FighterBreakfall_GetNext = 0x0022F900; // type:func // guess
+// States 0x27 to 0x2C, ends: a held button when it meets the ground or a wall, in place of 0xA7 to 0xA9; some go on
+// with a dash.
+FighterBreakfall_End = 0x0022F9F0; // type:func // guess
+// State 0xD9, begins: vanishes and comes back high up, across the stage from the other one; nothing seen asks for it.
+FighterWarpAway_Begin = 0x0022FA10; // type:func // guess
+// State 0xD9, each picture: vanishes and comes back high up, across the stage from the other one; nothing seen asks
+// for it.
+FighterWarpAway_Update = 0x0022FA88; // type:func // guess
+// State 0xD9, the state that follows, or -1: vanishes and comes back high up, across the stage from the other one;
+// nothing seen asks for it.
+FighterWarpAway_GetNext = 0x0022FEA0; // type:func // guess
+// State 0xD9, ends: vanishes and comes back high up, across the stage from the other one; nothing seen asks for it.
+FighterWarpAway_End = 0x0022FF10; // type:func // guess
+// States 0xE0 to 0xE2, begins: the states that struggle_scene.c takes as its two beams; the sticks give the strength.
+FighterBeamStruggle_Begin = 0x0022FF18; // type:func // guess
+// States 0xE0 to 0xE2, each picture: the states that struggle_scene.c takes as its two beams; the sticks give the
+// strength.
+FighterBeamStruggle_Update = 0x0022FFC8; // type:func // guess
+// States 0xE0 to 0xE2, the state that follows, or -1: the states that struggle_scene.c takes as its two beams; the
+// sticks give the strength.
+FighterBeamStruggle_GetNext = 0x002303F0; // type:func // guess
+// States 0xE0 to 0xE2, ends: the states that struggle_scene.c takes as its two beams; the sticks give the strength.
+FighterBeamStruggle_End = 0x00230488; // type:func // guess
+// State 0xE3, begins: bit 0x1000 of word 7, which struggle_scene.c gives the loser of the beams.
+FighterBeamLoss_Begin = 0x002304A8; // type:func // guess
+// State 0xE3, each picture: bit 0x1000 of word 7, which struggle_scene.c gives the loser of the beams.
+FighterBeamLoss_Update = 0x002304C0; // type:func // guess
+// State 0xE3, the state that follows, or -1: bit 0x1000 of word 7, which struggle_scene.c gives the loser of the
+// beams.
+FighterBeamLoss_GetNext = 0x002305F0; // type:func // guess
+// State 0xE3, ends: bit 0x1000 of word 7, which struggle_scene.c gives the loser of the beams.
+FighterBeamLoss_End = 0x002306F0; // type:func // guess
+// State 0xE4, begins: two rushes meet (FighterHit, bit 0x4000 of word 7); presses are counted, struggle_scene.c picks
+// the winner.
+FighterRushClash_Begin = 0x002306F8; // type:func // guess
+// State 0xE4, each picture: two rushes meet (FighterHit, bit 0x4000 of word 7); presses are counted, struggle_scene.c
+// picks the winner.
+FighterRushClash_Update = 0x00230768; // type:func // guess
+// State 0xE4, the state that follows, or -1: two rushes meet (FighterHit, bit 0x4000 of word 7); presses are counted,
+// struggle_scene.c picks the winner.
+FighterRushClash_GetNext = 0x00230AC0; // type:func // guess
+// State 0xE4, ends: two rushes meet (FighterHit, bit 0x4000 of word 7); presses are counted, struggle_scene.c picks
+// the winner.
+FighterRushClash_End = 0x00230BA8; // type:func // guess

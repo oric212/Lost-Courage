@@ -1,0 +1,9 @@
+// depth_draw.c, 0x2813F0 to 0x281CA0: rectangles over the whole screen; no $gp variable.
+// 0x281408: writes the corners for UV and XYZ2 (0x700, 0x720 are the offsets of the drawing area)
+QuadVtx_SetColor = 0x002813F0; // type:func // guess
+QuadVtx_Set = 0x00281408; // type:func // guess
+// 0x2814D0: texture = depth buffer (block 0x1C00) as 8 bit picture (PSMT8H) with a palette
+DepthDraw_Palette = 0x002814D0; // type:func // guess
+// 0x281758, 0x281A38: never called
+DepthDraw_CopyBack = 0x00281758; // type:func // guess
+DepthDraw_Clear = 0x00281A38; // type:func // guess

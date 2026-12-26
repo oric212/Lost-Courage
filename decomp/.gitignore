@@ -1,0 +1,17 @@
+# The user's own game files and everything made from them: never committed.
+/disc/
+/asm/
+/assets/
+/build/
+*.iso
+SLUS_214.41
+SLUS_214.41.rom
+DBZP.BIN
+
+# Downloaded compiler and assembler (scripts/setup_tools.py), generated build files.
+/toolchain/
+/build.ninja
+.ninja_*
+.splache
+*.o
+__pycache__/

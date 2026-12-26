@@ -1,0 +1,9 @@
+// col_obb_test.c, 0x28DB98 to 0x292750: two boxes that are turned.
+ColObb_LengthSq = 0x0028DB98; // type:func // guess
+// 0x28DBB8(a, b, range): whether two numbers differ by no more than `range`.
+ColObb_IsNear = 0x0028DBB8; // type:func // guess
+ColLine_GetNearestTimes = 0x0028DBD8; // type:func // guess
+// 0x28DD28(a, b): the test of 15 separating axes; effect_hit.c calls it.
+ColObb_VsObb = 0x0028DD28; // type:func // guess
+// 0x28E330: the same axes, then a normal, a point and the depth. No caller found.
+ColObb_GetContact = 0x0028E330; // type:func // guess

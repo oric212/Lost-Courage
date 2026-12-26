@@ -1,0 +1,16 @@
+// Smoke that rises from places of a stage. The names are ours, after what the code does.
+Smoke_Create = 0x001437A8; // type:func // guess
+Smoke_Stop = 0x001437D0; // type:func // guess
+Smoke_GetPos = 0x00143820; // type:func // guess
+Smoke_SetPos = 0x00143868; // type:func // guess
+SmokeSet_Init = 0x001438C8; // type:func // guess
+SmokeSet_Term = 0x00143AD8; // type:func // guess
+SmokeSet_LoadTexture = 0x00143B08; // type:func // guess
+Smoke_TaskInit = 0x00143B48; // type:func // guess
+Smoke_TaskTerm = 0x00143C28; // type:func // guess
+Smoke_TaskStub = 0x00143C30; // type:func // guess
+Smoke_TaskUpdate = 0x00143C38; // type:func // guess
+Smoke_TaskDraw = 0x00143E90; // type:func // guess
+gSmokeSetClass = 0x00340188; // size:0x18 // guess
+gSmokeClass = 0x003401A0; // size:0x18 // guess
+gSmoke = 0x00387744; // size:0x4 // guess

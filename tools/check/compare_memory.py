@@ -16,7 +16,7 @@ def main():
     p.add_argument("runs", nargs=2, metavar="name")
     p.add_argument("--range", default="0-1FF0000", help="hexadecimal, the end not included")
     p.add_argument("--show", type=int, default=40)
-    p.add_argument("--decomp", type=Path, default=ROOT.parent / "bt2-decomp")
+    p.add_argument("--decomp", type=Path, default=ROOT / "decomp")
     a = p.parse_args()
     x, y = ((ROOT / f"build/runs/{n}.json.ee.bin").read_bytes() for n in a.runs)
     names = {}

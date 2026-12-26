@@ -1,0 +1,3 @@
+// tone_curve.c, 0x27EDD0 to 0x27F2C8: turns three points into 256 values between 0 and 1.
+ToneCurve_AddPart = 0x0027EDD0; // type:func // guess
+ToneCurve_Make = 0x0027F030; // type:func // guess

@@ -1,0 +1,53 @@
+// What a scene of the story shows, 0x2A3170 to 0x2A4EF8: talk with faces, sprites, a camera on a path. The commands of the
+// scripts (demo_cmd.txt) fill it.
+gDemo = 0x003B0F40; // size:0x16C0 // guess
+Demo_Reset = 0x002A3170; // type:func // guess
+Demo_Init = 0x002A3310; // type:func // guess
+Demo_FinishLoad = 0x002A3328; // type:func // guess
+Demo_Free = 0x002A3430; // type:func // guess
+Demo_Update = 0x002A3510; // type:func // guess
+Demo_Draw = 0x002A38C0; // type:func // guess
+Demo_Term = 0x002A3A80; // type:func // guess
+// 0x2A3A98: the file whose parts 0x2A38C0 hands to Text_PrintAt.
+Demo_LoadTexts = 0x002A3A98; // type:func // guess
+Demo_GetText = 0x002A3AD0; // type:func // guess
+// 0x2A3AF8, 0x2A3B48(idx, pos, angle): eight places.
+Demo_SetPlace = 0x002A3AF8; // type:func // guess
+Demo_GetPlace = 0x002A3B48; // type:func // guess
+// 0x2A3BB8 to 0x2A3D90: the files of the scene, and their first part.
+Demo_LoadPicture = 0x002A3BB8; // type:func // guess
+Demo_GetPicture = 0x002A3C08; // type:func // guess
+Demo_LoadWindowTex = 0x002A3C30; // type:func // guess
+Demo_GetWindowTex = 0x002A3C68; // type:func // guess
+Demo_LoadSpriteTex = 0x002A3C88; // type:func // guess
+Demo_GetSpriteTex = 0x002A3CC0; // type:func // guess
+Demo_LoadEffects = 0x002A3CE0; // type:func // guess
+Demo_GetEffects = 0x002A3D18; // type:func // guess
+Demo_LoadWish = 0x002A3D38; // type:func // guess
+Demo_GetWish = 0x002A3D70; // type:func // guess
+// 0x2A3D90(model, isOn, value): 0x2A3510 gives the value to SceneModel_SetDrawA8 each frame.
+Demo_SetShade = 0x002A3D90; // type:func // guess
+Demo_GetSprite = 0x002A3DB8; // type:func // guess
+Demo_SetLine = 0x002A3DD8; // type:func // guess
+Demo_SetLineNum = 0x002A3E28; // type:func // guess
+Demo_GetLineNum = 0x002A3E38; // type:func // guess
+Demo_AddLine = 0x002A3E48; // type:func // guess
+Demo_GetLine = 0x002A3E80; // type:func // guess
+// 0x2A3EA8(line, time): face and window come in, then the text is shown. Returns 1 when all is there.
+Demo_StepLine = 0x002A3EA8; // type:func // guess
+Demo_HideLine = 0x002A4098; // type:func // guess
+Demo_GetUsualStyle = 0x002A40F8; // type:func // guess
+Demo_GetStyle = 0x002A4108; // type:func // guess
+Demo_SetValue = 0x002A4118; // type:func // guess
+Demo_GetValue = 0x002A4130; // type:func // guess
+Demo_StepFace = 0x002A4148; // type:func // guess
+Demo_StepFrame = 0x002A42C8; // type:func // guess
+Demo_StepWindow = 0x002A4420; // type:func // guess
+Demo_IsWindowShown = 0x002A47F0; // type:func // guess
+Demo_IsWindowOpen = 0x002A47F8; // type:func // guess
+Demo_StepNext = 0x002A4808; // type:func // guess
+DemoSprite_Draw = 0x002A4940; // type:func // guess
+Demo_SetSprite = 0x002A4CF0; // type:func // guess
+Demo_SetBox = 0x002A4E38; // type:func // guess
+Demo_ShowSprite = 0x002A4EB0; // type:func // guess
+Demo_PlayBgm = 0x002A4ED8; // type:func // guess

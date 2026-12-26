@@ -1,0 +1,17 @@
+// The camera's matrices (src/gfx/camera.c). Work pointer gCamera: the camera in use.
+gCamera = 0x00387A34; // size:0x4 // guess
+// 0x25AFE0(camera): the arithmetic of sceVu0ViewScreenMatrix with the camera's own fields, and a clipping matrix.
+Camera_MakeProj = 0x0025AFE0; // type:func // guess
+// 0x25B2D0(camera, pos): five planes around the field of view, turned into the world.
+Camera_MakeField = 0x0025B2D0; // type:func // guess
+// 0x25B598, 0x25B5E8(camera[, pos]): multiply the matrices with the view, make it the current one.
+Camera_UseView = 0x0025B598; // type:func // guess
+Camera_Use = 0x0025B5E8; // type:func // guess
+// 0x25B650(camera): loads the finished matrices into VU0 and makes it the current one.
+Camera_Load = 0x0025B650; // type:func // guess
+// 0x25B688(camera, size, dist, ...): the parameters of sceVu0ViewScreenMatrix in its order.
+Camera_SetProj = 0x0025B688; // type:func // guess
+// 0x25B738(pos): distance from the front plane of the field.
+Camera_GetDepth = 0x0025B738; // type:func // guess
+// 0x25B778(camera, pos): 1 if the projected point is inside of the drawn part of the screen.
+Camera_IsOnScreen = 0x0025B778; // type:func // guess

@@ -1,0 +1,30 @@
+// The round radar of each side, drawn into a texture of 128 x 128 first.
+// Difference of two vectors, squared and summed up: x, y, z only.
+Vec_GetDistanceSq = 0x00114570; // type:func // guess
+// Builds a matrix from a direction and a position.
+HudRadar_MakeViewMtx = 0x00114598; // type:func // guess
+HudRadar_GetSearchAngle = 0x001146E0; // type:func // guess
+// These write a part of the packet and return its end.
+HudRadar_WriteBack = 0x00114728; // type:func // guess
+HudRadar_WriteGrid = 0x00114890; // type:func // guess
+HudRadar_WriteSearch = 0x00114B10; // type:func // guess
+HudRadar_WriteField = 0x00114CB0; // type:func // guess
+HudRadar_WriteMark = 0x00115778; // type:func // guess
+HudRadar_WriteFighter = 0x00115B10; // type:func // guess
+HudRadar_WriteRing = 0x00115E70; // type:func // guess
+// Three rings that grow around a point.
+HudRadar_UpdateEnemyRing = 0x00116038; // type:func // guess
+HudRadar_UpdateItemRing = 0x00116268; // type:func // guess
+HudRadar_UpdateOwnRing = 0x001164C8; // type:func // guess
+HudRadar_GetDistance = 0x001165F8; // type:func // guess
+HudRadar_UpdateScale = 0x00116698; // type:func // guess
+HudRadar_MakeMtx = 0x00116790; // type:func // guess
+HudRadar_Update = 0x00116908; // type:func // guess
+HudRadar_DrawField = 0x00116A90; // type:func // guess
+HudRadar_DrawMask = 0x00116BE8; // type:func // guess
+HudRadar_DrawTexture = 0x00116CE0; // type:func // guess
+HudRadar_SetSprites = 0x00116D50; // type:func // guess
+HudRadar_Unk117168 = 0x00117168; // type:func // guess
+HudRadar_UpdateAll = 0x00117170; // type:func // guess
+HudRadar_DrawAll = 0x001172C8; // type:func // guess
+HudRadar_Run = 0x00117488; // type:func // guess

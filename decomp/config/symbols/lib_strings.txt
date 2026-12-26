@@ -1,0 +1,509 @@
+// Library functions named after the name in their own error message (scripts/names_from_strings.py).
+// "E1122613 mwPlyCalcWorkCprmSfd: cprm is NULL."
+mwPlyCalcWorkCprmSfd = 0x002B30E0; // type:func
+// "E20010703B MWSFCRE_SetSupplySj:"
+MWSFCRE_SetSupplySj = 0x002B3190; // type:func
+// "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short."
+mwsfcre_AttachPicUsrBuf = 0x002B3C80; // type:func
+// "E02120503: mwPlyAttachPicUsrBuf(): bufsize is short."
+mwPlyAttachPicUsrBuf = 0x002B3D68; // type:func
+// "E20010703E MWSFCRE_DestroySfd:"
+MWSFCRE_DestroySfd = 0x002B3DE0; // type:func
+// "E0203261: MWSFCRE_ResetSfdHn: SFD_Stop() failed."
+MWSFCRE_ResetSfdHn = 0x002B3F78; // type:func
+// "E410251: mwPlyGetHdrInfWithKey: parameter is illigal."
+mwPlyGetHdrInfWithKey = 0x002B4728; // type:func
+// "E204161: mwPlyGetHdrInf(): NULL pointer"
+mwPlyGetHdrInf = 0x002B4838; // type:func
+// "E2053001 MWSFD_Malloc: cnt over."
+MWSFD_Malloc = 0x002B4B08; // type:func
+// "E1122629: mwPlySetFrmSync: handle is invalid."
+mwPlySetFrmSync = 0x002B4E18; // type:func
+// "E2010801: mwPlyGetFrmSync: handle is invalid."
+mwPlyGetFrmSync = 0x002B4E70; // type:func
+// "E410131: mwPlyGetFrm: handle is invalid."
+mwPlyGetFrm = 0x002B4EC8; // type:func
+// "E1122614: mwPlyGetCurFrm: handle is invalid."
+mwPlyGetCurFrm = 0x002B4FD0; // type:func
+// "E410132: mwPlyRelFrm: handle is invalid."
+mwPlyRelFrm = 0x002B5878; // type:func
+// "E1122615: mwPlyRelCurFrm: handle is invalid."
+mwPlyRelCurFrm = 0x002B58F0; // type:func
+// "E1122618: mwPlyIsNextFrmReady: handle is invalid."
+mwPlyIsNextFrmReady = 0x002B59A8; // type:func
+// "E3122201: mwPlyGetNextPicUsr: handle is invalid."
+mwPlyGetNextPicUsr = 0x002B5A18; // type:func
+// "E202231: mwPlyGetNumSkipDisp: handle is invalid."
+mwPlyGetNumSkipDisp = 0x002B5AF8; // type:func
+// "E409171: mwPlyGetNumRemainFrm: handle is invalid."
+mwPlyGetNumRemainFrm = 0x002B60A0; // type:func
+// "E1122611 mwPlyInitSfdFx: iprm is NULL."
+mwPlyInitSfdFx = 0x002B6208; // type:func
+// "E011081 mwPlySfdInit: Not compatible SFD Version."
+mwPlySfdInit = 0x002B6750; // type:func
+// "E20010703F mwPlySfdStandby:"
+mwPlySfdStandby = 0x002B6B90; // type:func
+// "E20010703G mwPlySfdStart:"
+mwPlySfdStart = 0x002B6BD0; // type:func
+// "E0203263: mw_sfd_start_ex: RESET failed."
+mw_sfd_start_ex = 0x002B6D10; // type:func
+// "E1122601: mwPlyStartFname: handle is invalid."
+mwPlyStartFname = 0x002B6E68; // type:func
+// "E1122610 mwPlyStartMem: handle is invalid."
+mwPlyStartMem = 0x002B6F88; // type:func
+// "E1122609 mwPlyStartSj: handle is invalid."
+mwPlyStartSj = 0x002B7088; // type:func
+// "E1122604 mwPlyPause; handle is invalid."
+mwPlyPause = 0x002B7290; // type:func
+// "E1122638: mwPlyStartAfs: handle is invalid."
+mwPlyStartAfs = 0x002B73C0; // type:func
+// "E407021: mwPlyStartFnameRange: handle is invalid."
+mwPlyStartFnameRange = 0x002B76A8; // type:func
+// "E1122617 mwPlySetAudioSw: handle is invalid."
+mwPlySetAudioSw = 0x002B7C38; // type:func
+// "E1122640: mwPlyGetSfdHn: handle is invalid."
+mwPlyGetSfdHn = 0x002B7CB8; // type:func
+// "E1122639: mwPlyGetAdxtHn: handle is invalid."
+mwPlyGetAdxtHn = 0x002B7D08; // type:func
+// "E202232: mwPlyGetNumDropFrm: handle is invalid."
+mwPlyGetNumDropFrm = 0x002B7D58; // type:func
+// "E1122619: mwPlyGetNumSkipDec: handle is invalid."
+mwPlyGetNumSkipDec = 0x002B7DC0; // type:func
+// "E1122616 mwPlySetAudioCh: handle is invalid."
+mwPlySetAudioCh = 0x002B7EE0; // type:func
+// "E2080801 mwPlyGetNumAudioCh: handle is invalid."
+mwPlyGetNumAudioCh = 0x002B7FA0; // type:func
+// "E2080601 mwPlySetVideoCh: handle is invalid."
+mwPlySetVideoCh = 0x002B7FF8; // type:func
+// "E2080802 mwPlyGetNumVideoCh: handle is invalid."
+mwPlyGetNumVideoCh = 0x002B80B8; // type:func
+// "E1122625: mwPlySetLimitTime: handle is invalid."
+mwPlySetLimitTime = 0x002B82B0; // type:func
+// "E1122626: mwPlySetSyncMode: handle is invalid."
+mwPlySetSyncMode = 0x002B8488; // type:func
+// "E2010802: mwPlyGetSyncMode: handle is invalid."
+mwPlyGetSyncMode = 0x002B85E8; // type:func
+// "E1122621: mwPlyGetNumDecPool: handle is invalid."
+mwPlyGetNumDecPool = 0x002B8690; // type:func
+// "E1122620: mwPlyGetNumTotalDec: handle is invalid."
+mwPlyGetNumTotalDec = 0x002B8708; // type:func
+// "E1122603 mwPlyGetTime; handle is invalid."
+mwPlyGetTime = 0x002B8790; // type:func
+// "E1122605 mwPlySetOutVol: handle is invalid."
+mwPlySetOutVol = 0x002B88C0; // type:func
+// "E1122606 mwPlyGetOutVol: handle is invalid."
+mwPlyGetOutVol = 0x002B8938; // type:func
+// "E1122607 mwPlySetOutPan: handle is invalid."
+mwPlySetOutPan = 0x002B89D8; // type:func
+// "E1122608 mwPlyGetOutPan: handle is invalid."
+mwPlyGetOutPan = 0x002B8A48; // type:func
+// "E1122623: mwPlyGetNumSkipEmptyB: handle is invalid."
+mwPlyGetNumSkipEmptyB = 0x002B8BC0; // type:func
+// "E1122627: mwPlySetEmptyBpicSkip: handle is invalid."
+mwPlySetEmptyBpicSkip = 0x002B8C18; // type:func
+// "E1122624: mwPlyGetInputSj: handle is invalid."
+mwPlyGetInputSj = 0x002B8C98; // type:func
+// "E202191: mwPlyGetPlyInf: handle is invalid."
+mwPlyGetPlyInf = 0x002B8CE8; // type:func
+// "E1122643: mwPlyGetFlowInf: handle is invalid."
+mwPlyGetFlowInf = 0x002B8DD8; // type:func
+// "E302251: mwPlySetSpeed: handle is invalid."
+mwPlySetSpeed = 0x002B8FC0; // type:func
+// "E211051: mwPlySetFloatSpeed: handle is invalid."
+mwPlySetFloatSpeed = 0x002B9030; // type:func
+// "E5060801: mwPlySetUpdateTimeAuto: handle is invalid."
+mwPlySetUpdateTimeAuto = 0x002B9318; // type:func
+// "E2011911: mwPlyFxCnvFrmZ16: handle is invalid."
+mwPlyFxCnvFrmZ16 = 0x002B99B8; // type:func
+// "E2011913: mwPlyFxCnvFrmZ32: handle is invalid."
+mwPlyFxCnvFrmZ32 = 0x002B9A68; // type:func
+// "E201214: mwPlyFxSetCompoMode: handle is invalid."
+mwPlyFxSetCompoMode = 0x002B9B18; // type:func
+// "E2011915: mwPlyFxGetCompoMode: handle is invalid."
+mwPlyFxGetCompoMode = 0x002B9C50; // type:func
+// "E307092: mwPlyFxGetOutBufPitchHeight: handle is invalid."
+mwPlyFxGetOutBufPitchHeight = 0x002B9CC0; // type:func
+// "E2011918: mwPlyFxSetOutZscale: handle is invalid."
+mwPlyFxSetOutZscale = 0x002B9E10; // type:func
+// "E2011919: mwPlyFxGetOutZscale: handle is invalid."
+mwPlyFxGetOutZscale = 0x002B9E80; // type:func
+// "E2011920: mwPlyFxSetOutZoffset: handle is invalid."
+mwPlyFxSetOutZoffset = 0x002B9EE0; // type:func
+// "E2011921: mwPlyFxGetOutZoffset: handle is invalid."
+mwPlyFxGetOutZoffset = 0x002B9F50; // type:func
+// "E202283: MWSFD_MakeTblZ16: handle is invalid."
+MWSFD_MakeTblZ16 = 0x002BA6F0; // type:func
+// "E202285: MWSFD_MakeTblZ32: handle is invalid."
+MWSFD_MakeTblZ32 = 0x002BA790; // type:func
+// "E404010: mwPlySetCnvBottomUp: handle is invalid."
+mwPlySetCnvBottomUp = 0x002BA9C0; // type:func
+// "E404011: mwPlyGetCnvBottomUp: handle is invalid."
+mwPlyGetCnvBottomUp = 0x002BAA30; // type:func
+// "E1122633: mwPlyEntryFname: handle is invalid."
+mwPlyEntryFname = 0x002BAC08; // type:func
+// "E1122634: mwPlyStartSeamless: handle is invalid."
+mwPlyStartSeamless = 0x002BACC8; // type:func
+// "E1122641: mwPlySetLpFlg: handle is invalid."
+mwPlySetLpFlg = 0x002BAD68; // type:func
+// "E1122630: mwPlyStartFnameLp: handle is invalid."
+mwPlyStartFnameLp = 0x002BADC8; // type:func
+// "E1122631: mwPlyReleaseLp: handle is invalid."
+mwPlyReleaseLp = 0x002BAEA0; // type:func
+// "E1122635: mwPlyReleaseSeamless: handle is invalid."
+mwPlyReleaseSeamless = 0x002BAF08; // type:func
+// "E1122636: mwPlyEntryAfs: handle is invalid."
+mwPlyEntryAfs = 0x002BAF70; // type:func
+// "E1122632: mwPlyStartAfsLp: handle is invalid."
+mwPlyStartAfsLp = 0x002BB038; // type:func
+// "E407023: mwPlyEntryFnameRange: handle is invalid."
+mwPlyEntryFnameRange = 0x002BB0F8; // type:func
+// "E407024: mwPlyStartFnameRangeLp: handle is invalid."
+mwPlyStartFnameRangeLp = 0x002BB180; // type:func
+// "E1122637: mwPlyGetSlFname: handle is invalid."
+mwPlyGetSlFname = 0x002BB268; // type:func
+// "E1122642: mwPlyLinkStm: handle is invalid."
+mwPlyLinkStm = 0x002BB418; // type:func
+// "E99072102 mwlSfdExecDecSvrPlaying: can't term"
+mwlSfdExecDecSvrPlaying = 0x002BCA68; // type:func
+// "E1071901 mwPlyExecSvrHndl: NULL handle."
+mwPlyExecSvrHndl = 0x002BCFD0; // type:func
+// "E2011101: MWSFSVR_IsSvrBdrHndl: handle is invalid."
+MWSFSVR_IsSvrBdrHndl = 0x002BD1E8; // type:func
+// "E201312: sfxcnv_IsCnvUpHalf : compo is invalid."
+sfxcnv_IsCnvUpHalf = 0x002D5BF8; // type:func
+// "E201311: sfxcnv_MakeTable : compo is not support."
+sfxcnv_MakeTable = 0x002D5D08; // type:func
+// "E4111902: sfxcnv_ChkCompoByCbFunc : compo is not support."
+sfxcnv_ChkCompoByCbFunc = 0x002D61C8; // type:func
+// "E4111901: sfxcnv_MakeCftSrcBuf : frame format is invalid."
+sfxcnv_MakeCftSrcBuf = 0x002D64D8; // type:func
+// "E4011801: sfxcnv_ExecCopyAlphaByCbFunc : frame format is invalid."
+sfxcnv_ExecCopyAlphaByCbFunc = 0x002D6618; // type:func
+// "E201315: sfxcnv_CnvFrmZcmn : zclip is not set."
+sfxcnv_CnvFrmZcmn = 0x002D7C70; // type:func
+// "E201313: sfxcnv_CnvZbitToCft : zbit is invalid."
+sfxcnv_CnvZbitToCft = 0x002D8008; // type:func
+// "E9040801:partition ID is range outside.(adxf_ChkPrmPt)"
+adxf_ChkPrmPt = 0x002EA3D0; // type:func
+// "E0041303:illigal parameter 'ptid'.(adxf_GetPtStat)"
+adxf_GetPtStat = 0x002EB030; // type:func
+// "E04041201:not enough ADXF handle (adxf_CreateAdxFs)"
+adxf_CreateAdxFs = 0x002EB500; // type:func
+// "E9081901:illigal parameter fname=null.(adxf_SetFileInfoEx)"
+adxf_SetFileInfoEx = 0x002EB598; // type:func
+// "E9040811:'adxf' is NULL.(adxf_ReadSj32)"
+adxf_ReadSj32 = 0x002EBDD0; // type:func
+// "E9040816:'adxf' is NULL.(adxf_ReadNw32)"
+adxf_ReadNw32 = 0x002EBF28; // type:func
+// "E0120401:'buf' isn't 64byte alignment.(adxf_ReadNw)"
+adxf_ReadNw = 0x002EC120; // type:func
+// "E9040822:'adxf' is NULL.(adxf_Stop)"
+adxf_Stop = 0x002EC198; // type:func
+// "E2092301:'adxf' is NULL.(adxf_StopNw)"
+adxf_StopNw = 0x002EC2C0; // type:func
+// "E9040825:'adxf' is NULL.(adxf_Seek)"
+adxf_Seek = 0x002EC530; // type:func
+// "E9040827:'adxf' is NULL.(ADXF_Tell)"
+ADXF_Tell = 0x002EC680; // type:func
+// "E9040828:'adxf' is NULL.(adxf_GetFsizeSct)"
+adxf_GetFsizeSct = 0x002EC6E8; // type:func
+// "E2005101910:'adxf' is NULL.(adxf_GetFsizeByte)"
+adxf_GetFsizeByte = 0x002EC798; // type:func
+// "E2005101911:'adxf' is NULL.(adxf_GetFsizeByte64)"
+adxf_GetFsizeByte64 = 0x002EC858; // type:func
+// "E9040830:'adxf' is NULL.(adxf_GetNumReqSct)"
+adxf_GetNumReqSct = 0x002EC8D8; // type:func
+// "E9040831:'adxf' is NULL.(adxf_GetNumReadSct)"
+adxf_GetNumReadSct = 0x002EC960; // type:func
+// "E9040832:'adxf' is NULL.(adxf_GetStat)"
+adxf_GetStat = 0x002EC9C8; // type:func
+// "E0041201:state is reading(ADXF_SetReqRdSct)"
+ADXF_SetReqRdSct = 0x002ECF38; // type:func
+// "E02080848 adxt_EntryFnameRange: parameter error"
+adxt_EntryFnameRange = 0x002ED5A0; // type:func
+// "E02080855 adxt_EntryAfs: parameter error"
+adxt_EntryAfs = 0x002ED660; // type:func
+// "E02080850 adxt_StartSeamless: parameter error"
+adxt_StartSeamless = 0x002ED758; // type:func
+// "E02080851 adxt_SetSeamlessLp: parameter error"
+adxt_SetSeamlessLp = 0x002ED848; // type:func
+// "E02080852 adxt_StartFnameRangeLp: parameter error"
+adxt_StartFnameRangeLp = 0x002ED938; // type:func
+// "E0405100 adxt_StartAfsLp: parameter error"
+adxt_StartAfsLp = 0x002EDA38; // type:func
+// "E02080854 adxt_GetNumFiles: parameter error"
+adxt_GetNumFiles = 0x002EDB28; // type:func
+// "E02080849 adxt_ResetEntry: parameter error"
+adxt_ResetEntry = 0x002EDB90; // type:func
+// "E04102501 adxsjd_decode_prep:"
+adxsjd_decode_prep = 0x002F04B0; // type:func
+// "E02110501 adxstmf_stat_exec: can't open"
+adxstmf_stat_exec = 0x002F2718; // type:func
+// "E02080804 adxt_Create: parameter error"
+adxt_Create = 0x002F3A30; // type:func
+// "E02080805 adxt_Destroy: parameter error"
+adxt_Destroy = 0x002F3E90; // type:func
+// "E02080812 adxt_StartSj: parameter error"
+adxt_StartSj = 0x002F4348; // type:func
+// "E02080813 adxt_Stop: parameter error"
+adxt_Stop = 0x002F44D0; // type:func
+// "E02080814 adxt_GetStat: parameter error"
+adxt_GetStat = 0x002F45C8; // type:func
+// "E02080815 adxt_GetTime: parameter error"
+adxt_GetTime = 0x002F4960; // type:func
+// "E02080817 adxt_GetNumSmpl: parameter error"
+adxt_GetNumSmpl = 0x002F4D18; // type:func
+// "E02080819 adxt_GetSfreq: parameter error"
+adxt_GetSfreq = 0x002F4DA0; // type:func
+// "E02080820 adxt_GetNumChan: parameter error"
+adxt_GetNumChan = 0x002F4E28; // type:func
+// "E02080822 adxt_GetHdrLen: parameter error"
+adxt_GetHdrLen = 0x002F4EB0; // type:func
+// "E02080821 adxt_GetFmtBps: parameter error"
+adxt_GetFmtBps = 0x002F4F38; // type:func
+// "E02080825 adxt_SetOutPan: parameter error"
+adxt_SetOutPan = 0x002F4FD8; // type:func
+// "E02080826 adxt_GetOutPan: parameter error"
+adxt_GetOutPan = 0x002F5138; // type:func
+// "E02080870 adxt_SetOutBalance: parameter error"
+adxt_SetOutBalance = 0x002F51B8; // type:func
+// "E02080871 adxt_GetOutBalance: parameter error"
+adxt_GetOutBalance = 0x002F5278; // type:func
+// "E02080823 adxt_SetOutVol: parameter error"
+adxt_SetOutVol = 0x002F52E8; // type:func
+// "E02080824 adxt_GetOutVol: parameter error"
+adxt_GetOutVol = 0x002F5390; // type:func
+// "E02080840 adxt_SetSvrFreq: parameter error"
+adxt_SetSvrFreq = 0x002F5660; // type:func
+// "E02080838 adxt_SetReloadTime: parameter error"
+adxt_SetReloadTime = 0x002F56F8; // type:func
+// "E03111501 adxt_ResetReloadTime: parameter error"
+adxt_ResetReloadTime = 0x002F57D8; // type:func
+// "E02080839 adxt_SetReloadSct: parameter error"
+adxt_SetReloadSct = 0x002F5898; // type:func
+// "E02080834 adxt_GetNumSctIbuf: parameter error"
+adxt_GetNumSctIbuf = 0x002F5930; // type:func
+// "E02080837 adxt_GetNumSmplObuf: parameter error"
+adxt_GetNumSmplObuf = 0x002F59D8; // type:func
+// "E02080835 adxt_GetIbufRemainTime: parameter error"
+adxt_GetIbufRemainTime = 0x002F5A80; // type:func
+// "E02080836 ADXT_IsIbufSafety: parameter error"
+ADXT_IsIbufSafety = 0x002F5BA0; // type:func
+// "E02080802 adxt_IsCompleted: parameter error"
+adxt_IsCompleted = 0x002F5C90; // type:func
+// "E02080843 adxt_GetErrCode: parameter error"
+adxt_GetErrCode = 0x002F5E78; // type:func
+// "E02080844 adxt_ClearErrCode: parameter error"
+adxt_ClearErrCode = 0x002F5ED8; // type:func
+// "E02080829 adxt_GetLpCnt: parameter error"
+adxt_GetLpCnt = 0x002F5F50; // type:func
+// "E02080828 adxt_SetLpFlg: parameter error"
+adxt_SetLpFlg = 0x002F5FC0; // type:func
+// "E02080833 adxt_GetInputSj: parameter error"
+adxt_GetInputSj = 0x002F6128; // type:func
+// "E02080830 adxt_SetWaitPlayStart: parameter error"
+adxt_SetWaitPlayStart = 0x002F6198; // type:func
+// "E02080831 adxt_IsReadyPlayStart: parameter error"
+adxt_IsReadyPlayStart = 0x002F6200; // type:func
+// "E02080846 adxt_Pause: parameter error"
+adxt_Pause = 0x002F6270; // type:func
+// "E02080847 adxt_GetStatPause: parameter error"
+adxt_GetStatPause = 0x002F63D8; // type:func
+// "E02080818 adxt_GetDecNumSmpl: parameter error"
+adxt_GetDecNumSmpl = 0x002F6990; // type:func
+// "E04041901 adxt_GetDecDtLen: parameter error"
+adxt_GetDecDtLen = 0x002F6A00; // type:func
+// "E04041902 ADXT_SetCbDec: parameter error"
+ADXT_SetCbDec = 0x002F6A88; // type:func
+// "E02080860 adxt_SetKeyString: parameter error"
+adxt_SetKeyString = 0x002F6E88; // type:func
+// "E02080811 adxt_StartAfs: parameter error"
+adxt_StartAfs = 0x002F7090; // type:func
+// "E02080807 adxt_StartFnameRange: parameter error"
+adxt_StartFnameRange = 0x002F71E8; // type:func
+// "E02080809 adxt_StartMem2: parameter error"
+adxt_StartMem2 = 0x002F73A8; // type:func
+// "E02080810 adxt_StartMemIdx: parameter error"
+adxt_StartMemIdx = 0x002F74D0; // type:func
+// "E8101201 adxt_trap_entry: not enough data"
+adxt_trap_entry = 0x002F77B8; // type:func
+// "E9081001 adxt_stat_decinfo: can't play this number of channels"
+adxt_stat_decinfo = 0x002F7D68; // type:func
+// "E02080842 adxt_ExecHndl: parameter error"
+adxt_ExecHndl = 0x002F8AA8; // type:func
+// "cvFsAddDev #1:illegal device name"
+cvFsAddDev = 0x002F9468; // type:func
+// "cvFsDelDev #1:illegal device name"
+cvFsDelDev = 0x002F96C0; // type:func
+// "cvFsSetDefDev #1:illegal device name"
+cvFsSetDefDev = 0x002F9798; // type:func
+// "cvFsOpen #1:illegal file name"
+cvFsOpen = 0x002F9998; // type:func
+// "cvFsClose #1:handle error"
+cvFsClose = 0x002F9CE8; // type:func
+// "cvFsTell #1:handle error"
+cvFsTell = 0x002F9D60; // type:func
+// "cvFsSeek #1:handle error"
+cvFsSeek = 0x002F9DC8; // type:func
+// "cvFsReqRd #1:handle error"
+cvFsReqRd = 0x002F9E30; // type:func
+// "cvFsReqWr #1:handle error"
+cvFsReqWr = 0x002F9E98; // type:func
+// "cvFsStopTr #1:handle error"
+cvFsStopTr = 0x002F9F00; // type:func
+// "cvFsGetStat #1:handle error"
+cvFsGetStat = 0x002FA020; // type:func
+// "cvFsGetFileSize #1:illegal file name"
+cvFsGetFileSize = 0x002FA088; // type:func
+// "cvFsGetFileSizeEx #1:illegal file name"
+cvFsGetFileSizeEx = 0x002FA148; // type:func
+// "cvFsGetFileSizeByHndl #1:illegal file handle"
+cvFsGetFileSizeByHndl = 0x002FA218; // type:func
+// "cvFsIsFileOpened #1:illegal file handle"
+cvFsIsFileOpened = 0x002FA278; // type:func
+// "cvFsGetFreeSize #5:device not found"
+cvFsGetFreeSize = 0x002FA318; // type:func
+// "cvFsGetSctLen #1:handle error"
+cvFsGetSctLen = 0x002FA458; // type:func
+// "cvFsSetSctLen #3:handle error"
+cvFsSetSctLen = 0x002FA4C0; // type:func
+// "cvFsGetNumTr #1:handle error"
+cvFsGetNumTr = 0x002FA518; // type:func
+// "cvFsChangeDir #1:illegal directory name"
+cvFsChangeDir = 0x002FA580; // type:func
+// "cvFsGetMaxByteRate #1:handle error"
+cvFsGetMaxByteRate = 0x002FA8D0; // type:func
+// "cvFsMakeDir #1:illegal directory name"
+cvFsMakeDir = 0x002FA928; // type:func
+// "cvFsRemoveDir #1:illegal directory name"
+cvFsRemoveDir = 0x002FA9E8; // type:func
+// "cvFsDeleteFile #1:illegal file name"
+cvFsDeleteFile = 0x002FAAA8; // type:func
+// "cvFsGetDevName #1:vtbl error"
+cvFsGetDevName = 0x002FAB68; // type:func
+// "cvFsOptFn1 #1:handle error"
+cvFsOptFn1 = 0x002FAC18; // type:func
+// "cvFsOptFn2 #1:handle error"
+cvFsOptFn2 = 0x002FAC80; // type:func
+// "cvFsSetCurVolume #1:illegal device name"
+cvFsSetCurVolume = 0x002FACE8; // type:func
+// "cvFsAddVolumeEx #1:illegal device name"
+cvFsAddVolumeEx = 0x002FADB0; // type:func
+// "cvFsDelVolume #1:illegal device name"
+cvFsDelVolume = 0x002FAEB8; // type:func
+// "cvFsGetVolumeInfo #1:illegal device name"
+cvFsGetVolumeInfo = 0x002FAF78; // type:func
+// "cvFsSetDefVol #1:illegal device name"
+cvFsSetDefVol = 0x002FB048; // type:func
+// "cvFsGetNumTr64 #1:handle error"
+cvFsGetNumTr64 = 0x002FB210; // type:func
+// "cvFsGetFileSizeByHndl64 #1:illegal file handle"
+cvFsGetFileSizeByHndl64 = 0x002FB360; // type:func
+// "cvFsGetFsys64Info #1:handle error"
+cvFsGetFsys64Info = 0x002FB4C0; // type:func
+// "E0092901:fname is null.(dvCiGetFileSize)"
+dvCiGetFileSize = 0x002FD618; // type:func
+// "E0092908:fname is null.(dvCiOpen)"
+dvCiOpen = 0x002FD730; // type:func
+// "E0092913:nsct < 0.(dvCiReqRd)"
+dvCiReqRd = 0x002FD9D0; // type:func
+// "E0111501:can't read filelist.(dvCiLoadDirInfo)"
+dvCiLoadDirInfo = 0x002FE8A8; // type:func
+// "E0111501:can't read filelist.(htCiLoadDirInfo)"
+htCiLoadDirInfo = 0x002FF6B8; // type:func
+// "E2005012801: Illigal parameter=sj (LSC_Create)"
+LSC_Create = 0x002FFA38; // type:func
+// "E0013: '%s' is different from entry file name.(LSC_ExecServer)"
+LSC_ExecServer = 0x003009D8; // type:func
+// "E01100301:fname is null.(mfCiOpen)"
+mfCiOpen = 0x003010D0; // type:func
+// "E01100308:nsct < 0.(mfCiReqRd)"
+mfCiReqRd = 0x003012B0; // type:func
+// "E1041001:invalid entry number.(mfCiOpenEntry)"
+mfCiOpenEntry = 0x003015B0; // type:func
+// "PS2RNA: E01112903: Failed, sceSifAllocIopHeap(%d) in ps2rna_init_psj"
+ps2rna_init_psj = 0x00301A98; // type:func
+// "PS2RNA: E01112902: Failed, sceSifAllocIopHeap(%d) in PS2RNA_Init."
+PS2RNA_Init = 0x00302278; // type:func
+// "E0092704:fname is null.(htCiGetFileSize)"
+htCiGetFileSize = 0x0030B4A0; // type:func
+// "E0092708:fname is null.(htCiOpen)"
+htCiOpen = 0x0030B738; // type:func
+// "E0092713:nsct < 0.(htCiReqRd)"
+htCiReqRd = 0x0030BA20; // type:func
+// "sceGsExecStoreImage: Enough data does not reach VIF1"
+sceGsExecStoreImage = 0x00310D08; // type:func
+// "sceDbcSetWorkAddr: rpc error"
+sceDbcSetWorkAddr = 0x00313500; // type:func
+// "sceDbcCreateSocket: rpc error"
+sceDbcCreateSocket = 0x00313570; // type:func
+// "sceDbcDeleteSocket: rpc error"
+sceDbcDeleteSocket = 0x003136A0; // type:func
+// "sceDbcGetDepNumber: rpc error"
+sceDbcGetDepNumber = 0x00313760; // type:func
+// "sceDbcInitSocket: rpc error"
+sceDbcInitSocket = 0x003139C8; // type:func
+// "sceDbcResetSocket: rpc error"
+sceDbcResetSocket = 0x00313A78; // type:func
+// "sceDbcSRData: rpc error"
+sceDbcSRData = 0x00313C98; // type:func
+// "sceDbcSendData: rpc error"
+sceDbcSendData = 0x00313E28; // type:func
+// "sceDbcSendData2: rpc error"
+sceDbcSendData2 = 0x00313F58; // type:func
+// "sceDbcReceiveData: rpc error"
+sceDbcReceiveData = 0x00314260; // type:func
+// "sceSdRemoteInit() RPC bind error!"
+sceSdRemoteInit = 0x00314C68; // type:func
+// "_sceMpegSliceA0(): error happens"
+_sceMpegSliceA0 = 0x0031B888; // type:func
+// "_pictureSpatialScalableExtension is not supported"
+_pictureSpatialScalableExtension = 0x0031C608; // type:func
+// "_pictureTemporalScalableExtension is not supported"
+_pictureTemporalScalableExtension = 0x0031C618; // type:func
+// "sceMcUdCheckNewCard RPC faild"
+sceMcUdCheckNewCard = 0x0031DF38; // type:func
+// "sceCdChgSys: Illegal_function_call"
+sceCdChgSys = 0x00320558; // type:func
+// "SceStdioOpenSema"
+sceOpen = 0x00333DB0; // type:func
+// "SceStdioCloseSema"
+sceClose = 0x00334040; // type:func
+// "SceStdioLseekSema"
+sceLseek = 0x003341B8; // type:func
+// "SceStdioReadSema"
+sceRead = 0x003343F8; // type:func
+// "SceStdioWriteSema"
+sceWrite = 0x00334668; // type:func
+// "SceStdioIoctlSema"
+sceIoctl = 0x00334928; // type:func
+// "SceStdioIoctl2Sema"
+sceIoctl2 = 0x00334CB0; // type:func
+// "SceStdioMkdirSema"
+sceMkdir = 0x00335068; // type:func
+// "SceStdioFormatSema"
+sceFormat = 0x00335240; // type:func
+// "SceStdioAddDrvSema"
+sceAddDrv = 0x003354C0; // type:func
+// "SceStdioDcloseSema"
+sceDclose = 0x003356D8; // type:func
+// "SceStdioDreadSema"
+sceDread = 0x00335840; // type:func
+// "SceStdioGetstatSema"
+sceGetstat = 0x00335998; // type:func
+// "SceStdioChstatSema"
+sceChstat = 0x00335B50; // type:func
+// "SceStdioRenameSema"
+sceRename = 0x00335DA0; // type:func
+// "SceStdioSyncSema"
+sceSync = 0x00335FC8; // type:func
+// "SceStdioMountSema"
+sceMount = 0x00336178; // type:func
+// "SceStdioLseek64Sema"
+sceLseek64 = 0x00336418; // type:func
+// "SceStdioDevctlSema"
+sceDevctl = 0x00336658; // type:func
+// "SceStdioSymlinkSema"
+sceSymlink = 0x00336900; // type:func
+// "SceStdioReadlinkSema"
+sceReadlink = 0x00336AF8; // type:func

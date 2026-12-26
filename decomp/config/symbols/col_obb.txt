@@ -1,0 +1,5 @@
+// col_obb.c, 0x28D348 to 0x28D520: boxes that are turned, 0x190 bytes with their corners.
+// 0x28D348(obb, center, x, y, z): the eight corners (+-x, +-y, +-z) go to 0x90.
+ColObb_Set = 0x0028D348; // type:func // guess
+// 0x28D410(obb, mtx): takes the axes and the center out of the matrix, puts the corners through it.
+ColObb_Place = 0x0028D410; // type:func // guess

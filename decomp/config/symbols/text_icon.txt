@@ -1,0 +1,12 @@
+// Signs of a text that stand for the controller's buttons. 0x2A2E40 has the parameters with which 0x2A16F8 calls a style's
+// function: it reads arrows, a circle, a square, a triangle, a cross, L1 to L3, R1 to R3 and draws a picture for each.
+gTextIconTex = 0x00387E00; // size:0x4 // guess
+// 0x344C70: two numbers for each picture: from the running place to its left, and how far the place moves on (3 are added).
+gTextIconPlace = 0x00344C70; // size:0x26 // guess
+// 0x2A2C98(pictures, idx, block, block of the palettes): the register value TEX0.
+TextIcon_GetTex0 = 0x002A2C98; // type:func // guess
+TextIcon_Write = 0x002A2CD8; // type:func // guess
+TextIcon_SetTex = 0x002A2E08; // type:func // guess
+// 0x2A2E10(block): called once for each text in front of all; sends the pictures.
+TextIcon_Begin = 0x002A2E10; // type:func // guess
+TextIcon_Step = 0x002A2E40; // type:func // guess

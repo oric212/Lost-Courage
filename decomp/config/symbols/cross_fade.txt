@@ -1,0 +1,14 @@
+// cross_fade.c, 0x27A448 to 0x27AC38: reads the picture back from the graphics chip and draws it over the next ones with falling alpha.
+CrossFade_SaveHalf = 0x0027A448; // type:func // guess
+CrossFade_DrawImage = 0x0027A740; // type:func // guess
+CrossFade_Save = 0x0027A970; // type:func // guess
+CrossFade_Reset = 0x0027A9E8; // type:func // guess
+CrossFade_Init = 0x0027AA30; // type:func // guess
+CrossFade_Term = 0x0027AAB0; // type:func // guess
+CrossFade_Draw = 0x0027AAF8; // type:func // guess
+CrossFade_Update = 0x0027AB98; // type:func // guess
+// 0x27ABE8(seconds): called where a talk between two fighters changes the camera (battle_phase.c).
+CrossFade_Start = 0x0027ABE8; // type:func // guess
+gCrossFade = 0x00387AE8; // size:0x4 // guess
+// 0x310A48(image, block, width, format, x, y, w, h): libgraph, the parameters of sceGsSetDefStoreImage; its result goes to sceGsExecStoreImage.
+sceGsSetDefStoreImage = 0x00310A48; // type:func // guess

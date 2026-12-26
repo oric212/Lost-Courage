@@ -1,0 +1,26 @@
+// How a fighter flies and falls, and access to its state.
+// Keeps the body inside the radius, top and bottom of the stage; notes the borders it touches.
+Fighter_KeepBodyInStage = 0x00216990; // type:func // guess
+// Pushes the two fighters apart when their bodies overlap.
+Fighter_PushApart = 0x00216CF0; // type:func // guess
+// Adds the body's push (0xA0) to its position and lets it fade.
+Fighter_ApplyPush = 0x00217128; // type:func // guess
+// Moves 0xA44 and 0xA48 towards the stick; Fighter_AimBody adds the first to the angle up or down.
+Fighter_AimByStick = 0x002171C0; // type:func // guess
+// Turns the way along the border of the stage.
+Fighter_SlideAlongBorder = 0x00217238; // type:func // guess
+Fighter_GetGroundDist = 0x00217330; // type:func // guess
+// Pictures until it reaches the ground.
+Fighter_GetLandTime = 0x00217360; // type:func // guess
+// Lowers a speed so that it does not go past the other within a time.
+Fighter_LimitSpeedToOther = 0x002173E8; // type:func // guess
+Fighter_GetState = 0x00217488; // type:func // guess
+Fighter_GetOldState = 0x00217490; // type:func // guess
+Fighter_GetNextState = 0x002174B8; // type:func // guess
+Fighter_AskState = 0x002174D8; // type:func // guess
+// Splits a number made by FighterState_Join into its two states.
+FighterState_Split = 0x002174F0; // type:func // guess
+// Puts two states into one number: a first one and the one that follows it.
+FighterState_Join = 0x00217518; // type:func // guess
+// Kind bits of a state; the states test it with 2 and 0x800.
+FighterState_GetKind = 0x00217560; // type:func // guess

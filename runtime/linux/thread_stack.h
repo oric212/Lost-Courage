@@ -25,7 +25,7 @@ inline std::string of(Thread thread) {
     if(sigaction(signal,&action,nullptr) || pthread_kill(thread,signal))return "  (the game thread could not be asked)\n";
     for(int tries=0;tries<200 && detail::count<0;++tries)sleepMs(5);
     const int count=detail::count;
-    return count<0?"  (the game thread did not answer)\n":crash_handler::detail::stackText(detail::frames,count);
+    return count<0?"  (the game thread did not answer)\n":crash_handler::detail::listed(detail::frames,count);
 }
 inline bool debugged() {
     std::ifstream status("/proc/self/status");

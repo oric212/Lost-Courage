@@ -1,0 +1,9 @@
+// A second kind of chains (src/battle/chara_limb.c): copies of Chain_Init and Chain_Step with other settings; eight links at 0x12E0.
+// 0x26A3E0: x = x * 4 * (1 - x): a number between 0 and 1.
+CharaSway_GetRand = 0x0026A3E0; // type:func // guess
+Limb_WrapAngle = 0x0026A440; // type:func // guess
+Limb_StepLink = 0x0026A478; // type:func // guess
+Limb_Init = 0x0026AD80; // type:func // guess
+Limb_Step = 0x0026AF60; // type:func // guess
+// The wind where there is no stage.
+gNoStageWind = 0x00344A00; // guess

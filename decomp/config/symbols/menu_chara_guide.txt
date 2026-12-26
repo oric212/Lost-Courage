@@ -1,0 +1,19 @@
+// The guide to the characters ("fr_zukan", "mc_chara_face"), called by GuideMode_Run for the first line of its menu.
+// Draws the lines of a text that fit into a window, moved up by a number of pixels.
+CharaGuide_DrawText = 0x003DC7A8; // type:func // guess
+// Links the characters whose entry in the save data is above 0.
+CharaGuide_BuildList = 0x003DC998; // type:func // guess
+CharaGuide_Init = 0x003DCAE0; // type:func // guess
+// Loads file 0x5EE + character and makes it the picture of "mc_chara_face".
+CharaGuide_StepLoad = 0x003DCF28; // type:func // guess
+CharaGuide_RequestFace = 0x003DD0C0; // type:func // guess
+CharaGuide_Term = 0x003DD100; // type:func // guess
+CharaGuide_Draw = 0x003DD160; // type:func // guess
+// Nothing calls it; the same call stands written out in CharaGuide_Step and CharaGuide_Run.
+CharaGuide_Say = 0x003DDAF0; // type:func // guess
+// Chooses one of 40 voices until one with more than a sector is found, then plays it.
+CharaGuide_StepVoice = 0x003DDB20; // type:func // guess
+CharaGuide_Step = 0x003DDC88; // type:func // guess
+CharaGuide_Control = 0x003DDE30; // type:func // guess
+CharaGuide_Run = 0x003DE7C0; // type:func // guess
+gCharaGuide = 0x0042732C; // size:0x4 // guess

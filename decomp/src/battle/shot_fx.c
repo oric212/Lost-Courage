@@ -1,0 +1,1693 @@
+#include "include_asm.h"
+#include "common.h"
+#include "battle/battle_scene.h"
+#include "battle/eft_ray.h"
+#include "battle/focus_lines.h"
+#include "battle/light_fx.h"
+#include "battle/shot_fx.h"
+#include "sys/lib.h"
+#include "sys/vu0.h"
+
+/*
+ * The pictures of the attacks: loads them for a slot, decides for each part when it appears and ends, and hands it to
+ * the module that draws its sort. Also follows the points of the fighter where an attack begins and ends.
+ */
+
+#define PI 3.1415927f
+#define TWO_PI 6.2831853f
+#define RAND_RANGE 2147483600.0f
+
+#define PERCENT 0.01f
+
+#define NODES_ENDED 0x1000
+
+typedef struct {
+    s32 side;
+    s32 unk4;
+    s32 unk8;
+    f32 size;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    void *tex; /* 0x30 */
+    void *fileA;
+    void *fileB;
+} Fx1Param; /* 0x40 */
+
+typedef struct {
+    u8 unk0;
+    s32 side;
+    s32 unk8;
+    f32 size;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    s32 unk30;
+    void *tex;
+    void *fileA;
+    void *fileB;
+} Fx2Param; /* 0x40 */
+
+typedef struct {
+    s32 side;
+    f32 size;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    s32 unk30;
+    void *tex;
+    void *fileA;
+    void *fileB;
+} Fx3Param; /* 0x40 */
+
+typedef struct {
+    f32 rate;
+    f32 size;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    s32 unk30;
+    void *tex;
+    void *fileA;
+    void *fileB;
+    s32 side; /* 0x40 */
+} Fx4Param; /* 0x50 */
+
+typedef struct {
+    void *fileA;
+    void *fileB;
+    void *tex;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    f32 size; /* 0x30 */
+    f32 rate;
+    s32 side;
+} Fx6Param; /* 0x40 */
+
+typedef struct {
+    s32 side;
+    s32 unk4;
+    f32 rate;
+    f32 size;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    s32 unk30;
+    void *tex;
+    void *fileA;
+    void *fileB;
+} Fx7Param; /* 0x40 */
+
+typedef struct {
+    void *fileA;
+    void *fileB;
+    void *tex;
+    VuVec pos; /* 0x10 */
+    VuVec prevPos;
+    VuVec from; /* 0x30 */
+    VuVec dir;
+    f32 size; /* 0x50 */
+    f32 rate;
+    s32 unk58;
+    s32 side;
+} Fx12Param; /* 0x60 */
+
+typedef struct {
+    void *tex;
+    void *fileA;
+    void *fileB;
+    VuVec pos; /* 0x10 */
+    VuVec dir;
+    f32 rate; /* 0x30 */
+    f32 size;
+    s32 unk38;
+    s32 side;
+    u8 unk40;
+} Fx14Param; /* 0x50 */
+
+void * Whirl_Create(Fx12Param *param);
+void Whirl_Stop(void *task);
+void Whirl_End(void *task);
+void Whirl_SetPos(void *task, f32 *pos);
+void Whirl_SetFrom(void *task, f32 *pos);
+void Whirl_SetTo(void *task, f32 *pos);
+void Whirl_SetScale(void *task, f32 size);
+void Whirl_SetDelay(EftTask *task, s32 delay);
+void Whirl_SetRest(EftTask *task, s32 rest);
+s32 Whirl_SetOneView(EftTask *task);
+s32 Whirl_SetKind(EftTask *task, s32 kind);
+s32 Whirl_IsReady(void *task);
+void * Jet_Create(Fx6Param *param);
+void Jet_Stop(void *task);
+void Jet_SetPos(void *task, f32 *pos);
+void Jet_SetDir(void *task, f32 *dir);
+void Jet_SetScale(void *task, f32 size);
+void Jet_SetDelay(EftTask *task, s32 delay);
+void Jet_SetRest(EftTask *task, s32 rest);
+s32 Jet_IsReady(void *task);
+void Jet_SetKind(void *task, s32 isOn);
+void * Spiral_Create(Fx6Param *param);
+void Spiral_Stop(void *task);
+void Spiral_SetPos(void *task, f32 *pos);
+void Spiral_SetDir(void *task, f32 *dir);
+void Spiral_SetScale(void *task, f32 size);
+void Spiral_SetDelay(EftTask *task, s32 delay);
+void Spiral_SetRest(EftTask *task, s32 rest);
+s32 Spiral_SetKind(EftTask *task, s32 kind);
+s32 Spiral_IsReady(void *task);
+void * Corona_Create(Fx4Param *param);
+s32 Corona_Stop(EftTask *task);
+s32 Corona_End(EftTask *task);
+s32 Corona_IsReady(void *task);
+s32 Corona_SetPos(EftTask *task, f32 *pos);
+s32 Corona_MoveTo(EftTask *task, f32 *pos);
+s32 Corona_SetScale(EftTask *task, f32 size);
+s32 Corona_SetDir(EftTask *task, f32 *dir);
+s32 Corona_SetDelay(void *task, f32 time);
+s32 Corona_SetRest(void *task, f32 time);
+s32 Corona_SetOneView(EftTask *task);
+s32 Corona_SetKind(EftTask *task, s32 kind);
+void * Streak_Create(Fx3Param *param);
+s32 Streak_Stop(EftTask *task);
+s32 Streak_End(EftTask *task);
+s32 Streak_IsReady(void *task);
+s32 Streak_SetPos(EftTask *task, f32 *pos);
+s32 Streak_SetDir(EftTask *task, f32 *dir);
+s32 Streak_SetScale(EftTask *task, f32 scale);
+s32 Streak_SetDelay(void *task, f32 time);
+s32 Streak_SetRest(EftTask *task, f32 rest);
+s32 Streak_SetKind(EftTask *task, s32 kind);
+void * ArcFx_Add(Fx7Param *param);
+s32 ArcFx_Stop(EftTask *task);
+s32 ArcFx_Free(EftTask *task);
+s32 ArcFx_IsAlive(void *task);
+s32 ArcFx_SetPos(EftTask *task, f32 *pos);
+s32 ArcFx_Jump(EftTask *task, f32 *pos);
+s32 ArcFx_SetSize(EftTask *task, f32 size);
+s32 ArcFx_SetPartNum(EftTask *task, s32 num);
+s32 ArcFx_SetStartDelay(void *task, f32 time);
+s32 ArcFx_SetEndDelay(void *task, f32 time);
+s32 ArcFx_SetOnTop(EftTask *task);
+s32 ArcFx_SetKind(EftTask *task, s32 kind);
+void * Swarm_Create(Fx4Param *param);
+s32 Swarm_Stop(EftTask *task);
+s32 Swarm_End(EftTask *task);
+s32 Swarm_IsReady(void *task);
+s32 Swarm_SetPos(EftTask *task, f32 *pos);
+s32 Swarm_MoveTo(EftTask *task, f32 *pos);
+s32 Swarm_SetDir(EftTask *task, f32 *dir);
+s32 Swarm_SetScale(EftTask *task, f32 size);
+s32 Swarm_SetDelay(void *task, f32 time);
+s32 Swarm_SetRest(void *task, f32 time);
+s32 Swarm_SetOneView(EftTask *task);
+s32 Swarm_SetLeaves(EftTask *task, u8 isOn);
+s32 Swarm_SetKind(EftTask *task, s32 kind);
+s32 Swarm_SetClips(EftTask *task, u8 isOn);
+void * Comet_Create(Fx4Param *param);
+s32 Comet_Stop(EftTask *task);
+s32 Comet_End(EftTask *task);
+s32 Comet_IsReady(void *task);
+s32 Comet_SetPos(EftTask *task, f32 *pos);
+s32 Comet_SetDir(EftTask *task, f32 *dir);
+s32 Comet_SetScale(EftTask *task, f32 size);
+s32 Comet_SetDelay(void *task, f32 time);
+s32 Comet_SetRest(void *task, f32 time);
+s32 Comet_SetOneView(EftTask *task, s32 side);
+s32 Comet_SetKind(EftTask *task, s32 kind);
+void * Trail_Create(Fx2Param *param);
+s32 Trail_End(EftTask *task);
+s32 Trail_Stop(EftTask *task);
+s32 Trail_IsUsed(void *task);
+s32 Trail_SetStart(EftTask *task, f32 *pos);
+s32 Trail_SetPos(EftTask *task, f32 *pos, u8 movesFirst);
+s32 Trail_SetSize(EftTask *task, f32 size);
+s32 Trail_SetFadeTime(EftTask *task, s32 time);
+s32 Trail_SetGlowTex(EftTask *task, s32 idx);
+void * Glow_Create(Fx1Param *param);
+s32 Glow_Stop(EftTask *task);
+s32 Glow_End(EftTask *task);
+s32 Glow_IsReady(void *task);
+s32 Glow_SetPos(EftTask *task, f32 *pos);
+s32 Glow_SetDir(EftTask *task, f32 *dir);
+s32 Glow_SetSize(EftTask *task, f32 size);
+s32 Glow_SetDelay(void *task, f32 time);
+s32 Glow_SetRest(void *task, f32 time);
+s32 Glow_SetOneView(EftTask *task);
+s32 Glow_SetKind(EftTask *task, s32 kind);
+void PicRef_Init(s32 *model);
+void PicRef_Free(s32 *model);
+void PicRef_Create(s32 *model, void *file, f32 scale, s32 arg2, s32 arg3, s32 type, f32 *pos, FxTexC *tex, s32 side);
+s32 PicRef_Update(s32 *model);
+void PicRef_SetRest(s32 *model, s32 time);
+void PicRef_SetStopKind(s32 *model, s32 isOn);
+void PicRef_SetPos(s32 *model, f32 *pos);
+void PicRef_SetScale(s32 *model, f32 scale);
+void PicRef_SetDir(s32 *model, f32 *dir);
+void * SwirlSet_Create(Fx14Param *param);
+void SwirlSet_Stop(void *task);
+void SwirlSet_End(void *task);
+void SwirlSet_SetPos(void *task, f32 *pos);
+void SwirlSet_JumpTo(void *task, f32 *pos);
+void SwirlSet_SetDir(void *task, f32 *dir);
+void SwirlSet_SetScale(void *task, f32 size);
+void SwirlSet_SetDelay(void *task, f32 time);
+void SwirlSet_SetRest(void *task, f32 time);
+void SwirlSet_SetOneView(void *task);
+
+void TexSet_Read4(FxTexA *tex, void *file);
+void TexSet_Read8(FxTexB *tex, void *file);
+void TexSet_Read16(FxTexD *tex, void *file);
+s32 EftDemo_IsOn(void);
+void Side_SetSoundStep(s32 side, s32 value);
+f32 asinf(f32 x); /* arc sine (guess) */
+
+/* `end`: 0 where the line begins, 1 where it ends. */
+static inline s32 ShotNodes_Has(ShotNodes *nodes, s32 line, s32 end) {
+    return nodes->flags & (1 << (line * 2 + end));
+}
+
+static inline s32 ShotNodes_HasPoint(ShotNodes *nodes, s32 bit) {
+    return nodes->pointFlags & (1 << bit);
+}
+
+/* Takes several files in a row out of the attack's file. */
+void ShotFx_GetFiles(ShotSlot *slot, void **out, s32 num, s32 first) {
+    s32 i;
+
+    for (i = 0; i < num; i++) {
+        out[i] = BtlScene_GetPackEntry(slot->file, first++);
+    }
+}
+
+void ShotFx_FreeFiles(void **file, s32 num) {
+}
+
+/* Loads what the slot's attack needs; gives the number of the first file after it. */
+s32 ShotFx_Load(ShotSlot *slot, ShotFxGroup *group) {
+    s32 file = 5;
+    s32 i;
+
+    group->slot = slot;
+    group->sort = (ShotFxSort *)BtlScene_GetPackEntry(slot->file, 4);
+    if (group->sort[0].num) {
+        file = 7;
+        group->fx0.texFile = BtlScene_GetPackEntry(slot->file, 5);
+        TexSet_Read4(&group->fx0.tex, group->fx0.texFile);
+        group->fx0File = BtlScene_GetPackEntry(slot->file, 6);
+    }
+    if (group->sort[1].num) {
+        group->fx1.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx1.tex, group->fx1.texFile);
+        for (i = 0; i < group->sort[1].num; i++) {
+            group->fx1A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx1B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[2].num) {
+        group->fx2.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx2.tex, group->fx2.texFile);
+        group->fx2A = BtlScene_GetPackEntry(slot->file, file++);
+        group->fx2B = BtlScene_GetPackEntry(slot->file, file++);
+    }
+    if (group->sort[3].num) {
+        group->fx3.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx3.tex, group->fx3.texFile);
+        group->fx3A = BtlScene_GetPackEntry(slot->file, file++);
+        group->fx3B = BtlScene_GetPackEntry(slot->file, file++);
+    }
+    if (group->sort[4].num) {
+        group->fx4.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read((TexSet *)&group->fx4.tex, group->fx4.texFile);
+        for (i = 0; i < group->sort[4].num; i++) {
+            group->fx4A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx4B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[5].num) {
+        for (i = 0; i < group->sort[5].texNum; i++) {
+            group->fx5.tex[i].file = BtlScene_GetPackEntry(slot->file, file++);
+            TexSet_Read((TexSet *)&group->fx5.tex[i].tex, group->fx5.tex[i].file);
+        }
+        for (i = 0; i < group->sort[5].num; i++) {
+            group->fx5.file[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[6].num) {
+        group->fx6.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read8(&group->fx6.tex, group->fx6.texFile);
+        for (i = 0; i < group->sort[6].num; i++) {
+            group->fx6A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx6B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[7].num) {
+        group->fx7.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx7.tex, group->fx7.texFile);
+        for (i = 0; i < group->sort[7].num; i++) {
+            group->fx7A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx7B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[9].num) {
+        group->fx9.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read8(&group->fx9.tex, group->fx9.texFile);
+        for (i = 0; i < group->sort[6].num; i++) {
+            group->fx9A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx9B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[10].num) {
+        group->fx10.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx10.tex, group->fx10.texFile);
+        for (i = 0; i < group->sort[10].num; i++) {
+            group->fx10A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx10B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[11].num) {
+        group->fx11.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx11.tex, group->fx11.texFile);
+        for (i = 0; i < group->sort[11].num; i++) {
+            group->fx11A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx11B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[12].num) {
+        group->fx12.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx12.tex, group->fx12.texFile);
+        for (i = 0; i < group->sort[12].num; i++) {
+            group->fx12A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx12B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[13].num) {
+        group->fx13.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx13.tex, group->fx13.texFile);
+        for (i = 0; i < group->sort[13].num; i++) {
+            group->fx13A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx13B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    if (group->sort[14].num) {
+        group->fx14.texFile = BtlScene_GetPackEntry(slot->file, file++);
+        TexSet_Read16(&group->fx14.tex, group->fx14.texFile);
+        for (i = 0; i < group->sort[14].num; i++) {
+            group->fx14A[i] = BtlScene_GetPackEntry(slot->file, file++);
+            group->fx14B[i] = BtlScene_GetPackEntry(slot->file, file++);
+        }
+    }
+    return file;
+}
+
+void ShotFx_Unload(ShotFxGroup *group) {
+}
+
+/* The textures have to be sent again. */
+void ShotFx_ResetTex(ShotFxGroup *group) {
+    s32 i;
+
+    if (group->sort[0].num && group->sort[0].texNum) {
+        group->fx0.tex.isSent = 0;
+    }
+    if (group->sort[1].num && group->sort[1].texNum) {
+        group->fx1.tex.isSent = 0;
+    }
+    if (group->sort[2].num && group->sort[2].texNum) {
+        group->fx2.tex.isSent = 0;
+    }
+    if (group->sort[3].num && group->sort[3].texNum) {
+        group->fx3.tex.isSent = 0;
+    }
+    if (group->sort[4].num && group->sort[4].texNum) {
+        group->fx4.tex.isSent = 0;
+    }
+    if (group->sort[5].num) {
+        for (i = 0; i < group->sort[5].texNum; i++) {
+            group->fx5.tex[i].tex.isSent = 0;
+        }
+    }
+    if (group->sort[6].num && group->sort[6].texNum) {
+        group->fx6.tex.isSent = 0;
+    }
+    if (group->sort[7].num && group->sort[7].texNum) {
+        group->fx7.tex.isSent = 0;
+    }
+    if (group->sort[10].num && group->sort[10].texNum) {
+        group->fx10.tex.isSent = 0;
+    }
+    if (group->sort[11].num && group->sort[11].texNum) {
+        group->fx11.tex.isSent = 0;
+    }
+    if (group->sort[12].num && group->sort[12].texNum) {
+        group->fx12.tex.isSent = 0;
+    }
+    if (group->sort[13].num && group->sort[13].texNum) {
+        group->fx13.tex.isSent = 0;
+    }
+    if (group->sort[14].num && group->sort[14].texNum) {
+        group->fx14.tex.isSent = 0;
+    }
+}
+
+u8 ShotFx_GetSpread(ShotFxGroup *group) {
+    return group->sort[0].spread;
+}
+
+void ShotFx_Init(ShotFxGroup *group, ShotFx *fx) {
+    ShotSlot *slot = group->slot;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
+        for (j = 0; j < group->sort[i].num; j++) {
+            fx->shown[i][j] = 0;
+        }
+    }
+    for (j = 0; j < group->sort[5].num; j++) {
+        fx->unk80[j] = 0.0f;
+        fx->unkA0[j] = 0.0f;
+    }
+    for (j = 0; j < group->sort[5].num; j++) {
+        fx->startSize[j] = 1.0f;
+    }
+    fx->scale = group->sort[0].hitScale * PERCENT;
+    if (slot->def->flags & 1) {
+        if (fx->scale <= 0.0f) {
+            fx->scale = 10.0f;
+        }
+    }
+    for (k = 0; k < 2; k++) {
+        ShotFxSet *set = &fx->set[k];
+
+        for (i = 0; i < SHOT_FX_SORT_NUM; i++) {
+            for (j = 0; j < group->sort[i].num; j++) {
+                set->scale[i][j] = group->sort[i].part[j].scale;
+            }
+        }
+        for (j = 0; j < 8; j++) {
+            set->fx8[j].kind = -1;
+            set->fx8[j].task = NULL;
+        }
+        if (group->sort[0].num) {
+            EftRayBundle_Clear(&set->fx0);
+        }
+        for (j = 0; j < 8; j++) {
+            set->fx1[j] = NULL;
+        }
+        set->fx2 = NULL;
+        set->fx3 = NULL;
+        for (j = 0; j < 8; j++) {
+            set->fx4[j] = NULL;
+        }
+        for (j = 0; j < 7; j++) {
+            PicRef_Init(&set->fx5[j]);
+        }
+        for (j = 0; j < 5; j++) {
+            set->fx6[j] = NULL;
+        }
+        for (j = 0; j < 5; j++) {
+            set->fx7[j] = NULL;
+        }
+        for (j = 0; j < 5; j++) {
+            set->fx9[j] = NULL;
+        }
+        for (j = 0; j < 8; j++) {
+            set->fx10[j] = NULL;
+        }
+        for (j = 0; j < 8; j++) {
+            set->fx11[j] = NULL;
+        }
+        for (j = 0; j < 4; j++) {
+            set->fx12[j] = NULL;
+        }
+        for (j = 0; j < 8; j++) {
+            set->fx13[j] = NULL;
+        }
+        for (j = 0; j < 4; j++) {
+            set->fx14[j] = NULL;
+        }
+    }
+}
+
+void ShotFx_Term(ShotFxGroup *group, ShotFx *fx) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 2; i++) {
+        ShotFxSet *set = &fx->set[i];
+
+        if (group->sort[0].num) {
+            EftRayBundle_End(&set->fx0);
+        }
+        for (j = 0; j < group->sort[5].num; j++) {
+            PicRef_Free(&set->fx5[j]);
+        }
+    }
+}
+
+/* What a part has to do in this picture (FX_*). */
+s32 ShotFx_GetAction(s32 side, ShotFxGroup *group, ShotFx *fx, s32 sort, s32 part, s32 isHit, s32 isOver) {
+    s32 events = 0;
+
+    if (Shot_TestBits(side, 0x2)) {
+        events |= 0x2;
+    }
+    if (Shot_TestBits(side, 0x4)) {
+        events |= 0x4;
+    }
+    if (Shot_TestBits(side, 0x8)) {
+        events |= 0x8;
+    }
+    if (Shot_TestBits(side, 0x10)) {
+        events |= 0x10;
+    }
+    if (Shot_TestBits(side, 0x20)) {
+        events |= 0x20;
+    }
+    if (Shot_TestBits(side, 0x40)) {
+        events |= 0x40;
+    }
+    return ShotFx_FindAction(side, group, fx, sort, part, isHit, isOver, events);
+}
+
+s32 ShotFx_FindAction(s32 side, ShotFxGroup *group, ShotFx *fx, s32 sort, s32 part, s32 isHit, s32 isOver, s32 events) {
+    s32 what = 0;
+    ShotFxSort *s = &group->sort[sort];
+
+    for (; !isOver;) {
+        if (events & 2) {
+            if (s->part[part].start == 0) {
+                what = FX_BEGIN;
+            }
+        }
+        if (events & 0x4) {
+            if (s->part[part].start == 2) {
+                what |= FX_BEGIN;
+            }
+            if (s->part[part].end == 2) {
+                what |= FX_END;
+            }
+        }
+        if (events & 0x10) {
+            if (s->part[part].start == 4) {
+                what |= FX_BEGIN;
+            }
+            if (s->part[part].end == 4) {
+                what |= FX_END;
+            }
+        }
+        if (events & 0x20) {
+            if (s->part[part].start == 5) {
+                what |= FX_BEGIN;
+            }
+            if (s->part[part].end == 5) {
+                what |= FX_END;
+            }
+        }
+        if (events & 0x40) {
+            if (s->part[part].start == 1) {
+                what |= FX_BEGIN;
+            }
+            if (s->part[part].end == 1) {
+                what |= FX_END;
+            }
+        }
+        break;
+    }
+    if (isOver) {
+        what = FX_END;
+        goto skip;
+    }
+    if (isHit) {
+        if (s->part[part].start == SHOT_FX_ON_HIT) {
+            what |= FX_BEGIN;
+        } else if (sort == 5) {
+            if (!(s->part[part].flags & 0x10)) {
+                what |= FX_END;
+            }
+        } else {
+            what |= FX_END;
+        }
+    }
+skip:
+    if (fx->shown[sort][part] & 2) {
+        what &= ~FX_BEGIN;
+    }
+    if (fx->shown[sort][part] & 4) {
+        what &= ~FX_END;
+    }
+    if (s->part[part].flags & 2) {
+        what &= ~FX_MOVE;
+    } else if (fx->shown[sort][part] & 2) {
+        if (s->part[part].start != SHOT_FX_ON_HIT) {
+            what |= FX_MOVE;
+        }
+    }
+    if ((fx->shown[sort][part] & 2) && !(fx->shown[sort][part] & 4)) {
+        what |= FX_SIZE;
+    }
+    if ((fx->shown[sort][part] & 2) && !(fx->shown[sort][part] & 4)) {
+        if (s->part[part].kind == 2) {
+            what |= FX_TURN;
+        }
+    }
+    return what;
+}
+
+/* The same in the picture in which the shot is held up. */
+s32 ShotFx_GetHitAction(ShotFxGroup *group, ShotFx *fx, s32 sort, s32 part) {
+    ShotFxSort *s = &group->sort[sort];
+    s32 shown = fx->shown[sort][part];
+    s32 what = 0;
+
+    if (shown & 2) {
+        if (!(shown & 4)) {
+            if (sort == 2) {
+                what = FX_MOVE | FX_JUMP;
+            } else if (s->part[part].kind == 2) {
+                what = FX_MOVE | FX_JUMP;
+            }
+        }
+    }
+    return what;
+}
+
+/* Glowing balls (sort 8). */
+void ShotFx_Update8(ShotSlot *slot, ShotFxPart *part, ShotFxSet *set, s32 idx, s32 what, s32 side, f32 rate, f32 size,
+                    f32 *pos, f32 scale) {
+    f32 x = part->ofs * PERCENT;
+    f32 y = part->ofsB * PERCENT;
+    FocusParam param;
+
+    switch (part->type) {
+    case 0:
+        if (what & FX_BEGIN) {
+            param = (FocusParam){ { 0.0f }, { 0xC0, 0xC0, 0xC0, 0x70 }, rate, scale * 100.0f, size, x * scale,
+                     y * scale, 1,
+                                 part->unk14, side, 1, 0, (f32)part->fadeIn, (f32)part->fadeOut, 0 };
+            if (part->start == SHOT_FX_ON_HIT) {
+                param.endsAlone = 1;
+            }
+            Vec4_Copy(param.pos, pos);
+            set->fx8[idx].task = FocusLines_Create(&param);
+            FocusLines_SetPauseKind(set->fx8[idx].task, 1);
+            set->fx8[idx].kind = 0;
+        }
+        if (what & (FX_MOVE | FX_END)) {
+            FocusLines_SetPos(set->fx8[idx].task, pos);
+        }
+        if (what & FX_END) {
+            FocusLines_Stop(set->fx8[idx].task);
+            set->fx8[idx].task = NULL;
+        }
+        break;
+    case 1: {
+        FocusParam param;
+
+        if (what & FX_BEGIN) {
+            param = (FocusParam){ { 0.0f, 0.0f, 0.0f, 1.0f }, { 0x80, 0x80, 0x80, 0x80 }, rate, scale * 800.0f, 2.0f,
+                                 x * scale, y * scale, 3, part->unk14, side, 1, 1, (f32)part->fadeIn,
+                                 (f32)part->fadeOut, 1 };
+            Vec4_Copy(param.pos, pos);
+            set->fx8[idx].task = FocusLines_CreateScreen(&param);
+            FocusLines_SetPauseKind(set->fx8[idx].task, 1);
+            set->fx8[idx].kind = 1;
+        }
+        if (what & (FX_MOVE | FX_END)) {
+            FocusLines_SetPos(set->fx8[idx].task, pos);
+        }
+        if (what & FX_END) {
+            FocusLines_Stop(set->fx8[idx].task);
+            set->fx8[idx].task = NULL;
+        }
+        break;
+    }
+    case 2: {
+        if (what & FX_BEGIN) {
+            VuVec color = { 128.0f, 128.0f, 128.0f, 128.0f };
+            s32 time = rate * 30.0f;
+            LightFxParam param = { { 0.0f }, { 0.0f }, size, 1, time, side, 1 };
+
+            Vec4_Copy(param.pos, pos);
+            Vec4_Copy(param.color, color);
+            set->fx8[idx].task = LightFx_Create(&param);
+        }
+        if (what & (FX_MOVE | FX_END)) {
+            LightFx_SetPos(set->fx8[idx].task, pos);
+        }
+        if (what & FX_END) {
+            LightFx_Stop(set->fx8[idx].task);
+            set->fx8[idx].task = NULL;
+        }
+        break;
+    }
+    }
+}
+
+void ShotFx_Update0(ShotFxGroup *group, ShotFxPart *part, void *file, EftTask **body, s32 what, s32 side, f32 rate,
+                    f32 size, f32 *pos) {
+    if (what & FX_BEGIN) {
+        RayBundleParam param;
+
+        param = (RayBundleParam){ 1, side, part->texIdx, file, (TexEntry *)&group->fx0.tex };
+        EftRayBundle_Start(body, &param);
+        EftRayBundle_SetSize(body, size);
+        EftRayBundle_SetPos(body, pos);
+    }
+    if (what & (FX_MOVE | FX_END)) {
+        EftRayBundle_SetPos(body, pos);
+    }
+    if (what & FX_SIZE) {
+        EftRayBundle_SetSize(body, size);
+    }
+    if (what & FX_END) {
+        EftRayBundle_FadeOut(body, part->fadeOut);
+    }
+}
+
+void ShotFx_Update1(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, f32 *pos, f32 scale, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx1Param param;
+
+        param = (Fx1Param){ side, part->texIdx, 0, size, { 0.0f }, { 0.0f }, &group->fx1.tex, fileA, fileB };
+        Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
+        param.pos[3] = 1.0f;
+        Vec4_Copy(param.dir, dir);
+        *task = Glow_Create(&param);
+        Glow_SetDelay(*task, part->fadeIn);
+        Glow_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            Glow_SetOneView(*task);
+        }
+        Glow_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+            at[3] = 1.0f;
+            Glow_SetPos(*task, at);
+        }
+        if (what & FX_SIZE) {
+            Glow_SetSize(*task, size);
+        }
+        if (what & FX_TURN) {
+            Glow_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            Glow_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Glow_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update2(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, f32 *pos, f32 *from, f32 *dir, s32 arg) {
+    VuVec at;
+
+    Vec3_ScaleAdd(at, dir, 1.0f, pos);
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx2Param param;
+
+        param = (Fx2Param){ 1, side, 0, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx2.tex, fileA, fileB };
+        Vec4_Copy(param.dir, dir);
+        Vec4_Copy(param.pos, at);
+        *task = Trail_Create(&param);
+        Trail_SetGlowTex(*task, arg);
+        Trail_SetFadeTime(*task, part->fadeOut);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            s32 isJump;
+
+            if (what & FX_JUMP) {
+                isJump = 1;
+            } else {
+                isJump = 0;
+            }
+            Trail_SetStart(*task, at);
+            Trail_SetPos(*task, from, isJump);
+        }
+        if (what & FX_SIZE) {
+            Trail_SetSize(*task, size);
+        }
+        if (what & FX_FREE) {
+            Trail_Stop(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Trail_End(*task);
+        }
+    }
+}
+
+void ShotFx_Update3(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 *pos, f32 scale, f32 size, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx3Param param;
+
+        param = (Fx3Param){ side, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx3.tex, fileA, fileB };
+        Vec4_Copy(param.pos, pos);
+        Vec4_Copy(param.dir, dir);
+        *task = Streak_Create(&param);
+        Streak_SetDelay(*task, part->fadeIn);
+        Streak_SetRest(*task, part->fadeOut);
+        Streak_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale + 1.0f, pos);
+            at[3] = 1.0f;
+            Streak_SetPos(*task, at);
+        }
+        if (what & FX_SIZE) {
+            Streak_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Streak_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            Streak_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Streak_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update4(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, f32 *pos, f32 *dir) {
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx4Param param;
+
+        param = (Fx4Param){ rate, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx4.tex, fileA, fileB, side };
+        Vec4_Copy(param.pos, pos);
+        Vec4_Copy(param.dir, dir);
+        if (part->dirMode == 1) {
+            Vec3_Scale(param.dir, param.dir, -1.0f);
+        }
+        *task = Comet_Create(&param);
+        Comet_SetDelay(*task, part->fadeIn);
+        Comet_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            Comet_SetOneView(*task, side);
+        }
+        Comet_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Comet_SetPos(*task, pos);
+        }
+        if (what & FX_SIZE) {
+            Comet_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Comet_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            Comet_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Comet_Stop(*task);
+        }
+    }
+}
+
+/* Models (sort 5). */
+void ShotFx_Update5(ShotFxGroup *group, ShotFxPart *part, void *file, s32 *model, s32 what, s32 side,
+                    f32 rate, f32 startSize, f32 *pos, f32 size, f32 scale, f32 *dir, f32 *curScale) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *model == 0) {
+        s32 texIdx = part->texIdx;
+
+        Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * size, pos);
+        at[3] = 1.0f;
+        PicRef_Create(model, file, scale, 0, 0, part->type, at, &group->fx5.tex[texIdx].tex, side);
+        PicRef_SetDir(model, dir);
+        PicRef_SetStopKind(model, 1);
+        *curScale = 1.0f;
+    }
+    if (*model != 0) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * size, pos);
+            at[3] = 1.0f;
+            PicRef_SetPos(model, at);
+        }
+        if (what & FX_SIZE) {
+            f32 grow = part->grow / part->scale;
+
+            PicRef_SetScale(model, *curScale * (size / startSize));
+            *curScale += grow * size;
+        }
+        if (what & FX_TURN) {
+            PicRef_SetDir(model, dir);
+        }
+        if (what & FX_END) {
+            PicRef_SetRest(model, part->fadeOut);
+        }
+    }
+}
+
+void ShotFx_Update6(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, f32 *pos, f32 *dir) {
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx6Param param = { fileA, fileB, &group->fx6.tex, { 0.0f }, { 0.0f }, size, rate, side };
+
+        Vec4_Copy(param.dir, dir);
+        Vec4_Copy(param.pos, pos);
+        *task = Jet_Create(&param);
+        Jet_SetDelay(*task, part->fadeIn);
+        Jet_SetRest(*task, part->fadeOut);
+        Jet_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Jet_SetPos(*task, pos);
+        }
+        if (what & FX_SIZE) {
+            Jet_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Jet_SetDir(*task, dir);
+        }
+        if (what & FX_END) {
+            Jet_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update9(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, f32 *pos, f32 *dir) {
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx6Param param = { fileA, fileB, &group->fx9.tex, { 0.0f }, { 0.0f }, size, rate, side };
+
+        Vec4_Copy(param.dir, dir);
+        Vec4_Copy(param.pos, pos);
+        *task = Spiral_Create(&param);
+        Spiral_SetDelay(*task, part->fadeIn);
+        Spiral_SetRest(*task, part->fadeOut);
+        Spiral_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Spiral_SetPos(*task, pos);
+        }
+        if (what & FX_SIZE) {
+            Spiral_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Spiral_SetDir(*task, dir);
+        }
+        if (what & FX_END) {
+            Spiral_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update7(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                    f32 rate, f32 size, s32 arg, f32 *pos, f32 scale, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx7Param param;
+
+        param = (Fx7Param){ side, arg, rate, size, { 0.0f }, { 0.0f }, part->texIdx, &group->fx7.tex, fileA, fileB };
+        Vec4_Copy(param.dir, dir);
+        Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+        at[3] = 1.0f;
+        Vec4_Copy(param.pos, at);
+        *task = ArcFx_Add(&param);
+        ArcFx_SetPartNum(*task, part->unk14);
+        ArcFx_SetStartDelay(*task, part->fadeIn);
+        ArcFx_SetEndDelay(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            ArcFx_SetOnTop(*task);
+        }
+        ArcFx_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+            at[3] = 1.0f;
+            if (what & FX_JUMP) {
+                ArcFx_Jump(*task, at);
+            } else {
+                ArcFx_SetPos(*task, at);
+            }
+        }
+        if (what & FX_SIZE) {
+            ArcFx_SetSize(*task, size);
+        }
+        if (what & FX_FREE) {
+            ArcFx_Free(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            ArcFx_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update10(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                     f32 rate, f32 size, f32 *pos, f32 scale, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx4Param param;
+
+        param = (Fx4Param){ rate, size, { 0.0f }, { 0.0f }, part->texIdx, &fx->tex, fileA, fileB, side };
+        Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
+        param.pos[3] = 1.0f;
+        Vec4_Copy(param.dir, dir);
+        *task = Swarm_Create(&param);
+        Swarm_SetDelay(*task, part->fadeIn);
+        Swarm_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            Swarm_SetOneView(*task);
+        }
+        if (what & 0x80) {
+            Swarm_SetLeaves(*task, 1);
+        }
+        Swarm_SetKind(*task, 1);
+        if (EftDemo_IsOn()) {
+            Swarm_SetClips(*task, 1);
+        }
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+            at[3] = 1.0f;
+            if (what & FX_JUMP) {
+                Swarm_MoveTo(*task, at);
+            } else {
+                Swarm_SetPos(*task, at);
+            }
+        }
+        if (what & FX_SIZE) {
+            Swarm_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Swarm_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            Swarm_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Swarm_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update12(ShotFxGroup *group, ShotFxPart *part, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                     f32 rate, f32 size, f32 *pos, f32 *from, f32 *dir) {
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx12Param param;
+
+        param = (Fx12Param){ fileA, fileB, &group->fx12.tex, { 0.0f }, { 0.0f }, { 0.0f }, { 0.0f }, size, rate,
+                 part->texIdx, side };
+        Vec4_Copy(param.dir, dir);
+        Vec4_Copy(param.pos, pos);
+        Vec4_Copy(param.prevPos, pos);
+        Vec4_Copy(param.from, from);
+        *task = Whirl_Create(&param);
+        Whirl_SetDelay(*task, part->fadeIn);
+        Whirl_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            Whirl_SetOneView(*task);
+        }
+        Whirl_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Whirl_SetPos(*task, pos);
+            Whirl_SetFrom(*task, pos);
+            Whirl_SetTo(*task, from);
+        }
+        if (what & FX_SIZE) {
+            Whirl_SetScale(*task, size);
+        }
+        if (what & FX_FREE) {
+            Whirl_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Whirl_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update13(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                     f32 rate, f32 size, f32 *pos, f32 scale, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx4Param param;
+
+        param = (Fx4Param){ rate, size, { 0.0f }, { 0.0f }, part->texIdx, &fx->tex, fileA, fileB, side };
+        Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
+        param.pos[3] = 1.0f;
+        Vec4_Copy(param.dir, dir);
+        *task = Corona_Create(&param);
+        Corona_SetDelay(*task, part->fadeIn);
+        Corona_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            Corona_SetOneView(*task);
+        }
+        Corona_SetKind(*task, 1);
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+            at[3] = 1.0f;
+            if (what & FX_JUMP) {
+                Corona_MoveTo(*task, at);
+            } else {
+                Corona_SetPos(*task, at);
+            }
+        }
+        if (what & FX_SIZE) {
+            Corona_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            Corona_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            Corona_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            Corona_Stop(*task);
+        }
+    }
+}
+
+void ShotFx_Update14(ShotFxPart *part, ShotFxTexD *fx, void *fileA, void *fileB, void **task, s32 what, s32 side,
+                     f32 rate, f32 size, f32 *pos, f32 scale, f32 *dir) {
+    VuVec at;
+
+    if ((what & FX_BEGIN) && *task == NULL) {
+        Fx14Param param;
+
+        param = (Fx14Param){ &fx->tex, fileA, fileB, { 0.0f }, { 0.0f }, rate, size, part->texIdx, side, 1 };
+        Vec3_ScaleAdd(param.pos, dir, part->ofs * PERCENT * scale, pos);
+        param.pos[3] = 1.0f;
+        Vec4_Copy(param.dir, dir);
+        *task = SwirlSet_Create(&param);
+        SwirlSet_SetDelay(*task, part->fadeIn);
+        SwirlSet_SetRest(*task, part->fadeOut);
+        if (part->flags & 0x20) {
+            SwirlSet_SetOneView(*task);
+        }
+    }
+    if (*task != NULL) {
+        if (what & FX_MOVE) {
+            Vec3_ScaleAdd(at, dir, part->ofs * PERCENT * scale, pos);
+            at[3] = 1.0f;
+            if (what & FX_JUMP) {
+                SwirlSet_JumpTo(*task, at);
+            } else {
+                SwirlSet_SetPos(*task, at);
+            }
+        }
+        if (what & FX_SIZE) {
+            SwirlSet_SetScale(*task, size);
+        }
+        if (what & FX_TURN) {
+            SwirlSet_SetDir(*task, dir);
+        }
+        if (what & FX_FREE) {
+            SwirlSet_End(*task);
+            *task = NULL;
+        } else if (what & FX_END) {
+            SwirlSet_Stop(*task);
+        }
+    }
+}
+
+/* Does with a part of a shot's picture what has to be done in this picture (FX_*). */
+void ShotFx_UpdatePart(ShotSlot *slot, ShotFxGroup *group, ShotFx *fx, ShotNodes *nodes, f32 *pos, f32 *dir, s32 sort,
+                       s32 idx, f32 size, s32 idxB, s32 what) {
+    VuVec at;
+    VuVec ofs;
+    VuVec way;
+    VuVec up;
+    ShotDef *def = slot->def;
+    ShotFxSort *s = &group->sort[sort];
+    ShotFxPart *part = &s->part[idx];
+    s32 lineOfKind[6] = { 0, 1, -1, 5, 3, 4 };
+    s32 i;
+    s32 num = 1;
+    s32 line = lineOfKind[part->kind];
+    s32 side = slot->req.side;
+    f32 rate = part->rate;
+    s32 action = what;
+
+    switch (part->dirMode) {
+    case 0:
+        Vec4_Copy(way, dir);
+        break;
+    case 1:
+        Vec4_Copy(way, dir);
+        Vec3_Scale(way, way, -1.0f);
+        break;
+    case 2:
+        Vec4_Set(up, 0.0f, 1.0f, 0.0f, 1.0f);
+        if (dir[1] == -1.0f) {
+            Vec4_Set(up, 0.0f, 0.0f, 1.0f, 1.0f);
+        }
+        Vec3_Cross(way, dir, up);
+        Vec3_Cross(way, dir, way);
+        break;
+    case 3:
+        Vec4_Set(up, 0.0f, 1.0f, 0.0f, 1.0f);
+        if (dir[1] == -1.0f) {
+            Vec4_Set(up, 0.0f, 0.0f, 1.0f, 1.0f);
+        }
+        Vec3_Cross(way, dir, up);
+        Vec3_Cross(way, dir, way);
+        Vec3_Scale(way, way, -1.0f);
+        break;
+    case 4:
+        Vec4_Set(way, 0.0f, -1.0f, 0.0f, 1.0f);
+        break;
+    case 5:
+        Vec4_Set(way, 0.0f, 1.0f, 0.0f, 1.0f);
+        break;
+    }
+    if (what & FX_BEGIN) {
+        if (!(fx->shown[sort][idx] & 2)) {
+            if (part->start == SHOT_FX_ON_HIT) {
+                if (part->end != 0) {
+                    return;
+                }
+                if (part->rate <= 0.0f) {
+                    return;
+                }
+                fx->shown[sort][idx] |= 1;
+            }
+            if (part->end == 0) {
+                if (part->rate <= 0.0f) {
+                    return;
+                }
+            }
+        }
+    }
+    if (what & FX_END) {
+        if (part->start == SHOT_FX_ON_HIT) {
+            action = what & ~FX_END;
+        }
+    }
+    if (ShotNodes_Has(nodes, line, 1)) {
+        num = 2;
+    }
+    for (i = 0; i < num; i++) {
+        ShotFxSet *set = &fx->set[i];
+        f32 curSize = set->scale[sort][idx] * size;
+
+        if (line >= 0) {
+            if (part->flags & 8) {
+                Vec4_Copy(at, nodes->point[line].pos.f);
+            } else {
+                Vec4_Copy(at, nodes->line[line].at[i].pos.f);
+            }
+        } else {
+            Vec4_Copy(at, pos);
+        }
+        if (what & FX_BEGIN) {
+            f32 radius;
+
+            Vec4_Set(ofs, 0.0f, 0.0f, 0.0f, 1.0f);
+            radius = part->scatter;
+            if (radius > 0.0f) {
+                VuMtx m;
+                f32 pitch;
+                f32 yaw;
+                f32 angle = rand() / RAND_RANGE * TWO_PI;
+
+                if (angle >= PI) {
+                    angle -= TWO_PI;
+                }
+                radius *= PERCENT;
+                Vec3_Set(ofs, 0.0f, radius * (rand() / RAND_RANGE), 0.0f);
+                Mtx_StoreIdentity(m);
+                Mtx_RotateZ(m, m, angle);
+                Mtx_MulVec4(ofs, m, ofs);
+                pitch = asinf(-dir[1]);
+                yaw = atan2f(dir[0], dir[2]);
+                Mtx_StoreIdentity(m);
+                Mtx_RotateX(m, m, pitch);
+                Mtx_RotateY(m, m, yaw);
+                Mtx_MulVec4(ofs, m, ofs);
+                Vec3_Add(at, at, ofs);
+            }
+        }
+        switch (sort) {
+        case 8:
+            ShotFx_Update8(slot, part, set, idxB, action, side, rate, curSize, at, size);
+            break;
+        case 0:
+            ShotFx_Update0(group, part, group->fx0File, &set->fx0, action, side, rate, curSize, at);
+            break;
+        case 1:
+            ShotFx_Update1(group, part, group->fx1A[idx], group->fx1B[idx], &set->fx1[idxB], action, side, rate,
+                           curSize, at, size, way);
+            break;
+        case 2:
+            ShotFx_Update2(group, part, group->fx2A, group->fx2B, &set->fx2, action, side, rate, curSize,
+                           at, pos, way, slot->def->unkC);
+            break;
+        case 3:
+            ShotFx_Update3(group, part, group->fx3A, group->fx3B, &set->fx3, action, side, rate, at, size, curSize, way);
+            break;
+        case 4:
+            ShotFx_Update4(group, part, group->fx4A[idx], group->fx4B[idx], &set->fx4[idxB], action, side,
+                           rate, curSize, at, way);
+            break;
+        case 5:
+            if ((s->texSkip >> part->texIdx) & 1) {
+                return;
+            }
+            ShotFx_Update5(group, part, group->fx5.file[idx], &set->fx5[idxB], action, side, rate, fx->startSize[idx],
+                           at, size, curSize, way, &set->scale[sort][idxB]);
+            break;
+        case 6:
+            ShotFx_Update6(group, part, group->fx6A[idx], group->fx6B[idx], &set->fx6[idxB], action, side,
+                           rate, curSize, at, way);
+            break;
+        case 7:
+            ShotFx_Update7(group, part, group->fx7A[idx], group->fx7B[idx], &set->fx7[idxB], action, side, rate,
+                           curSize, def->unkC, at, size, way);
+            break;
+        case 9:
+            ShotFx_Update9(group, part, group->fx9A[idx], group->fx9B[idx], &set->fx6[idxB], action, side,
+                           rate, curSize, at, way);
+            break;
+        case 10:
+            ShotFx_Update10(part, &group->fx10, group->fx10A[idx], group->fx10B[idx], &set->fx10[idxB], action, side,
+                            rate, curSize, at, size, way);
+            break;
+        case 11:
+            ShotFx_Update10(part, &group->fx11, group->fx11A[idx], group->fx11B[idx], &set->fx11[idxB], action, side,
+                            rate, curSize, at, size, way);
+            break;
+        case 12:
+            ShotFx_Update12(group, part, group->fx12A[idx], group->fx12B[idx], &set->fx12[idxB], action,
+                            side, rate, curSize, at, pos, way);
+            break;
+        case 13:
+            ShotFx_Update13(part, &group->fx13, group->fx13A[idx], group->fx13B[idx], &set->fx13[idxB], action, side,
+                            rate, curSize, at, size, way);
+            break;
+        case 14:
+            ShotFx_Update14(part, &group->fx14, group->fx14A[idx], group->fx14B[idx], &set->fx14[idxB], action, side,
+                            rate, curSize, at, size, way);
+            break;
+        }
+        if (sort != 5) {
+            if (action & FX_SIZE) {
+                set->scale[sort][idxB] += part->grow * size;
+            }
+        }
+    }
+    if (what & FX_BEGIN) {
+        if (sort == 5) {
+            fx->startSize[idx] = size;
+        }
+        fx->shown[sort][idx] |= 2;
+        fx->shown[sort][idx] &= ~4;
+    }
+    if (what & FX_END) {
+        fx->shown[sort][idx] |= 4;
+    }
+}
+
+/* Forgets the parts that have ended. */
+void ShotFx_CheckEnd(ShotFx *fx) {
+    s32 i;
+    s32 k;
+
+    for (k = 0; k < 2; k++) {
+        ShotFxSet *set = &fx->set[k];
+
+        for (i = 0; i < 8; i++) {
+            if (set->fx8[i].kind >= 0) {
+                switch (set->fx8[i].kind) {
+                case 0:
+                case 1:
+                    if (!FocusLines_IsBusy(set->fx8[i].task)) {
+                        set->fx8[i].task = NULL;
+                    }
+                    break;
+                }
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            if (!Glow_IsReady(set->fx1[i])) {
+                set->fx1[i] = NULL;
+            }
+        }
+        if (!Trail_IsUsed(set->fx2)) {
+            set->fx2 = NULL;
+        }
+        if (!Streak_IsReady(set->fx3)) {
+            set->fx3 = NULL;
+        }
+        for (i = 0; i < 8; i++) {
+            if (!Comet_IsReady(set->fx4[i])) {
+                set->fx4[i] = NULL;
+            }
+        }
+        for (i = 0; i < 7; i++) {
+            PicRef_Update(&set->fx5[i]);
+        }
+        for (i = 0; i < 5; i++) {
+            if (!Jet_IsReady(set->fx6[i])) {
+                set->fx6[i] = NULL;
+            }
+        }
+        for (i = 0; i < 5; i++) {
+            if (!ArcFx_IsAlive(set->fx7[i])) {
+                set->fx7[i] = NULL;
+            }
+        }
+        for (i = 0; i < 5; i++) {
+            if (!Spiral_IsReady(set->fx9[i])) {
+                set->fx9[i] = NULL;
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            if (!Swarm_IsReady(set->fx10[i])) {
+                set->fx10[i] = NULL;
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            if (!Swarm_IsReady(set->fx11[i])) {
+                set->fx11[i] = NULL;
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if (!Whirl_IsReady(set->fx12[i])) {
+                set->fx12[i] = NULL;
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            if (!Corona_IsReady(set->fx13[i])) {
+                set->fx13[i] = NULL;
+            }
+        }
+    }
+}
+
+/* Is a model of the shot still to be seen? */
+s32 ShotFx_IsShown(ShotFxGroup *group, ShotFx *fx) {
+    s32 isShown = 0;
+    s32 i;
+    s32 k;
+
+    for (k = 0; k < 2; k++) {
+        ShotFxSet *set = &fx->set[k];
+
+        for (i = 0; i < group->sort[5].num; i++) {
+            if (set->fx5[i] != 0) {
+                isShown = 1;
+            }
+        }
+    }
+    return isShown;
+}
+
+void ShotNodes_UpdateSide(s32 side, ShotNodes *nodes) {
+    s32 events = 0;
+
+    if (Shot_TestBits(side, 0x2)) {
+        events |= 0x2;
+    }
+    if (Shot_TestBits(side, 0x4)) {
+        events |= 0x4;
+    }
+    if (Shot_TestBits(side, 0x8)) {
+        events |= 0x8;
+    }
+    if (Shot_TestBits(side, 0x10)) {
+        events |= 0x10;
+    }
+    if (Shot_TestBits(side, 0x20)) {
+        events |= 0x20;
+    }
+    if (Shot_TestBits(side, 0x40)) {
+        events |= 0x40;
+    }
+    if (Shot_TestBits(side, 0x80)) {
+        events |= 0x80;
+    }
+    ShotNodes_Follow(side, nodes, events);
+}
+
+/* Notes at each event of the motion which points it names, and keeps their positions up to date. */
+void ShotNodes_Follow(s32 side, ShotNodes *nodes, s32 events) {
+    s32 bits[6] = { 2, 4, 8, 0x10, 0x20, 0x40 };
+    s32 i;
+
+    if (events & 0x80) {
+        nodes->flags |= NODES_ENDED;
+    }
+    if (nodes->flags & NODES_ENDED) {
+        return;
+    }
+    for (i = 0; i < 6; i++) {
+        if (!ShotNodes_Has(nodes, i, 0)) {
+            if (events & bits[i]) {
+                nodes->flags |= 1 << (i * 2);
+                if (Shot_HasTwoAttrs(side, bits[i])) {
+                    nodes->flags |= 1 << (i * 2 + 1);
+                    Shot_GetAttrPair(side, bits[i], &nodes->line[i].at[0].node, &nodes->line[i].at[1].node);
+                } else {
+                    nodes->line[i].at[0].node = Shot_GetAttrKind(side, bits[i]);
+                }
+            }
+        }
+        if (ShotNodes_Has(nodes, i, 0)) {
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+        } else if (nodes->flags & 1) {
+            Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+        }
+        if (ShotNodes_Has(nodes, i, 1)) {
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+        } else if (nodes->flags & 1) {
+            Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+        }
+    }
+}
+
+void ShotNodes_Update(ShotSlot *slot, ShotNodes *nodes) {
+    s32 side = slot->req.side;
+    s32 events = 0;
+
+    if (Shot_TestBits(side, 0x2)) {
+        events |= 0x2;
+    }
+    if (Shot_TestBits(side, 0x4)) {
+        events |= 0x4;
+    }
+    if (Shot_TestBits(side, 0x8)) {
+        events |= 0x8;
+    }
+    if (Shot_TestBits(side, 0x10)) {
+        events |= 0x10;
+    }
+    if (Shot_TestBits(side, 0x20)) {
+        events |= 0x20;
+    }
+    if (Shot_TestBits(side, 0x40)) {
+        events |= 0x40;
+    }
+    if (Shot_TestBits(side, 0x80)) {
+        events |= 0x80;
+    }
+    ShotNodes_FollowSlot(slot, nodes, events);
+}
+
+/* The same, but the attack's settings may name the points. */
+void ShotNodes_FollowSlot(ShotSlot *slot, ShotNodes *nodes, s32 events) {
+    s32 side = slot->req.side;
+    s32 bits[6] = { 2, 4, 8, 0x10, 0x20, 0x40 };
+    s32 i;
+
+    if (events & 0x80) {
+        nodes->flags |= NODES_ENDED;
+    }
+    if (nodes->flags & NODES_ENDED) {
+        return;
+    }
+    if (slot->def->flags & 4) {
+        for (i = 0; i < 6; i++) {
+            s32 mask = 1 << (i * 2);
+
+            if (!(nodes->flags & mask)) {
+                if (events & bits[i]) {
+                    nodes->flags |= 1 << (i * 2);
+                    nodes->line[i].at[0].node = slot->def->node[i];
+                }
+            }
+            if ((nodes->flags & mask)) {
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[i].at[0].node);
+            } else if (nodes->flags & 1) {
+                Side_GetNodePos(side, nodes->line[i].at[0].pos.f, nodes->line[0].at[0].node);
+            }
+            if (ShotNodes_Has(nodes, i, 1)) {
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[i].at[1].node);
+            } else if (nodes->flags & 1) {
+                Side_GetNodePos(side, nodes->line[i].at[1].pos.f, nodes->line[0].at[0].node);
+            }
+        }
+    } else {
+        ShotNodes_Follow(side, nodes, events);
+        if (slot->def->flags & 8) {
+            for (i = 0; i < 6; i++) {
+                if (!ShotNodes_HasPoint(nodes, i)) {
+                    if (events & bits[i]) {
+                        nodes->pointFlags |= 1 << i;
+                        nodes->flags |= 1 << i;
+                        nodes->point[i].node = slot->def->node[i];
+                    }
+                }
+                if (ShotNodes_HasPoint(nodes, i)) {
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
+                } else if (nodes->pointFlags & 1) {
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
+                }
+                if (ShotNodes_HasPoint(nodes, i)) {
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[i].node);
+                } else if (nodes->pointFlags & 1) {
+                    Side_GetNodePos(side, nodes->point[i].pos.f, nodes->point[0].node);
+                }
+            }
+        }
+    }
+}
+
+/* The radius that hits grows with each picture. */
+void ShotFx_GrowHit(ShotFxGroup *group, ShotFx *fx) {
+    fx->scale += group->sort[0].hitGrow * PERCENT;
+}
+
+f32 ShotFx_GetHitScale(ShotFx *fx) {
+    return fx->scale;
+}
+
+void ShotFx_TellFighter(s32 side, ShotSlot *slot) {
+    s32 value = -1;
+
+    if (slot->def->unk4 == 0) {
+        if (Shot_TestBits(side, 2)) {
+            if (slot->def->kind != 0x23) {
+                value = 0;
+            }
+        }
+        if (Shot_TestBits(side, 4)) {
+            value = 1;
+        }
+    }
+    if (value >= 0) {
+        Side_SetSoundStep(side, value);
+    }
+}

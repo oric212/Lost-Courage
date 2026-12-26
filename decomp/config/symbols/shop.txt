@@ -1,0 +1,13 @@
+// Lists by group, rank with a percentage, amounts from the save data: buying and selling items.
+Shop_ListBuy = 0x00243BD8; // type:func // guess
+Shop_ListSell = 0x00243D18; // type:func // guess
+Shop_Init = 0x00243E38; // type:func // guess
+Shop_Term = 0x00244590; // type:func // guess
+Shop_StepAnims = 0x00244600; // type:func // guess
+Shop_Draw = 0x00244708; // type:func // guess
+Shop_Control = 0x00246860; // type:func // guess
+// The steps between the moments when the player has control: greeting, first card, list opens, goodbye.
+Shop_StepScene = 0x00247638; // type:func // guess
+// Shop_Init, the loop with Shop_StepAnims and Shop_Draw, Shop_Term.
+Shop_Run = 0x00247CC0; // type:func // guess
+gShop = 0x00387958; // guess

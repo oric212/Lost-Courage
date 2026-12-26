@@ -1,0 +1,7 @@
+// The signs shown at the start (film logo_o.sfd, pictures of the file 7) and the order of the start, 0x3BBEF8 to 0x3BC460.
+BootLogo_Init = 0x003BBEF8; // type:func // guess
+BootLogo_Term = 0x003BBFC8; // type:func // guess
+BootLogo_Show = 0x003BC000; // type:func // guess
+// 0x3BC310: called once by Overlay_Main; ends with the opening film.
+Boot_Run = 0x003BC310; // type:func // guess
+gBootLogo = 0x00421C04; // size:0x4 // guess

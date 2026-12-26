@@ -1,0 +1,9 @@
+// A piece of the picture that is shown again elsewhere, through a mask (src/battle/screen_patch.c). Names from what the code does.
+ScreenPatch_Set = 0x001A4B58; // type:func // guess
+ScreenPatch_Draw = 0x001A4B80; // type:func // guess
+ScreenPatch_Init = 0x001A52A8; // type:func // guess
+ScreenPatch_Term = 0x001A52E0; // type:func // guess
+ScreenPatch_Update = 0x001A5318; // type:func // guess
+ScreenPatch_Reset = 0x001A5358; // type:func // guess
+gScreenPatchClass = 0x00342530; // guess
+gScreenPatch = 0x00387824; // guess

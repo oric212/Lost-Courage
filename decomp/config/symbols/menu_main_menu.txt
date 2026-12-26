@@ -1,0 +1,11 @@
+// The main menu, 0x3B3100 to 0x3B43F0 (clips "mc_menuicon_onanime", "mc_menutext_onanime").
+// 0x3B3100(part): opens the archive's part in gMenuFile and three moving pictures. The address is gOverlayBase of boot.txt too.
+MainMenu_Init = 0x003B3100; // type:func // guess
+MainMenu_Term = 0x003B3738; // type:func // guess
+MainMenu_Draw = 0x003B37A8; // type:func // guess
+// 0x3B3DE8: sets the guide's text by the cursor and speaks it.
+MainMenu_Say = 0x003B3DE8; // type:func // guess
+MainMenu_Step = 0x003B3E50; // type:func // guess
+MainMenu_Control = 0x003B3F38; // type:func // guess
+MainMenu_Run = 0x003B4250; // type:func // guess
+gMainMenu = 0x00421380; // size:0x4 // guess

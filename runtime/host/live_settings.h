@@ -21,7 +21,7 @@ inline std::string pack() {const char* v=std::getenv("BT2_TEXTURE_PACK");return 
 
 // Sets the switches from `settings`. A switch that was set by hand as the run started keeps its value.
 void write(const Settings& settings);
-// The settings that the game's own C reads (../bt2-decomp, include/pc_settings.h), written to its memory.
+// The settings that the game's own C reads (decomp/include/pc_settings.h), written to its memory.
 void toGame(std::span<std::uint8_t> memory);
 // The pictures of fights so far, counted by the game's C: it grows while a fight runs and stands still in the menus.
 std::uint32_t fightPictures();

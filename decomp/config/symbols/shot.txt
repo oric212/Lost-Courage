@@ -1,0 +1,40 @@
+// The attacks a fighter can fire: per fighter five slots, each with the settings from its file and the task of its
+// effect. The names follow BT3's for the module of the same shape; "file", "request" and "current slot" are confirmed
+// by the code.
+Shot_GetAttrMask = 0x00147CB0; // type:func // guess
+Shot_TestBits = 0x00147D18; // type:func // guess
+Shot_GetAttrValue = 0x00147D48; // type:func // guess
+Shot_GetAttrKind = 0x00147DB0; // type:func // guess
+Shot_IsSlotFlag2000 = 0x00147E70; // type:func // guess
+Shot_HasTwoAttrs = 0x00147EB8; // type:func // guess
+Shot_GetAttrPair = 0x00147F10; // type:func // guess
+Shot_SetHeldFlagA = 0x00147FB8; // type:func // guess
+Shot_SetHeldFlagB = 0x00147FD0; // type:func // guess
+Shot_Request = 0x00147FE8; // type:func // guess
+Shot_Stub = 0x00148000; // type:func // guess
+Shot_SetCurSlot = 0x00148008; // type:func // guess
+Shot_GetCurSlot = 0x00148030; // type:func // guess
+Shot_Init = 0x00148058; // type:func // guess
+Shot_Term = 0x001481B8; // type:func // guess
+Shot_Update = 0x00148260; // type:func // guess
+ShotChar_Init = 0x00148268; // type:func // guess
+ShotChar_Term = 0x00148330; // type:func // guess
+ShotChar_Update = 0x00148348; // type:func // guess
+ShotChar_SetHeap = 0x001483F0; // type:func // guess
+ShotChar_ResetHeap = 0x00148418; // type:func // guess
+ShotSlot_Init = 0x00148440; // type:func // guess
+ShotSlot_Get = 0x00148530; // type:func // guess
+ShotSlot_Start = 0x00148568; // type:func // guess
+ShotChar_StopSlots = 0x001485F8; // type:func // guess
+ShotSlot_Fire = 0x00148670; // type:func // guess
+ShotChar_Stop = 0x00148810; // type:func // guess
+ShotChar_Start = 0x00148888; // type:func // guess
+ShotSlot_GetFrame = 0x001488F8; // type:func // guess
+ShotFile_Clear = 0x001489A8; // type:func // guess
+ShotFile_Get = 0x00148A08; // type:func // guess
+ShotFile_Set = 0x00148A80; // type:func // guess
+gShotClass = 0x00340230; // size:0x18 // guess
+gShotCharClass = 0x00340248; // size:0x18 // guess
+gShotKind = 0x00340260; // size:0x1194 // guess
+gShot = 0x00387760; // size:0x4 // guess
+gShotFile = 0x00388728; // size:0xA8 // guess

@@ -1,0 +1,12 @@
+// A rectangle over the whole screen; the menu screens wait for the bits 4 and 8.
+ScreenFade_Draw = 0x002437E8; // type:func // guess
+ScreenFade_Update = 0x002438E8; // type:func // guess
+ScreenFade_In = 0x00243968; // type:func // guess
+ScreenFade_InTime = 0x002439E8; // type:func // guess
+ScreenFade_Out = 0x00243A80; // type:func // guess
+ScreenFade_OutTime = 0x00243AF8; // type:func // guess
+ScreenFade_IsInOver = 0x00243B90; // type:func // guess
+ScreenFade_IsOutOver = 0x00243BA8; // type:func // guess
+ScreenFade_IsOut = 0x00243BC0; // type:func // guess
+// The fade of the whole screen: colour, strength.
+gScreenFade = 0x003889D0; // guess
