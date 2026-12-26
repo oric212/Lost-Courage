@@ -1459,6 +1459,16 @@ int main(int argc, char** argv) {
                 const unsigned flip = runtime.gs_display_flips;
                 if (flip < first || flip >= first + count) return;
                 static unsigned open_flip = ~0u;static std::ofstream out;
+                // state-<flip>.bin, what the lists start from (scene/scene_check.cpp): GS memory, the GS registers, VU1's data
+                // and program memory, VIF1's registers.
+                if (flip == first && open_flip == ~0u && probe_gs_memory) {
+                    std::ofstream state(folder + "/state-" + std::to_string(flip) + ".bin", std::ios::binary);
+                    const auto put = [&state](const void* data, std::size_t size) {state.write(static_cast<const char*>(data), std::streamsize(size));};
+                    const auto memory = probe_gs_memory();put(memory.data(), memory.size() * 4);
+                    put(runtime.gs_sink.state.regs.data(), sizeof runtime.gs_sink.state.regs);
+                    put(runtime.vif1.vu.data.data(), runtime.vif1.vu.data.size());put(runtime.vif1.vu.program.data(), runtime.vif1.vu.program.size());
+                    put(&runtime.vif1.r, sizeof runtime.vif1.r);
+                }
                 if (open_flip != flip) {out.close();out.open(folder + "/vif1-" + std::to_string(flip) + ".bin", std::ios::binary);open_flip = flip;}
                 const auto size = static_cast<std::uint32_t>(words.size());
                 out.write(reinterpret_cast<const char*>(&size), 4);out.write(reinterpret_cast<const char*>(words.data()), std::streamsize(words.size() * 4));

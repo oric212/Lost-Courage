@@ -1,0 +1,90 @@
+// One step of a fight as the renderer of our own draws it (docs/renderer.md): the game's drawing list read once into
+// draws, each with the GS state it is drawn with, models as mesh and constants, everything else as triangles.
+#pragma once
+#include <array>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace scene {
+
+using Quad=std::array<float,4>;
+
+// The game's programs for the vector unit (decomp/src/gfx/draw_prog.c).
+enum class Program : std::uint8_t {None,Fighter,Over,PlainA,PlainB,Still,StillMtx,Shadow,Stage,Moving};
+constexpr unsigned constant_quads[]={0,34,34,19,19,12,16,17,13,18}; // By program: the values at the start of the unit's memory.
+constexpr unsigned most_constants=34;
+constexpr unsigned vertexQuads(Program p) {return p==Program::Shadow?4:3;}
+
+// The GS registers a draw depends on, of the context it draws with.
+struct State {
+    std::uint64_t frame=0,zbuf=0,alpha=0,test=0,tex0=0,tex1=0,clamp=0,offset=0,scissor=0,texa=0;
+    std::uint32_t prim=0; // PRIM's 11 bits, with PRMODE's in place of them where PRMODECONT says so.
+    std::uint32_t fog=0;
+    std::uint8_t fba=0,colclamp=1,pabe=0;
+    std::int32_t texture=-1; // Step::textures.
+    bool operator==(const State&) const=default;
+    unsigned frameBase() const {return unsigned(frame&0x1FF);}
+    unsigned frameWidth() const {return unsigned((frame>>16)&0x3F);}
+    unsigned frameFormat() const {return unsigned((frame>>24)&0x3F);}
+    std::uint32_t frameMask() const {return std::uint32_t(frame>>32);}
+    bool textured() const {return (prim>>4)&1;}
+    bool blended() const {return (prim>>6)&1;}
+};
+
+// What a draw reads: a texture of GS memory by its content, or a buffer drawn before.
+struct TextureUse {
+    std::uint64_t key=0;      // Of the picture (with its palette when `palette` is 0).
+    std::uint64_t palette=0;  // The palette's hash when it is applied while drawing; 0: colours are in the picture.
+    std::uint64_t name=0,name_palette=0;std::uint32_t name_format=0; // The HD pack's name for it (GsTextureNames::Name).
+    std::int32_t buffer=-1;   // Step::buffers.
+    std::uint16_t width=0,height=0;
+    bool operator==(const TextureUse&) const=default;
+};
+struct Picture {std::uint64_t key;std::uint16_t width,height;bool indexed;std::vector<std::uint32_t> colours;std::vector<std::uint8_t> indices;};
+struct Palette {std::uint64_t key;std::array<std::uint32_t,256> colours;};
+
+// A buffer drawn into, from its first draw to the last read before something else is put there.
+struct Buffer {
+    unsigned base=0,width=0,format=0; // FRAME's FBP, FBW, PSM.
+    unsigned rows=0;                  // The highest row drawn, plus one.
+    bool models=false;                // Models are drawn into it (the screen's, a shadow map).
+};
+
+struct Vertex {float x,y;std::uint32_t z,rgba;float s,t,q,fog;}; // x and y in GS pixels, the offset taken off.
+
+struct Draw {
+    enum Kind : std::uint8_t {Triangles,Model} kind=Triangles;
+    Program program=Program::None;
+    std::uint8_t list=0;            // The second picture over the same vertices (Fighter, Over).
+    std::int32_t buffer=0;          // Step::buffers.
+    std::uint32_t state=0;          // Step::states.
+    std::uint32_t first=0,count=0;  // Vertices of Step::vertices (three a triangle), or batches of Step::batches.
+    std::uint32_t constants=0;      // The first quad of Step::constants.
+    std::uint64_t mesh=0;           // A model's vertices, by content.
+    std::uint32_t name=0;           // Step::names, what the C calls it (0: nothing).
+    std::uint32_t at=0;             // The word of the list it comes from.
+};
+
+struct Mesh {std::uint64_t key;Program program;std::vector<Quad> quads;std::vector<std::uint32_t> indices;};
+
+struct Step {
+    std::vector<Draw> draws;
+    std::vector<State> states;
+    std::vector<TextureUse> textures;
+    std::vector<Buffer> buffers;
+    std::vector<Vertex> vertices;
+    std::vector<Quad> constants;
+    std::vector<std::array<std::uint32_t,4>> names{{}};
+    std::uint32_t shot=0;            // draw_prog.c: which camera drew the stage, and whether it cut.
+    // First seen in this step: the renderer keeps them.
+    std::vector<Mesh> meshes;std::vector<Picture> pictures;std::vector<Palette> palettes;
+    std::map<std::string,unsigned> unknown; // What the renderer cannot draw yet, by name: with any, the picture is the original renderer's.
+    bool empty() const {return draws.empty();}
+};
+
+// A model's vertex as its program puts it out, for the check against the vector unit; shaders/scene.vert does the same.
+struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;};
+Placed place(Program program,unsigned list,const Quad* constants,const Quad* vertex);
+}

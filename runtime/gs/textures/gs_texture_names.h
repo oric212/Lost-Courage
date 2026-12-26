@@ -65,6 +65,13 @@ public:
     // the texture dump (BT2_TEXTURE_DUMP); empty for a format this does not name.
     std::vector<std::uint32_t> pixels(std::uint64_t tex0);
 
+    // The texture as the scene's renderer keeps it (scene/scene_reader.cpp): the index of each pixel and the palette's
+    // entries with the current CLUT, or for formats without a palette the pixels as RGBA in `colours` (alpha as in GS
+    // memory, TEXA applied). False for a format this does not name.
+    struct Picture {std::vector<std::uint8_t> indices;std::array<std::uint32_t,256> palette{};std::vector<std::uint32_t> colours;};
+    bool picture(std::uint64_t tex0,std::uint64_t texa,Picture& out);
+    std::array<std::uint32_t,256> palette(std::uint64_t tex0) const;
+
     // Names drawn with ("<used entries' name>/<whole palette's name>" for palette textures), and how many
     // times each was named (a texture is named again after a change).
     // Counted only with count_drawn (the naming log); the renderer asks for names itself when it caches

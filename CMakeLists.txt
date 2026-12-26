@@ -80,6 +80,8 @@ set(BT2_RUNTIME_SOURCES
     runtime/ee/watched_memory.cpp
     runtime/gs/cpu/gs_command_sink.cpp
     runtime/gs/textures/gs_texture_names.cpp
+    runtime/scene/scene_place.cpp
+    runtime/scene/scene_reader.cpp
     runtime/gs/textures/loaded_textures.cpp
     runtime/gs/textures/loaded_portraits.cpp
     runtime/gs/textures/palette_painter.cpp
@@ -103,7 +105,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/vu/vu1_skinned_vertex_programs.cpp
     runtime/vu/vu1_triangle_clipper.cpp
     runtime/vu/vu1_triangle_strip_program.cpp)
-set_source_files_properties(runtime/gs/textures/gs_texture_names.cpp runtime/gs/textures/loaded_textures.cpp runtime/gs/textures/loaded_portraits.cpp runtime/gs/gpu/same_output.cpp
+set_source_files_properties(runtime/scene/scene_reader.cpp runtime/gs/textures/gs_texture_names.cpp runtime/gs/textures/loaded_textures.cpp runtime/gs/textures/loaded_portraits.cpp runtime/gs/gpu/same_output.cpp
     PROPERTIES INCLUDE_DIRECTORIES "${BT2_XXHASH_DIR}")
 if(EXISTS "${BT2_GENERATED}/vu1/vu1_native.cpp")
     list(APPEND BT2_RUNTIME_SOURCES "${BT2_GENERATED}/vu1/vu1_native.cpp")
@@ -183,6 +185,11 @@ endif()
 # The recompiled game.
 include(cmake/start_functions.cmake)
 add_library(bt2-recompiled OBJECT ${BT2_START_FUNCTIONS})
+
+# The new renderer against the original on a recorded step (docs/renderer.md); not part of the program.
+add_executable(bt2-scene-check EXCLUDE_FROM_ALL runtime/scene/scene_check.cpp)
+bt2_target(bt2-scene-check)
+target_link_libraries(bt2-scene-check PRIVATE bt2-runtime)
 
 # The program.
 set(BT2_PROGRAM_SOURCES

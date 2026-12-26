@@ -821,6 +821,35 @@ std::vector<std::uint32_t> GsTextureNames::pixels(std::uint64_t tex0) {
     return out;
 }
 
+std::array<std::uint32_t,256> GsTextureNames::palette(std::uint64_t tex0) const {
+    const auto f=format(unsigned((tex0>>20)&63));
+    return f && f->palette?paletteEntries(tex0,f->palette):std::array<std::uint32_t,256>{};
+}
+
+bool GsTextureNames::picture(std::uint64_t tex0,std::uint64_t texa,Picture& out) {
+    writePending();
+    const unsigned psm=unsigned((tex0>>20)&63),tw=unsigned((tex0>>26)&15),th=unsigned((tex0>>30)&15);
+    const auto f=format(psm);
+    if(!f || tw>10 || th>10)return false;
+    const unsigned width=1u<<tw,height=1u<<th;
+    out.indices.clear();out.colours.clear();
+    if(f->palette) {
+        out.palette=paletteEntries(tex0,f->palette);
+        out.indices.resize(std::size_t(width)*height);
+        forEachIndex(tex0,[&](unsigned x,unsigned y,unsigned index){out.indices[std::size_t(y)*width+x]=std::uint8_t(index);});
+        return true;
+    }
+    if(psm!=psm_ct32 && psm!=psm_ct24)return false;
+    out.colours.resize(std::size_t(width)*height);
+    const std::uint32_t ta0=std::uint32_t(texa&0xFF)<<24;const bool aem=(texa>>15)&1;
+    for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;++x) {
+        std::uint32_t word=memory_[ct32Word(unsigned(tex0&0x3FFF),unsigned((tex0>>14)&63),x,y)%memory_words];
+        if(psm==psm_ct24) {word&=0xFFFFFF;if(!aem || word)word|=ta0;}
+        out.colours[std::size_t(y)*width+x]=word;
+    }
+    return true;
+}
+
 std::uint64_t GsTextureNames::textureHash(std::uint64_t tex0,std::uint64_t texa,unsigned* lowest,unsigned* highest) {
     const unsigned psm=unsigned((tex0>>20)&63),tbp=unsigned(tex0&0x3FFF),tbw=unsigned((tex0>>14)&63);
     const unsigned tw=unsigned((tex0>>26)&15),th=unsigned((tex0>>30)&15);

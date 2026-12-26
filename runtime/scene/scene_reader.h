@@ -1,0 +1,63 @@
+// Reads the game's drawing list into a Step (scene_step.h). Follows GS memory and registers with the texture names'
+// copy (gs/textures/gs_texture_names.h), which also draws the fighters' lit palettes.
+#pragma once
+#include "gs/textures/gs_texture_names.h"
+#include "scene/scene_step.h"
+#include "vu/vif1.h"
+#include <bit>
+#include <cstring>
+#include <functional>
+#include <span>
+#include <unordered_set>
+
+namespace scene {
+
+class Reader {
+public:
+    // GS data that does not come with a list (loads, on the other paths): registers and memory are followed.
+    void gif(std::span<const std::uint8_t> data);
+    // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
+    void start(std::span<const std::uint32_t> gs_memory,const std::array<std::uint64_t,0x64>& registers,const Vif1& vif);
+    void begin();                                      // A new step.
+    void list(std::span<const std::uint32_t> words);   // One transfer to VIF1 of the step.
+    Step take();                                       // The step read since begin().
+    // For the check against the vector unit: each batch of model vertices as it is read; `start` counts the unit's starts.
+    struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;};
+    std::function<void(const Batch&)> on_batch;
+    GsTextureNames& names() {return names_;}
+private:
+    void reg(unsigned r,std::uint64_t value);
+    void packet(const std::uint8_t* data,std::size_t quads);
+    void vertex(unsigned r,std::uint64_t value);
+    void program(std::uint32_t at,const std::uint32_t* words,unsigned instructions);
+    void startModel();
+    void batch(unsigned top);
+    void endModel();
+    std::uint32_t state(unsigned prim,bool models);
+    std::int32_t texture(State& s);
+    std::int32_t buffer(const State& s,bool models);
+    void unknown(const std::string& what) {++step_.unknown[what];}
+    std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
+
+    Step step_;
+    GsTextureNames names_;
+    std::array<std::uint64_t,0x64> regs_{};
+    float q_=1.0f;
+    unsigned image_left_=0; // Quads of IMAGE data still to come.
+    // The vector unit's memory and VIF1's registers.
+    alignas(16) std::array<std::uint8_t,16384> data_{};
+    std::uint32_t cycle_=0x101,base_=0,ofst_=0,tops_=0;bool dbf_=false;
+    Program program_=Program::None;bool head_=false; // head_: the next start only takes a model's first tag.
+    std::uint32_t at_=0;unsigned starts_=0;
+    // The vertices since PRIM.
+    std::array<Vertex,3> queue_{};unsigned queued_=0;
+    std::uint32_t open_state_=~0u;bool state_changed_=true;
+    // The model being read: its batches in runs of one state.
+    struct Run {std::uint32_t state[2];std::vector<std::pair<std::uint32_t,std::uint32_t>> batches;}; // batches: first vertex, count.
+    std::vector<Run> runs_;std::vector<Quad> quads_;
+    std::array<Quad,most_constants> model_constants_{}; // The unit's first values as the model's program started.
+    std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
+    std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
+    std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_;
+};
+}

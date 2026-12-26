@@ -34,7 +34,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 | Step | Done when | State |
 | --- | --- | --- |
-| 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | open |
+| 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | done for the four programs of the recorded fight (within 0.001 pixel after the unit's own rounding); Over, PlainA, StillMtx, Stage, Moving await a fight that uses them |
 | 2. Stage and fighters drawn, 4K, four pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | open |
 | 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | open |
 | 4. Effects, by name | nothing jumps or stands still at 120, in slow motion | open |
