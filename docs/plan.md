@@ -128,6 +128,14 @@ Measured in the recorded session (2026-12-26). BT2-Recomp has the original's beh
 - **Not the cause of stutters, measured:** the times pictures are presented (even to about 0.5 ms), HD textures read late (nearly all before the main menu, 30 ms at most). The title bar's flame and the talking mouths change every fourth picture by design.
 - **Tried and taken out:** menu animations three times as fast with shorter fades. The user found it odd, and the stutters stayed.
 
+## Story map and scenes at 60 fps
+
+The original draws them at 30 pictures a second, like the fights; the pictures in between now cover them too, with the same setting (`Story_RunScene`, `EeRuntime::scene_step`; `BT2_SIXTY_FPS_STORY=0` leaves them at 30).
+
+- **At real speed, the user's settings, 39 s of flying:** 1,138 pictures in between, none late; 16.7 ms from picture to picture in place of 33.4; 6 gaps more than 2 ms off, the longest 23.7 ms.
+- **The game itself is unchanged:** the same pictures of its own and the same memory with and without, but for leftovers on the stack.
+- **Looked at:** the maps of episodes 0, 4 and 10, and one scene before a fight. Towns and the other maps were not.
+
 ## Speed
 
 The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`, one program at a time:

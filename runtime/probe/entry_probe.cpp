@@ -1597,8 +1597,9 @@ int main(int argc, char** argv) {
             static unsigned from_flip = UINT32_MAX;if (uncapped) from_flip = static_cast<unsigned>(std::stoul(uncapped));
             original_wait = runtime.replaceFunction(0x28C790, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
                 auto* ee = static_cast<EeRuntime*>(base);
-                // Only the fight's frame functions' waits (EeRuntime::fight_step): the story map (its loop waits from 0x2ABF30) and
-                // other screens wait the same way for 30 pictures a second and are not fights (2026-12-13).
+                // The waits of the fight's frame functions (EeRuntime::fight_step) and of the story's scenes, its map first
+                // (EeRuntime::scene_step): both get pictures in between. Other screens that wait the same way do not.
+                if (ee->scene_step && !ee->fight_step) ++sixty_fps::fight_waits;
                 if (ee->fight_step) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee->vblank_deliveries;}
                 if (ee->fight_step && rerun_check::on()) rerun_check::fightWait(*ee, *context);
                 else if (ee->fight_step && run_ahead::requested()) run_ahead::fightWait(*ee); // probe/run_ahead.h
@@ -1622,6 +1623,15 @@ int main(int argc, char** argv) {
             original_steps[1] = runtime.replaceFunction(0x102E80, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
                 InStep in(base);original_steps[1](rdram, context, base);
             });
+            // The story's map and scenes (Story_RunScene). BT2_SIXTY_FPS_STORY=0: 30 pictures a second there, as the original.
+            static PS2Runtime::RecompiledFunction original_scene = nullptr;
+            const char* story = std::getenv("BT2_SIXTY_FPS_STORY");
+            if (!(story && std::string_view(story) == "0"))
+                original_scene = runtime.replaceFunction(0x2ABF30, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
+                    auto& ee = *static_cast<EeRuntime*>(base);
+                    struct In {EeRuntime& ee;explicit In(EeRuntime& e) : ee(e) {++ee.scene_step;} ~In() {--ee.scene_step;}} in(ee);
+                    original_scene(rdram, context, base);
+                });
         }
         // The interpreter bridge for code no generated function holds (ee_interpreter.cpp). BT2_EE_INTERPRET:
         // "off" stops at such code as before; "all" runs every generated function interpreted as well

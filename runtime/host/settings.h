@@ -22,7 +22,7 @@ struct Settings {
     unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16); 4 and more draw at twice the resolution.
     bool widescreen=false;          // 16:9, drawn so by the game's C (decomp/include/pc_settings.h).
     bool light_blur=false;          // Fights: the background blurs a quarter as much (decomp/src/gfx/depth_blur.c).
-    bool sixty_fps=false;           // 60 fps battles: pictures between the fight's frames (gs/gpu/in_between_frames.h).
+    bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
     bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
     // Fast forward: a key (virtual-key code, 0 for none) and a gamepad button (Count for none), held

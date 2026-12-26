@@ -588,6 +588,7 @@ public:
     // While one of the fight's frame functions runs (0x102F30, 0x102E80, called from the fight loop 0x103000; counted by
     // the probe's hooks): its 400-line wait makes a fight frame.
     unsigned fight_step=0;
+    unsigned scene_step=0; // Above 0 while a scene of the story runs (0x2ABF30), its map included: the same wait.
     std::function<void()> on_field_end; // At each VBLANK, before anything of the next field runs (state hash); never changes guest state.
     std::function<PadInput()> on_pad_input; // Live controller input, asked once per field; unset for scripted runs.
     // Asked first at each field (run-ahead, probe/run_ahead.h), with the numbers of the blocks the field writes for the two

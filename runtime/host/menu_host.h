@@ -291,10 +291,10 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     }
     screen.entries.push_back(hd);
     screen.entries.push_back(toggle("Widescreen",s.widescreen,changed,"16:9. The fight HUD keeps its shape."));
-    MenuEntry battle;battle.label="Battle frame rate";
+    MenuEntry battle;battle.label="Frame rate";
     battle.value=[&s]{return std::string(s.sixty_fps?"60":"30");};
     battle.adjust=[&s,changed](int) {s.sixty_fps=!s.sixty_fps;changed();};
-    battle.note="60: a picture drawn between each two of the fight's 30.";
+    battle.note="Fights, the story's map and scenes. 60: a picture drawn between each two of the game's 30.";
     screen.entries.push_back(battle);
     MenuEntry depth;depth.label="Background blur";
     depth.value=[&s]{return std::string(s.light_blur?"Light":"Original");};

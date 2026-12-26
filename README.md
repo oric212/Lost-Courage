@@ -38,7 +38,7 @@ PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves 
 ## What's better than on the PS2
 
 - **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights at 60 fps in place of 30, at the same speed and with the same rules.
+- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules.
 - **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
 - **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
 - **Kinder to your thumbs:** win beam struggles by mashing a button instead of spinning the sticks.
