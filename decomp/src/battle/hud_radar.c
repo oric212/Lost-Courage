@@ -941,6 +941,11 @@ void HudRadar_SetSprites(BattleHud *hud, s32 idx, s32 side, s32 x, s32 y) {
 void HudRadar_Unk117168(void) {
 }
 
+#ifdef BT2_PC
+/* On a split screen the left player's radar stands at the line in the middle, as the right one's at the edge. */
+#define HUD_AT_MIDDLE(num, i) gHudIsAtMiddle = (num) != 1 && !PC_SETTINGS->onlineSide && (i) == 0
+#endif
+
 void HudRadar_UpdateAll(void) {
     BattleHud *hud = BattleHud_GetWork();
     s32 num = (gBattle->flags & BATTLE_FLAG_SPLIT) ? 2 : 1;
@@ -953,6 +958,7 @@ void HudRadar_UpdateAll(void) {
             MtxStack_Push();
             MtxStack_Push();
 #ifdef BT2_PC
+            HUD_AT_MIDDLE(num, i);
             if (num == 1 || PC_SETTINGS->onlineSide) {
 #else
             if (num == 1) {
@@ -961,6 +967,9 @@ void HudRadar_UpdateAll(void) {
             } else {
                 HudRadar_SetSprites(hud, i, BattleHud_GetUnk91F0(i), pos[i + 1].x, pos[i + 1].y);
             }
+#ifdef BT2_PC
+            gHudIsAtMiddle = 0;
+#endif
             MtxStack_Pop(1);
             MtxStack_Pop(1);
         }
@@ -988,12 +997,16 @@ void HudRadar_DrawAll(void) {
         if (num != 1 && PC_SETTINGS->onlineSide && i != PC_SETTINGS->onlineSide - 1) {
             continue;
         }
+        HUD_AT_MIDDLE(num, i);
 #endif
         HudRadar_DrawMask(i);
         HudEnv_SetTarget(RADAR_SIZE, RADAR_SIZE);
         HudRadar_DrawField(&hud->radar[i], BattleHud_GetUnk91F0(i));
         HudEnv_ResetTarget();
         HudRadar_DrawTexture(i);
+#ifdef BT2_PC
+        gHudIsAtMiddle = 0;
+#endif
     }
 }
 

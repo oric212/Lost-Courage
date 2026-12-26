@@ -19,6 +19,7 @@ extern SpriteRect gSpriteRect; /* the last sprite drawn, on the screen */
 #define HUD_CLOCK 32 /* half the width of the clock's frame */
 
 s32 gHudIsFight = 0;
+s32 gHudIsAtMiddle = 0;
 
 /* How wide a piece is made: 1, or 0.75 in a fight in widescreen (what the patch writes for the cameras). */
 f32 Hud_GetNarrow(void) {
@@ -29,6 +30,9 @@ f32 Hud_GetNarrow(void) {
 s32 Hud_GetSide(s32 flags, s32 left, s32 right) {
     s32 middle = HUD_WIDTH / 2;
 
+    if (gHudIsAtMiddle) {
+        return 1;
+    }
     if (!(flags & (SPRITE_FLIP_U | SPRITE_CONTEXT2)) && left >= middle - HUD_CLOCK - HUD_SLACK &&
         right <= middle + HUD_CLOCK + HUD_SLACK) {
         return 1;

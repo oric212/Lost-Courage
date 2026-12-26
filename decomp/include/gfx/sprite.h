@@ -88,6 +88,7 @@ void Sprite_Draw(SpriteTex *tex, Sprite *sprite, u8 isCentered, s32 addr, s32 cl
 void Sprite_GetLastRect(SpriteRect *rect);
 #ifdef BT2_PC
 extern s32 gHudIsFight; /* a fight's frames are being made: in widescreen its display keeps its shape */
+extern s32 gHudIsAtMiddle; /* the pieces stand at the line between both halves of a split screen */
 f32 Hud_GetNarrow(void);
 s32 Hud_GetSide(s32 flags, s32 left, s32 right);
 #endif
