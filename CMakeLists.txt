@@ -80,6 +80,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/ee/watched_memory.cpp
     runtime/gs/cpu/gs_command_sink.cpp
     runtime/gs/textures/gs_texture_names.cpp
+    runtime/scene/scene_between.cpp
     runtime/scene/scene_place.cpp
     runtime/scene/scene_reader.cpp
     runtime/gs/textures/loaded_textures.cpp

@@ -113,7 +113,7 @@ bool Renderer::take(const Step& step) {
 
 void Renderer::resize(unsigned width,unsigned height) {
     if(width==width_ && height==height_)return;
-    width_=width;height_=height;targets_.clear();picture_=nullptr;
+    width_=width;height_=height;targets_.clear();kept_.clear();picture_=nullptr;
     auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
     depth_=device_.create_image(info);
@@ -149,10 +149,38 @@ const Vulkan::Buffer& Renderer::upload(Vulkan::CommandBuffer& cmd,Vulkan::Buffer
     return *buffer;
 }
 
-void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
+void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t) {
     counts={};
     cmd.barrier(drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT|drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT);
     for(std::size_t k=0;k<step.buffers.size();++k)target(cmd,step.buffers[k],k);
+    if(t>=1 || step.constants_before.empty()) {drawAll(cmd,step,step.constants,step.vertices);return;}
+    // Buffers read before they are drawn into, and then drawn into.
+    std::vector<std::uint8_t> seen(step.buffers.size());
+    std::vector<std::size_t> keep;
+    for(const auto& d:step.draws) {
+        const auto& s=step.states[d.state];
+        if(s.texture>=0)if(const auto b=step.textures[std::size_t(s.texture)].buffer;b>=0 && !seen[std::size_t(b)])seen[std::size_t(b)]=1;
+        auto& to=seen[std::size_t(d.buffer)];
+        if(to==1)keep.push_back(std::size_t(d.buffer));
+        to=2;
+    }
+    const auto copy=[&](const Vulkan::Image& to,const Vulkan::Image& from) {
+        cmd.copy_image(to,from,{0,0,0},{0,0,0},{to.get_width(),to.get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+    };
+    kept_.resize(std::max(kept_.size(),step.buffers.size()));
+    for(const auto k:keep) {
+        const auto& from=*targets_[k].image;auto& to=kept_[k];
+        if(!to || to->get_width()!=from.get_width() || to->get_height()!=from.get_height())to=device_.create_image(from.get_create_info());
+        copy(*to,from);
+    }
+    settle(cmd);
+    between(step,t,constants_,corners_);
+    drawAll(cmd,step,constants_,corners_);
+    for(const auto k:keep)copy(*targets_[k].image,*kept_[k]);
+    settle(cmd);
+}
+
+void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& corners) {
 
     // Each draw's state for the shaders, once for each state, buffer and way to blend.
     std::vector<StateData> data;std::vector<std::uint32_t> of_draw(step.draws.size());
@@ -215,9 +243,9 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
         o.mode[0]=flags;
         data.push_back(o);
     }
-    const auto& constants=upload(cmd,constants_buffer_,step.constants.data(),step.constants.size()*16);
+    const auto& constants=upload(cmd,constants_buffer_,step_constants.data(),step_constants.size()*16);
     const auto& states=upload(cmd,states_buffer_,data.data(),data.size()*sizeof(StateData));
-    const auto& vertices=upload(cmd,vertices_buffer_,step.vertices.data(),step.vertices.size()*sizeof(Vertex));
+    const auto& vertices=upload(cmd,vertices_buffer_,corners.data(),corners.size()*sizeof(Vertex));
     if(palettes_sent_!=palette_words_.size() || !palettes_buffer_) { // Only the new ones, except when the buffer grows.
         if(!palettes_buffer_ || palettes_buffer_->get_create_info().size<palette_words_.size()*4) {
             Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;info.size=std::max<std::size_t>(palette_words_.size()*8,1<<20);
@@ -267,7 +295,7 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step) {
         if(!mesh && (dated || flags&feedback)) {
             float low[2]{1e9f,1e9f},high[2]{-1e9f,-1e9f};
             for(std::uint32_t v=d.first;v<d.first+d.count;++v) {
-                const auto& c=step.vertices[v];
+                const auto& c=corners[v];
                 low[0]=std::min(low[0],c.x);low[1]=std::min(low[1],c.y);high[0]=std::max(high[0],c.x);high[1]=std::max(high[1],c.y);
             }
             const auto at=[](float v,float scale,int off,int from,int upto) {return std::clamp(int(std::clamp(v*scale,-1e6f,1e6f))+off,from,upto);};

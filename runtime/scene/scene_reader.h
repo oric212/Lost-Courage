@@ -19,7 +19,9 @@ public:
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
     void start(std::span<const std::uint32_t> gs_memory,const std::array<std::uint64_t,0x64>& registers,const Vif1& vif);
     void begin();                                      // A new step.
-    void list(std::span<const std::uint32_t> words);   // One transfer to VIF1 of the step.
+    // One transfer to VIF1 of the step. `before`: the same list with what moves where the step before had it (blendVif1 at
+    // 0); the step then has both.
+    void list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before={});
     Step take();                                       // The step read since begin().
     // For the check against the vector unit: each batch of model vertices as it is read; `start` counts the unit's starts.
     struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;};
@@ -27,9 +29,10 @@ public:
     GsTextureNames& names() {return names_;}
     void forget() {meshes_.clear();pictures_.clear();palettes_.clear();} // The renderer has let go of what it kept.
 private:
-    void reg(unsigned r,std::uint64_t value);
+    void reg(unsigned r,std::uint64_t value) {reg(r,value,value);}
+    void reg(unsigned r,std::uint64_t value,std::uint64_t before);
     void packet(const std::uint8_t* data,std::size_t quads);
-    void vertex(unsigned r,std::uint64_t value);
+    void vertex(unsigned r,std::uint64_t value,std::uint64_t before);
     void program(std::uint32_t at,const std::uint32_t* words,unsigned instructions);
     void startModel();
     void batch(unsigned top);
@@ -46,20 +49,23 @@ private:
     GsTextureNames names_;
     std::array<std::uint64_t,0x64> regs_{};
     float q_=1.0f;
+    bool moves_=false; // The step has older values.
+    std::ptrdiff_t past_=0; // Bytes from the list being read to the one with the older values (0: none).
+    std::array<std::uint64_t,4> regs_before_{};float q_before_=1.0f; // RGBAQ, ST and UV.
     unsigned image_left_=0; // Quads of IMAGE data still to come.
     // The vector unit's memory and VIF1's registers.
-    alignas(16) std::array<std::uint8_t,16384> data_{};
+    alignas(16) std::array<std::uint8_t,16384> data_{},data_before_{};
     std::uint32_t cycle_=0x101,base_=0,ofst_=0,tops_=0;bool dbf_=false;
     Program program_=Program::None;bool head_=false; // head_: the next start only takes a model's first tag.
     std::uint32_t at_=0;unsigned starts_=0;
     // The vertices since PRIM.
-    std::array<Vertex,3> queue_{};unsigned queued_=0;
+    std::array<Vertex,3> queue_{},queue_before_{};unsigned queued_=0;
     std::uint32_t open_state_=~0u;bool state_changed_=true;
     std::int32_t ink_buffer_=-1;std::uint32_t ink_state_=0; // The outline's edge buffer in this step, and the state it is drawn with here.
     // The model being read: its batches in runs of one state.
     struct Run {std::uint32_t state[2];std::vector<std::pair<std::uint32_t,std::uint32_t>> batches;}; // batches: first vertex, count.
     std::vector<Run> runs_;std::vector<Quad> quads_;
-    std::array<Quad,most_constants> model_constants_{}; // The unit's first values as the model's program started.
+    std::array<Quad,most_constants> model_constants_{},model_constants_before_{}; // The unit's first values as the model's program started.
     std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
     std::vector<Buffer> buffers_; // Kept from step to step: a step reads the one before.
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).

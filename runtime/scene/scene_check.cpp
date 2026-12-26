@@ -4,18 +4,23 @@
 // With a size, each step is also drawn by the new renderer, without a window: <folder>/scene-<flip>.ppm; and with
 // BT2_SCENE_BUFFERS=1 every buffer (scene-<flip>-<base>-<n>.ppm, -a.pgm its alpha). BT2_SCENE_REPEAT=<n> draws each that
 // often and prints the times.
+// BT2_SCENE_BETWEEN=<n>: n - 1 pictures between each two steps (scene-<flip>-t<k>.ppm), and how far what is mixed for the
+// middle is from what the vector unit is given for the middle of the original renderer's 60 fps.
 //     bt2-scene-check <folder> <first flip> [flips] [<width>x<height>]
 #include "scene/scene_reader.h"
 #include "scene/scene_renderer.h"
+#include "vu/vif1_blend.h"
 #include "context.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <optional>
 
 namespace {
 std::vector<char> load(const std::string& path) {
@@ -73,6 +78,7 @@ int main(int argc,char** argv) {
     if(width) {card=std::make_unique<Card>();card->renderer->resize(width,height);}
     auto reader=std::make_unique<scene::Reader>();
     reader->start(memory,registers,*vif);
+    scene::Step check_middle;
     std::array<Tally,10> tallies{};
     std::vector<std::vector<std::vector<std::uint8_t>>> kicks(1); // By start of the unit: the packets it sent.
     vif->vu.on_ran=[&](std::uint32_t,std::uint64_t,std::uint64_t){kicks.emplace_back();};
@@ -105,6 +111,8 @@ int main(int argc,char** argv) {
         }
         if(list<lists)++t.unmatched;
     };
+    std::vector<std::vector<std::uint32_t>> older_lists;
+    const char* parts_text=std::getenv("BT2_SCENE_BETWEEN");const unsigned parts=parts_text?std::max(1,std::atoi(parts_text)):1;
     for(unsigned flip=first;flip<first+flips;++flip) {
         const auto file=load(folder+"/vif1-"+std::to_string(flip)+".bin");
         std::vector<std::vector<std::uint32_t>> lists;
@@ -115,9 +123,43 @@ int main(int argc,char** argv) {
         for(const auto& words:lists)vif->run(words,[](auto){},[&](std::span<const std::uint8_t> packet){kicks.back().emplace_back(packet.begin(),packet.end());});
         reader->begin();
         const auto began=std::chrono::steady_clock::now();
-        for(const auto& words:lists)reader->list(words);
+        std::vector<std::vector<std::uint32_t>> before(lists.size()),middle(lists.size());
+        double blend_ms=0;
+        if(parts>1 && older_lists.size()==lists.size())for(std::size_t k=0;k<lists.size();++k) {
+            const auto a=walkVif1(older_lists[k]),b=walkVif1(lists[k]);
+            const auto pairing=a && b?pairVif1(*a,*b):std::nullopt;
+            if(!pairing) {std::printf("  list %zu does not pair\n",k);continue;}
+            blendVif1(before[k],*pairing,older_lists[k],lists[k],0.0f);
+            blend_ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
+            blendVif1(middle[k],*pairing,older_lists[k],lists[k],0.5f);
+        }
+        if(blend_ms>0) { // The same reader, twice: what moves is the only difference.
+            auto other=std::make_unique<scene::Reader>(*reader);other->on_batch={};
+            for(std::size_t k=0;k<lists.size();++k)other->list(middle[k].empty()?lists[k]:middle[k]);
+            check_middle=other->take();
+        }
+        const auto reading=std::chrono::steady_clock::now();
+        for(std::size_t k=0;k<lists.size();++k)reader->list(lists[k],before[k]);
         auto step=reader->take();
-        const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count();
+        if(blend_ms>0) {
+            std::vector<scene::Quad> constants;std::vector<scene::Vertex> corners;
+            const auto mixing=std::chrono::steady_clock::now();
+            scene::between(step,0.5f,constants,corners);
+            const double mix_ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-mixing).count();
+            std::vector<double> off;
+            const auto& m=check_middle;
+            if(m.vertices.size()==corners.size())for(std::size_t k=0;k<corners.size();++k)if(std::memcmp(&step.vertices[k],&step.vertices_before[k],sizeof corners[k]))off.push_back(std::hypot(double(corners[k].x-m.vertices[k].x),double(corners[k].y-m.vertices[k].y)));
+            const auto moved=off.size();std::sort(off.begin(),off.end());
+            double worst=0;std::size_t changed=0;
+            if(m.constants.size()==constants.size())for(std::size_t k=0;k<constants.size();++k) {
+                changed+=std::memcmp(&step.constants[k],&step.constants_before[k],16)!=0;
+                for(int c=0;c<4;++c)worst=std::max(worst,std::abs(double(constants[k][c]-m.constants[k][c]))/std::max(1.0,std::abs(double(m.constants[k][c]))));
+            }
+            std::printf("  between: blended in %.2f ms, mixed in %.3f ms; %zu corners move (from the blend at 0.5: median %.3f px, 99%% %.3f, most %.3f), %zu constants (at most %.4f of their size)%s\n",blend_ms,mix_ms,moved,
+                moved?off[moved/2]:0,moved?off[moved*99/100]:0,moved?off.back():0,changed,worst,m.vertices.size()==corners.size() && m.constants.size()==constants.size()?"":"; THE SHAPES DIFFER");
+        }
+        older_lists=lists;
+        const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-reading).count();
         std::size_t models=0;for(const auto& d:step.draws)models+=d.kind==scene::Draw::Model;
         std::printf("flip %u: read in %.2f ms (with the check); %zu draws (%zu of models), %zu states, %zu textures, %zu buffers, %zu vertices, %zu constants, new: %zu meshes, %zu pictures, %zu palettes\n",
                     flip,ms,step.draws.size(),models,step.states.size(),step.textures.size(),step.buffers.size(),step.vertices.size(),step.constants.size(),step.meshes.size(),step.pictures.size(),step.palettes.size());
@@ -141,6 +183,11 @@ int main(int argc,char** argv) {
                 Vulkan::Fence fence;device.submit(cmd,&fence);fence->wait();
                 device.next_frame_context();
             };
+            for(unsigned k=1;k<parts;++k) {
+                auto cmd=device.request_command_buffer();r.draw(*cmd,step,float(k)/float(parts));device.submit(cmd);
+                if(r.picture())card->save(*r.picture(),folder+"/scene-"+std::to_string(flip)+"-t"+std::to_string(k),false);
+                device.next_frame_context();
+            }
             drawOnce();
             const std::string path=folder+"/scene-"+std::to_string(flip);
             if(r.picture())card->save(*r.picture(),path,true);

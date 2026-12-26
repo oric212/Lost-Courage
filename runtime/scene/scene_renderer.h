@@ -13,13 +13,16 @@ public:
     bool take(const Step& step);
     // The game's 512 x 448 pixels become width x height; another size than before starts with empty buffers.
     void resize(unsigned width,unsigned height);
-    void draw(Vulkan::CommandBuffer& cmd,const Step& step);
+    // The picture at t between the step before (0) and `step` (1). Those before 1 leave the buffers that go from step to
+    // step (the bloom's trail) as they were.
+    void draw(Vulkan::CommandBuffer& cmd,const Step& step,float t=1);
     // The buffer of the step's picture, as drawn by the last draw().
     const Vulkan::Image* picture() const {return picture_;}
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: the image of a buffer of the last step drawn, by its index.
     const Vulkan::Image* image(std::size_t buffer) const {return buffer<targets_.size() && targets_[buffer].image?targets_[buffer].image.get():nullptr;}
 private:
+    void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& corners);
     struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0;};
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
     struct Kept {std::uint32_t block,quad,index,count;};
@@ -32,6 +35,8 @@ private:
     unsigned width_=0,height_=0;
     std::vector<Target> targets_;
     Vulkan::ImageHandle depth_,before_,blank_;
+    std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
+    std::vector<Quad> constants_;std::vector<Vertex> corners_;
     const Vulkan::Image* picture_=nullptr;
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;
     struct Texture {Vulkan::ImageHandle image;bool indexed;};

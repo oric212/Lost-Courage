@@ -83,6 +83,8 @@ struct Step {
     std::vector<Buffer> buffers;
     std::vector<Vertex> vertices;
     std::vector<Quad> constants;
+    // The same places as they were in the step before (Reader::list with the older values); empty: nothing to move from.
+    std::vector<Vertex> vertices_before;std::vector<Quad> constants_before;
     std::vector<std::array<std::uint32_t,4>> names{{}};
     std::uint32_t shot=0;            // draw_prog.c: which camera drew the stage, and whether it cut.
     // First seen in this step: the renderer keeps them.
@@ -92,6 +94,9 @@ struct Step {
 };
 
 // A model's vertex as its program puts it out, for the check against the vector unit; shaders/scene.vert does the same.
+// The vertices and constants at t between the step before (0) and this one (1).
+void between(const Step& step,float t,std::vector<Quad>& constants,std::vector<Vertex>& vertices);
+
 struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;};
 Placed place(Program program,unsigned list,const Quad* constants,const Quad* vertex);
 }
