@@ -143,6 +143,9 @@ The C runs with the PS2's memory layout, side by side with the parts that stay r
 functions that drive the PS2's hardware. The full story is in [docs/plan.md](docs/plan.md); where each file comes from is in
 [NOTICE.md](NOTICE.md).
 
+The game's C in `decomp/` still rebuilds both PS2 executables byte for byte, and all 7,541 functions of the game's own code match. The
+original code alone, without the PC changes, is [BT2-Decompiled](https://github.com/oric212/BT2-Decompiled).
+
 ## Credits
 
 Made by **[oric212](https://github.com/oric212)**, on the shoulders of:
