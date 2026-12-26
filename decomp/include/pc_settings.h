@@ -12,6 +12,8 @@ typedef struct {
     s32 fightPictures; /* the game counts the pictures of fights here */
     s32 isWide; /* the picture is shown 16:9 */
     s32 isBlurLight; /* fights: the background blurs a quarter as much */
+    s32 isBloomNative; /* the PC version draws the bloom from its parameters (runtime/gs/gpu/native/bloom.cpp) */
+    s32 namesParts; /* 60 fps: the packets of the fighters' parts say whose they are (runtime/vu/vif1_blend.h) */
 } PcSettings;
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)

@@ -3,6 +3,7 @@
 #include "gfx/bloom.h"
 #include "gfx/depth_draw.h"
 #include "gfx/tex_file.h"
+#include "pc_settings.h"
 
 /*
  * The picture is made smaller in three steps (256, 128, 64 points), its bright parts are added to themselves and blurred,
@@ -28,6 +29,36 @@ void Bloom_Draw(s32 unused, s32 level, u8 hasTrail, s32 alpha, s32 isMain, u8 ha
         trailBlock = 0x3F80;
     }
     pkt = VifList_Begin();
+#ifdef BT2_PC
+    if (PC_SETTINGS->isBloomNative && !hasColor) {
+        s32 flags = (isMain ? 1 : 0) | (hasTrail ? 2 : 0) | (hasTrail && !(gBattle->flags & 0x100) ? 4 : 0);
+
+        /* One sprite says it all: the level, the trail's share and the flags are its colour, 0xB5 marks it. */
+        PUT(0x100000000000000B, PKT_AD);
+        PUT(1, GS_COLCLAMP);
+        PUT(0, GS_FBA_1);
+        PUT(0, GS_FBA_2);
+        PUT((!(gGfxState.frame & 1) ? 0x80070 : 0x80000) | 0xFFFFFF00000000, GS_FRAME_1);
+        PUT(0x1310000E0, GS_ZBUF_1);
+        PUT(0x720000007000, GS_XYOFFSET_1);
+        PUT(0x1BF000001FF0000, GS_SCISSOR_1);
+        PUT(0x30000, GS_TEST_1);
+        PUT(0xB500000068, GS_ALPHA_1);
+        PUT(0x46, GS_PRIM);
+        PUT(GS_RGBAQ(level, alpha, flags, 0x80, 0x3F800000), GS_RGBAQ_REG);
+        PUT(0x2400000000000001, PKT_XYZ2_XYZ2);
+        PUT(0x72007000, 0x8E009000);
+        PUT(0x1000000000008006, PKT_AD);
+        PUT(!(gGfxState.frame & 1) ? 0x80070 : 0x80000, GS_FRAME_1);
+        PUT(0x8000000068, GS_ALPHA_1);
+        PUT(0x60, GS_TEX1_1);
+        PUT(0x70000, GS_TEST_1);
+        PUT(0, GS_CLAMP_1);
+        PUT(0, GS_TEXFLUSH);
+        VifList_End(pkt);
+        return;
+    }
+#endif
     PUT(0x100000000000000D, PKT_AD);
     PUT(1, GS_COLCLAMP);
     PUT(0, GS_FBA_1);

@@ -111,14 +111,27 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 | | With the C | BT2-Recomp |
 | --- | --- | --- |
 | Plain graphics (1x), pictures a second | 248 | 163 |
-| The user's settings (16x, HD, 60 fps), pictures a second | 113 | 114 |
-| Processor time at the user's settings | 101 s | 109 s |
+| The user's settings (16x, HD, 60 fps), pictures a second | 129 | 114 |
+| Processor time at the user's settings | 102 s | 109 s |
 | In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 | 0 |
 | The longest gap between two pictures (16.7 ms is even) | 18.0 ms | 17.5 ms |
 
 At the user's settings the graphics card sets the speed. With plain graphics the whole program is about 1.5 times as fast.
 
-**What each part of a fight costs (2026-12-26).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
+**Drawn from what the C knows (2026-12-26),** measured the same way, two runs each:
+
+| | Pictures a second | Graphics card, per picture | One in-between picture |
+| --- | --- | --- | --- |
+| Before | 112 | 6.6 ms | 11.4 ms |
+| Bloom from its parameters (`gs/gpu/native/bloom.cpp`) | 126 | 5.4 ms | 10.3 ms |
+| And the outline searched only near edges (`ink_edges.comp`, `ink_band.comp`) | 129 | 5.2 ms | 10.2 ms |
+
+- **Bloom:** about 1.3 of 255 from the picture before, and nearer to the 1x picture in all 12 compared. `BT2_NATIVE_BLOOM=0`: the game's own sprites. Its trail feeds itself: any rounding other than the GS's shows many times larger.
+- **Outline:** the same picture exactly.
+- **In-between pictures:** the C names each fighter's part in its packet (`NAME_PART`, `chara_draw.c`), so parts are found by name. A fighter that spins too fast to blend keeps the newer pose and moves to halfway as a whole. `BT2_NAMED_PARTS=0`: without.
+- **The fighters' light** is a strip of 256 shades, laid on by one value a corner (the second layer of `CharaDraw_DrawParts`): its edges are straight in each triangle, at any resolution. `CharaDraw_PaintShade` mixes palettes; filtering them gives wrong colours.
+
+**What each part of a fight costs (2026-12-26, before the above).** The same fight at the user's settings, with one part's drawing commands taken out of the list again (`Battle_Draw`, `CharaDraw_Draw`); the fight itself stays the same. It is the most that another way of drawing could save, since that would have to draw the part too. The whole version ran three times: 112 to 113 pictures a second, 107 to 109 s, 6.6 to 6.7 ms.
 
 | Left out | Pictures a second | Processor time | Graphics card, per picture | One in-between picture |
 | --- | --- | --- | --- | --- |

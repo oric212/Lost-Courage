@@ -17,6 +17,7 @@ std::uint64_t hashWords(std::uint64_t h,const std::uint32_t* w,std::size_t n) {
     for(std::size_t k=0;k<n;++k)h=mixHash(h,w[k]);
     return h;
 }
+constexpr std::uint32_t part_name=0x50325442; // "BT2P" (Vif1Piece::named).
 // Codes that may stand between a piece's unpacks: NOP, OFFSET, BASE, FLUSHE, FLUSH, FLUSHA, MSCALF, MSCNT.
 bool meshCode(unsigned cmd) {return cmd==0x00 || cmd==0x02 || cmd==0x03 || cmd==0x10 || cmd==0x11 || cmd==0x13 || cmd==0x15 || cmd==0x17;}
 }
@@ -58,8 +59,11 @@ std::optional<Vif1Walk> walkVif1(std::span<const std::uint32_t> words) {
                 std::uint64_t h=0x5049454345ull; // The program in force.
                 for(const auto& [at,p]:program)h=mixHash(mixHash(h,at),p);
                 if(new_group) {++group;new_group=false;}
-                piece=Vif1Piece{out.unpacks.size(),1,h,group};
-            } else if(piece) {
+                const auto* name=words.data()+i+24*4;
+                const bool named=name[0]==part_name;
+                piece=Vif1Piece{out.unpacks.size(),1,named?hashWords(part_name,name+1,3):h,group,named};
+            } else if(piece && piece->named)++piece->count;
+            else if(piece) {
                 // The mesh's code and its first, middle and last quadword (all of it when shorter).
                 const std::size_t quads=data/4;
                 std::uint64_t h=mixHash(piece->signature,code);
@@ -242,9 +246,9 @@ std::optional<Vif1Pairing> pairVif1(const Vif1Walk& older,const Vif1Walk& newer,
         const auto& x=older.pieces[by[r+taken[r]].second];
         bool same=x.count==y.count;
         for(std::size_t k=0;same && k<y.count;++k)same=a[x.first+k].code==b[y.first+k].code && a[x.first+k].words==b[y.first+k].words;
-        if(!same)continue; // Another mesh after all: left to the alignment.
+        if(!same && !y.named)continue; // Another mesh after all: left to the alignment.
         ++taken[r];++out.pieces;
-        for(std::size_t k=0;k<y.count;++k) {out.pairs.emplace_back(x.first+k,y.first+k);in_a[x.first+k]=1;in_b[y.first+k]=1;}
+        for(std::size_t k=0;k<(same?y.count:1);++k) {out.pairs.emplace_back(x.first+k,y.first+k);in_a[x.first+k]=1;in_b[y.first+k]=1;}
     }
     // The rest in units: a piece without a partner is one unit (its codes and sizes), every other unpack a unit of its
     // own. The units are aligned first, then the unpacks of units that differ between two aligned ones. A fighter's
@@ -359,15 +363,21 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
     // A fighter's bones (quadwords 0 to 7 of its pieces' constant blocks) are blended only all together: when one turned
     // or moved too far (a fighter spinning round in a frame: 19 bones past 150 degrees, flip 1,295 of the CPU fight),
     // those left at the newer pose beside blended ones made a body of two poses. Then the whole fighter is the newer
-    // frame's (camera blended as ever).
+    // frame's (camera blended as ever), and with names moved as a whole to halfway, by the mean of its bones' moves: at the
+    // newer place in a halfway camera it jumped.
     std::vector<std::size_t> group_of;  // Each newer unpack's group of pieces (0: none).
     std::vector<char> held;             // By group: a bone refused.
+    const bool names=pairing.newer_pieces && std::any_of(pairing.newer_pieces->begin(),pairing.newer_pieces->end(),[](const auto& p){return p.named;});
     struct Bone {std::size_t at,group;std::array<std::uint32_t,16> to;const Vif1Unpack* block;};
     std::vector<Bone> bones;
+    struct Spun {std::size_t at,group;const Vif1Unpack* block;}; // A bone that turned too far.
+    std::vector<Spun> spun;
+    struct Move {double sum[3]={};std::size_t bones=0;bool jumped=false;};
+    std::vector<Move> moves; // By group.
     if(pairing.newer_pieces && !pairing.newer_pieces->empty()) {
         group_of.assign(b->size(),0);
         for(const auto& p:*pairing.newer_pieces)for(std::size_t k=0;k<p.count;++k)group_of[p.first+k]=p.group;
-        held.assign(pairing.newer_pieces->back().group+1,0);
+        held.assign(pairing.newer_pieces->back().group+1,0);moves.resize(held.size());
     }
     for(const auto& [i,j]:*pairs) {
         const auto& x=(*a)[i];const auto& y=(*b)[j];
@@ -420,21 +430,32 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
         // a piece of a fighter elsewhere (measured on in-between pictures, 2026-10-26); it stays the newer frame's.
         std::size_t done=0,transforms=0,turned=0,moved=0;
         const std::size_t group=group_of.empty() || quadwords!=34?0:group_of[j];
+        // A piece's own bones; with names, blocks without one hold stale data there.
+        const bool own=quadwords==34 && (!names || newer[y.start+24*4]==part_name);
         for(std::size_t q=0;q+4<=quadwords;) {
             if(!rigid(newer,y.start+q*4)) {++q;continue;}
             ++transforms;
             std::array<std::uint32_t,16> to;
             if(rigid(older,x.start+q*4)) {
                 const auto result=blendRigid(older,x.start+q*4,newer,y.start+q*4,t,-0.866f,200.0f,to.data());
+                if(names && own && group && q<8) {
+                    auto& m=moves[group];
+                    if(result==RigidBlend::Moved)m.jumped=true;
+                    else {
+                        ++m.bones;
+                        for(unsigned k=0;k<3;++k)m.sum[k]+=double(wordFloat(newer[y.start+q*4+12+k]))-double(wordFloat(older[x.start+q*4+12+k]));
+                        if(result==RigidBlend::Turned)spun.push_back({y.start+q*4,group,&y});
+                    }
+                }
                 if(result==RigidBlend::Done && group && q<8) {bones.push_back({y.start+q*4,group,to,&y});++done;}
                 else if(result==RigidBlend::Done) {std::copy(to.begin(),to.end(),out.touch(y)+y.start+q*4);changed+=12;++done;}
                 else {
                     ++(result==RigidBlend::Turned?turned:moved);
                     if(group && q<8)held[group]=1;
-                    if(kinds && quadwords==34 && q<8)++(result==RigidBlend::Turned?kinds->bones_turned:kinds->bones_moved); // A piece's own bone.
+                    if(kinds && own && q<8)++(result==RigidBlend::Turned?kinds->bones_turned:kinds->bones_moved); // A piece's own bone.
                 }
-            } else if(kinds && quadwords==34 && q<8)++kinds->bones_unpaired;
-            if(kinds && quadwords==34 && q<8)++kinds->bones;
+            } else if(kinds && own && q<8)++kinds->bones_unpaired;
+            if(kinds && own && q<8)++kinds->bones;
             q+=4;
         }
         if(!done) {
@@ -442,8 +463,16 @@ void blendVif1(Vif1Overlay& out,const Vif1Pairing& pairing,std::span<const std::
             if(kinds)++(!transforms?kinds->no_transform:turned?kinds->turned:moved?kinds->moved:kinds->older_not_rigid);
         }
     }
+    const auto shift=[&](std::size_t at,std::size_t group,const Vif1Unpack& block) {
+        const auto& m=moves[group];
+        if(m.jumped || !m.bones)return;
+        auto* to=out.touch(block)+at;
+        for(unsigned k=0;k<3;++k)to[12+k]=floatWord(float(wordFloat(newer[at+12+k])-(1-t)*m.sum[k]/double(m.bones)));
+        changed+=3;
+    };
+    for(const auto& bone:spun)shift(bone.at,bone.group,*bone.block);
     for(const auto& bone:bones) {
-        if(held[bone.group]) {if(kinds)++kinds->bones_held;continue;}
+        if(held[bone.group]) {if(kinds)++kinds->bones_held;shift(bone.at,bone.group,*bone.block);continue;}
         std::copy(bone.to.begin(),bone.to.end(),out.touch(*bone.block)+bone.at);changed+=12;
     }
     if(kinds)for(const char h:held)kinds->fighters_held+=std::size_t(h);

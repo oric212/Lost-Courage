@@ -91,6 +91,14 @@ void main()
 		[[unroll]] for (int dx = -1; dx <= 1; dx++)
 			m[(dy + 1) * 3 + dx + 1] = pixel_edges(ivec2(p) + ivec2(dx, dy));
 
+	// No edge anywhere near, and one colour: the same for every sample.
+	if (!sampled && (m[0] | m[1] | m[2] | m[3] | m[4] | m[5] | m[6] | m[7] | m[8]) == 0u)
+	{
+		words[i] &= 0xFFFFFFu;
+		words[i + pass.plane] = 0u;
+		return;
+	}
+
 	uint v[SAMPLES];
 	bool differ = false;
 	[[unroll]] for (uint s = 0u; s < SAMPLES; s++)

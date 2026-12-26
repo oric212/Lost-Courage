@@ -45,7 +45,10 @@ std::optional<std::vector<Vif1Unpack>> vif1Unpacks(std::span<const std::uint32_t
 // data (2026-12-08), where the first quadword alone took 33 of 93 meshes for the other fighter's.
 // `group`: the pieces sent one after another with nothing but mesh codes between them, numbered from 1 in the list:
 // one fighter each (47 and 44 pieces in the CPU fight's lists).
-struct Vif1Piece {std::size_t first=0,count=0;std::uint64_t signature=0;std::size_t group=0;};
+// `named`: the game's C wrote into the block's unread quadword 24 whose part it is (NAME_PART, decomp/src/battle/
+// chara_draw.c: a mark, the model, its view, the part and its layer). The signature is then that name alone, so a part
+// is found again also when its mesh changed (a face, a hand). BT2_NAMED_PARTS=0: without names.
+struct Vif1Piece {std::size_t first=0,count=0;std::uint64_t signature=0;std::size_t group=0;bool named=false;};
 // A list's unpacks, its DIRECT and DIRECTHL blocks (format 0: the GS packets the game builds itself) and its pieces,
 // in one walk; nullopt as for vif1Unpacks.
 struct Vif1Walk {std::vector<Vif1Unpack> unpacks,directs;std::vector<Vif1Piece> pieces;};
@@ -86,7 +89,7 @@ std::vector<std::uint32_t> blendVif1(const Vif1Pairing& pairing,std::span<const 
 // stale data VU1 never reads) in changed pairs, and of them those left at the newer pose: turned too far, moved too
 // far, or without a rigid transform at their place in the older frame.
 // `fighters_held`: groups of pieces (Vif1Piece::group) left at the newer pose whole because one of their bones turned or
-// moved too far, and `bones_held` their bones that could have been blended.
+// moved too far (with names moved to halfway as a whole), and `bones_held` their bones that could have been blended.
 struct Vif1Refusals {std::size_t no_transform=0,older_not_rigid=0,turned=0,moved=0,bones=0,bones_turned=0,bones_moved=0,bones_unpaired=0,fighters_held=0,bones_held=0;};
 // A blended list without copying the whole of it: the newer list, with each block the blend changes (an unpack or a
 // DIRECT block: its code word and data) copied once into a buffer of its own and changed there. VIF1 takes a list in

@@ -6,6 +6,7 @@
 
 namespace live_settings {
 namespace {
+bool off(const char* name) {const char* v=std::getenv(name);return v && std::string_view(v)=="0";}
 const std::uint8_t* pictures=nullptr; // PcSettings.fightPictures.
 
 // A switch's value, or none (null): unless it was set before the program began.
@@ -47,7 +48,10 @@ void toGame(std::span<std::uint8_t> memory) {
     const std::int32_t values[]{on("BT2_STRUGGLE_BUTTONS"),side?std::atoi(side):0};
     std::memcpy(memory.data()+settings,values,sizeof values);
     pictures=memory.data()+settings+sizeof values;
-    const std::int32_t picture[]{on("BT2_WIDESCREEN"),on("BT2_LIGHT_BLUR")};
+    // The bloom in one pass (gs/gpu/native/bloom.cpp; BT2_NATIVE_BLOOM=0: the game's own), which wants 4 or 16 samples a pixel.
+    const char* samples=std::getenv("BT2_SUPER_SAMPLING");
+    const bool bloom=!off("BT2_NATIVE_BLOOM") && samples && (std::atoi(samples)==4 || std::atoi(samples)==16);
+    const std::int32_t picture[]{on("BT2_WIDESCREEN"),on("BT2_LIGHT_BLUR"),bloom,on("BT2_SIXTY_FPS") && !off("BT2_NAMED_PARTS")};
     std::memcpy(memory.data()+settings+sizeof values+4,picture,sizeof picture);
 }
 

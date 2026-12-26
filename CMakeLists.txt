@@ -135,6 +135,7 @@ set(BT2_GPU_SOURCES
     runtime/gs/gpu/gs_render_thread.cpp
     runtime/gs/gpu/hd_texture_pack.cpp
     runtime/gs/gpu/native/alpha_fill.cpp
+    runtime/gs/gpu/native/bloom.cpp
     runtime/gs/gpu/native/fighters.cpp
     runtime/gs/gpu/native/filtered_layers.cpp
     runtime/gs/gpu/native/glow.cpp

@@ -11,6 +11,8 @@
 namespace {
 // Every pass, in the order a render pass is offered to them.
 constexpr std::array passes{
+    // The bloom from its parameters, when the C sends them (bloom.cpp; BT2_NATIVE_BLOOM).
+    NativePass{"bloom",NativePass::On,bloomDraw,bloom,bloomPrepare},
     // The flat alpha byte written over a rectangle of a frame (the groundwork's check of the hook; the ink chain
     // starts with one): off by default.
     NativePass{"alpha-fill",NativePass::Off,alphaFillDraw,alphaFill,alphaFillPrepare},

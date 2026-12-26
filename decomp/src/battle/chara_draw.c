@@ -3,6 +3,7 @@
 #include "battle/chara_draw.h"
 #include "gfx/gfx_reg.h"
 #include "gfx/stage.h"
+#include "pc_settings.h"
 #include "sys/gs.h"
 #include "sys/lib.h"
 #include "sys/vif_list.h"
@@ -159,7 +160,10 @@ static __inline__ DrawChara *Fighter_GetModel(s32 idx) {
 #define CORNER_0 0x7E007E00
 #define CORNER_1 0x82008200
 
-/* Paints the picture of 64 x 64 points that holds the light and dark of the model. */
+/*
+ * Mixes the model's palettes, which stand side by side as a picture of 64 x 64 points: the plain ones, with those for fog,
+ * a flash or a colour laid over them.
+ */
 void CharaDraw_PaintShade(DrawChara *chara, CharaDraw *draw, DrawView *view, u8 isPlain, f32 white) {
     u64 *pkt = (u64 *)VifList_Begin();
     f32 flash;
@@ -504,6 +508,19 @@ static __inline__ u16 Part_HasLayer(DrawPart *part) {
         CopyVec(packet->unkA0, part->unk20); \
     }
 
+#ifdef BT2_PC
+/* The unit's program does not read these words: the pictures in between find the same part by them. */
+#define NAME_PART(packet, mode)                                   \
+    if (PC_SETTINGS->namesParts) {                                \
+        (packet)->unk190[0] = 0x50325442;                         \
+        (packet)->unk190[1] = (s32)chara;                         \
+        (packet)->unk190[2] = (s32)view;                          \
+        (packet)->unk190[3] = part->id | ((mode) << 16);          \
+    }
+#else
+#define NAME_PART(packet, mode)
+#endif
+
 /* `mode` 0: the parts, 1: their second layer, 2: in one colour, for shadows. */
 void CharaDraw_DrawParts(DrawChara *chara, DrawView *view, s32 mode, u64 tex0, s32 mask, u8 color) {
     DrawPart *part;
@@ -553,6 +570,7 @@ void CharaDraw_DrawParts(DrawChara *chara, DrawView *view, s32 mode, u64 tex0, s
                     }
                     packet = DrawProg_CallChara(mesh);
                     COPY_PART(packet);
+                    NAME_PART(packet, 0)
                     sceVu0NormalLightMatrix(packet->light, view->light, gVecZeroPoint, gVecZeroPoint);
                     CopyVec(packet->color, view->color);
                     CopyVec(packet->unk180, gCharaWhite[0]);
@@ -572,6 +590,7 @@ void CharaDraw_DrawParts(DrawChara *chara, DrawView *view, s32 mode, u64 tex0, s
                         packet->tex0Reg = 7;
                         packet->tex0Pad = 0;
                         COPY_PART(packet);
+                        NAME_PART(packet, 1)
                         packet->color[0] = 128.0f;
                         packet->color[1] = 128.0f;
                         packet->color[2] = 128.0f;

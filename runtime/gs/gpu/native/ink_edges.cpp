@@ -211,7 +211,7 @@ bool inkEdges(const NativeRenderPass& pass,NativeContext& context) {
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
         cmd.set_storage_buffer(0,1,scratch);
         *static_cast<Uniforms*>(cmd.allocate_constant_data(0,2,sizeof uniforms))=uniforms;
-        cmd.dispatch((width+7)/8,(height+7)/8,samples);
+        cmd.dispatch((width+7)/8,(height+7)/8,1);
         cmd.barrier(VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
                     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_READ_BIT);
         cmd.set_program(resolve);

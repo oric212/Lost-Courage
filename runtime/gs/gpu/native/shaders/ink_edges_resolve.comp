@@ -39,8 +39,13 @@ uint ct16_half(uint block, uint width, uvec2 p)
 uvec2 position(uint s) { return uvec2(((s >> 1u) & 1u) | ((s >> 2u) & 2u), (s & 1u) | ((s >> 1u) & 2u)); }
 uint sample_at(uvec2 q) { return (q.y & 1u) | ((q.x & 1u) << 1u) | ((q.y & 2u) << 1u) | ((q.x & 2u) << 2u); }
 
-// The scratch buffer holds the area sample by sample (ink_edges.comp).
-uint result(uvec2 local, uint s) { return results[(s * pass.size.y + local.y) * pass.size.x + local.x]; }
+// The scratch buffer holds the area sample by sample, or only the first one, marked, where all are the same (ink_edges.comp).
+const uint SAME = 0x10000u;
+uint result(uvec2 local, uint s)
+{
+	uint at = local.y * pass.size.x + local.x, first = results[at];
+	return s == 0u || (first & SAME) != 0u ? first & 0xFFFFu : results[s * pass.size.y * pass.size.x + at];
+}
 
 uint expand16(uint c)
 {
@@ -63,6 +68,12 @@ void main()
 		halves[h] = uint16_t(result(local, 0u));
 		if (pass.reference != 0u)
 			halves[h + pass.plane] = uint16_t(0u);
+		return;
+	}
+	if (pass.extend == 0u && (results[local.y * pass.size.x + local.x] & SAME) != 0u)
+	{
+		halves[h] = uint16_t(result(local, 0u));
+		halves[h + pass.plane] = uint16_t(0u);
 		return;
 	}
 	const uint side = SAMPLES == 4u ? 2u : 4u;

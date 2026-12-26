@@ -64,6 +64,9 @@ void screenLayersPrepare(Vulkan::Device& device);
 bool filteredLayersDraw(const ParallelGS::RegisterState& registers); // filtered_layers.cpp
 bool filteredLayers(const NativeRenderPass& pass,NativeContext& context);
 void filteredLayersPrepare(Vulkan::Device& device);
+bool bloomDraw(const ParallelGS::RegisterState& registers); // bloom.cpp
+bool bloom(const NativeRenderPass& pass,NativeContext& context);
+void bloomPrepare(Vulkan::Device& device);
 bool underwaterDraw(const ParallelGS::RegisterState& registers); // underwater.cpp
 bool underwater(const NativeRenderPass& pass,NativeContext& context);
 void underwaterPrepare(Vulkan::Device& device);
