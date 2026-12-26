@@ -152,7 +152,9 @@ The original draws them at 30 pictures a second, like the fights; the pictures i
 
 ## Speed
 
-The first fight of the user's recorded session, 5,300 pictures, `python tools/perf/bench.py`, one program at a time:
+**The benchmark** (`python tools/perf/bench.py`) replays the user's recorded session: button presses by field, made with BT2-Recomp. They fit only while menus and loading take as long as there. Since new screens no longer stand still (2026-12-26, 15:15) the main menu came 23 fields sooner, the presses chose the training, and no fight was reached. The script now switches those two savings off for its runs (`BT2_FILES_AT_ONCE=0`, the recompiled `func_002B24C8`), so loading is timed as the original's. It counts the pictures of fights (3,384 of the first 5,300; 18,000 in all seven fights, as in BT2-Recomp) and ends with an error when they are missing or others.
+
+The first fight, 5,300 pictures, one program at a time:
 
 | | With the C | BT2-Recomp |
 | --- | --- | --- |

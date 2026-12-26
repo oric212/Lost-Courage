@@ -5,9 +5,14 @@ goes, and prints the time: python tools/perf/bench.py c|recompiled|recomp [pictu
 c: this program; recompiled: this program without the C; recomp: BT2-Recomp's own. The first fight ends at picture 5300,
 the third at 11000, the seventh at 24098. light: plain graphics, so
 the game's code counts for more; window: at real speed on the second screen, silent, with the dropped frames.
-Run one at a time. The logs go to build/bench/<name>/."""
+Run one at a time. The logs go to build/bench/<name>/.
+
+The recording is button presses by field, made with BT2-Recomp: it fits only while menus and loading take as long as
+there. What this program does faster is switched off here (REPLAY). A run without its fights ends with an error; when
+that happens after a change to menus or loading, compare "the main menu at field ..." in the logs: 1325 in BT2-Recomp."""
 import ctypes
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RECOMP = ROOT.parent / "BT2-Recomp"
 RELEASE = RECOMP / "build/probe/Release"
 SESSION = RECOMP / "work/perf/bench60-20261215-115121"
+
+# Files take their fields again; and so does the archives' unpacker (recompiled in the place of the C: decomp's file.c).
+REPLAY = {"BT2_FILES_AT_ONCE": "0", "BT2_GAME_OFF": "func_002B24C8"}
+FIGHT_PICTURES = {5300: 3384, 24098: 18000}  # Of the game's own; BT2-Recomp and this program draw the same number.
 
 which, pictures, how = (sys.argv[1:] + ["5300", ""][len(sys.argv) - 2:])[:3]
 out = ROOT / "build/bench" / which
@@ -49,6 +58,8 @@ for name in ("BT2_SUPER_SAMPLING", "BT2_ENERGY_LIGHT", "BT2_CONTACT_SHADOWS", "B
              "BT2_EARLY_MARGIN_US", "BT2_GPU_TIMESTAMPS"):
     if name in os.environ:
         env[name] = os.environ[name]
+if which != "recomp":
+    env.update(REPLAY)
 if which == "recompiled":
     env["BT2_GAME_OFF"] = "all"
 program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/bt2-native.exe"
@@ -63,3 +74,14 @@ times = [wintypes.FILETIME() for _ in range(4)]
 ctypes.windll.kernel32.GetProcessTimes(wintypes.HANDLE(int(process._handle)), *map(ctypes.byref, times))
 processor = sum((t.dwHighDateTime << 32 | t.dwLowDateTime) / 1e7 for t in times[2:])
 print(f"{which}: exit {code}, {seconds:.1f} s, {int(pictures) / seconds:.0f} pictures/s, processor {processor:.1f} s")
+# The outline is drawn once for each picture of a fight, at every setting and in both programs, and nowhere else.
+fights = max(map(int, re.findall(r"Native passes:.*ink-edges (\d+)", (out / "run.log").read_text(errors="replace"))), default=0)
+expected = FIGHT_PICTURES.get(int(pictures))
+print(f"{fights} pictures of fights" + (f" (the recording has {expected})" if expected else ""))
+if code:
+    sys.exit(f"The run failed: {out / 'run.log'}")
+if not fights:
+    sys.exit("NO FIGHT WAS REACHED: the time above means nothing. The first one begins at about picture 1,900; in a longer run the "
+             "recorded presses no longer fit the menus (see the top of this file).")
+if expected and abs(fights - expected) > expected // 50:
+    sys.exit("THESE ARE NOT THE RECORDED FIGHTS: the time above cannot be compared with others (see the top of this file).")

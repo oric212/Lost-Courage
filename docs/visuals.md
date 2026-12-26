@@ -85,7 +85,7 @@ The pack's files hold smaller copies for the distance, but only the full size is
 | In a window: gaps longer than 1.5 pictures, of about 5,800 | 0 | 432 |
 | The longest gap | 24.5 ms | 102.7 ms |
 
-So 16x stays the choice for play; 32x is in the menu for faster cards and pictures.
+So 16x is the highest in the menu (the user, 2026-12-26). 32x only by hand: `super_sampling = 32` in the settings file or `BT2_SUPER_SAMPLING=32`.
 
 ## Found on the way
 

@@ -276,10 +276,10 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     MenuScreen screen;
     MenuEntry samples;samples.label="Super-sampling";
     samples.value=[&s]{return superSamplingName(s.super_sampling);};
-    samples.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, 32, round.
-        s.super_sampling=direction<0?(s.super_sampling==1?32:s.super_sampling/2):(s.super_sampling==32?1:s.super_sampling*2);changed();
+    samples.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, round. 32 only by hand (settings file, BT2_SUPER_SAMPLING): too slow to play.
+        s.super_sampling=direction<0?(s.super_sampling==1?16:s.super_sampling/2):(s.super_sampling>=16?1:s.super_sampling*2);changed();
     };
-    samples.note="The resolution the game is drawn at. 32x: for a 4K screen and a fast graphics card.";
+    samples.note="The resolution the game is drawn at.";
     screen.entries.push_back(samples);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
@@ -303,9 +303,9 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     depth.note="Light: the fights' distance blur at a quarter.";
     screen.entries.push_back(depth);
     // The look of fights, drawn over the game's own picture.
-    screen.entries.push_back(toggle("Energy light",s.energy_light,changed,"Fights: beams and blasts light what is near. Needs 4x, 16x or 32x."));
-    screen.entries.push_back(toggle("Contact shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x, 16x or 32x."));
-    screen.entries.push_back(toggle("Richer colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x, 16x or 32x."));
+    screen.entries.push_back(toggle("Energy light",s.energy_light,changed,"Fights: beams and blasts light what is near. Needs 4x or 16x."));
+    screen.entries.push_back(toggle("Contact shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x or 16x."));
+    screen.entries.push_back(toggle("Richer colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x or 16x."));
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {
