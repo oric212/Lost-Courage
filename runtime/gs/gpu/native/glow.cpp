@@ -4,6 +4,7 @@
 // and per quarter pixel at 16x, and does coverage, the depth test and the blend per sample (shaders/glow.comp). With super-sampling only: at
 // 1x the renderer draws them, exact by construction.
 #include "gs/gpu/native/native_pass.h"
+#include "gs/gpu/native/shaders/glow_few_spv.h"
 #include "gs/gpu/native/shaders/glow_spv.h"
 #include <algorithm>
 #include <climits>
@@ -15,14 +16,35 @@
 namespace {
 using namespace ParallelGS;
 
-constexpr std::uint32_t slotCount=8; // Texture bindings of shaders/glow.comp.
+// Texture bindings of shaders/glow.comp, as many as Granite has. Each dispatch reads and writes all samples of its pixels: with
+// 8 a cloud of smoke took ten of them, a third of its time.
+constexpr std::uint32_t slotCount=28,fewSlots=8;
 constexpr std::uint32_t flagGouraud=1,flagPerspective=2,flagTcc=4,flagColclamp=8,flagFix=16,flagZtest=32,flagZgreater=64,flagMinusDestination=128,flagParallelogram=256,flagPerSample=512,flagSoft=1024,flagDetail=2048;
+
+// How many of them this graphics card takes in one shader: Vulkan promises 16, today's cards take far more.
+// BT2_GLOW_SLOTS=8 tries the other shader.
+std::uint32_t slotsOf(const Vulkan::Device& device) {
+    static const bool few=[]{const char* v=std::getenv("BT2_GLOW_SLOTS");return v && std::atoi(v)==int(fewSlots);}();
+    const auto& limits=device.get_gpu_properties().limits;
+    return !few && std::min({limits.maxPerStageDescriptorSampledImages,limits.maxPerStageDescriptorSamplers,limits.maxPerStageResources-3u})>=slotCount?slotCount:fewSlots;
+}
+Vulkan::Program* program(Vulkan::Device& device) {
+    const auto slots=slotsOf(device);
+    return slots==slotCount?nativeComputeProgram(device,glow_spv,2,0,1,slots,2):nativeComputeProgram(device,glow_few_spv,2,0,1,slots,2);
+}
 
 struct Triangle {
     std::int32_t x[4],y[4];
     std::uint32_t z[4],rgba[4];
     float s[4],t[4],q[4];
     std::uint32_t info[4];
+};
+// The same as the shader takes it: counter-clockwise, each value as a plane from the box's first sample.
+struct Prepared {
+    std::int32_t x[4],y[4];
+    std::uint32_t info[4],box[4];
+    float low[4],high[4],right[4],down[4];
+    float place[3][4],colour[3][4];
 };
 struct Slot {float scale[4],size[4],region[4],gain[4],offset[4];};
 struct Uniforms {std::uint32_t area[4],buffers[4],memory[4],run[4];Slot slots[slotCount];};
@@ -51,13 +73,64 @@ int smokeLook() {
     return look;
 }
 
+// `samples_reach`: the last sample's offset in the pixel in 1/16 pixels; `width`, `height`: the texture's, in texels.
+// False for a triangle without area.
+bool prepare(Triangle tri,int samples_reach,float width,float height,Prepared& out) {
+    const auto edge=[](double ax,double ay,double bx,double by,double px,double py) {return (bx-ax)*(py-ay)-(by-ay)*(px-ax);};
+    double area=edge(tri.x[0],tri.y[0],tri.x[1],tri.y[1],tri.x[2],tri.y[2]);
+    if(area==0)return false;
+    if(area<0) {
+        std::swap(tri.x[1],tri.x[2]);std::swap(tri.y[1],tri.y[2]);std::swap(tri.z[1],tri.z[2]);std::swap(tri.rgba[1],tri.rgba[2]);
+        std::swap(tri.s[1],tri.s[2]);std::swap(tri.t[1],tri.t[2]);std::swap(tri.q[1],tri.q[2]);
+        area=-area;
+    }
+    out={};
+    std::copy(tri.x,tri.x+4,out.x);std::copy(tri.y,tri.y+4,out.y);std::copy(tri.info,tri.info+4,out.info);
+    out.box[0]=tri.z[3];
+    const double bx=tri.x[3]*16.0,by=tri.y[3]*16.0;
+    const double X[4]={double(tri.x[0]),double(tri.x[1]),double(tri.x[2]),double(tri.x[1])+tri.x[2]-tri.x[0]};
+    const double Y[4]={double(tri.y[0]),double(tri.y[1]),double(tri.y[2]),double(tri.y[1])+tri.y[2]-tri.y[0]};
+    const bool four=(tri.info[0]&flagParallelogram)!=0;
+    constexpr int ends[2][4][2]={{{1,2},{2,0},{0,1},{0,0}},{{0,1},{1,3},{3,2},{2,0}}};
+    for(int k=0;k<4;++k) {
+        if(k==3 && !four) {out.low[k]=out.high[k]=1e9f;continue;} // No fourth edge: always inside.
+        const int a=ends[four][k][0],b=ends[four][k][1];
+        const double at=edge(X[a],Y[a],X[b],Y[b],bx,by),sx=-(Y[b]-Y[a]),sy=X[b]-X[a];
+        out.low[k]=float(at+(std::min(sx,0.0)+std::min(sy,0.0))*samples_reach);
+        out.high[k]=float(at+(std::max(sx,0.0)+std::max(sy,0.0))*samples_reach);
+        out.right[k]=float(sx*16);out.down[k]=float(sy*16);
+    }
+    // The vertices' weights: edge v1-v2 weighs v0, and so on (over a parallelogram too, whose values are one plane).
+    double w[3][3];
+    for(int v=0;v<3;++v) {
+        const int a=(v+1)%3,b=(v+2)%3;
+        w[0][v]=edge(X[a],Y[a],X[b],Y[b],bx,by)/area;w[1][v]=(Y[a]-Y[b])/area;w[2][v]=(X[b]-X[a])/area;
+    }
+    const bool perspective=(tri.info[0]&flagPerspective)!=0;
+    for(int k=0;k<3;++k) {
+        double place[4]={},colour[4]={};
+        for(int v=0;v<3;++v) {
+            place[0]+=w[k][v]*tri.z[v];place[1]+=w[k][v]*tri.s[v]*(perspective?width:1.0f);
+            place[2]+=w[k][v]*tri.t[v]*(perspective?height:1.0f);place[3]+=w[k][v]*tri.q[v];
+            for(int c=0;c<4;++c)colour[c]+=w[k][v]*((tri.rgba[v]>>(8*c))&0xFFu);
+        }
+        for(int c=0;c<4;++c) {out.place[k][c]=float(place[c]);out.colour[k][c]=float(colour[c]);}
+    }
+    // One colour at all corners: exact, and nothing to interpolate.
+    if(!(tri.info[0]&flagGouraud) || (tri.rgba[0]==tri.rgba[1] && tri.rgba[1]==tri.rgba[2])) {
+        out.info[0]&=~flagGouraud;
+        for(int c=0;c<4;++c)out.colour[0][c]=float((tri.rgba[0]>>(8*c))&0xFFu);
+    }
+    return true;
+}
+
 std::uint32_t mode(std::uint32_t blend_mode,int offset,int bits) {return (blend_mode>>offset)&((1u<<bits)-1u);}
 }
 
 // A triangle, strip or fan with a texture, blended, depth-tested, into a PSMCT32 frame with the depth buffer masked; no fog,
 // antialiasing, alpha or destination alpha test; blending (Cs - 0 or Cd) x (As or FIX) / 128 + Cd, MODULATE, one mip level.
 // Its program (also made when the passes start: gpu/pipeline_warmup.h).
-void glowPrepare(Vulkan::Device& device) {nativeComputeProgram(device,glow_spv,2,0,1,slotCount,2);}
+void glowPrepare(Vulkan::Device& device) {program(device);}
 
 bool glowDraw(const RegisterState& registers) {
     const auto& prim=registers.prim.desc;
@@ -169,14 +242,15 @@ bool glow(const NativeRenderPass& pass,NativeContext& context) {
     // hundreds of sparks and flashes on a small place, where few pixels each go through all of them (200 on 66 x 85 pixels
     // took 1.5 ms here and 0.16 in the renderer: the CPU fight, flip 947).
     if(boxes<512u*448u && (smoke<16384u || boxes<triangles.size()*2048u))return false;
-    // Runs of consecutive triangles that use at most slotCount textures: one dispatch each, in order.
+    // Runs of consecutive triangles that use at most `slots` textures: one dispatch each, in order.
+    const auto slots=slotsOf(context.device);
     struct Run {std::uint32_t first,count;std::vector<SlotKey> slots;};
     std::vector<Run> runs;
     for(std::uint32_t n=0;n<triangles.size();++n) {
         if(runs.empty())runs.push_back({n,0,{}});
         auto* run=&runs.back();
         auto at=std::find(run->slots.begin(),run->slots.end(),keys[n]);
-        if(at==run->slots.end() && run->slots.size()==slotCount) {runs.push_back({n,0,{}});run=&runs.back();at=run->slots.end();}
+        if(at==run->slots.end() && run->slots.size()==slots) {runs.push_back({n,0,{}});run=&runs.back();at=run->slots.end();}
         if(at==run->slots.end()) {run->slots.push_back(keys[n]);at=run->slots.end()-1;}
         triangles[n].info[3]=std::uint32_t(at-run->slots.begin());
         ++run->count;
@@ -185,17 +259,22 @@ bool glow(const NativeRenderPass& pass,NativeContext& context) {
     auto& gs=context.gs;
     auto& device=context.device;
     Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::LinkedDeviceHost;
-    info.size=triangles.size()*sizeof(Triangle);info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-    const auto buffer=device.create_buffer(info,triangles.data());
-    const std::uint32_t width=std::uint32_t(hi_x-lo_x+1),height=std::uint32_t(hi_y-lo_y+1);
+    std::vector<Prepared> prepared(triangles.size());
+    for(std::size_t n=0;n<triangles.size();++n) {
+        const auto& size=rp.textures[keys[n].texture].info.sizes;
+        if(!prepare(triangles[n],16-(16>>pass.sampling_rate_x_log2),size.x,size.y,prepared[n])) {
+            prepared[n]={};prepared[n].x[3]=prepared[n].y[3]=INT_MAX; // Covers nothing.
+        }
+    }
+    info.size=prepared.size()*sizeof(Prepared);info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+    const auto buffer=device.create_buffer(info,prepared.data());
     Uniforms uniforms{};
-    uniforms.area[0]=std::uint32_t(lo_x);uniforms.area[1]=std::uint32_t(lo_y);uniforms.area[2]=width;uniforms.area[3]=height;
     uniforms.buffers[0]=frame.FBP*32u;uniforms.buffers[1]=frame.FBW;uniforms.buffers[2]=zbuf.ZBP*32u;uniforms.buffers[3]=frame.FBW;
     uniforms.memory[0]=gs.get_vram_size()/4u;uniforms.memory[1]=1u<<(pass.sampling_rate_x_log2+pass.sampling_rate_y_log2);
     uniforms.memory[2]=1;uniforms.memory[3]=1; // Reference planes present; a 24-bit depth buffer.
-    auto* program=nativeComputeProgram(device,glow_spv,2,0,1,slotCount,2); // As glowPrepare.
+    auto* shader=program(device);
     gs.record_native_work([&](Vulkan::CommandBuffer& cmd) {
-        cmd.set_program(program);
+        cmd.set_program(shader);
         cmd.set_specialization_constant_mask(3);
         cmd.set_specialization_constant(0,uniforms.memory[1]);
         cmd.set_storage_buffer(0,0,gs.get_vram_buffer());
@@ -205,9 +284,21 @@ bool glow(const NativeRenderPass& pass,NativeContext& context) {
             if(r)cmd.barrier(VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
                              VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,VK_ACCESS_2_SHADER_STORAGE_READ_BIT|VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
             Uniforms u=uniforms;std::uint32_t features=0; // As the shader's FEATURES.
-            for(auto n=run.first;n<run.first+run.count;++n)if(triangles[n].info[0]&(flagSoft|flagDetail))features|=1;
+            for(auto n=run.first;n<run.first+run.count;++n){
+                const auto& info=triangles[n].info;
+                if(info[0]&(flagSoft|flagDetail))features|=1;
+                if(!(info[0]&flagColclamp) || (info[2]!=0 && info[2]!=0xFF000000u))features|=4;
+            }
             u.run[0]=run.first;u.run[1]=run.count;
-            for(std::uint32_t s=0;s<slotCount;++s) {
+            // The run's own box.
+            std::uint32_t x0=UINT32_MAX,y0=UINT32_MAX,x1=0,y1=0;
+            for(auto n=run.first;n<run.first+run.count;++n) {
+                const auto& tri=triangles[n];
+                x0=std::min(x0,std::uint32_t(tri.x[3]));y0=std::min(y0,std::uint32_t(tri.y[3]));
+                x1=std::max(x1,tri.z[3]&0xFFFFu);y1=std::max(y1,tri.z[3]>>16);
+            }
+            u.area[0]=x0;u.area[1]=y0;u.area[2]=x1-x0+1;u.area[3]=y1-y0+1;
+            for(std::uint32_t s=0;s<slots;++s) {
                 const auto& key=run.slots[std::min<std::size_t>(s,run.slots.size()-1)];
                 const auto& texture=rp.textures[key.texture];
                 const auto& region=texture.info.region;
@@ -224,7 +315,7 @@ bool glow(const NativeRenderPass& pass,NativeContext& context) {
             }
             *static_cast<Uniforms*>(cmd.allocate_constant_data(0,2,sizeof u))=u;
             cmd.set_specialization_constant(1,features);
-            cmd.dispatch((width+7)/8,(height+7)/8,1);
+            cmd.dispatch((u.area[2]+7)/8,(u.area[3]+7)/8,1);
         }
     });
     return true;

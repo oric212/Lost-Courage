@@ -1,0 +1,6 @@
+#version 450
+#extension GL_EXT_control_flow_attributes : require
+#extension GL_GOOGLE_include_directive : require
+// For graphics cards that take fewer than 28 textures at once (glow.cpp).
+#define SLOTS 8
+#include "glow.glsl"

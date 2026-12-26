@@ -125,7 +125,10 @@ At the user's settings the graphics card sets the speed. With plain graphics the
 | Before | 112 | 6.6 ms | 11.4 ms |
 | Bloom from its parameters (`gs/gpu/native/bloom.cpp`) | 126 | 5.4 ms | 10.3 ms |
 | And the outline searched only near edges (`ink_edges.comp`, `ink_band.comp`) | 129 | 5.2 ms | 10.2 ms |
+| And the glow and smoke (`glow.cpp`) | 127 | 4.9 ms | 10.4 ms |
 
+- **The processor sets the speed now,** not the graphics card: less work for the card helps weaker cards and heavy moments.
+- **Glow and smoke:** the most expensive of the native passes, 1 ms a picture in a fight and up to 4 ms. Pictures 2,620 to 2,700: 2.16 to 1.65 ms. It took 8 textures at once and so read and wrote all samples up to 14 times a call; now 28, or 8 on a card that takes fewer (`BT2_GLOW_SLOTS=8` tries it). Triangles are prepared on the processor, clear smoke is skipped. At most 500 of 1.1 million pixels differ, 6 by more than 8 of 255. Tried without gain: fewer texture reads, summing the layers.
 - **Bloom:** about 1.3 of 255 from the picture before, and nearer to the 1x picture in all 12 compared. `BT2_NATIVE_BLOOM=0`: the game's own sprites. Its trail feeds itself: any rounding other than the GS's shows many times larger.
 - **Outline:** the same picture exactly.
 - **In-between pictures:** the C names each fighter's part in its packet (`NAME_PART`, `chara_draw.c`), so parts are found by name. A fighter that spins too fast to blend keeps the newer pose and moves to halfway as a whole. `BT2_NAMED_PARTS=0`: without.
