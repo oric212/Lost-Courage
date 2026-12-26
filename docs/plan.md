@@ -297,8 +297,7 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), two of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
-7. **The 3D models drawn straight from the C** (proposed, not decided). The largest saving left: without them the processor needs 41 s in place of 108. It would also allow light for every pixel on the fighters. First the stage alone, with a switch.
-   *Kept when* it is clearly faster and looks the same.
+7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference.
 
 ## Linux
 

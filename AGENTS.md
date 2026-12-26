@@ -9,6 +9,8 @@ The PC version of *Dragon Ball Z: Budokai Tenkaichi 2* that runs from its decomp
 - **[BT2-Decompiled](https://github.com/oric212/BT2-Decompiled) stays the original game's code, unmodified** (the user, 2026-12-26). `BT2_PC` parts never go there; new names and other work on the original's C may, once both images match there too.
 - **A function counts as running from C** only when the check against the recompiled function (`tools/run.py --check`) showed no difference that the plan does not explain. Never report a result that was not seen.
 - **No game content in the repository:** no disc images, executables, assets, recompiled code or compiled C. They stay in `build/`, `data/`, `saves/` and `../BT2-Recomp`.
+- **The original renderer (paraLLEl-GS and its passes) is kept whole** (the user, 2026-12-27): it is the reference for the new one ([docs/renderer.md](docs/renderer.md)), which stands beside it behind a switch of its own.
+- **Test runs make no sound** (the user, 2026-12-27) and open no window where that is possible.
 - **`../BT2-Recomp` is only read.** A file is taken from it only when the program uses it; [NOTICE.md](NOTICE.md) says which were changed.
 - **The repository is private.** Making it public or publishing a build needs the user's word (2026-12-25).
 - **The only author is the user:** no other names in commits, no co-author lines, no tool or assistant attribution (2026-12-25).
