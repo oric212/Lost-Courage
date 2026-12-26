@@ -10,9 +10,9 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | --- | --- |
 | 1. Trial | done |
 | 2. Vector math | done |
-| 3. All files | they run: 7,513 functions from C, 14 of the written ones stay recompiled; compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
+| 3. All files | they run: 7,513 functions from C and 19 small ones of the library; 14 of the written ones stay recompiled; compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
 | 4. What is left of the game's code | open |
-| 5. Extras | widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
+| 5. Extras | bloom, outline, glow and the pictures in between use what the C knows ([Speed](#speed)); widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
 
 ## How it works
 
@@ -111,15 +111,15 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 
 | | With the C | BT2-Recomp |
 | --- | --- | --- |
-| Plain graphics (1x), pictures a second | 248 | 163 |
-| The user's settings (16x, HD, 60 fps), pictures a second | 129 | 114 |
-| Processor time at the user's settings | 102 s | 109 s |
-| In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 | 0 |
-| The longest gap between two pictures (16.7 ms is even) | 18.0 ms | 17.5 ms |
+| Plain graphics (1x), pictures a second | 277 | 163 |
+| The user's settings (16x, HD, 60 fps), pictures a second | 138 | 114 |
+| Processor time at the user's settings | 88 s | 109 s |
+| In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 in one run, 10 in another | 0 |
+| The longest gap between two pictures in the even run (16.7 ms is even) | 17.9 ms | 17.5 ms |
 
-At the user's settings the graphics card sets the speed. With plain graphics the whole program is about 1.5 times as fast.
+At the user's settings the processor sets the speed, not the graphics card: less work for the card helps weaker cards and heavy moments.
 
-**Drawn from what the C knows (2026-12-26),** measured the same way, two runs each:
+**Drawn from what the C knows (2026-12-26),** measured the same way, two runs each, before the direct calls below:
 
 | | Pictures a second | Graphics card, per picture | One in-between picture |
 | --- | --- | --- | --- |
@@ -128,7 +128,6 @@ At the user's settings the graphics card sets the speed. With plain graphics the
 | And the outline searched only near edges (`ink_edges.comp`, `ink_band.comp`) | 129 | 5.2 ms | 10.2 ms |
 | And the glow and smoke (`glow.cpp`) | 127 | 4.9 ms | 10.4 ms |
 
-- **The processor sets the speed now,** not the graphics card: less work for the card helps weaker cards and heavy moments.
 - **Glow and smoke:** the most expensive of the native passes, 1 ms a picture in a fight and up to 4 ms. Pictures 2,620 to 2,700: 2.16 to 1.65 ms. It took 8 textures at once and so read and wrote all samples up to 14 times a call; now 28, or 8 on a card that takes fewer (`BT2_GLOW_SLOTS=8` tries it). Triangles are prepared on the processor, clear smoke is skipped. At most 500 of 1.1 million pixels differ, 6 by more than 8 of 255. Tried without gain: fewer texture reads, summing the layers.
 - **Bloom:** about 1.3 of 255 from the picture before, and nearer to the 1x picture in all 12 compared. `BT2_NATIVE_BLOOM=0`: the game's own sprites. Its trail feeds itself: any rounding other than the GS's shows many times larger.
 - **Outline:** the same picture exactly.
@@ -186,6 +185,8 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)).
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
+7. **The 3D models drawn straight from the C** (proposed, not decided). The largest saving left: without them the processor needs 41 s in place of 108. It would also allow light for every pixel on the fighters. First the stage alone, with a switch.
+   *Kept when* it is clearly faster and looks the same.
 
 ## Linux
 
@@ -215,7 +216,7 @@ Our own code. What each system does differently stands behind one interface, so 
 - Two copies online on one machine: 705 fields, 12 checks alike.
 - The settings menu's picture: the same layout as on Windows.
 
-**Not seen:** the game's picture in a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
+**Not seen:** a build since the bloom, outline, glow and direct calls of 2026-12-26, the game's picture in a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
 ## How it is checked
 
 - **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.
