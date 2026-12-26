@@ -158,7 +158,8 @@ bool Renderer::take(const Step& step) {
             auto& b=blocks_.back();
             std::memcpy(cmd->update_buffer(*b.vertices,b.quads*16,mesh.quads.size()*16),mesh.quads.data(),mesh.quads.size()*16);
             std::memcpy(cmd->update_buffer(*b.indices,b.index*4,mesh.indices.size()*4),mesh.indices.data(),mesh.indices.size()*4);
-            meshes_[mesh.key]={std::uint32_t(blocks_.size()-1),std::uint32_t(b.quads),std::uint32_t(b.index),std::uint32_t(mesh.indices.size())};
+            meshes_[mesh.key]={std::uint32_t(blocks_.size()-1),std::uint32_t(b.quads),std::uint32_t(b.index),std::uint32_t(mesh.indices.size()),{},{}};
+            if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.cut_indices;}
             b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
         }
         cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,drawing,VK_ACCESS_2_MEMORY_READ_BIT);
@@ -246,7 +247,18 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t,bool las
     settle(cmd);
 }
 
-void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& corners) {
+void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& step_corners) {
+    // The step's own corners, then those of the models' triangles that are cut, by draw.
+    all_.assign(step_corners.begin(),step_corners.end());
+    std::vector<std::pair<std::uint32_t,std::uint32_t>> cuts(step.draws.size());
+    for(std::size_t n=0;n<step.draws.size();++n) {
+        const auto& d=step.draws[n];
+        if(d.kind!=Draw::Model || !clips(d.program))continue;
+        const auto mesh=meshes_.find(d.mesh);if(mesh==meshes_.end())continue;
+        const auto first=all_.size();cut(d.program,&step_constants[d.constants],mesh->second.quads,mesh->second.indices,all_);
+        cuts[n]={std::uint32_t(first),std::uint32_t(all_.size()-first)};
+    }
+    const auto& corners=all_;
 
     // Each draw's state for the shaders, once for each state, buffer and way to blend.
     std::vector<StateData> data;std::vector<std::uint32_t> of_draw(step.draws.size());
@@ -426,6 +438,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.push_constants(&push,0,sizeof push);
             cmd.set_index_buffer(*blocks_[mesh->block].indices,0,VK_INDEX_TYPE_UINT32);
             cmd.draw_indexed(mesh->count,1,mesh->index,0);
+            if(const auto [first,count]=cuts[n];count) {push.first=first;push.program=0;cmd.push_constants(&push,0,sizeof push);cmd.draw(count,1,first);}
         } else {cmd.push_constants(&push,0,sizeof push);cmd.draw(d.count,1,d.first);}
         ++counts.draws;
         if(step.buffers[std::size_t(d.buffer)].models && to.screen)picture_=to.image.get();

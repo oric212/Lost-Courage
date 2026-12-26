@@ -1,6 +1,9 @@
 #include "scene/scene_step.h"
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
+#include <immintrin.h>
 
 // The game's vector unit programs, written out as what they do to a vertex.
 namespace scene {
@@ -60,5 +63,71 @@ Placed place(Program program,unsigned list,const Quad* c,const Quad* v) {
     default:at={0,0,0,1};break;
     }
     return {at[0],at[1],at[2],at[3],st[0],st[1],st[2],{colour[0],colour[1],colour[2],colour[3]},outside};
+}
+
+// What the programs that clip draw of the triangles with a corner outside their box (runtime/vu/vu1_triangle_clipper.cpp):
+// each is grown a little from its centre, cut at the box's planes and drawn as a fan. The chip mixes colours evenly across
+// the screen, so where a triangle is cut shows, and one that reaches behind the camera has no colours at all uncut.
+void cut(Program program,const Quad* c,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out) {
+    const unsigned per=vertexQuads(program);
+    const Quad* test=c+4;const Quad* back=c+8;
+    std::array<Quad,4> joined; // StillMtx: over the model's own matrix.
+    if(program==Program::StillMtx) {for(int k=0;k<4;++k)joined[std::size_t(k)]=mul(c+8,c[k],c[k][3]);test=joined.data();back=c+12;}
+    const __m128 m0=_mm_loadu_ps(test[0].data()),m1=_mm_loadu_ps(test[1].data()),m2=_mm_loadu_ps(test[2].data()),m3=_mm_loadu_ps(test[3].data());
+    const auto count=quads.size()/per;
+    thread_local std::vector<Quad> at;thread_local std::vector<std::uint8_t> sides;
+    at.resize(count);sides.resize(count);
+    unsigned any=0;
+    const __m128 sign=_mm_set1_ps(-0.0f);
+    for(std::size_t k=0;k<count;++k) {
+        const __m128 v=_mm_loadu_ps(quads[k*per].data());
+        const __m128 last=program==Program::Shadow?m3:_mm_mul_ps(m3,_mm_shuffle_ps(v,v,0xFF));
+        const __m128 p=_mm_add_ps(_mm_add_ps(_mm_mul_ps(m0,_mm_shuffle_ps(v,v,0)),_mm_mul_ps(m1,_mm_shuffle_ps(v,v,0x55))),_mm_add_ps(_mm_mul_ps(m2,_mm_shuffle_ps(v,v,0xAA)),last));
+        _mm_storeu_ps(at[k].data(),p);
+        const __m128 w=_mm_andnot_ps(sign,_mm_shuffle_ps(p,p,0xFF));
+        const auto side=unsigned(_mm_movemask_ps(_mm_cmpgt_ps(p,w))&7)|(unsigned(_mm_movemask_ps(_mm_cmplt_ps(p,_mm_xor_ps(w,sign)))&7)<<3);
+        sides[k]=std::uint8_t(side);any|=side;
+    }
+    if(!any)return;
+    struct Corner {Quad at,st,colour;};
+    std::array<Corner,12> from,to;
+    for(std::size_t n=0;n+3<=indices.size();n+=3) {
+        const std::uint32_t* corner=&indices[n];
+        const unsigned a=sides[corner[0]],b=sides[corner[1]],d=sides[corner[2]];
+        if(!(a|b|d) || (a&b&d))continue; // Inside, or all of it beyond one plane.
+        Quad centre;
+        for(std::size_t k=0;k<4;++k)centre[k]=(at[corner[0]][k]+at[corner[1]][k]+at[corner[2]][k])*0.333333f;
+        std::size_t corners=3;
+        for(std::size_t k=0;k<3;++k) {
+            const auto placed=place(program,0,c,&quads[std::size_t(corner[k])*per]);
+            for(std::size_t e=0;e<4;++e)from[k].at[e]=centre[e]+(at[corner[k]][e]-centre[e])*1.005f;
+            from[k].st={placed.s,placed.t,1,0};
+            for(std::size_t e=0;e<4;++e)from[k].colour[e]=float(placed.colour[e]);
+        }
+        for(unsigned pass=0;pass<6 && corners;++pass) {
+            const std::size_t axis=pass<2?2:pass<4?0:1;const float side=pass&1?-1.0f:1.0f;
+            const auto distance=[&](const Corner& p) {return p.at[3]+side*p.at[axis];}; // Below 0: beyond the plane.
+            std::size_t kept=0;
+            for(std::size_t k=0;k<corners;++k) {
+                const Corner &p=from[k],&q=from[(k+1)%corners];
+                const float dp=distance(p),dq=distance(q);
+                if(dp>=0)to[kept++]=p;
+                if((dp>=0)!=(dq>=0)) {
+                    const float t=dp/(dp-dq);auto& x=to[kept++];
+                    x.at=mix(q.at,p.at,t);x.st=mix(q.st,p.st,t);x.colour=mix(q.colour,p.colour,t);
+                }
+            }
+            corners=kept;std::swap(from,to);
+        }
+        if(corners<3)continue;
+        const auto vertex=[&](const Corner& p) {
+            const Quad o=mul(back,p.at,p.at[3]);const float q=1.0f/o[3];
+            Vertex v{};v.x=o[0]*q;v.y=o[1]*q;v.z=std::uint32_t(std::clamp(o[2]*q,0.0f,16777215.0f));v.s=p.st[0]*q;v.t=p.st[1]*q;v.q=p.st[2]*q;v.fog=255;
+            for(std::size_t e=0;e<4;++e)v.rgba|=std::uint32_t(std::clamp(int(p.colour[e]),0,255))<<(8*e);
+            return v;
+        };
+        const auto first=vertex(from[0]);auto before=vertex(from[1]);
+        for(std::size_t k=2;k<corners;++k) {const auto next=vertex(from[k]);out.insert(out.end(),{first,before,next});before=next;}
+    }
 }
 }

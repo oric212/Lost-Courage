@@ -75,7 +75,7 @@ struct Draw {
     std::uint32_t at=0;             // The word of the list it comes from.
 };
 
-struct Mesh {std::uint64_t key;Program program;std::vector<Quad> quads;std::vector<std::uint32_t> indices;};
+struct Mesh {std::uint64_t key;Program program;std::vector<Quad> quads;std::vector<std::uint32_t> indices;std::vector<std::uint32_t> cut_indices;}; // The last: for cut(), where the program clips.
 
 struct Step {
     std::vector<Draw> draws;
@@ -100,4 +100,7 @@ void between(const Step& step,float t,std::vector<Quad>& constants,std::vector<V
 
 struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;bool outside=false;}; // outside: triangles with this vertex are not drawn.
 Placed place(Program program,unsigned list,const Quad* constants,const Quad* vertex);
+constexpr bool clips(Program p) {return p==Program::Still || p==Program::StillMtx || p==Program::Shadow;}
+// The triangles of a model of theirs with a corner outside the unit's box, as they are drawn: corners of the chip's 4096 x 4096.
+void cut(Program program,const Quad* constants,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out);
 }

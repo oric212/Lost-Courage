@@ -25,7 +25,7 @@ public:
     void list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before={});
     Step take();                                       // The step read since begin().
     // For the check against the vector unit: each batch of model vertices as it is read; `start` counts the unit's starts.
-    struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;};
+    struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;std::uint64_t tex0[2],held[2];}; // tex0: by list, all ones without a texture; held: the registers before the batch.
     std::function<void(const Batch&)> on_batch;
     GsTextureNames& names() {return names_;}
     void forget() {meshes_.clear();pictures_.clear();palettes_.clear();} // The renderer has let go of what it kept.

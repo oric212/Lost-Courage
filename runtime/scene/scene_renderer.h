@@ -26,10 +26,10 @@ public:
     // For checks: the image of a buffer of the last step drawn, by its index.
     const Vulkan::Image* image(std::size_t buffer) const {return buffer<targets_.size() && targets_[buffer].image?targets_[buffer].image.get():nullptr;}
 private:
-    void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& corners);
+    void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
     struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0;};
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
-    struct Kept {std::uint32_t block,quad,index,count;};
+    struct Kept {std::uint32_t block,quad,index,count;std::vector<Quad> quads;std::vector<std::uint32_t> indices;}; // The last two: for cut().
     Target& target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index);
     const Vulkan::Buffer& upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes);
 
@@ -40,7 +40,7 @@ private:
     std::vector<Target> targets_;
     Vulkan::ImageHandle depth_,before_,blank_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
-    std::vector<Quad> constants_;std::vector<Vertex> corners_;
+    std::vector<Quad> constants_;std::vector<Vertex> corners_,all_;
     const Vulkan::Image* picture_=nullptr;
     std::set<std::uint32_t> ways_;
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;

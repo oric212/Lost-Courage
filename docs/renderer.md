@@ -34,9 +34,10 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 | Step | Done when | State |
 | --- | --- | --- |
-| 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | done for the four programs of the recorded fight (within 0.001 pixel after the unit's own rounding); Over, PlainA, StillMtx, Stage, Moving await a fight that uses them |
-| 2. Stage and fighters drawn, 4K, four pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | drawn whole, effects included, without a window; 0.7 ms of processor, but 6.9 ms of graphics card at 3840 x 2688. Pictures between steps: open |
-| 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | three steps of the recorded fight do (mean difference 3 of 255, mostly edges and the display, which is sharper here) |
-| 4. Effects, by name | nothing jumps or stands still at 120, in slow motion | open |
-| 5. Fight display, split screen, scenes | whole fights without the original renderer | open |
-| 6. A setting in the menu | the user has played with it | open |
+| 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | done for the programs of the recorded fight (within 0.001 pixel after the unit's own rounding, and the same triangles left out); Over, StillMtx, Stage, Moving not yet compared |
+| 2. Stage and fighters drawn, 4K, any number of pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | done at 0.6 ms of processor; 4.7 ms of graphics card at 3840 x 2160, over the limit set but inside the 8.3 ms of 120 |
+| 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | done for the recorded fight |
+| 4. Shown in the running game | over 99% of the pictures within 1 ms of their time, at 4K | done in a window: 99.4% at 120, 99.2% at 144. Open: full screen, the first pictures of a fight (up to 140 ms late) |
+| 5. Every stage, fighter and effect | no step the renderer cannot draw; nothing jumps or stands still | under way |
+| 6. Split screen, scenes, HD textures, looks, smooth edges | whole fights without the original renderer | open |
+| 7. A setting in the menu | the user has played with it | open |

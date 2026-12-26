@@ -58,7 +58,7 @@ struct Card {
         device->unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
     }
 };
-struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0,wrongly=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
+struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0,wrongly=0,other_texture=0,cut=0,ours=0,cut_otherwise=0;double cut_most=0;int cut_colour=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
 }
 
 static bool clipsNothing(scene::Program p) {return p!=scene::Program::Still && p!=scene::Program::StillMtx && p!=scene::Program::Shadow;}
@@ -87,10 +87,23 @@ int main(int argc,char** argv) {
     reader->on_batch=[&](const scene::Reader::Batch& b) {
         auto& t=tallies[unsigned(b.program)];++t.batches;
         const unsigned lists=b.program==scene::Program::Fighter || b.program==scene::Program::Over?2:1;
-        unsigned list=0;
+        std::vector<scene::Vertex> fans,cuts;
+        const std::uint64_t before_batch[2]{b.held[0],b.held[1]};
+        unsigned list=0;std::uint64_t tex0[2]{before_batch[0],before_batch[1]}; // The textures the chip has, by context.
         if(b.start<kicks.size())for(const auto& packet:kicks[b.start])for(std::size_t at=0;at+16<=packet.size() && list<lists;) {
             std::uint64_t tag,names;std::memcpy(&tag,&packet[at],8);std::memcpy(&names,&packet[at+8],8);at+=16;
             const unsigned loops=unsigned(tag&0x7FFF),count=unsigned(tag>>60);
+            if(((tag>>58)&3)==0 && count==1)for(unsigned k=0;k<loops && at+k*16+16<=packet.size();++k) {
+                std::uint64_t value;std::memcpy(&value,&packet[at+k*16],8);
+                const unsigned r=(names&0xF)==0xE?packet[at+k*16+8]:unsigned(names&0xF);
+                if(r==6 || r==7)tex0[r-6]=value&~(7ull<<61);
+            }
+            if((names&0xFFF)==0x412 && count==3 && loops==b.count && ((tag>>47)&7)!=5)if(~b.tex0[list] && tex0[(tag>>56)&1]!=b.tex0[list])++t.other_texture;
+            if(((tag>>47)&7)==5 && count==3)for(unsigned k=2;k<loops;++k)for(const unsigned corner:{0u,k-1,k}) { // A triangle it cut itself.
+                float st[3];std::uint32_t colour[4],xyz[4];const auto* v=&packet[at+corner*48];
+                std::memcpy(st,v,12);std::memcpy(colour,v+16,16);std::memcpy(xyz,v+32,16);
+                fans.push_back({std::int32_t(xyz[0])/16.0f,std::int32_t(xyz[1])/16.0f,xyz[2]>>4,colour[0]|colour[1]<<8|colour[2]<<16|colour[3]<<24,st[0],st[1],st[2],255});
+            }
             if((names&0xFFF)==0x412 && count==3 && loops==b.count && ((tag>>47)&7)!=5) { // Not a fan: a triangle it clipped itself.
                 bool past[3]{};
                 for(unsigned k=0;k<loops;++k) {
@@ -115,6 +128,18 @@ int main(int argc,char** argv) {
             at+=std::size_t(loops)*count*16;
         }
         if(list<lists)++t.unmatched;
+        if(scene::clips(b.program)) { // The same triangles cut the same way.
+            const unsigned per=scene::vertexQuads(b.program);
+            std::vector<scene::Quad> quads(b.vertices,b.vertices+std::size_t(b.count)*per);std::vector<std::uint32_t> indices;
+            for(unsigned k=2;k<b.count;++k)indices.insert(indices.end(),{k-2,k-1,k});
+            scene::cut(b.program,b.constants,quads,indices,cuts);
+            t.cut+=fans.size()/3;t.ours+=cuts.size()/3;
+            if(cuts.size()==fans.size())for(std::size_t k=0;k<cuts.size();++k) {
+                const auto &x=cuts[k],&y=fans[k];
+                t.cut_most=std::max({t.cut_most,std::abs(double(x.x-y.x)),std::abs(double(x.y-y.y))});
+                for(int c=0;c<32;c+=8)t.cut_colour=std::max(t.cut_colour,std::abs(int(x.rgba>>c&255)-int(y.rgba>>c&255)));
+            } else ++t.cut_otherwise;
+        }
     };
     std::vector<std::vector<std::uint32_t>> older_lists;
     const char* parts_text=std::getenv("BT2_SCENE_BETWEEN");const unsigned parts=parts_text?std::max(1,std::atoi(parts_text)):1;
@@ -218,9 +243,10 @@ int main(int argc,char** argv) {
     }
     bool good=true;
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
-        std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one\n",program_names[k],
-            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly);
-        good=good && !t.wrongly && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
+        std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one, %llu with another texture\n",program_names[k],
+            (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly,(unsigned long long)t.other_texture);
+        if(t.cut || t.ours)std::printf("         cut: %llu triangles, ours %llu, %llu batches otherwise; at most %.3f px off, colour %d\n",(unsigned long long)t.cut,(unsigned long long)t.ours,(unsigned long long)t.cut_otherwise,t.cut_most,t.cut_colour);
+        good=good && !t.wrongly && !t.other_texture && t.cut==t.ours && !t.cut_otherwise && t.cut_most<=0.07 && t.cut_colour<=1 && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
     }
     std::printf(good?"vertices agree\n":"VERTICES DIFFER\n");
     return good?0:1;

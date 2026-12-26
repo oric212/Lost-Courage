@@ -59,11 +59,12 @@ void main() {
     const uint per=program==7u?4u:3u,first=push.first+uint(gl_VertexIndex)*per;
     const vec4 p=mesh[first],a=mesh[first+1u],b=mesh[first+2u];
     st=vec3(b.xy,1.0);colour=a;
-    if(program==5u)at=mul4(0u,p);
-    else if(program==6u)at=mul4(4u,mul4(0u,p));
+    // Those that clip: a triangle with a corner outside is drawn from what the processor cut it to (scene_place.cpp, cut).
+    if(program==5u) {at=mul4(0u,p);box=mul4(4u,p);}
+    else if(program==6u) {const vec4 world=mul4(0u,p);at=mul4(4u,world);box=mul4(8u,world);}
     else if(program==8u) {const vec4 world=mul(0u,p.xyz,1.0);at=mul4(4u,world);box=mul4(8u,world);colour.w=k(12u).w;}
     else if(program==7u) {
-        at=mul(0u,p.xyz,1.0);colour=b;
+        at=mul(0u,p.xyz,1.0);box=mul(4u,p.xyz,1.0);colour=b;
         st=vec3((mul(12u,p.xyz,1.0).xy*k(16u).x+1.0)*0.5,1.0);
     } else {
         const vec4 one=mul(0u,p.xyz-k(8u).xyz,1.0),two=mul(4u,p.xyz-k(9u).xyz,1.0);

@@ -365,18 +365,24 @@ void Reader::batch(unsigned top) {
     const auto quad=[&](unsigned k){return data_.data()+((top+k)&word_mask)*16;};
     const bool two=program_==Program::Fighter || program_==Program::Over,plain=program_==Program::PlainA || program_==Program::PlainB;
     const unsigned headers=two || plain?5:3,per=vertexQuads(program_);
-    const auto header=[&](unsigned k) {reg(readWord(quad(k)+8)&0xFF,readLong(quad(k)));};
+    // The tag in front names one register for its values: 0xE, each value says its own; 0xF, none. The
+    // shadow's program sends its packet from the last tag on.
+    const unsigned named=program_==Program::Shadow?0xF:readWord(quad(0)+8)&0xF;
+    const auto header=[&](unsigned k) {if(named!=0xF)reg(named==0xE?readWord(quad(k)+8)&0xFF:named,readLong(quad(k)));};
     if(program_==Program::Over && !readWord(quad(6)+12))return; // A batch without the second layer.
     const unsigned tag=two?3:headers-1;
     const unsigned count=readWord(quad(tag))&0x7FFF;
+    const std::uint64_t held[2]{regs_[6]&~(7ull<<61),regs_[7]&~(7ull<<61)};
     header(1);
     std::uint32_t states[2];
     states[0]=state(readWord(quad(tag)+4)>>15,true);
     states[1]=~0u;
+    const auto drawn_with=[&](std::uint32_t s) {return step_.states[s].textured()?step_.states[s].tex0:~std::uint64_t(0);};
+    std::uint64_t tex0[2]{drawn_with(states[0]),~std::uint64_t(0)};
     if(two) {
         if(program_==Program::Over)reg(constant(26*4+2)&0xFF,constant(26*4)|(std::uint64_t(constant(26*4+1))<<32));
         else header(2);
-        states[1]=state(readWord(quad(4)+4)>>15,true);
+        states[1]=state(readWord(quad(4)+4)>>15,true);tex0[1]=drawn_with(states[1]);
     }
     reg(0x00,readWord(quad(headers-1)+4)>>15);
     if(constants_==~0u) {
@@ -390,7 +396,7 @@ void Reader::batch(unsigned top) {
     const auto first=std::uint32_t(quads_.size());
     quads_.resize(first+count*per);
     for(unsigned k=0;k<count*per;++k)std::memcpy(&quads_[first+k],quad(headers+k),16);
-    if(on_batch)on_batch({program_,&step_.constants[constants_],&quads_[first],count,starts_-1});
+    if(on_batch)on_batch({program_,&step_.constants[constants_],&quads_[first],count,starts_-1,{tex0[0],tex0[1]},{held[0],held[1]}});
     if(runs_.empty() || runs_.back().state[0]!=states[0] || runs_.back().state[1]!=states[1])runs_.push_back({{states[0],states[1]},{}});
     runs_.back().batches.push_back({first/per,count});
 }
@@ -404,9 +410,11 @@ void Reader::endModel() {
         for(const auto& b:run.batches)key=mixed(key,b.second);
         key=mixed(key,unsigned(program_));
         if(meshes_.insert(key).second) {
-            Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{}};
+            Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{},{}};
             for(const auto& [first,count]:run.batches)for(unsigned k=2;k<count;++k) {
                 const auto last=first-from+k;
+                // The shadow's program cuts before it looks at the mark: a marked triangle with a corner outside is drawn.
+                if(clips(program_))mesh.cut_indices.insert(mesh.cut_indices.end(),{last-2,last-1,last});
                 if(program_==Program::Stage || program_==Program::Shadow) { // A vertex that draws nothing.
                     std::uint32_t skip;std::memcpy(&skip,&mesh.quads[std::size_t(last)*per][3],4);
                     if(skip)continue;
