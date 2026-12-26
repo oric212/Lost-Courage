@@ -216,7 +216,12 @@ private:
     // picture's processor work varies by a few ms from frame to frame with the same data, for no single cause, and a faster
     // pipeline only moves the moment earlier. With 3 ms pictures came unevenly (docs/plan.md, "Speed"); BT2-Recomp has 11.
     // BT2_EARLY_MARGIN_US=<microseconds> sets it (for comparisons).
-    UsualMoment early_moment_{std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):5000),UsualMoment::Rise::Gentle};
+    // Two of them: a fight's list comes after its field's end (run-ahead: the logic runs behind the controllers' reading), a
+    // scene's or the map's about 15 ms before it. With one for both, each fight began at the scene's moment, 10 ms too
+    // early, and its first 20 pictures were uneven while it rose (2026-12-26).
+    UsualMoment early_moments_[2]={earlyMoment(),earlyMoment()};unsigned early_kind_=0;
+    UsualMoment& early_moment_() {return early_moments_[early_kind_];}
+    static UsualMoment earlyMoment() {return UsualMoment(std::chrono::microseconds(std::getenv("BT2_EARLY_MARGIN_US")?std::atoi(std::getenv("BT2_EARLY_MARGIN_US")):5000),UsualMoment::Rise::Gentle);}
     // drawBeforeMain: the frame asked for (the game's thread), its hold on the main renderer's thread and when it was opened.
     std::optional<Clock::time_point> before_main_;
     // Shared with the calls other threads make later (the presenter's, the main GS thread's), which may outlive this.
@@ -229,7 +234,7 @@ private:
     };
     // finishEarly's `then`, called with "not shown" as soon as the frame's lists turn out not to pair (a camera cut, seen in
     // the list's first millisecond) and not after the whole list has run: by then its moment had often passed.
-    std::shared_ptr<MainHold> main_hold_;std::atomic<Clock::duration::rep> early_moment_now_{early_moment_.now().count()};
+    std::shared_ptr<MainHold> main_hold_;std::atomic<Clock::duration::rep> early_moment_now_{early_moment_().now().count()};
     Vif1Overlay blended_; // The VIF1 list being run, blended: its changed blocks copied (the thread's; its storage reused).
     void hand(); // The game's thread: the recorded events not yet handed go to the thread.
     void drawEvents(const std::vector<const Event*>& events,bool first,const Vif1* start,unsigned slot,const std::shared_ptr<EarlyAnswer>& answer); // The thread: blends and runs them.

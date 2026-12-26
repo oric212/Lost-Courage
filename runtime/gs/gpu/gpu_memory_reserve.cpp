@@ -54,19 +54,26 @@ GpuMemoryReserve::~GpuMemoryReserve() {
                              <<std::hex<<k.properties<<std::dec<<": "<<k.learnt<<" blocks ("<<k.live<<" now, "<<k.grown<<" grown during fights)"<<std::endl;
 }
 
-void GpuMemoryReserve::reserve(bool wait) {
+void GpuMemoryReserve::reserve() {
     reserved_=true;
     device_.set_memory_fight(true); // Asks for the blocks (wanted).
-    if(!wait)return;
+}
+
+void GpuMemoryReserve::waitForBlocks() {
+    const auto from=std::chrono::steady_clock::now();
     std::unique_lock hold(lock_);
+    if(!wanted_ && !busy_)return;
     changed_.wait_for(hold,std::chrono::duration<double>(load_wait_seconds),[this]{return !wanted_ && !busy_;});
+    const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-from).count();
+    std::cerr<<std::dec<<"GPU memory for fights: the fight's first frame waited "<<ms<<" ms for it."<<std::endl;
 }
 
 void GpuMemoryReserve::flip(bool fight,bool loading) {
     if(fight || loading) {
         since_fight_=0;
+        if(!reserved_)reserve();
+        if(fight && !fought_)waitForBlocks();
         fought_=fought_ || fight;
-        if(!reserved_)reserve(loading);
         return;
     }
     // Held through the menus' loads until a fight has been and gone.

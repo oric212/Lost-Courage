@@ -242,6 +242,10 @@ Three whole fights (4.2 minutes, 15,000 pictures), two runs without the rules an
 
 A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the longest gap 33.1 ms (a camera cut).
 
+**Scenes and fights have a moment each** (`early_moments_` in `in_between_frames.h`). A fight's list is ready about 2 ms after the field's end, a scene's 15 ms before it. With one moment for both, each fight began 10 ms too early and rose by half a millisecond a picture: 6 to 14 uneven pictures at the start of "Another Super Saiyan 4", now 3.
+
+**Memory for a fight is set aside while it loads** (`gpu_memory_reserve.cpp`), and only the fight's first frame waits for what is missing. Before, the load itself waited, 125 to 165 ms in a session of the user.
+
 ## Steps
 
 Each step ends with a playable game and a commit.

@@ -320,6 +320,7 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
             else {
                 picture_=mirror_.vsync(display,crt_mode,field);
                 const auto after=Clock::now()-field_end;
+                early_kind_=stream_.began>field_end-std::chrono::milliseconds(6)?1:0; // A fight's list, or a scene's.
                 // BT2_EARLY_TIMES_LOG=<file>: each early in-between picture's times in ms after its field's end (the task's
                 // start, its submit, the scanout done, the usual moment before it), the frame's streamed parts in ms, and the field's end
                 // when the list began to stream (steady clock, us), and its GS thread's time since the last one (ms).
@@ -328,7 +329,7 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
                     const auto ms=[&](Clock::time_point t){return std::chrono::duration<double,std::milli>(t-field_end).count();};
                     const auto& s=stream_.split;
                     times<<field<<','<<ms(task_begin)<<','<<ms(submitted)<<','<<std::chrono::duration<double,std::milli>(after).count()<<','
-                         <<std::chrono::duration<double,std::milli>(early_moment_.now()).count()<<','<<s.take*1e3<<','<<s.blend*1e3<<','<<s.run*1e3<<','
+                         <<std::chrono::duration<double,std::milli>(early_moment_().now()).count()<<','<<s.take*1e3<<','<<s.blend*1e3<<','<<s.run*1e3<<','
                          <<s.finish*1e3<<','<<stream_.seconds*1e3<<','<<stream_.pairing*1e3<<','<<stream_.aligned<<','<<stream_.edits<<','
                          <<std::chrono::duration_cast<std::chrono::microseconds>(field_end.time_since_epoch()).count()<<','
                          <<std::chrono::duration_cast<std::chrono::microseconds>(stream_.began.time_since_epoch()).count()<<',';
@@ -341,17 +342,17 @@ bool InBetweenFrames::finishEarly(const std::array<std::uint64_t,15>& display,un
                 }
                 if(!picture_.first || after>limit)++early_late;
                 else {
-                    early_moment_.note(after);
+                    early_moment_().note(after);
                     static const bool follows=[] {const char* p=std::getenv("BT2_EVEN_AFTER_LATE");return !p || *p!='0';}();
-                    if(const auto late=in_between_late.exchange(0);follows && late)early_moment_.follow(Clock::duration(late));
-                    planned=field_end+early_moment_.now();
+                    if(const auto late=in_between_late.exchange(0);follows && late)early_moment_().follow(Clock::duration(late));
+                    planned=field_end+early_moment_().now();
                     at=std::max(planned,field_end+after);
-                    early_moment_now_=early_moment_.now().count();
+                    early_moment_now_=early_moment_().now().count();
                     shown_now=primary_.presentPictureAt(mirror_,at,'E',[held=main_hold_]{held->open();});
                     if(shown_now)++early_shown;
                 }
             }
-            if(!shown_now) {main_hold_->open();at=planned=field_end+early_moment_.now();}
+            if(!shown_now) {main_hold_->open();at=planned=field_end+early_moment_().now();}
             answer->give(shown_now,at,planned);
         } catch(...) {
             main_hold_->open();
