@@ -9,11 +9,11 @@ Changed here since (December 2026):
 | Folder | Files |
 | --- | --- |
 | `runtime/ee/` | `ee_runtime.h`, `native_functions.h`, `ps2_fpu.cpp`, `ps2_runtime_dispatch.cpp`, `retained_ee_stack.cpp`, `state_hash.*`, `watched_memory.cpp` |
-| `runtime/gs/cpu/` | `gs_command_sink.h` |
+| `runtime/gs/cpu/` | `gs_command_sink.*` |
 | `runtime/gs/gpu/` | `gpu_gs_backend.*`, `gpu_gs_mirror.*`, `gpu_window_presenter.*`, `gs_render_thread.cpp`, `hd_texture_pack.*`, `in_between_frames.h`, `pipeline_list.inc`, `pipeline_warmup.cpp` |
 | `runtime/gs/gpu/native/` | `glow.cpp`, `ink_edges.cpp`, `native_pass.h`, `native_passes.*`; in `shaders/`: `glow*`, `ink_band*`, `ink_edges*` |
-| `runtime/gs/textures/` | `gs_texture_names.cpp`, `palette_painter.cpp` |
-| `runtime/host/` | `audio_device.h`, `clipboard.h`, `connection_code.h`, `crash_handler.h`, `flight_recorder.h`, `frame_pacer.h`, `hid_gamepads.h`, `host_input.h`, `logo_image.h`, `menu_host.h`, `menu_input.h`, `menu_model.h`, `menu_renderer.h`, `net_lockstep.cpp`, `online_screens.h`, `overlay.h`, `player_session.h`, `power_throttling.h`, `program_path.h`, `sample_profiler.h`, `settings.h`, `stall_watchdog.h`, `stop_reasons.h`, `thread_priority.h`, `thread_time.h`, `upnp_port.cpp`, `utf8.h`, `viewer_window.h` |
+| `runtime/gs/textures/` | `gs_texture_names.*`, `palette_painter.cpp` |
+| `runtime/host/` | `audio_device.h`, `clipboard.h`, `connection_code.h`, `crash_handler.h`, `flight_recorder.h`, `frame_pacer.h`, `hid_gamepads.h`, `host_input.h`, `logo_image.h`, `menu_host.h`, `menu_input.h`, `menu_model.h`, `menu_renderer.h`, `net_lockstep.cpp`, `online_screens.h`, `overlay.h`, `player_session.h`, `power_throttling.h`, `program_path.h`, `sample_profiler.h`, `settings.h`, `stall_watchdog.h`, `stop_reasons.h`, `thread_priority.h`, `thread_time.h`, `upnp_port.cpp`, `usual_moment.h`, `utf8.h`, `viewer_window.h` |
 | `runtime/probe/` | `entry_probe.cpp`, `game_starter.*`, `native_check.cpp`, `online_session.*`, `probe_state.h`, `quick_start.cpp`, `run_ahead.h`, `run_ahead_measure.cpp` |
 | `runtime/services/` | `cri_audio.h`, `native_pad_state.h`, `pad_service.cpp` |
 | `runtime/vu/` | `vif1_blend.*`, `vu1.cpp` |

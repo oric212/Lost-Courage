@@ -2,6 +2,7 @@
 #include <string>
 #include <cstdio>
 #include <algorithm>
+#include <optional>
 #include "gs_command_sink.h"
 #include "gs/textures/gs_texture_names.h"
 
@@ -21,13 +22,14 @@ void GsCommandSink::transferAll(std::span<const std::span<const std::uint8_t>> g
             if(hideView(group[n],view_copies_[n],image_left)) {view_group_[n]=view_copies_[n];any=true;}
         if(any)group=view_group_;
     }
-    // Rollback: the register state and the counters are copied.
-    const auto saved_state=state;
     const std::array<unsigned,2> saved_counts{transfers,register_writes};
     // With texture names, the data goes on to the renderer in pieces that end before each change of GS
     // memory or of the CLUT the names follow (forwardBefore), so the names' copy is never ahead of the
     // renderer when it takes a texture; a refused group still ends the run, as it would anyway.
     const bool lockstep=texture_names && on_accepted;
+    // Rollback: the register state and the counters are copied (not in lockstep: the renderer has had the data by then).
+    std::optional<State> saved_state;
+    if(!lockstep)saved_state=state;
     try {
         for(const auto& data:group) {
             if(lockstep) {streaming_=data;forwarded_=0;cursor_=0;}
@@ -38,7 +40,8 @@ void GsCommandSink::transferAll(std::span<const std::span<const std::uint8_t>> g
     }
     catch(...) {
         streaming_={};
-        state=saved_state;transfers=saved_counts[0];register_writes=saved_counts[1];throw;
+        if(saved_state)state=*saved_state;
+        transfers=saved_counts[0];register_writes=saved_counts[1];throw;
     }
     if(lockstep)return;
     if(const auto& accepted=on_accepted_transfer?on_accepted_transfer:on_accepted)for(const auto& data:group)accepted(data);
@@ -210,16 +213,22 @@ void GsCommandSink::vertexRun(std::span<const std::uint8_t> data,bool fog,bool a
     auto read=[&](std::size_t offset) {std::uint64_t v;std::memcpy(&v,data.data()+offset,8);return v;};
     const unsigned drawing=fog?0x04:0x05,adc=fog?0x0C:0x0D;
     run_kicks_.clear();
-    bool drawn=false,skipped=false;
+    bool drawn=false,skipped=false;std::uint64_t last_skipped=0;
     for(std::size_t at=0;at<data.size();at+=48) {
-        state.q=std::uint32_t(read(at+8));state.regs[0x02]=read(at);
-        const auto lo=read(at+16),hi=read(at+24);
-        state.regs[0x01]=(lo&0xFF)|((lo>>24)&0xFF00)|((hi&0xFF)<<16)|(((hi>>32)&0xFF)<<24)|(std::uint64_t(state.q)<<32);
         const auto xyz_lo=read(at+32),xyz_hi=read(at+40);
         const std::uint64_t xyz=fog?(xyz_lo&0xFFFF)|(((xyz_lo>>32)&0xFFFF)<<16)|(((xyz_hi>>4)&0xFFFFFF)<<32)|(((xyz_hi>>36)&0xFF)<<56)
                                    :(xyz_lo&0xFFFF)|(((xyz_lo>>32)&0xFFFF)<<16)|((xyz_hi&0xFFFFFFFF)<<32);
-        if((xyz_hi>>47)&1) {state.regs[adc]=xyz;skipped=true;}
-        else {state.regs[drawing]=xyz;drawn=true;run_kicks_.push_back(xyz);}
+        if((xyz_hi>>47)&1) {last_skipped=xyz;skipped=true;}
+        else run_kicks_.push_back(xyz);
+    }
+    drawn=!run_kicks_.empty();
+    if(drawn)state.regs[drawing]=run_kicks_.back();
+    if(skipped)state.regs[adc]=last_skipped;
+    {   // ST, Q and the colour: only the last vertex's stay in the registers.
+        const std::size_t at=data.size()-48;
+        state.q=std::uint32_t(read(at+8));state.regs[0x02]=read(at);
+        const auto lo=read(at+16),hi=read(at+24);
+        state.regs[0x01]=(lo&0xFF)|((lo>>24)&0xFF00)|((hi&0xFF)<<16)|(((hi>>32)&0xFF)<<24)|(std::uint64_t(state.q)<<32);
     }
     if(apply)register_writes+=unsigned(data.size()/16);
     std::pair<unsigned,std::uint64_t> last[4];unsigned count=0;

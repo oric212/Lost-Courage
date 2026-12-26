@@ -96,7 +96,6 @@ private:
 };
 
 void GsTextureNames::shareHashesWith(GsTextureNames& other) {
-    if(!other.shared_)other.shared_=std::make_shared<SharedHashes>();
     shared_=other.shared_;
 }
 
@@ -112,7 +111,12 @@ std::string GsTextureNames::Name::text() const {
     return buffer;
 }
 
+GsTextureNames::GsTextureNames():memory_(1024*1024),shared_(std::make_shared<SharedHashes>()) {
+    regs_[0x1A]=1;regs_[0x40]=regs_[0x41]=0x07FF000007FF0000ull;
+}
+
 GsTextureNames::~GsTextureNames() {
+    if(hash_checks_)std::fprintf(stderr,"Texture hash check: %llu found again and compared, %llu wrong\n",(unsigned long long)hash_checks_,(unsigned long long)wrong_hashes_);
     if(!palette_truth)return;
     std::string refused;
     for(const auto& [why,n]:paint_refusals)refused+=(refused.empty()?"":", ")+why+' '+std::to_string(n);
@@ -161,8 +165,8 @@ void GsTextureNames::startTransfer(std::uint64_t dir) {
     upload_key_={bitblt,pos,size};
 }
 
-void GsTextureNames::finishUpload() {
-    const auto hash=XXH3_64bits(pending_.data(),pending_.size());
+void GsTextureNames::finishUpload(std::span<const std::uint8_t> data) {
+    const auto hash=XXH3_64bits(data.data(),data.size());
     // The same upload as before into blocks nothing wrote since is not written again; a draw over one of them since
     // (a palette the game relit on the GPU) counts as a write: the upload then replaces what was drawn.
     if(const auto found=uploads_.find(upload_key_);found!=uploads_.end() && found->second.hash==hash && found->second.generation>=all_written_
@@ -173,10 +177,8 @@ void GsTextureNames::finishUpload() {
         return;
     }
     written_blocks_.clear();
-    writeBytes(pending_,hash);
+    writeBytes(data,hash); // It names each block once.
     pending_.clear();
-    std::sort(written_blocks_.begin(),written_blocks_.end());
-    written_blocks_.erase(std::unique(written_blocks_.begin(),written_blocks_.end()),written_blocks_.end());
     uploads_[upload_key_]={hash,generation_,written_blocks_};
 }
 
@@ -190,20 +192,22 @@ void GsTextureNames::writePending() {
 void GsTextureNames::image(std::span<const std::uint8_t> data) {
     if(!transfer_)return;
     if(direct_) {writeBytes(data);return;}
+    if(pending_.empty() && data.size()>=transfer_bytes_) {finishUpload(data.first(transfer_bytes_));return;} // In one piece: not copied.
     const std::size_t take=std::min(data.size(),transfer_bytes_-pending_.size());
     pending_.insert(pending_.end(),data.begin(),data.begin()+std::ptrdiff_t(take));
-    if(pending_.size()==transfer_bytes_)finishUpload();
+    if(pending_.size()==transfer_bytes_)finishUpload(pending_);
 }
 
 void GsTextureNames::writeBytes(std::span<const std::uint8_t> data,std::uint64_t data_hash) {
     ++generation_; // A hash taken between two pieces of a transfer is not kept past the next one.
     // The write's identity: its data and where it goes, from where the transfer has got to.
-    std::uint64_t token=0;
-    if(shared_) {
-        if(!data_hash)data_hash=XXH3_64bits(data.data(),data.size());
-        const std::uint64_t place[]{data_hash,psm_,bp_,bw_,x0_,y0_,w_,h_,x_,y_,partial_,partial_bytes_};
-        token=XXH3_64bits(place,sizeof place);
-    }
+    if(!data_hash)data_hash=XXH3_64bits(data.data(),data.size());
+    const std::uint64_t place[]{data_hash,psm_,bp_,bw_,x0_,y0_,w_,h_,x_,y_,partial_,partial_bytes_};
+    const std::uint64_t token=XXH3_64bits(place,sizeof place);
+    // An upload in one piece whose area is made of whole blocks leaves nothing of what they held.
+    const auto f=format(psm_);
+    const bool whole_blocks=f && f->full && !x_ && !y_ && !partial_bytes_ && data.size()>=(std::size_t(w_)*h_*(f->palette==16?4:f->palette?8:32)+7)/8
+        && !(x0_%f->block_w) && !(w_%f->block_w) && !(y0_%f->block_h) && !(h_%f->block_h);
     const auto& tables=layouts();
     auto* const bytes=reinterpret_cast<std::uint8_t*>(memory_.data()); // GS memory is little-endian words.
     std::size_t at=0,last_page=~std::size_t(0),last_block=~std::size_t(0);
@@ -222,15 +226,43 @@ void GsTextureNames::writeBytes(std::span<const std::uint8_t> data,std::uint64_t
                 late_page_asked_=generation_*512+word/2048;on_late_upload(unsigned(word/2048));
             }
             block_written_[block]=generation_;written_blocks_.push_back(std::uint16_t(block));
+            block_content_[block]=mix(whole_blocks?block:block_content_[block],token);
         }
         const std::size_t page=word/2048;
         if(page==last_page)return;
         last_page=page;
-        if(page_written_[page]!=generation_) {
-            page_written_[page]=generation_;
-            if(shared_)page_content_[page]=mix(page_content_[page],token);
-        }
+        page_written_[page]=generation_;
     };
+    if(whole_blocks && psm_!=psm_ct32) {
+        // 8-bit and 4-bit textures block by block, each of its 256 bytes from its place in the picture.
+        struct Places {std::array<std::uint8_t,256> t8;std::array<std::array<std::uint16_t,2>,256> t4;}; // t8: a pixel's byte. t4: the pixels of a byte's low and high half.
+        static const Places places=[] {
+            Places p{};const auto& t=layouts();
+            for(unsigned y=0;y<16;++y)for(unsigned x=0;x<16;++x)p.t8[y*16+x]=std::uint8_t(t.t8[y*128+x]);
+            for(unsigned y=0;y<16;++y)for(unsigned x=0;x<32;++x) {const unsigned n=t.t4[y*128+x];p.t4[n/2][n%2]=std::uint16_t(y*32+x);}
+            return p;
+        }();
+        const std::size_t stride=psm_==psm_t4?w_/2:w_;
+        const unsigned pages_across=bw_/2;
+        for(unsigned by=0;by<h_;by+=f->block_h)for(unsigned bx=0;bx<w_;bx+=f->block_w) {
+            const unsigned x=(x0_+bx)%2048,y=(y0_+by)%2048;
+            const std::size_t block=(bp_+(std::size_t(y/f->page_h)*pages_across+x/f->page_w)*32
+                +blockInPage(psm_,x%f->page_w/f->block_w,y%f->page_h/f->block_h))%max_blocks;
+            mark(block*64);
+            auto* const to=bytes+block*256;
+            if(psm_==psm_t8) {
+                const auto* from=data.data()+by*stride+bx;const auto* place=places.t8.data();
+                for(unsigned r=0;r<16;++r,from+=stride,place+=16)for(unsigned c=0;c<16;++c)to[place[c]]=from[c];
+            } else {
+                std::array<std::uint8_t,512> pixels;
+                const auto* from=data.data()+by*stride+bx/2;
+                for(unsigned r=0;r<16;++r,from+=stride)for(unsigned c=0;c<16;++c) {pixels[r*32+c*2]=from[c]&15;pixels[r*32+c*2+1]=from[c]>>4;}
+                for(unsigned n=0;n<256;++n)to[n]=std::uint8_t(pixels[places.t4[n][0]]|(pixels[places.t4[n][1]]<<4));
+            }
+        }
+        uploaded_pixels+=std::uint64_t(w_)*h_;x_=0;y_=h_;transfer_=false;
+        return;
+    }
     // The next pixel of the stream; a pixel split between two pieces waits in partial_ (for 4-bit
     // formats partial_ holds the second pixel of a byte).
     const auto take=[&](std::uint32_t& value)->bool {
@@ -399,6 +431,9 @@ void GsTextureNames::noteDraw(unsigned context,int x0,int y0,int x1,int y1) {
                 page_any_drawn_[(base_page+unsigned(py)*std::max(width,1u)+unsigned(px))%512]=generation_;
     };
     const auto frame=regs_[0x4C+context],zbuf=regs_[0x4E + context];
+    // Within what was marked last, and nothing written since: those marks stand.
+    if(noted_.generation==generation_ && noted_.frame==frame && noted_.zbuf==zbuf && x0>=noted_.x0 && y0>=noted_.y0 && x1<=noted_.x1 && y1<=noted_.y1)return;
+    noted_={frame,zbuf,generation_,x0,y0,x1,y1};
     mark(unsigned(frame&0x1FF),unsigned((frame>>16)&63),unsigned((frame>>24)&63));
     if(!((zbuf>>32)&1))mark(unsigned(zbuf&0x1FF),unsigned((frame>>16)&63),unsigned(((zbuf>>24)&15)|0x30));
 }
@@ -468,16 +503,15 @@ bool GsTextureNames::paint(std::uint64_t prim,unsigned context,std::uint64_t off
     covered([&](unsigned page,int block,bool) {
         const bool is_known=known[visit++];
         if(block>=0) {
+            const std::size_t at=page*32+unsigned(block);
+            block_content_[at]=XXH3_64bits_withSeed(memory_.data()+at*64,256,1);
             // Every page's blocks, watched or not: an upload the paint covered is not repeated by sending it again (Namek's
             // clear over a palette page and the HUD's bars and digits; their names came from the clear, 2026-12-21).
             if(is_known) {block_written_[page*32+unsigned(block)]=block_painted_[page*32+unsigned(block)]=generation_;late_blocks_[page*32+unsigned(block)]=false;}
             else block_drawn_[page*32+unsigned(block)]=generation_;
             return;
         }
-        if(clut_pages_[page] || is_known) {
-            page_written_[page]=generation_;
-            if(shared_)page_content_[page]=mix(page_content_[page],XXH3_64bits(memory_.data()+std::size_t(page)*2048,2048*4));
-        }
+        if(clut_pages_[page] || is_known)page_written_[page]=generation_;
         if(!clut_pages_[page] && !is_known)page_any_drawn_[page]=generation_;
     });
     return true;
@@ -494,18 +528,31 @@ void GsTextureNames::markDrawn(unsigned page,int x0,int y0,int x1,int y1,bool by
 
 void GsTextureNames::vertexRun(std::span<const std::pair<unsigned,std::uint64_t>> last,std::span<const std::uint64_t> kicks) {
     for(const auto& [reg,value]:last)regs_[reg]=value; // None of them is read by vertex or kick.
-    if(runReachesPalettes(kicks)) {in_run_=true;for(const auto xyz:kicks) {vertex(xyz);kick();}in_run_=false;return;}
-    noteRun(kicks);
+    if(kicks.empty())return;
+    const auto run=areaOf(kicks);
+    if(runReachesPalettes(run)) {in_run_=true;for(const auto xyz:kicks) {vertex(xyz);kick();}in_run_=false;return;}
+    noteRun(run);
     // No page is marked: vertex only keeps the last vertices. Of the run's kicks only the first two can name the draw
     // (the registers are set before them; naming may write a pending upload, which moves the generation once, so the
     // second names it again; from the third on nothing has changed).
     for(const auto xyz:kicks)vertices_[vertex_count_++%3]=xyz;
-    if(!kicks.empty())kick();
+    kick();
     if(kicks.size()>1)kick();
 }
 
-bool GsTextureNames::runReachesPalettes(std::span<const std::uint64_t> kicks) const {
-    if(clut_pages_.none() || kicks.empty())return false;
+GsTextureNames::Area GsTextureNames::areaOf(std::span<const std::uint64_t> kicks) const {
+    Area a{INT32_MAX,INT32_MAX,INT32_MIN,INT32_MIN};
+    const auto take=[&](std::uint64_t v) {
+        const int x=int(v&0xFFFF),y=int((v>>16)&0xFFFF);
+        a.x0=std::min(a.x0,x);a.y0=std::min(a.y0,y);a.x1=std::max(a.x1,x);a.y1=std::max(a.y1,y);
+    };
+    for(const auto v:kicks)take(v);
+    for(const auto v:vertices_)take(v); // Earlier vertices a primitive of the run may take (all three: a superset).
+    return a;
+}
+
+bool GsTextureNames::runReachesPalettes(const Area& run) const {
+    if(clut_pages_.none())return false;
     const auto prim=(regs_[0x1A]&1)?regs_[0x00]:regs_[0x1B];
     const unsigned context=unsigned((prim>>9)&1);
     const auto frame=regs_[0x4C+context];
@@ -516,13 +563,7 @@ bool GsTextureNames::runReachesPalettes(std::span<const std::uint64_t> kicks) co
     else return false; // vertex marks nothing in other formats.
     const auto offset=regs_[0x18+context];
     const int ofx=int(offset&0xFFFF),ofy=int((offset>>32)&0xFFFF);
-    int x0=INT32_MAX,y0=INT32_MAX,x1=INT32_MIN,y1=INT32_MIN;
-    const auto take=[&](std::uint64_t v) {
-        const int x=(int(v&0xFFFF)-ofx)>>4,y=(int((v>>16)&0xFFFF)-ofy)>>4;
-        x0=std::min(x0,x);y0=std::min(y0,y);x1=std::max(x1,x);y1=std::max(y1,y);
-    };
-    for(const auto v:kicks)take(v);
-    for(const auto v:vertices_)take(v); // Earlier vertices a primitive of the run may take (all three: a superset).
+    int x0=(run.x0-ofx)>>4,y0=(run.y0-ofy)>>4,x1=(run.x1-ofx)>>4,y1=(run.y1-ofy)>>4;
     const auto scissor=scissorOf(context);
     x0=std::max(x0,scissor[0]);x1=std::min(x1,scissor[1]);y0=std::max(y0,scissor[2]);y1=std::min(y1,scissor[3]);
     if(x0>x1 || y0>y1)return false;
@@ -535,19 +576,12 @@ bool GsTextureNames::runReachesPalettes(std::span<const std::uint64_t> kicks) co
     return false;
 }
 
-void GsTextureNames::noteRun(std::span<const std::uint64_t> kicks) {
-    if(kicks.empty())return;
+void GsTextureNames::noteRun(const Area& run) {
     const auto prim=(regs_[0x1A]&1)?regs_[0x00]:regs_[0x1B];
     const unsigned context=unsigned((prim>>9)&1);
     const auto offset=regs_[0x18+context];
     const int ofx=int(offset&0xFFFF),ofy=int((offset>>32)&0xFFFF);
-    int x0=INT32_MAX,y0=INT32_MAX,x1=INT32_MIN,y1=INT32_MIN;
-    const auto take=[&](std::uint64_t v) {
-        const int x=(int(v&0xFFFF)-ofx)>>4,y=(int((v>>16)&0xFFFF)-ofy)>>4;
-        x0=std::min(x0,x);y0=std::min(y0,y);x1=std::max(x1,x);y1=std::max(y1,y);
-    };
-    for(const auto v:kicks)take(v);
-    for(const auto v:vertices_)take(v);
+    int x0=(run.x0-ofx)>>4,y0=(run.y0-ofy)>>4,x1=(run.x1-ofx)>>4,y1=(run.y1-ofy)>>4;
     const auto scissor=scissorOf(context);
     x0=std::max({x0,scissor[0],0});x1=std::min(x1,scissor[1]);y0=std::max({y0,scissor[2],0});y1=std::min(y1,scissor[3]);
     if(x0>x1 || y0>y1 || x1-x0>2048 || y1-y0>2048)return;
@@ -638,7 +672,13 @@ void GsTextureNames::loadClut(std::uint64_t tex0) {
         // Both pages from one source and no wrap at the end of memory (the 16 x 16 pixels' last word is the
         // largest): read in place.
         const std::uint32_t* from=first_source+base;
-        for(unsigned i=(csa&15)*16;i<256;++i)put(i,from[offsets.large[i]]);
+        // Eight entries at a time, their words in pairs; the CLUT keeps the low halves apart from the high ones.
+        for(unsigned i=(csa&15)*16;i<256;i+=8) {
+            const auto pair=[&](unsigned k){return _mm_loadl_epi64(reinterpret_cast<const __m128i*>(from+offsets.large[i+k]));};
+            const __m128i a=_mm_unpacklo_epi64(pair(0),pair(2)),b=_mm_unpacklo_epi64(pair(4),pair(6));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(&clut_[i]),_mm_packs_epi32(_mm_srai_epi32(_mm_slli_epi32(a,16),16),_mm_srai_epi32(_mm_slli_epi32(b,16),16)));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(&clut_[i+256]),_mm_packs_epi32(_mm_srai_epi32(a,16),_mm_srai_epi32(b,16)));
+        }
     } else {
         for(unsigned i=(csa&15)*16;i<256;++i)put(i,word((base+offsets.large[i])%memory_words));
     }
@@ -804,32 +844,39 @@ std::uint64_t GsTextureNames::textureHash(std::uint64_t tex0,std::uint64_t texa,
             return found->second.hash;
         }
     }
-    // Hashed by the other object at these pages' contents.
+    // Hashed before, here or by the other object, when its blocks held the same: a texture of whole blocks by just those, in
+    // the order they are hashed below, any other by its pages'.
     std::uint64_t content=0;
-    if(shared_) {
-        pages([&](unsigned page){content=mix(content,mix(page,page_content_[page]));});
+    const bool whole_blocks=width>=f.block_w && height>=f.block_h && f.full;
+    if(whole_blocks) {
+        for(unsigned by=0;by<height/f.block_h;++by)
+            for(unsigned bx=0;bx<width/f.block_w;++bx)
+                content=mix(content,block_content_[(tbp+(by/f.blocks_h)*32*pages_across+(bx/f.blocks_w)*32+blockInPage(psm,bx%f.blocks_w,by%f.blocks_h))%max_blocks]);
+    } else pages([&](unsigned page){for(unsigned b=0;b<32;++b)content=mix(content,block_content_[page*32+b]);});
+    static const bool checking=std::getenv("BT2_TEXTURE_HASH_CHECK")!=nullptr;
+    std::optional<SharedHashes::Value> expected;
+    {
         std::lock_guard<std::mutex> hold(shared_->lock);
         if(const auto* found=shared_->find({key.first,key.second,content})) {
             ++shared_hits;
-            const auto& v=*found;
+            const auto v=*found;
+            if(!checking) {
             if(lowest)*lowest=v.lowest;
             if(highest)*highest=v.highest;
             hashed_[key]={v.hash,generation_,v.lowest,v.highest};
             return v.hash;
-        }
-        ++shared_misses;
+            }
+            expected=v;
+        } else ++shared_misses;
     }
     // The palette indices the texture uses (for the used entries' palette hash): a texture hashed by whole
     // blocks holds exactly its pixels' indices in them (taken while hashing); others are read pixel by pixel.
     unsigned low=0,high=255;
-    const bool whole_blocks=width>=f.block_w && height>=f.block_h && f.full;
     if(f.palette && whole_blocks) {low=255;high=0;}
     if(f.palette && !whole_blocks) {
         low=255;high=0;
         forEachIndex(tex0,[&](unsigned,unsigned,unsigned index){low=std::min(low,index);high=std::max(high,index);});
     }
-    if(lowest)*lowest=low;
-    if(highest)*highest=high;
     XXH3_state_t state;XXH3_64bits_reset(&state);
     if(width<f.block_w || height<f.block_h || !f.full) {
         // Read out row by row: the index for palette formats, RGBA otherwise (rows placed as in writeBytes).
@@ -893,8 +940,11 @@ std::uint64_t GsTextureNames::textureHash(std::uint64_t tex0,std::uint64_t texa,
             }
     }
     const auto hash=XXH3_64bits_digest(&state);
+    if(expected) {++hash_checks_;if(expected->hash!=hash || expected->lowest!=low || expected->highest!=high)++wrong_hashes_;}
+    if(lowest)*lowest=low;
+    if(highest)*highest=high;
     hashed_[key]={hash,generation_,low,high};
-    if(shared_) {
+    {
         std::lock_guard<std::mutex> hold(shared_->lock);
         shared_->keep({key.first,key.second,content},{hash,low,high});
     }

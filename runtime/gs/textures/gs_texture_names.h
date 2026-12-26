@@ -34,7 +34,7 @@ class GsTextureNames {
 public:
     // PRMODECONT starts at 1: PRIM's attributes apply; the scissors at the GS's whole drawing range until the game sets them.
     ~GsTextureNames(); // Prints the palette check (BT2_PALETTE_CHECK).
-    GsTextureNames():memory_(1024*1024) {regs_[0x1A]=1;regs_[0x40]=regs_[0x41]=0x07FF000007FF0000ull;}
+    GsTextureNames();
     // A GS register write as the GIF delivers it (A+D, REGLIST, decoded PACKED).
     void reg(unsigned reg,std::uint64_t value);
     // A run of PACKED vertices (gs_command_sink.cpp): the same as their register writes one by one. `last`: each
@@ -104,13 +104,12 @@ public:
     static std::size_t t8Byte(unsigned bp,unsigned bw,unsigned x,unsigned y);
     static std::size_t t4Nibble(unsigned bp,unsigned bw,unsigned x,unsigned y);
     std::array<std::uint16_t,512>& clut() {return clut_;}
-    // Texture hashes shared with another object that follows the same GS input (the in-between pictures'
-    // renderer replays each frame the main renderer took, with the same uploads in the same order). Each
-    // 8 KB page of the copy of GS memory has a content identity, chained from every write into it (the
-    // data's hash and where the transfer put it); both objects start from zeroed memory, so equal
-    // identities mean equal memory, and a texture whose pages have the identities another object hashed
-    // it at has that hash. Call on both before the first GS data; the table is thread-safe. A texture not
-    // in the table is hashed as before, so names never differ.
+    // A texture's hash is kept by what its 256-byte blocks of GS memory hold: each block has a content identity, the data
+    // and place of the upload that filled it (mixed with what it held where an upload covers only a part). The game sends the
+    // same textures for every picture, over each other, so the same identities come back and nothing is hashed again.
+    // The table can be shared with another object that follows the same GS input (the in-between pictures' renderer):
+    // both start from zeroed memory, so equal identities mean equal memory. Call before the first GS data; the table is
+    // thread-safe. A texture not in the table is hashed, so names never differ (BT2_TEXTURE_HASH_CHECK=1 compares each).
     void shareHashesWith(GsTextureNames& other);
     std::uint64_t shared_hits=0,shared_misses=0;
     // BT2_PALETTE_CHECK (diagnostics, docs/guides/TOOLS.md): the renderer's GS memory now. Every 97th CLUT load is
@@ -169,10 +168,11 @@ private:
     std::unordered_map<std::pair<std::uint64_t,std::uint64_t>,std::vector<CellCount>,KeyHash> cell_counts_;
     struct SharedHashes;
     std::shared_ptr<SharedHashes> shared_;
-    std::array<std::uint64_t,512> page_content_{}; // Each page's content identity (with shared_ only).
+    std::vector<std::uint64_t> block_content_=std::vector<std::uint64_t>(16384); // Each block's content identity.
+    std::uint64_t hash_checks_=0,wrong_hashes_=0; // BT2_TEXTURE_HASH_CHECK.
 
     void startTransfer(std::uint64_t dir);
-    void finishUpload();
+    void finishUpload(std::span<const std::uint8_t> data);
     void writePending(); // Writes the data kept so far; the rest of the transfer is written as it comes.
     // `data_hash`: the data's XXH3 when the caller has it (0: computed here when the identities are kept).
     void writeBytes(std::span<const std::uint8_t> data,std::uint64_t data_hash=0);
@@ -188,6 +188,7 @@ private:
     std::array<std::uint64_t,3> vertex_uv_{},vertex_rgbaq_{};std::array<bool,3> vertex_in_run_{};bool in_run_=false;
     // The generation of the last draw over each page the painter did not paint (any frame or Z buffer, by its area).
     std::array<std::uint64_t,512> page_any_drawn_{};
+    struct Noted {std::uint64_t frame=0,zbuf=0,generation=~0ull;int x0=0,y0=0,x1=-1,y1=-1;} noted_; // noteDraw's last.
     std::vector<std::uint64_t> block_painted_=std::vector<std::uint64_t>(16384); // The generation of the last paint per block.
     const char* last_refusal_=nullptr; // Why the last sprite over a palette page was not painted, for the draw log.
     std::array<std::uint64_t,3> vertices_{};unsigned vertex_count_=0;
@@ -195,7 +196,9 @@ private:
     void vertex(std::uint64_t xyz);
     // Whether a primitive of `kicks`, or of them with the last vertices before them, may cover a watched palette page:
     // checked over all of them at once (a primitive's area lies in theirs), so a run that cannot is not taken apart.
-    bool runReachesPalettes(std::span<const std::uint64_t> kicks) const;
+    struct Area {int x0,y0,x1,y1;}; // Of vertices, in the registers' units (1/16 pixels, the offset in them).
+    Area areaOf(std::span<const std::uint64_t> kicks) const; // With the last vertices before them.
+    bool runReachesPalettes(const Area& run) const;
     // A context's SCISSOR as x0, x1, y0, y1 in window pixels (inclusive): a draw over a palette page outside it leaves the
     // palette as it is (the scene's triangles far off screen, 2026-12-09: counted as drawn over the fighters' uploaded
     // palettes, which were then read from a copy frames old, and Turles' face drew its hidden lines' variant).
@@ -209,7 +212,7 @@ private:
     // renderer's copies. Whether it was painted.
     bool paint(std::uint64_t prim,unsigned context,std::uint64_t offset,const std::array<int,4>& scissor);
     void noteDraw(unsigned context,int x0,int y0,int x1,int y1); // A draw not painted: its pages hold the renderer's content.
-    void noteRun(std::span<const std::uint64_t> kicks);           // The same for a vertex run, by its area.
+    void noteRun(const Area& run);           // The same for a vertex run, by its area.
     bool blockKnown(unsigned block) const;                         // Whether the copy of memory holds what the GS does there.
     bool blockDrawn(unsigned block) const {return block_drawn_[block]>block_written_[block] && block_drawn_[block]>all_written_;}
     void markDrawn(unsigned page,int x0,int y0,int x1,int y1,bool by_blocks); // A draw over a watched palette page (inclusive, in the page).

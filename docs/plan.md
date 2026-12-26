@@ -112,8 +112,8 @@ The first fight of the user's recorded session, 5,300 pictures, `python tools/pe
 | | With the C | BT2-Recomp |
 | --- | --- | --- |
 | Plain graphics (1x), pictures a second | 277 | 163 |
-| The user's settings (16x, HD, 60 fps), pictures a second | 138 | 114 |
-| Processor time at the user's settings | 88 s | 109 s |
+| The user's settings (16x, HD, 60 fps), pictures a second | 139 | 114 |
+| Processor time at the user's settings | 83 s | 109 s |
 | In a window at real speed, 4,300 pictures: more than 2 ms off their time | 0 in one run, 10 in another | 0 |
 | The longest gap between two pictures in the even run (16.7 ms is even) | 17.9 ms | 17.5 ms |
 
@@ -133,6 +133,18 @@ At the user's settings the processor sets the speed, not the graphics card: less
 - **Outline:** the same picture exactly.
 - **In-between pictures:** the C names each fighter's part in its packet (`NAME_PART`, `chara_draw.c`), so parts are found by name. A fighter that spins too fast to blend keeps the newer pose and moves to halfway as a whole. `BT2_NAMED_PARTS=0`: without.
 - **The fighters' light** is a strip of 256 shades, laid on by one value a corner (the second layer of `CharaDraw_DrawParts`): its edges are straight in each triangle, at any resolution. `CharaDraw_PaintShade` mixes palettes; filtering them gives wrong colours.
+
+**Finding the HD textures (2026-12-26).** To name a texture, each graphics thread follows everything the game uploads; that was 37% of the in-between thread's work. A texture's hash is now kept by what its memory blocks hold (`block_content_` in `gs_texture_names.h`), uploads are no longer copied first, and small textures are unpacked by blocks:
+
+| The user's settings, 5,300 pictures | Before | After |
+| --- | --- | --- |
+| One in-between picture | 9.1 ms | 8.4 ms |
+| Processor time | 88.7 s | 83.0 s |
+
+- The same names as before in six of seven runs. The seventh had 29 of 945,750 uses under another texture; not explained, not seen again. `BT2_TEXTURE_HASH_CHECK=1` hashes each remembered texture again: 128,397 compared, none wrong.
+- Corrected with it: a texture hashed for the first time gave a wrong range of used palette entries, so its HD picture could be missed (113 textures in a fight).
+- Without HD textures an in-between picture takes about 2 ms less still.
+- Tried and left out: not sending the renderer uploads it holds already. Only 12 to 18% of them are, about 1% faster.
 
 **Calls out of the C (2026-12-26).** The C went out through the runtime about 5,000 times a picture, mostly to library functions of a few instructions. With `game/library.c`, 3,700 pictures, runs in turn:
 
@@ -175,12 +187,12 @@ At the user's settings the game's thread waits for the graphics about half of th
 - the moment rises at once by what a picture was late, 1.5 ms at most;
 - the pictures after a late one come at most 1 ms early each.
 
-Three whole fights (4.2 minutes, 15,000 pictures), two runs each at the same moment, 19.2 ms after the field's start:
+Three whole fights (4.2 minutes, 15,000 pictures), two runs without the rules and three with them, at the same moment, 19.2 ms after the field's start:
 
 | | More than 2 ms off | Longest gap |
 | --- | --- | --- |
 | Without the rules | 10, 19 | 20.0, 42.3 ms |
-| **With them** | 1, 4 | 18.7, 19.7 ms |
+| **With them** | 1, 4, 5 | 18.7, 19.7, 22.8 ms |
 
 A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the longest gap 33.1 ms (a camera cut).
 
