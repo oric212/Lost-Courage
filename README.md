@@ -2,7 +2,7 @@
   <img src="assets/banner.png" alt="Dragon Ball Z: Budokai Tenkaichi 2" width="100%">
 </p>
 
-<h1 align="center">BT2 Native</h1>
+<h1 align="center">Lost Courage</h1>
 
 <p align="center">
   <b>Dragon Ball Z: Budokai Tenkaichi 2</b>, the 2006 PlayStation 2 game, rebuilt from its own code in C to run on your PC.
@@ -88,7 +88,7 @@ Build on **Windows**:
 ```
 python game/build.py
 python tools/build/msvc.py cmake -S . -B build -G "Ninja Multi-Config"
-python tools/build/msvc.py cmake --build build --config Release --target bt2-native
+python tools/build/msvc.py cmake --build build --config Release --target lost-courage
 ```
 
 Build on **Linux**:
@@ -96,10 +96,10 @@ Build on **Linux**:
 ```
 python3 game/build.py
 cmake -S . -B build -G "Ninja Multi-Config"
-cmake --build build --config Release --target bt2-native
+cmake --build build --config Release --target lost-courage
 ```
 
-The first build takes a while. Put your `.iso` in the `data` folder and play: on Windows, double-click `build/Release/bt2-native.exe`
+The first build takes a while. Put your `.iso` in the `data` folder and play: on Windows, double-click `build/Release/LostCourage.exe`
 (leave it where it is; a shortcut to it works anywhere). On Linux, or from a terminal:
 
 ```

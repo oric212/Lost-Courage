@@ -266,7 +266,7 @@ A margin of 6 ms gave no fewer (3). BT2-Recomp's margin is 11 ms; it had 1, the 
 
 **9 ms since then,** measured against BT2-Recomp in the same three fights (2026-12-26), computer against computer, 47 s each, every enhancement on in both (`BT2_START_BATTLE` 48,81,0; 24,105,8; 0,76,75):
 
-| | BT2-Native, 9 ms | BT2-Recomp, 11 ms |
+| | Lost Courage, 9 ms | BT2-Recomp, 11 ms |
 | --- | --- | --- |
 | Pictures on screen after the first one in between | 8,533 gaps | 8,531 gaps |
 | More than 2 ms off, dropped, game frames late | 0, 0, 0 | 0, 0, 0 |

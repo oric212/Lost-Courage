@@ -23,12 +23,12 @@ Changed here since (December 2026):
 ## Written for this project
 
 - `decomp/`: the game's code in C, written from the PS2's disassembly. Working method, compiler findings and names from [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp); none of its C code is used
-- `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `bt2_native.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
+- `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `lost_courage.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
 - In `runtime/gs/gpu/native/`: `bloom.cpp`, `look.cpp`, `sample_grid.h` and `shaders/`: `bloom*`, `look*`, `sample_grid.glsl`
 - `tools/build/native_shaders.py`, `tools/build/renderer_patch.py`
 - `game/`, `CMakeLists.txt`
 - `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/sweep.py`, `tools/check/player_folders_test.py`
-- `assets/icons/bt2-native.ico`, drawn by `tools/build/make_icons.py`
+- `assets/icons/lost-courage.ico`, drawn by `tools/build/make_icons.py`
 
 ## Not in this repository, but part of the built program
 

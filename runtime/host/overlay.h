@@ -36,7 +36,7 @@ inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,cons
     host.menu.on_leave_root=[&]{host.finished=true;}; // Back resumes.
     host.close_when=closedByItsButtons(input);
     host.every(100,keep_alive);
-    if(!host.run("BT2 Native - paused",&picture))return OverlayResult::EndOnline; // The window closed: leave the battle.
+    if(!host.run("Lost Courage - paused",&picture))return OverlayResult::EndOnline; // The window closed: leave the battle.
     return result;
 }
 
@@ -69,7 +69,7 @@ inline OverlayResult runOverlay(Settings& settings,const std::string& settings_p
     host.menu.highlight(last_row);
     host.menu.on_leave_root=[&]{host.finished=true;}; // Back resumes.
     host.close_when=closedByItsButtons(input);
-    const bool open=host.run("BT2 Native - paused",&picture);
+    const bool open=host.run("Lost Courage - paused",&picture);
     {
         const auto& left=host.menu.first();
         last_tab=left.tab;last_row=left.entries[left.highlighted].card?0:left.highlighted;

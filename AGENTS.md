@@ -1,4 +1,4 @@
-# BT2-Native: working instructions
+# Lost Courage: working instructions
 
 The PC version of *Dragon Ball Z: Budokai Tenkaichi 2* that runs from its decompiled C, in [decomp/](decomp). Start with [docs/plan.md](docs/plan.md): it says how it works, what is done and what is next.
 

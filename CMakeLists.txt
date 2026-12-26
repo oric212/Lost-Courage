@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
-project(BT2Native LANGUAGES CXX)
+project(LostCourage LANGUAGES CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT (MSVC OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")))
-    message(FATAL_ERROR "BT2 Native needs MSVC (Visual Studio 2022) for x64, or GCC or Clang on 64-bit x86 Linux.")
+    message(FATAL_ERROR "Lost Courage needs MSVC (Visual Studio 2022) for x64, or GCC or Clang on 64-bit x86 Linux.")
 endif()
 if(MSVC)
     enable_language(ASM_MASM)
@@ -213,14 +213,17 @@ set(BT2_PROGRAM_SOURCES
     runtime/probe/sofdec_diff.cpp
     runtime/probe/startup_bindings.cpp)
 if(MSVC)
-    list(APPEND BT2_PROGRAM_SOURCES runtime/host/bt2_native.rc runtime/host/upnp_port.cpp)
+    list(APPEND BT2_PROGRAM_SOURCES runtime/host/lost_courage.rc runtime/host/upnp_port.cpp)
 else()
     list(APPEND BT2_PROGRAM_SOURCES runtime/linux/upnp_port.cpp)
 endif()
-add_executable(bt2-native ${BT2_PROGRAM_SOURCES})
-bt2_target(bt2-native)
-target_include_directories(bt2-native PRIVATE "${BT2_LISTS}")
-target_compile_definitions(bt2-native PRIVATE BT2_GPU_GS=1 BT2_EXTRA_STARTUP_BINDINGS=1 BT2_OVERLAY_BINDINGS=1
+add_executable(lost-courage ${BT2_PROGRAM_SOURCES})
+bt2_target(lost-courage)
+if(WIN32)
+    set_target_properties(lost-courage PROPERTIES OUTPUT_NAME LostCourage)
+endif()
+target_include_directories(lost-courage PRIVATE "${BT2_LISTS}")
+target_compile_definitions(lost-courage PRIVATE BT2_GPU_GS=1 BT2_EXTRA_STARTUP_BINDINGS=1 BT2_OVERLAY_BINDINGS=1
     BT2_KERNEL_PAYLOAD=1 BT2_STARTUP_KERNEL_PAYLOAD=1 PS2X_STRICT_RETURN_DIAGNOSTICS=1)
 
 # The generated lists add their files to a target of BT2-Recomp's name; an interface target collects them.
@@ -238,28 +241,28 @@ file(GLOB BT2_INTERPRETER "${BT2_GENERATED}/ee-interpreter/*.cpp")
 if(BT2_INTERPRETER)
     _target_sources(bt2-recompiled PRIVATE ${BT2_INTERPRETER})
 else()
-    _target_sources(bt2-native PRIVATE runtime/probe/interpreter_handlers_none.cpp)
+    _target_sources(lost-courage PRIVATE runtime/probe/interpreter_handlers_none.cpp)
 endif()
 set(BT2_KERNEL "${BT2_GENERATED}/bt2-kernel-runtime" "${BT2_GENERATED}/bt2-kernel-runtime-startup")
 _target_sources(bt2-recompiled PRIVATE "${BT2_GENERATED}/bt2-kernel-runtime/FUN_80076000_0x80076000.cpp"
     "${BT2_GENERATED}/bt2-kernel-runtime-startup/FUN_80075000_0x80075000.cpp")
 bt2_target(bt2-recompiled)
 target_include_directories(bt2-recompiled PRIVATE "${BT2_LISTS}" ${BT2_KERNEL})
-target_include_directories(bt2-native PRIVATE ${BT2_KERNEL})
-target_compile_definitions(bt2-recompiled PRIVATE $<TARGET_PROPERTY:bt2-native,COMPILE_DEFINITIONS>)
+target_include_directories(lost-courage PRIVATE ${BT2_KERNEL})
+target_compile_definitions(bt2-recompiled PRIVATE $<TARGET_PROPERTY:lost-courage,COMPILE_DEFINITIONS>)
 target_compile_options(bt2-recompiled PRIVATE $<$<CONFIG:Debug>:${BT2_DEBUG_SPEED}>)
 target_precompile_headers(bt2-recompiled PRIVATE <array> <bit> <cstdint> <cstring> <stdexcept> <immintrin.h>)
-target_precompile_headers(bt2-native PRIVATE
+target_precompile_headers(lost-courage PRIVATE
     <algorithm> <array> <bit> <cstdint> <cstdlib> <cstring> <functional> <iostream> <map> <memory>
     <optional> <set> <span> <stdexcept> <string> <unordered_map> <vector> <immintrin.h>)
 
-target_link_libraries(bt2-native PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
+target_link_libraries(lost-courage PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
 if(MSVC)
-    target_link_libraries(bt2-native PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
-    target_link_options(bt2-native PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)
+    target_link_libraries(lost-courage PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
+    target_link_options(lost-courage PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)
 else()
     # Parts of the C++ library that a system may have older than the one compiled with come along.
-    target_link_options(bt2-native PRIVATE -static-libstdc++ -static-libgcc)
+    target_link_options(lost-courage PRIVATE -static-libstdc++ -static-libgcc)
 
     # Checks of runtime/linux and of the ways into the C, without the game: ninja bt2-linux-tests, then run it.
     add_executable(bt2-linux-tests EXCLUDE_FROM_ALL runtime/linux/tests.cpp runtime/linux/upnp_port.cpp)

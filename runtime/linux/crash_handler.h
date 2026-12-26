@@ -31,7 +31,7 @@ inline std::filesystem::path& folder() {static std::filesystem::path f;return f;
 inline std::function<std::string()>& extra() {static std::function<std::string()> e;return e;}
 inline std::atomic<bool>& entered() {static std::atomic<bool> e{false};return e;}
 
-// "bt2-native+0x1a2b3c" for an address in a loaded file (addr2line reads the offset).
+// "lost-courage+0x1a2b3c" for an address in a loaded file (addr2line reads the offset).
 inline std::string where(const void* address) {
     char text[64];Dl_info info{};
     if(dladdr(address,&info) && info.dli_fname) {

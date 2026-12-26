@@ -17,7 +17,7 @@ python scripts/dev.py python3 configure.py
 python scripts/dev.py ninja
 ```
 
-Without a folder, `extract.py` looks in `../../BT2-Recomp/rom/`, seen from `decomp/` in BT2-Native. `setup_tools.py` without `--go` only lists its downloads.
+Without a folder, `extract.py` looks in `../../BT2-Recomp/rom/`, seen from `decomp/` in Lost Courage. `setup_tools.py` without `--go` only lists its downloads.
 
 ## Layout
 
@@ -28,7 +28,7 @@ Without a folder, `extract.py` looks in `../../BT2-Recomp/rom/`, seen from `deco
 | `scripts/` | Extraction, comparison (`fdiff.py`), progress |
 | `docs/` | [Status](docs/status.md), [roadmap](docs/roadmap.md), [guide](docs/decomp_guide.md), [compiler lessons](docs/compiler_lessons.md), [code map](docs/text_map.md), [open questions](docs/open_questions.md), [bugs of the original](docs/original_bugs.md) |
 
-The PC version made from this code is [BT2-Native](https://github.com/oric212/BT2-Native).
+The PC version made from this code is [Lost Courage](https://github.com/oric212/Lost-Courage).
 
 ## Credits and licence
 

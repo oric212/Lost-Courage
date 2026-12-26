@@ -1,4 +1,4 @@
-"""The program's icon (assets/icons/bt2-native.ico): drawn here, no game artwork.
+"""The program's icon (assets/icons/lost-courage.ico): drawn here, no game artwork.
 
     python tools/build/make_icons.py [--out <ico>] [--preview <png>]
 
@@ -74,7 +74,7 @@ def save_ico(path, frames):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--out', type=Path, default=ROOT / 'assets/icons/bt2-native.ico', help='the icon file to write')
+    parser.add_argument('--out', type=Path, default=ROOT / 'assets/icons/lost-courage.ico', help='the icon file to write')
     parser.add_argument('--preview', type=Path, help='also write every size side by side to this PNG')
     args = parser.parse_args()
     frames = images()

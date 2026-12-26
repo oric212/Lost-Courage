@@ -40,7 +40,7 @@ inline std::filesystem::path& folder() {static std::filesystem::path f;return f;
 inline std::function<std::string()>& extra() {static std::function<std::string()> e;return e;}
 inline volatile LONG& entered() {static volatile LONG e=0;return e;}
 
-// "bt2-native.exe+0x1a2b3c" for an address in a loaded module.
+// "LostCourage.exe+0x1a2b3c" for an address in a loaded module.
 inline std::string where(const void* address) {
     HMODULE module=nullptr;
     char text[MAX_PATH+40];

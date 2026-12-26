@@ -23,7 +23,7 @@ bool start(SDL_InitFlags part) {
         SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER,"0");
         SDL_SetHint(SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE,"0");
         SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES,"512");     // About 11 ms: the queue's level is steered finely.
-        SDL_SetAppMetadata("BT2 Native",nullptr,"bt2-native");
+        SDL_SetAppMetadata("Lost Courage",nullptr,"lost-courage");
         std::atexit([]{SDL_Quit();});
         return true;
     }();

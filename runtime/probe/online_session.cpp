@@ -177,7 +177,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
         if(!address.host && !late && std::chrono::steady_clock::now()-start>=(online_screens::needsReply(joining())?45s:10s))late=true;
         refresh();
     });
-    if(!host.run(address.host?"BT2 Native - hosting an online battle":"BT2 Native - joining an online battle") || !connected)std::exit(PlayerSession::left_online_exit_code);
+    if(!host.run(address.host?"Lost Courage - hosting an online battle":"Lost Courage - joining an online battle") || !connected)std::exit(PlayerSession::left_online_exit_code);
 }
 
 // The running program, hashed: two different builds refuse each other.

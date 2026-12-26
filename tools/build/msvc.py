@@ -1,7 +1,7 @@
 """Run a command inside the MSVC x64 build environment (what vcvars64.bat sets up).
 
 The Ninja build needs cl.exe, its headers and libraries in the environment:
-    python tools/build/msvc.py cmake --build build --config Release --target bt2-native
+    python tools/build/msvc.py cmake --build build --config Release --target lost-courage
 """
 import os,subprocess,sys
 from pathlib import Path

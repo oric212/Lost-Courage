@@ -22,7 +22,7 @@ public:
     enum class Scaling {Integer,Stretch};
     explicit ViewerWindow(Scaling scaling=Scaling::Integer):scaling_(scaling) {}
     void present(const DisplayFrame& frame,unsigned flip) {
-        present(covered_?cover_:frame,"BT2 Native - frame "+std::to_string(flip)+(frame.unwritten?" (unwritten pixels)":""));
+        present(covered_?cover_:frame,"Lost Courage - frame "+std::to_string(flip)+(frame.unwritten?" (unwritten pixels)":""));
     }
     void setCovered(bool covered) {
         covered_=covered;
@@ -104,7 +104,7 @@ private:
             std::optional<std::pair<int,int>> place;
             if(const char* at=std::getenv("BT2_WINDOW_AT")) {int x=0,y=0;if(std::sscanf(at,"%d,%d",&x,&y)==2)place={x,y};}
             const auto [width,height]=clientSize();
-            window_.emplace("BT2 Native",width,height,presenter_!=nullptr,place);
+            window_.emplace("Lost Courage",width,height,presenter_!=nullptr,place);
             if(fullscreen_)applyLayout();
         }
         if(title!=title_) {title_=title;window_->title(title);}
@@ -112,7 +112,7 @@ private:
     bool openForRenderer(unsigned flip) {
         if(closed())return false;
         if(!presenter_)throw std::runtime_error("Viewer: the renderer's picture needs a GPU presenter");
-        open("BT2 Native - frame "+std::to_string(flip));
+        open("Lost Courage - frame "+std::to_string(flip));
         return true;
     }
     void applyLayout() {

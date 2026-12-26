@@ -62,7 +62,7 @@ if which != "recomp":
     env.update(REPLAY)
 if which == "recompiled":
     env["BT2_GAME_OFF"] = "all"
-program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/bt2-native.exe"
+program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/LostCourage.exe"
 disc = next((RECOMP / "rom").glob("*.iso"))
 start = time.perf_counter()
 with open(out / "run.log", "w") as log:

@@ -110,7 +110,7 @@ public:
     // first, with its time counted from the oldest field shown.
     std::string text(const std::string& why) const {
         const auto held=entries();
-        std::string out="BT2 Native flight record: "+why+"\n";
+        std::string out="Lost Courage flight record: "+why+"\n";
         char line[200];
         if(held.empty())return out+"No field was recorded.\n";
         std::snprintf(line,sizeof line,"The last %zu fields (%.1f s), fields %llu to %llu.\n",held.size(),(held.back().at_ms-held.front().at_ms)/1000.0,

@@ -96,7 +96,7 @@ def main():
         env["BT2_STATE_HASH"] = str(a.hash)
     runs = ROOT / "build/runs"
     runs.mkdir(parents=True, exist_ok=True)
-    program = ROOT / "build" / a.config / ("bt2-native.exe" if os.name == "nt" else "bt2-native")
+    program = ROOT / "build" / a.config / ("LostCourage.exe" if os.name == "nt" else "lost-courage")
     if not program.is_file():
         sys.exit(f"Not built yet: {program} (README.md, Build and play)")
     command = [str(program), str(runs / f"{a.name}.json"), str(disc)]

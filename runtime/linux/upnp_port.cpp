@@ -184,7 +184,7 @@ void UpnpPort::run() {
     else if(!(router=findRouter(local,stopped)))fail("no answer from the router");
     else {
         const auto added=ask(*router,"AddPortMapping",named+"<NewInternalPort>"+port+"</NewInternalPort><NewInternalClient>"+local
-            +"</NewInternalClient><NewEnabled>1</NewEnabled><NewPortMappingDescription>BT2 Native online battle</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration>");
+            +"</NewInternalClient><NewEnabled>1</NewEnabled><NewPortMappingDescription>Lost Courage online battle</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration>");
         if(added.code!=200) {
             const auto error=element(added.body,"errorCode");
             fail(error=="718"?"the router refused: another PC uses the port":"the router refused"+(error.empty()?"":" (UPnP error "+error+")"));

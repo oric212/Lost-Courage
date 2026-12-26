@@ -182,7 +182,7 @@ int main(int argc, char** argv) {
     try {
         live_settings::atStart(); // A player's run: the switches from their settings file.
         prepareOnlineSession(); // BT2_NET: before anything reads the switches a session sets.
-        if (argc != probe_argument_count) throw std::runtime_error("Usage: bt2-native STOP_REPORT DISC_IMAGE");
+        if (argc != probe_argument_count) throw std::runtime_error("Usage: lost-courage STOP_REPORT DISC_IMAGE");
         // The game's memory at its start, made from the player's disc image (ee/guest_image.h).
         const std::vector<std::uint8_t> image = guestImage(gameExecutableFromDisc(argv[2]));
         EeRuntime runtime;
