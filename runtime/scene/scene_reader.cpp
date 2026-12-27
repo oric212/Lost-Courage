@@ -202,7 +202,7 @@ std::uint32_t Reader::state(unsigned prim,bool models) {
     State s;
     s.prim=(regs_[0x1A]&1)?prim&0x7FF:(prim&7)|std::uint32_t(regs_[0x1B]&0x7F8);
     const unsigned c=(s.prim>>9)&1;
-    s.frame=regs_[0x4C+c];s.zbuf=regs_[0x4E+c];s.test=regs_[0x47+c];s.offset=regs_[0x18+c];s.scissor=regs_[0x40+c];
+    s.frame=regs_[0x4C+c];s.zbuf=regs_[0x4E +c];s.test=regs_[0x47+c];s.offset=regs_[0x18+c];s.scissor=regs_[0x40+c];
     s.fba=std::uint8_t(regs_[0x4A+c]&1);s.colclamp=std::uint8_t(regs_[0x46]&1);
     if(s.blended()) {s.alpha=regs_[0x42+c];s.pabe=std::uint8_t(regs_[0x49]&1);}
     if(s.prim&0x20) {s.fog=std::uint32_t(regs_[0x3D]);unknown("fog");}

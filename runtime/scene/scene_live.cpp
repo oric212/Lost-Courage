@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <cstdio>
 #include <deque>
@@ -55,10 +56,11 @@ struct Live::State {
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
+    std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
     struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;};std::deque<Mark> marks;
     static constexpr std::size_t most_waiting=3;std::deque<Vulkan::Fence> waiting; // Pictures the card has not drawn yet.
-    double cost=0;unsigned allowed=0,roomy=0;std::uint64_t fewer=0; // fitting()'s: what a picture takes the card, in seconds; steps with fewer pictures than asked for.
+    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0;std::uint64_t fewer=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
     // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
     UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
     std::thread reads,draws;
@@ -129,6 +131,7 @@ struct Live::State {
         lists.resize(taken);older.swap(lists);
         if(!moves) {p.step.vertices_before.clear();p.step.constants_before.clear();}
         ++steps;
+        for(const auto& d:p.step.draws)if(d.kind==Draw::Model)if(auto& [n,first]=programs[std::size_t(d.program)];!n++)first=steps;
         const bool good=p.step.unknown.empty() && !p.step.empty();
         if(!good) {++unusable;for(const auto& [what,n]:p.step.unknown)++unknown[what];}
         usable=good;
@@ -153,20 +156,22 @@ struct Live::State {
         while(!marks.empty() && marks.front().end->is_signalled()) {
             const auto& m=marks.front();
             const double drew=original.device().convert_device_timestamp_delta(m.start->get_timestamp_ticks(),m.end->get_timestamp_ticks());
-            card.add(drew*1000);cost=cost>0?cost+(drew-cost)*(drew>cost?0.2:0.05):drew;
+            card.add(drew*1000);costs[costs_seen++%costs.size()]=drew;
             if(m.handed.count())done.note(m.handed+std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(drew)));
             marks.pop_front();
         }
     }
-    // How many pictures of a step the card has time for, of the `most` wanted: 85 % of the step at most is theirs. Given more
+    // How many pictures of a step the card has time for, of the `most` wanted: 94 % of the step at most is theirs. Given more
     // than it can draw, it falls behind without end (pictures 0.9 s late at 6400x3600, 2026-12-27). Fewer at once, more only
     // when they have fitted well for a second.
     unsigned fitting(double step,unsigned most) {
-        if(!(cost>0))return most;
+        if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
+        auto sorted=costs;std::nth_element(sorted.begin(),sorted.begin()+sorted.size()/2,sorted.end());
+        const double cost=std::max(sorted[sorted.size()/2],1e-6);
         const auto fits=[&](double share) {return unsigned(std::clamp(step*share/cost,1.0,double(most)));};
         if(!allowed || allowed>most)allowed=most;
-        if(const auto now=fits(0.85);now<allowed) {allowed=now;roomy=0;}
-        else if(fits(0.75)>allowed) {if(++roomy>=30) {++allowed;roomy=0;}}
+        if(const auto now=fits(0.94);now<allowed) {allowed=now;roomy=0;}
+        else if(fits(0.86)>allowed) {if(++roomy>=30) {++allowed;roomy=0;}}
         else roomy=0;
         return allowed;
     }
@@ -273,7 +278,7 @@ Live::~Live() {
     if(s.draws.joinable())s.draws.join();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
              <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
-    if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<std::endl;}
+    if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
 }
 

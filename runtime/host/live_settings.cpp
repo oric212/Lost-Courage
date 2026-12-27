@@ -47,6 +47,12 @@ std::uint32_t fightPictures() {
     return count;
 }
 
+std::uint32_t fightsBegun() {
+    std::uint32_t count=0;
+    if(pictures)std::memcpy(&count,pictures+48,4); // PcSettings.fightsBegun.
+    return count;
+}
+
 void toGame(std::span<std::uint8_t> memory) {
     constexpr std::size_t settings=0x000FFF00; // PcSettings.
     const char* side=std::getenv("BT2_ONLINE_VIEW");

@@ -1315,7 +1315,11 @@ int main(int argc, char** argv) {
                     } else new_renderer->leave();
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
-                    rest_original(ours);
+                    // The change stops everything for 0.1 s: done as a fight's loading ends, not among its first pictures.
+                    static std::uint32_t fights = 0;static unsigned begins = 0;
+                    if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}
+                    else if (begins) --begins;
+                    rest_original(ours || begins);
                 }
                 // Low input lag: whether the picture after this flip may go out at the end of its field (not in fast
                 // forward, not in a fight with 60 fps, whose in-between picture needs that time), and whether this

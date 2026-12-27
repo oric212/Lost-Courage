@@ -19,4 +19,5 @@ public:
     struct Pressed {std::vector<std::uint32_t> pads;std::array<bool,256> keys{};};
     Pressed takePressed() {return {desktop::takePressedButtons(),desktop::takePressedKeys()};}
     static bool keyDown(std::uint8_t key) {return desktop::keyDown(key);}
+    static bool keyTapped(std::uint8_t key) {return desktop::keyTapped(key);}
 };

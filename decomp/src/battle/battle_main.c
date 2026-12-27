@@ -9,6 +9,7 @@
 #ifdef BT2_PC
 #include "gfx/look.h"
 #include "gfx/sprite.h"
+#include "pc_settings.h"
 #endif
 #include "game/save_data.h"
 #include "sys/adx.h"
@@ -734,6 +735,7 @@ void Battle_Loop(void) {
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
 #ifdef BT2_PC
     gHudIsFight = 1;
+    PC_SETTINGS->fightsBegun++;
 #endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
@@ -763,6 +765,7 @@ void Battle_LoopSplit(void) {
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
 #ifdef BT2_PC
     gHudIsFight = 1;
+    PC_SETTINGS->fightsBegun++;
 #endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {

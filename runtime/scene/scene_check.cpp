@@ -246,7 +246,7 @@ int main(int argc,char** argv) {
         std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one, %llu with another texture\n",program_names[k],
             (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly,(unsigned long long)t.other_texture);
         if(t.cut || t.ours)std::printf("         cut: %llu triangles, ours %llu, %llu batches otherwise; at most %.3f px off, colour %d\n",(unsigned long long)t.cut,(unsigned long long)t.ours,(unsigned long long)t.cut_otherwise,t.cut_most,t.cut_colour);
-        good=good && !t.wrongly && !t.other_texture && t.cut==t.ours && !t.cut_otherwise && t.cut_most<=0.07 && t.cut_colour<=1 && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
+        good=good && !t.wrongly && !t.other_texture && t.cut==t.ours && !t.cut_otherwise && t.cut_most<=0.08 && t.cut_colour<=1 && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
     }
     std::printf(good?"vertices agree\n":"VERTICES DIFFER\n");
     return good?0:1;

@@ -423,7 +423,8 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             o.texture[0]=t.width;o.texture[1]=t.height;o.texture[2]=o.texture[3]=1;
             o.more[1]=std::uint32_t((s.texa&0x80FF)|(((s.texa>>32)&0xFF)<<16));
             if(psm==0x02 || psm==0x0A)flags|=short_texture; else if(psm==0x01)flags|=texture24;
-            if(smoke && d.kind==Draw::Triangles && t.buffer==-1 && t.width<=64 && t.height<=64 && to.screen && s.blended() && (s.alpha&0xFF)==0x44 && ((s.test>>16)&1) && ((s.zbuf>>32)&1) && !(flags&feedback))
+            // (Tested against the depth, unlike the display's boxes, which are small textures too.)
+            if(smoke && d.kind==Draw::Triangles && t.buffer==-1 && t.width<=64 && t.height<=64 && to.screen && s.blended() && (s.alpha&0xFF)==0x44 && ((s.test>>16)&1) && ((s.test>>17)&3)>=2 && ((s.zbuf>>32)&1) && !(flags&feedback))
                 flags|=(smoke&1?smoke_soft:0u)|(smoke&2?smoke_detail:0u);
             if(t.buffer>=0) {
                 const auto& from=targets_[std::size_t(t.buffer)];

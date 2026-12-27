@@ -79,6 +79,11 @@ public:
         const auto [width,height]=clientSize();
         return std::min<unsigned>(height,unsigned(std::uint64_t(width)*448/pictureWidth(640,448)));
     }
+    double refreshRate() const {return window_?window_->refreshRate():60;}
+    std::pair<unsigned,unsigned> shownSize(unsigned width,unsigned height) const {
+        const auto [w,h]=clientSize();const auto at=placement(w,h,width?width:640,height?height:448);
+        return {unsigned(std::max(at.width,1)),unsigned(std::max(at.height,1))};
+    }
     std::pair<unsigned,unsigned> clientSize() const {return window_?window_->pixels():std::pair{pictureWidth(640*scale_,448*scale_),448*scale_};}
     void pump() {desktop::pump();}
     void waitUntilClosed() {while(window_ && !closed()) {pump();sleepMs(10);}}

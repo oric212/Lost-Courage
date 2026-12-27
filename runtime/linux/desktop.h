@@ -30,6 +30,7 @@ public:
     std::pair<unsigned,unsigned> pixels() const;
     std::pair<unsigned,unsigned> screen() const; // Of the screen it is on.
     std::string screenName() const;
+    double refreshRate() const; // Of that screen, a second; 60 where it does not say.
     bool focused() const;
     bool closeAsked() const;
     void raise();
@@ -54,6 +55,7 @@ std::vector<const char*> vulkanExtensions();
 
 // Keys go by Windows' virtual-key codes, which the settings file stores (linux/key_codes.h).
 bool keyDown(std::uint8_t key);
+bool keyTapped(std::uint8_t key); // Held, or pressed since the pressed keys were last taken.
 std::string keyName(unsigned key); // Empty when the keyboard has no such key.
 // The keys that went down since the last call, however short.
 std::array<bool,256> takePressedKeys();

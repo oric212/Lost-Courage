@@ -25,6 +25,8 @@ void write(const Settings& settings);
 void toGame(std::span<std::uint8_t> memory);
 // The pictures of fights so far, counted by the game's C: it grows while a fight runs and stands still in the menus.
 std::uint32_t fightPictures();
+// The fights begun so far, counted as their loading is over, before their first picture.
+std::uint32_t fightsBegun();
 // At the program's start: the switches from the settings file of a player's run (BT2_PLAYER_SETTINGS), if it is one.
 void atStart();
 }

@@ -89,6 +89,7 @@ void cut(Program program,const Quad* c,const std::vector<Quad>& quads,const std:
         sides[k]=std::uint8_t(side);any|=side;
     }
     if(!any)return;
+    const float grown=program==Program::StillMtx?1.0f:1.005f; // That one leaves them as they are.
     struct Corner {Quad at,st,colour;};
     std::array<Corner,12> from,to;
     for(std::size_t n=0;n+3<=indices.size();n+=3) {
@@ -100,7 +101,7 @@ void cut(Program program,const Quad* c,const std::vector<Quad>& quads,const std:
         std::size_t corners=3;
         for(std::size_t k=0;k<3;++k) {
             const auto placed=place(program,0,c,&quads[std::size_t(corner[k])*per]);
-            for(std::size_t e=0;e<4;++e)from[k].at[e]=centre[e]+(at[corner[k]][e]-centre[e])*1.005f;
+            for(std::size_t e=0;e<4;++e)from[k].at[e]=centre[e]+(at[corner[k]][e]-centre[e])*grown;
             from[k].st={placed.s,placed.t,1,0};
             for(std::size_t e=0;e<4;++e)from[k].colour[e]=float(placed.colour[e]);
         }

@@ -209,6 +209,10 @@ std::pair<unsigned,unsigned> sizeOf(SDL_DisplayID display) {
 }
 }
 std::pair<unsigned,unsigned> Window::screen() const {return sizeOf(SDL_GetDisplayForWindow(state_->handle));}
+double Window::refreshRate() const {
+    const auto* const mode=SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(state_->handle));
+    return mode && mode->refresh_rate>=2?double(mode->refresh_rate):60;
+}
 std::string Window::screenName() const {
     const char* const name=SDL_GetDisplayName(SDL_GetDisplayForWindow(state_->handle));
     return name?name:"a screen without a name";
@@ -256,6 +260,7 @@ std::vector<const char*> vulkanExtensions() {
 
 // ---- What the game asks of keys and gamepads.
 bool keyDown(std::uint8_t key) {return look(keys.down,key);}
+bool keyTapped(std::uint8_t key) {return look(keys.down,key) || look(keys.pressed,key);}
 std::array<bool,256> takePressedKeys() {
     std::array<bool,256> out{};
     for(unsigned key=0;key<256;++key)out[key]=look(keys.pressed,key);

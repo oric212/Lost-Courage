@@ -20,6 +20,7 @@ typedef struct {
     s32 isEnergyLight; /* fights: blasts and beams light what is near them (src/gfx/look.c) */
     s32 hasContactShadows; /* fights: it is darker where things meet */
     s32 hasRichColors; /* fights: stronger colours */
+    s32 fightsBegun; /* the game counts the fights whose loading is over here, before their first picture */
 } PcSettings;
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)
