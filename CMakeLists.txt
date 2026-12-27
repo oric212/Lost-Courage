@@ -82,6 +82,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/gs/textures/gs_texture_names.cpp
     runtime/scene/scene_between.cpp
     runtime/scene/scene_place.cpp
+    runtime/scene/list_pairing.cpp
     runtime/scene/scene_reader.cpp
     runtime/gs/textures/loaded_textures.cpp
     runtime/gs/textures/loaded_portraits.cpp
