@@ -205,6 +205,7 @@ namespace {
 // whose mean is the dark one. The game's own strips have a lit part and one to three darker steps, whose places differ by
 // material (skin gets darker early, hair only on its far side). With three the first is hardly seen, and with the light
 // mostly behind the camera or before it the second alone would leave a whole back in one tone: they meet inside the second.
+// The two dark places are one for three steps or fewer, which tells the shader to keep to the game's own value.
 // All 0 for a strip that is no such row of steps (metal), which stays as it is.
 std::array<float,4> twoTones(const Picture& p) {
     if(p.indexed || p.width!=256 || p.colours.size()<p.width)return {};
@@ -217,7 +218,7 @@ std::array<float,4> twoTones(const Picture& p) {
     }
     if(steps<2)return {};
     const auto middle=[&](unsigned k) {return (float(from[k])+(k+1<steps?float(from[k+1]):256.0f))*0.5f/256.0f;};
-    const unsigned dark=steps>3?2:1,last=std::min(dark+1,steps-1);
+    const unsigned dark=steps>3?2:1,last=steps>3?3:1; // Hair's last step is small and far deeper: its share would make yellow hair orange.
     const float meet=steps>3?float(from[2])+0.25f*float(from[3]-from[2]):float(from[1]);
     return {meet/256.0f,middle(0),middle(dark),middle(last)};
 }

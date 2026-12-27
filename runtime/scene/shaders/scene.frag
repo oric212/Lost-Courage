@@ -111,7 +111,10 @@ vec3 shade(float x) {
     return has(RECOLOUR)?clamp(t*s.gain.rgb+s.offset.rgb,0.0,255.0):t;
 }
 vec3 twoTone() {
-    const float at=dot(normalize(normal),light.xyz)*0.5+0.5+light.w*0.5;
+    // Hair (one dark place): the corners' mean as the game has it. Across a spike they look apart, and a normal made one long
+    // again between them would put most of its face in the dark.
+    const vec3 n=s.region.z==s.region.w?normal:normalize(normal);
+    const float at=dot(n,light.xyz)*0.5+0.5+light.w*0.5;
     const float soft=max(0.012,fwidth(at)*0.75);
     const vec3 dark=min((shade(s.region.z)+shade(s.region.w))*0.5*vec3(1.12,1.0,0.9),255.0); // What is taken away: less blue, so the shadow is cooler.
     return mix(shade(s.region.y),dark,smoothstep(s.region.x-soft,s.region.x+soft,at));
