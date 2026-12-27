@@ -24,6 +24,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <mutex>
 #include <string_view>
 #include <unordered_map>
@@ -231,13 +232,22 @@ void GpuGsBackend::initShared(GpuGsBackend& primary,unsigned super_sampling) {
 
 void GpuGsBackend::setSuperSampling(unsigned super_sampling) {
     auto& s=*state_;
+    // BT2_SAMPLES_LOG=1: what a change costs, part by part (it stops the picture; docs/renderer.md).
+    static const bool log=std::getenv("BT2_SAMPLES_LOG")!=nullptr;
+    auto last=std::chrono::steady_clock::now();std::ostringstream times;
+    const auto part=[&](const char* name) {
+        const auto now=std::chrono::steady_clock::now();
+        times<<", "<<name<<' '<<std::chrono::duration<double,std::milli>(now-last).count();last=now;
+    };
     {std::lock_guard guard(s.kept_lock);for(auto& k:s.kept)k={};} // Of the old size.
     s.samples=super_sampling;s.high_resolution=super_sampling>=4;
+    part("kept states");
     s.gs.set_super_sampling_rate(ParallelGS::SuperSampling(super_sampling),ParallelGS::GSOptions{}.ordered_super_sampling,superSampledTextures(super_sampling));
-    if(s.reserve) {
-        s.reserve.reset();s.reserve=std::make_unique<GpuMemoryReserve>(*s.device,super_sampling);
-        if(s.pack)s.reserve->expectTextures(s.pack->budget());
-    }
+    part("renderer");
+    // Not made anew: ending it waits for the driver when it is just making a block (25 ms at a fight's start).
+    if(s.reserve)s.reserve->expectSamples(super_sampling);
+    part("reserve");
+    if(log)std::cerr<<std::dec<<"Samples a pixel: "<<super_sampling<<" (ms"<<times.str()<<")"<<std::endl;
 }
 
 void GpuGsBackend::disableHdTextures() {
