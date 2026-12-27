@@ -421,6 +421,29 @@ void Renderer::tightenOutlines(const Step& step) {
     }
 }
 
+// Whether every pixel of a model fails its alpha test and is then drawn without its depth: a building that fades before the
+// camera. With its depth it hid the fighters behind it, which the game draws after it.
+bool Renderer::fades(const Step& step,const Draw& d,const std::vector<Quad>& constants) const {
+    const auto& s=step.states[d.state];
+    const unsigned compare=unsigned((s.test>>1)&7),reference=unsigned((s.test>>4)&0xFF),fail=unsigned((s.test>>12)&3);
+    if((fail!=1 && fail!=3) || compare<4 || compare>6)return false; // Colour only; equal, at least, above.
+    unsigned at; // The model's own alpha, where it is one for all of it.
+    switch(d.program) {
+    case Program::Stage:at=12;break;
+    case Program::PlainA:case Program::PlainB:at=10;break;
+    case Program::Fighter:case Program::Over:at=22+d.list;break;
+    default:return false;
+    }
+    float most=std::trunc(constants[d.constants+at][3]);
+    if(s.texture>=0 && ((s.tex0>>34)&1)) {
+        if((s.tex0>>35)&3)return false;
+        const auto& use=step.textures[std::size_t(s.texture)];const auto p=use.buffer==-1?pictures_.find(use.key):pictures_.end();
+        const bool thin=p!=pictures_.end() && (p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin);
+        most*=thin?1.0f:255.0f/128.0f;
+    }
+    return compare==6?most<=float(reference):most<float(reference);
+}
+
 void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& step_corners) {
     // The step's own corners, then those of the models' triangles that are cut, by draw.
     all_.assign(step_corners.begin(),step_corners.end());
@@ -638,7 +661,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             way.mask=8;
             cmd.set_texture(1,0,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
         } else {
-            const unsigned compare=(s.test>>16)&1?unsigned((s.test>>17)&3):1u;const bool writes=!((s.zbuf>>32)&1) && to.screen;
+            const unsigned compare=(s.test>>16)&1?unsigned((s.test>>17)&3):1u;const bool writes=!((s.zbuf>>32)&1) && to.screen && !(mesh && s.test&1 && fades(step,d,step_constants));
             way.tests=to.screen && (compare!=1 || writes);way.writes=writes;way.compare=compare;
             for(unsigned k=0;k<4;++k)if(((s.frameMask()>>(8*k))&0xFF)!=0xFF)way.mask|=1u<<k;
             // A pixel written with its top alpha bit set is marked so at once: the next triangle's test sees it.
