@@ -57,12 +57,14 @@ void setSwitch(const char* name,const char* value) {
 // The program ends now: its window goes at once, and what still stops it after five seconds (the graphics device's end can
 // wait forever) is cut off, so that no window and no program stay behind.
 void endSurely() {
+    if(online.upnp)online.upnp->close(); // At once: what still ends may take its time.
     if(!online.window)return;
 #ifdef _WIN32
     online.window->setVisible(false);
 #endif
     std::thread([] {
         std::this_thread::sleep_for(std::chrono::seconds(5));
+        UpnpPort::closeAll(std::chrono::seconds(5)); // Still asking the router.
         std::fputs("Online battle: the program did not end by itself\n",stderr);std::fflush(stderr);
 #ifdef _WIN32
         TerminateProcess(GetCurrentProcess(),PlayerSession::online_ended_exit_code);
@@ -78,10 +80,12 @@ void endSurely() {
 // player left); then the reason was a line in the corner for two seconds.
 [[noreturn]] void endForPlayer(const std::string& reason) {
     std::cerr<<"Online battle ended: "<<reason<<std::endl;
+    if(online.upnp)online.upnp->close(); // The screen that says why stays for ten seconds.
     if(!online.window)std::exit(PlayerSession::online_ended_exit_code);
     switch(online.session->ending()) {
     case Lockstep::Ending::Left: online.player->endOnline("The other player left the battle","They ended it or closed their game.");
-    case Lockstep::Ending::Silent: online.player->endOnline("The connection to the other player was lost","Nothing came through for 5 seconds: a network failed, or their game stopped.");
+    case Lockstep::Ending::Silent: online.player->endOnline("The connection to the other player was lost",online.session->fieldsPlayed()>online.session->delay()?
+        "Nothing came through for 5 seconds: a network failed, or their game stopped.":"Their game did not start: it stopped, or a network failed.");
     case Lockstep::Ending::Apart: online.player->endOnline("The two games no longer matched","A fault of the game, not of a player. Start a new battle.");
     default: online.player->endOnline("The online battle stopped",reason);
     }
