@@ -7,6 +7,7 @@ layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in t
 layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
+layout(set=1,binding=3) uniform sampler2D grain; // Chance numbers, 0 to 1 (Renderer::grain_).
 layout(set=1,binding=2) uniform sampler2D scene_depth; // As it was before the smoke.
 layout(location=0) in vec3 st;
 layout(location=1) noperspective in vec4 colour;
@@ -82,9 +83,7 @@ vec4 texel() {
 // Value noise, 0 to 1, over a grid of whole numbers, smooth between them.
 float noise(vec2 p) {
     const vec2 cell=floor(p);vec2 f=p-cell;f=f*f*(3.0-2.0*f);
-    vec4 h=fract(vec4(cell.x,cell.x+1.0,cell.x,cell.x+1.0)*0.1031+vec4(cell.y,cell.y,cell.y+1.0,cell.y+1.0)*0.1737);
-    h*=h+33.33;h*=h+h;h=fract(h);
-    return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+    return textureLod(grain,(cell+f+0.5)/256.0,0.0).r;
 }
 // Smoke's small texture is drawn many times its size. The place on it is bent by a coarse noise (wisps instead of round
 // blobs), and a finer one, over the texture as well so it moves with the puff, thins it where it is half clear and shades it.
@@ -92,6 +91,7 @@ vec4 smokeTexel() {
     const vec2 place=(has(TEXELS)?st.xy/s.texture.xy:st.xy/st.z)*7.0,bend=vec2(noise(place+11.0),noise(place+47.0))-0.5;
     bent=bend*s.texture.xy*0.08;
     vec4 t=floor(texel()+0.5);
+    if(t.a<=0.0)return t; // Nothing to see: the rest is most of the work.
     const vec2 fine=place*2.3+bend*2.0;
     const float detail=noise(fine)*0.55+noise(fine*2.1+5.0)*0.3+noise(fine*4.3+9.0)*0.15-0.5,a=min(t.a/128.0,1.0);
     return floor(clamp(vec4(t.rgb*(1.0+detail*0.45),t.a+detail*a*(1.0-a*0.6)*200.0),0.0,255.0));

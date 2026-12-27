@@ -161,7 +161,7 @@ struct Live::State {
             marks.pop_front();
         }
     }
-    // How many pictures of a step the card has time for, of the `most` wanted: 94 % of the step at most is theirs. Given more
+    // How many pictures of a step the card has time for, of the `most` wanted: 85 % of the step at most is theirs. Given more
     // than it can draw, it falls behind without end (pictures 0.9 s late at 6400x3600, 2026-12-27). Fewer at once, more only
     // when they have fitted well for a second.
     unsigned fitting(double step,unsigned most) {
@@ -170,8 +170,8 @@ struct Live::State {
         const double cost=std::max(sorted[sorted.size()/2],1e-6);
         const auto fits=[&](double share) {return unsigned(std::clamp(step*share/cost,1.0,double(most)));};
         if(!allowed || allowed>most)allowed=most;
-        if(const auto now=fits(0.94);now<allowed) {allowed=now;roomy=0;}
-        else if(fits(0.86)>allowed) {if(++roomy>=30) {++allowed;roomy=0;}}
+        if(const auto now=fits(0.85);now<allowed) {allowed=now;roomy=0;}
+        else if(fits(0.75)>allowed) {if(++roomy>=30) {++allowed;roomy=0;}}
         else roomy=0;
         return allowed;
     }

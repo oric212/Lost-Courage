@@ -41,7 +41,7 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
     if(!scene)f.output_mask=1;
-    for(unsigned b=0;b<(scene?3u:2u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+    for(unsigned b=0;b<(scene?4u:2u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
     return device.request_program(device.request_shader(vert.data(),vert.size_bytes(),&v),device.request_shader(frag.data(),frag.size_bytes(),&f));
 }
 
@@ -119,7 +119,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
         const auto nothing=device_.create_buffer(b);
         cmd.set_program(scene_);for(unsigned k=0;k<5;++k)cmd.set_storage_buffer(0,k,*nothing);
         cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
-        cmd.set_texture(1,2,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
+        cmd.set_texture(1,2,blank_->get_view(),Vulkan::StockSampler::NearestClamp);cmd.set_texture(1,3,grain_->get_view(),Vulkan::StockSampler::LinearWrap);
         const Push push{};cmd.push_constants(&push,0,sizeof push);setWay(cmd,w);
     }
     cmd.set_texture(1,0,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
@@ -153,6 +153,14 @@ Renderer::Renderer(Vulkan::Device& device):device_(device) {
     }
     const std::uint32_t none=0;const Vulkan::ImageInitialData data{&none,0,0};
     blank_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(1,1,VK_FORMAT_R8G8B8A8_UNORM),&data);
+    // The smoke's chance numbers: worked out in the shader, they were a third of what thick smoke took the card.
+    std::vector<std::uint8_t> chance(256*256);const auto part=[](float v) {return v-std::floor(v);};
+    for(unsigned y=0;y<256;++y)for(unsigned x=0;x<256;++x) {
+        float h=part(float(x)*0.1031f+float(y)*0.1737f);h*=h+33.33f;h*=h+h;
+        chance[y*256+x]=std::uint8_t(part(h)*255+0.5f);
+    }
+    const Vulkan::ImageInitialData grain{chance.data(),0,0};
+    grain_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(256,256,VK_FORMAT_R8_UNORM),&grain);
 }
 
 namespace {
@@ -185,11 +193,15 @@ std::vector<std::vector<std::uint32_t>> cutOutCopies(const Picture& p) {
 }
 }
 
+namespace {
+template<class C> bool thin(const C& colours) {return std::none_of(colours.begin(),colours.end(),[](std::uint32_t c) {return (c>>24)>0x80;});}
+}
+
 bool Renderer::take(const Step& step) {
     bool again=false;
     if(blocks_.size()>=most_blocks) {blocks_.clear();meshes_.clear();again=true;}
     if(picture_bytes_>=most_picture_bytes) {pictures_.clear();picture_bytes_=0;again=true;}
-    if(palette_words_.size()>=most_palette_words) {palette_words_.clear();palettes_.clear();palettes_sent_=0;again=true;}
+    if(palette_words_.size()>=most_palette_words) {palette_words_.clear();palettes_.clear();thin_palettes_.clear();palettes_sent_=0;again=true;}
     if(!step.meshes.empty()) {
         auto cmd=device_.request_command_buffer();
         for(const auto& mesh:step.meshes) {
@@ -206,6 +218,10 @@ bool Renderer::take(const Step& step) {
             std::memcpy(cmd->update_buffer(*b.vertices,b.quads*16,mesh.quads.size()*16),mesh.quads.data(),mesh.quads.size()*16);
             std::memcpy(cmd->update_buffer(*b.indices,b.index*4,mesh.indices.size()*4),mesh.indices.data(),mesh.indices.size()*4);
             meshes_[mesh.key]={std::uint32_t(blocks_.size()-1),std::uint32_t(b.quads),std::uint32_t(b.index),std::uint32_t(mesh.indices.size()),{},{}};
+            if(mesh.program==Program::Still || mesh.program==Program::StillMtx || mesh.program==Program::Moving) { // Colours of its own.
+                bool full=false;for(std::size_t k=1;k<mesh.quads.size();k+=vertexQuads(mesh.program))full=full || !(mesh.quads[k][3]<=128);
+                meshes_[mesh.key].thin=!full;
+            }
             if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.cut_indices;}
             b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
         }
@@ -219,11 +235,13 @@ bool Renderer::take(const Step& step) {
         for(const auto& c:copies)data.push_back({c.data(),0,0});
         auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed && copies.empty());
         if(!copies.empty())info.levels=unsigned(data.size());
-        pictures_[p.key]={device_.create_image(info,data.data()),p.indexed};
+        pictures_[p.key]={device_.create_image(info,data.data()),p.indexed,!p.indexed && thin(p.colours)};
         picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
     }
-    for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second)
+    for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second) {
         palette_words_.insert(palette_words_.end(),p.colours.begin(),p.colours.end());
+        if(thin(p.colours))thin_palettes_.insert(p.key);
+    }
     if(lit_.size()>=4096) {lit_.clear();again=true;}
     for(const auto& l:step.lit)lit_[{l.picture,l.palette}]={l.colours,false,{},{}};
     findHd(step);
@@ -378,7 +396,9 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
     std::unordered_map<std::uint64_t,std::uint32_t> known;
     for(std::size_t n=0;n<step.draws.size();++n) {
         const auto& d=step.draws[n];const auto& s=step.states[d.state];
-        const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|unsigned(d.kind),std::uint32_t(data.size()));
+        bool thin_mesh=false;
+        if(!s.colclamp && d.kind==Draw::Model)if(const auto m=meshes_.find(d.mesh);m!=meshes_.end())thin_mesh=m->second.thin;
+        const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|(thin_mesh?128u:0u)|unsigned(d.kind),std::uint32_t(data.size()));
         of_draw[n]=found->second;
         if(!fresh)continue;
         const auto& to=targets_[std::size_t(d.buffer)];
@@ -401,7 +421,14 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         // destination alpha test where there are no marks for it.
         bool partial=false;
         for(int k=0;k<4;++k)if(const auto m=(s.frameMask()>>(8*k))&0xFF;m && m!=0xFF)partial=true;
-        const bool wraps=!s.colclamp && s.blended();
+        bool wraps=!s.colclamp && s.blended();
+        // A colour mixed in by an alpha of at most 1 stays between the two, so nothing wraps: the card can do it. The
+        // story's stages are drawn so, some 300 pieces, and a copy of the picture for each took 9 ms at 3840 x 2160.
+        if(wraps && s.texture>=0 && (s.alpha&0xFF)==0x44 && thin_mesh && ((s.tex0>>34)&7)==1) { // The texture's times the model's.
+            const auto& use=step.textures[std::size_t(s.texture)];const unsigned psm=unsigned((s.tex0>>20)&63);
+            const auto p=use.buffer==-1?pictures_.find(use.key):pictures_.end();
+            if(p!=pictures_.end() && psm!=0x01 && psm!=0x02 && psm!=0x0A)wraps=!(p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin);
+        }
         if(d.kind!=Draw::DepthToAlpha && ((s.blended() && !blendOf(s).card) || wraps || partial || ((flags&date) && !to.screen)))flags|=feedback;
         o.region[2]=o.region[3]=1e9f;o.region[0]=o.region[1]=-1e9f;
         if(s.texture>=0) {
@@ -468,6 +495,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         cmd.set_storage_buffer(0,2,blocks_.empty()?vertices:*blocks_[0].vertices);block=0;
         cmd.set_texture(1,1,before_->get_view(),Vulkan::StockSampler::NearestClamp);
         cmd.set_texture(1,2,behind_?behind_->get_view():blank_->get_view(),Vulkan::StockSampler::NearestClamp);
+        cmd.set_texture(1,3,grain_->get_view(),Vulkan::StockSampler::LinearWrap);
     };
     bool behind=false; // `behind_` holds the depth of the models drawn so far.
     const auto begin=[&](std::int32_t to) {
