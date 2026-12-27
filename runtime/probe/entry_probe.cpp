@@ -1181,13 +1181,16 @@ int main(int argc, char** argv) {
                         using Clock = std::chrono::steady_clock;
                         const Clock::time_point t0 = Clock::now(), field_start = pacer ? pacer->deadline() - pacer->period() : t0;
                         if (new_renderer) {
+                            static unsigned unlike = 0; // As in the story: for a step or two the change, which stops everything for a moment, is not worth it.
                             const auto shot = scene_snapshots.find(flip);
                             if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
+                                unlike = 0;
                                 rest_original(true);
                                 if (player) player->shown();
                                 viewer.presentedElsewhere(low_lag::picture_size.first, low_lag::picture_size.second, flip);
                                 return true;
                             }
+                            if (new_renderer->undrawable() && ++unlike >= 30) rest_original(false); // The original's own pictures are seen now.
                         }
                         if (!shows) return false;
                         const Clock::duration period = pacer->period();
