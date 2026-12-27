@@ -175,6 +175,9 @@ void main() {
         // about two thirds on, or distant trees thin out. The texture's alpha alone: a tree that fades in has less of its own.
         const uint test=s.mode.y&255u;
         if(smaller>0.0 && (test==5u || test==6u) && ((s.mode.y>>8)&255u)>=96u && t.a<128.0 && t.a>=128.0*(1.0-0.3*smaller))t.a=128.0;
+        // A mark for what is drawn after it (the empty part of the fight display's bars) is set wherever the texture is not wholly
+        // clear. The pack's art has soft borders and stray faint texels around its shapes, which bit steps out of the bars' ends.
+        if(test==7u && s.mode.w==0xFFFFFFu && has(HD) && t.a<32.0)t.a=0.0; // (Some of the shapes are half clear all over: 64.)
         if(has(DECAL))c=vec4(t.rgb,has(TCC)?t.a:c.a);
         else if(has(HIGHLIGHT))c=vec4(min(t.rgb*c.rgb/128.0+c.a,255.0),has(TCC)?min(t.a+c.a,255.0):c.a);
         else c=min(vec4(t.rgb*c.rgb/128.0,has(TCC)?t.a*c.a/128.0:c.a),255.0);

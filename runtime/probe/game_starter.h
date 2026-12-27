@@ -1,6 +1,7 @@
 #pragma once
 #include "ee/ee_runtime.h"
 #include <cstdint>
+#include <vector>
 #include <string>
 #include <string_view>
 
@@ -29,6 +30,7 @@ struct BattleStart {
     // With both sides played: side 1 goes to the CPU (at cpu_level) when a beam struggle starts, so a scripted struggle
     // is fought against the CPU's own push (BT2_START_BATTLE_STRUGGLE_CPU=1; docs/plans/input/BEAM_STRUGGLE_PLAN.md).
     bool struggle_cpu = false;
+    std::vector<std::uint32_t> reserves; // More characters for both sides, up to four (BT2_START_BATTLE_TEAM=<c>[,<c>...]): a team fight with changing.
 };
 
 // "<character>[:<variant>],<character>[:<variant>],<stage>[,<music>]", decimal; throws on other text.

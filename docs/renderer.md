@@ -81,6 +81,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
 - **The game's last line is never seen:** the original shows the one before it twice.
 - **The outline has as much darkness as the original's** at every size (0.94 to 1.08 times; it had 1.2 to 1.4), but is finer and deeper: a line at 4K is. Its places are read between pixels, or its width jumps with the picture's size.
+- **The fight display's bars are cut to length by a mark** drawn with their own texture. The HD pack's soft borders and faint stray texels set it too and bit steps out of the bars' ends: from the pack, alpha below 32 sets none (`scene.frag`).
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
 - **No `wait_idle` in a running game:** 0.1 s and more, and the next picture is slow too. It was the still at a fight's beginning.
 - **What is kept is dropped only when a complete step comes** (`Step::fresh`), never in the middle of steps that rely on it.

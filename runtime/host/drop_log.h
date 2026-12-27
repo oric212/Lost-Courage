@@ -8,6 +8,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <mutex>
@@ -28,6 +29,8 @@ public:
         bool fight=false;        // A fight frame waited for its step within the last few fields.
         bool loading=false;      // The field read the disc, asked for a file or waited at a load.
         bool film=false;         // The video decoder decoded pictures in it.
+        bool front=false;        // The window came to the front or left it within `near_front` of the field's end.
+        std::chrono::steady_clock::time_point ended{};
     };
     // A 60 fps fight frame's in-between picture: shown; still being drawn at its deadline; ready but left out
     // because recent ones were not (the cadence stays at 30 until they keep up again); not made, because the two
@@ -44,8 +47,9 @@ public:
     }
 
     // A paced field (fields run free, as in fast forward, are not given).
-    void field(const Field& f) {
+    void field(Field f) {
         std::lock_guard hold(lock_);
+        f.ended=std::chrono::steady_clock::now();f.front=front_changed_!=decltype(front_changed_){} && f.ended-front_changed_<near_front;
         const auto c=std::size_t(context(f));
         ++fields_[c];last_field_=f.field;last_flip_=f.flip;
         if(f.late_ms<=late_ms)return;
@@ -54,6 +58,13 @@ public:
         worst_.push_back(f);
         std::sort(worst_.begin(),worst_.end(),[](const Field& a,const Field& b){return a.late_ms>b.late_ms;});
         if(worst_.size()>worst_kept)worst_.pop_back();
+    }
+    // Another window came to the front, or this one again (a screenshot tool, Alt+Tab): Windows may stop the picture for
+    // seconds then. The message can come after the late field.
+    void frontChanged() {
+        std::lock_guard hold(lock_);
+        front_changed_=std::chrono::steady_clock::now();
+        for(auto& f:worst_)f.front|=front_changed_-f.ended<near_front;
     }
     void inBetween(InBetween outcome) {std::lock_guard hold(lock_);++in_between_[std::size_t(outcome)];}
     // A picture presented: how long its GPU work took from when the presenter took it.
@@ -134,8 +145,8 @@ public:
             text+=line;
         }
         for(const auto& f:worst_) {
-            std::snprintf(line,sizeof line,"Frame drops, worst: field %llu (flip %u, %s, %llu game calls) %.1f ms late.\n",
-                          static_cast<unsigned long long>(f.field),f.flip,name(context(f)),static_cast<unsigned long long>(f.calls),f.late_ms);
+            std::snprintf(line,sizeof line,"Frame drops, worst: field %llu (flip %u, %s, %llu game calls) %.1f ms late%s.\n",
+                          static_cast<unsigned long long>(f.field),f.flip,name(context(f)),static_cast<unsigned long long>(f.calls),f.late_ms,f.front?", as the window came to the front or left it":"");
             text+=line;
         }
         return text;
@@ -152,6 +163,8 @@ private:
     std::uint64_t last_field_=0;unsigned last_flip_=0; // For where a gap was.
     std::uint64_t pictures_=0,slow_pictures_=0;double slowest_picture_ms_=0;
     std::vector<Field> worst_;
+    static constexpr std::chrono::seconds near_front{4};
+    std::chrono::steady_clock::time_point front_changed_{};
 };
 
 // The run's one log: the game's thread, the 60 fps path and the presenter feed it.

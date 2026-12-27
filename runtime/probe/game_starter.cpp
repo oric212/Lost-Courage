@@ -21,6 +21,7 @@ constexpr std::uint32_t setup_clear=0x101A10,side_control=0x101AB0,side_record=0
                         stage_choice=0x24AF50,battle_set=0x101A60;   // The setters the demo picker calls.
 constexpr std::uint32_t character_table=116,setup_flags=1240;        // In the system structure.
 constexpr std::uint32_t variants_per_character=9;
+constexpr std::uint32_t member_size=0x58; // BattleMember.
 constexpr std::uint32_t characters=130; // 0 to 129 fight; from 130 the battle load reads past the character table (sweep of 2026-10-18).
 constexpr std::uint32_t modes=64;       // Entries of the entry's mode table.
 
@@ -140,12 +141,13 @@ void startBattle(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) 
     // the story's battles set it).
     for(std::uint32_t side=0;side<2;++side) {
         const bool played=configured.players>side;
-        call(rdram,context,runtime,side_control,{side,1,played?0u:1u,0});
+        call(rdram,context,runtime,side_control,{side,1+std::uint32_t(configured.reserves.size()),played?0u:1u,0});
     }
     const std::uint32_t table=read32(rdram,system+character_table);
     for(std::uint32_t side=0;side<2;++side) {
         const std::uint32_t record=call(rdram,context,runtime,side_record,{side});
-        const std::uint32_t character=configured.character[side],values=table+character*16;
+        for(std::uint32_t member=0;member<=configured.reserves.size();++member) {
+        const std::uint32_t character=member?configured.reserves[member-1]:configured.character[side],values=table+character*16;
         // The fighter setter's stack arguments: six flags, a doubleword 0 and three of the character's values.
         const std::uint32_t frame=(stack-96)&~15u;
         std::memset(rdram+frame,0,80);
@@ -157,8 +159,9 @@ void startBattle(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) 
         // The fourth argument is the fighter's CPU level (fighter record word 2; 0 the player's, as the story sets it): the
         // demo's 2, side 1's configured one, side 0's 0 when played.
         const std::uint32_t level=configured.players>side?0u:side==1?configured.cpu_level:2u;
-        call(rdram,context,runtime,fighter_set,{record+8,character*variants_per_character+configured.variant[side],0,level,0,0,1,1});
+        call(rdram,context,runtime,fighter_set,{record+8+member*member_size,character*variants_per_character+(member?0u:configured.variant[side]),0,level,0,0,1,1});
         setRegister(context,29,stack);
+        }
     }
     const std::uint32_t stage=call(rdram,context,runtime,stage_choice,{configured.stage});
     // The settings the versus menus leave (kind 0: a battle to the end, without the demo's time limit

@@ -61,6 +61,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Widescreen: the fight display keeps its shape | `sprite.c`, `text.c`, `battle_main.c` |
 | Background blur "Light": a quarter of the game's | the palette in `depth_blur.c` |
 | Widescreen: the turning stick of the prompt stays in its star (a mirrored piece belongs to the right side, so it jumped) | `hud_center.c` |
+| Widescreen: a team's lower arrow stays beside its next fighter (turned round, not mirrored: it was put on the right) | `sprite.c` |
 | Blast lighting, soft shadows, vivid colours ([visuals.md](visuals.md)) | `look.c` |
 | The pressure ring without blocks | `warp_ring.c` |
 | Struggle buttons: Square in beam struggles and clashes | `fighter_land.c`, the prompt in `hud_center.c` |

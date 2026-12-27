@@ -1747,6 +1747,11 @@ int main(int argc, char** argv) {
                     if (start.players > 2) throw std::runtime_error("BT2_START_BATTLE_PLAYER is 1 or 2");
                 }
                 if (const char* level = std::getenv("BT2_START_BATTLE_CPU_LEVEL")) start.cpu_level = static_cast<std::uint32_t>(std::stoul(level));
+                if (const char* team = std::getenv("BT2_START_BATTLE_TEAM")) { // More fighters for both sides, to change between.
+                    std::istringstream names(team);
+                    for (std::string name; std::getline(names, name, ',');) start.reserves.push_back(static_cast<std::uint32_t>(std::stoul(name)));
+                    if (start.reserves.size() > 4 || std::ranges::any_of(start.reserves, [](std::uint32_t c) { return c >= 130; })) throw std::runtime_error("BT2_START_BATTLE_TEAM is up to four characters below 130");
+                }
                 if (const char* rule = std::getenv("BT2_START_BATTLE_TIME")) start.time_rule = static_cast<std::uint32_t>(std::stoul(rule));
                 start.struggle_cpu = std::getenv("BT2_START_BATTLE_STRUGGLE_CPU") && std::string_view(std::getenv("BT2_START_BATTLE_STRUGGLE_CPU")) == "1";
                 installBattleStarter(runtime, start);

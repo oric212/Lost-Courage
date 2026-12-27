@@ -18,6 +18,7 @@
 #include <stdexcept>
 #include <thread>
 #include <utility>
+#include "host/drop_log.h"
 #include "display_frame.h"
 #include "picture_layout.h"
 #include "window_presenter.h"
@@ -293,6 +294,7 @@ private:
         case WM_PAINT: {PAINTSTRUCT ps;HDC dc=BeginPaint(hwnd,&ps);if(self)self->paint(dc);EndPaint(hwnd,&ps);return 0;}
         case WM_ERASEBKGND: return 1;
         case WM_ACTIVATE: // Fullscreen: on top while in front, an ordinary window once another one is (frontmost).
+            drop_log.frontChanged();
             if(self && self->fullscreen_)
                 SetWindowPos(hwnd,LOWORD(w)!=WA_INACTIVE?HWND_TOPMOST:HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
             return DefWindowProcA(hwnd,message,w,l);

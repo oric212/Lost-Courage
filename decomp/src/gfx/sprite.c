@@ -33,6 +33,9 @@ s32 Hud_GetSide(s32 flags, s32 left, s32 right) {
     if (gHudIsAtMiddle) {
         return 1;
     }
+    if ((flags & SPRITE_FLIP_U) && (flags & SPRITE_FLIP_V)) {
+        flags &= ~SPRITE_FLIP_U; /* turned round, not mirrored: the lower arrow beside a team's next fighter */
+    }
     if (!(flags & (SPRITE_FLIP_U | SPRITE_CONTEXT2)) && left >= middle - HUD_CLOCK - HUD_SLACK &&
         right <= middle + HUD_CLOCK + HUD_SLACK) {
         return 1;
