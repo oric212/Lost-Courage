@@ -21,7 +21,7 @@ template<class F> void rows(int height,const F& row) {
     constexpr int threads=4;
     const auto part=[&](int n){for(int y=height*n/threads;y<height*(n+1)/threads;++y)row(y);};
     std::array<std::jthread,threads-1> others;
-    for(int n=1;n<threads;++n)others[n-1]=std::jthread([&part,n]{giveWayToTheGame();part(n);});
+    for(int n=1;n<threads;++n)others[n-1]=std::jthread([&part,n]{giveWayToTheGameIfSharing();part(n);});
     part(0);
 }
 

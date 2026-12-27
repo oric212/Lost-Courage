@@ -69,7 +69,7 @@ std::optional<EffectTextures::Picture> EffectTextures::take() {
 }
 
 void EffectTextures::run() {
-    giveWayToTheGame();
+    giveWayToTheGameIfSharing();
     std::unique_lock hold(lock_);
     for(;;) {
         changed_.wait(hold,[this]{return stop_ || !asked_.empty();});
@@ -85,8 +85,8 @@ void EffectTextures::run() {
 
 std::string EffectTextures::summary() {
     std::lock_guard hold(lock_);
-    auto t=took_;std::sort(t.begin(),t.end());char text[160]="Smooth effects: no picture enlarged";
-    if(!t.empty())std::snprintf(text,sizeof text,"Smooth effects: %zu pictures enlarged, each ready within %.0f ms (half of them %.0f)",t.size(),t.back(),t[t.size()/2]);
+    auto t=took_;std::sort(t.begin(),t.end());char text[200]="Smooth effects: no picture enlarged";
+    if(!t.empty())std::snprintf(text,sizeof text,"Smooth effects: %zu pictures enlarged, each ready within %.0f ms (half of them %.0f); %zu still waiting",t.size(),t.back(),t[t.size()/2],asked_.size());
     return text;
 }
 }
