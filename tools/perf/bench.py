@@ -27,6 +27,7 @@ SESSION = RECOMP / "work/perf/bench60-20261215-115121"
 
 # Files take their fields again; and so does the archives' unpacker (recompiled in the place of the C: decomp's file.c).
 REPLAY = {"BT2_FILES_AT_ONCE": "0", "BT2_GAME_OFF": "func_002B24C8"}
+EARLIER = 9  # Fields: the C loads a save without reading its icon files (decomp's mc.c), so the main menu comes at field 1316.
 FIGHT_PICTURES = {5300: 3384, 24098: 18000}  # Of the game's own; BT2-Recomp and this program draw the same number.
 
 which, pictures, how = (sys.argv[1:] + ["5300", ""][len(sys.argv) - 2:])[:3]
@@ -63,6 +64,9 @@ if which != "recomp":
     env.update(REPLAY)
 if which == "recompiled":
     env["BT2_GAME_OFF"] = "all"
+elif which != "recomp":
+    steps = (step.split(":", 1) for step in env["BT2_PAD_SCRIPT"].split(","))
+    env["BT2_PAD_SCRIPT"] = ",".join(f"{int(field) - EARLIER}:{buttons}" for field, buttons in steps)
 program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/LostCourage.exe"
 disc = next((RECOMP / "rom").glob("*.iso"))
 start = time.perf_counter()
