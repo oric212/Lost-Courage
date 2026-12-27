@@ -8,6 +8,7 @@
 #include "gs/gpu/hd_texture_image.h"
 #include "device.hpp"
 #include "thread_id.hpp"
+#include "host/utf8.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -22,7 +23,7 @@ struct HdTexturePack::Entry {Image image;std::filesystem::path path;std::uint64_
 namespace {
 std::uint32_t u32(const std::vector<std::uint8_t>& d,std::size_t at) {std::uint32_t v;std::memcpy(&v,d.data()+at,4);return v;}
 bool isDds(const std::filesystem::path& p) {
-    auto e=p.extension().string();std::transform(e.begin(),e.end(),e.begin(),[](unsigned char c){return char(std::tolower(c));});
+    auto e=utf8(p.extension());std::transform(e.begin(),e.end(),e.begin(),[](unsigned char c){return char(std::tolower(c));});
     return e==".dds";
 }
 // The pack's names below `root`, in path order, so the first of a duplicated name is always the same one.
@@ -92,10 +93,10 @@ std::optional<HdTexturePack::Key> HdTexturePack::key(const std::string& stem) {
 HdTexturePack::HdTexturePack(Vulkan::Device& device,const std::filesystem::path& folder,std::uint64_t budget_bytes,bool playstation_buttons)
     :device_(device),budget_(budget_bytes) {
     const auto replacements=std::filesystem::is_directory(folder/"replacements")?folder/"replacements":folder;
-    if(!std::filesystem::is_directory(replacements))throw std::runtime_error("HD textures: no pack folder at "+folder.string());
+    if(!std::filesystem::is_directory(replacements))throw std::runtime_error("HD textures: no pack folder at "+utf8(folder));
     for(const auto& file:ddsFiles(replacements))
-        if(const auto k=key(file.stem().string()))if(!index_.emplace(*k,file).second)++duplicates;
-    if(playstation_buttons)for(const auto& file:ddsFiles(folder/"Original Buttons"))if(const auto k=key(file.stem().string()))index_[*k]=file;
+        if(const auto k=key(utf8(file.stem())))if(!index_.emplace(*k,file).second)++duplicates;
+    if(playstation_buttons)for(const auto& file:ddsFiles(folder/"Original Buttons"))if(const auto k=key(utf8(file.stem())))index_[*k]=file;
     for(const auto& named:index_)if(named.first.has_palette)variants_[Key{named.first.texture,0,named.first.format,false}].push_back(&named);
     if(const char* log=std::getenv("BT2_HD_VARIANT_LOG"))choice_log_=std::fopen(log,"w");
     for(unsigned n=0;n<reader_threads;++n)readers_.emplace_back([this]{read();});

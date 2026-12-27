@@ -8,6 +8,8 @@
 prepare() makes what is missing and never changes what is there. What older versions kept in user/ and what
 ../BT2-Recomp has is copied once; the originals stay.
 """
+import os
+import re
 import shutil
 import struct
 from pathlib import Path
@@ -15,6 +17,7 @@ from pathlib import Path
 GAME = "SLUS_214.41"  # The game's program on the disc, and its size: the USA version.
 GAME_SIZE = 2675936
 SECTOR = 2048
+SAVE = "BASLUS-21441DBZT2"  # The game's save on a memory card.
 
 
 class NoDisc(Exception):
@@ -42,18 +45,39 @@ class Folders:
                 shutil.copy2(file, self.saves / file.name)
 
     def setting(self, name):
-        for line in self.settings.read_text(encoding="utf-8").splitlines():
+        for line in self.settings.read_text(encoding="utf-8", errors="replace").splitlines():
             key, equals, value = line.partition("=")
             if equals and key.strip() == name:
                 return value.strip()
         return ""
 
+    def set(self, name, value):
+        """Writes one setting into the player's file, whose other lines stay byte for byte."""
+        lines, new = self.settings.read_bytes().splitlines(keepends=True), f"{name} = {value}".encode()
+        for n, line in enumerate(lines):
+            if line.partition(b"=")[0].strip() == name.encode():
+                lines[n] = new + line[len(line.rstrip(b"\r\n")):]
+                break
+        else:
+            if lines and not lines[-1].endswith(b"\n"):
+                lines[-1] += b"\n"
+            lines.append(new + b"\n")
+        part = self.settings.with_name(self.settings.name + ".part")
+        try:
+            part.write_bytes(b"".join(lines))
+            os.replace(part, self.settings)
+        except OSError:  # Not writable: chosen again the next time, in the same way.
+            part.unlink(missing_ok=True)
+
     def card(self):
-        """The memory card's folder: the settings' one, else the first in saves/, else a new one."""
+        """The memory card's folder: the settings' one. The first time the best in saves/, else a new one, and the settings
+        name it from then on: a folder that appears later, such as the player's copy of a card, is never played on."""
         older = [self.user / "cards"] + ([self.recomp / "build/probe/Release/saves"] if self.recomp else [])
         name = self.setting("memory_card")
-        if not name:
-            name = next((p.name for place in [self.saves, older[0]] for p in entries(place) if p.is_dir()), "Card 1")
+        if not name or name in (".", "..") or re.search(r'[/\\:*?"<>|\0]', name):
+            cards = next(filter(None, (sorted(filter(is_card, entries(place)), key=likely) for place in (self.saves, older[0]))), None)
+            name = cards[0].name if cards else "Card 1"
+            self.set("memory_card", name)
         card = self.saves / name
         if not card.exists():
             source = next((place / name for place in older if (place / name).is_dir()), None)
@@ -105,6 +129,16 @@ class Folders:
 
 def entries(folder):
     return sorted(folder.iterdir()) if folder.is_dir() else []
+
+
+def is_card(folder):
+    return folder.is_dir() and not folder.name.endswith(".part")  # A copy cut short.
+
+
+def likely(card):
+    """Sorts cards: with the game's save first (also one that an import cut short had moved aside), then "Card 1", "Card 2", ..."""
+    number = re.fullmatch(r"Card (\d+)", card.name)
+    return not any((card / (SAVE + end)).is_dir() for end in ("", ".bt2-old")), not number, int(number[1]) if number else 0, card.name
 
 
 def problem(image):

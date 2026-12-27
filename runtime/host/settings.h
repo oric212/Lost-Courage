@@ -1,11 +1,14 @@
 // The player's settings: a typed record and its text form,
-// one "key = value" per line. A file with an unknown key or a value out of range is refused by name;
-// a missing key keeps its default, so older files stay readable.
+// one "key = value" per line. A missing key keeps its default, so older files stay readable; so does one whose line is
+// damaged or unknown, which is said in the run's messages: the settings never keep a player from the game.
 #pragma once
 #include "host/connection_code.h"
 #include "host/input_mapping.h"
+#include "host/utf8.h"
+#include "services/whole_file.h"
+#include <cstdio>
 #include <fstream>
-#include <optional>
+#include <functional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -66,101 +69,109 @@ struct Settings {
         for(unsigned n=0;n<16;++n)out<<"button_"<<PadScript::names[n]<<" = "<<buttonName(mapping.buttons[n])<<"\n";
         return out.str();
     }
-    static Settings parse(const std::string& text) {
+    // `damaged` is told of each line that says nothing; without it the first one throws.
+    static Settings parse(const std::string& text,const std::function<void(const std::string&)>& damaged={}) {
         Settings s;
         std::istringstream in(text);std::string line;
         while(std::getline(in,line)) {
             if(!line.empty() && line.back()=='\r')line.pop_back();
             if(line.empty())continue;
-            if(line.size()>2 && line.ends_with(" ="))line+=' '; // "key =" with nothing after it is an empty value.
-            const auto at=line.find(" = ");
-            if(at==std::string::npos)throw std::runtime_error("Settings line is not \"key = value\": "+line);
-            const std::string key=line.substr(0,at),value=line.substr(at+3);
-            const auto number=[&](unsigned low,unsigned high) {
-                if(value.empty() || value.size()>5 || value.find_first_not_of("0123456789")!=std::string::npos)throw std::runtime_error("Setting "+key+" is not a number: "+value);
-                const unsigned v=unsigned(std::stoul(value));
-                if(v<low || v>high)throw std::runtime_error("Setting "+key+" is out of range: "+value);
-                return v;
-            };
-            const auto button=[&](bool none_allowed) {
-                for(unsigned b=0;b<GamepadState::Count;++b)if(value==GamepadState::names[b])return b;
-                if(none_allowed && value=="none")return unsigned(GamepadState::Count);
-                throw std::runtime_error("Setting "+key+" names no gamepad button: "+value);
-            };
-            if(key=="disc")s.disc=value;
-            // Keys of older files (folders chosen in a dialog, cards taken off the list, the menu's buttons, and what is always on now: low input lag, fast loading, ...): no longer used.
-            else if(key=="disc_folder" || key=="card_folder" || key=="hidden_card" || key=="overlay_start_select" || key=="low_input_lag"
-                    || key=="integer_scaling" || key=="hud_4_3" || key=="hd_outline" || key=="edge_smoothing" || key=="fast_loading") {}
-            else if(key=="stick_sensitivity")s.mapping.stick_sensitivity=number(50,200);
-            else if(key=="fullscreen")s.fullscreen=number(0,1);
-            else if(key=="window_scale")s.window_scale=number(1,max_window_scale);
-            else if(key=="show_frame_rate")s.show_frame_rate=number(0,1);
-            else if(key=="variable_refresh")s.variable_refresh=number(0,1);
-            else if(key=="master_volume")s.master_volume=number(0,100);
-            else if(key=="music_volume")s.music_volume=number(0,100);
-            else if(key=="voice_volume")s.voice_volume=number(0,100);
-            else if(key=="effects_volume")s.effects_volume=number(0,100);
-            else if(key=="hd_textures")s.hd_textures=number(0,1);
-            else if(key=="widescreen")s.widescreen=number(0,1);
-            else if(key=="light_blur" || key=="light_depth_of_field")s.light_blur=number(0,1);
-            else if(key=="energy_light")s.energy_light=number(0,1);
-            else if(key=="contact_shadows")s.contact_shadows=number(0,1);
-            else if(key=="rich_colours")s.rich_colours=number(0,1);
-            else if(key=="smooth_effects")s.smooth_effects=number(0,1);
-            else if(key=="sixty_fps")s.sixty_fps=number(0,1);
-            else if(key=="new_renderer")s.new_renderer=number(0,1);
-            else if(key=="new_renderer_rate") {
-                s.new_renderer_rate=number(0,480);
-                if(s.new_renderer_rate && s.new_renderer_rate<60)throw std::runtime_error("Setting new_renderer_rate is not 0 or 60 to 480: "+value);
-            }
-            else if(key=="playstation_buttons")s.playstation_buttons=number(0,1);
-            else if(key=="super_sampling") {
-                s.super_sampling=number(1,32);
-                if(s.super_sampling&(s.super_sampling-1))throw std::runtime_error("Setting super_sampling is not 1, 2, 4, 8, 16 or 32: "+value);
-            }
-            else if(key=="fast_forward_key")s.fast_forward_key=number(0,255);
-            else if(key=="fast_forward_button")s.fast_forward_button=button(true);
-            else if(key=="fast_forward_toggle")s.fast_forward_toggle=number(0,1);
-            else if(key=="quick_start")s.quick_start=number(0,1);
-            else if(key=="struggle_buttons")s.struggle_buttons=number(0,1);
-            else if(key=="second_controller")s.second_controller=number(0,1);
-            else if(key=="online_port")s.online_port=number(1,65535);
-            else if(key=="online_delay")s.online_delay=number(0,8);
-            else if(key=="online_upnp")s.online_upnp=number(0,1);
-            else if(key=="online_address") {
-                if(value.size()>253 || value.find_first_not_of(online_address_characters)!=std::string::npos)throw std::runtime_error("Setting online_address is not an address: "+value);
-                s.online_address=value;
-            }
-            else if(key=="memory_card") {
-                // One folder name. A full path (a card elsewhere, from an older file) is dropped; tools/run.py
-                // then uses a card of user/cards.
-                const bool full=(value.size()>2 && value[1]==':' && (value[2]=='\\' || value[2]=='/')) || value.starts_with("\\\\");
-                if(full)continue;
-                if(value.find_first_of("/\\:*?\"<>|")!=std::string::npos || value==".." || value==".")throw std::runtime_error("Setting memory_card is not a folder name: "+value);
-                s.memory_card=value;
-            }
-            else {
-                const bool is_key=key.starts_with("key_"),is_button=key.starts_with("button_");
-                unsigned index=16;
-                if(is_key || is_button)for(unsigned n=0;n<16;++n)if(key.substr(is_key?4:7)==PadScript::names[n])index=n;
-                if(index==16)throw std::runtime_error("Unknown setting: "+key);
-                if(is_key)s.mapping.keys[index]=std::uint8_t(number(0,255));
-                else s.mapping.buttons[index]=GamepadState::Button(button(false));
-            }
+            try {s.take(line);} catch(const std::exception& e) {if(!damaged)throw;damaged(e.what());}
         }
         return s;
     }
-    // The settings in `path`, or nothing when the file does not exist.
-    static std::optional<Settings> load(const std::string& path) {
-        std::ifstream in(path,std::ios::binary);
-        if(!in)return std::nullopt;
-        std::ostringstream all;all<<in.rdbuf();
-        return parse(all.str());
+    // One line of the file.
+    void take(std::string line) {
+        auto& s=*this;
+        if(line.size()>2 && line.ends_with(" ="))line+=' '; // "key =" with nothing after it is an empty value.
+        const auto at=line.find(" = ");
+        if(at==std::string::npos)throw std::runtime_error("Settings line is not \"key = value\": "+line);
+        const std::string key=line.substr(0,at),value=line.substr(at+3);
+        const auto number=[&](unsigned low,unsigned high) {
+            if(value.empty() || value.size()>5 || value.find_first_not_of("0123456789")!=std::string::npos)throw std::runtime_error("Setting "+key+" is not a number: "+value);
+            const unsigned v=unsigned(std::stoul(value));
+            if(v<low || v>high)throw std::runtime_error("Setting "+key+" is out of range: "+value);
+            return v;
+        };
+        const auto button=[&](bool none_allowed) {
+            for(unsigned b=0;b<GamepadState::Count;++b)if(value==GamepadState::names[b])return b;
+            if(none_allowed && value=="none")return unsigned(GamepadState::Count);
+            throw std::runtime_error("Setting "+key+" names no gamepad button: "+value);
+        };
+        if(key=="disc")s.disc=value;
+        // Keys of older files (folders chosen in a dialog, cards taken off the list, the menu's buttons, and what is always on now: low input lag, fast loading, ...): no longer used.
+        else if(key=="disc_folder" || key=="card_folder" || key=="hidden_card" || key=="overlay_start_select" || key=="low_input_lag"
+                || key=="integer_scaling" || key=="hud_4_3" || key=="hd_outline" || key=="edge_smoothing" || key=="fast_loading") {}
+        else if(key=="stick_sensitivity")s.mapping.stick_sensitivity=number(50,200);
+        else if(key=="fullscreen")s.fullscreen=number(0,1);
+        else if(key=="window_scale")s.window_scale=number(1,max_window_scale);
+        else if(key=="show_frame_rate")s.show_frame_rate=number(0,1);
+        else if(key=="variable_refresh")s.variable_refresh=number(0,1);
+        else if(key=="master_volume")s.master_volume=number(0,100);
+        else if(key=="music_volume")s.music_volume=number(0,100);
+        else if(key=="voice_volume")s.voice_volume=number(0,100);
+        else if(key=="effects_volume")s.effects_volume=number(0,100);
+        else if(key=="hd_textures")s.hd_textures=number(0,1);
+        else if(key=="widescreen")s.widescreen=number(0,1);
+        else if(key=="light_blur" || key=="light_depth_of_field")s.light_blur=number(0,1);
+        else if(key=="energy_light")s.energy_light=number(0,1);
+        else if(key=="contact_shadows")s.contact_shadows=number(0,1);
+        else if(key=="rich_colours")s.rich_colours=number(0,1);
+        else if(key=="smooth_effects")s.smooth_effects=number(0,1);
+        else if(key=="sixty_fps")s.sixty_fps=number(0,1);
+        else if(key=="new_renderer")s.new_renderer=number(0,1);
+        else if(key=="new_renderer_rate") {
+            const auto rate=number(0,480);
+            if(rate && rate<60)throw std::runtime_error("Setting new_renderer_rate is not 0 or 60 to 480: "+value);
+            s.new_renderer_rate=rate;
+        }
+        else if(key=="playstation_buttons")s.playstation_buttons=number(0,1);
+        else if(key=="super_sampling") {
+            const auto samples=number(1,32);
+            if(samples&(samples-1))throw std::runtime_error("Setting super_sampling is not 1, 2, 4, 8, 16 or 32: "+value);
+            s.super_sampling=samples;
+        }
+        else if(key=="fast_forward_key")s.fast_forward_key=number(0,255);
+        else if(key=="fast_forward_button")s.fast_forward_button=button(true);
+        else if(key=="fast_forward_toggle")s.fast_forward_toggle=number(0,1);
+        else if(key=="quick_start")s.quick_start=number(0,1);
+        else if(key=="struggle_buttons")s.struggle_buttons=number(0,1);
+        else if(key=="second_controller")s.second_controller=number(0,1);
+        else if(key=="online_port")s.online_port=number(1,65535);
+        else if(key=="online_delay")s.online_delay=number(0,8);
+        else if(key=="online_upnp")s.online_upnp=number(0,1);
+        else if(key=="online_address") {
+            if(value.size()>253 || value.find_first_not_of(online_address_characters)!=std::string::npos)throw std::runtime_error("Setting online_address is not an address: "+value);
+            s.online_address=value;
+        }
+        else if(key=="memory_card") {
+            // One folder name. A full path (a card elsewhere, from an older file) is dropped; tools/run.py
+            // then uses a card of user/cards.
+            const bool full=(value.size()>2 && value[1]==':' && (value[2]=='\\' || value[2]=='/')) || value.starts_with("\\\\");
+            if(full)return;
+            if(value.find_first_of("/\\:*?\"<>|")!=std::string::npos || value==".." || value==".")throw std::runtime_error("Setting memory_card is not a folder name: "+value);
+            s.memory_card=value;
+        }
+        else {
+            const bool is_key=key.starts_with("key_"),is_button=key.starts_with("button_");
+            unsigned index=16;
+            if(is_key || is_button)for(unsigned n=0;n<16;++n)if(key.substr(is_key?4:7)==PadScript::names[n])index=n;
+            if(index==16)throw std::runtime_error("Unknown setting: "+key);
+            if(is_key)s.mapping.keys[index]=std::uint8_t(number(0,255));
+            else s.mapping.buttons[index]=GamepadState::Button(button(false));
+        }
     }
-    void save(const std::string& path) const {
-        std::ofstream out(path,std::ios::binary);
-        out<<text();
-        if(!out)throw std::runtime_error("Cannot write the settings to "+path);
+    // The settings in `path`; the usual ones when it cannot be read.
+    static Settings load(const std::filesystem::path& path) {
+        std::ifstream in(path,std::ios::binary);
+        if(!in)std::fprintf(stderr,"Settings: %s cannot be read; the usual ones are used\n",utf8(path).c_str());
+        std::ostringstream all;if(in)all<<in.rdbuf();
+        return parse(all.str(),[](const std::string& why){std::fprintf(stderr,"Settings: a line is left out. %.200s\n",why.c_str());});
+    }
+    // Empty when they are saved, else why not; the file is then as it was.
+    std::string save(const std::filesystem::path& path) const {
+        const auto all=text();
+        return whole_file::write(path,{reinterpret_cast<const std::uint8_t*>(all.data()),all.size()});
     }
     static std::string buttonName(unsigned button) {return button<GamepadState::Count?std::string(GamepadState::names[button]):"none";}
 };

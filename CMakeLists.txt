@@ -98,6 +98,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/services/sif_rpc.cpp
     runtime/services/sif_system.cpp
     runtime/services/sound_service.cpp
+    runtime/services/whole_file.cpp
     runtime/vu/gs_packet_blend.cpp
     runtime/vu/vif1.cpp
     runtime/vu/vif1_blend.cpp
@@ -196,6 +197,11 @@ add_executable(bt2-scene-check EXCLUDE_FROM_ALL runtime/scene/scene_check.cpp)
 bt2_target(bt2-scene-check)
 target_link_libraries(bt2-scene-check PRIVATE bt2-gpu bt2-runtime parallel-gs)
 
+# Checks of saves and settings (its first lines say how); not part of the program.
+add_executable(bt2-save-tests EXCLUDE_FROM_ALL runtime/host/save_tests.cpp runtime/host/save_files.cpp)
+bt2_target(bt2-save-tests)
+target_link_libraries(bt2-save-tests PRIVATE bt2-runtime)
+
 # The program.
 set(BT2_PROGRAM_SOURCES
     runtime/gs/gpu/in_between_frames.cpp
@@ -225,7 +231,7 @@ set(BT2_PROGRAM_SOURCES
     runtime/probe/sofdec_diff.cpp
     runtime/probe/startup_bindings.cpp)
 if(MSVC)
-    list(APPEND BT2_PROGRAM_SOURCES runtime/host/lost_courage.rc runtime/host/upnp_port.cpp)
+    list(APPEND BT2_PROGRAM_SOURCES runtime/host/lost_courage.rc runtime/host/lost_courage.manifest runtime/host/upnp_port.cpp)
 else()
     list(APPEND BT2_PROGRAM_SOURCES runtime/linux/upnp_port.cpp)
 endif()
