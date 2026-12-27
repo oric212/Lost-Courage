@@ -861,8 +861,8 @@ int main(int argc, char** argv) {
                 std::cerr << "60 fps battles: in-between pictures on" << (in_between->replay_only ? " (replay check)" : "") << std::endl;
             };
             // BT2_SCENE=1: fights drawn by the new renderer (scene/scene_live.h), BT2_SCENE_RATE pictures a second (default 120), in
-            // place of the 60 fps pictures. Its lists come with run-ahead. BT2_SCENE_SIZE=<w>x<h>: the pictures' size without a
-            // window; BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
+            // place of the 60 fps pictures. Its lists come with run-ahead. BT2_SCENE_SIZE=<w>x<h>[;<flip>:<w>x<h>...]: the pictures'
+            // size without a window (from that flip on another, as a window's changes); BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
             static std::unique_ptr<scene::Live> new_renderer;
             static std::map<unsigned, std::string> scene_snapshots;
             // While the new renderer's pictures are shown the original's, which nobody sees, are drawn with one sample a pixel:
@@ -884,9 +884,13 @@ int main(int argc, char** argv) {
                 double pictures = 120;
                 if (rate && std::string_view(rate) == "screen") pictures = viewer_mode ? std::clamp(viewer.refreshRate(), 60.0, 480.0) : 60;
                 else if (rate) pictures = std::stod(rate);
-                new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [viewer_mode] {
+                new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [&runtime, viewer_mode] {
                     unsigned width = 1920, height = 1080;
-                    if (const char* size = std::getenv("BT2_SCENE_SIZE")) std::sscanf(size, "%ux%u", &width, &height);
+                    if (const char* size = std::getenv("BT2_SCENE_SIZE")) {
+                        std::sscanf(size, "%ux%u", &width, &height);
+                        unsigned flip = 0, w = 0, h = 0;
+                        while ((size = std::strchr(size, ';'))) if (std::sscanf(++size, "%u:%ux%u", &flip, &w, &h) == 3 && runtime.gs_display_flips >= flip) {width = w;height = h;}
+                    }
                     else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
                     return std::pair(width, height);
                 }, pictures);

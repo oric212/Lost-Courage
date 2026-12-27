@@ -51,6 +51,7 @@ struct Live::State {
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
     bool in_step=false,has_list=false;
+    static constexpr unsigned least_size=16;std::pair<unsigned,unsigned> last_size{1280,896}; // A window made smaller than this shows nothing (minimised, it is 1 x 1).
     // The reading thread's.
     Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;std::vector<std::uint32_t> before; // A step's lists, those of the step before; the newest with the older values.
     // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
@@ -215,7 +216,7 @@ struct Live::State {
             if(stop || failed)return false;
             p=std::move(pictures.front());pictures.pop_front();
         }
-        if(p.shown && smaller) {p.width=unsigned(p.width*drawing_sizes[smaller])&~1u;p.height=unsigned(p.height*drawing_sizes[smaller])&~1u;++at_lower;}
+        if(p.shown && smaller) {p.width=std::max(unsigned(p.width*drawing_sizes[smaller])&~1u,2u);p.height=std::max(unsigned(p.height*drawing_sizes[smaller])&~1u,2u);++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
         locked([&]{renderer->pack=std::move(p.pack);renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
@@ -363,8 +364,12 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     auto& s=*state_;
     if(!s.in_step)return false;
     s.in_step=false;
-    State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();w.between=between;
-    const bool ours=w.shown;
+    State::Work w{State::Work::Finish};w.field_start=field_start;w.path=path;w.between=between;
+    // A window too small to see is drawn for at the size it had, and shown nothing: the step's own picture alone, for what the next ones take from it.
+    const auto size=s.size();const bool seen=size.first>=State::least_size && size.second>=State::least_size;
+    if(seen)s.last_size=size;
+    const bool ours=shown && s.usable;
+    w.size=s.last_size;w.shown=ours && seen;
     s.push(std::move(w));
     return ours;
 }

@@ -311,6 +311,7 @@ void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw
 }
 
 void Renderer::resize(unsigned width,unsigned height) {
+    width=std::max(width,1u);height=std::max(height,1u);
     if(width==width_ && height==height_)return;
     width_=width;height_=height;former_=std::move(targets_);targets_.clear();kept_.clear();picture_=nullptr;
     auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
@@ -329,7 +330,7 @@ Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buff
     // The first draw into it, or it grew: what was in it is gone, as nothing reads it before it is drawn again.
     t.texels_x=texels_x;t.texels_y=texels_y;
     t.sx=buffer.reduced?1.0f:float(width_)/game_width;t.sy=buffer.reduced?1.0f:float(height_)/game_height;
-    t.width=unsigned(std::lround(float(texels_x)*t.sx));t.height=unsigned(std::lround(float(texels_y)*t.sy));
+    t.width=std::max(unsigned(std::lround(float(texels_x)*t.sx)),1u);t.height=std::max(unsigned(std::lround(float(texels_y)*t.sy)),1u);
     t.screen=t.width==width_ && t.height==height_;
     auto info=Vulkan::ImageCreateInfo::render_target(t.width,t.height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
