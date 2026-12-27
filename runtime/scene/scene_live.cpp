@@ -24,9 +24,10 @@ namespace scene {
 namespace {
 constexpr unsigned draw_thread_index=1; // The device's command pools: the in-between renderer's, which is not made beside this one.
 double ms(std::chrono::steady_clock::duration d) {return std::chrono::duration<double,std::milli>(d).count();}
-struct Times { // Milliseconds of the last pictures or steps, for the summary.
-    std::vector<float> all;
-    void add(double v) {all.push_back(float(v));}
+struct Times { // Milliseconds of the last pictures or steps (some minutes of them), for the summary.
+    static constexpr std::size_t most=16384;
+    std::vector<float> all;std::size_t next=0;
+    void add(double v) {if(all.size()<most)all.push_back(float(v));else all[next++%most]=float(v);}
     std::string text() {
         if(all.empty())return "-";
         std::sort(all.begin(),all.end());char t[64];

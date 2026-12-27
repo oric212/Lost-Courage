@@ -14,6 +14,7 @@ namespace scene {
 
 class Reader {
 public:
+    Reader() {names_.count_drawn=false;} // Only the original's names keep the naming log.
     // GS data that does not come with a list (loads, on the other paths): registers and memory are followed.
     void gif(std::span<const std::uint8_t> data);
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
@@ -74,6 +75,7 @@ private:
     std::array<Quad,most_constants> model_constants_{},model_constants_before_{}; // The unit's first values as the model's program started.
     std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
     std::vector<Buffer> buffers_; // Kept from step to step: a step reads the one before.
+    std::vector<unsigned> buffer_step_;unsigned steps_=0,buffers_made_=0; // By buffer: the last step that drew into it.
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
     std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_,lit_;
 };

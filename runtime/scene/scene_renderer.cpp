@@ -349,9 +349,12 @@ void Renderer::resize(unsigned width,unsigned height) {
 Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index) {
     if(targets_.size()<=index)targets_.resize(index+1);
     auto& t=targets_[index];
+    if(t.number!=buffer.number) {if(picture_==t.image.get())picture_=nullptr;t={};t.number=buffer.number;}
+    if(!t.number)return t;
     const unsigned texels_x=buffer.width*64,texels_y=std::max(buffer.rows,1u);
     if(t.image && t.texels_x==texels_x && t.texels_y>=texels_y)return t;
     // The first draw into it, or it grew: what was in it is gone, as nothing reads it before it is drawn again.
+    if(picture_==t.image.get())picture_=nullptr;
     t.texels_x=texels_x;t.texels_y=texels_y;
     t.sx=buffer.reduced?1.0f:float(width_)/game_width;t.sy=buffer.reduced?1.0f:float(height_)/game_height;
     t.width=std::max(unsigned(std::lround(float(texels_x)*t.sx)),1u);t.height=std::max(unsigned(std::lround(float(texels_y)*t.sy)),1u);
@@ -361,7 +364,7 @@ Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buff
     t.image=makeImage(device_,info);
     cmd.clear_image(*t.image,{});settle(cmd);
     if(index<former_.size()) if(auto& f=former_[index];f.image) { // The size changed in a fight: what goes from step to step (the bloom's trail) stays.
-        if(f.texels_x==t.texels_x && f.texels_y==t.texels_y) {
+        if(f.number==t.number && f.texels_x==t.texels_x && f.texels_y==t.texels_y) {
             cmd.blit_image(*t.image,*f.image,{0,0,0},{int(t.width),int(t.height),1},{0,0,0},{int(f.width),int(f.height),1},0,0,0,0,1,VK_FILTER_NEAREST);settle(cmd);
         }
         f.image.reset();
@@ -382,7 +385,7 @@ const Vulkan::Buffer& Renderer::upload(Vulkan::CommandBuffer& cmd,Vulkan::Buffer
 void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t,bool last) {
     counts={};
     cmd.barrier(drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT|drawing,VK_ACCESS_2_MEMORY_WRITE_BIT|VK_ACCESS_2_MEMORY_READ_BIT);
-    for(std::size_t k=0;k<step.buffers.size();++k)target(cmd,step.buffers[k],k);
+    for(std::size_t k=0;k<step.buffers.size();++k) {target(cmd,step.buffers[k],k);if(!step.buffers[k].number && k<kept_.size())kept_[k].reset();}
     if(t>=1 || (last && step.constants_before.empty())) {drawAll(cmd,step,step.constants,step.vertices);return;}
     const bool moving=!step.constants_before.empty();
     // Buffers read before they are drawn into, and then drawn into.

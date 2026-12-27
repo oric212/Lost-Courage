@@ -57,6 +57,7 @@ struct Buffer {
     bool reduced=false;
     unsigned rows=0;                  // The highest row drawn, plus one.
     bool models=false;                // Models are drawn into it (the screen's, a shadow map).
+    unsigned number=0;                // Tells it from the one that had its place in Step::buffers before; 0: the place is empty.
 };
 
 struct Vertex {float x,y;std::uint32_t z,rgba;float s,t,q,fog;}; // x and y in GS pixels, the offset taken off.
