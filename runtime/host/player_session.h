@@ -37,7 +37,7 @@ public:
 
     PlayerSession(std::string path,ViewerWindow& window,HostInput& input,AudioMixer& mixer,FramePacer* pacer)
         :path_(std::move(path)),window_(window),input_(input),mixer_(mixer),pacer_(pacer) {
-        if(auto loaded=Settings::load(path_))settings=*loaded;else throw std::runtime_error("No settings file at "+path_);
+        settings=Settings::load(path_);
         apply();
         // BT2_SETTINGS_TEST=<field>:<key>=<value>[;<key>=<value>...][,<field>:...]: at that field these settings change as
         // the menu would change them (the file is left alone), to test each switch in a running game.
@@ -263,7 +263,7 @@ private:
     void changedNow() {apply();changed_=true;}
     OverlayResult menu(OverlayTest* test) {
         return runOverlay(settings,path_,window_,input_,picture_,[this]{changedNow();},
-                          []{return std::optional(std::filesystem::path(live_settings::pack()).filename().string());},
+                          []{return std::optional(utf8(std::filesystem::path(live_settings::pack()).filename()));},
                           {card_folder,card_folder.parent_path()},test);
     }
     void apply() {

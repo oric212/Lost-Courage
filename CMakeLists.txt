@@ -196,6 +196,11 @@ add_executable(bt2-scene-check EXCLUDE_FROM_ALL runtime/scene/scene_check.cpp)
 bt2_target(bt2-scene-check)
 target_link_libraries(bt2-scene-check PRIVATE bt2-gpu bt2-runtime parallel-gs)
 
+# Checks of saves and settings (its first lines say how); not part of the program.
+add_executable(bt2-save-tests EXCLUDE_FROM_ALL runtime/host/save_tests.cpp runtime/host/save_files.cpp)
+bt2_target(bt2-save-tests)
+target_link_libraries(bt2-save-tests PRIVATE bt2-runtime)
+
 # The program.
 set(BT2_PROGRAM_SOURCES
     runtime/gs/gpu/in_between_frames.cpp

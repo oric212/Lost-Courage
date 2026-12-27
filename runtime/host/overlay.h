@@ -4,6 +4,7 @@
 #include "host/menu_host.h"
 #include "host/save_screens.h"
 #include "host/stall_watchdog.h"
+#include <utility>
 #include <vector>
 
 enum class OverlayResult {Resume,Title,EndOnline,Quit};
@@ -51,7 +52,17 @@ inline OverlayResult runOverlay(Settings& settings,const std::string& settings_p
     MenuHost host(window,input);
     if(test) {host.close_after_ms=test->close_after_ms;host.test_keys=test->keys;}
     OverlayResult result=OverlayResult::Resume;
-    const std::function<void()> changed=[&] {settings.save(settings_path);applied();};
+    bool told=false; // Once for each time the menu is open.
+    const std::function<void()> changed=[&] {
+        const auto wrong=settings.save(settings_path);
+        applied();
+        if(wrong.empty())return;
+        std::fprintf(stderr,"Settings not saved. %s\n",wrong.c_str());
+        if(std::exchange(told,true))return;
+        host.later([&host,wrong,settings_path] {
+            save_screens::message(host,"Settings not saved","What you change counts until you close the game. "+wrong+" The file: "+save_screens::whole(settings_path));
+        });
+    };
     const auto confirmed=[&](const char* title,OverlayResult chosen) {
         MenuScreen screen;screen.title=title;
         screen.entries.push_back(menuAction("No, go back",[&host]{host.menu.close();}));
