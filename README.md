@@ -38,7 +38,7 @@ PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves 
 ## What's better than on the PS2
 
 - **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. "Native resolution" in the settings, still being tried, draws the whole game at your screen's own resolution, fights and story at 90, 120 or its own rate.
+- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. "Native resolution" in the settings, still being tried, draws the whole game at your screen's own resolution, fights and story at 90, 120 or its own rate. With it come "Anime shading", "Edge light" and "Smooth effects", each off at first.
 - **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
 - **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
 - **Kinder to your thumbs:** win beam struggles by mashing a button instead of spinning the sticks.
@@ -114,7 +114,7 @@ The first start makes them, next to this file:
 | :-- | :-- |
 | `data` | Your `.iso`, under any name: the game finds the right one by itself |
 | `data/textures` | HD texture packs, each in its own folder |
-| `saves` | Your memory cards, exported saves and backups. Copy this folder to keep them safe |
+| `saves` | Your memory cards, exported saves and backups. Copy this folder to keep them safe. To go back one save, close the game, delete `BASLUS-21441DBZT2` inside the folder of that name and take `.bt2-bak` off the file beside it |
 | `user` | Your settings, and the messages of the last run |
 
 ## Tips
@@ -140,8 +140,7 @@ There is no menu for it yet. Both players need the same build, and set `BT2_NET`
 
 ## For developers
 
-The C runs with the PS2's memory layout, side by side with the parts that stay recompiled: the libraries of Sony and CRI, and 14
-functions that drive the PS2's hardware. The full story is in [docs/plan.md](docs/plan.md); where each file comes from is in
+The C runs with the PS2's memory layout, side by side with the parts that stay recompiled: the libraries of Sony and CRI. The full story is in [docs/plan.md](docs/plan.md); where each file comes from is in
 [NOTICE.md](NOTICE.md).
 
 The game's C in `decomp/` still rebuilds both PS2 executables byte for byte, and all 7,541 functions of the game's own code match. The

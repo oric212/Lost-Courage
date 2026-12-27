@@ -1,6 +1,6 @@
 # Better graphics: what BT3's PC version teaches
 
-Asked for by the user, 2026-12-26: graphics, textures, effects, text and menus. **Steps 1 and 6 are built** (2026-12-26); the others are proposed.
+Asked for by the user, 2026-12-26: graphics, textures, effects, text and menus. **Steps 1 and 6 are built** (2026-12-26), 2 to 4 with the new renderer (2026-12-27); 5 is proposed.
 Studied: [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) 0.1.39.6, its newest release, by reading its code and notes. Compared side by side on 2026-12-26: Super Saiyan Goku on the Rocky Area in both, BT3 as the user has it (8x, texture pack, Modern look off), ours at 16x with the pack, widescreen and the edge filter. Different moments of different fights, one stage.
 
 - **Edges are the clearest difference of the port itself.** Ours show small stair steps on hair and clothes at a 4K screen's size, also with the edge filter; BT3's are smooth. On a 3,840 x 2,160 screen BT3 draws 1.07 x 1.66 samples a screen pixel, ours 0.53 x 0.83 (step 6).
@@ -15,10 +15,10 @@ It does not upscale a finished picture, and no AI is involved. It draws the game
 | --- | --- | --- |
 | Resolution | 1x to 8x each way (2x unless changed), no edge smoothing | 4x each way at 16x super-sampling, 8x across at 32x, with edge smoothing |
 | Outline, glow, blur | own shaders | own passes: bloom, outline, glow, blur layers |
-| HD textures | PCSX2 packs; in 3D the smaller copies are used in the distance | PCSX2 packs, also fitted to the fighters' light; the smaller copies are **not** used |
+| HD textures | PCSX2 packs; in 3D the smaller copies are used in the distance | PCSX2 packs, also fitted to the fighters' light; the smaller copies are used by the new renderer |
 | Textures without an HD version | filtered 2D art, not enlarged | five story portraits enlarged in the last session; the rest as on the PS2 |
 | Colours, contact shadows, light from energy | **yes** (Modern look) | three settings, off (step 1) |
-| Fighters: anime shading, light along the edges | **yes** (Modern look) | **no** |
+| Fighters: anime shading, light along the edges | **yes** (Modern look) | two settings, off (step 2) |
 | Text and menus | can be drawn again from a font | the pack's art; without a pack as on the PS2 |
 
 **The weak spot in resolution is the width.** The game's picture is 512 pixels wide, so 16x gives 2,048 real columns for the 3,840 of a 4K screen in widescreen. The 1,792 lines nearly fill its 2,160.
@@ -30,9 +30,9 @@ Each step is a setting, off until the user has chosen it from pictures of the sa
 | Step | What you see | Work | Risk |
 | --- | --- | --- | --- |
 | 1. Light, shadows, colours | richer colours, soft contact shadows, ki lighting up the ground | **built** | |
-| 2. Fighters | clean two-tone shading, a thin light along the edges | medium | medium |
-| 3. Effects' textures | smoother beams, ki blasts, explosions | medium | medium |
-| 4. HD textures in the distance | calmer ground and walls | small to medium | low |
+| 2. Fighters | clean two-tone shading, a thin light along the edges | **built** | |
+| 3. Effects' textures | rings without steps, slightly smoother beams and lightning | **built** | |
+| 4. HD textures in the distance | calmer ground and walls | **built** | |
 | 5. Text and menus | sharp without a pack too | medium | low |
 | 6. Full 4K width | finer edges everywhere | **built**, too slow for the user's settings | |
 
@@ -45,26 +45,22 @@ Three settings: "Blast lighting", "Soft shadows", "Vivid colours" (`BT2_ENERGY_L
 - **Contact shadows fall on the ground and the stage only.** On fighters they made black, blocky spots in every fold (seen by the user). A fighter is known by his material's number: the top byte of the depth's words, laid out as a picture of colours, not as depth.
 - **Cost:** 0.1 to 0.2 ms of the graphics card a game step at 16x.
 
-### 2. Fighters
+### 2. Fighters (built)
 
-- **Shading:** the game lays a strip of 256 shades over each fighter. BT3 redraws that strip with a short, soft step and cooler shadows. Here `CharaDraw_PaintShade` mixes it, together with fog, flashes and Kaio-ken; the step must come after those.
-- **Light along the edges:** the same triangles once more, bright where they turn away from the camera. It needs the normals in the vector unit's program. Try it on one fighter first, because it adds drawing work to every fighter.
+Two settings of the new renderer, "Anime shading" and "Edge light" (`BT2_FIGHTER_SHADING`, `BT2_FIGHTER_EDGE_LIGHT`), in `scene/shaders/scene.frag`. Not in the C: a changed strip would keep the straight edges in each triangle and change the original renderer too.
 
-*Kept when* transformations, Kaio-ken, flashes and fog still look right.
+- **Shading:** the value on the game's strip of shades is worked out for each pixel, and the strip's own colours make two tones with a short, soft step: the lit one with a share of the next band, and the game's main shadow, slightly cooler. The strip is taken away after the fighter's own colours, which hold fog, flashes and Kaio-ken already.
+- **Hair, Super Saiyan Goku's suit and metal keep the game's own bands:** two tones made the hair flat and the suit brown, which the user turned down (2026-12-27). The rule is the strip's: one that gets dark on its far half only, or is no row of bands.
+- **Edge light:** where the surface turns from the eye, in its own colour, stronger on the light's side.
+- **Seen** in about 15 fighters: transformations, Kaio-ken, flashes, under water, metal, a dark stage, a Great Ape, scenes and a menu. Not every fighter was looked at.
 
-### 3. Effects' textures
+### 3. Effects' textures (built)
 
-The pack has none for ki blasts, glows, explosions and lightning. BT2-Recomp has a [plan for this](../../BT2-Recomp/docs/plans/graphics/TEXTURE_UPSCALING_PLAN.md) that was never built; most parts it needs exist by now.
+"Smooth effects" (`BT2_SMOOTH_EFFECTS`), a setting of the new renderer: `scene/effect_textures.*` enlarges the lights' textures without an HD version four times, on a thread of its own; until one is ready the game's is drawn. The gain is clear on rings, small on lightning and beams, hardly any on ki blasts and explosions. The sea of stage 5 and textures with more than eight palettes stay as they are. New detail would need textures enlarged with an AI tool, a download to ask for first.
 
-1. List what fights draw without an HD version.
-2. Enlarge those four times in two ways: `picture_sharpener` (for lines) and a smooth filter (for glows). The user chooses from pictures.
-3. Do it while loading, on the loader's thread, as for the portraits. The pack's files always come first.
+### 4. HD textures in the distance (built)
 
-This gives smooth shapes, not new detail. For new detail, the textures can be enlarged once with an AI tool and used as a pack; that tool would be a download to ask for first.
-
-### 4. HD textures in the distance
-
-The pack's files hold smaller copies for the distance, but only the full size is ever read, so far ground can shimmer. Choose the copy by distance and blend between two, for 3D only. In menus it would mix neighbouring pictures.
+The new renderer reads the pack's smaller copies, and makes some for the game's own textures. Fighters without an HD version had none, so thin lines broke into dots far away; the shader averages there now.
 
 ### 5. Text and menus
 
@@ -97,5 +93,6 @@ So 16x is the highest in the menu (the user, 2026-12-26). 32x only by hand: `sup
 ## Rules for this work
 
 - **Ideas, not code.** Tenkaichi3Decomp is AGPL-3.0 and this project GPL-3.0. None of its C is used so far ([NOTICE.md](../NOTICE.md)); it stays that way.
+- **Cost of steps 2 and 3 together:** none measurable (5.3 ms of the graphics card a picture at 3840 x 2160 with and without, one fight, three runs each).
 - **Speed:** each step is measured with `tools/perf/bench.py` at the user's settings. The pictures in between must get the same look, or the picture flickers.
 - **Shaders** are added to `pipeline_list.inc`, or the first use freezes the picture.

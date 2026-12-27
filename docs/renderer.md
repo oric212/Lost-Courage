@@ -60,9 +60,11 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 | New, 90 | 42 ms (44) | 48 ms (68) |
 | New, 120 | 45 ms (46) | 53 ms (66) |
 
-The original at 30 needs about 15 ms (measured earlier). More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
+The original at 30 needs about 15 ms (measured earlier). Since then (2026-12-27, evening) a step is read in 3.0 ms, not 6.5: its models are paired with the last step's beside the reading, on the thread `scene-pair` ("reading" in the summary includes the wait for it). At 90 with HD textures and all looks a step's first picture is shown 13.1 ms after its field, not 16.2 (one run each).
 
-**How a step's pictures are timed** (`scene_live.cpp`): the first is begun as soon as the list is read, about 7 ms after the field, and shown at one usual moment that covers reading and drawing; two waits, one for each, cost about 5 ms more. The others are drawn right behind it, before the original renderer starts on the next step, and wait in the presenter for their time. A fight's first half second does not count for the usual moment. The memory of the lists and what is known of the last one are used again.
+More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
+
+**How a step's pictures are timed** (`scene_live.cpp`): the first is begun as soon as the list is read, about 4 ms after the field, and shown at one usual moment that covers reading and drawing; two waits, one for each, cost about 5 ms more. The others are drawn right behind it, before the original renderer starts on the next step, and wait in the presenter for their time. A fight's first half second does not count for the usual moment. The memory of the lists and what is known of the last one are used again.
 
 ## Rules learnt
 
@@ -73,6 +75,11 @@ The original at 30 needs about 15 ms (measured earlier). More pictures a step me
 - **The game's last line is never seen:** the original shows the one before it twice.
 - **The outline has as much darkness as the original's** at every size (0.94 to 1.08 times; it had 1.2 to 1.4), but is finer and deeper: a line at 4K is. Its places are read between pixels, or its width jumps with the picture's size.
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
+- **No `wait_idle` in a running game:** 0.1 s and more, and the next picture is slow too. It was the still at a fight's beginning.
+- **What is kept is dropped only when a complete step comes** (`Step::fresh`), never in the middle of steps that rely on it.
+- **Effects may be drawn before their textures are sent:** those draws are left out for that step.
+- **A model that fails its alpha test everywhere writes no depth,** or a fading building hides who stands behind it.
+- **Hair needs the corners' mean as the game has it:** a normal made one long again for each pixel darkens whole spikes.
 - **Pace is measured with nothing else running:** another run beside it made 120 look like 70.
 - **Measure the pace before committing** anything in `runtime/scene/shaders/`.
 
@@ -80,6 +87,9 @@ The original at 30 needs about 15 ms (measured earlier). More pictures a step me
 
 - `bt2-scene-check <folder> <flip> <count> [WxH]`: a recorded list's vertices against the vector unit's, and its picture. `BT2_SCENE_REPEAT=<n>` times it.
 - `BT2_SCENE_SNAPSHOT` and `BT2_GPU_GS_SNAPSHOT`, the same flips: both renderers' pictures of one run (`BT2_SCENE_REST=0`).
+- `tools/check/scene_sweep.py screens|towns|fights|story [--looks]`: both renderers over all scenes, every 150th picture compared, what cannot be drawn listed. After a build with `--fresh`.
+- `BT2_SCENE_SIZE=<w>x<h>;<flip>:<w>x<h>...`: a window that changes; `BT2_SCENE_KEEP=<blocks>,<MB>,<palettes>`: small limits; `BT2_SCENE_FAIL=<n>`: the nth picture or buffer has no room; `BT2_SCENE_NO_DUAL`: a card without two-colour blending. In the last two the original takes over.
+- `BT2_SAMPLES_LOG=1`: what a change of the original's samples costs.
 - `BT2_SETTINGS_TEST` changes the setting while the game runs.
 
 ## Steps
@@ -96,7 +106,8 @@ The original at 30 needs about 15 ms (measured earlier). More pictures a step me
 
 ## Open
 
-- **A fight begins** with one longer still, about 0.2 s, before its first picture: the original is set to rest there.
+- **From the part before a fight to the fight** one picture stands about 70 ms, once. The still of 0.1 to 0.2 s at the beginning is gone.
+- **To be tried in a window:** minimising, the menu over a fight (it showed an old picture), a fight that falls back to the original.
 - **Blast lighting** was compared with the original in one blast only.
 - **The memory card window** lacks its white top and bottom lines for some pictures while it opens (0.2 to 0.9% of the pixels).
 - **Not looked at:** full screen; online between two PCs; a tournament after a won match and its prize; selling with "Yes"; formatting, overwriting and a full or missing memory card. Buying, saving, loading, the tournament's tables up to a match and a lost match look as the original's.

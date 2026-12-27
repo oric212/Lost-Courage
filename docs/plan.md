@@ -10,7 +10,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | --- | --- |
 | 1. Trial | done |
 | 2. Vector math | done |
-| 3. All files | they run: 7,513 functions from C and 19 small ones of the library; 14 of the written ones stay recompiled; compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
+| 3. All files | they run, all of the game's own code from C (7,550 functions, 2026-12-27); compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
 | 4. What is left of the game's code | open |
 | 5. Extras | bloom, outline, glow and the pictures in between use what the C knows ([Speed](#speed)); widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
 
@@ -75,8 +75,9 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Online: each round starts locked on; no "Return to Main Menu" | `fighter.c`, `battle_menu.c` |
 | The right English win lines for Super Saiyan 2 Goku | `adx.c` |
 
-- **Saving.** The game saves by itself where it used to ask, and only when something changed. It still asks before a new game overwrites a save. Seen: a new game, an option changed, the end of a story chapter (and that save loaded again), Options > Save. Not seen: the password screens, the tournament, Ultimate Battle Z, the shop. An online battle never saves.
-- **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `saves`.
+- **Saving.** The game saves by itself where it used to ask, and only when something changed. It still asks before a new game overwrites a save, also one without its icon files, which is loaded and saved to like any other and gets them again. A save is written beside the old one, checked, and only then takes its place, so a full disk or a power cut leaves the old one (`services/whole_file.*`); the one before stays as `.bt2-bak`, which the game never sees. The wait for the disk is on another thread. Seen: a new game, an option changed, the end of a story chapter (and that save loaded again), Options > Save. Not seen: the password screens, the tournament, Ultimate Battle Z, the shop. An online battle never saves.
+- **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `saves`; an import cut short is put right at the next start.
+- **Settings** that cannot be written or read never end the game: damaged lines are left out, and the menu says when they were not saved. The memory card is chosen once (a folder with the save, then "Card N") and named there. Paths with any letters work (`lost_courage.manifest`; Windows 10 1903 or later).
 - **Struggle buttons, measured** (scripted presses against the computer). The player loses below and wins above about:
 
 | Level of the computer | Beam struggle | Clash |
@@ -100,7 +101,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Mistakes found that way:** the old C of `Bolt_SetPoints` had wrong values (it matches the PS2's bytes since); the build script had sent `EdgeWall_DrawTri`'s calls to the wrong place, which ended two fights.
 - **The planet that blows up** when a stage is destroyed was a narrow strip (seen by the user): the dropped values of the table above. Of the blocks of PS2 assembly, 17 that use memory were at risk; all are covered since.
 - **Address 0.** The original reads through an empty pointer in places (`GscThread_Run` in episode 23). `game_block.cpp` catches that and gives the PS2's low memory; the log names the function.
-- **Online:** two copies on one PC stayed alike through a fight with a beam struggle (4,810 fields, 81 checks) with every pairing of the two renderers tried, at different rates, and while both changed renderer in the fight; the memory of both differed only in drawing. A beam struggle used to end the battle: two unset words in the controllers' requests differed, which nothing reads (`sif_rpc.cpp` leaves them out of the check). Two players with different builds or "Struggle buttons" do not start, and a screen says why. When a battle ends by itself, a screen gives the reason (the other player left, the connection was lost, the games no longer matched) and the program closes after ten seconds; a player who crashes is noticed after five. Seen with a crash in the menus, in a fight and during a pause, with "End online battle", with a closed window in the menus and in a fight, and while minimized: no window and no program stayed. Before, addresses of the PC had leaked through unset values into the sound requests; `bridge.asm` clears them. Both players need the same build of the C, which is checked when they connect.
+- **Online:** two copies on one PC stayed alike through a fight with a beam struggle (4,810 fields, 81 checks) with every pairing of the two renderers tried, at different rates, and while both changed renderer in the fight; the memory of both differed only in drawing. A beam struggle used to end the battle: two unset words in the controllers' requests differed, which nothing reads (`sif_rpc.cpp` leaves them out of the check). Two players with different builds or "Struggle buttons" do not start, and a screen says why. When a battle ends by itself, a screen gives the reason (the other player left, the connection was lost, the games no longer matched) and the program closes after ten seconds; a player who crashes is noticed after five, one who has not sent anything yet after 120. Every packet carries a secret number of the session, so strangers change nothing: a whole battle ran through 1.3 million made-up packets, and one on a simulated bad line (20 ms, 5 % lost) through 505,000 (2026-12-27). A restarted player cannot rejoin. While the window is dragged a timer keeps the connection (tried with made-up messages only). The router's port closes when the battle ends; on Windows it stays open when the program is ended from outside. Seen with a crash in the menus, in a fight and during a pause, with "End online battle", with a closed window in the menus and in a fight, and while minimized: no window and no program stayed. Before, addresses of the PC had leaked through unset values into the sound requests; `bridge.asm` clears them. Both players need the same build of the C, which is checked when they connect.
 - **One field less while loading:** the runtime tells time by counting calls, and the C makes others. So whole runs are compared by their memory at the end, no longer field by field.
 - **Straight cuts through the light of beams:** the game's own drawing. Large glows stand at one single depth, so the ground hides them from one line on. The C, the recompiled code and BT2-Recomp draw the same picture; it was not compared with a PS2 or an emulator.
 - **Not played by hand yet.**
@@ -110,7 +111,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **Stack.** The C needs more of the game's stack than the PS2 code did; the small stacks of side threads have to be watched.
 - **Game time.** The slots count the calls between C functions; loops in C are not counted.
 - **Prototypes that disagree.** Three needed another C for the PC (`SceneModel_SetDrawA8`, `SpriteMtx_SetPos`, `StageFx_AddB`); the rest are harmless on the PC.
-- **Hardware.** 14 functions wait for or write to the PS2's hardware and stay recompiled: `game/files.txt` names them.
+- **Hardware.** The C reaches the PS2's registers through `sys/hw.h`; on the PC the runtime's model of the hardware answers, the one the recompiled code uses. The game never calls six of these functions; what four of them ask for, that model refuses.
 - **Values that the C leaves unset** (`decomp/docs/original_bugs.md`) need a value on the PC.
 - **Two test tools** (`BT2_RERUN_CHECK`, `BT2_RUN_AHEAD_MEASURE`) watch the game's memory in a way that excludes the PS2's addresses and do not run with the C.
 
@@ -196,7 +197,7 @@ At the user's settings the processor sets the speed, not the graphics card: less
 - **In-between pictures:** the C names each fighter's part in its packet (`NAME_PART`, `chara_draw.c`), so parts are found by name. A fighter that spins too fast to blend keeps the newer pose and moves to halfway as a whole. `BT2_NAMED_PARTS=0`: without.
 - **Fast camera swings:** a turn over 25 degrees was taken for a cut and got no in-between picture: 11 of 50 "cuts" in the first two recorded fights were the fight's camera swinging. The C now sends the shot's number with the camera (`DrawProg_BeginStill`); it changes when the camera jumps. Within a shot, turns up to 90 degrees are blended, the camera as a place, a turn and a lens. Recorded cameras have cuts of their own and keep the 25 degrees. `BT2_SWINGS=0`: without.
 - **What stays unblended** in the lists is right so: 98% of it is standing scenery, compared with another piece of the same shape.
-- **The fighters' light** is a strip of 256 shades, laid on by one value a corner (the second layer of `CharaDraw_DrawParts`): its edges are straight in each triangle, at any resolution. `CharaDraw_PaintShade` mixes palettes; filtering them gives wrong colours.
+- **The fighters' light** is a strip of 256 shades, laid on by one value a corner (the second layer of `CharaDraw_DrawParts`): its edges are straight in each triangle, at any resolution. `CharaDraw_PaintShade` mixes palettes; filtering them gives wrong colours. Cloth and skin mostly have four bands (from about 0, 48, 128 and 208 of 256), hair three (0, 200, 232).
 
 **Finding the HD textures (2026-12-26).** To name a texture, each graphics thread follows everything the game uploads; that was 37% of the in-between thread's work. A texture's hash is now kept by what its memory blocks hold (`block_content_` in `gs_texture_names.h`), uploads are no longer copied first, and small textures are unpacked by blocks:
 
@@ -292,9 +293,8 @@ Each step ends with a playable game and a commit.
 2. **Vector math.** Done.
 3. **All files.**
    *Done when* fights, menus and story pass their comparison.
-4. **The rest of the game's code:** the 14 functions for the hardware.
-   *Done when* no recompiled function of the game's own code runs.
-5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), two of six steps built.
+4. **The rest of the game's code.** Done (2026-12-27): in 28 scenes no word of memory differs with the last 17 functions from C or recompiled. Not seen: the logo and ending films, online battles.
+5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), five of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
 7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the setting "Native resolution", off at first.
@@ -321,18 +321,21 @@ Our own code. What each system does differently stands behind one interface, so 
 - **Tests:** `ninja -C build bt2-linux-tests`, then `build/Release/bt2-linux-tests`. They need no desktop and no game.
 - **Without a graphics card:** `tools/run.py --battle 0,1,0 --no-pictures` runs the game and draws nothing, for comparisons.
 
-**Seen** (2026-12-26, Ubuntu 22.04 in a container, GCC 11, without a graphics card):
+**Seen** (Ubuntu 22.04 in a container, GCC 11, without a graphics card; the first and last on 2026-12-27):
 
-- Two fights (600 pictures each) and the opening of episode 23: the game's memory is equal to the Windows program's at every field, and so are the fights' drawing packets from VU1.
+- Two fights (600 pictures each) and the story parts 0,6 and 0,0 from marker 14 (4,000 each): the game's memory is equal to the Windows program's at every field, and so are all of the two parts' drawing lists.
 - 800 functions compared on their own calls: only `Fighter_ClearBonuses`, `Mem_Init` and `SceneModel_Create` differ, as on Windows.
 - Two copies online on one machine: 705 fields, 12 checks alike.
 - The settings menu's picture: the same layout as on Windows.
+- `bt2-linux-tests`, `bt2-host-tests` and `bt2-save-tests` pass. A crash at the end of every game with sound is gone.
 
-**Not seen:** a build since the bloom, outline, glow and direct calls of 2026-12-26, the game's picture in a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
+**Not seen:** a build with the last 17 functions from C and the fighters' new looks, any picture of either renderer (the container has no Vulkan driver), a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
 
 ## How it is checked
 
 - **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.
 - **A whole run:** the same scene with the C and with `BT2_GAME_OFF=all`, both with `BT2_FIXED_CLOCK=1` (the same random numbers); then `tools/check/compare_memory.py`. `tools/check/sweep.py` does that for many scenes.
+- **The new renderer over all scenes:** `tools/check/scene_sweep.py screens|towns|fights|story` draws them with both renderers and compares ([renderer.md](renderer.md)).
+- **Saves, network, controls and the window's place, without the game:** `bt2-save-tests <empty folder>` and `bt2-host-tests` (build them by name).
 - **By eye and ear:** the user, at the end of steps 3 to 5.
 - **The decompilation:** both images stay byte-identical after every change to the C.
