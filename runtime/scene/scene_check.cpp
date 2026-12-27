@@ -58,7 +58,7 @@ struct Card {
         device->unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
     }
 };
-struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0,wrongly=0,other_texture=0,cut=0,ours=0,cut_otherwise=0;double cut_most=0;int cut_colour=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
+struct Tally {std::uint64_t batches=0,vertices=0,left_out=0,unmatched=0,outside=0,wrongly=0,other_texture=0,cut=0,ours=0,cut_otherwise=0;double cut_most=0,cut_most_st=0,cut_most_z=0;int cut_colour=0;double most=0,most_z=0,most_st=0;int most_colour=0;};
 }
 
 static bool clipsNothing(scene::Program p) {return p!=scene::Program::Still && p!=scene::Program::StillMtx && p!=scene::Program::Shadow;}
@@ -102,6 +102,7 @@ int main(int argc,char** argv) {
             if(((tag>>47)&7)==5 && count==3)for(unsigned k=2;k<loops;++k)for(const unsigned corner:{0u,k-1,k}) { // A triangle it cut itself.
                 float st[3];std::uint32_t colour[4],xyz[4];const auto* v=&packet[at+corner*48];
                 std::memcpy(st,v,12);std::memcpy(colour,v+16,16);std::memcpy(xyz,v+32,16);
+                if(xyz[3]&0x8000)continue; // A marked triangle's piece: sent, not drawn.
                 fans.push_back({std::int32_t(xyz[0])/16.0f,std::int32_t(xyz[1])/16.0f,xyz[2]>>4,colour[0]|colour[1]<<8|colour[2]<<16|colour[3]<<24,st[0],st[1],st[2],255});
             }
             if((names&0xFFF)==0x412 && count==3 && loops==b.count && ((tag>>47)&7)!=5) { // Not a fan: a triangle it clipped itself.
@@ -131,12 +132,18 @@ int main(int argc,char** argv) {
         if(scene::clips(b.program)) { // The same triangles cut the same way.
             const unsigned per=scene::vertexQuads(b.program);
             std::vector<scene::Quad> quads(b.vertices,b.vertices+std::size_t(b.count)*per);std::vector<std::uint32_t> indices;
-            for(unsigned k=2;k<b.count;++k)indices.insert(indices.end(),{k-2,k-1,k});
+            for(unsigned k=2;k<b.count;++k) {
+                std::uint32_t skip=0;if(b.program==scene::Program::Shadow)std::memcpy(&skip,&quads[std::size_t(k)*per][3],4);
+                if(!skip)indices.insert(indices.end(),{k-2,k-1,k});
+            }
             scene::cut(b.program,b.constants,quads,indices,cuts);
             t.cut+=fans.size()/3;t.ours+=cuts.size()/3;
             if(cuts.size()==fans.size())for(std::size_t k=0;k<cuts.size();++k) {
                 const auto &x=cuts[k],&y=fans[k];
                 t.cut_most=std::max({t.cut_most,std::abs(double(x.x-y.x)),std::abs(double(x.y-y.y))});
+                t.cut_most_z=std::max(t.cut_most_z,std::abs(double(x.z)-double(y.z))/16777216.0);
+                t.cut_most_st=std::max({t.cut_most_st,std::abs(double(x.s)/x.q-double(y.s)/y.q),std::abs(double(x.t)/x.q-double(y.t)/y.q)});
+                if(std::getenv("BT2_SCENE_CUTS"))std::printf("cut %d.%zu at %.2f %.2f z %u st %.4f %.4f q %.6f | unit %.2f %.2f z %u st %.4f %.4f q %.6f\n",int(b.program),k,x.x,x.y,x.z,x.s/x.q,x.t/x.q,x.q,y.x,y.y,y.z,y.s/y.q,y.t/y.q,y.q);
                 for(int c=0;c<32;c+=8)t.cut_colour=std::max(t.cut_colour,std::abs(int(x.rgba>>c&255)-int(y.rgba>>c&255)));
             } else ++t.cut_otherwise;
         }
@@ -237,7 +244,7 @@ int main(int argc,char** argv) {
             const auto& s=step.states[d.state];const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;
             std::printf("  %7u %-8s l%u to %x/%x mask %08x z %llx test %05llx prim %03x alpha %llx tex %s%llx %ux%u tfx %llx clamp %llx tex1 %llx fba %u cc %u n %u to %d half %.1f %.1f\n",d.at,d.kind==scene::Draw::Model?program_names[unsigned(d.program)]:"tris",d.list,s.frameBase(),s.frameFormat(),s.frameMask(),
                 (unsigned long long)s.zbuf,(unsigned long long)s.test,s.prim,(unsigned long long)s.alpha,t?t->buffer!=-1?"buffer ":t->palette?"lit ":"":"-",t?(unsigned long long)(s.tex0&0x3FFFFFF):0ull,t?t->width:0,t?t->height:0,(unsigned long long)((s.tex0>>34)&7),(unsigned long long)s.clamp,(unsigned long long)s.tex1,s.fba,s.colclamp,d.count,d.buffer,d.half[0],d.half[1]);
-            if(d.kind!=scene::Draw::Model && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(std::uint32_t v=d.first;v<d.first+std::min(d.count,6u);++v) {const auto& c=step.vertices[v];std::printf("      %.3f %.3f z %x rgba %08x st %.4f %.4f %.4f\n",c.x,c.y,c.z,c.rgba,c.s,c.t,c.q);}
+            if(d.kind!=scene::Draw::Model && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(std::uint32_t v=d.first;v<d.first+std::min(d.count,std::getenv("BT2_SCENE_DRAWS")[1]?100000u:6u);++v) {const auto& c=step.vertices[v];std::printf("      %.3f %.3f z %x rgba %08x st %.4f %.4f %.4f\n",c.x,c.y,c.z,c.rgba,c.s,c.t,c.q);}
             if(t && t->palette && t->buffer>=0 && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(const auto& p:step.palettes)if(p.key==t->palette) {std::printf("      palette");for(int k=0;k<256;k+=5)std::printf(" %08x",p.colours[std::size_t(k)]);std::printf("\n");}
         }
     }
@@ -245,7 +252,7 @@ int main(int argc,char** argv) {
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
         std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one, %llu with another texture\n",program_names[k],
             (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly,(unsigned long long)t.other_texture);
-        if(t.cut || t.ours)std::printf("         cut: %llu triangles, ours %llu, %llu batches otherwise; at most %.3f px off, colour %d\n",(unsigned long long)t.cut,(unsigned long long)t.ours,(unsigned long long)t.cut_otherwise,t.cut_most,t.cut_colour);
+        if(t.cut || t.ours)std::printf("         cut: %llu triangles, ours %llu, %llu batches otherwise; at most %.3f px off, colour %d, ST %.2g, depth %.2g\n",(unsigned long long)t.cut,(unsigned long long)t.ours,(unsigned long long)t.cut_otherwise,t.cut_most,t.cut_colour,t.cut_most_st,t.cut_most_z);
         good=good && !t.wrongly && !t.other_texture && t.cut==t.ours && !t.cut_otherwise && t.cut_most<=0.08 && t.cut_colour<=1 && t.most<=1/64.0 && !t.unmatched && t.most_colour<=1;
     }
     std::printf(good?"vertices agree\n":"VERTICES DIFFER\n");

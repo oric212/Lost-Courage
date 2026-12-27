@@ -82,7 +82,7 @@ struct Draw {
     std::uint32_t at=0;             // The word of the list it comes from.
 };
 
-struct Mesh {std::uint64_t key;Program program;std::vector<Quad> quads;std::vector<std::uint32_t> indices;std::vector<std::uint32_t> cut_indices;}; // The last: for cut(), where the program clips.
+struct Mesh {std::uint64_t key;Program program;std::vector<Quad> quads;std::vector<std::uint32_t> indices;};
 
 struct Step {
     std::vector<Draw> draws;

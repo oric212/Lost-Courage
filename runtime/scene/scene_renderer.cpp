@@ -224,7 +224,7 @@ bool Renderer::take(const Step& step) {
                 bool full=false;for(std::size_t k=1;k<mesh.quads.size();k+=vertexQuads(mesh.program))full=full || !(mesh.quads[k][3]<=128);
                 meshes_[mesh.key].thin=!full;
             }
-            if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.cut_indices;}
+            if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.indices;}
             b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
         }
         cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,drawing,VK_ACCESS_2_MEMORY_READ_BIT);
@@ -448,7 +448,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         if(d.kind==Draw::Triangles && d.upright && d.count<=6 && s.blended() && (s.alpha&0xFF)==0x44 && s.texture>=0 && ((s.tex0>>34)&1)) {
             const auto& use=step.textures[std::size_t(s.texture)];const auto p=use.buffer==-1?pictures_.find(use.key):pictures_.end();
             const std::uint32_t own=((s.tex0>>35)&3)==1?0x80:corners[d.first].rgba>>24;
-            strong=p!=pictures_.end() && own>=0x80 && !(p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin);
+            strong=p!=pictures_.end() && (own>0x80 || (own==0x80 && !(p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin)));
         }
         const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|(thin_mesh?128u:0u)|(strong?64u:0u)|unsigned(d.kind),std::uint32_t(data.size()));
         of_draw[n]=found->second;

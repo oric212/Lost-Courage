@@ -344,7 +344,9 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             }
             const auto count=std::uint32_t(step_.vertices.size())-first;
             auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();
-            if(last && last->kind==kind && last->upright==upright && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)
+            // An alpha above 1 needs the picture as it is before this one alone (Renderer, `strong`): a draw of its own.
+            const auto strong=[&](std::uint32_t rgba) {return upright && use && s.blended() && (s.alpha&0xFF)==0x44 && (rgba>>24)>0x80;};
+            if(last && last->kind==kind && last->upright==upright && !strong(step_.vertices[first].rgba) && !strong(step_.vertices[first-1].rgba) && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)
                 last->count+=count;
             else {
                 Draw d;d.kind=kind;d.upright=upright;d.buffer=to;d.state=with;d.first=first;d.count=count;d.at=at_;d.half[0]=half[0];d.half[1]=half[1];
@@ -429,12 +431,10 @@ void Reader::endModel() {
         for(const auto& b:run.batches)key=mixed(key,b.second);
         key=mixed(key,unsigned(program_));
         if(meshes_.insert(key).second) {
-            Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{},{}};
+            Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{}};
             for(const auto& [first,count]:run.batches)for(unsigned k=2;k<count;++k) {
                 const auto last=first-from+k;
-                // The shadow's program cuts before it looks at the mark: a marked triangle with a corner outside is drawn.
-                if(clips(program_))mesh.cut_indices.insert(mesh.cut_indices.end(),{last-2,last-1,last});
-                if(program_==Program::Stage || program_==Program::Shadow) { // A vertex that draws nothing.
+                if(program_==Program::Stage || program_==Program::Shadow) { // A vertex that draws nothing. (The shadow's program cuts such a triangle too, but its pieces carry the mark.)
                     std::uint32_t skip;std::memcpy(&skip,&mesh.quads[std::size_t(last)*per][3],4);
                     if(skip)continue;
                 }

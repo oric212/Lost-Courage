@@ -1,10 +1,10 @@
-# A renderer of our own for fights
+# A renderer of our own
 
 Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, and as many pictures a second as the screen shows (120, 144), while the game keeps its 30 steps a second.
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw menus, movies and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films, online battles and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
 - **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
@@ -32,11 +32,13 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## What it draws
 
-- **Fights** of every stage, split screen, and the story's map and scenes. Menus and movies stay the original's; in a fight the original rests at one sample.
-- **HD textures, energy light, contact shadows, richer colours, finer smoke** as the original has them.
+- **Fights** of every stage, split screen, and the story's map and scenes.
+- **Menus,** at the game's own 60 a second, nothing in between (the user, 2026-12-27). A step that draws nothing (a film, a black screen) is shown by the original, which rests at one sample meanwhile.
+- **HD textures and text, blast lighting, soft shadows, vivid colours, finer smoke** as the original has them.
+- **Smoke is shaded once for each 2 x 2 pixels** where the card can (`BT2_SCENE_COARSE=0`: every pixel), its edges and depth by pixel. A scene with thick smoke went from 6.5 to 5.0 ms at 4K, the pictures alike.
 - **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display.
 - **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur: Light" weakens it.
-- **Pictures a second:** 60, 120 or the screen's own. What the card has no time for is left out evenly: 90, 60 or 30.
+- **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after ten roomy seconds; only then are some left out, evenly.
 
 ## Measured (RX 9070 XT, 3840 x 2160, in a window, 2026-12-27)
 
@@ -62,6 +64,9 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **Code for a few draws goes into pipelines of its own** (a specialization constant). The smoke's, unused in the common shader, cost every picture 0.65 ms.
 - **What reads the picture it draws into needs a copy of it,** at 4K 0.03 ms each. The story's stages needed 300, for colours that wrap: only where alpha exceeds 1, which theirs never does.
 - **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
+- **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
+- **The game's last line is never seen:** the original shows the one before it twice.
+- **Pace is measured with nothing else running:** another run beside it made 120 look like 70.
 - **Measure the pace before committing** anything in `runtime/scene/shaders/`.
 
 ## Checks
