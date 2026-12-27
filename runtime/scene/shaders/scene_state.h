@@ -2,7 +2,7 @@
 struct State {
     vec4 target;  // To clip space: x and y offset in the game's pixels, 2 / the target's size in them.
     vec4 texture; // The texture's size in texels; for a buffer, its pixels per texel.
-    vec4 region;  // Texel clamp: least and most x and y. TWO_TONE: where on the strip its two tones meet, where the lit one and (twice) the dark one are.
+    vec4 region;  // Texel clamp: least and most x and y. TWO_TONE: where on the strip its two tones meet, where the lit one and the dark one (two places) are.
     uvec4 mode;   // Flags (below); alpha test (compare, reference << 8, when it fails << 16); ALPHA; FBMSK.
     uvec4 more;   // First entry of the palette; TEXA; the target's pixels per game pixel are in `scale`.
     vec4 scale;   // The target's pixels per game pixel; the texture image's size in pixels.

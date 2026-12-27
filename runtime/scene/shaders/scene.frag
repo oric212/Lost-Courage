@@ -128,7 +128,7 @@ vec3 twoTone() {
     const vec3 n=s.region.z==s.region.w?normal:normalize(normal);
     const float at=dot(n,light.xyz)*0.5+0.5+light.w*0.5;
     const float soft=max(0.012,fwidth(at)*0.75);
-    const vec3 dark=min((shade(s.region.z)+shade(s.region.w))*0.5*vec3(1.12,1.0,0.9),255.0); // What is taken away: less blue, so the shadow is cooler.
+    const vec3 dark=min(mix(shade(s.region.z),shade(s.region.w),0.25)*vec3(1.05,1.0,0.9),255.0); // What is taken away: less blue, so the shadow is cooler. More red, and yellow cloth turns olive.
     return mix(shade(s.region.y),dark,smoothstep(s.region.x-soft,s.region.x+soft,at));
 }
 // A thin light where the surface turns from the eye, in the colour of what it lies on: under fog, a flash or in a dark

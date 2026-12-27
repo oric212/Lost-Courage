@@ -202,7 +202,7 @@ template<class C> bool thin(const C& colours) {return std::none_of(colours.begin
 
 namespace {
 // A fighter's strip of shades as two tones: where on it (0 to 1) they meet, where the lit one is read, and the two places
-// whose mean is the dark one. The game's own strips have a lit part and one to three darker steps, whose places differ by
+// that make the dark one, mostly the first. The game's own strips have a lit part and one to three darker steps, whose places differ by
 // material (skin gets darker early, hair only on its far side). With three the first is hardly seen, and with the light
 // mostly behind the camera or before it the second alone would leave a whole back in one tone: they meet inside the second.
 // The two dark places are one for three steps or fewer, which tells the shader to keep to the game's own value.
