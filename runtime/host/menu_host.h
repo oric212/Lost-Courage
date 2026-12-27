@@ -213,7 +213,7 @@ inline MenuEntry number(std::string label,unsigned& value,unsigned low,unsigned 
 // shows it taller than 896 lines (a fullscreen 1440p or 4K screen), else 1,280 x 896. 32 adds columns: 5,120 of them.
 inline std::string superSamplingName(unsigned samples) {
     switch(samples) {
-    case 1:return "Off, 640 x 448";
+    case 1:return "Original, 640 x 448";
     case 2:return "2x, 640 x 448";
     case 4:return "4x, 1280 x 896";
     case 8:return "8x, 1280 x 896";
@@ -257,6 +257,14 @@ inline MenuScreen buttonMapping(MenuHost& host,Settings& s,std::function<void()>
     },"The keys and gamepad buttons as the program came."));
     return screen;
 }
+// Several switches as one row: on, off, or partly (by hand in the settings file); a press sets them all.
+inline MenuEntry together(std::string label,std::vector<bool*> all,std::function<void()> changed,std::string note) {
+    MenuEntry e;e.label=std::move(label);e.note=std::move(note);
+    const auto on=[all]{std::size_t n=0;for(const bool* one:all)n+=*one;return n;};
+    e.value=[all,on]{return std::string(!on()?"Off":on()==all.size()?"On":"Partly");};
+    e.adjust=[all,on,changed](int){const bool now=on()!=all.size();for(bool* one:all)*one=now;changed();};
+    return e;
+}
 // The settings as tabs on one screen: Graphics, Display, Controls, Sound and Game, each a short list with a line of note.
 // Only what is a matter of taste, of the player's hardware or of how they play is a setting; what is simply better is always
 // on (host/live_settings.cpp). L1 and R1 (Q and E) change the tab. `changed` runs after every change (apply it, save it): all
@@ -275,13 +283,18 @@ inline MenuScreen displayTab(MenuHost& host,Settings& s,std::function<void()> ch
 // `pack`: the texture pack's folder name, empty when there is none; not given, the entry does not say.
 inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<std::optional<std::string>()> pack={}) {
     MenuScreen screen;
-    MenuEntry samples;samples.label="Super-sampling";
-    samples.value=[&s]{return superSamplingName(s.super_sampling);};
-    samples.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, round. 32 only by hand (settings file, BT2_SUPER_SAMPLING): too slow to play.
-        s.super_sampling=direction<0?(s.super_sampling==1?16:s.super_sampling/2):(s.super_sampling>=16?1:s.super_sampling*2);changed();
+    // One row for how sharp the game is: the original renderer's samples, then the new renderer (docs/renderer.md). 32x only by
+    // hand (settings file, BT2_SUPER_SAMPLING): too slow to play.
+    MenuEntry resolution;resolution.label="Resolution";
+    resolution.value=[&s]{return s.new_renderer?std::string("Your screen's"):superSamplingName(s.super_sampling);};
+    resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the screen's, round.
+        if(s.new_renderer) {s.new_renderer=false;s.super_sampling=direction<0?16:1;}
+        else if(direction<0?s.super_sampling==1:s.super_sampling>=16)s.new_renderer=true;
+        else s.super_sampling=direction<0?s.super_sampling/2:s.super_sampling*2;
+        changed();
     };
-    samples.note="The resolution the game is drawn at.";
-    screen.entries.push_back(samples);
+    resolution.note="\"Your screen's\" is the sharpest, with more pictures a second and both looks below.";
+    screen.entries.push_back(resolution);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
         // A pack that is not found says so where the setting is, not by a game without HD textures.
@@ -293,7 +306,6 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     }
     screen.entries.push_back(hd);
     screen.entries.push_back(toggle("Widescreen",s.widescreen,changed,"16:9. The fight HUD keeps its shape."));
-    screen.entries.push_back(toggle("Native resolution",s.new_renderer,changed,"Draws the game at your screen's own resolution, with more pictures a second."));
     MenuEntry battle;battle.label="Frame rate"; // The original renderer: 30 or 60; in native resolution: 60, 90, 120 or the screen's.
     battle.value=[&s]{return !s.new_renderer?std::string(s.sixty_fps?"60":"30"):s.new_renderer_rate?std::to_string(s.new_renderer_rate):std::string("Screen");};
     battle.adjust=[&s,changed](int direction) {
@@ -305,20 +317,18 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
         }
         changed();
     };
-    battle.note="Fights, the story's map and scenes: pictures drawn between the game's 30.";
+    battle.note="Pictures a second in fights and the story. The game itself runs at the same speed.";
     screen.entries.push_back(battle);
     MenuEntry depth;depth.label="Background blur";
     depth.value=[&s]{return std::string(s.light_blur?"Light":"Original");};
     depth.adjust=[&s,changed](int){s.light_blur=!s.light_blur;changed();};
-    depth.note="Light: the fights' distance blur at a quarter.";
+    depth.note="Fights: how blurred the distance is.";
     screen.entries.push_back(depth);
-    // The look of fights, drawn over the game's own picture.
-    screen.entries.push_back(toggle("Blast lighting",s.energy_light,changed,"Beams and blasts light up what is near. Needs 4x, 16x or native resolution."));
-    screen.entries.push_back(toggle("Soft shadows",s.contact_shadows,changed,"Fights: darker where things meet. Needs 4x, 16x or native resolution."));
-    screen.entries.push_back(toggle("Vivid colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x, 16x or native resolution."));
-    screen.entries.push_back(toggle("Anime shading",s.fighter_shading,changed,"Fighters: one clean, cooler shadow. Needs native resolution."));
-    screen.entries.push_back(toggle("Edge light",s.fighter_edge_light,changed,"Fighters: a thin light along their edges. Needs native resolution."));
-    screen.entries.push_back(toggle("Smooth effects",s.smooth_effects,changed,"Beams, blasts and lightning without blocky steps. Needs native resolution."));
+    // Looks that belong together are one row (the user, 2026-12-27: too many options); each keeps its own line in the settings file.
+    screen.entries.push_back(together("Enhanced lighting",{&s.energy_light,&s.contact_shadows,&s.rich_colours},changed,"Fights: blasts light up what is near, soft shadows, vivid colours."));
+    screen.entries.back().available=[&s]{return s.new_renderer || s.super_sampling==4 || s.super_sampling>=16;};
+    screen.entries.push_back(together("Anime shading",{&s.fighter_shading,&s.fighter_edge_light,&s.smooth_effects},changed,"Clean shadows and a thin light on the fighters, smoother beams."));
+    screen.entries.back().available=[&s]{return s.new_renderer;};
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {

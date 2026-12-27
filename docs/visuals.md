@@ -38,7 +38,7 @@ Each step is a setting, off until the user has chosen it from pictures of the sa
 
 ### 1. Light, shadows and colours (built)
 
-Three settings: "Blast lighting", "Soft shadows", "Vivid colours" (`BT2_ENERGY_LIGHT`, `BT2_CONTACT_SHADOWS`, `BT2_RICH_COLOURS`). They need 4x, 16x or 32x. Off until the user turns them on; the strength is the user's choice ("stronger but not too much").
+One setting, "Enhanced lighting", for three looks: blast lighting, soft shadows, vivid colours (`BT2_ENERGY_LIGHT`, `BT2_CONTACT_SHADOWS`, `BT2_RICH_COLOURS`). They need 4x, 16x, 32x or the new renderer. Off until the user turns them on; the strength is the user's choice ("stronger but not too much").
 
 - **In the C:** `decomp/src/gfx/look.c` sends the place and size of each beam and ki blast, once the fight's picture is finished and before the display is drawn over it.
 - **In the renderer:** `gs/gpu/native/look.cpp` and `look.comp`, one pass from the picture and its depth. It uses no earlier picture, so the pictures in between match.
@@ -47,7 +47,7 @@ Three settings: "Blast lighting", "Soft shadows", "Vivid colours" (`BT2_ENERGY_L
 
 ### 2. Fighters (built)
 
-Two settings of the new renderer, "Anime shading" and "Edge light" (`BT2_FIGHTER_SHADING`, `BT2_FIGHTER_EDGE_LIGHT`), in `scene/shaders/scene.frag`. Not in the C: a changed strip would keep the straight edges in each triangle and change the original renderer too.
+Two looks of the new renderer, the two-tone shading and the edge light, both under the setting "Anime shading" (`BT2_FIGHTER_SHADING`, `BT2_FIGHTER_EDGE_LIGHT`), in `scene/shaders/scene.frag`. Not in the C: a changed strip would keep the straight edges in each triangle and change the original renderer too.
 
 - **Shading:** the value on the game's strip of shades is worked out for each pixel, and the strip's own colours make two tones with a short, soft step: the lit one with a share of the next band, and the game's main shadow, slightly cooler. The strip is taken away after the fighter's own colours, which hold fog, flashes and Kaio-ken already.
 - **Hair, Super Saiyan Goku's suit and metal keep the game's own bands:** two tones made the hair flat and the suit brown, which the user turned down (2026-12-27). The rule is the strip's: one that gets dark on its far half only, or is no row of bands.
@@ -56,7 +56,7 @@ Two settings of the new renderer, "Anime shading" and "Edge light" (`BT2_FIGHTER
 
 ### 3. Effects' textures (built)
 
-"Smooth effects" (`BT2_SMOOTH_EFFECTS`), a setting of the new renderer: `scene/effect_textures.*` enlarges the lights' textures without an HD version four times, on a thread of its own; until one is ready the game's is drawn. The gain is clear on rings, small on lightning and beams, hardly any on ki blasts and explosions. The sea of stage 5 and textures with more than eight palettes stay as they are. New detail would need textures enlarged with an AI tool, a download to ask for first.
+Smooth effects (`BT2_SMOOTH_EFFECTS`), the third look under "Anime shading": `scene/effect_textures.*` enlarges the lights' textures without an HD version four times, on a thread of its own; until one is ready the game's is drawn. The gain is clear on rings, small on lightning and beams, hardly any on ki blasts and explosions. The sea of stage 5 and textures with more than eight palettes stay as they are. New detail would need textures enlarged with an AI tool, a download to ask for first.
 
 ### 4. HD textures in the distance (built)
 

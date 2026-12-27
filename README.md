@@ -38,7 +38,8 @@ PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves 
 ## What's better than on the PS2
 
 - **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. "Native resolution" in the settings, still being tried, draws the whole game at your screen's own resolution, fights and story at 90, 120 or its own rate. With it come "Anime shading", "Edge light" and "Smooth effects", each off at first.
+- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. Set "Resolution" to "Your screen's", still being tried, and the whole game is drawn at your screen's own resolution, fights and story at 90, 120 or its own rate.
+- **Better looking, if you like:** "Enhanced lighting" (blasts light up what is near, soft shadows, vivid colours) and "Anime shading" (clean shadows and a thin light on the fighters, smoother beams), both off at first.
 - **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
 - **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
 - **Kinder to your thumbs:** win beam struggles by mashing a button instead of spinning the sticks.
@@ -127,7 +128,7 @@ in its own folder inside `data/textures`, then switch on **HD textures** in the 
 
 **Coming from BT2-Recomp?** Your settings and save are copied over at the first start. The originals stay as they are.
 
-**Fights not smooth?** Lower the super-sampling first.
+**Fights not smooth?** Lower the resolution first.
 
 **Something went wrong?** Press **F8** right after a glitch, or after a sound that seems wrong: "Record saved" appears. The last
 20 seconds are then in the `user` folder, as text (timing, buttons, the sounds played) and as sound (`.wav`), beside the messages of
