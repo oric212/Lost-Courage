@@ -67,7 +67,7 @@ def run(env, frames, every, looks):
     steps = re.search(r"New renderer: (\d+) steps \((\d+) not drawable", said)
     if "everything runs recompiled" in said:
         sys.exit(f"The game's C was not found: {log}")
-    why = re.findall(r"not drawable: (.*)", said) + re.findall(r"new renderer stopped: (.*)", said)
+    why = re.findall(r"not drawable: (.*)", said) + re.findall(r"new renderer stopped: (.*)", said) + re.findall(r"drawn without its texture, (left out: .*)", said)
     ways = re.search(r"New ways to draw [^:]*:(.*)", said)
     found = []
     for f in flips:
