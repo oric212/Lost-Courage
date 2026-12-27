@@ -126,6 +126,13 @@ void settings(const fs::path& home) {
     check(Settings::load(file)==s,"damaged lines are left out, the others count");
     put(file,Bytes(500,0));
     check(Settings::load(file)==Settings{} && Settings::load(home/"none")==Settings{},"without a file: the usual settings");
+    // Files up to 2026-12-27: the original renderer's 16x at 60, the new one at the window's size, a rate of its own at 4x.
+    const auto old=[](const std::string& text) {const auto s=Settings::parse(text);return std::tuple(s.super_sampling,s.window_resolution,s.frame_rate);};
+    check(old("super_sampling = 16\nsixty_fps = 1\nnew_renderer = 0\nnew_renderer_rate = 90\n")==std::tuple(16u,false,60u)
+        && old("super_sampling = 1\nsixty_fps = 0\n")==std::tuple(1u,false,30u)
+        && old("super_sampling = 8\nsixty_fps = 1\nnew_renderer = 1\nnew_renderer_rate = 0\n")==std::tuple(8u,true,0u)
+        && old("super_sampling = 4\nsixty_fps = 1\nnew_renderer = 0\nnew_renderer_rate = 120\nhigh_rate = 1\n")==std::tuple(4u,false,120u),"older files keep their resolution and frame rate");
+    check(Settings{}.newRendererLines()==448 && old("sixty_fps = 1\nframe_rate = 90\n")==std::tuple(1u,false,90u),"the new keys count before the old ones");
 #ifdef _WIN32
     s.save(file);
     fs::permissions(file,fs::perms::owner_read);

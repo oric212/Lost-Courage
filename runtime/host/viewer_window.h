@@ -250,12 +250,15 @@ private:
         RegisterClassA(&wc);
         RECT r{0,0,LONG(pictureWidth(640*scale_,448*scale_)),LONG(448*scale_)};AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,FALSE);
         // BT2_WINDOW_AT=<x>,<y>: the window's top left corner on the screen, and with it the screen that a fullscreen
-        // window fills.
+        // window fills. Outside every screen (test runs): it takes no focus and is not in the taskbar.
         int x=CW_USEDEFAULT,y=CW_USEDEFAULT;
         if(const char* at=std::getenv("BT2_WINDOW_AT")) {int ax=0,ay=0;if(std::sscanf(at,"%d,%d",&ax,&ay)==2) {x=ax;y=ay;}}
-        hwnd_=CreateWindowA(wc.lpszClassName,"Lost Courage",WS_OVERLAPPEDWINDOW|WS_VISIBLE,x,y,
+        const RECT place{x,y,x+r.right-r.left,y+r.bottom-r.top};
+        const bool unseen=x!=CW_USEDEFAULT && !MonitorFromRect(&place,MONITOR_DEFAULTTONULL);
+        hwnd_=CreateWindowExA(unseen?WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE:0,wc.lpszClassName,"Lost Courage",WS_OVERLAPPEDWINDOW|(unseen?0:WS_VISIBLE),x,y,
             r.right-r.left,r.bottom-r.top,nullptr,nullptr,wc.hInstance,this);
         if(!hwnd_)throw std::runtime_error("Viewer window creation failed");
+        if(unseen)ShowWindow(hwnd_,SW_SHOWNOACTIVATE);
         SetWindowLongPtrA(hwnd_,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));
         if(fullscreen_)applyLayout();
     }

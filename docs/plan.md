@@ -51,7 +51,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 - **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
 - **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
-- **The Graphics tab has seven rows** (the user, 2026-12-27: too many options). "Resolution" goes from the original renderer's samples to the window's own size, which the new renderer draws, shown exactly, with "32x" before it from 32 pixels for one of the game's on, as at 4K; "(now 90%)" after it while it draws smaller to keep up. "Frame rate" has 90, 120 and the screen's at every resolution (the user, 2026-12-27): from 90 on the new renderer draws, at the chosen size (`high_rate` in the settings file). "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
+- **The Graphics tab has seven rows** (the user, 2026-12-27: too many options). "Resolution" is the new renderer's size: 1, 2, 4, 8 or 16 pixels for each of the game's, or the window's own, each shown exactly, with "32x" before it from 32 pixels for one of the game's on, as at 4K; "(now 90%)" after it while it draws smaller to keep up. "Frame rate" has 30, 60, 90, 120 and the screen's at every one of them. `original_renderer = 1` in the settings file: the original alone, for comparisons. "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
 - **Always on, no settings:** low input lag, fast loading (not online) and edge smoothing. Setting `BT2_LOW_INPUT_LAG`, `BT2_FAST_LOADING` or `BT2_EDGE_FILTER` to 0 turns them off for comparisons.
 - **In the game's own C** (`#ifdef BT2_PC` in `decomp/`), told by the few numbers of `decomp/include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
 
@@ -298,7 +298,7 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), five of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
-7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the last choice of "Resolution", off at first.
+7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built; it draws everything, and the original is the fallback, with a log (the user, 2026-12-27).
    *Done when* the user has played with it.
 
 ## Linux

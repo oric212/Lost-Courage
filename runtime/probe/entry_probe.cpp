@@ -19,6 +19,7 @@
 #include "probe/run_ahead_measure.h"
 #include "probe/rerun_check.h"
 #include "probe/run_ahead.h"
+#include "host/fallback_log.h"
 #include "host/flight_recorder.h"
 #include "host/early_picture.h"
 #include "host/usual_moment.h"
@@ -914,11 +915,12 @@ int main(int argc, char** argv) {
                 runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {return new_renderer->list(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
                 new_renderer->own_shown = noteOwn;
+                new_renderer->on_fallback = [](const scene::Live::Fallback& f) {fallback_log::note(f.text());};
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                 new_renderer->smoothEffects(live_settings::on("BT2_SMOOTH_EFFECTS"));
                 std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
             };
-            if (live_settings::on("BT2_SCENE")) try {make_scene();} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << "; the original renderer draws" << std::endl;}
+            if (live_settings::on("BT2_SCENE")) try {make_scene();} catch (const std::exception& e) {fallback_log::note(std::string("from the start on: ") + e.what());}
             if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
@@ -1207,6 +1209,7 @@ int main(int argc, char** argv) {
                         if (new_renderer) {
                             static unsigned unlike = 0; // As in the story: for a step or two the change, which stops everything for a moment, is not worth it.
                             const auto shot = scene_snapshots.find(flip);
+                            new_renderer->at(flip, "a fight");
                             if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
                                 unlike = 0;new_shown = true;
                                 rest_original(true);
@@ -1282,6 +1285,13 @@ int main(int argc, char** argv) {
             };
             renderer_settings = rendererSettings();
             static const auto follow_settings = [&runtime] {
+                // It failed: the original goes on alone, until a change in the menu makes the new one again (below).
+                if (new_renderer && new_renderer->stopped()) {
+                    runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
+                    new_renderer.reset();new_shown = false;rest_original(false);
+                    if (live_settings::on("BT2_SIXTY_FPS")) make_in_between("1", true);
+                    decide_early();
+                }
                 // Online the menu has no settings; a test may change them (BT2_SETTINGS_TEST).
                 static const bool testing = std::getenv("BT2_SETTINGS_TEST") != nullptr;
                 if (!player || (player->online && !testing) || !player->takeChanged()) return;
@@ -1314,11 +1324,14 @@ int main(int argc, char** argv) {
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
                     }
                     if (changed(0, 1)) {
-                        super_sampling = player->settings.super_sampling;
+                        super_sampling = player->settings.originalSamples();
                         if (!scene || !original_rests) {original_rests = false;gpu_mirror.change([](GpuGsBackend& gpu) {gpu.setSuperSampling(super_sampling);});}
                     }
-                    if (!scene) {if (player->settings.sixty_fps) make_in_between("1", true);}
-                    else if (!new_renderer) try {make_scene();} catch (const std::exception& e) {rest_original(false);std::cerr << "New renderer: " << e.what() << std::endl;}
+                    if (!scene) {if (live_settings::on("BT2_SIXTY_FPS")) make_in_between("1", true);}
+                    else if (!new_renderer) try {make_scene();} catch (const std::exception& e) {
+                        rest_original(false);fallback_log::note("from flip " + std::to_string(runtime.gs_display_flips) + " on: " + e.what());
+                        if (live_settings::on("BT2_SIXTY_FPS")) make_in_between("1", true);
+                    }
                 }
                 decide_early();
             };
@@ -1356,6 +1369,7 @@ int main(int argc, char** argv) {
                     if (story_step && story) {
                         const auto shot = scene_snapshots.find(flip);
                         const auto now = std::chrono::steady_clock::now();
+                        new_renderer->at(flip, moving ? "the story" : "a screen without a fight");
                         ours = new_renderer->finishStep(pacer ? std::min(now, pacer->deadline() - pacer->period()) : now, (sent || ours_before) && viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered(),
                                                         shot == scene_snapshots.end() ? std::string() : shot->second, moving);
                     } else new_renderer->leave();

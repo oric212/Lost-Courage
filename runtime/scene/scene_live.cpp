@@ -45,15 +45,29 @@ struct Live::State {
         std::vector<std::uint8_t> data;ListPairing::Words words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
         bool two_tone=false,edge_light=false; // Renderer's.
+        unsigned flip=0;const char* where="";
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
     struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
     std::deque<Pictures> pictures;
     std::atomic<bool> smooth_effects{false};
-    std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0}; // forget: Renderer::take's.
+    std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0},last_flip{0};std::atomic<const char*> last_where{""}; // forget: Renderer::take's.
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
+    const std::function<void(const Fallback&)>* on_fallback=nullptr; // Live::on_fallback.
+    void tell(const Fallback& f) {if(on_fallback && *on_fallback)(*on_fallback)(f);}
+    // The reading thread's: the one going on. Steps it could draw between (a second's at most) are left as part of it, so that a
+    // screen where they take turns is one, not hundreds.
+    Fallback fallback;unsigned drawn_since=0;
+    void noteFallback(const std::map<std::string,unsigned>& unknown,const Work& w) {
+        if(unknown.empty()) {if(fallback.steps && ++drawn_since>=30)endFallback();return;}
+        if(!fallback.steps) {fallback.flip=w.flip;fallback.where=w.where;}
+        ++fallback.steps;drawn_since=0;
+        for(const auto& [what,times]:unknown)++fallback.why[what];
+    }
+    void endFallback() {if(fallback.steps)tell(fallback);fallback={};drawn_since=0;}
     // The game's thread's.
+    unsigned flip=0;const char* where="";
     bool in_step=false,has_list=false;ListPairing::Words running; // running: the list the original runs too, read by both.
     static constexpr unsigned least_size=16;std::pair<unsigned,unsigned> last_size{1280,896}; // A window made smaller than this shows nothing (minimised, it is 1 x 1).
     // The reading thread's.
@@ -98,7 +112,9 @@ struct Live::State {
         try {while(next()) {}}
         catch(const std::exception& e) {
             std::cerr<<"The new renderer stopped: "<<e.what()<<std::endl; // The original's pictures from here on.
-            failed=true;usable=false;std::lock_guard hold(lock);work.clear();pictures.clear();
+            {std::lock_guard hold(lock);usable=false;work.clear();pictures.clear();}
+            Fallback f;f.flip=last_flip;f.where=last_where;f.stopped=e.what();tell(f);
+            failed=true;changed.notify_all(); // Last: the game's thread then ends this renderer (stopped()).
         }
     }
     void push(Work w) {
@@ -143,6 +159,12 @@ struct Live::State {
     }
     void finish(Work& w) {
         Pictures p;p.step=reader.take();
+        last_flip=w.flip;last_where=w.where;
+        // BT2_SCENE_FALLBACK_TEST=<first step>:<steps>[:stop]: those count as not drawable, or the first one stops the renderer.
+        static const auto test=[] {std::array<unsigned,2> t{};const char* v=std::getenv("BT2_SCENE_FALLBACK_TEST");if(v)std::sscanf(v,"%u:%u",&t[0],&t[1]);return t;}();
+        static const bool stops=test[1] && std::string_view(std::getenv("BT2_SCENE_FALLBACK_TEST")).ends_with(":stop");
+        if(test[1] && steps+1>=test[0] && steps+1<test[0]+test[1]) {if(stops)throw std::runtime_error("a test (BT2_SCENE_FALLBACK_TEST)");++p.step.unknown["a test"];}
+        noteFallback(p.step.unknown,w);
         lists.resize(taken);older.swap(lists);giveBack(lists);
         if(!moves) {p.step.vertices_before.clear();p.step.constants_before.clear();}
         ++steps;
@@ -332,7 +354,7 @@ struct Live::State {
     }
 };
 
-Live::Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):state_(std::make_unique<State>(original,registers,std::move(size),rate)) {state_->own_shown=&own_shown;}
+Live::Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):state_(std::make_unique<State>(original,registers,std::move(size),rate)) {state_->own_shown=&own_shown;state_->on_fallback=&on_fallback;}
 
 Live::~Live() {
     auto& s=*state_;
@@ -340,6 +362,7 @@ Live::~Live() {
     s.changed.notify_all();
     if(s.reads.joinable())s.reads.join();
     if(s.draws.joinable())s.draws.join();
+    s.endFallback();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
              <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing (beside the reading) "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
@@ -377,7 +400,7 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     const auto size=s.size();const bool seen=size.first>=State::least_size && size.second>=State::least_size;
     if(seen)s.last_size=size;
     const bool ours=shown && s.usable && !s.failed; // The reading thread may find a step good after the drawing one has failed.
-    w.size=s.last_size;w.shown=ours && seen;
+    w.size=s.last_size;w.shown=ours && seen;w.flip=s.flip;w.where=s.where;
     w.two_tone=live_settings::on("BT2_FIGHTER_SHADING");w.edge_light=live_settings::on("BT2_FIGHTER_EDGE_LIGHT"); // Read here, where the menu changes them; a step's pictures share them.
     s.push(std::move(w));
     return ours;
@@ -407,6 +430,19 @@ DisplayFrame Live::picture() {
 }
 
 void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}
+
+void Live::at(unsigned flip,const char* where) {state_->flip=flip;state_->where=where;}
+
+bool Live::stopped() const {return state_->failed;}
+
+std::string Live::Fallback::text() const {
+    std::string all=std::string(where)+", from flip "+std::to_string(flip)+" on";
+    if(!stopped.empty())return all+": the new renderer stopped: "+stopped;
+    all+=", "+std::to_string(steps)+(steps==1?" picture":" pictures")+" of the game: ";
+    bool first=true;
+    for(const auto& [what,n]:why) {all+=(first?"":", ")+what+" ("+std::to_string(n)+")";first=false;}
+    return all;
+}
 
 bool Live::undrawable() const {return state_->undrawable || state_->failed;}
 

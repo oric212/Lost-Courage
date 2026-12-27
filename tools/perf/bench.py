@@ -48,7 +48,7 @@ if how == "light":
     env["BT2_SUPER_SAMPLING"] = "1"
 if how == "window":
     env.update(BT2_VIEWER="1", BT2_VIEWER_CLOSE="1", BT2_AUDIO_DEVICE="1", BT2_MASTER_VOLUME="0", BT2_VARIABLE_REFRESH="1",
-               BT2_WINDOW_AT="-1780,300", BT2_LATENCY_LOG=str(out / "latency.log"))
+               BT2_WINDOW_AT="12000,12000", BT2_LATENCY_LOG=str(out / "latency.log"))
 if which == "recomp":  # Its names for two settings (its runtime/game/game_main.cpp).
     env["BT2_GAME_PATCHES"] = "widescreen"
     if how != "light":

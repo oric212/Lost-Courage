@@ -6,9 +6,11 @@
 #include "host/input_mapping.h"
 #include "host/utf8.h"
 #include "services/whole_file.h"
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -22,22 +24,25 @@ struct Settings {
     bool variable_refresh=false;    // Pictures presented without waiting for the display's refresh, for VRR displays (gs/gpu/gpu_window_presenter.cpp).
     unsigned master_volume=100,music_volume=100,voice_volume=100,effects_volume=100; // Percent.
     bool hd_textures=false;         // The texture pack in data/textures (host/game_folders.h).
-    unsigned super_sampling=1;      // Samples per pixel (1, 2, 4, 8, 16, 32); 4 and more draw at twice the resolution.
+    // How sharp the game is drawn: `super_sampling` pixels for each one of the game's (1, 2, 4, 8, 16, 32), or as many as the
+    // window shows.
+    unsigned super_sampling=1;
+    bool window_resolution=false;
     bool widescreen=false;          // 16:9, drawn so by the game's C (decomp/include/pc_settings.h).
     bool light_blur=false;          // Fights: the background blurs a quarter as much (decomp/src/gfx/depth_blur.c).
     bool energy_light=false;        // Fights: blasts and beams light what is near them (decomp/src/gfx/look.c, gs/gpu/native/look.cpp).
     bool contact_shadows=false;     // Fights: it is darker where things meet (the same).
     bool rich_colours=false;        // Fights: stronger colours (the same).
-    bool fighter_shading=false;     // Fighters in two clean tones (scene/shaders/scene.frag; the new renderer only).
+    bool fighter_shading=false;     // Fighters in two clean tones (scene/shaders/scene.frag; not the original renderer).
     bool fighter_edge_light=false;  // A thin light along their edges (the same).
-    bool smooth_effects=false;      // Fights: beams, blasts and lightning without steps (scene/effect_textures.h). The new renderer only.
-    bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
-    bool new_renderer=false;        // Fights and the story's scenes drawn by the new renderer, at the window's resolution (docs/renderer.md).
-    unsigned new_renderer_rate=90; // Its pictures a second in fights and the story; 0: as many as the screen shows.
-    bool high_rate=false;           // That rate at a resolution of the original renderer's too: the new one then draws at that size.
-    bool newRendererDraws() const {return new_renderer || high_rate;}
-    // The lines it draws at most, 0: as many as the window shows.
-    unsigned newRendererLines() const {return new_renderer?0:super_sampling<4?448:super_sampling<16?896:1792;}
+    bool smooth_effects=false;      // Fights: beams, blasts and lightning without steps (scene/effect_textures.h). Not the original renderer.
+    unsigned frame_rate=30;         // Pictures a second in fights and the story: 30, 60 or more; 0: as many as the screen shows.
+    // The new renderer (docs/renderer.md) draws, and the original where that one cannot (host/fallback_log.h). By hand here, for
+    // comparisons: the original alone, with that many samples a pixel and 60 pictures a second at most.
+    bool original_renderer=false;
+    unsigned originalSamples() const {return window_resolution?16:super_sampling;}
+    // The lines the new renderer draws at most, 0: as many as the window shows.
+    unsigned newRendererLines() const {return window_resolution?0:unsigned(std::lround(448*std::sqrt(double(super_sampling))));}
     // A window's picture of width x height with no more than `lines` lines.
     static std::pair<unsigned,unsigned> within(std::pair<unsigned,unsigned> size,unsigned lines) {
         const auto [width,height]=size;
@@ -72,9 +77,9 @@ struct Settings {
         std::ostringstream out;
         out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
            <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
-           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsmooth_effects = "<<smooth_effects<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
+           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsmooth_effects = "<<smooth_effects<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
            <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
-           <<"\nnew_renderer = "<<new_renderer<<"\nnew_renderer_rate = "<<new_renderer_rate<<"\nhigh_rate = "<<high_rate<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
+           <<"\nwindow_resolution = "<<window_resolution<<"\nframe_rate = "<<frame_rate<<"\noriginal_renderer = "<<original_renderer<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
         for(unsigned n=0;n<16;++n)out<<"key_"<<PadScript::names[n]<<" = "<<unsigned(mapping.keys[n])<<"\n";
         for(unsigned n=0;n<16;++n)out<<"button_"<<PadScript::names[n]<<" = "<<buttonName(mapping.buttons[n])<<"\n";
@@ -84,10 +89,21 @@ struct Settings {
     static Settings parse(const std::string& text,const std::function<void(const std::string&)>& damaged={}) {
         Settings s;
         std::istringstream in(text);std::string line;
+        // Files up to 2026-12-27 had the renderer and its rate in four keys.
+        std::map<std::string,unsigned> old{{"sixty_fps",0},{"new_renderer",0},{"new_renderer_rate",90},{"high_rate",0}};bool is_old=false,is_new=false;
         while(std::getline(in,line)) {
             if(!line.empty() && line.back()=='\r')line.pop_back();
             if(line.empty())continue;
+            is_new|=line.starts_with("frame_rate = ") || line.starts_with("window_resolution = ");
+            if(const auto at=line.find(" = ");at!=std::string::npos)if(const auto key=old.find(line.substr(0,at));key!=old.end()) {
+                key->second=unsigned(std::atoi(line.c_str()+at+3));is_old=true;continue;
+            }
             try {s.take(line);} catch(const std::exception& e) {if(!damaged)throw;damaged(e.what());}
+        }
+        if(is_old && !is_new) {
+            s.window_resolution=old["new_renderer"]!=0;
+            const unsigned rate=old["new_renderer_rate"];
+            s.frame_rate=!old["new_renderer"] && !old["high_rate"]?(old["sixty_fps"]?60:30):rate && (rate<60 || rate>480)?60:rate;
         }
         return s;
     }
@@ -131,13 +147,12 @@ struct Settings {
         else if(key=="fighter_shading")s.fighter_shading=number(0,1);
         else if(key=="fighter_edge_light")s.fighter_edge_light=number(0,1);
         else if(key=="smooth_effects")s.smooth_effects=number(0,1);
-        else if(key=="sixty_fps")s.sixty_fps=number(0,1);
-        else if(key=="new_renderer")s.new_renderer=number(0,1);
-        else if(key=="high_rate")s.high_rate=number(0,1);
-        else if(key=="new_renderer_rate") {
+        else if(key=="window_resolution")s.window_resolution=number(0,1);
+        else if(key=="original_renderer")s.original_renderer=number(0,1);
+        else if(key=="frame_rate") {
             const auto rate=number(0,480);
-            if(rate && rate<60)throw std::runtime_error("Setting new_renderer_rate is not 0 or 60 to 480: "+value);
-            s.new_renderer_rate=rate;
+            if(rate && rate!=30 && rate<60)throw std::runtime_error("Setting frame_rate is not 0, 30 or 60 to 480: "+value);
+            s.frame_rate=rate;
         }
         else if(key=="playstation_buttons")s.playstation_buttons=number(0,1);
         else if(key=="super_sampling") {

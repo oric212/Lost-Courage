@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <span>
 #include <string>
@@ -39,6 +40,12 @@ public:
     bool undrawable() const; // Whether the last step read had something it cannot draw.
     bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={},bool between=true); // Not `between`: its own picture alone (the menus stay at 60; the user, 2026-12-27).
     std::function<void(Clock::time_point field_start,Clock::time_point at)> own_shown; // When a step's own picture (the last of its) goes to the screen; on the drawing thread. Set before the first step.
+    // The original renderer drew because this one could not: from which flip on and where, for how many steps, and what this one
+    // cannot draw (with the steps that had it) or what stopped it for good.
+    struct Fallback {unsigned flip=0;const char* where="";std::uint64_t steps=0;std::map<std::string,std::uint64_t> why;std::string stopped;std::string text() const;};
+    std::function<void(const Fallback&)> on_fallback; // When it is over; on one of its threads. Set before the first step.
+    void at(unsigned flip,const char* where); // Before finishStep: where the game is, for that.
+    bool stopped() const; // It failed and draws no more.
     void smoothEffects(bool on); // scene/effect_textures.h.
     void useHdTextures(std::shared_ptr<HdTexturePack> pack); // Null: the game's own. From the next step on.
     void hideView(unsigned mark); // Online battles: the other player's view left out, as by GsCommandSink::hidden_view. Before the first step.

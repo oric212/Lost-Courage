@@ -38,7 +38,7 @@ PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves 
 ## What's better than on the PS2
 
 - **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. Still being tried: "Frame rate" at 90, 120 or your screen's own for fights and story, at any resolution, and "Resolution" at your screen's own size (the last choice).
+- **Smoother:** fights, the story's map and its scenes at 60, 90, 120 or your screen's own frame rate in place of 30, at the same speed and with the same rules, at any resolution up to your screen's own.
 - **Better looking, if you like:** "Enhanced lighting" (blasts light up what is near, soft shadows, vivid colours) and "Anime shading" (clean shadows and a thin light on the fighters, smoother beams), both off at first.
 - **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
 - **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
@@ -132,7 +132,8 @@ in its own folder inside `data/textures`, then switch on **HD textures** in the 
 
 **Something went wrong?** Press **F8** right after a glitch, or after a sound that seems wrong: "Record saved" appears. The last
 20 seconds are then in the `user` folder, as text (timing, buttons, the sounds played) and as sound (`.wav`), beside the messages of
-the last run (`last-run.log`). The newest five records are kept.
+the last run (`last-run.log`). The newest five records are kept. `renderer-fallbacks.log` there lists each time the new renderer
+could not draw something and the original one did.
 
 ### Playing online
 

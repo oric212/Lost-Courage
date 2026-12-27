@@ -24,12 +24,12 @@ void write(const Settings& s) {
     const std::string folder=pack();
     put("BT2_HD_TEXTURES",s.hd_textures && !folder.empty()?folder.c_str():nullptr);
     put("BT2_HD_BUTTONS",s.playstation_buttons?nullptr:"xbox");
-    put("BT2_SUPER_SAMPLING",std::to_string(s.super_sampling).c_str());
+    put("BT2_SUPER_SAMPLING",std::to_string(s.originalSamples()).c_str());
     flag("BT2_WIDESCREEN",s.widescreen);
-    flag("BT2_SIXTY_FPS",s.sixty_fps);
-    flag("BT2_SCENE",s.newRendererDraws());
+    flag("BT2_SIXTY_FPS",s.frame_rate!=30); // The original renderer's, when it draws alone.
+    flag("BT2_SCENE",!s.original_renderer);
     put("BT2_SCENE_LINES",s.newRendererLines()?std::to_string(s.newRendererLines()).c_str():nullptr);
-    put("BT2_SCENE_RATE",s.new_renderer_rate?std::to_string(s.new_renderer_rate).c_str():"screen");
+    put("BT2_SCENE_RATE",s.frame_rate?std::to_string(s.frame_rate).c_str():"screen");
     flag("BT2_LIGHT_BLUR",s.light_blur);
     flag("BT2_ENERGY_LIGHT",s.energy_light);
     flag("BT2_CONTACT_SHADOWS",s.contact_shadows);

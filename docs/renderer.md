@@ -4,7 +4,8 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the last choice of "Resolution" and every "Frame rate" from 90 on (`BT2_SCENE`; `BT2_SCENE_LINES`: the most lines it draws), off at first; without it nothing changes.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, and draws for every player (`BT2_SCENE`; `BT2_SCENE_LINES`: the most lines it draws); `original_renderer = 1` in the settings file leaves the original alone.
+- **The original is the fallback, and each time is logged** (the user, 2026-12-27): `user/renderer-fallbacks.log` ([fallback_log.h](../runtime/host/fallback_log.h)) gets the date, where, the flip, how many pictures and what could not be drawn, or what stopped the new renderer; then the original goes on alone, with its 60, until a renderer setting changes. Films and black screens are the original's always and not logged. `BT2_SCENE_FALLBACK_TEST` forces both kinds.
 - **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
@@ -66,7 +67,7 @@ The original at 30 needs about 15 ms (measured earlier). Since then (2026-12-27,
 
 At 120 with HD textures and all looks, the first 2,100 flips of the computer's fight 0,1,0 with thick dust (about 8,100 pictures): at 3840 x 2159 881 were drawn smaller, 6 or 7 left out, 9 or 11 handed over late (two runs); at 16x, 3186 x 1792, none smaller, 1 left out, 8 late. The puffs drawn once more for the look ([visuals.md](visuals.md)) change none of it, nor did making the pictures smaller sooner (tried, taken out).
 
-Another frame rate or resolution chosen in a fight costs 3 to 4 ms while the new renderer stays; the original rests on meanwhile (it took 0.3 s when it did not). Back to the original: still 0.3 s.
+Another frame rate or resolution chosen in a fight costs 3 to 4 ms while the new renderer stays; the original rests on meanwhile (it took 0.3 s when it did not).
 
 More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
 
@@ -108,7 +109,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 | 4. Shown in the running game, evenly | done in a window. Not measured: full screen |
 | 5. Every stage, fighter and effect | the sweep of 365 scenes (menus, towns, 65 fights, 200 story parts) ran without a crash; in four an effect is left out for one step, its texture not there yet. Not every fighter and effect was looked at |
 | 6. Split screen, scenes, HD textures, looks, smooth edges | done |
-| 7. A setting in the menu | built, off at first. *Done when* the user has played with it |
+| 7. A setting in the menu | built; the usual renderer since 2026-12-27. *Done when* the user has played with it |
 
 ## Open
 
