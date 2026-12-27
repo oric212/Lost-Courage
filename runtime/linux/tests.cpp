@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iostream>
+#include <memory>
 #include <numeric>
 #include <stdexcept>
 #include <thread>
@@ -232,9 +233,11 @@ void router() {
 }
 
 int main() {
+    static std::unique_ptr<AudioDevice> left_open; // Older than SDL's start and closed after main, as the program's: a crash there is the exit code.
     setenv("SDL_VIDEO_DRIVER","dummy",0);setenv("SDL_AUDIO_DRIVER","dummy",0);
     for(const auto& [name,part]:{std::pair{"stacks",stacks},{"memory",memory},{"floats",floats},{"drawing",drawing},{"window",window},{"sound",sound},{"thread stack",threadStack},{"router",router}})
         try {part();} catch(const std::exception& e) {check(false,(std::string(name)+": "+e.what()).c_str());}
+    try {left_open=std::make_unique<AudioDevice>(48000,2,4800);} catch(const std::exception& e) {check(false,e.what());}
     std::printf("%u checks, %u failed\n",checked,failed);
     return failed?1:0;
 }
