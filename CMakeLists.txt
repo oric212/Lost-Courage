@@ -186,6 +186,12 @@ else()
     endforeach()
 endif()
 
+# Checks of runtime/host without the game: ninja bt2-host-tests, then run it.
+if(MSVC)
+    add_executable(bt2-host-tests EXCLUDE_FROM_ALL runtime/host/tests.cpp runtime/host/net_lockstep.cpp)
+    bt2_target(bt2-host-tests)
+endif()
+
 # The recompiled game.
 include(cmake/start_functions.cmake)
 add_library(bt2-recompiled OBJECT ${BT2_START_FUNCTIONS})
