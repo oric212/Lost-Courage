@@ -42,7 +42,9 @@ void main() {
             // An upright rectangle's edges are the game's pixels', and so what is read is moved instead: the game's pixel k
             // reads what belongs in its middle. A texture as high as its rectangle is read up to its last row's middle by the
             // game's pixels, and past its end, into its first row again, by the finer ones: these stop where the game's last one reads.
-            gl_Position.xy=(vec2(v.x,v.y)+s.target.xy-0.5)*s.target.zw-1.0;
+            // The first of them is the first whole one from its edge on (Renderer::tightenOutlines's copies excepted).
+            const vec2 edge=v.fog<0.0?vec2(v.x,v.y):ceil(vec2(v.x,v.y)-0.001);
+            gl_Position.xy=(edge+s.target.xy-0.5)*s.target.zw-1.0;
             const uint flags=s.mode.x;
             if((flags&TEXTURED)==0u)return;
             const uint one=uint(gl_VertexIndex)-(uint(gl_VertexIndex)-push.first)%3u;
@@ -55,6 +57,15 @@ void main() {
                 if(n.y>high.y)high.yw=vec2(n.y,n.t);
             }
             const vec2 per=(high.zw-low.zw)/max(high.xy-low.xy,vec2(1e-6));
+            if((flags&HD)!=0u) { // The pack's art, as the original draws it: from where its coordinates start, up to the end of the last texel shown.
+                const vec2 one=(flags&TEXELS)!=0u?vec2(1.0):s.texture.xy/v.q;
+                const vec2 last=max(ceil(high.xy-0.001)-1.0-low.xy,vec2(0.0)),p=low.zw*one,q=(low.zw+last*per)*one;
+                const vec2 from=min(p,q),to=floor(max(p,q)+0.001)+1.0;
+                if(all(greaterThanEqual(from,vec2(0.0))) && all(lessThanEqual(to,s.texture.xy))) { // To the middles of the art's own edge texels: what is beyond them belongs to its neighbours on the sheet.
+                    limits=vec4(from+0.5/s.texture.zw,to-0.5/s.texture.zw);st.xy-=per*0.5;return;
+                }
+            }
+            st.xy+=(edge-vec2(v.x,v.y))*per;
             const bool smoothed=(flags&LINEAR)!=0u && (flags&BUFFER_INDEX)==0u;
             // (Attributes are read in the middle of the card's pixels: a pixel's half less is where the game reads.)
             if(smoothed || (flags&BUFFER)==0u)st.xy-=per*0.5; else st.xy-=per*0.5/s.scale.xy;

@@ -46,7 +46,7 @@ def compile_shaders():
 
 def write_patch():
     parts = []
-    for path in sorted((COPY / "gs").rglob("*")):
+    for path in sorted([*(COPY / "gs").rglob("*"), *(COPY / "Granite/vulkan").rglob("*")]):
         name = path.relative_to(COPY).as_posix()
         if path.is_file() and path.read_bytes() != (ORIGINAL / name).read_bytes():
             diff = subprocess.run(["git", "diff", "--no-index", "--no-color", "--src-prefix=", "--dst-prefix=", "--",

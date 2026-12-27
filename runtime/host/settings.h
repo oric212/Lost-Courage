@@ -27,7 +27,7 @@ struct Settings {
     bool rich_colours=false;        // Fights: stronger colours (the same).
     bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
     bool new_renderer=false;        // Fights and the story's scenes drawn by the new renderer, at the window's resolution (docs/renderer.md).
-    unsigned new_renderer_rate=120; // Its pictures a second; 0: as many as the screen shows.
+    unsigned new_renderer_rate=90; // Its pictures a second in fights and the story; 0: as many as the screen shows.
     bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
     // Fast forward: a key (virtual-key code, 0 for none) and a gamepad button (Count for none), held

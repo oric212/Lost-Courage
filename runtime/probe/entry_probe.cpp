@@ -1306,12 +1306,15 @@ int main(int argc, char** argv) {
                 static bool story_step = false;
                 bool ours = false;
                 if (new_renderer) {
-                    const bool story = std::exchange(sixty_fps::story_waits, 0u) > 0 && !(pacer && pacer->freeRun()) && !std::getenv("BT2_NET");
+                    // Every other screen too, at its own rate; a step without drawing (a film, a black screen) is the original's to
+                    // show. BT2_SCENE_MENUS=0: fights and the story alone.
+                    static const bool menus = !std::getenv("BT2_SCENE_MENUS") || live_settings::on("BT2_SCENE_MENUS");
+                    const bool moving = std::exchange(sixty_fps::story_waits, 0u) > 0, story = (moving || menus) && !(pacer && pacer->freeRun()) && !std::getenv("BT2_NET");
                     if (story_step && story) {
                         const auto shot = scene_snapshots.find(flip);
                         const auto now = std::chrono::steady_clock::now();
                         ours = new_renderer->finishStep(pacer ? std::min(now, pacer->deadline() - pacer->period()) : now, viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered(),
-                                                        shot == scene_snapshots.end() ? std::string() : shot->second);
+                                                        shot == scene_snapshots.end() ? std::string() : shot->second, moving);
                     } else new_renderer->leave();
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
@@ -1319,7 +1322,9 @@ int main(int argc, char** argv) {
                     static std::uint32_t fights = 0;static unsigned begins = 0;
                     if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}
                     else if (begins) --begins;
-                    rest_original(ours || begins);
+                    // Films and black screens leave it as it is: they look the same with one sample a pixel.
+                    static unsigned unlike = 0;unlike = story && new_renderer->undrawable() ? unlike + 1 : 0;
+                    rest_original(ours || begins || (story && original_rests && unlike < 30));
                 }
                 // Low input lag: whether the picture after this flip may go out at the end of its field (not in fast
                 // forward, not in a fight with 60 fps, whose in-between picture needs that time), and whether this

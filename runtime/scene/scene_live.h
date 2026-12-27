@@ -33,7 +33,8 @@ public:
     void startStep(const Vif1& vif);
     // The step's list is complete; its field began at `field_start`. With `path` its last picture is also written there
     // (.ppm), those before it beside it (-t<k>). False: the original's picture is to be shown.
-    bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={});
+    bool undrawable() const; // Whether the last step read had something it cannot draw.
+    bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={},bool between=true); // Not `between`: its own picture alone (the menus stay at 60; the user, 2026-12-27).
     std::function<void(Clock::time_point field_start,Clock::time_point at)> own_shown; // When a step's own picture (the last of its) goes to the screen; on the drawing thread. Set before the first step.
     void useHdTextures(std::shared_ptr<HdTexturePack> pack); // Null: the game's own. From the next step on.
     void leave(); // The fight's loop ended: the next step has none before it.

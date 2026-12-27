@@ -1,3 +1,84 @@
+diff --git a/Granite/vulkan/command_buffer.cpp b/Granite/vulkan/command_buffer.cpp
+--- a/Granite/vulkan/command_buffer.cpp
++++ b/Granite/vulkan/command_buffer.cpp
+@@ -1640,6 +1640,16 @@ Pipeline CommandBuffer::build_graphics_pipeline(Device *device, const DeferredPi
+ 		pipe.pNext = &robustness;
+ 	}
+ 
++	VkPipelineFragmentShadingRateStateCreateInfoKHR coarse = { VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_STATE_CREATE_INFO_KHR };
++	if (compile.static_state.state.coarse_shading && device->get_device_features().shading_rate_features.pipelineFragmentShadingRate)
++	{
++		coarse.fragmentSize = { 2, 2 };
++		coarse.combinerOps[0] = VK_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP_KHR;
++		coarse.combinerOps[1] = VK_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP_KHR;
++		coarse.pNext = pipe.pNext;
++		pipe.pNext = &coarse;
++	}
++
+ 	auto start_ts = Util::get_current_time_nsecs();
+ 	VkResult res = device->pipeline_binary_cache.create_pipeline(&pipe, compile.cache, &pipeline);
+ 	auto end_ts = Util::get_current_time_nsecs();
+diff --git a/Granite/vulkan/command_buffer.hpp b/Granite/vulkan/command_buffer.hpp
+--- a/Granite/vulkan/command_buffer.hpp
++++ b/Granite/vulkan/command_buffer.hpp
+@@ -183,7 +183,8 @@ union PipelineState {
+ 		uint32_t conservative_raster : 1;
+ 		uint32_t indirect_bindable : 1;
+ 		uint32_t robustness : 1;
+-		uint32_t padding : 7;
++		uint32_t coarse_shading : 1; // Lost Courage: one shading for 2x2 pixels, where the card can.
++		uint32_t padding : 6;
+ 
+ 		// Word 3
+ 		uint32_t write_mask;
+@@ -790,6 +791,11 @@ public:
+ 		}
+ 	}
+ 
++	inline void set_coarse_shading(bool coarse_shading)
++	{
++		SET_STATIC_STATE(coarse_shading);
++	}
++
+ 	inline void set_conservative_rasterization(bool conservative_raster)
+ 	{
+ 		SET_STATIC_STATE(conservative_raster);
+diff --git a/Granite/vulkan/context.cpp b/Granite/vulkan/context.cpp
+--- a/Granite/vulkan/context.cpp
++++ b/Granite/vulkan/context.cpp
+@@ -1654,6 +1654,12 @@ bool Context::create_device(VkPhysicalDevice gpu_, VkSurfaceKHR surface,
+ 		enabled_extensions.push_back(VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME);
+ 	}
+ 
++	if (has_extension(VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME))
++	{
++		enabled_extensions.push_back(VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME);
++		ADD_CHAIN(ext.shading_rate_features, FRAGMENT_SHADING_RATE_FEATURES_KHR);
++	}
++
+ 	if (has_extension(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME))
+ 	{
+ 		enabled_extensions.push_back(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME);
+@@ -1919,6 +1925,8 @@ bool Context::create_device(VkPhysicalDevice gpu_, VkSurfaceKHR surface,
+ 		ext.vk14_features.indexTypeUint8 = VK_TRUE;
+ 	///
+ 
++	ext.shading_rate_features.primitiveFragmentShadingRate = VK_FALSE;
++	ext.shading_rate_features.attachmentFragmentShadingRate = VK_FALSE;
+ 	ext.vk11_features.multiviewGeometryShader = VK_FALSE;
+ 	ext.vk11_features.multiviewTessellationShader = VK_FALSE;
+ 	ext.vk11_features.protectedMemory = VK_FALSE;
+diff --git a/Granite/vulkan/context.hpp b/Granite/vulkan/context.hpp
+--- a/Granite/vulkan/context.hpp
++++ b/Granite/vulkan/context.hpp
+@@ -105,6 +105,7 @@ struct DeviceFeatures
+ 	VkPhysicalDevicePresentWaitFeaturesKHR present_wait_features = {};
+ 	VkPhysicalDevicePresentWait2FeaturesKHR present_wait2_features = {};
+ 	VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR barycentric_features = {};
++	VkPhysicalDeviceFragmentShadingRateFeaturesKHR shading_rate_features = {};
+ 	VkPhysicalDeviceVideoMaintenance1FeaturesKHR video_maintenance1_features = {};
+ 	VkPhysicalDevicePipelineBinaryFeaturesKHR pipeline_binary_features = {};
+ 	VkPhysicalDevicePipelineBinaryPropertiesKHR pipeline_binary_properties = {};
 diff --git a/gs/gs_interface.cpp b/gs/gs_interface.cpp
 --- a/gs/gs_interface.cpp
 +++ b/gs/gs_interface.cpp

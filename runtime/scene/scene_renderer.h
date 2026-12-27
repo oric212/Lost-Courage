@@ -40,13 +40,14 @@ private:
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
     struct Kept {std::uint32_t block,quad,index,count;std::vector<Quad> quads;std::vector<std::uint32_t> indices;bool thin=false;}; // The last two: for cut().
     Target& target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index);
+    void tightenOutlines(const Step& step);
     const Vulkan::Buffer& upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes);
 
     Vulkan::Device& device_;
     Vulkan::Program *scene_,*marks_,*smooth_,*look_;
     std::array<Vulkan::SamplerHandle,16> samplers_;
     unsigned width_=0,height_=0;
-    std::vector<Target> targets_;
+    std::vector<Target> targets_,former_; // former_: from before the last resize, until each is drawn into again.
     Vulkan::ImageHandle depth_,before_,behind_,blank_,grain_,light_colours_,closed_,most_,away_; // The last four: look()'s.
     Vulkan::BufferHandle look_buffer_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.

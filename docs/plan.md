@@ -60,7 +60,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Widescreen: the fight display keeps its shape | `sprite.c`, `text.c`, `battle_main.c` |
 | Background blur "Light": a quarter of the game's | the palette in `depth_blur.c` |
 | Widescreen: the turning stick of the prompt stays in its star (a mirrored piece belongs to the right side, so it jumped) | `hud_center.c` |
-| Energy light, contact shadows, richer colours ([visuals.md](visuals.md)) | `look.c` |
+| Blast lighting, soft shadows, vivid colours ([visuals.md](visuals.md)) | `look.c` |
 | The pressure ring without blocks | `warp_ring.c` |
 | Struggle buttons: Square in beam struggles and clashes | `fighter_land.c`, the prompt in `hud_center.c` |
 | Saving without questions, and the memory card icon | `Mc_AutoSave` in `mc.c`, called by the menus' and the story's save screens; `SaveIcon_Draw` in `screen_fade.c` |
@@ -297,7 +297,7 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), two of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
-7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the setting "New fight renderer", off at first.
+7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the setting "Native resolution", off at first.
    *Done when* the user has played with it.
 
 ## Linux

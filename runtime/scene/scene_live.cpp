@@ -41,13 +41,13 @@ struct Live::State {
     struct Work {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
         std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;
-        Clock::time_point field_start{};bool shown=false;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
+        Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
+    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
     std::deque<Pictures> pictures;
-    std::atomic<bool> usable{false},forget{false},failed{false};
+    std::atomic<bool> undrawable{false},usable{false},forget{false},failed{false};
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
     bool in_step=false,has_list=false;
@@ -60,7 +60,7 @@ struct Live::State {
     Times pairing,reading,recording,handing,card;
     struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;};std::deque<Mark> marks;
     static constexpr std::size_t most_waiting=3;std::deque<Vulkan::Fence> waiting; // Pictures the card has not drawn yet.
-    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0;std::uint64_t fewer=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
+    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0,smaller=0;std::uint64_t fewer=0,lowered=0,at_lower=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
     // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
     UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
     std::thread reads,draws;
@@ -134,10 +134,10 @@ struct Live::State {
         for(const auto& d:p.step.draws)if(d.kind==Draw::Model)if(auto& [n,first]=programs[std::size_t(d.program)];!n++)first=steps;
         const bool good=p.step.unknown.empty() && !p.step.empty();
         if(!good) {++unusable;for(const auto& [what,n]:p.step.unknown)++unknown[what];}
-        usable=good;
+        usable=good;undrawable=!p.step.unknown.empty();
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
-        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;
+        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
         changed.notify_all();
@@ -164,10 +164,25 @@ struct Live::State {
     // How many pictures of a step the card has time for, of the `most` wanted: 85 % of the step at most is theirs. Given more
     // than it can draw, it falls behind without end (pictures 0.9 s late at 6400x3600, 2026-12-27). Fewer at once, more only
     // when they have fitted well for a second.
+    static constexpr std::array<double,4> drawing_sizes{1.0,0.9,0.8,0.7}; // Of the window's.
     unsigned fitting(double step,unsigned most) {
         if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
         auto sorted=costs;std::nth_element(sorted.begin(),sorted.begin()+sorted.size()/2,sorted.end());
         const double cost=std::max(sorted[sorted.size()/2],1e-6);
+        // Not all: the pictures get a little smaller first (the user wants them steady, 2026-12-27), and grow again once the
+        // larger ones would have fitted well for ten seconds.
+        const auto resized=[&](unsigned to) {
+            const double was=drawing_sizes[smaller],now=drawing_sizes[to],change=(now*now)/(was*was);
+            for(auto& c:costs)c*=change;
+            smaller=to;roomy=0;
+        };
+        if(cost*most>step*0.85 && smaller+1<drawing_sizes.size()) {resized(smaller+1);++lowered;return allowed=most;}
+        if(smaller && allowed==most) {
+            const double larger=drawing_sizes[smaller-1]/drawing_sizes[smaller];
+            if(cost*larger*larger*most>step*0.75)roomy=0;
+            else if(++roomy>=300)resized(smaller-1);
+            return most;
+        }
         const auto fits=[&](double share) {return unsigned(std::clamp(step*share/cost,1.0,double(most)));};
         if(!allowed || allowed>most)allowed=most;
         if(const auto now=fits(0.85);now<allowed) {allowed=now;roomy=0;}
@@ -182,6 +197,7 @@ struct Live::State {
             if(stop || failed)return false;
             p=std::move(pictures.front());pictures.pop_front();
         }
+        if(p.shown && smaller) {p.width=unsigned(p.width*drawing_sizes[smaller])&~1u;p.height=unsigned(p.height*drawing_sizes[smaller])&~1u;++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
         locked([&]{renderer->pack=std::move(p.pack);renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
@@ -191,8 +207,10 @@ struct Live::State {
         const auto count=std::chrono::duration<double>(length)/std::chrono::duration<double>(period);
         noteDrawn();
         const unsigned wanted=unsigned(std::max(1.0,std::ceil(count-0.02))),fits=p.shown?fitting(std::chrono::duration<double>(length).count(),wanted):wanted;
-        if(fits<wanted)++fewer;
-        if(fits<wanted || std::abs(count-std::round(count))<0.02) { // Whole pictures a step: at the same moments of each.
+        if(!p.between)due.emplace_back(p.first,1.0f);
+        else if(fits<wanted)++fewer;
+        if(!p.between) {}
+        else if(fits<wanted || std::abs(count-std::round(count))<0.02) { // Whole pictures a step: at the same moments of each.
             const int n=int(fits);
             for(int k=1;k<=n;++k)due.emplace_back(p.first+length*(k-1)/n,float(k)/float(n));
         } else {
@@ -227,6 +245,11 @@ struct Live::State {
                     }
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
                     cmd->copy_image(*image,*from,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+                    // The game's last line is never seen (the original shows the one before it again): some menus leave it undrawn.
+                    const int width=int(image->get_width()),height=int(image->get_height()),line=height-(height*447)/448;
+                    cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
+                    for(int row=0;row<line;++row)
+                        cmd->copy_image(*image,*from,{0,height-line+row,0},{0,height-line-1,0},{unsigned(width),1,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
                 }
                 marks.push_back({std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),{}});
@@ -277,7 +300,7 @@ Live::~Live() {
     if(s.reads.joinable())s.reads.join();
     if(s.draws.joinable())s.draws.join();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
-             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
 }
@@ -299,15 +322,17 @@ void Live::startStep(const Vif1& vif) {
     State::Work w{State::Work::Start};w.vif=std::make_unique<Vif1>(vif);s.in_step=true;s.push(std::move(w));
 }
 
-bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string& path) {
+bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string& path,bool between) {
     auto& s=*state_;
     if(!s.in_step)return false;
     s.in_step=false;
-    State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();
+    State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();w.between=between;
     const bool ours=w.shown;
     s.push(std::move(w));
     return ours;
 }
+
+bool Live::undrawable() const {return state_->undrawable || state_->failed;}
 
 void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {
     State::Work w{State::Work::Pack};w.pack=std::move(pack);state_->push(std::move(w));

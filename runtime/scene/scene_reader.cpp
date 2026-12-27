@@ -309,6 +309,8 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             else if(type==0) {b=a;b.x+=1;b.y+=1;rectangle(a,b);}
             else if(type==1 || type==2) { // A line is one of the game's pixels wide, across its longer direction.
                 if(!((prim>>3)&1))a.rgba=b.rgba;
+                // Its pixels are those nearest to it: half a pixel to each side.
+                if(flat) {a.y-=0.5f;b.y-=0.5f;} else {a.x-=0.5f;b.x-=0.5f;}
                 Vertex d=a,e=b;
                 if(flat) {d.y+=1;e.y+=1;} else {d.x+=1;e.x+=1;}
                 all.insert(all.end(),{a,b,d,d,b,e});
@@ -327,7 +329,19 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             const auto along=[](float xa,float xb,float xc,float sa,float sb,float sc) {
                 return (xa==xb || xb==xc || xa==xc) && !(xa==xb && xb==xc) && (xa!=xb || sa==sb) && (xb!=xc || sb==sc) && (xa!=xc || sa==sc);
             };
-            const bool upright=type==6 || type==0 || (type>=3 && ((prim>>8)&1) && along(a.x,b.x,c.x,a.s,b.s,c.s) && along(a.y,b.y,c.y,a.t,b.t,c.t));
+            bool upright=type==6 || type==0 || (type>=3 && !use && along(a.x,b.x,c.x,0,0,0) && along(a.y,b.y,c.y,0,0,0)) ||
+                         (type>=3 && use && ((prim>>8)&1) && along(a.x,b.x,c.x,a.s,b.s,c.s) && along(a.y,b.y,c.y,a.t,b.t,c.t));
+            // The other half of a turned picture may look upright alone: drawn differently, a line opened between the two.
+            if(auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();type>=3 && last && last->kind==kind && last->upright!=upright && last->state==with && last->buffer==to && last->first+last->count==first && last->count>=3) {
+                unsigned shared=0;
+                for(unsigned i=0;i<3;++i)for(unsigned k=0;k<3;++k) {const auto &m=step_.vertices[first-3+i],&n=step_.vertices[first+k];shared+=m.x==n.x && m.y==n.y && m.z==n.z;}
+                if(shared>=2 && upright)upright=false;
+                else if(shared>=2) {
+                    Draw d=*last;d.upright=false;d.first=first-3;d.count=3;
+                    if(!(last->count-=3))step_.draws.pop_back();
+                    step_.draws.push_back(d);
+                }
+            }
             const auto count=std::uint32_t(step_.vertices.size())-first;
             auto* const last=step_.draws.empty()?nullptr:&step_.draws.back();
             if(last && last->kind==kind && last->upright==upright && last->state==with && last->buffer==to && last->half[0]==half[0] && last->half[1]==half[1] && last->first+last->count==first)

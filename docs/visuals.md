@@ -38,7 +38,7 @@ Each step is a setting, off until the user has chosen it from pictures of the sa
 
 ### 1. Light, shadows and colours (built)
 
-Three settings: "Energy light", "Contact shadows", "Richer colours" (`BT2_ENERGY_LIGHT`, `BT2_CONTACT_SHADOWS`, `BT2_RICH_COLOURS`). They need 4x, 16x or 32x. Off until the user turns them on; the strength is the user's choice ("stronger but not too much").
+Three settings: "Blast lighting", "Soft shadows", "Vivid colours" (`BT2_ENERGY_LIGHT`, `BT2_CONTACT_SHADOWS`, `BT2_RICH_COLOURS`). They need 4x, 16x or 32x. Off until the user turns them on; the strength is the user's choice ("stronger but not too much").
 
 - **In the C:** `decomp/src/gfx/look.c` sends the place and size of each beam and ki blast, once the fight's picture is finished and before the display is drawn over it.
 - **In the renderer:** `gs/gpu/native/look.cpp` and `look.comp`, one pass from the picture and its depth. It uses no earlier picture, so the pictures in between match.

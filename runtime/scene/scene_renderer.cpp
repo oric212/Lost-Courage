@@ -21,7 +21,7 @@ constexpr std::size_t most_picture_bytes=std::size_t(1)<<30,most_palette_words=s
 enum Flag : std::uint32_t { // shaders/scene_state.h
     textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
     blended=4096,wrap_colour=8192,short_target=16384,short_texture=32768,reduce=65536,date=131072,datm=262144,reduced_texture=524288,
-    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864,smoke_soft=134217728,smoke_detail=268435456
+    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864,smoke_soft=134217728,smoke_detail=268435456,high_definition=536870912
 };
 struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4],gain[4],offset[4];};
 struct Push {std::uint32_t state,constants,first,program;float half[2];};
@@ -76,6 +76,8 @@ constexpr std::uint32_t known_ways[]={
 };
 void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
     cmd.set_specialization_constant_mask(1);cmd.set_specialization_constant(0,w.smoke);
+    static const bool coarse=!std::getenv("BT2_SCENE_COARSE") || std::getenv("BT2_SCENE_COARSE")[0]!='0';
+    cmd.set_coarse_shading(w.smoke && coarse); // Smoke is soft: one shading for four pixels, its edges and depth still by pixel. BT2_SCENE_COARSE=0: every pixel.
     cmd.set_depth_test(w.tests,w.writes);
     cmd.set_depth_compare(w.compare==0?VK_COMPARE_OP_NEVER:w.compare==1?VK_COMPARE_OP_ALWAYS:w.compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
     cmd.set_color_write_mask(w.mask);
@@ -310,7 +312,7 @@ void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw
 
 void Renderer::resize(unsigned width,unsigned height) {
     if(width==width_ && height==height_)return;
-    width_=width;height_=height;targets_.clear();kept_.clear();picture_=nullptr;
+    width_=width;height_=height;former_=std::move(targets_);targets_.clear();kept_.clear();picture_=nullptr;
     auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
     depth_=device_.create_image(info);
@@ -333,6 +335,12 @@ Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buff
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
     t.image=device_.create_image(info);
     cmd.clear_image(*t.image,{});settle(cmd);
+    if(index<former_.size()) if(auto& f=former_[index];f.image) { // The size changed in a fight: what goes from step to step (the bloom's trail) stays.
+        if(f.texels_x==t.texels_x && f.texels_y==t.texels_y) {
+            cmd.blit_image(*t.image,*f.image,{0,0,0},{int(t.width),int(t.height),1},{0,0,0},{int(f.width),int(f.height),1},0,0,0,0,1,VK_FILTER_NEAREST);settle(cmd);
+        }
+        f.image.reset();
+    }
     return t;
 }
 
@@ -378,9 +386,45 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t,bool las
     settle(cmd);
 }
 
+// The game draws a letter's shadow or outline as copies of it in another colour a pixel or two away. With the pack's finer art
+// those stay as far while the strokes get thin, and read as steps and ticks: they are moved toward the letter, as the
+// original renderer does (GSInterface::tighten_replacement_shadow, which has the measures).
+void Renderer::tightenOutlines(const Step& step) {
+    struct Piece {std::uint32_t first;const void* image;float scale;};
+    std::vector<Piece> pieces;
+    for(const auto& d:step.draws) {
+        const auto texture=step.states[d.state].texture;
+        if(d.kind!=Draw::Triangles || !d.upright || texture<0 || !hd_[std::size_t(texture)].image) {pieces.clear();continue;}
+        const auto& image=hd_[std::size_t(texture)].image;const float scale=float(image->get_width())/float(step.textures[std::size_t(texture)].width);
+        for(std::uint32_t v=d.first;v+6<=d.first+d.count;v+=6) {
+            const Vertex* letter=&all_[v];
+            const auto is_copy=[&](std::size_t n) {
+                if(pieces[n].image!=image.get())return false;
+                const Vertex* c=&all_[pieces[n].first];const float x=c->x-letter->x,y=c->y-letter->y;
+                if(c->rgba==letter->rgba || c->rgba!=all_[pieces.back().first].rgba || std::abs(x)>2 || std::abs(y)>2)return false;
+                for(int k=0;k<6;++k)if(c[k].s!=letter[k].s || c[k].t!=letter[k].t || c[k].q!=letter[k].q || std::abs(c[k].x-letter[k].x-x)>0.01f || std::abs(c[k].y-letter[k].y-y)>0.01f)return false;
+                return true;
+            };
+            std::size_t copies=0;
+            if(scale>=2)while(copies<pieces.size() && copies<16 && is_copy(pieces.size()-1-copies))++copies;
+            const auto corner=[&](std::size_t n) {const auto& c=all_[pieces[pieces.size()-1-n].first];return c.x!=letter->x && c.y!=letter->y;};
+            bool corners=false;for(std::size_t n=0;n<copies;++n)corners=corners || corner(n);
+            for(std::size_t n=0;n<copies;++n) {
+                Vertex* c=&all_[pieces[pieces.size()-1-n].first];const float x=c->x-letter->x,y=c->y-letter->y;
+                const bool between=corners && !corner(n);
+                const float to_x=copies<=2?x/scale:between?x/3:x*2/3,to_y=copies<=2?y/scale:between?y/3:y/2;
+                for(int k=0;k<6;++k) {c[k].x=letter[k].x+to_x;c[k].y=letter[k].y+to_y;c[k].fog=-1;} // -1: not on whole pixels (scene.vert).
+            }
+            if(copies)pieces.clear();
+            pieces.push_back({v,image.get(),scale});
+        }
+    }
+}
+
 void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& step_corners) {
     // The step's own corners, then those of the models' triangles that are cut, by draw.
     all_.assign(step_corners.begin(),step_corners.end());
+    if(pack)tightenOutlines(step);
     std::vector<std::pair<std::uint32_t,std::uint32_t>> cuts(step.draws.size());
     for(std::size_t n=0;n<step.draws.size();++n) {
         const auto& d=step.draws[n];
@@ -398,7 +442,15 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         const auto& d=step.draws[n];const auto& s=step.states[d.state];
         bool thin_mesh=false;
         if(!s.colclamp && d.kind==Draw::Model)if(const auto m=meshes_.find(d.mesh);m!=meshes_.end())thin_mesh=m->second.thin;
-        const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|(thin_mesh?128u:0u)|unsigned(d.kind),std::uint32_t(data.size()));
+        // An alpha above 1 mixes past the colour (the main menu's chosen entry): the card stops at 1. Only for single
+        // rectangles, as pieces that lie on each other would each see the picture from before all of them.
+        bool strong=false;
+        if(d.kind==Draw::Triangles && d.upright && d.count<=6 && s.blended() && (s.alpha&0xFF)==0x44 && s.texture>=0 && ((s.tex0>>34)&1)) {
+            const auto& use=step.textures[std::size_t(s.texture)];const auto p=use.buffer==-1?pictures_.find(use.key):pictures_.end();
+            const std::uint32_t own=((s.tex0>>35)&3)==1?0x80:corners[d.first].rgba>>24;
+            strong=p!=pictures_.end() && own>=0x80 && !(p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin);
+        }
+        const auto [found,fresh]=known.emplace((std::uint64_t(d.state)<<32)|(std::uint64_t(d.buffer)<<8)|(thin_mesh?128u:0u)|(strong?64u:0u)|unsigned(d.kind),std::uint32_t(data.size()));
         of_draw[n]=found->second;
         if(!fresh)continue;
         const auto& to=targets_[std::size_t(d.buffer)];
@@ -429,7 +481,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             const auto p=use.buffer==-1?pictures_.find(use.key):pictures_.end();
             if(p!=pictures_.end() && psm!=0x01 && psm!=0x02 && psm!=0x0A)wraps=!(p->second.indexed?thin_palettes_.contains(use.palette):p->second.thin);
         }
-        if(d.kind!=Draw::DepthToAlpha && ((s.blended() && !blendOf(s).card) || wraps || partial || ((flags&date) && !to.screen)))flags|=feedback;
+        if(d.kind!=Draw::DepthToAlpha && ((s.blended() && !blendOf(s).card) || wraps || partial || strong || ((flags&date) && !to.screen)))flags|=feedback;
         o.region[2]=o.region[3]=1e9f;o.region[0]=o.region[1]=-1e9f;
         if(s.texture>=0) {
             const auto& t=step.textures[std::size_t(s.texture)];
@@ -462,6 +514,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                 o.texture[2]=from.sx;o.texture[3]=from.sy;o.scale[2]=float(from.width);o.scale[3]=float(from.height);
             } else if(t.buffer==-1) {
                 if(const auto& hd=hd_[std::size_t(s.texture)];hd.image) {
+                    flags|=high_definition;o.texture[2]=float(hd.image->get_width())/float(t.width);o.texture[3]=float(hd.image->get_height())/float(t.height);
                     if(hd.recoloured) {flags|=recolour;for(unsigned k=0;k<3;++k) {o.gain[k]=hd.fit.gain[k];o.offset[k]=hd.fit.offset[k];}}
                 } else if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.indexed)flags|=indexed;
             }
@@ -497,6 +550,8 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         cmd.set_texture(1,2,behind_?behind_->get_view():blank_->get_view(),Vulkan::StockSampler::NearestClamp);
         cmd.set_texture(1,3,grain_->get_view(),Vulkan::StockSampler::LinearWrap);
     };
+    bool with_models=false; // Menus have none: the screen is then the last buffer of its size.
+    for(std::size_t b=0;b<step.buffers.size();++b)with_models=with_models || (step.buffers[b].models && targets_[b].screen);
     bool behind=false; // `behind_` holds the depth of the models drawn so far.
     const auto begin=[&](std::int32_t to) {
         const auto& t=targets_[std::size_t(to)];
@@ -619,7 +674,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             if(const auto [first,count]=cuts[n];count) {push.first=first;push.program=0;cmd.push_constants(&push,0,sizeof push);cmd.draw(count,1,first);}
         } else {cmd.push_constants(&push,0,sizeof push);cmd.draw(d.count,1,d.first);}
         ++counts.draws;
-        if(step.buffers[std::size_t(d.buffer)].models && to.screen)picture_=to.image.get();
+        if(to.screen && (step.buffers[std::size_t(d.buffer)].models || !with_models))picture_=to.image.get();
     }
     close();
 }

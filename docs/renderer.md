@@ -4,7 +4,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw menus, movies and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "New fight renderer" (`BT2_SCENE`), off at first; without it nothing changes.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw menus, movies and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
 - **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
