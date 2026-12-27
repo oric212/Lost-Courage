@@ -3,6 +3,7 @@
 #include "host/window_presenter.h"
 #include <algorithm>
 #include <cstdint>
+#include <utility>
 
 namespace picture_layout {
 // The shown width of a picture: its own (one pixel for one pixel at scale 1), or 16:9 of its height.
@@ -26,6 +27,12 @@ inline WindowPresenter::Rect placement(long client_width,long client_height,unsi
         h=std::max(1,int(client_height));w=std::max(1,int(std::int64_t(client_height)*shown_width/shown_height));
     }
     return {int(client_width-w)/2,int(client_height-h)/2,w,h};
+}
+
+// Where a window goes so that it lies on its monitor (whose corners may be negative: left of or above the main one); one
+// larger than the monitor starts at its top left corner.
+inline std::pair<long,long> inside(long x,long y,long width,long height,long left,long top,long right,long bottom) {
+    return {std::max(left,std::min(x,right-width)),std::max(top,std::min(y,bottom-height))};
 }
 
 // The multiple of a picture's size nearest to a screen's: the tighter of the two directions, rounded.

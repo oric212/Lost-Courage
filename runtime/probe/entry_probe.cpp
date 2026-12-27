@@ -26,6 +26,7 @@
 #include "host/frame_pacer.h"
 #include "host/host_input.h"
 #include "host/input_mapping.h"
+#include "host/upnp_port.h"
 #include "host/loading_skip.h"
 #include "host/player_session.h"
 #include "host/power_throttling.h"
@@ -182,6 +183,7 @@ int main(int argc, char** argv) {
         else if (const char* dumps = std::getenv("BT2_CRASH_DUMPS")) folder = dumps;
         if (!folder.empty())
             crash_handler::install(folder, [folder] {
+                UpnpPort::closeAll(std::chrono::seconds(2)); // An online battle's port on the router (host/upnp_port.h).
                 std::string text = drop_log.summary();
                 if (flight_recorder.fields()) {
                     const auto record = flight_recorder.write(folder, "the run stopped (its reason is in the run's messages, user/last-run.log).");

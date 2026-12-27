@@ -13,6 +13,7 @@
 #include <xinput.h>
 #include "host/gamepad.h"
 #include "host/hid_gamepads.h"
+#include "host/input_mapping.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -26,14 +27,17 @@
 
 class HostInput {
 public:
-    // The first connected XInput pad, otherwise the first HID pad, otherwise a disconnected state.
+    // Player 1's pad (PadPlaces), otherwise the first XInput pad, otherwise the first HID pad, otherwise a disconnected state.
     GamepadState gamepad() {
         const auto pads=gamepads();
-        return pads.empty()?GamepadState{}:pads.front();
+        for(const auto& pad:pads)if(pad.id==places_.first())return pad.state;
+        return pads.empty()?GamepadState{}:pads.front().state;
     }
+    // Each player's pad; asked every field, so that each keeps its player.
+    PlayerPads players(bool two) {return places_.assign(gamepads(),two);}
     // Every connected gamepad: the XInput pads in their slots' order, then the HID pads in the order they were found.
-    std::vector<GamepadState> gamepads() {
-        std::vector<GamepadState> pads;
+    std::vector<HostPad> gamepads() {
+        std::vector<HostPad> pads;
         unsigned slots=0;
         // An empty slot takes Windows up to 2.5 ms to answer: each is asked once in 60 calls (a second), one slot at a time.
         const unsigned turn=asked_++;
@@ -41,13 +45,13 @@ public:
             if(turn && !(xinput_slots_>>user&1) && turn%60!=user*15)continue;
             XINPUT_STATE x{};
             if(XInputGetState(user,&x)!=ERROR_SUCCESS)continue;
-            pads.push_back(xinputState(x.Gamepad));slots|=1u<<user;
+            pads.push_back({user+1,xinputState(x.Gamepad)});slots|=1u<<user;
         }
         xinput_slots_=slots;
         auto hid=hid_.connected();
         std::erase_if(hid,[&pads](const HidGamepads::Pad& pad) {
             const auto state=pad.reader->state();
-            if(state.connected)pads.push_back(state);
+            if(state.connected)pads.push_back({pad.id,state});
             return !state.connected; // Gone since connected() looked.
         });
         {std::lock_guard lock(seen_mutex_);hid_listed_=hid;}
@@ -59,18 +63,18 @@ public:
     }
     // Sampling between fields (press_latch.h): from the first call on, a thread reads the connected XInput pads and
     // `keys` (virtual-key codes) about every millisecond; takePressed gives the buttons and keys that went down at any
-    // moment since its last call, in gamepads()' order (the pads connected at its last call; each HID pad's own reader
-    // sees each report).
+    // moment since its last call (of the pads connected at gamepads()' last call; each HID pad's own reader sees each
+    // report).
     void sampleBetweenFields(std::vector<std::uint8_t> keys) {
         {std::lock_guard lock(seen_mutex_);watched_keys_=std::move(keys);}
         if(!sampler_.joinable())sampler_=std::thread([this]{sample();});
     }
-    struct Pressed {std::vector<std::uint32_t> pads;std::array<bool,256> keys{};};
+    struct Pressed {std::vector<PadPresses> pads;std::array<bool,256> keys{};};
     Pressed takePressed() {
         Pressed out;
         std::lock_guard lock(seen_mutex_);
-        for(DWORD user=0;user<XUSER_MAX_COUNT;++user)if(xinput_slots_>>user&1) {out.pads.push_back(pressed_pads_[user]);pressed_pads_[user]=0;}
-        for(const auto& pad:hid_listed_)out.pads.push_back(pad.reader->takePressed());
+        for(DWORD user=0;user<XUSER_MAX_COUNT;++user)if(xinput_slots_>>user&1) {out.pads.push_back({user+1,pressed_pads_[user]});pressed_pads_[user]=0;}
+        for(const auto& pad:hid_listed_)out.pads.push_back({pad.id,pad.reader->takePressed()});
         out.keys=pressed_keys_;pressed_keys_={};
         return out;
     }
@@ -129,6 +133,7 @@ private:
         }
         if(timer)CloseHandle(timer);
     }
+    PadPlaces places_;
     unsigned asked_=0; // gamepads()' calls so far.
     std::atomic<unsigned> xinput_slots_{0}; // The XInput slots connected at gamepads()' last call.
     std::mutex seen_mutex_;

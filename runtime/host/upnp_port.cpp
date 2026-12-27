@@ -27,10 +27,21 @@ template<class T> struct Com {
 
 UpnpPort::UpnpPort(std::uint16_t port):port_(port),thread_([this]{run();}) {}
 
-UpnpPort::~UpnpPort() {
+UpnpPort::~UpnpPort() {close();thread_.join();}
+void UpnpPort::close() {
     {std::lock_guard guard(lock_);stop_=true;}
     stop_signal_.notify_all();
-    thread_.join();
+}
+void UpnpPort::closeAll(std::chrono::milliseconds patience) {
+    all_close_=true;
+    for(const auto until=std::chrono::steady_clock::now()+patience;open_ && std::chrono::steady_clock::now()<until;)
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+}
+bool UpnpPort::waitForEnd(std::chrono::seconds limit) {
+    const auto until=std::chrono::steady_clock::now()+limit;
+    std::unique_lock guard(lock_);
+    while(!stop_ && !all_close_ && std::chrono::steady_clock::now()<until)stop_signal_.wait_for(guard,std::chrono::milliseconds(200)); // closeAll does not signal.
+    return stop_ || all_close_;
 }
 
 UpnpPort::State UpnpPort::state() const {std::lock_guard guard(lock_);return state_;}
@@ -61,6 +72,7 @@ void UpnpPort::run() {
     const auto fail=[&](const std::string& why) {std::lock_guard guard(lock_);state_=State::Failed;failure_=why;};
     Com<IUPnPNAT> nat;Com<IStaticPortMappingCollection> mappings;
     bool added=false;
+    ++open_;
     const std::string local=localAddress();
     if(!com)fail("Windows' UPnP did not start");
     else if(local.empty())fail("no network address");
@@ -82,11 +94,11 @@ void UpnpPort::run() {
             if(external)SysFreeString(external);
         }
     }
-    {
-        std::unique_lock guard(lock_);
-        stop_signal_.wait(guard,[this]{return stop_;});
+    if(added) {
+        while(!waitForEnd(std::chrono::hours(1))) {}
+        const Bstr udp(L"UDP");mappings.p->Remove(port_,udp.value);
     }
-    if(added) {const Bstr udp(L"UDP");mappings.p->Remove(port_,udp.value);}
+    --open_;
     mappings.reset();nat.reset(); // Released before COM ends on this thread.
     if(com)CoUninitialize();
 }

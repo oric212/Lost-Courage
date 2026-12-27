@@ -102,17 +102,18 @@ public:
             && std::find(settings.mapping.keys.begin(),settings.mapping.keys.end(),std::uint8_t(record_key_code))==settings.mapping.keys.end();
         if(record_key && !record_held_)writeRecord();
         record_held_=record_key;
-        if(!focused && !online) {fast_switch_.stop();setFast(false);return {};}
-        const auto players=assignPlayers(input_.gamepads());
+        if(!focused)leaveKeys();
+        if(!focused && !online) {fast_switch_.stop();setFast(false);trigger_.swallow();dropPresses();return {};}
+        const auto players=input_.players(twoPlayers());
         const auto& pad=players.one;
-        const bool keyboard=focused && !(settings.second_controller && players.keyboard_two); // The keyboard plays port 2 then.
-        if(trigger_.update(pad,focused && HostInput::keyDown(VK_ESCAPE))) {
+        const bool keyboard=focused && !(twoPlayers() && players.keyboard_two); // The keyboard plays port 2 then.
+        if(trigger_.update(pad,focused && keyCounts(VK_ESCAPE))) {
             if(online) {openOnlineMenu();return {};}
             setFast(false);
             takePicture();
             const auto result=menu(nullptr);
             if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Title?title_exit_code:0);
-            trigger_.swallow();swallow_=true;chord_.clear();
+            trigger_.swallow();dropPresses();
             return {};
         }
         const bool fast_button=settings.fast_forward_button<GamepadState::Count && pad.connected && pad.held(GamepadState::Button(settings.fast_forward_button));
@@ -124,47 +125,48 @@ public:
         // as held in the second.
         constexpr std::uint32_t chord=1u<<GamepadState::Start|1u<<GamepadState::Back;
         GamepadState pressed_pad=pad,held_pad=pad;
-        pressed_pad.buttons=presses.pads.empty()?0u:presses.pads.front();
+        pressed_pad.buttons=pressesOf(presses.pads,players.id_one);
         held_pad.buttons=(pad.buttons&~chord)|(chord_.field(pad.buttons|pressed_pad.buttons)&chord);
         pressed_pad.buttons&=~chord;
-        auto mapped=mapInput(settings.mapping,masked(held_pad),[keyboard](std::uint8_t key){return keyboard && HostInput::keyDown(key);});
-        const auto pressed=mapInput(settings.mapping,masked(pressed_pad),[keyboard,&presses](std::uint8_t key){return keyboard && key && presses.keys[key];});
-        mapped.pressed=latch_.field(mapped.pressed,pressed.pressed);
+        auto mapped=mapInput(settings.mapping,masked(held_pad),[&](std::uint8_t key){return keyboard && keyCounts(key);});
+        const auto pressed=mapInput(settings.mapping,masked(pressed_pad),[&](std::uint8_t key){return keyboard && key && !returned_ && presses.keys[key];});
+        returned_=false;
         // What was held when the menu closed (the button that confirmed Resume) reaches the game only after its release.
-        if(swallow_) {if(mapped.pressed)mapped.pressed=0;else swallow_=false;}
+        mapped.pressed=before_.field(latch_.field(mapped.pressed,pressed.pressed));
         return mapped;
     }
     // An online battle's menu (Resume, End online battle); ending it ends the program, the other player told.
     void openOnlineMenu() {
         takePicture();
         if(runOnlineOverlay(window_,input_,picture_,online_keep_alive)!=OverlayResult::Resume)std::exit(left_online_exit_code);
-        trigger_.swallow();swallow_=true;chord_.clear();
+        trigger_.swallow();dropPresses();
     }
     // While an online game waits for the other player (no field is played, so padInput is not asked): the menu's
     // combination opens the online menu there too. Before, a player whose opponent had paused could do nothing until
     // they resumed (the user, 2026-11-12: pausing online froze the game and would not unpause).
     void menuWhileWaiting() {
-        const auto players=assignPlayers(input_.gamepads());
-        if(trigger_.update(players.one,window_.focused() && HostInput::keyDown(VK_ESCAPE)))openOnlineMenu();
+        if(!window_.focused())leaveKeys();
+        const auto players=input_.players(twoPlayers());
+        if(trigger_.update(players.one,window_.focused() && keyCounts(VK_ESCAPE)))openOnlineMenu();
     }
     // Once per field with "Player 2 controller" (asked before padInput): port 2's controller state, the second
-    // gamepad's or, with one gamepad, the keyboard's (assignPlayers). The in-game menu and fast forward stay player 1's.
+    // gamepad's or, with one gamepad, the keyboard's (PadPlaces). The in-game menu and fast forward stay player 1's.
     PadInput pad2Input() {
         presses_=input_.takePressed();presses_taken_=true; // This field's presses, for both ports (fieldPresses).
-        if(!window_.focused())return {};
-        const auto players=assignPlayers(input_.gamepads());
+        if(!window_.focused()) {leaveKeys();return {};} // padInput, asked next, drops the presses.
+        const auto players=input_.players(true);
         PadInput mapped;
         GamepadState pressed_pad=players.two;
         if(players.keyboard_two) {
-            mapped=mapInput(settings.mapping,GamepadState{},&HostInput::keyDown);
+            mapped=mapInput(settings.mapping,GamepadState{},[this](std::uint8_t key){return keyCounts(key);});
             pressed_pad.buttons=0;
         } else {
             mapped=mapInput(settings.mapping,players.two,[](std::uint8_t){return false;});
-            pressed_pad.buttons=presses_.pads.size()>1?presses_.pads[1]:0u;
+            pressed_pad.buttons=pressesOf(presses_.pads,players.id_two);
         }
         const bool keys=players.keyboard_two;
-        const auto pressed=mapInput(settings.mapping,pressed_pad,[&](std::uint8_t key){return keys && key && presses_.keys[key];});
-        mapped.pressed=latch2_.field(mapped.pressed,pressed.pressed); // As port 1's (press_latch.h).
+        const auto pressed=mapInput(settings.mapping,pressed_pad,[&](std::uint8_t key){return keys && key && !returned_ && presses_.keys[key];});
+        mapped.pressed=before2_.field(latch2_.field(mapped.pressed,pressed.pressed)); // As port 1's (press_latch.h).
         return mapped;
     }
     // Each picture shown: counted for the frame rate display; a picture given here is kept for the
@@ -223,7 +225,7 @@ public:
 
 private:
     std::string path_;ViewerWindow& window_;HostInput& input_;AudioMixer& mixer_;FramePacer* pacer_;
-    OverlayTrigger trigger_;FastForward fast_switch_;bool fast_=false,swallow_=false;
+    OverlayTrigger trigger_;FastForward fast_switch_;bool fast_=false;
     PressLatch latch_,latch2_;
     HostInput::Pressed presses_;bool presses_taken_=false;
     // The presses since the last field: taken by pad2Input when port 2 is asked (before padInput), else here.
@@ -233,6 +235,21 @@ private:
         return presses_;
     }
     ChordGuard chord_;
+    // Port 2 is only the player's own offline: in an online battle it is the other player's.
+    bool twoPlayers() const {return settings.second_controller && !online;}
+    HeldBefore before_,before2_;KeysHeldBefore keys_before_;
+    bool returned_=false; // The window had no focus at the last field: the key presses since then may be another window's.
+    bool keyCounts(std::uint8_t key) {return keys_before_.counts(key,HostInput::keyDown(key));}
+    void leaveKeys() {
+        keys_before_.away(settings.mapping.keys,&HostInput::keyDown);
+        keys_before_.away(std::array<std::uint8_t,1>{VK_ESCAPE},&HostInput::keyDown);
+        returned_=true;
+    }
+    // The presses made while the game did not have the controls (a menu, another window) do not reach it, in either port.
+    void dropPresses() {
+        input_.takePressed();presses_={};presses_taken_=false;
+        latch_={};latch2_={};before_.all();before2_.all();chord_.clear();
+    }
     bool changed_=false;
     struct SettingsTest {unsigned field;std::string lines;};std::vector<SettingsTest> settings_tests_; // BT2_SETTINGS_TEST.
     OverlayTest pause_test_;unsigned pause_test_field_=0,fields_=0;std::string pause_test_picture_;

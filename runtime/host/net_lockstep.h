@@ -20,13 +20,26 @@
 #include "host/connection_code.h"
 #include "services/devices/pad_input.h"
 
-// Datagrams to and from the other player.
+// Where a packet came from: the address, and which of this side's sockets took it.
+struct LockstepSource {
+    std::array<std::uint8_t,16> address{};std::uint32_t scope=0;std::uint16_t port=0;std::uintptr_t socket=0;
+    bool operator==(const LockstepSource&) const=default;
+};
+struct LockstepPacket {std::vector<std::uint8_t> bytes;LockstepSource from;};
+
+// Datagrams to and from the other player. Who the other player is, the session decides (`settle`): anybody can send here.
 class LockstepTransport {
 public:
     virtual ~LockstepTransport()=default;
+    // To the other player; before `settle` the joiner's go to every address of the host, the host's nowhere.
     virtual void send(std::span<const std::uint8_t> packet)=0;
-    // The next packet from the other player, or nothing once `timeout` has passed.
-    virtual std::optional<std::vector<std::uint8_t>> receive(std::chrono::milliseconds timeout)=0;
+    virtual void answer(std::span<const std::uint8_t> packet,const LockstepSource& to)=0;
+    // The next packet of this game, from whoever sent it, or nothing once `timeout` has passed.
+    virtual std::optional<LockstepPacket> receive(std::chrono::milliseconds timeout)=0;
+    // `peer` is the other player from now on; again when their own address changed.
+    virtual void settle(const LockstepSource& peer)=0;
+    // Host: whether the joiner's reply code names this address; true while no reply code was given.
+    virtual bool expected(const LockstepSource&) const {return true;}
     // This side as the internet sees it: its IPv4 address and port from STUN, and its IPv6 address with the socket's
     // port (IPv6 has no address translation); empty without STUN. `findingAddresses`: STUN is still being asked.
     virtual std::vector<connection_code::Address> publicAddresses() const {return {};}
@@ -61,6 +74,8 @@ struct LockstepOptions {
     std::uint32_t rules=0;     // Settings that change the fight, as bits: two players must have them alike.
     std::string rule_names;    // What differs when they are not alike, for the refusal's message.
     std::chrono::milliseconds silence{5000}; // No word from the other player for this long ends the session.
+    // The same until their first inputs: after connecting, each game still starts its renderer and reads its textures.
+    std::chrono::milliseconds first_silence{120000};
     // While a field waits for the other player: called every 100 ms with how long it has waited (to keep a window
     // answering and say why the game stands still). It may throw to end the session.
     std::function<void(double seconds)> waiting;
@@ -104,10 +119,12 @@ public:
     double lastWaitSeconds() const {return last_wait_;}    // The latest field's wait (0 when it did not wait).
     double roundTripMs() const {return rtt_ms_;}           // Smoothed; measured on connecting, then from the inputs packets.
 private:
-    void sendWelcome(std::uint32_t echo);
     void sendInputs();
     void start(unsigned delay);
-    void handle(std::span<const std::uint8_t> packet);
+    void takeWaiting(); // The packets that are here already.
+    void handle(const LockstepPacket& packet);
+    void checkSilence();
+    std::uint64_t sessionFor(std::uint64_t greeting) const;
     void compareCheck(unsigned field,std::uint64_t mine,std::uint64_t theirs);
     [[noreturn]] void stop(const std::string& reason,std::uint8_t why);
     std::uint32_t now() const; // Milliseconds since this session was made, for the round trip stamps.
@@ -116,6 +133,9 @@ private:
     unsigned delay_=0,field_=0,peer_has_=0,checks_compared_=0;
     bool connected_=false,ended_=false;
     Refusal refusal_=Refusal::None;Ending ending_=Ending::None;
+    // The session's number, in every packet once it starts. The host makes it from the joiner's random greeting number and
+    // a secret, so it holds nothing for those who only greet, and only who received the answer knows it.
+    std::array<std::uint64_t,2> secret_{};std::uint64_t greeting_=0,session_=0;
     std::vector<PadInput> local_,remote_;      // By field; the first `delay` fields are neutral on both sides.
     std::map<unsigned,std::uint64_t> checks_,peer_checks_; // Drift hashes not yet compared, by field.
     std::optional<std::pair<unsigned,std::uint64_t>> last_check_;

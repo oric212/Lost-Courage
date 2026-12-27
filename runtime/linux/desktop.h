@@ -11,7 +11,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "host/gamepad.h"
+#include "host/input_mapping.h"
 
 namespace desktop {
 // Handles what happened since the last call: keys, gamepads, the window.
@@ -60,10 +60,10 @@ std::string keyName(unsigned key); // Empty when the keyboard has no such key.
 // The keys that went down since the last call, however short.
 std::array<bool,256> takePressedKeys();
 
-// Every gamepad in the order they were connected.
-std::vector<GamepadState> gamepads();
+// Every gamepad in the order they were connected. One that comes back has a new number here.
+std::vector<HostPad> gamepads();
 // The buttons that went down since the last call, for the gamepads of gamepads()' last answer.
-std::vector<std::uint32_t> takePressedButtons();
+std::vector<PadPresses> takePressedButtons();
 
 // Sound: interleaved 16-bit samples. Throws std::runtime_error without a device.
 class Sound {

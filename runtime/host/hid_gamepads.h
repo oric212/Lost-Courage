@@ -147,7 +147,7 @@ public:
         std::lock_guard lock(mutex_);pads_.clear();
     }
     // An open pad; it is connected once its reader has had a report.
-    struct Pad {std::shared_ptr<HidPadReader> reader;};
+    struct Pad {std::shared_ptr<HidPadReader> reader;std::uint64_t id=0;}; // `id`: of its path, the same when it comes back to it.
     std::vector<Pad> connected() {
         std::lock_guard lock(mutex_);
         std::vector<Pad> out;
@@ -240,6 +240,7 @@ private:
         auto reader=std::make_shared<HidPadReader>(device,kind,bluetooth,report_bytes,parsed,genericLayout(vendor,product));
         std::lock_guard lock(mutex_);
         Entry e;e.reader=std::move(reader);e.path=path;
+        e.id=std::uint64_t(std::hash<std::string>{}(path))|1ull<<63; // Never an XInput slot's number.
         pads_.push_back(std::move(e));
     }
     std::mutex mutex_;std::list<Entry> pads_;

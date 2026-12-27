@@ -42,7 +42,7 @@ struct Settings {
     bool quick_start=false; // The game starts at its main menu with the save loaded, logos, films and title passed unseen (probe/quick_start.h).
     bool struggle_buttons=true; // Two fighters struggle: Square in place of the sticks (decomp/src/battle/fighter_land.c).
     // Port 2 connected: a second gamepad, or the keyboard when there is one gamepad, plays as player 2
-    // (host/input_mapping.h, assignPlayers).
+    // (host/input_mapping.h, PadPlaces).
     bool second_controller=false;
     // The card in slot 1: a folder name in the saves folder; empty: none (the game program then makes one).
     std::string memory_card;

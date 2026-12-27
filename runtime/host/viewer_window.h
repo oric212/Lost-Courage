@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <optional>
 #include <string>
 #include <stdexcept>
@@ -146,6 +147,9 @@ public:
         MSG msg;
         while(hwnd_ && !closed_ && GetMessageA(&msg,nullptr,0,0)>0) {TranslateMessage(&msg);DispatchMessageA(&msg);}
     }
+    // Called every 100 ms while Windows keeps the thread in a loop of its own (the window dragged or resized, its system menu
+    // open), where no picture and no field come; false ends that loop. An online battle keeps its connection so.
+    std::function<bool()> while_held;
     bool closed() const {return closed_;}
     bool focused() const {return hwnd_ && GetForegroundWindow()==hwnd_;} // Input is taken only then.
     // Brings the window forward where Windows allows it, and flashes it in the taskbar until it has the focus (an online
@@ -230,7 +234,10 @@ private:
             RECT r{0,0,LONG(pictureWidth(640*scale_,448*scale_)),LONG(448*scale_)};AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,FALSE);
             SetWindowLongPtrA(hwnd_,GWL_STYLE,WS_OVERLAPPEDWINDOW|WS_VISIBLE);
             RECT at;GetWindowRect(hwnd_,&at);
-            SetWindowPos(hwnd_,HWND_NOTOPMOST,std::max<LONG>(at.left,0),std::max<LONG>(at.top,0),r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED);
+            MONITORINFO monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor);
+            const RECT& free=monitor.rcWork; // Without the taskbar.
+            const auto [x,y]=picture_layout::inside(at.left,at.top,r.right-r.left,r.bottom-r.top,free.left,free.top,free.right,free.bottom);
+            SetWindowPos(hwnd_,HWND_NOTOPMOST,x,y,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED);
         }
     }
     // Fullscreen and in front: always on top (above the taskbar); otherwise an ordinary window.
@@ -276,6 +283,7 @@ private:
             TextOutA(dc,x+6,y+4,status_.c_str(),int(status_.size()));
         }
     }
+    static constexpr UINT_PTR held_timer=1;
     static LRESULT CALLBACK proc(HWND hwnd,UINT message,WPARAM w,LPARAM l) {
         auto* self=reinterpret_cast<ViewerWindow*>(GetWindowLongPtrA(hwnd,GWLP_USERDATA));
         switch(message) {
@@ -285,6 +293,12 @@ private:
             if(self && self->fullscreen_)
                 SetWindowPos(hwnd,LOWORD(w)!=WA_INACTIVE?HWND_TOPMOST:HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
             return DefWindowProcA(hwnd,message,w,l);
+        case WM_ENTERSIZEMOVE:case WM_ENTERMENULOOP: SetTimer(hwnd,held_timer,100,nullptr);return 0;
+        case WM_EXITSIZEMOVE:case WM_EXITMENULOOP: KillTimer(hwnd,held_timer);return 0;
+        case WM_TIMER:
+            if(w!=held_timer)return DefWindowProcA(hwnd,message,w,l);
+            if(self && self->while_held && !self->while_held()) {KillTimer(hwnd,held_timer);EndMenu();SendMessageA(hwnd,WM_CANCELMODE,0,0);}
+            return 0;
         case WM_GETMINMAXINFO: { // A window may be larger than the screen (a size chosen as a multiple).
             auto* limits=reinterpret_cast<MINMAXINFO*>(l);limits->ptMaxTrackSize.x=limits->ptMaxTrackSize.y=32000;return 0;
         }
