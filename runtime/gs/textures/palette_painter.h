@@ -39,8 +39,8 @@ std::optional<Area> spriteArea(const Vertex& a,const Vertex& b,std::uint64_t off
 Area textureArea(const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,const Vertex& a,const Vertex& b,const Area& pixels);
 
 // Paints the sprite into `memory` (GS memory as 32-bit words, 4 MB) over `pixels` (from spriteArea). The colour is the
-// second vertex's, as the GS takes it.
-void paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,
+// second vertex's, as the GS takes it. When it leaves one value in every pixel of `pixels`: that value.
+std::optional<std::uint32_t> paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,
                  const Vertex& a,const Vertex& b,const Area& pixels);
 
 }

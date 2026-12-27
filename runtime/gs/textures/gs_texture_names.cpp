@@ -495,16 +495,18 @@ bool GsTextureNames::paint(std::uint64_t prim,unsigned context,std::uint64_t off
         const bool before=block>=0?blockKnown(page*32+unsigned(block)):(clut_pages_[page] || blockKnown(page*32));
         known.push_back(before || (whole && !reads));
     });
-    palette_painter::paintSprite(memory_,regs_,prim,a,b,*area);
+    const auto one=palette_painter::paintSprite(memory_,regs_,prim,a,b,*area);
+    std::uint64_t one_content=0; // Of a block that holds one value: the same for each (the game clears whole pages so).
+    if(one) {std::array<std::uint32_t,64> block;block.fill(*one);one_content=XXH3_64bits_withSeed(block.data(),256,1);}
     ++painted_sprites;
     // Painted and known is written: read from here at the CLUT load, as an upload is. The rest is the renderer's still.
     ++generation_;
     std::size_t visit=0;
-    covered([&](unsigned page,int block,bool) {
+    covered([&](unsigned page,int block,bool whole) {
         const bool is_known=known[visit++];
         if(block>=0) {
             const std::size_t at=page*32+unsigned(block);
-            block_content_[at]=XXH3_64bits_withSeed(memory_.data()+at*64,256,1);
+            block_content_[at]=one && whole?one_content:XXH3_64bits_withSeed(memory_.data()+at*64,256,1);
             // Every page's blocks, watched or not: an upload the paint covered is not repeated by sending it again (Namek's
             // clear over a palette page and the HUD's bars and digits; their names came from the clear, 2026-12-21).
             if(is_known) {block_written_[page*32+unsigned(block)]=block_painted_[page*32+unsigned(block)]=generation_;late_blocks_[page*32+unsigned(block)]=false;}
@@ -668,6 +670,14 @@ void GsTextureNames::loadClut(std::uint64_t tex0) {
         return o;
     }();
     const std::size_t base=std::size_t(cbp)*64;
+    // What it holds from here on; other places hold what the renderer drew.
+    {
+        const bool here=first_source==memory_.data() && last_source==memory_.data();
+        std::uint64_t content=mix(f->palette,cbp); // With the place: blocks nothing was sent to yet are all alike by their identity.
+        for(unsigned b=0;b<blocks;++b)content=mix(content,block_content_[(cbp+b)%max_blocks]);
+        if(f->palette==16)clut_content_[csa&15]=here?mix(content,1)|1:0;
+        else for(unsigned g=csa&15;g<16;++g)clut_content_[g]=here?mix(content,g+2)|1:0;
+    }
     if(f->palette==16) {
         for(unsigned k=0;k<16;++k)put((csa&15)*16+k,word((base+offsets.small[k])%memory_words));
     } else if(first_source==last_source && base+offsets.large[255]<memory_words) {
@@ -724,10 +734,20 @@ std::optional<GsTextureNames::Name> GsTextureNames::name(std::uint64_t tex0,std:
     n.format=psm|(tw<<6)|(th<<10);
     if(!f->palette && psm!=psm_ct32)n.format|=(ta0<<15)|(aem<<23)|(ta1<<24);
     if(f->palette) {
-        const auto entries=paletteEntries(tex0,f->palette);
-        n.palette=XXH3_64bits(entries.data(),std::size_t(f->palette)*4);n.has_palette=true;n.palette_drawn=clut_drawn_;n.palette_unknown=clut_unknown_;
+        n.has_palette=true;n.palette_drawn=clut_drawn_;n.palette_unknown=clut_unknown_;
         highest=std::min(highest,f->palette-1);lowest=std::min(lowest,highest);
-        n.palette_used=XXH3_64bits(entries.data()+lowest,std::size_t(highest-lowest+1)*4);
+        // The entries as paletteEntries takes them: 16 from CSA's place, or 256 from it on, the last 16 again past the end.
+        std::uint64_t key=mix(lowest|(highest<<8)|(f->palette<<16),0);bool known=true;
+        const unsigned csa=unsigned((tex0>>56)&15);
+        for(unsigned g=0;g<f->palette/16;++g) {const auto c=clut_content_[std::min(g+csa,15u)];known=known && c;key=mix(key,c);}
+        auto& kept=palette_hashes_[key%palette_hashes_.size()];
+        if(!known || kept.key!=key) {
+            const auto entries=paletteEntries(tex0,f->palette);
+            const PaletteHashes made{known?key:0,XXH3_64bits(entries.data(),std::size_t(f->palette)*4),XXH3_64bits(entries.data()+lowest,std::size_t(highest-lowest+1)*4)};
+            if(!known) {n.palette=made.whole;n.palette_used=made.used;return n;}
+            kept=made;
+        }
+        n.palette=kept.whole;n.palette_used=kept.used;
     }
     return n;
 }
@@ -901,13 +921,9 @@ std::uint64_t GsTextureNames::textureHash(std::uint64_t tex0,std::uint64_t texa,
         } else ++shared_misses;
     }
     // The palette indices the texture uses (for the used entries' palette hash): a texture hashed by whole
-    // blocks holds exactly its pixels' indices in them (taken while hashing); others are read pixel by pixel.
+    // blocks holds exactly its pixels' indices in them; others are read out row by row. Taken while hashing.
     unsigned low=0,high=255;
-    if(f.palette && whole_blocks) {low=255;high=0;}
-    if(f.palette && !whole_blocks) {
-        low=255;high=0;
-        forEachIndex(tex0,[&](unsigned,unsigned,unsigned index){low=std::min(low,index);high=std::max(high,index);});
-    }
+    if(f.palette) {low=255;high=0;}
     XXH3_state_t state;XXH3_64bits_reset(&state);
     if(width<f.block_w || height<f.block_h || !f.full) {
         // Read out row by row: the index for palette formats, RGBA otherwise (rows placed as in writeBytes).
@@ -941,6 +957,7 @@ std::uint64_t GsTextureNames::textureHash(std::uint64_t tex0,std::uint64_t texa,
                     std::memcpy(&row[std::size_t(x)*4],&pixel,4);
                 }
             }
+            if(f.palette)for(const unsigned index:row) {low=std::min(low,index);high=std::max(high,index);}
             XXH3_64bits_update(&state,row.data(),row.size());
         }
     } else {

@@ -157,6 +157,11 @@ private:
     std::vector<std::uint64_t> block_drawn_=std::vector<std::uint64_t>(16384);
     // The last CLUT load: its TEX0 fields and the generation it was read at.
     std::uint64_t clut_key_=~0ull,clut_generation_=0;bool clut_drawn_=false,clut_unknown_=false;
+    // What each 16 entries of the CLUT hold, by the identities of the blocks they were loaded from (block_content_; 0: not
+    // known so), and the hashes found for such palettes: the game loads the same few again for nearly every draw.
+    std::array<std::uint64_t,16> clut_content_{};
+    struct PaletteHashes {std::uint64_t key=0,whole=0,used=0;};
+    std::vector<PaletteHashes> palette_hashes_=std::vector<PaletteHashes>(4096);
     // Changes since a context's texture was last named.
     std::uint64_t generation_=0;
     std::uint64_t named_generation_[2]{~0ull,~0ull},named_tex0_[2]{},named_texa_[2]{};

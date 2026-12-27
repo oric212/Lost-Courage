@@ -90,7 +90,7 @@ Area textureArea(const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,c
     return {u0,v0,u1,v1};
 }
 
-void paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,
+std::optional<std::uint32_t> paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,0x64>& regs,std::uint64_t prim,
                  const Vertex& a,const Vertex& b,const Area& pixels) {
     const unsigned context=field(prim,9,1);
     const auto frame=regs[0x4C+context];
@@ -127,12 +127,23 @@ void paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,
     const int c_value=sel_c==0?af:sel_c==2?fix:-1;
     if(!textured && (!blended || (pabe && !(af&0x80)) || (sel_a==0 && sel_b==1 && sel_d==1 && c_value==128))) {
         const std::uint32_t written=std::uint32_t(cf[0])|(std::uint32_t(cf[1])<<8)|(std::uint32_t(cf[2])<<16)|(std::uint32_t(af|(fba?0x80:0))<<24);
-        for(const std::size_t row:frame_y)
-            for(const std::size_t column:frame_x) {
-                std::uint32_t& word=memory[(column+row)%memory_words];
-                word=(word&fbmsk)|(written&~fbmsk);
+        for(std::size_t r=0;r<frame_y.size();) {
+            // Whole blocks (8 x 8 pixels, 64 words in one piece) at once.
+            const bool rows=!fbmsk && (pixels.y0+int(r))%8==0 && r+8<=frame_y.size();
+            for(std::size_t c=0;c<frame_x.size();) {
+                if(rows && (pixels.x0+int(c))%8==0 && c+8<=frame_x.size()) {
+                    std::fill_n(memory.begin()+std::ptrdiff_t((frame_x[c]+frame_y[r])%memory_words),64,written);
+                    c+=8;continue;
+                }
+                for(std::size_t k=r;k<r+(rows?8:1);++k) {
+                    std::uint32_t& word=memory[(frame_x[c]+frame_y[k])%memory_words];
+                    word=(word&fbmsk)|(written&~fbmsk);
+                }
+                ++c;
             }
-        return;
+            r+=rows?8:1;
+        }
+        return fbmsk?std::nullopt:std::optional(written);
     }
     for(int y=pixels.y0;y<=pixels.y1;++y) {
         const std::size_t row=frame_y[std::size_t(y-pixels.y0)],texel_row=textured?texel_y[std::size_t(y-pixels.y0)]:0;
@@ -161,6 +172,7 @@ void paintSprite(std::span<std::uint32_t> memory,const std::array<std::uint64_t,
             word=(old&fbmsk)|(written&~fbmsk);
         }
     }
+    return std::nullopt;
 }
 
 }
