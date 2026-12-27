@@ -15,6 +15,9 @@ namespace desktop {
 namespace {
 std::runtime_error failure(const std::string& what) {return std::runtime_error(what+": "+SDL_GetError());}
 
+// Made before main: SDL ends after the program's sound device and window, which may be static and older than SDL's start.
+struct Ending {~Ending() {SDL_Quit();}} ending;
+
 bool start(SDL_InitFlags part) {
     if(SDL_WasInit(part)==part)return true;
     static const bool prepared=[] {
@@ -24,7 +27,6 @@ bool start(SDL_InitFlags part) {
         SDL_SetHint(SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE,"0");
         SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES,"512");     // About 11 ms: the queue's level is steered finely.
         SDL_SetAppMetadata("Lost Courage",nullptr,"lost-courage");
-        std::atexit([]{SDL_Quit();});
         return true;
     }();
     return prepared && SDL_InitSubSystem(part);
