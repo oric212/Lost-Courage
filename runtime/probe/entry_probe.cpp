@@ -581,8 +581,12 @@ int main(int argc, char** argv) {
             if (const char* card = std::getenv("BT2_CARD_FOLDER")) runtime.memory_card_folder = card;
 #endif
             // Named in the run's log: the card the game loads from and saves to (in a player's run, the launcher's).
-            if (!runtime.memory_card_folder.empty())
+            if (!runtime.memory_card_folder.empty()) {
                 std::cerr << "Memory card in slot 1: " << reinterpret_cast<const char*>(runtime.memory_card_folder.u8string().c_str()) << std::endl;
+                try {
+                    if (const auto done = save_files::recover(runtime.memory_card_folder, runtime.memory_card_folder.parent_path()); !done.empty()) std::cerr << "Memory card: " << done << std::endl;
+                } catch (const std::exception& e) {std::cerr << "Memory card: what an import left could not be put back: " << e.what() << std::endl;}
+            }
         }
         // BT2_VU1_INTERPRET: run every VU1 microprogram in the interpreter, also where the build has a native translation.
         if (std::getenv("BT2_VU1_INTERPRET")) runtime.vif1.vu.use_native = false;

@@ -98,6 +98,7 @@ set(BT2_RUNTIME_SOURCES
     runtime/services/sif_rpc.cpp
     runtime/services/sif_system.cpp
     runtime/services/sound_service.cpp
+    runtime/services/whole_file.cpp
     runtime/vu/gs_packet_blend.cpp
     runtime/vu/vif1.cpp
     runtime/vu/vif1_blend.cpp

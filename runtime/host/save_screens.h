@@ -85,7 +85,8 @@ inline void ask(MenuHost& host,const Places& places,const std::filesystem::path&
 }
 inline MenuScreen importScreen(MenuHost& host,const Places& places,std::function<void()> imported) {
     MenuScreen screen;screen.title="Import save";
-    const auto files=save_files::find(folders(places),12);
+    std::vector<std::filesystem::path> files; // Without the list there is still the file window.
+    try {files=save_files::find(folders(places),12);} catch(const std::exception& e) {std::fprintf(stderr,"Import save: no list of files: %s\n",e.what());}
     for(const auto& file:files)
         screen.entries.push_back(menuAction(name(file),[&host,places,file,imported]{ask(host,places,file,imported);},"In "+whole(file.parent_path())));
     screen.entries.push_back(menuAction("Another file...",[&host,places,imported] {

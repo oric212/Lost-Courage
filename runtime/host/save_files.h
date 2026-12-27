@@ -27,6 +27,9 @@ std::vector<std::uint8_t> toPsu(const Save& save);
 // Puts the save on the card. One that is there already, damaged or not, is written to a new .psu in `backups` first, whose
 // path is returned (empty: there was none). If anything fails, the card is as before.
 std::filesystem::path importTo(const std::filesystem::path& card,const Save& save,const std::filesystem::path& backups);
+// At the program's start: finishes what an import cut short left on the card. A save that was only moved aside goes back to
+// its place; one left beside a newer save goes to a .psu in `backups`. Returns what was done, for the run's messages.
+std::string recover(const std::filesystem::path& card,const std::filesystem::path& backups);
 // Writes the card's save to a new .psu in `folder` and returns its path.
 std::filesystem::path exportFrom(const std::filesystem::path& card,const std::filesystem::path& folder);
 // The files of these formats in `folders`, the newest first, at most `most`.
