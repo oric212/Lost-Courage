@@ -53,6 +53,22 @@ def play(command, env):
     return code
 
 
+def drop_old_memory(runs, keep=20):
+    """The game's memory at a run's end (<name>.json.ee.bin and .iop.bin, 34 MB) stays for the newest runs only."""
+    ends = {}
+    for f in runs.glob("*.json.?*.bin"):
+        try:
+            ends.setdefault(f.name.rsplit(".", 2)[0], []).append((f.stat().st_mtime, f))
+        except OSError:  # Another run took it away.
+            pass
+    for files in sorted(ends.values(), key=max, reverse=True)[keep:]:
+        for _, f in files:
+            try:
+                f.unlink(missing_ok=True)
+            except OSError:  # In use: the next run takes it.
+                pass
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--disc", type=Path)
@@ -103,7 +119,9 @@ def main():
     if a.play:
         return play(command, env)
     # A windowed program is given its outputs only when they are named.
-    return subprocess.run(command, cwd=ROOT, env=env, stdout=sys.stdout, stderr=sys.stderr).returncode
+    code = subprocess.run(command, cwd=ROOT, env=env, stdout=sys.stdout, stderr=sys.stderr).returncode
+    drop_old_memory(runs)
+    return code
 
 
 if __name__ == "__main__":

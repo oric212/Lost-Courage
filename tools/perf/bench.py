@@ -71,6 +71,8 @@ with open(out / "run.log", "w") as log:
                                cwd=RECOMP if which == "recomp" else ROOT)
     code = process.wait()
 seconds = time.perf_counter() - start
+for end in ("ee", "iop"):  # The game's memory at the end, 34 MB a run: nothing here reads it.
+    (out / f"stop.json.{end}.bin").unlink(missing_ok=True)
 times = [wintypes.FILETIME() for _ in range(4)]
 ctypes.windll.kernel32.GetProcessTimes(wintypes.HANDLE(int(process._handle)), *map(ctypes.byref, times))
 processor = sum((t.dwHighDateTime << 32 | t.dwLowDateTime) / 1e7 for t in times[2:])
