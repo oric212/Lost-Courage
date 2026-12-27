@@ -25,6 +25,8 @@ class GpuMemoryReserve {
 public:
     GpuMemoryReserve(Vulkan::Device& device,unsigned super_sampling);
     ~GpuMemoryReserve();
+    // Another number of samples from now on. What fights were seen to need is not forgotten with fewer.
+    void expectSamples(unsigned super_sampling);
     // With an HD texture pack: its textures' blocks too, no more than `budget_bytes`. Without one they were 768 MB made for
     // nothing (at 1x and 60 fps 2.75 GB in use, 2026-12-22).
     void expectTextures(std::uint64_t budget_bytes);
