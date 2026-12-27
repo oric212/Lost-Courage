@@ -868,11 +868,13 @@ int main(int argc, char** argv) {
             // While the new renderer's pictures are shown the original's, which nobody sees, are drawn with one sample a pixel:
             // what follows the fight starts from them. BT2_SCENE_REST=0: as ever (comparisons).
             static bool original_rests = false;
-            static const auto rest_original = [](bool rest) {
+            static const auto rest_original = [&runtime](bool rest) {
                 static const bool may = !std::getenv("BT2_SCENE_REST") || std::string_view(std::getenv("BT2_SCENE_REST")) != "0";
                 if (rest == original_rests || !may || super_sampling <= 1) return;
                 original_rests = rest;
+                const auto from = std::chrono::steady_clock::now();
                 gpu_mirror.change([rest](GpuGsBackend& gpu) {gpu.setSuperSampling(rest ? 1 : super_sampling);});
+                if (std::getenv("BT2_SAMPLES_LOG")) std::cerr << std::dec << "The original " << (rest ? "rests" : "draws again") << " from flip " << runtime.gs_display_flips << ": " << std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count() << " ms" << std::endl;
             };
             static const auto make_scene = [&runtime, viewer_mode] {
                 if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
@@ -1329,7 +1331,7 @@ int main(int argc, char** argv) {
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
                     ours_before = ours;
-                    // The change stops everything for 0.1 s: done as a fight's loading ends, not among its first pictures.
+                    // The change stops both renderers' threads for a moment: done as a fight's loading ends, not among its first pictures.
                     static std::uint32_t fights = 0;static unsigned begins = 0;
                     if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}
                     else if (begins) --begins;
