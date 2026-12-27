@@ -47,7 +47,7 @@ void ListPairing::pair() {
         walk_.reset();found_=Found::New;
         if(last_ || !vif1SpareTransfer(words.size()))walk_=walkVif1(words);
         if(last_) {
-            const auto& last=last_->words;auto& a=last_->walk;
+            const auto& last=*last_->words;auto& a=last_->walk;
             if(!a)a=walkVif1(last);
             if(a && walk_ && firstCameraTurn(*a,last,*walk_,words)<vif1_camera_cut)found_=Found::Cut;
             else if(const auto pairs=a && walk_?pairVif1(*a,*walk_):std::nullopt;!pairs)found_=Found::Unpaired;

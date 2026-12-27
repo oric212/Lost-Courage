@@ -40,7 +40,7 @@ struct Live::State {
     // The reading thread's work, in the order of the game's data.
     struct Work {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
-        std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
+        std::vector<std::uint8_t> data;ListPairing::Words words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
@@ -51,13 +51,13 @@ struct Live::State {
     std::atomic<bool> undrawable{false},usable{false},forget{false},failed{false};
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
-    bool in_step=false,has_list=false;
+    bool in_step=false,has_list=false;ListPairing::Words running; // running: the list the original runs too, read by both.
     // The reading thread's.
     Reader reader;using Kept=ListPairing::Kept;std::vector<Kept> lists,older;ListPairing pairs; // A step's lists, those of the step before.
     // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
-    std::mutex spare_lock;std::vector<std::vector<std::uint32_t>> spare;
-    std::vector<std::uint32_t> spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return {};auto w=std::move(spare.back());spare.pop_back();return w;}
-    void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8)spare.push_back(std::move(k.words));all.clear();}
+    std::mutex spare_lock;std::vector<ListPairing::Words> spare;
+    ListPairing::Words spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return std::make_shared<std::vector<std::uint32_t>>();auto w=std::move(spare.back());spare.pop_back();return w;}
+    void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8 && k.words.use_count()==1)spare.push_back(std::move(k.words));all.clear();}
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
@@ -122,7 +122,8 @@ struct Live::State {
         }
         return true;
     }
-    void readList(std::vector<std::uint32_t> words) {
+    void readList(ListPairing::Words list) {
+        const auto& words=*list;
         const auto began=Clock::now();
         pairs.start(words,taken<older.size()?&older[taken]:nullptr);
         reader.listFirst(words);
@@ -133,7 +134,7 @@ struct Live::State {
         reader.listBefore(found==ListPairing::Found::Moves?&pairs.before():nullptr);
         pairing.add(pairs.took());reading.add(ms(Clock::now()-began));
         if(lists.size()<=taken)lists.resize(taken+1);
-        lists[taken++]={std::move(words),std::move(walk)};
+        lists[taken++]={std::move(list),std::move(walk)};
     }
     void finish(Work& w) {
         Pictures p;p.step=reader.take();
@@ -344,10 +345,11 @@ void Live::gif(std::span<const std::uint8_t> data,bool from_vif1) {
     State::Work w{State::Work::Gif};w.data.assign(data.begin(),data.end());s.push(std::move(w));
 }
 
-void Live::list(std::span<const std::uint32_t> words) {
+std::span<const std::uint32_t> Live::list(std::vector<std::uint32_t>& words) {
     auto& s=*state_;
-    if(!s.in_step)return;
-    State::Work w{State::Work::List};w.words=s.spareWords();w.words.assign(words.begin(),words.end());s.push(std::move(w));
+    if(!s.in_step)return words;
+    State::Work w{State::Work::List};w.words=s.spareWords();w.words->swap(words);s.running=w.words;s.push(std::move(w));
+    return *s.running;
 }
 
 void Live::startStep(const Vif1& vif) {

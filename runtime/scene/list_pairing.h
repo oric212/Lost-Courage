@@ -5,6 +5,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <exception>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -15,7 +16,8 @@ class ListPairing {
 public:
     ListPairing();
     ~ListPairing();
-    struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;}; // A list and its blocks, once they are known.
+    using Words=std::shared_ptr<std::vector<std::uint32_t>>;
+    struct Kept {Words words;std::optional<Vif1Walk> walk;}; // A list and its blocks, once they are known.
     enum class Found {Moves,Cut,Unpaired,New}; // New: a list the step before did not have.
     // Both lists stay as they are until finish(). last: null when there is none.
     void start(const std::vector<std::uint32_t>& words,Kept* last);
