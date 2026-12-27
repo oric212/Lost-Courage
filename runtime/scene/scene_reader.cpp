@@ -152,6 +152,9 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
     const auto same=[&](const Buffer& b) {return b.base==base && b.width==width && b.format==format;};
     const auto there=page_[base%512];
+    // The screen itself is never kept small: the original's minimap, pasted onto it at 200 of its 256 pixels, went to a
+    // small buffer of the same place, and all that came after it (the fades) with it.
+    if(reduced>0 && there>=0 && width==8 && same(buffers_[std::size_t(there)]) && buffers_[std::size_t(there)].models)reduced=-1;
     std::int32_t found=reduced<0 && there>=0 && same(buffers_[std::size_t(there)])?there:-1;
     for(std::size_t k=0;k<buffers_.size() && found<0;++k)
         if(same(buffers_[k]) && buffers_[k].reduced==(reduced>0))found=std::int32_t(k);
