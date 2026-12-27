@@ -10,6 +10,7 @@ layout(std430,set=0,binding=3) readonly buffer Corners {Corner corners[];};
 layout(location=0) out vec3 st;
 layout(location=1) noperspective out vec4 colour;
 layout(location=2) flat out vec4 limits; // The texels an upright rectangle may be read at.
+layout(location=3) flat out vec2 smoke; // Finer detail (1); how fast it fades before what is behind it. 0: not a puff that faces the camera.
 invariant gl_Position;
 
 vec4 k(uint n) {return c[push.constants+n];}
@@ -20,13 +21,22 @@ void main() {
     const State s=states[push.state];
     vec4 at,box=vec4(0.0); // box: scene_place.cpp, past.
     const uint program=push.program&255u,list=(push.program>>8)&255u;
-    limits=vec4(-1e9,-1e9,1e9,1e9);
+    limits=vec4(-1e9,-1e9,1e9,1e9);smoke=vec2(0.0);
     if(program==0u) {
         const Corner v=corners[gl_VertexIndex];
         // Exact for 24 bits.
         gl_Position=vec4((v.x+s.target.x)*s.target.z-1.0,(v.y+s.target.y)*s.target.w-1.0,min(float(v.z),16777215.0)/16777216.0,1.0);
         st=vec3(v.s,v.t,v.q);
         colour=unpackUnorm4x8(v.rgba)*255.0;
+        if((s.mode.x&(SMOKE_SOFT|SMOKE_DETAIL))!=0u) {
+            // It leans from the screen by less than half its size: what lies on the ground or a wall leans more. Depths fall
+            // as one over the distance; 432: how large a thing as far away as it is wide is drawn.
+            const uint one=uint(gl_VertexIndex)-(uint(gl_VertexIndex)-push.first)%3u;
+            const Corner a=corners[one],b=corners[one+1u],d=corners[one+2u];
+            const float side=max(distance(vec2(a.x,a.y),vec2(b.x,b.y)),max(distance(vec2(b.x,b.y),vec2(d.x,d.y)),distance(vec2(d.x,d.y),vec2(a.x,a.y))));
+            const float low=float(min(a.z,min(b.z,d.z))),high=float(max(a.z,max(b.z,d.z)));
+            if(side>=4.0 && low>0.0 && (high-low)/high*432.0<0.5*side)smoke=vec2(side>16.0?1.0:0.0,432.0/(side*0.33)); // It fades over a third of its size.
+        }
         if((push.program>>16)!=0u) {
             // An upright rectangle's edges are the game's pixels', and so what is read is moved instead: the game's pixel k
             // reads what belongs in its middle. A texture as high as its rectangle is read up to its last row's middle by the

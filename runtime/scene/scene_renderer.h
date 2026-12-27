@@ -26,6 +26,7 @@ public:
     // The buffer of the step's picture, as drawn by the last draw().
     const Vulkan::Image* picture() const {return picture_;}
     std::shared_ptr<HdTexturePack> pack; // HD textures; null: the game's own.
+    unsigned smoke=3; // Smoke and dust (BT2_SMOKE): 1 soft where it meets the scene, 2 finer detail; 0 as the game draws it.
     bool smooth=true; // Smooth edges (shaders/smooth.frag).
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: the image of a buffer of the last step drawn, by its index.
@@ -45,7 +46,7 @@ private:
     std::array<Vulkan::SamplerHandle,16> samplers_;
     unsigned width_=0,height_=0;
     std::vector<Target> targets_;
-    Vulkan::ImageHandle depth_,before_,blank_,light_colours_,closed_,most_,away_; // The last four: look()'s.
+    Vulkan::ImageHandle depth_,before_,behind_,blank_,light_colours_,closed_,most_,away_; // The last four: look()'s.
     Vulkan::BufferHandle look_buffer_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
     std::vector<Quad> constants_;std::vector<Vertex> corners_,all_;

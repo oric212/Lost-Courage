@@ -21,7 +21,7 @@ constexpr std::size_t most_picture_bytes=std::size_t(1)<<30,most_palette_words=s
 enum Flag : std::uint32_t { // shaders/scene_state.h
     textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
     blended=4096,wrap_colour=8192,short_target=16384,short_texture=32768,reduce=65536,date=131072,datm=262144,reduced_texture=524288,
-    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864
+    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864,smoke_soft=134217728,smoke_detail=268435456
 };
 struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4],gain[4],offset[4];};
 struct Push {std::uint32_t state,constants,first,program;float half[2];};
@@ -41,7 +41,7 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
     if(!scene)f.output_mask=1;
-    for(unsigned b=0;b<2;++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+    for(unsigned b=0;b<(scene?3u:2u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
     return device.request_program(device.request_shader(vert.data(),vert.size_bytes(),&v),device.request_shader(frag.data(),frag.size_bytes(),&f));
 }
 
@@ -117,6 +117,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
         const auto nothing=device_.create_buffer(b);
         cmd.set_program(scene_);for(unsigned k=0;k<5;++k)cmd.set_storage_buffer(0,k,*nothing);
         cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
+        cmd.set_texture(1,2,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
         const Push push{};cmd.push_constants(&push,0,sizeof push);setWay(cmd,w);
     }
     cmd.set_texture(1,0,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
@@ -126,6 +127,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
 }
 
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
+    if(const char* look=std::getenv("BT2_SMOKE"))smoke=unsigned(std::atoi(look));
     scene_=program(device,scene_vert_spv,scene_frag_spv,true);
     marks_=program(device,cover_vert_spv,marks_frag_spv,false);
     smooth_=program(device,cover_vert_spv,smooth_frag_spv,false);
@@ -290,11 +292,11 @@ void Renderer::resize(unsigned width,unsigned height) {
     if(width==width_ && height==height_)return;
     width_=width;height_=height;targets_.clear();kept_.clear();picture_=nullptr;
     auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
-    info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+    info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
     depth_=device_.create_image(info);
     info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-    before_=device_.create_image(info);
+    before_=device_.create_image(info);behind_.reset();
 }
 
 Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index) {
@@ -419,6 +421,8 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             o.texture[0]=t.width;o.texture[1]=t.height;o.texture[2]=o.texture[3]=1;
             o.more[1]=std::uint32_t((s.texa&0x80FF)|(((s.texa>>32)&0xFF)<<16));
             if(psm==0x02 || psm==0x0A)flags|=short_texture; else if(psm==0x01)flags|=texture24;
+            if(smoke && d.kind==Draw::Triangles && t.buffer==-1 && t.width<=64 && t.height<=64 && to.screen && s.blended() && (s.alpha&0xFF)==0x44 && ((s.test>>16)&1) && ((s.zbuf>>32)&1) && !(flags&feedback))
+                flags|=(smoke&1?smoke_soft:0u)|(smoke&2?smoke_detail:0u);
             if(t.buffer>=0) {
                 const auto& from=targets_[std::size_t(t.buffer)];
                 flags|=of_buffer;
@@ -460,7 +464,9 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         cmd.set_storage_buffer(0,0,constants);cmd.set_storage_buffer(0,1,states);cmd.set_storage_buffer(0,3,vertices);cmd.set_storage_buffer(0,4,*palettes_buffer_);
         cmd.set_storage_buffer(0,2,blocks_.empty()?vertices:*blocks_[0].vertices);block=0;
         cmd.set_texture(1,1,before_->get_view(),Vulkan::StockSampler::NearestClamp);
+        cmd.set_texture(1,2,behind_?behind_->get_view():blank_->get_view(),Vulkan::StockSampler::NearestClamp);
     };
+    bool behind=false; // `behind_` holds the depth of the models drawn so far.
     const auto begin=[&](std::int32_t to) {
         const auto& t=targets_[std::size_t(to)];
         Vulkan::RenderPassInfo info;
@@ -522,6 +528,16 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.set_stencil_reference(0xFF,0xFF,1);
             cmd.set_program(marks_);cmd.set_texture(1,0,to.image->get_view(),Vulkan::StockSampler::NearestClamp);cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
             cmd.draw(3);cmd.end_render_pass();settle(cmd);marks=d.buffer;marked_area=area;
+        }
+        if(mesh)behind=false;
+        else if(flags&smoke_soft && !behind) {
+            close();behind=true;
+            if(!behind_) {
+                auto info=Vulkan::ImageCreateInfo::render_target(width_,height_,VK_FORMAT_D32_SFLOAT_S8_UINT);
+                info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+                behind_=device_.create_image(info);
+            }
+            cmd.copy_image(*behind_,*depth_,{0,0,0},{0,0,0},{width_,height_,1},{VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT,0,0,1},{VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT,0,0,1});settle(cmd);
         }
         if(open!=d.buffer) {close();begin(d.buffer);}
         else if(t && (t->buffer==d.buffer || t->buffer==TextureUse::depth_buffer)) {close();begin(d.buffer);}

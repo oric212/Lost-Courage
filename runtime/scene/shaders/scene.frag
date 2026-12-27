@@ -6,14 +6,17 @@
 layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
+layout(set=1,binding=2) uniform sampler2D scene_depth; // As it was before the smoke.
 layout(location=0) in vec3 st;
 layout(location=1) noperspective in vec4 colour;
 layout(location=2) flat in vec4 limits;
+layout(location=3) flat in vec2 smoke;
 layout(location=0,index=0) out vec4 result;
 layout(location=0,index=1) out vec4 factor;
 
 State s;
 uint flags;
+vec2 bent=vec2(0.0); // Smoke: how far from its place the picture is read, in texels.
 float smaller=0.0; // How far a picture is read from its smaller copies: 0 the picture itself, 1 the first of them or beyond.
 
 float wrapped(float at,float size,bool wrap) {return wrap?mod(at,size):clamp(at,0.0,size-1.0);}
@@ -58,6 +61,7 @@ vec4 texel() {
     if(has(REGION_REPEAT_S))at.x=float((uint(int(floor(at.x)))&uint(s.region.x))|uint(s.region.z))+fract(at.x);
     if(has(REGION_REPEAT_T))at.y=float((uint(int(floor(at.y)))&uint(s.region.y))|uint(s.region.w))+fract(at.y);
     if(!has(REGION_REPEAT_S) && !has(REGION_REPEAT_T))at=clamp(at,s.region.xy,s.region.zw);
+    at+=bent;
     if(has(BUFFER)) {
         if(has(REDUCE)) {
             if(!has(LINEAR))return block(floor(at));
@@ -72,6 +76,24 @@ vec4 texel() {
     smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
     const vec4 t=texture(picture,at/s.texture.xy)*255.0;
     return has(RECOLOUR)?vec4(clamp(t.rgb*s.gain.rgb+s.offset.rgb,0.0,255.0),t.a):t;
+}
+
+// Value noise, 0 to 1, over a grid of whole numbers, smooth between them.
+float noise(vec2 p) {
+    const vec2 cell=floor(p);vec2 f=p-cell;f=f*f*(3.0-2.0*f);
+    vec4 h=fract(vec4(cell.x,cell.x+1.0,cell.x,cell.x+1.0)*0.1031+vec4(cell.y,cell.y,cell.y+1.0,cell.y+1.0)*0.1737);
+    h*=h+33.33;h*=h+h;h=fract(h);
+    return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+}
+// Smoke's small texture is drawn many times its size. The place on it is bent by a coarse noise (wisps instead of round
+// blobs), and a finer one, over the texture as well so it moves with the puff, thins it where it is half clear and shades it.
+vec4 smokeTexel() {
+    const vec2 place=(has(TEXELS)?st.xy/s.texture.xy:st.xy/st.z)*7.0,bend=vec2(noise(place+11.0),noise(place+47.0))-0.5;
+    bent=bend*s.texture.xy*0.08;
+    vec4 t=floor(texel()+0.5);
+    const vec2 fine=place*2.3+bend*2.0;
+    const float detail=noise(fine)*0.55+noise(fine*2.1+5.0)*0.3+noise(fine*4.3+9.0)*0.15-0.5,a=min(t.a/128.0,1.0);
+    return floor(clamp(vec4(t.rgb*(1.0+detail*0.45),t.a+detail*a*(1.0-a*0.6)*200.0),0.0,255.0));
 }
 
 float pick(uint which,float source,float target) {return which==0u?source:which==1u?target:0.0;}
@@ -93,7 +115,7 @@ void main() {
     }
     vec4 c=clamp(floor(colour+0.001),0.0,255.0);
     if(has(TEXTURED)) {
-        vec4 t=floor(texel()+0.5);
+        vec4 t=has(SMOKE_DETAIL) && smoke.x>0.0?smokeTexel():floor(texel()+0.5);
         // Leaves are drawn only where alpha is full, which a smaller copy's mean of leaf and gap hardly ever is: there from
         // about two thirds on, or distant trees thin out. The texture's alpha alone: a tree that fades in has less of its own.
         const uint test=s.mode.y&255u;
@@ -142,9 +164,14 @@ void main() {
     vec3 out_colour=c.rgb/255.0;
     float over=0.0;
     if(has(BLENDED)) {
-        const float f=clamp((C==0u?c.a:fixed_alpha)/128.0,0.0,2.0);
+        float f=clamp((C==0u?c.a:fixed_alpha)/128.0,0.0,2.0);
+        const bool soft=has(SMOKE_SOFT) && smoke.y>0.0;
+        if(soft) { // How much farther the scene is than the puff, in parts of its distance (the game's depths: 3.26 million over it, less 49).
+            const float behind=clamp(((gl_FragCoord.z*16777216.0+49.0)/(texelFetch(scene_depth,ivec2(gl_FragCoord.xy),0).r*16777216.0+49.0)-1.0)*smoke.y,0.0,1.0);
+            f*=behind*behind*(3.0-2.0*behind);
+        }
         // scene_renderer.cpp's factors: what the source is multiplied with here, the target's in `factor`.
-        if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
+        if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0 || soft?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
         else if(C==1u) {out_colour*=255.0/128.0;over=1.0;}                        // Cs * Ad: the card multiplies with it.
         else if(A==1u) {out_colour*=f;over=min(f,1.0);}                           // (Cd - Cs) * C
         else {out_colour=floor(c.rgb*f+0.01)/255.0;over=D==1u?1.0:0.0;}                                  // Cs * C, added or taken away
