@@ -8,12 +8,25 @@
 #include "scene/shaders/scene_vert_spv.h"
 #include "scene/shaders/smooth_frag_spv.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <span>
+#include <stdexcept>
+#include <string>
 
 namespace scene {
+namespace {
+// BT2_SCENE_FAIL=<n>: the nth image or buffer is one the card has no room for (a check of what follows).
+void made(bool there,const char* what) {
+    static std::atomic<int> left{std::getenv("BT2_SCENE_FAIL")?std::atoi(std::getenv("BT2_SCENE_FAIL")):0};
+    if(!there || (left>0 && --left==0))throw std::runtime_error(std::string("the graphics card has no room for ")+what);
+}
+}
+Vulkan::ImageHandle makeImage(Vulkan::Device& device,const Vulkan::ImageCreateInfo& info,const Vulkan::ImageInitialData* data) {auto image=device.create_image(info,data);made(bool(image),"a picture");return image;}
+Vulkan::BufferHandle makeBuffer(Vulkan::Device& device,const Vulkan::BufferCreateInfo& info) {auto buffer=device.create_buffer(info);made(bool(buffer),"a buffer");return buffer;}
+
 namespace {
 constexpr unsigned game_width=512,game_height=448;
 constexpr std::size_t block_quads=std::size_t(1)<<20,block_indices=std::size_t(1)<<20;
@@ -104,9 +117,9 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
     if(n>std::size(known_ways))return false;
     auto info=Vulkan::ImageCreateInfo::render_target(8,8,VK_FORMAT_R8G8B8A8_UNORM);
     info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT;
-    const auto colour=device_.create_image(info);
+    const auto colour=makeImage(device_,info);
     info.format=VK_FORMAT_D32_SFLOAT_S8_UINT;info.usage=VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;
-    const auto depth=device_.create_image(info);
+    const auto depth=makeImage(device_,info);
     const bool marks=n==std::size(known_ways);const auto w=marks?Way{1}:Way::of(known_ways[n]);
     Vulkan::RenderPassInfo pass;
     if(!marks) {pass.color_attachments[0]=&colour->get_view();pass.num_color_attachments=1;pass.load_attachments=pass.store_attachments=1;}
@@ -118,7 +131,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
         cmd.set_stencil_reference(0xFF,0xFF,1);cmd.set_program(marks_);cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
     } else {
         Vulkan::BufferCreateInfo b{};b.domain=Vulkan::BufferDomain::Device;b.size=4096;b.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-        const auto nothing=device_.create_buffer(b);
+        const auto nothing=makeBuffer(device_,b);
         cmd.set_program(scene_);for(unsigned k=0;k<5;++k)cmd.set_storage_buffer(0,k,*nothing);
         cmd.set_texture(1,1,blank_->get_view(),Vulkan::StockSampler::NearestClamp);
         cmd.set_texture(1,2,blank_->get_view(),Vulkan::StockSampler::NearestClamp);cmd.set_texture(1,3,grain_->get_view(),Vulkan::StockSampler::LinearWrap);
@@ -132,6 +145,10 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
 
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
     if(const char* look=std::getenv("BT2_SMOKE"))smoke=unsigned(std::atoi(look));
+    // Pictures: an eighth of the card's memory, at most 1 GB.
+    const auto& memory=device.get_memory_properties();VkDeviceSize card=0;
+    for(unsigned k=0;k<memory.memoryHeapCount;++k)if(memory.memoryHeaps[k].flags&VK_MEMORY_HEAP_DEVICE_LOCAL_BIT)card=std::max(card,memory.memoryHeaps[k].size);
+    most_picture_bytes_=std::size_t(std::clamp<VkDeviceSize>(card/8,VkDeviceSize(128)<<20,VkDeviceSize(1)<<30));
     if(const char* most=std::getenv("BT2_SCENE_KEEP")) { // <blocks of models>,<MB of pictures>,<palettes>: small ones for checks of take().
         unsigned blocks=16,megabytes=1024,palettes=4096;std::sscanf(most,"%u,%u,%u",&blocks,&megabytes,&palettes);
         most_blocks_=blocks;most_picture_bytes_=std::size_t(megabytes)<<20;most_palettes_=palettes;
@@ -158,7 +175,7 @@ Renderer::Renderer(Vulkan::Device& device):device_(device) {
         look_=device.request_program(device.request_shader(cover_vert_spv,sizeof cover_vert_spv,&v),device.request_shader(scene_look_frag_spv,sizeof scene_look_frag_spv,&f));
     }
     const std::uint32_t none=0;const Vulkan::ImageInitialData data{&none,0,0};
-    blank_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(1,1,VK_FORMAT_R8G8B8A8_UNORM),&data);
+    blank_=makeImage(device,Vulkan::ImageCreateInfo::immutable_2d_image(1,1,VK_FORMAT_R8G8B8A8_UNORM),&data);
     // The smoke's chance numbers: worked out in the shader, they were a third of what thick smoke took the card.
     std::vector<std::uint8_t> chance(256*256);const auto part=[](float v) {return v-std::floor(v);};
     for(unsigned y=0;y<256;++y)for(unsigned x=0;x<256;++x) {
@@ -166,7 +183,7 @@ Renderer::Renderer(Vulkan::Device& device):device_(device) {
         chance[y*256+x]=std::uint8_t(part(h)*255+0.5f);
     }
     const Vulkan::ImageInitialData grain{chance.data(),0,0};
-    grain_=device.create_image(Vulkan::ImageCreateInfo::immutable_2d_image(256,256,VK_FORMAT_R8_UNORM),&grain);
+    grain_=makeImage(device,Vulkan::ImageCreateInfo::immutable_2d_image(256,256,VK_FORMAT_R8_UNORM),&grain);
 }
 
 namespace {
@@ -209,15 +226,15 @@ unsigned Renderer::take(const Step& step) {
     if(step.fresh&Step::Palettes) {palette_words_.clear();palettes_.clear();thin_palettes_.clear();palettes_sent_=0;lit_.clear();}
     asked_&=~step.fresh;
     if(!step.meshes.empty()) {
-        auto cmd=device_.request_command_buffer();
+        Recording cmd(device_);
         for(const auto& mesh:step.meshes) {
             if(mesh.indices.empty() || meshes_.contains(mesh.key))continue;
             if(blocks_.empty() || blocks_.back().quads+mesh.quads.size()>block_quads || blocks_.back().index+mesh.indices.size()>block_indices) {
                 Block block;Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;
                 info.size=block_quads*16;info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-                block.vertices=device_.create_buffer(info);
+                block.vertices=makeBuffer(device_,info);
                 info.size=block_indices*4;info.usage=VK_BUFFER_USAGE_INDEX_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-                block.indices=device_.create_buffer(info);
+                block.indices=makeBuffer(device_,info);
                 blocks_.push_back(std::move(block));
             }
             auto& b=blocks_.back();
@@ -232,7 +249,7 @@ unsigned Renderer::take(const Step& step) {
             b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
         }
         cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,drawing,VK_ACCESS_2_MEMORY_READ_BIT);
-        device_.submit(cmd);
+        cmd.submit();
     }
     for(const auto& p:step.pictures) {
         if(pictures_.contains(p.key))continue;
@@ -241,7 +258,7 @@ unsigned Renderer::take(const Step& step) {
         for(const auto& c:copies)data.push_back({c.data(),0,0});
         auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed && copies.empty());
         if(!copies.empty())info.levels=unsigned(data.size());
-        pictures_[p.key]={device_.create_image(info,data.data()),p.indexed,!p.indexed && thin(p.colours)};
+        pictures_[p.key]={makeImage(device_,info,data.data()),p.indexed,!p.indexed && thin(p.colours)};
         picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
     }
     for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second) {
@@ -291,7 +308,7 @@ void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw
         if(image)return;
         auto info=Vulkan::ImageCreateInfo::render_target(w,h,format);
         info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-        image=device_.create_image(info);
+        image=makeImage(device_,info);
     };
     target_of(light_colours_,LookData::most_lights,1);target_of(closed_,game_width,game_height);target_of(most_,game_width,game_height);target_of(away_,game_width,game_height,VK_FORMAT_R32G32_SFLOAT);
     const auto& numbers=upload(cmd,look_buffer_,&data,sizeof data);
@@ -322,10 +339,10 @@ void Renderer::resize(unsigned width,unsigned height) {
     width_=width;height_=height;former_=std::move(targets_);targets_.clear();kept_.clear();picture_=nullptr;
     auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_D32_SFLOAT_S8_UINT);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-    depth_=device_.create_image(info);
+    depth_=makeImage(device_,info);
     info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-    before_=device_.create_image(info);behind_.reset();
+    before_=makeImage(device_,info);behind_.reset();
 }
 
 Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index) {
@@ -340,7 +357,7 @@ Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buff
     t.screen=t.width==width_ && t.height==height_;
     auto info=Vulkan::ImageCreateInfo::render_target(t.width,t.height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-    t.image=device_.create_image(info);
+    t.image=makeImage(device_,info);
     cmd.clear_image(*t.image,{});settle(cmd);
     if(index<former_.size()) if(auto& f=former_[index];f.image) { // The size changed in a fight: what goes from step to step (the bloom's trail) stays.
         if(f.texels_x==t.texels_x && f.texels_y==t.texels_y) {
@@ -355,7 +372,7 @@ const Vulkan::Buffer& Renderer::upload(Vulkan::CommandBuffer& cmd,Vulkan::Buffer
     if(!buffer || buffer->get_create_info().size<bytes || !bytes) {
         Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;
         info.size=std::max<std::size_t>(bytes*2,65536);info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-        if(!buffer || bytes)buffer=device_.create_buffer(info);
+        if(!buffer || bytes)buffer=makeBuffer(device_,info);
     }
     if(bytes)std::memcpy(cmd.update_buffer(*buffer,0,bytes),data,bytes);
     return *buffer;
@@ -383,7 +400,7 @@ void Renderer::draw(Vulkan::CommandBuffer& cmd,const Step& step,float t,bool las
     kept_.resize(std::max(kept_.size(),step.buffers.size()));
     for(const auto k:keep) {
         const auto& from=*targets_[k].image;auto& to=kept_[k];
-        if(!to || to->get_width()!=from.get_width() || to->get_height()!=from.get_height())to=device_.create_image(from.get_create_info());
+        if(!to || to->get_width()!=from.get_width() || to->get_height()!=from.get_height())to=makeImage(device_,from.get_create_info());
         copy(*to,from);
     }
     settle(cmd);
@@ -560,7 +577,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         if(!palettes_buffer_ || palettes_buffer_->get_create_info().size<palette_words_.size()*4) {
             Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::Device;info.size=std::max<std::size_t>(palette_words_.size()*8,1<<20);
             info.usage=VK_BUFFER_USAGE_STORAGE_BUFFER_BIT|VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-            palettes_buffer_=device_.create_buffer(info);palettes_sent_=0;
+            palettes_buffer_=makeBuffer(device_,info);palettes_sent_=0;
         }
         if(const auto n=palette_words_.size()-palettes_sent_)std::memcpy(cmd.update_buffer(*palettes_buffer_,palettes_sent_*4,n*4),palette_words_.data()+palettes_sent_,n*4);
         palettes_sent_=palette_words_.size();
@@ -651,7 +668,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             if(!behind_) {
                 auto info=Vulkan::ImageCreateInfo::render_target(width_,height_,VK_FORMAT_D32_SFLOAT_S8_UINT);
                 info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-                behind_=device_.create_image(info);
+                behind_=makeImage(device_,info);
             }
             cmd.copy_image(*behind_,*depth_,{0,0,0},{0,0,0},{width_,height_,1},{VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT,0,0,1},{VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT,0,0,1});settle(cmd);
         }

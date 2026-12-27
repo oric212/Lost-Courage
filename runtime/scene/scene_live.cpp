@@ -163,8 +163,8 @@ struct Live::State {
     void prepare() { // The pipelines, while the game starts.
         for(std::size_t n=0;!stop;++n) {
             std::lock_guard hold(original.aside());
-            auto cmd=original.device().request_command_buffer();
-            const bool more=renderer->prepare(*cmd,n);original.device().submit(cmd);
+            Recording cmd(original.device());
+            const bool more=renderer->prepare(*cmd,n);cmd.submit();
             if(!more)break;
         }
     }
@@ -267,14 +267,14 @@ struct Live::State {
             auto& image=shown_images[next_image++%shown_images.size()];
             locked([&] {
                 auto& device=original.device();
-                auto cmd=device.request_command_buffer();
+                Recording cmd(device);
                 auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
                 renderer->draw(*cmd,p.step,last && !moving?1.0f:t,last);
                 if(const auto* source=renderer->picture()) {
                     if(!image || image->get_width()!=source->get_width() || image->get_height()!=source->get_height()) {
                         auto info=Vulkan::ImageCreateInfo::render_target(source->get_width(),source->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
                         info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
-                        image=device.create_image(info);
+                        image=makeImage(device,info);
                     }
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
                     cmd->copy_image(*image,*source,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
@@ -286,7 +286,7 @@ struct Live::State {
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
                 }
                 marks.push_back({std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),{}});
-                Vulkan::Fence drawn_by;device.submit(cmd,&drawn_by);if(p.shown)waiting.push_back(std::move(drawn_by));
+                Vulkan::Fence drawn_by;cmd.submit(&drawn_by);if(p.shown)waiting.push_back(std::move(drawn_by));
             });
             recording.add(ms(Clock::now()-began));
             ++drawn;
@@ -312,10 +312,10 @@ struct Live::State {
         auto& device=original.device();Vulkan::BufferHandle buffer;Vulkan::Fence fence;
         {
             std::lock_guard hold(original.aside());
-            buffer=device.create_buffer(info);auto cmd=device.request_command_buffer();
+            buffer=makeBuffer(device,info);Recording cmd(device);
             cmd->copy_image_to_buffer(*buffer,image,0,{0,0,0},{w,h,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
             cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
-            device.submit(cmd,&fence);
+            cmd.submit(&fence);
         }
         fence->wait();
         const auto* rgba=static_cast<const std::uint8_t*>(device.map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));

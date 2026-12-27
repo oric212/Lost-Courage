@@ -11,6 +11,22 @@
 
 namespace scene {
 
+// Device's, but they throw where the card has no room: the original renderer then takes over (scene_live.cpp).
+Vulkan::ImageHandle makeImage(Vulkan::Device& device,const Vulkan::ImageCreateInfo& info,const Vulkan::ImageInitialData* data=nullptr);
+Vulkan::BufferHandle makeBuffer(Vulkan::Device& device,const Vulkan::BufferCreateInfo& info);
+// Commands being recorded. Thrown out of, they are given back unused: the device waits at its next frame for all it has handed out.
+class Recording {
+public:
+    explicit Recording(Vulkan::Device& device):device_(device),cmd_(device.request_command_buffer()) {}
+    ~Recording() {if(cmd_)device_.submit_discard(cmd_);}
+    Recording(const Recording&)=delete;Recording& operator=(const Recording&)=delete;
+    void submit(Vulkan::Fence* fence=nullptr) {auto cmd=std::move(cmd_);cmd_.reset();device_.submit(cmd,fence);}
+    Vulkan::CommandBuffer& operator*() {return *cmd_;}
+    Vulkan::CommandBuffer* operator->() {return cmd_.get();}
+private:
+    Vulkan::Device& device_;Vulkan::CommandBufferHandle cmd_;
+};
+
 class Renderer {
 public:
     explicit Renderer(Vulkan::Device& device);
