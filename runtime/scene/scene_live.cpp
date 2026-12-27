@@ -130,7 +130,7 @@ struct Live::State {
     void readList(ListPairing::Words list) {
         const auto& words=*list;
         const auto began=Clock::now();
-        pairs.start(words,taken<older.size()?&older[taken]:nullptr);
+        pairs.start(list,taken<older.size()?&older[taken]:nullptr);
         reader.listFirst(words);
         std::optional<Vif1Walk> walk;const auto found=pairs.finish(walk);
         if(found==ListPairing::Found::Cut)++cuts;

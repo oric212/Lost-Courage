@@ -27,9 +27,9 @@ ListPairing::~ListPairing() {
     changed_.notify_all();thread_.join();
 }
 
-void ListPairing::start(const std::vector<std::uint32_t>& words,Kept* last) {
-    words_=&words;last_=last;
-    if(words.size()<worth_a_thread) {pair();return;}
+void ListPairing::start(Words words,Kept* last) {
+    words_=std::move(words);last_=last;
+    if(words_->size()<worth_a_thread) {pair();return;}
     {std::lock_guard hold(lock_);asked_=true;done_=false;}
     changed_.notify_all();
 }
@@ -37,6 +37,7 @@ void ListPairing::start(const std::vector<std::uint32_t>& words,Kept* last) {
 ListPairing::Found ListPairing::finish(std::optional<Vif1Walk>& walk) {
     std::unique_lock hold(lock_);changed_.wait(hold,[this]{return done_;});
     if(failed_)std::rethrow_exception(std::exchange(failed_,nullptr));
+    words_.reset(); // The list's memory is used again only when nobody else has it.
     walk=std::move(walk_);return found_;
 }
 
