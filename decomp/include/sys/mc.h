@@ -67,7 +67,8 @@ s32 Mc_GetNeeded(s32 port, McSave *save);
  */
 #define GAME_FLAG_ON_CARD 0x400 /* gGameWork->flags: the save on the card is the one of this game */
 
-s32 Mc_HasSave(McSave *save);
+s32 Mc_HasSave(McSave *save);     /* 1 also when the card does not say: ask before writing */
+s32 Mc_RestoreIcon(McSave *save); /* makes the icon files again that an imported save may lack */
 s32 Mc_SaveQuietly(McSave *save); /* writes gSaveData, and makes the save if there is none and it has an icon */
 s32 Mc_AutoSave(void);            /* 1: the card holds the game as it is now */
 void Mc_SetOnCard(void);          /* the card has the game as it is now: it was just written or loaded */
