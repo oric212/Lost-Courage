@@ -145,6 +145,18 @@ std::optional<std::uint32_t> paintSprite(std::span<std::uint32_t> memory,const s
         }
         return fbmsk?std::nullopt:std::optional(written);
     }
+    // A copy: the texture's own colour (or times 128 >> 7), and not blended or blended to the source colour as above. So are most
+    // of the pages left. In the order of the pixels as below, for a page copied within itself.
+    const bool own_colour=tfx==1 || (tfx==0 && cf[0]==128 && cf[1]==128 && cf[2]==128 && (!tcc || af==128));
+    if(textured && own_colour && (!blended || (!pabe && sel_a==0 && sel_b==1 && sel_c==2 && sel_d==1 && fix==128))) {
+        const std::uint32_t alpha_own=tcc?0xFF000000u:0u,alpha_set=(tcc?0u:std::uint32_t(af)<<24)|(fba?0x80000000u:0u);
+        for(std::size_t r=0;r<frame_y.size();++r)for(std::size_t c=0;c<frame_x.size();++c) {
+            const std::uint32_t written=(memory[(texel_x[c]+texel_y[r])%memory_words]&(0xFFFFFFu|alpha_own))|alpha_set;
+            std::uint32_t& word=memory[(frame_x[c]+frame_y[r])%memory_words];
+            word=(word&fbmsk)|(written&~fbmsk);
+        }
+        return std::nullopt;
+    }
     for(int y=pixels.y0;y<=pixels.y1;++y) {
         const std::size_t row=frame_y[std::size_t(y-pixels.y0)],texel_row=textured?texel_y[std::size_t(y-pixels.y0)]:0;
         for(int x=pixels.x0;x<=pixels.x1;++x) {
