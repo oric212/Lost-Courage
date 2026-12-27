@@ -297,7 +297,8 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), two of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
-7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference.
+7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the setting "New fight renderer", off at first.
+   *Done when* the user has played with it.
 
 ## Linux
 
@@ -328,6 +329,7 @@ Our own code. What each system does differently stands behind one interface, so 
 - The settings menu's picture: the same layout as on Windows.
 
 **Not seen:** a build since the bloom, outline, glow and direct calls of 2026-12-26, the game's picture in a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
+
 ## How it is checked
 
 - **Single functions:** `tools/run.py --battle 0,1,0 --check <file> --calls 3 --part 0/4` (and 1/4 to 3/4 at the same time). Each call runs twice from the same state, C and recompiled; memory, registers and result are compared. It takes the functions that only compute, down to the last one they call (`build/game/pure.txt`). `--selftest` calls them with made-up arguments first; it suits `sys/`.

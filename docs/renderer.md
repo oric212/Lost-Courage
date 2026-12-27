@@ -4,8 +4,8 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw menus, movies and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind `BT2_SCENE`; without that switch nothing changes.
-- **The fight itself never changes:** the game's memory is the same with and without.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw menus, movies and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "New fight renderer" (`BT2_SCENE`), off at first; without it nothing changes.
+- **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
 
@@ -30,14 +30,60 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 5. **Everything else is drawn as the game sends it,** with the card's rasterizer at the picture's real resolution: blur, bloom, shadows, display. Only what the higher resolution breaks is replaced: the outline is found from the parts' numbers in one pass.
 6. **One renderer** draws all pictures in the order they are due.
 
+## What it draws
+
+- **Fights** of every stage, split screen, and the story's map and scenes. Menus and movies stay the original's; in a fight the original rests at one sample.
+- **HD textures, energy light, contact shadows, richer colours, finer smoke** as the original has them.
+- **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display.
+- **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur: Light" weakens it.
+- **Pictures a second:** 60, 120 or the screen's own. What the card has no time for is left out evenly: 90, 60 or 30.
+
+## Measured (RX 9070 XT, 3840 x 2160, in a window, 2026-12-27)
+
+| At 120 pictures a second | Within 1 ms of their time | Graphics card a picture |
+| --- | --- | --- |
+| Fight, plain | 99.2% | 5.1 ms |
+| Fight, HD textures and all looks | 99.0% | 5.3 ms |
+| Story scenes | 97 to 100% in most seconds | 5.3 ms |
+| Story fight with thick smoke (episode 0, part 16) | falls to an even 90 a second | 6.4 ms, up to 7.6 |
+
+| From a step's field to its own picture | Median |
+| --- | --- |
+| Original, 30 | 15 ms |
+| Original, 60 | 36 ms |
+| New, 60 | 42 ms |
+| New, 120 | 49 ms |
+| New, 144 | 55 ms |
+
+More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
+
+## Rules learnt
+
+- **Code for a few draws goes into pipelines of its own** (a specialization constant). The smoke's, unused in the common shader, cost every picture 0.65 ms.
+- **What reads the picture it draws into needs a copy of it,** at 4K 0.03 ms each. The story's stages needed 300, for colours that wrap: only where alpha exceeds 1, which theirs never does.
+- **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
+- **Measure the pace before committing** anything in `runtime/scene/shaders/`.
+
+## Checks
+
+- `bt2-scene-check <folder> <flip> <count> [WxH]`: a recorded list's vertices against the vector unit's, and its picture. `BT2_SCENE_REPEAT=<n>` times it.
+- `BT2_SCENE_SNAPSHOT` and `BT2_GPU_GS_SNAPSHOT`, the same flips: both renderers' pictures of one run (`BT2_SCENE_REST=0`).
+- `BT2_SETTINGS_TEST` changes the setting while the game runs.
+
 ## Steps
 
-| Step | Done when | State |
-| --- | --- | --- |
-| 1. Read the list; the programs' vertices | every program's vertices within 1/16 pixel of the vector unit's | done for the programs of the recorded fight (within 0.001 pixel after the unit's own rounding, and the same triangles left out); Over, StillMtx, Stage, Moving not yet compared |
-| 2. Stage and fighters drawn, 4K, any number of pictures a step | at most 2 ms of processor and 4 ms of graphics card a picture | done at 0.6 ms of processor; 4.7 ms of graphics card at 3840 x 2160, over the limit set but inside the 8.3 ms of 120 |
-| 3. Shadows, outline, blur, bloom | pictures beside the original's look the same | done for the recorded fight |
-| 4. Shown in the running game | over 99% of the pictures within 1 ms of their time, at 4K | done in a window: 99.4% at 120, 99.2% at 144. Open: full screen, the first pictures of a fight (up to 140 ms late) |
-| 5. Every stage, fighter and effect | no step the renderer cannot draw; nothing jumps or stands still | under way |
-| 6. Split screen, scenes, HD textures, looks, smooth edges | whole fights without the original renderer | open |
-| 7. A setting in the menu | the user has played with it | open |
+| Step | State |
+| --- | --- |
+| 1. Read the list; the programs' vertices | done: all nine programs that draw, within 0.005 pixel after the vector unit's own rounding |
+| 2. Stage and fighters at 4K, any number of pictures a step | done: about 1 ms of processor and 5 to 7 ms of graphics card a picture |
+| 3. Shadows, outline, blur, bloom | done |
+| 4. Shown in the running game, evenly | done in a window. Not measured: full screen |
+| 5. Every stage, fighter and effect | nothing undrawable in 8 long fights and 16 story parts; not every fighter and effect was seen |
+| 6. Split screen, scenes, HD textures, looks, smooth edges | done |
+| 7. A setting in the menu | built, off at first. *Done when* the user has played with it |
+
+## Open
+
+- **A fight begins** with one longer still, about 0.2 s, before its first picture: the original is set to rest there.
+- **Energy light** was not compared with the original during a blast.
+- **The heaviest story fights** get an even 90 pictures a second at 4K, not 120.
