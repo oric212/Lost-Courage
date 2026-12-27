@@ -28,6 +28,8 @@ std::uint32_t readWord(const std::uint8_t* p) {std::uint32_t v;std::memcpy(&v,p,
 std::uint64_t readLong(const std::uint8_t* p) {std::uint64_t v;std::memcpy(&v,p,8);return v;}
 float asFloat(std::uint32_t v) {float f;std::memcpy(&f,&v,4);return f;}
 std::uint64_t mixed(std::uint64_t h,std::uint64_t v) {h=(h^v)*0x9E3779B97F4A7C15ull;return h^(h>>29);}
+// Whether it is new to the set. Looked for first: the set's own insert allocates before it looks, and nearly all are known.
+bool isNew(std::unordered_set<std::uint64_t>& all,std::uint64_t key) {return !all.contains(key) && all.insert(key).second;}
 std::string hex(std::uint64_t v) {char t[24];std::snprintf(t,sizeof t,"%llx",static_cast<unsigned long long>(v));return t;}
 }
 
@@ -186,7 +188,7 @@ std::int32_t Reader::texture(State& s) {
         if(psm==0x1B || psm==0x24 || psm==0x2C) { // Its alpha is an index.
             const auto entries=names_.palette(s.tex0);
             use.palette=XXH3_64bits(entries.data(),sizeof entries);
-            if(palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,entries});
+            if(isNew(palettes_,use.palette))step_.palettes.push_back({use.palette,entries});
         }
         if((psm&0x30)==0x30) {use.buffer=TextureUse::depth_buffer;if(base!=zbase)unknown("depth texture at "+hex(base));}
         else if(buffers_[std::size_t(drawn)].base*32!=base)unknown("texture "+hex(base)+" inside buffer "+hex(buffers_[std::size_t(drawn)].base*32));
@@ -199,7 +201,7 @@ std::int32_t Reader::texture(State& s) {
         const std::uint64_t form=name->format|(std::uint64_t(name->has_palette?0:s.texa&0x80FF)<<32);
         use.key=mixed(mixed(name->texture,form),name->has_palette && !lit?name->palette:0);
         if(lit)use.palette=name->palette;
-        if(pictures_.insert(use.key).second) {
+        if(isNew(pictures_,use.key)) {
             GsTextureNames::Picture p;
             if(!names_.picture(s.tex0,s.texa,p)) {unknown("texture format "+hex(psm));return -1;}
             Picture made{use.key,use.width,use.height,lit,{},{}};
@@ -208,8 +210,8 @@ std::int32_t Reader::texture(State& s) {
             else made.colours=std::move(p.colours);
             step_.pictures.push_back(std::move(made));
         }
-        if(lit && palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
-        if(lit && match_lit && !use.name_unsure && lit_.insert(mixed(use.key,use.palette)).second)
+        if(lit && isNew(palettes_,use.palette))step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
+        if(lit && match_lit && !use.name_unsure && isNew(lit_,mixed(use.key,use.palette)))
             if(const auto colours=names_.colours(s.tex0,s.texa))step_.lit.push_back({use.key,use.palette,*colours});
     }
     for(std::size_t k=step_.textures.size();k-->0;)if(step_.textures[k]==use)return std::int32_t(k);
@@ -458,7 +460,7 @@ void Reader::endModel() {
         auto key=XXH3_64bits(&quads_[std::size_t(from)*per],std::size_t(to-from)*per*16);
         for(const auto& b:run.batches)key=mixed(key,b.second);
         key=mixed(key,unsigned(program_));
-        if(meshes_.insert(key).second) {
+        if(isNew(meshes_,key)) {
             Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{}};
             for(const auto& [first,count]:run.batches)for(unsigned k=2;k<count;++k) {
                 const auto last=first-from+k;

@@ -14,6 +14,7 @@ namespace scene {
 
 class Reader {
 public:
+    Reader() {names_.count_drawn=false;} // Asked for by draw (Reader::texture): the log's own naming of each was up to a quarter of the reading.
     // GS data that does not come with a list (loads, on the other paths): registers and memory are followed.
     void gif(std::span<const std::uint8_t> data);
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
