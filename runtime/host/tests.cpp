@@ -1,6 +1,10 @@
 // Checks of runtime/host without the game, a window or a controller: the online session against made-up packets, on
-// 127.0.0.x only. ninja bt2-host-tests, then run it.
+// 127.0.0.x only; which made-up gamepad plays for whom; what is held when the game gets the controls back; where a window
+// goes. ninja bt2-host-tests, then run it.
 #include "host/net_lockstep.h"
+#include "host/input_mapping.h"
+#include "host/picture_layout.h"
+#include "host/press_latch.h"
 #include "host/sockets.h"
 #include <atomic>
 #include <cstdio>
@@ -211,10 +215,64 @@ void starting() {
         check(two.alike(300),"80 ms, 10% of the packets lost: alike");
     }
 }
+
+HostPad pad(std::uint64_t id,std::uint32_t buttons=0) {HostPad p;p.id=id;p.state.connected=true;p.state.buttons=buttons;return p;}
+void players() {
+    using Pads=std::vector<HostPad>;
+    const auto is=[](const PlayerPads& p,std::uint64_t one,std::uint64_t two,bool keys) {
+        return p.id_one==one && p.id_two==two && p.one.connected==(one!=0) && p.two.connected==(two!=0) && p.keyboard_two==keys;};
+    {
+        PadPlaces p;
+        check(is(p.assign(Pads{},false),0,0,false) && is(p.assign(Pads{pad(5)},false),5,0,true) && is(p.assign(Pads{pad(5),pad(6)},false),5,0,true)
+              && is(p.assign(Pads{pad(6)},false),6,0,true) && is(p.assign(Pads{pad(5),pad(6)},false),5,0,true),"one player: always the first gamepad, another at once when it is gone");
+    }
+    {
+        PadPlaces p;p.assign(Pads{pad(5),pad(6)},true);
+        check(is(p.assign(Pads{pad(6,1)},true),0,6,false),"player 1's gamepad gone: player 2's stays player 2's, the keyboard plays for player 1");
+        check(is(p.assign(Pads{pad(6),pad(5)},true),5,6,false),"it comes back last in the list: player 1 again");
+        check(is(p.assign(Pads{pad(5)},true),5,0,true),"player 2's gone: the keyboard plays for player 2");
+        check(is(p.assign(Pads{pad(5),pad(7)},true),5,0,true) && is(p.assign(Pads{pad(5),pad(7,1)},true),5,7,false),"another gamepad takes the free place with a button");
+        check(is(p.assign(Pads{pad(5),pad(7),pad(6,1)},true),5,7,false),"with both places taken a third plays for nobody");
+    }
+    {
+        PadPlaces p;p.assign(Pads{pad(5)},true);
+        check(is(p.assign(Pads{},true),0,0,true),"one gamepad and the keyboard, the gamepad gone: the keyboard stays player 2's");
+        check(is(p.assign(Pads{pad(8)},true),0,0,true) && is(p.assign(Pads{pad(8,2)},true),8,0,true),"it comes back under another number: player 1 with its first button");
+        check(is(p.assign(Pads{pad(8),pad(9)},true),8,9,false),"a second gamepad is player 2's at once");
+    }
+    {
+        PadPlaces p;
+        check(is(p.assign(Pads{},true),0,0,false) && is(p.assign(Pads{pad(5)},true),5,0,true),"two players: without a gamepad the keyboard plays port 1");
+        const std::vector<PadPresses> presses{{6,1},{5,2}};
+        check(pressesOf(presses,5)==2 && pressesOf(presses,6)==1 && !pressesOf(presses,7) && !pressesOf(presses,0),"presses go by the gamepad, not by its place in the list");
+    }
+}
+void heldBefore() {
+    // As a player's session uses them: the menu closes on Cross (bit 14), pressed and held.
+    PressLatch latch;HeldBefore before;before.all();
+    constexpr std::uint16_t cross=1u<<14,square=1u<<15;
+    unsigned seen=0;for(int n=0;n<10;++n)seen|=before.field(latch.field(n<4?cross:0,0));
+    check(!seen,"a button that closed the menu does not reach the game");
+    seen=0;for(int n=0;n<4;++n)seen|=before.field(latch.field(cross,n?0:cross));
+    check(seen==cross,"its next press does");
+    latch={};before.all();before.field(latch.field(cross,0));
+    seen=0;for(int n=0;n<3;++n)seen|=before.field(latch.field(cross|square,n?0:square));
+    check(seen==square,"another button counts while it is still held");
+    KeysHeldBefore keys;const std::array<std::uint8_t,2> own{'X','A'};
+    keys.away(own,[](std::uint8_t key){return key=='X';});
+    check(!keys.counts('X',true) && keys.counts('A',true) && !keys.counts('X',false) && keys.counts('X',true),"a key held in another window counts after it was let go");
+}
+void windows() {
+    using picture_layout::inside;using At=std::pair<long,long>;
+    check(inside(-1920,0,1296,935,-1920,0,0,1040)==At(-1920,0) && inside(-1500,100,1296,935,-1920,0,0,1040)==At(-1500,100),"a window stays on the monitor left of the main one");
+    check(inside(0,-1080,1296,935,0,-1080,1920,-40)==At(0,-1080),"and on the one above it");
+    check(inside(1900,900,1296,935,0,0,1920,1040)==At(624,105) && inside(100,50,3000,2000,0,0,1920,1040)==At(0,0),"it lies on its monitor as a whole, a larger one at its corner");
+}
 }
 
 int main() {
     if(!sockets::start())return 1;
+    players();heldBefore();windows();
     waiting();battle();limits();moving();starting();
     sockets::end();
     std::printf("%u checks, %u failed\n",checked,failed);
