@@ -151,7 +151,9 @@ public:
     // Brings the window forward where Windows allows it, and flashes it in the taskbar until it has the focus (an online
     // battle connected while the player was in a chat).
     void attention() {
-        if(!hwnd_ || focused())return;
+        if(!hwnd_)return;
+        if(IsIconic(hwnd_))ShowWindow(hwnd_,SW_RESTORE); // Minimized: it would say what it has to say to nobody.
+        if(focused())return;
         SetForegroundWindow(hwnd_);
         FLASHWINFO flash{sizeof flash,hwnd_,FLASHW_ALL|FLASHW_TIMERNOFG,0,0};FlashWindowEx(&flash);
     }

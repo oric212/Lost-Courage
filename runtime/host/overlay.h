@@ -20,9 +20,10 @@ inline std::function<bool()> closedByItsButtons(HostInput& input) {
 
 // An online battle's menu: both games stand still while it is open (`keep_alive`, run every 100 ms, keeps the session
 // going and throws when it ends), and it only resumes or ends the battle (EndOnline: the other player is told).
-inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,const DisplayFrame& picture,const std::function<void()>& keep_alive,unsigned close_after_ms=0) {
+inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,const DisplayFrame& picture,const std::function<void()>& keep_alive,OverlayTest* test=nullptr) {
     const stall_watchdog::Paused waiting; // The game stands still for the player (host/stall_watchdog.h).
-    MenuHost host(window,input);host.close_after_ms=close_after_ms; // The pause test closes it by itself.
+    MenuHost host(window,input);
+    if(test) {host.close_after_ms=test->close_after_ms;host.test_keys=test->keys;}
     OverlayResult result=OverlayResult::Resume;
     MenuScreen main;main.title="Paused (online battle)";
     main.entries.push_back(menuAction("Resume",[&]{host.finished=true;},"The other player's game waits meanwhile."));

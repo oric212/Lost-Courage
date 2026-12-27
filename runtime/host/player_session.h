@@ -88,7 +88,7 @@ public:
         if(pause_test_field_ && fields_==pause_test_field_) {
             takePicture();
             OverlayResult result=OverlayResult::Resume;
-            if(online)runOnlineOverlay(window_,input_,picture_,online_keep_alive,pause_test_.close_after_ms);
+            if(online)result=runOnlineOverlay(window_,input_,picture_,online_keep_alive,&pause_test_);
             else result=menu(&pause_test_);
             if(!pause_test_picture_.empty() && pause_test_.drawn.width)writePpm(pause_test_picture_,pause_test_.drawn);
             std::fprintf(stderr,"Pause test: menu shown at field %u over a picture of %u x %u\n",fields_,picture_.width,picture_.height);
@@ -188,7 +188,33 @@ public:
     // An online battle's line beside the frame rate (the connection, or a wait for the other player); `now`: shown at
     // once over the last picture, for a game that stands still meanwhile.
     // Keeps the window answering while the game stands still (the online session's end).
-    void pumpWindow() {window_.pump();sleepMs(10);}
+    // The online battle ended by itself: a screen says why (`what`, and `note` under it), then the program ends, after ten
+    // seconds or when the player closes it. The buttons of the fight do not close it: Confirm on the reason does nothing,
+    // and Back counts only after two seconds.
+    [[noreturn]] void endOnline(const std::string& what,const std::string& note) {
+        const stall_watchdog::Paused waiting;
+        takePicture();window_.attention();
+        frame_rate_.clear();notice_.clear();onlineStatus("",false); // The corner's line belongs to the game.
+        constexpr unsigned shown_seconds=10;
+        MenuHost host(window_,input_);
+        const auto began=std::chrono::steady_clock::now();
+        const auto passed=[&]{return unsigned(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now()-began).count());};
+        const auto screen=[&](unsigned left) {
+            MenuScreen s;s.title="The online battle has ended";
+            s.entries.push_back(menuAction(what,[]{},note));
+            s.entries.push_back(menuAction("Close the game ("+std::to_string(left)+")",[&host]{host.finished=true;},"It closes by itself."));
+            return s;
+        };
+        unsigned left=shown_seconds;
+        host.menu.open(screen(left));
+        host.menu.on_leave_root=[&]{if(passed()>=2)host.finished=true;else host.menu.open(screen(left));};
+        host.every(100,[&] {
+            if(passed()>=shown_seconds) {host.finished=true;return;}
+            if(const unsigned now=shown_seconds-passed();now!=left) {left=now;host.menu.replace(screen(left));}
+        });
+        host.run("Lost Courage - the online battle has ended",&picture_);
+        std::exit(online_ended_exit_code);
+    }
     void onlineStatus(std::string text,bool now) {
         if(text==online_status_ && !now)return;
         online_status_=std::move(text);

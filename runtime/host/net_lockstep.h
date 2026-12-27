@@ -93,6 +93,9 @@ public:
     // Why connect() refused, or was refused by, the other player: the caller says it in its own words.
     enum class Refusal {None,Version,Rules};
     Refusal refusal() const {return refusal_;}
+    // Why a session that had started ended.
+    enum class Ending {None,Left,Silent,Apart};
+    Ending ending() const {return ending_;}
     bool host() const {return options_.host;}
     unsigned fieldsPlayed() const {return field_;}
     unsigned checksCompared() const {return checks_compared_;}
@@ -112,7 +115,7 @@ private:
     LockstepOptions options_;
     unsigned delay_=0,field_=0,peer_has_=0,checks_compared_=0;
     bool connected_=false,ended_=false;
-    Refusal refusal_=Refusal::None;
+    Refusal refusal_=Refusal::None;Ending ending_=Ending::None;
     std::vector<PadInput> local_,remote_;      // By field; the first `delay` fields are neutral on both sides.
     std::map<unsigned,std::uint64_t> checks_,peer_checks_; // Drift hashes not yet compared, by field.
     std::optional<std::pair<unsigned,std::uint64_t>> last_check_;

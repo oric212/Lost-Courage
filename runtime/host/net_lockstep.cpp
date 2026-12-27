@@ -25,7 +25,7 @@ namespace {
 using Clock=std::chrono::steady_clock;
 constexpr std::array<std::uint8_t,4> magic{'B','T','2','L'};
 enum Kind : std::uint8_t {Hello=1,Welcome=2,Inputs=3,Bye=4,Start=5,Go=6};
-enum Why : std::uint8_t {Left=0,Apart=1,Different=2,Rules=3};
+enum Why : std::uint8_t {Left=0,Apart=1,Different=2,Rules=3,Silent=4};
 constexpr std::uint32_t no_check=0xFFFFFFFFu;
 constexpr std::uint16_t no_stamp=0xFFFF;
 constexpr unsigned max_inputs=32; // Per packet: more than the two sides can be apart (twice the delay).
@@ -61,8 +61,15 @@ std::string why(Why reason,const std::string& rule_names) {
     case Apart: return "the two games went apart (found by the other player)";
     case Different: return "the other player runs a different build of the game";
     case Rules: return rule_names;
+    case Silent: return "the other player's game heard nothing from this one any more";
     default: return "the other player left the session";
     }
+}
+}
+
+namespace {
+Lockstep::Ending endingOf(std::uint8_t reason) {
+    return reason==Apart?Lockstep::Ending::Apart:reason==Silent?Lockstep::Ending::Silent:Lockstep::Ending::Left;
 }
 }
 
@@ -190,7 +197,7 @@ std::array<PadInput,2> Lockstep::field(const PadInput& local,std::uint64_t check
             const auto now=Clock::now();
             if(now-sent>=resend) {sendInputs();sent=now;}
             if(now-heard_>options_.silence)
-                stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Left);
+                stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Silent);
             if(options_.waiting && now-told>=std::chrono::milliseconds(100)) {told=now;options_.waiting(std::chrono::duration<double>(now-begin).count());}
         }
         last_wait_=std::chrono::duration<double>(Clock::now()-begin).count();
@@ -205,7 +212,7 @@ void Lockstep::keepAlive() {
     if(!connected_ || ended_)return;
     while(const auto packet=transport_.receive(std::chrono::milliseconds(0)))handle(*packet);
     if(Clock::now()-heard_>options_.silence)
-        stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Left);
+        stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Silent);
     sendInputs();
 }
 
@@ -268,7 +275,7 @@ void Lockstep::handle(std::span<const std::uint8_t> packet) {
     }
     case Bye: {
         const auto reason=Why(in.u8());
-        ended_=true;
+        ended_=true;ending_=endingOf(reason);
         throw std::runtime_error("Online session: "+why(reason,options_.rule_names)+" at field "+std::to_string(field_));
     }
     default: return;
@@ -282,7 +289,7 @@ void Lockstep::compareCheck(unsigned field,std::uint64_t mine,std::uint64_t thei
 }
 
 void Lockstep::stop(const std::string& reason,std::uint8_t reason_code) {
-    ended_=true;
+    ended_=true;ending_=endingOf(reason_code);
     Writer bye(Bye);bye.u8(reason_code);
     for(int n=0;n<3;++n)transport_.send(bye.bytes);
     throw std::runtime_error("Online session: "+reason);

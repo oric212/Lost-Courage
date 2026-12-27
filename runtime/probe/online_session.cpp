@@ -25,6 +25,10 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <thread>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 namespace {
 struct Online {
@@ -32,9 +36,8 @@ struct Online {
     std::unique_ptr<Lockstep> session;
     std::unique_ptr<UpnpPort> upnp;
     std::array<PadInput,2> ports{};
-    PlayerSession* player=nullptr;FramePacer* pacer=nullptr;
-    struct Field {std::chrono::steady_clock::time_point at;double wait=0;};
-    std::array<Field,120> recent{};unsigned fields=0; // The last fields: when each ended and how long it waited for the other player.
+    PlayerSession* player=nullptr;FramePacer* pacer=nullptr;ViewerWindow* window=nullptr; // The window: a player's run, not a test without one.
+    unsigned fields=0;
     std::uint64_t fight_frames=0;unsigned fight_seen=0;bool fighting=false; // The fight frames at the last check, the field a fight last ran.
     ~Online() {
         if(session)
@@ -51,19 +54,37 @@ void setSwitch(const char* name,const char* value) {
         throw std::runtime_error(std::string("Online session: cannot set ")+name);
 }
 
-// The session ended under a player's game (the other player left or fell silent, the games went apart): the reason goes to
-// the run's messages and
-// over the game's last picture for two seconds; then the game ends at once, at this field. Before, the end was thrown
-// through the running game: the window was held open frozen until closed, and the shutdown that followed the unwinding
-// could wait forever on the graphics device (the user, 2026-11-12: the game stuck after the other player left).
+// The program ends now: its window goes at once, and what still stops it after five seconds (the graphics device's end can
+// wait forever) is cut off, so that no window and no program stay behind.
+void endSurely() {
+    if(!online.window)return;
+#ifdef _WIN32
+    online.window->setVisible(false);
+#endif
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(5));
+        std::fputs("Online battle: the program did not end by itself\n",stderr);std::fflush(stderr);
+#ifdef _WIN32
+        TerminateProcess(GetCurrentProcess(),PlayerSession::online_ended_exit_code);
+#else
+        _exit(PlayerSession::online_ended_exit_code);
+#endif
+    }).detach();
+}
+
+// The session ended under a player's game: the reason goes to the run's messages and on a screen of its own, then the
+// program ends. Before, the end was thrown through the running game: the window was held open frozen until closed, and the
+// shutdown that followed could wait forever on the graphics device (the user, 2026-11-12: the game stuck after the other
+// player left); then the reason was a line in the corner for two seconds.
 [[noreturn]] void endForPlayer(const std::string& reason) {
     std::cerr<<"Online battle ended: "<<reason<<std::endl;
-    std::string text=reason.starts_with("Online session: ")?reason.substr(16):reason;
-    if(!text.empty())text[0]=char(std::toupper(static_cast<unsigned char>(text[0])));
-    online.player->onlineStatus(text,true);
-    for(const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(2);std::chrono::steady_clock::now()<until;)
-        online.player->pumpWindow();
-    std::exit(PlayerSession::online_ended_exit_code);
+    if(!online.window)std::exit(PlayerSession::online_ended_exit_code);
+    switch(online.session->ending()) {
+    case Lockstep::Ending::Left: online.player->endOnline("The other player left the battle","They ended it or closed their game.");
+    case Lockstep::Ending::Silent: online.player->endOnline("The connection to the other player was lost","Nothing came through for 5 seconds: a network failed, or their game stopped.");
+    case Lockstep::Ending::Apart: online.player->endOnline("The two games no longer matched","A fault of the game, not of a player. Start a new battle.");
+    default: online.player->endOnline("The online battle stopped",reason);
+    }
 }
 // Runs a session step; in a player's game the session's end ends the game (endForPlayer), in a tool run it is thrown.
 template<class Step> auto sessionStep(Step step) {
@@ -188,7 +209,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
         if(!address.host && !late && std::chrono::steady_clock::now()-start>=(online_screens::needsReply(joining())?45s:10s))late=true;
         refresh();
     });
-    if(!host.run(address.host?"Lost Courage - hosting an online battle":"Lost Courage - joining an online battle") || !connected)std::exit(PlayerSession::left_online_exit_code);
+    if(!host.run(address.host?"Lost Courage - hosting an online battle":"Lost Courage - joining an online battle") || !connected) {endSurely();std::exit(PlayerSession::left_online_exit_code);}
 }
 
 // The running program, hashed: two different builds refuse each other.
@@ -204,17 +225,15 @@ std::uint64_t programHash() {
     return hash ^ gameBlockHash(gameBlockFolder()); // The game's C is not in the program's file (native/game_block.h).
 }
 
-// After each field: the pace kept after a wait; in a player's game the connection line (the round trip with the frame
-// rate display; always while the game runs slow for the other player).
+// After each field: the pace kept after a wait; in a player's game which player this is, next to the frame
+// rate.
 // Measured 2026-11-04 (the online battle plan, two paced probes): the side ahead is held where the other's input just arrives, a
 // wait in most fields that is only its pacing (pictures as even as without a session); at an 80 ms round trip with
 // 5 ms of jitter that edge made a tenth of the host's fight pictures late, which the cushion takes away.
 constexpr auto cushion=std::chrono::milliseconds(6);
 void afterField() {
     const double wait=online.session->lastWaitSeconds();
-    const auto now=std::chrono::steady_clock::now();
-    const auto slot=online.fields++%online.recent.size();
-    online.recent[slot]={now,wait};
+    ++online.fields;
     if(wait>0.001 && online.pacer)online.pacer->delayBy(std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(wait))+cushion);
     // Outside fights (the menus, the select screens) each player is told which side is theirs: on one machine the
     // game's two-player screens show both cursors alike (the user, 2026-11-04: which fighter the other picked was unclear).
@@ -226,19 +245,9 @@ void afterField() {
         std::cerr<<"Online session: field "<<online.fields<<(fighting?", a fight: the side line hidden":", outside a fight: the side line shown")<<std::endl;
     }
     if(!online.player || (online.fields%30 && wait<0.25))return; // Every half second, and at once after a wait that was shown.
-    // Slow: the last 120 fields took over 5% longer than the game's pace, and a tenth of that time went to waiting.
-    const auto& oldest=online.recent[online.fields%online.recent.size()];
-    double waited=0;for(const auto& field:online.recent)waited+=field.wait;
-    const double span=std::chrono::duration<double>(now-oldest.at).count();
-    const bool slow=online.fields>online.recent.size() && span>online.recent.size()*FramePacer::field_seconds*1.05 && waited>span*0.1;
-    char text[96];
-    const int rtt=int(online.session->roundTripMs()+0.5);
-    if(slow)std::snprintf(text,sizeof text,"Connection slow (round trip %d ms): the host can raise the input delay",rtt);
-    else if(!fighting)std::snprintf(text,sizeof text,"%s",online.session->host()?"Online: you are 1P, the top row and the left side; you lead the menus"
-                                                                                 :"Online: you are 2P, the bottom row and the right side; 1P leads the menus");
-    else if(online.player->settings.show_frame_rate)std::snprintf(text,sizeof text,"online: %d ms, delay %u",rtt,online.session->delay());
-    else text[0]=0;
-    online.player->onlineStatus(text,false);
+    // Next to the frame rate only which player this is (the user, 2026-12-27); in fights only with the frame rate shown.
+    const bool shown=!fighting || online.player->settings.show_frame_rate;
+    online.player->onlineStatus(!shown?"":online.session->host()?"P1":"P2",false);
 }
 }
 
@@ -282,7 +291,7 @@ void startOnlineSession(EeRuntime& runtime,ViewerWindow* window,HostInput* input
         if(window->closed())std::exit(0);
         if(seconds>=0.25)online.player->menuWhileWaiting();
     };
-    online.player=player;online.pacer=pacer;
+    online.player=player;online.pacer=pacer;online.window=player?window:nullptr;
     if(player)player->online_keep_alive=[]{sessionStep([]{online.session->keepAlive();});};
     // STUN in a player's game (its codes need the internet address), or with BT2_NET_STUN=1 in a tool run.
     const bool stun=(window && input) || (std::getenv("BT2_NET_STUN") && std::string_view(std::getenv("BT2_NET_STUN"))=="1");
@@ -319,7 +328,7 @@ void startOnlineSession(EeRuntime& runtime,ViewerWindow* window,HostInput* input
         // Leaving tells the other player before anything else ends (the renderer's ending can take a while): registered at
         // the first field, after the renderers' objects exist, so it runs before their destructors (the last registered
         // runs first). Registered with the session, it ran after them, and the other player waited seconds to learn of it.
-        static const bool leave_first=(std::atexit([]{if(online.session)online.session->leave();}),true);
+        static const bool leave_first=(std::atexit([]{if(online.session)online.session->leave();endSurely();}),true);
         (void)leave_first;
         online.ports=sessionStep([&]{return online.session->field(local(),runtime.service_request_hash);});
         afterField();
