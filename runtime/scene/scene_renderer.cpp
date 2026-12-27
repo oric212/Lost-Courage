@@ -34,7 +34,8 @@ constexpr std::size_t block_quads=std::size_t(1)<<20,block_indices=std::size_t(1
 enum Flag : std::uint32_t { // shaders/scene_state.h
     textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
     blended=4096,wrap_colour=8192,short_target=16384,short_texture=32768,reduce=65536,date=131072,datm=262144,reduced_texture=524288,
-    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864,smoke_soft=134217728,smoke_detail=268435456,high_definition=536870912
+    highlight=1048576,texture24=2097152,depth_to_alpha=4194304,region_repeat_s=8388608,region_repeat_t=16777216,ink=33554432,recolour=67108864,smoke_soft=134217728,smoke_detail=268435456,high_definition=536870912,
+    two_tones=1073741824,edge_lit=2147483648u
 };
 struct StateData {float target[4],texture[4],region[4];std::uint32_t mode[4],more[4];float scale[4],gain[4],offset[4];};
 struct Push {std::uint32_t state,constants,first,program;float half[2];};
@@ -50,7 +51,7 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
     if(scene) {
         for(unsigned b=0;b<4;++b) {v.sets[0].storage_buffer_mask|=1u<<b;v.sets[0].meta[b].array_size=1;}
         for(unsigned b:{1u,4u}) {f.sets[0].storage_buffer_mask|=1u<<b;f.sets[0].meta[b].array_size=1;}
-        f.output_mask=1;v.spec_constant_mask=f.spec_constant_mask=1;
+        f.output_mask=1;v.spec_constant_mask=f.spec_constant_mask=3;
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
     if(!scene)f.output_mask=1;
@@ -78,9 +79,9 @@ Blend blendOf(const State& s) {
 struct Way {
     unsigned screen=0,tests=0,writes=0,compare=1,mask=0,dated=0,sets=0,one=0;
     unsigned blend=0; // 0: off (the shader's), 1: the source, 2: + target * factor, 3: source * its alpha +, 4: target * factor - source, 5: both.
-    unsigned smoke=0; // The shaders' SMOKE.
-    std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12|smoke<<15;}
-    static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7,n>>15&1};}
+    unsigned smoke=0,fighter=0; // The shaders' SMOKE and FIGHTER.
+    std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12|smoke<<15|fighter<<16;}
+    static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7,n>>15&1,n>>16&1};}
 };
 namespace {
 // Those fights draw with, as recorded (BT2_SCENE_WAYS=1 prints a run's that are not here).
@@ -88,7 +89,7 @@ constexpr std::uint32_t known_ways[]={
 #include "scene/scene_ways.inc"
 };
 void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
-    cmd.set_specialization_constant_mask(1);cmd.set_specialization_constant(0,w.smoke);
+    cmd.set_specialization_constant_mask(3);cmd.set_specialization_constant(0,w.smoke);cmd.set_specialization_constant(1,w.fighter);
     static const bool coarse=!std::getenv("BT2_SCENE_COARSE") || std::getenv("BT2_SCENE_COARSE")[0]!='0';
     cmd.set_coarse_shading(w.smoke && coarse); // Smoke is soft: one shading for four pixels, its edges and depth still by pixel. BT2_SCENE_COARSE=0: every pixel.
     cmd.set_depth_test(w.tests,w.writes);
@@ -221,6 +222,30 @@ namespace {
 template<class C> bool thin(const C& colours) {return std::none_of(colours.begin(),colours.end(),[](std::uint32_t c) {return (c>>24)>0x80;});}
 }
 
+namespace {
+// A fighter's strip of shades as two tones: where on it (0 to 1) they meet, where the lit one is read, and the two places
+// that make the dark one, mostly the first. The game's own strips have a lit part and one to three darker steps, whose places differ by
+// material (skin gets darker early, hair only on its far side). With three the first is hardly seen, and with the light
+// mostly behind the camera or before it the second alone would leave a whole back in one tone: they meet inside the second.
+// The two dark places are one for three steps or fewer, which tells the shader to keep to the game's own value.
+// All 0 for a strip that is no such row of steps (metal), which stays as it is.
+std::array<float,4> twoTones(const Picture& p) {
+    if(p.indexed || p.width!=256 || p.colours.size()<p.width)return {};
+    std::array<unsigned,5> from{};unsigned steps=1;
+    for(unsigned x=1;x<p.width;++x) {
+        if(((p.colours[x]^p.colours[x-1])&0xFFFFFF)==0)continue;
+        if(x-from[steps-1]<4) {from[steps-1]=x;continue;} // A single texel between two steps.
+        if(steps==from.size())return {};
+        from[steps++]=x;
+    }
+    if(steps<2)return {};
+    const auto middle=[&](unsigned k) {return (float(from[k])+(k+1<steps?float(from[k+1]):256.0f))*0.5f/256.0f;};
+    const unsigned dark=steps>3?2:1,last=steps>3?3:1; // Hair's last step is small and far deeper: its share would make yellow hair orange.
+    const float meet=steps>3?float(from[2])+0.25f*float(from[3]-from[2]):float(from[1]);
+    return {meet/256.0f,middle(0),middle(dark),middle(last)};
+}
+}
+
 unsigned Renderer::take(const Step& step) {
     if(step.fresh&Step::Models) {blocks_.clear();meshes_.clear();}
     if(step.fresh&Step::Pictures) {pictures_.clear();picture_bytes_=0;}
@@ -261,7 +286,7 @@ unsigned Renderer::take(const Step& step) {
         for(const auto& c:copies)data.push_back({c.data(),0,0});
         auto info=Vulkan::ImageCreateInfo::immutable_2d_image(p.width,p.height,p.indexed?VK_FORMAT_R8_UNORM:VK_FORMAT_R8G8B8A8_UNORM,!p.indexed && copies.empty());
         if(!copies.empty())info.levels=unsigned(data.size());
-        pictures_[p.key]={makeImage(device_,info,data.data()),p.indexed,!p.indexed && thin(p.colours)};
+        pictures_[p.key]={makeImage(device_,info,data.data()),p.indexed,!p.indexed && thin(p.colours),twoTones(p)};
         picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
     }
     for(const auto& p:step.palettes)if(palettes_.emplace(p.key,std::uint32_t(palette_words_.size())).second) {
@@ -612,6 +637,13 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                     if(hd.recoloured) {flags|=recolour;for(unsigned k=0;k<3;++k) {o.gain[k]=hd.fit.gain[k];o.offset[k]=hd.fit.offset[k];}}
                 } else if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.indexed)flags|=indexed;
             }
+            if(d.kind==Draw::Model && d.program==Program::Fighter && t.buffer==-1) {
+                // Only where the strip is taken away; as light from one side on a black figure it is the game's own effect.
+                if(two_tone && d.list && s.alpha==0x8000000062ull)if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.tones[0]>0) {
+                    flags|=two_tones;std::copy(p->second.tones.begin(),p->second.tones.end(),o.region);
+                }
+                if(edge_light && !d.list)flags|=edge_lit;
+            }
             if(t.palette)if(const auto p=palettes_.find(t.palette);p!=palettes_.end())o.more[0]=p->second;
         }
         o.mode[0]=flags;
@@ -757,7 +789,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.set_texture(1,0,*view,*samplers_[sampler]);
         }
         if(!way.tests)way.compare=1;
-        way.smoke=(flags&(smoke_soft|smoke_detail))!=0;
+        way.smoke=(flags&(smoke_soft|smoke_detail))!=0;way.fighter=(flags&(two_tones|edge_lit))!=0;
         if(!way.dated)way.one=0;
         setWay(cmd,way);ways_.insert(way.number());
         Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
