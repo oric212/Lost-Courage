@@ -3,6 +3,7 @@
 // The graphics chip's pixel: texture, alpha test, blending. Colours and alpha are the chip's own numbers over 255
 // (alpha 128 is one). Blending is the card's where it can be; with FEEDBACK this reads what the target holds (`before`).
 #include "scene_state.h"
+layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in the common ones, unused, the smoke's code cost 0.65 ms a picture at 4K.
 layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
@@ -61,7 +62,7 @@ vec4 texel() {
     if(has(REGION_REPEAT_S))at.x=float((uint(int(floor(at.x)))&uint(s.region.x))|uint(s.region.z))+fract(at.x);
     if(has(REGION_REPEAT_T))at.y=float((uint(int(floor(at.y)))&uint(s.region.y))|uint(s.region.w))+fract(at.y);
     if(!has(REGION_REPEAT_S) && !has(REGION_REPEAT_T))at=clamp(at,s.region.xy,s.region.zw);
-    at+=bent;
+    if(SMOKE)at+=bent;
     if(has(BUFFER)) {
         if(has(REDUCE)) {
             if(!has(LINEAR))return block(floor(at));
@@ -115,7 +116,7 @@ void main() {
     }
     vec4 c=clamp(floor(colour+0.001),0.0,255.0);
     if(has(TEXTURED)) {
-        vec4 t=has(SMOKE_DETAIL) && smoke.x>0.0?smokeTexel():floor(texel()+0.5);
+        vec4 t=SMOKE && has(SMOKE_DETAIL) && smoke.x>0.0?smokeTexel():floor(texel()+0.5);
         // Leaves are drawn only where alpha is full, which a smaller copy's mean of leaf and gap hardly ever is: there from
         // about two thirds on, or distant trees thin out. The texture's alpha alone: a tree that fades in has less of its own.
         const uint test=s.mode.y&255u;
@@ -165,7 +166,7 @@ void main() {
     float over=0.0;
     if(has(BLENDED)) {
         float f=clamp((C==0u?c.a:fixed_alpha)/128.0,0.0,2.0);
-        const bool soft=has(SMOKE_SOFT) && smoke.y>0.0;
+        const bool soft=SMOKE && has(SMOKE_SOFT) && smoke.y>0.0;
         if(soft) { // How much farther the scene is than the puff, in parts of its distance (the game's depths: 3.26 million over it, less 49).
             const float behind=clamp(((gl_FragCoord.z*16777216.0+49.0)/(texelFetch(scene_depth,ivec2(gl_FragCoord.xy),0).r*16777216.0+49.0)-1.0)*smoke.y,0.0,1.0);
             f*=behind*behind*(3.0-2.0*behind);

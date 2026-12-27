@@ -3,6 +3,7 @@
 // What the game's vector unit programs do to a vertex (scene_place.cpp has the same in C++, checked against the unit),
 // and the vertices of everything that is not a model.
 #include "scene_state.h"
+layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in the common ones, unused, the smoke's code cost 0.65 ms a picture at 4K.
 layout(std430,set=0,binding=0) readonly buffer Constants {vec4 c[];};
 layout(std430,set=0,binding=2) readonly buffer Mesh {vec4 mesh[];};
 struct Corner {float x,y;uint z,rgba;float s,t,q,fog;};
@@ -28,7 +29,7 @@ void main() {
         gl_Position=vec4((v.x+s.target.x)*s.target.z-1.0,(v.y+s.target.y)*s.target.w-1.0,min(float(v.z),16777215.0)/16777216.0,1.0);
         st=vec3(v.s,v.t,v.q);
         colour=unpackUnorm4x8(v.rgba)*255.0;
-        if((s.mode.x&(SMOKE_SOFT|SMOKE_DETAIL))!=0u) {
+        if(SMOKE) {
             // It leans from the screen by less than half its size: what lies on the ground or a wall leans more. Depths fall
             // as one over the distance; 432: how large a thing as far away as it is wide is drawn.
             const uint one=uint(gl_VertexIndex)-(uint(gl_VertexIndex)-push.first)%3u;

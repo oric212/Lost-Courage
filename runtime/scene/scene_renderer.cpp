@@ -37,7 +37,7 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
     if(scene) {
         for(unsigned b=0;b<4;++b) {v.sets[0].storage_buffer_mask|=1u<<b;v.sets[0].meta[b].array_size=1;}
         for(unsigned b:{1u,4u}) {f.sets[0].storage_buffer_mask|=1u<<b;f.sets[0].meta[b].array_size=1;}
-        f.output_mask=1;
+        f.output_mask=1;v.spec_constant_mask=f.spec_constant_mask=1;
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
     if(!scene)f.output_mask=1;
@@ -65,8 +65,9 @@ Blend blendOf(const State& s) {
 struct Way {
     unsigned screen=0,tests=0,writes=0,compare=1,mask=0,dated=0,sets=0,one=0;
     unsigned blend=0; // 0: off (the shader's), 1: the source, 2: + target * factor, 3: source * its alpha +, 4: target * factor - source, 5: both.
-    std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12;}
-    static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7};}
+    unsigned smoke=0; // The shaders' SMOKE.
+    std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12|smoke<<15;}
+    static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7,n>>15&1};}
 };
 namespace {
 // Those fights draw with, as recorded (BT2_SCENE_WAYS=1 prints a run's that are not here).
@@ -74,6 +75,7 @@ constexpr std::uint32_t known_ways[]={
 #include "scene/scene_ways.inc"
 };
 void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
+    cmd.set_specialization_constant_mask(1);cmd.set_specialization_constant(0,w.smoke);
     cmd.set_depth_test(w.tests,w.writes);
     cmd.set_depth_compare(w.compare==0?VK_COMPARE_OP_NEVER:w.compare==1?VK_COMPARE_OP_ALWAYS:w.compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
     cmd.set_color_write_mask(w.mask);
@@ -575,6 +577,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.set_texture(1,0,*view,*samplers_[sampler]);
         }
         if(!way.tests)way.compare=1;
+        way.smoke=(flags&(smoke_soft|smoke_detail))!=0;
         if(!way.dated)way.one=0;
         setWay(cmd,way);ways_.insert(way.number());
         Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
