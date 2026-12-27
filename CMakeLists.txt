@@ -230,7 +230,7 @@ set(BT2_PROGRAM_SOURCES
     runtime/probe/sofdec_diff.cpp
     runtime/probe/startup_bindings.cpp)
 if(MSVC)
-    list(APPEND BT2_PROGRAM_SOURCES runtime/host/lost_courage.rc runtime/host/upnp_port.cpp)
+    list(APPEND BT2_PROGRAM_SOURCES runtime/host/lost_courage.rc runtime/host/lost_courage.manifest runtime/host/upnp_port.cpp)
 else()
     list(APPEND BT2_PROGRAM_SOURCES runtime/linux/upnp_port.cpp)
 endif()

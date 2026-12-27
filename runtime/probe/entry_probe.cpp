@@ -748,7 +748,11 @@ int main(int argc, char** argv) {
                     throw std::runtime_error("BT2_HD_BUTTONS must be xbox or playstation");
                 gpu_mirror.enableHdTextures(folder, budget_mb << 20, texture_name_log.names, !buttons || std::string_view(buttons) == "playstation");
             };
-            start_hd_textures();
+            // A pack that cannot be read ends a tool's run; a player plays without it, as after a change in the menu.
+            try {start_hd_textures();} catch (const std::exception& e) {
+                if (!live_settings::playing()) throw;
+                std::cerr << "HD textures: " << e.what() << std::endl;
+            }
             // A player may turn HD textures on later: their names must have followed GS memory from the start.
             if (live_settings::playing() && !gpu_mirror.hasHdTextures()) {
                 texture_name_log.names.count_drawn = !texture_name_log.path.empty();
