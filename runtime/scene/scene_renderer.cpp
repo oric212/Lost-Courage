@@ -224,7 +224,7 @@ bool Renderer::take(const Step& step) {
                 bool full=false;for(std::size_t k=1;k<mesh.quads.size();k+=vertexQuads(mesh.program))full=full || !(mesh.quads[k][3]<=128);
                 meshes_[mesh.key].thin=!full;
             }
-            if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.indices;}
+            if(clips(mesh.program)) {auto& kept=meshes_[mesh.key];kept.quads=mesh.quads;kept.indices=mesh.indices;kept.around=around(mesh.program,mesh.quads);}
             b.quads+=mesh.quads.size();b.index+=mesh.indices.size();
         }
         cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,drawing,VK_ACCESS_2_MEMORY_READ_BIT);
@@ -497,7 +497,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         const auto& d=step.draws[n];
         if(d.kind!=Draw::Model || !clips(d.program))continue;
         const auto mesh=meshes_.find(d.mesh);if(mesh==meshes_.end())continue;
-        const auto first=all_.size();cut(d.program,&step_constants[d.constants],mesh->second.quads,mesh->second.indices,all_);
+        const auto first=all_.size();cut(d.program,&step_constants[d.constants],mesh->second.quads,mesh->second.indices,all_,&mesh->second.around);
         cuts[n]={std::uint32_t(first),std::uint32_t(all_.size()-first)};
     }
     const auto& corners=all_;

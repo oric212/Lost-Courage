@@ -65,14 +65,49 @@ Placed place(Program program,unsigned list,const Quad* c,const Quad* v) {
     return {at[0],at[1],at[2],at[3],st[0],st[1],st[2],{colour[0],colour[1],colour[2],colour[3]},outside};
 }
 
+std::array<Quad,2> around(Program program,const std::vector<Quad>& quads) {
+    std::array<Quad,2> box{quads.empty()?Quad{}:quads[0],quads.empty()?Quad{}:quads[0]};
+    for(std::size_t k=0;k<quads.size();k+=vertexQuads(program))for(std::size_t e=0;e<4;++e) {
+        const float v=quads[k][e];
+        if(std::isnan(v)) {box[0].fill(v);box[1].fill(v);return box;} // Then cut() looks at each corner.
+        box[0][e]=std::min(box[0][e],v);box[1][e]=std::max(box[1][e],v);
+    }
+    if(program==Program::Shadow)box[0][3]=box[1][3]=1; // Its fourth is not used.
+    return box;
+}
+
+namespace {
+// Whether no triangle with its corners in `box` can be cut: all of the box is inside the unit's, or beyond one of its planes.
+bool uncut(const Quad* m,const std::array<Quad,2>& box) {
+    const __m128 sign=_mm_set1_ps(-0.0f),low=_mm_loadu_ps(box[0].data()),high=_mm_loadu_ps(box[1].data());
+    // How far a corner is past each plane, x - w and x + w for x, y and z, at least and at most; the last of the second is w itself, twice.
+    __m128 above0=_mm_setzero_ps(),above1=above0,below0=above0,below1=above0,most=above0;
+    const auto add=[&](const Quad& column,__m128 a,__m128 b) {
+        const __m128 c=_mm_loadu_ps(column.data()),w=_mm_shuffle_ps(c,c,0xFF),above=_mm_sub_ps(c,w),below=_mm_add_ps(c,w);
+        const __m128 a0=_mm_mul_ps(above,a),a1=_mm_mul_ps(above,b),b0=_mm_mul_ps(below,a),b1=_mm_mul_ps(below,b);
+        above0=_mm_add_ps(above0,_mm_min_ps(a0,a1));above1=_mm_add_ps(above1,_mm_max_ps(a0,a1));
+        below0=_mm_add_ps(below0,_mm_min_ps(b0,b1));below1=_mm_add_ps(below1,_mm_max_ps(b0,b1));
+        most=_mm_add_ps(most,_mm_mul_ps(_mm_add_ps(_mm_andnot_ps(sign,c),_mm_andnot_ps(sign,w)),_mm_max_ps(_mm_andnot_ps(sign,a),_mm_andnot_ps(sign,b))));
+    };
+    add(m[0],_mm_shuffle_ps(low,low,0),_mm_shuffle_ps(high,high,0));add(m[1],_mm_shuffle_ps(low,low,0x55),_mm_shuffle_ps(high,high,0x55));
+    add(m[2],_mm_shuffle_ps(low,low,0xAA),_mm_shuffle_ps(high,high,0xAA));add(m[3],_mm_shuffle_ps(low,low,0xFF),_mm_shuffle_ps(high,high,0xFF));
+    const __m128 room=_mm_mul_ps(most,_mm_set1_ps(1e-5f)),under=_mm_xor_ps(room,sign); // For the rounding, here and of each corner's own place.
+    const int past_below=_mm_movemask_ps(_mm_cmpgt_ps(below0,room));
+    if(!(past_below&8))return false; // Some of it may be behind the camera.
+    if((_mm_movemask_ps(_mm_cmpgt_ps(above0,room))&7) || (_mm_movemask_ps(_mm_cmplt_ps(below1,under))&7))return true;
+    return past_below==15 && (_mm_movemask_ps(_mm_cmplt_ps(above1,under))&7)==7;
+}
+}
+
 // What the programs that clip draw of the triangles with a corner outside their box (runtime/vu/vu1_triangle_clipper.cpp):
 // each is grown a little from its centre, cut at the box's planes and drawn as a fan. The chip mixes colours evenly across
 // the screen, so where a triangle is cut shows, and one that reaches behind the camera has no colours at all uncut.
-void cut(Program program,const Quad* c,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out) {
+void cut(Program program,const Quad* c,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out,const std::array<Quad,2>* around) {
     const unsigned per=vertexQuads(program);
     const Quad* test=c+4;const Quad* back=c+8;
     std::array<Quad,4> joined; // StillMtx: over the model's own matrix.
     if(program==Program::StillMtx) {for(int k=0;k<4;++k)joined[std::size_t(k)]=mul(c+8,c[k],c[k][3]);test=joined.data();back=c+12;}
+    if(around && uncut(test,*around))return;
     const __m128 m0=_mm_loadu_ps(test[0].data()),m1=_mm_loadu_ps(test[1].data()),m2=_mm_loadu_ps(test[2].data()),m3=_mm_loadu_ps(test[3].data());
     const auto count=quads.size()/per;
     thread_local std::vector<Quad> at;thread_local std::vector<std::uint8_t> sides;
