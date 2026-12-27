@@ -280,28 +280,40 @@ inline MenuScreen displayTab(MenuHost& host,Settings& s,std::function<void()> ch
     screen.entries.push_back(toggle("FPS counter",s.show_frame_rate,changed,"Pictures per second in the corner."));
     return screen;
 }
-// The size the new renderer draws the running game at, or would when it is off; set by the program that runs the game.
-inline std::function<std::pair<unsigned,unsigned>()> drawn_size;
+// The size the window shows the game at, the lines the new renderer draws of it at most (0: all), and how much of that each
+// way it draws now, in percent (less than 100 when the card has no time for all); set by the program that runs the game. A
+// change made in the menu reaches the renderer when the game goes on.
+struct DrawnSize {unsigned width,height,lines=0,percent=100;};
+inline std::function<DrawnSize()> drawn_size;
 // `pack`: the texture pack's folder name, empty when there is none; not given, the entry does not say.
 // `shown`: the size the new renderer draws at.
-inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<std::pair<unsigned,unsigned>()> shown,std::function<std::optional<std::string>()> pack={}) {
+inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<DrawnSize()> shown,std::function<std::optional<std::string>()> pack={}) {
     MenuScreen screen;
     // One row for how sharp the game is: the original renderer's samples, then the new renderer (docs/renderer.md). 32x only by
     // hand (settings file, BT2_SUPER_SAMPLING): too slow to play.
     MenuEntry resolution;resolution.label="Resolution";
     resolution.value=[&s,shown] {
-        if(!s.new_renderer)return superSamplingName(s.super_sampling);
-        const auto [width,height]=shown();
+        if(!s.newRendererDraws())return superSamplingName(s.super_sampling);
+        const auto now=shown();const auto [width,height]=Settings::within({now.width,now.height},s.newRendererLines());
         // From 32 pixels for one of the game's 512 x 448 on, as many as the original's 32x has samples (a 4K screen: 36).
-        return (std::uint64_t(width)*height>=32u*512u*448u?"32x, ":"")+std::to_string(width)+" x "+std::to_string(height);
+        const std::string name=!s.new_renderer?(s.super_sampling==1?"Original, ":std::to_string(s.super_sampling)+"x, "):std::uint64_t(width)*height>=32u*512u*448u?"32x, ":"";
+        return name+std::to_string(width)+" x "+std::to_string(height)+(now.percent<100 && now.lines==s.newRendererLines()?" (now "+std::to_string(now.percent)+"%)":"");
     };
-    resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the window's, round.
-        if(s.new_renderer) {s.new_renderer=false;s.super_sampling=direction<0?16:1;}
-        else if(direction<0?s.super_sampling==1:s.super_sampling>=16)s.new_renderer=true;
-        else s.super_sampling=direction<0?s.super_sampling/2:s.super_sampling*2;
+    resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the window's, round; the frame rate stays.
+        if(s.new_renderer) {
+            s.new_renderer=false;s.super_sampling=direction<0?16:1;
+            s.high_rate=!s.new_renderer_rate || s.new_renderer_rate>=90;s.sixty_fps=true;
+        } else if(direction<0?s.super_sampling==1:s.super_sampling>=16) {
+            s.new_renderer=true;
+            if(!std::exchange(s.high_rate,false))s.new_renderer_rate=60;
+        } else {
+            const auto next=[&s,direction] {s.super_sampling=direction<0?s.super_sampling/2:s.super_sampling*2;};
+            next();
+            if(s.high_rate && (s.super_sampling==2 || s.super_sampling==8))next(); // The new renderer draws them as 1 and 4.
+        }
         changed();
     };
-    resolution.note="The last one fits your screen exactly, with more pictures a second and both looks below.";
+    resolution.note="The last one fits your screen exactly.";
     screen.entries.push_back(resolution);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
@@ -314,14 +326,17 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     }
     screen.entries.push_back(hd);
     screen.entries.push_back(toggle("Widescreen",s.widescreen,changed,"16:9. The fight HUD keeps its shape."));
-    MenuEntry battle;battle.label="Frame rate"; // The original renderer: 30 or 60; in native resolution: 60, 90, 120 or the screen's.
-    battle.value=[&s]{return !s.new_renderer?std::string(s.sixty_fps?"60":"30"):s.new_renderer_rate?std::to_string(s.new_renderer_rate):std::string("Screen");};
+    MenuEntry battle;battle.label="Frame rate"; // 30 (not at the window's resolution), 60, 90, 120 or the screen's; from 90 on the new renderer draws.
+    battle.value=[&s]{return !s.newRendererDraws()?std::string(s.sixty_fps?"60":"30"):s.new_renderer_rate?std::to_string(s.new_renderer_rate):std::string("Screen");};
     battle.adjust=[&s,changed](int direction) {
-        if(!s.new_renderer)s.sixty_fps=!s.sixty_fps;
+        constexpr unsigned rates[]{30,60,90,120,0};
+        const unsigned first=s.new_renderer?1:0,count=5-first;
+        const unsigned at=!s.newRendererDraws()?(s.sixty_fps?1:0):s.new_renderer_rate==0?4:s.new_renderer_rate<90?1:s.new_renderer_rate<120?2:3;
+        const unsigned rate=rates[first+(at-first+(direction<0?count-1:1))%count];
+        if(s.new_renderer)s.new_renderer_rate=rate;
         else {
-            const unsigned at=s.new_renderer_rate==0?3:s.new_renderer_rate<90?0:s.new_renderer_rate<120?1:2;
-            constexpr unsigned rates[]{60,90,120,0};
-            s.new_renderer_rate=rates[(at+(direction<0?3:1))%4];
+            s.high_rate=!rate || rate>=90;s.sixty_fps=rate!=30;
+            if(s.high_rate)s.new_renderer_rate=rate;
         }
         changed();
     };
@@ -334,9 +349,9 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     screen.entries.push_back(depth);
     // Looks that belong together are one row (the user, 2026-12-27: too many options); each keeps its own line in the settings file.
     screen.entries.push_back(together("Enhanced lighting",{&s.energy_light,&s.contact_shadows,&s.rich_colours},changed,"Fights: blasts light up what is near, soft shadows, vivid colours."));
-    screen.entries.back().available=[&s]{return s.new_renderer || s.super_sampling==4 || s.super_sampling>=16;};
+    screen.entries.back().available=[&s]{return s.newRendererDraws() || s.super_sampling==4 || s.super_sampling>=16;};
     screen.entries.push_back(together("Anime shading",{&s.fighter_shading,&s.fighter_edge_light,&s.smooth_effects},changed,"Clean shadows and a thin light on the fighters, smoother beams."));
-    screen.entries.back().available=[&s]{return s.new_renderer;};
+    screen.entries.back().available=[&s]{return s.newRendererDraws();};
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {
@@ -372,7 +387,7 @@ inline MenuScreen settingsTabs(MenuHost& host,Settings& s,std::string title,std:
                                std::function<std::optional<std::string>()> pack={},unsigned tab=0,std::vector<MenuEntry> game={}) {
     MenuScreen screen;
     switch(tab) {
-    case 0:screen=graphicsTab(s,changed,[&host]{return drawn_size?drawn_size():host.window().shownSize(640,448);},pack);break;
+    case 0:screen=graphicsTab(s,changed,[&host]{if(drawn_size)return drawn_size();const auto [width,height]=host.window().shownSize(640,448);return DrawnSize{width,height};},pack);break;
     case 1:screen=displayTab(host,s,changed);break;
     case 2:screen=controlsTab(host,s,changed);break;
     case 3:screen=soundTab(s,changed);break;

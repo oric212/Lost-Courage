@@ -410,7 +410,7 @@ void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}
 
 bool Live::undrawable() const {return state_->undrawable || state_->failed;}
 
-std::pair<unsigned,unsigned> Live::drawnSize() const {return state_->drawnAt(state_->size());}
+unsigned Live::percent() const {return unsigned(State::drawing_sizes[state_->smaller]*100+0.5);}
 
 void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {
     State::Work w{State::Work::Pack};w.pack=std::move(pack);state_->push(std::move(w));

@@ -34,6 +34,15 @@ struct Settings {
     bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
     bool new_renderer=false;        // Fights and the story's scenes drawn by the new renderer, at the window's resolution (docs/renderer.md).
     unsigned new_renderer_rate=90; // Its pictures a second in fights and the story; 0: as many as the screen shows.
+    bool high_rate=false;           // That rate at a resolution of the original renderer's too: the new one then draws at that size.
+    bool newRendererDraws() const {return new_renderer || high_rate;}
+    // The lines it draws at most, 0: as many as the window shows.
+    unsigned newRendererLines() const {return new_renderer?0:super_sampling<4?448:super_sampling<16?896:1792;}
+    // A window's picture of width x height with no more than `lines` lines.
+    static std::pair<unsigned,unsigned> within(std::pair<unsigned,unsigned> size,unsigned lines) {
+        const auto [width,height]=size;
+        return !lines || height<=lines?size:std::pair{(width*lines+height/2)/height,lines};
+    }
     bool playstation_buttons=true;  // HD textures: the pack's PlayStation button art (pack 2's "Original Buttons"), else its Xbox art.
     InputMapping mapping;           // Keys and gamepad buttons of the PS2 buttons.
     // Fast forward: a key (virtual-key code, 0 for none) and a gamepad button (Count for none), held
@@ -65,7 +74,7 @@ struct Settings {
            <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
            <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsmooth_effects = "<<smooth_effects<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
            <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
-           <<"\nnew_renderer = "<<new_renderer<<"\nnew_renderer_rate = "<<new_renderer_rate<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
+           <<"\nnew_renderer = "<<new_renderer<<"\nnew_renderer_rate = "<<new_renderer_rate<<"\nhigh_rate = "<<high_rate<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
         for(unsigned n=0;n<16;++n)out<<"key_"<<PadScript::names[n]<<" = "<<unsigned(mapping.keys[n])<<"\n";
         for(unsigned n=0;n<16;++n)out<<"button_"<<PadScript::names[n]<<" = "<<buttonName(mapping.buttons[n])<<"\n";
@@ -124,6 +133,7 @@ struct Settings {
         else if(key=="smooth_effects")s.smooth_effects=number(0,1);
         else if(key=="sixty_fps")s.sixty_fps=number(0,1);
         else if(key=="new_renderer")s.new_renderer=number(0,1);
+        else if(key=="high_rate")s.high_rate=number(0,1);
         else if(key=="new_renderer_rate") {
             const auto rate=number(0,480);
             if(rate && rate<60)throw std::runtime_error("Setting new_renderer_rate is not 0 or 60 to 480: "+value);

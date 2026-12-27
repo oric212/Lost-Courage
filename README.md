@@ -38,7 +38,7 @@ PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves 
 ## What's better than on the PS2
 
 - **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. Set "Resolution" to your screen's own (the last choice), still being tried, and the whole game is drawn at your screen's own resolution, fights and story at 90, 120 or its own rate.
+- **Smoother:** fights, the story's map and its scenes at 60 fps in place of 30, at the same speed and with the same rules. Still being tried: "Frame rate" at 90, 120 or your screen's own for fights and story, at any resolution, and "Resolution" at your screen's own size (the last choice).
 - **Better looking, if you like:** "Enhanced lighting" (blasts light up what is near, soft shadows, vivid colours) and "Anime shading" (clean shadows and a thin light on the fighters, smoother beams), both off at first.
 - **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
 - **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.

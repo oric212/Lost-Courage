@@ -43,7 +43,7 @@ public:
     void useHdTextures(std::shared_ptr<HdTexturePack> pack); // Null: the game's own. From the next step on.
     void hideView(unsigned mark); // Online battles: the other player's view left out, as by GsCommandSink::hidden_view. Before the first step.
     DisplayFrame picture(); // The last one handed over to be shown, for the menu over the game; empty before the first.
-    std::pair<unsigned,unsigned> drawnSize() const; // What the pictures are drawn at now: the window's size, or smaller when the card has no time for that.
+    unsigned percent() const; // How much of `size` the pictures are drawn at now, each way: less than 100 when the card has no time for all.
     void leave(); // The fight's loop ended: the next step has none before it.
 private:
     struct State;

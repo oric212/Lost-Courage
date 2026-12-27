@@ -887,6 +887,9 @@ int main(int argc, char** argv) {
                 gpu_mirror.change([rest](GpuGsBackend& gpu) {gpu.setSuperSampling(rest ? 1 : super_sampling);});
                 if (std::getenv("BT2_SAMPLES_LOG")) std::cerr << std::dec << "The original " << (rest ? "rests" : "draws again") << " from flip " << runtime.gs_display_flips << ": " << std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count() << " ms" << std::endl;
             };
+            // The size of its pictures: what the window shows, or no more than BT2_SCENE_LINES (a lower choice of "Resolution").
+            static const auto scene_lines = [] {const char* most = std::getenv("BT2_SCENE_LINES");return most ? unsigned(std::atoi(most)) : 0u;};
+            static const auto window_size = [] {return viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);};
             static const auto make_scene = [&runtime, viewer_mode] {
                 if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
                 if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT"); list && scene_snapshots.empty()) {
@@ -904,7 +907,7 @@ int main(int argc, char** argv) {
                         unsigned flip = 0, w = 0, h = 0;
                         while ((size = std::strchr(size, ';'))) if (std::sscanf(++size, "%u:%ux%u", &flip, &w, &h) == 3 && runtime.gs_display_flips >= flip) {width = w;height = h;}
                     }
-                    else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
+                    else if (viewer_mode) std::tie(width, height) = Settings::within(window_size(), scene_lines());
                     return std::pair(width, height);
                 }, pictures);
                 if (const char* view = std::getenv("BT2_ONLINE_VIEW")) new_renderer->hideView(3 - unsigned(std::atoi(view))); // As the original (below).
@@ -922,7 +925,8 @@ int main(int argc, char** argv) {
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
                 viewer.setPresenter(&gpu_mirror.windowPresenter());
                 menu_screens::drawn_size = [] {
-                    return new_renderer ? new_renderer->drawnSize() : viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
+                    const auto [width, height] = window_size();
+                    return menu_screens::DrawnSize{width, height, scene_lines(), new_renderer ? new_renderer->percent() : 100};
                 };
                 if (player) player->picture_source = [] {
                     if (new_renderer && new_shown) try {if (auto picture = new_renderer->picture(); picture.width) return picture;} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
@@ -1302,18 +1306,19 @@ int main(int argc, char** argv) {
                     // as its last user, and the new one's would run beside it under the same thread index (HdTexturePack).
                     if (new_renderer && (!scene || changed(1, 3) || changed(4, 6))) {
                         runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
-                        new_renderer.reset();rest_original(false);
+                        new_renderer.reset();
+                        if (!scene) rest_original(false); // Else it rests on: at its samples again, it made shaders for one picture (0.3 s).
                     }
                     if (changed(1, 3)) {
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
                     }
                     if (changed(0, 1)) {
-                        super_sampling = player->settings.super_sampling;original_rests = false;
-                        gpu_mirror.change([](GpuGsBackend& gpu) {gpu.setSuperSampling(super_sampling);});
+                        super_sampling = player->settings.super_sampling;
+                        if (!scene || !original_rests) {original_rests = false;gpu_mirror.change([](GpuGsBackend& gpu) {gpu.setSuperSampling(super_sampling);});}
                     }
                     if (!scene) {if (player->settings.sixty_fps) make_in_between("1", true);}
-                    else if (!new_renderer) try {make_scene();} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
+                    else if (!new_renderer) try {make_scene();} catch (const std::exception& e) {rest_original(false);std::cerr << "New renderer: " << e.what() << std::endl;}
                 }
                 decide_early();
             };
