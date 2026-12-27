@@ -30,7 +30,9 @@ public:
     ~Live(); // Prints the summary.
     // The game's thread, in the order of the game's data.
     void gif(std::span<const std::uint8_t> data,bool from_vif1);
-    void list(std::span<const std::uint32_t> words);
+    // Takes the list (another vector's memory comes back in `words`) and returns it, to be run from there: both only read it,
+    // so it is not copied. It stands until the next list.
+    std::span<const std::uint32_t> list(std::vector<std::uint32_t>& words);
     void startStep(const Vif1& vif);
     // The step's list is complete; its field began at `field_start`. With `path` its last picture is also written there
     // (.ppm), those before it beside it (-t<k>). False: the original's picture is to be shown.

@@ -113,6 +113,9 @@ public:
         if(at<newer_.size())each(newer_.subspan(at));
     }
     void flatten(std::vector<std::uint32_t>& out) const; // The whole list (for tests and the plain call).
+    // Each block copied, in order, from its code word to the end of its data; and the buffer.
+    const std::vector<std::pair<std::size_t,std::size_t>>& blocks() const {return sorted();}
+    const std::uint32_t* buffer() const {return buffer_.get();}
     std::size_t copiedWords() const {std::size_t n=0;for(const auto& [from,to]:regions_)n+=to-from;return n;}
 private:
     const std::vector<std::pair<std::size_t,std::size_t>>& sorted() const;

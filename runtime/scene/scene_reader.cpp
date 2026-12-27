@@ -28,6 +28,8 @@ std::uint32_t readWord(const std::uint8_t* p) {std::uint32_t v;std::memcpy(&v,p,
 std::uint64_t readLong(const std::uint8_t* p) {std::uint64_t v;std::memcpy(&v,p,8);return v;}
 float asFloat(std::uint32_t v) {float f;std::memcpy(&f,&v,4);return f;}
 std::uint64_t mixed(std::uint64_t h,std::uint64_t v) {h=(h^v)*0x9E3779B97F4A7C15ull;return h^(h>>29);}
+// Whether it is new to the set. Looked for first: the set's own insert allocates before it looks, and nearly all are known.
+bool isNew(std::unordered_set<std::uint64_t>& all,std::uint64_t key) {return !all.contains(key) && all.insert(key).second;}
 std::string hex(std::uint64_t v) {char t[24];std::snprintf(t,sizeof t,"%llx",static_cast<unsigned long long>(v));return t;}
 }
 
@@ -39,11 +41,11 @@ void Reader::start(std::span<const std::uint32_t> gs_memory,const std::array<std
         if(r!=0x53 && r!=0x04 && r!=0x05 && r!=0x0C && r!=0x0D)names_.reg(r,(r==0x06 || r==0x07)?registers[r]&~(7ull<<61):registers[r]);
     }
     follow(vif);
-    page_.fill(-1);
+    page_.fill(-1);into_={};
 }
 
 void Reader::follow(const Vif1& vif) {
-    data_=data_before_=vif.vu.data;cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
+    data_=vif.vu.data;std::memcpy(data_before_.data(),data_.data(),sizeof data_before_);cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
 }
 
 void Reader::begin(unsigned forget) {
@@ -54,9 +56,9 @@ void Reader::begin(unsigned forget) {
     if(forget&Step::Pictures)pictures_.clear();
     if(forget&Step::Palettes) {palettes_.clear();lit_.clear();}
     // Room for as much as the step before had: grown bit by bit, its arrays were copied several times.
-    const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8;
-    step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
-    step_.fresh=forget;
+    const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8,constants=step_size_[2]+step_size_[2]/8;
+    step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);step_.constants.reserve(constants);step_.constants_before.reserve(constants);in_step_=true;moves_=false;later_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    step_.fresh=forget;into_={}; // into_: so that each step notes the buffers it draws into.
 }
 
 namespace {
@@ -67,14 +69,90 @@ Step Reader::take() {
     endModel();in_step_=false;
     if(hidden_view)std::erase_if(step_.draws,[&](const Draw& d) {return nothingShown(step_.states[d.state].scissor);});
     step_.buffers=buffers_;
-    step_size_={step_.vertices.size(),step_.draws.size()};
+    step_size_={step_.vertices.size(),step_.draws.size(),step_.constants.size()};
     if(!moves_) {step_.vertices_before.clear();step_.constants_before.clear();}
     return std::move(step_);
 }
 
-void Reader::reg(unsigned r,std::uint64_t value,std::uint64_t before) {
+namespace {
+// A packed quadword's values as the registers take them.
+std::uint64_t colour(std::uint64_t l,std::uint64_t h,float q) {return (l&0xFF)|((l>>24)&0xFF00)|((h&0xFF)<<16)|(((h>>32)&0xFF)<<24)|(std::uint64_t(std::bit_cast<std::uint32_t>(q))<<32);}
+std::uint64_t fogged(std::uint64_t l,std::uint64_t h) {return (l&0xFFFF)|(((l>>32)&0xFFFF)<<16)|(((h>>4)&0xFFFFFF)<<32)|(((h>>36)&0xFF)<<56);}
+std::uint64_t plain(std::uint64_t l,std::uint64_t h) {return (l&0xFFFF)|(((l>>32)&0xFFFF)<<16)|((h&0xFFFFFFFF)<<32);}
+
+Vertex corner(std::uint32_t prim,bool fogged,std::uint64_t offset,std::uint64_t value,std::uint64_t rgbaq,std::uint64_t st,std::uint64_t uv) {
+    Vertex v{};
+    v.x=float(int(value&0xFFFF)-int(offset&0xFFFF))/16.0f;v.y=float(int((value>>16)&0xFFFF)-int((offset>>32)&0xFFFF))/16.0f;
+    v.z=fogged?std::uint32_t(value>>32)&0xFFFFFFu:std::uint32_t(value>>32);v.fog=fogged?float(value>>56):255.0f;
+    v.rgba=std::uint32_t(rgbaq);
+    if((prim>>8)&1) {v.s=float(uv&0x3FFF)/16.0f;v.t=float((uv>>16)&0x3FFF)/16.0f;v.q=1;} // FST: in texels.
+    else {v.s=asFloat(std::uint32_t(st));v.t=asFloat(std::uint32_t(st>>32));v.q=asFloat(std::uint32_t(rgbaq>>32));}
+    return v;
+}
+// The triangles of a primitive. flat: a line that is longer across than down.
+void shape(std::vector<Vertex>& all,Draw::Kind kind,std::uint32_t prim,Vertex a,Vertex b,Vertex c,bool flat) {
+    const unsigned type=prim&7;
+    const auto rectangle=[&](Vertex from,Vertex upto) { // Corners; colour, depth and Q are the second one's.
+        from.rgba=upto.rgba;from.z=upto.z;from.q=upto.q;from.fog=upto.fog;
+        Vertex d=from,e=from;d.x=upto.x;d.s=upto.s;e.y=upto.y;e.t=upto.t;
+        all.insert(all.end(),{from,d,e,e,d,upto});
+    };
+    if(kind==Draw::DepthToAlpha) {a.x=a.y=0;b.x=512;b.y=448;} // The game's strips reach, as halves of 32-bit pixels, the whole picture: drawn once as such.
+    if(kind==Draw::Look)all.insert(all.end(),{a,b,b});
+    else if(type==6)rectangle(a,b);
+    else if(type==0) {b=a;b.x+=1;b.y+=1;rectangle(a,b);}
+    else if(type==1 || type==2) { // A line is one of the game's pixels wide, across its longer direction.
+        if(!((prim>>3)&1))a.rgba=b.rgba;
+        // Its pixels are those nearest to it: half a pixel to each side.
+        if(flat) {a.y-=0.5f;b.y-=0.5f;} else {a.x-=0.5f;b.x-=0.5f;}
+        Vertex d=a,e=b;
+        if(flat) {d.y+=1;e.y+=1;} else {d.x+=1;e.x+=1;}
+        all.insert(all.end(),{a,b,d,d,b,e});
+    } else {
+        if(!((prim>>3)&1))a.rgba=b.rgba=c.rgba; // Flat: the last vertex's.
+        all.insert(all.end(),{a,b,c});
+    }
+}
+// What the next primitive of a strip or fan keeps.
+void keepCorners(std::array<Vertex,3>& k,unsigned type) {
+    if(type==2)k[0]=k[1]; else if(type==4) {k[0]=k[1];k[1]=k[2];} else if(type==5)k[1]=k[2];
+}
+}
+
+void Reader::older(Older o,Source from) {
+    if(from.form!=Form::Same) {o.form=from.form;o.value=std::uint64_t(from.at-data_from_);}
+    if(later_)olders_.push_back(o);else apply(o,past_);
+}
+
+void Reader::apply(const Older& o,std::ptrdiff_t past) {
+    std::uint64_t value=o.value;
+    if(o.form!=Form::Same) {
+        const auto* const at=data_from_+o.value+past;
+        value=readLong(at);
+        if(o.form!=Form::Long) {
+            const auto high=readLong(at+8);
+            if(o.form==Form::Colour)value=colour(value,high,q_before_);
+            else if(o.form==Form::Fogged)value=fogged(value,high);
+            else if(o.form==Form::Plain)value=plain(value,high);
+            else q_before_=asFloat(std::uint32_t(high));
+        }
+    }
+    auto& k=queue_before_;
+    switch(o.kind) {
+    case Older::Register:regs_before_[o.a]=value;break;
+    case Older::Offset:offset_before_=value;break;
+    case Older::Corner:k[o.a]=corner(o.prim,o.b,offset_before_,value,regs_before_[1],regs_before_[2],regs_before_[3]);break;
+    case Older::Shape:shape(step_.vertices_before,Draw::Kind(o.a),o.prim,k[0],k[1],k[2],o.b);break;
+    case Older::Keep:keepCorners(k,o.prim);break;
+    case Older::Unpack:std::memcpy(&data_before_[o.a],data_from_+o.value+past,std::size_t(o.b)*16);break;
+    case Older::Start:model_constants_before_=data_before_;break;
+    case Older::Constants:step_.constants_before.insert(step_.constants_before.end(),model_constants_before_.begin(),model_constants_before_.begin()+o.prim);break;
+    }
+}
+
+void Reader::reg(unsigned r,std::uint64_t value,Source from) {
     if(r>=regs_.size())return;
-    if(r==0x04 || r==0x05 || r==0x0C || r==0x0D) {vertex(r,value,before);return;}
+    if(r==0x04 || r==0x05 || r==0x0C || r==0x0D) {vertex(r,value,from);return;}
     if(r==0x16 || r==0x17) { // TEX2: TEX0's format and palette fields.
         constexpr std::uint64_t mask=(std::uint64_t(63)<<20)|(~std::uint64_t(0)<<37);
         r-=0x10;value=(regs_[r]&~mask)|(value&mask);
@@ -84,14 +162,14 @@ void Reader::reg(unsigned r,std::uint64_t value,std::uint64_t before) {
         else if(regs_[r]!=value || r==0x06 || r==0x07)state_changed_=true;
     }
     regs_[r]=value;
-    if(r<regs_before_.size())regs_before_[r]=before;
+    if(r>0 && r<4)older({Older::Register,Form::Same,std::uint8_t(r),0,0,value},from);
     names_.reg(r,value);
     if(r==0x53) {
         state_changed_=true;
         const unsigned direction=unsigned(value&3);
         if(direction==2)unknown("copy inside GS memory");
         if(direction)return;
-        // What was drawn in these pages is replaced by the data.
+        into_.found=-1; // What was drawn in these pages is replaced by the data.
         const auto to=regs_[0x50],pos=regs_[0x51],size=regs_[0x52];
         const unsigned psm=unsigned((to>>56)&63),bp=unsigned((to>>32)&0x3FFF),bw=std::max(unsigned((to>>48)&63),1u);
         const unsigned x=unsigned((pos>>32)&0x7FF),y=unsigned((pos>>48)&0x7FF),w=unsigned(size&0xFFF),h=unsigned((size>>32)&0xFFF);
@@ -124,19 +202,16 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
             for(unsigned l=0;l<loops;++l)for(unsigned k=0;k<count;++k,++at) {
                 const auto lo=readLong(data+at*16),hi=readLong(data+at*16+8);
                 const unsigned d=unsigned((names>>(4*k))&15);
-                const auto lo0=readLong(data+at*16+past_),hi0=readLong(data+at*16+8+past_); // Where the older list has it.
-                const auto colour=[](std::uint64_t l,std::uint64_t h,float q) {return (l&0xFF)|((l>>24)&0xFF00)|((h&0xFF)<<16)|(((h>>32)&0xFF)<<24)|(std::uint64_t(std::bit_cast<std::uint32_t>(q))<<32);};
-                const auto fogged=[](std::uint64_t l,std::uint64_t h) {return (l&0xFFFF)|(((l>>32)&0xFFFF)<<16)|(((h>>4)&0xFFFFFF)<<32)|(((h>>36)&0xFF)<<56);};
-                const auto plain=[](std::uint64_t l,std::uint64_t h) {return (l&0xFFFF)|(((l>>32)&0xFFFF)<<16)|((h&0xFFFFFFFF)<<32);};
+                const auto* const at_quad=data+at*16;
                 switch(d) {
                 case 0x0:reg(0x00,lo&0x7FF);break;
-                case 0x1:reg(0x01,colour(lo,hi,q_),colour(lo0,hi0,q_before_));break;
-                case 0x2:q_=asFloat(std::uint32_t(hi));q_before_=asFloat(std::uint32_t(hi0));reg(0x02,lo,lo0);break;
+                case 0x1:reg(0x01,colour(lo,hi,q_),{Form::Colour,at_quad});break;
+                case 0x2:q_=asFloat(std::uint32_t(hi));reg(0x02,lo,{Form::Place,at_quad});break;
                 case 0x3:reg(0x03,(lo&0x3FFF)|(((lo>>32)&0x3FFF)<<16));break;
-                case 0x4:reg((hi>>47)&1?0x0C:0x04,fogged(lo,hi),fogged(lo0,hi0));break;
-                case 0x5:reg((hi>>47)&1?0x0D:0x05,plain(lo,hi),plain(lo0,hi0));break;
+                case 0x4:reg((hi>>47)&1?0x0C:0x04,fogged(lo,hi),{Form::Fogged,at_quad});break;
+                case 0x5:reg((hi>>47)&1?0x0D:0x05,plain(lo,hi),{Form::Plain,at_quad});break;
                 case 0xA:reg(0x0A,((hi>>36)&0xFF)<<56);break;
-                case 0xE: {const unsigned to=unsigned(hi&0xFF);const bool scissor=hidden_view && (to==0x40 || to==0x41);reg(to,scissor?shownScissor(lo):lo,lo0);break;}
+                case 0xE: {const unsigned to=unsigned(hi&0xFF);const bool scissor=hidden_view && (to==0x40 || to==0x41);reg(to,scissor?shownScissor(lo):lo,{Form::Long,at_quad});break;}
                 case 0xF:break;
                 default:reg(d,lo);break;
                 }
@@ -144,7 +219,7 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
         } else if(form==1) {
             const std::size_t words=std::size_t(loops)*count;
             if(at+(words+1)/2>quads) {unknown("packet past its transfer");return;}
-            for(std::size_t w=0;w<words;++w)if(const unsigned d=unsigned((names>>(4*(w%count)))&15);d<0xE)reg(d,readLong(data+at*16+w*8),readLong(data+at*16+w*8+past_));
+            for(std::size_t w=0;w<words;++w)if(const unsigned d=unsigned((names>>(4*(w%count)))&15);d<0xE)reg(d,readLong(data+at*16+w*8),{Form::Long,data+at*16+w*8});
             at+=(words+1)/2;
         } else {
             const std::size_t take=std::min<std::size_t>(loops,quads-at);
@@ -153,9 +228,11 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
     }
 }
 
-void Reader::gif(std::span<const std::uint8_t> data) {past_=0;packet(data.data(),data.size()/16);}
+void Reader::gif(std::span<const std::uint8_t> data) {past_=0;data_from_=data.data();packet(data.data(),data.size()/16);}
 
 std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
+    // As the last draw, and nothing went into GS memory since: its pages are marked.
+    if(const Into& i=into_;reduced<0 && i.found>=0 && i.frame==(s.frame&0xFFFFFFFF) && i.scissor==s.scissor && i.models==models)return i.found;
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
     const auto same=[&](const Buffer& b) {return b.base==base && b.width==width && b.format==format;};
     const auto there=page_[base%512];
@@ -181,6 +258,7 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     const unsigned high=pageHeight(format);
     for(unsigned y=unsigned((s.scissor>>32)&0x7FF)/high;y<(bottom+high-1)/high;++y)
         for(unsigned x=unsigned(s.scissor&0x7FF)/64;x<right;++x)page_[(base+y*width+x)%512]=found;
+    into_={s.frame&0xFFFFFFFF,s.scissor,models,reduced<0?found:-1};
     return found;
 }
 
@@ -199,7 +277,7 @@ std::int32_t Reader::texture(State& s) {
         if(psm==0x1B || psm==0x24 || psm==0x2C) { // Its alpha is an index.
             const auto entries=names_.palette(s.tex0);
             use.palette=XXH3_64bits(entries.data(),sizeof entries);
-            if(palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,entries});
+            if(isNew(palettes_,use.palette))step_.palettes.push_back({use.palette,entries});
         }
         if((psm&0x30)==0x30) {use.buffer=TextureUse::depth_buffer;if(base!=zbase)unknown("depth texture at "+hex(base));}
         else if(buffers_[std::size_t(drawn)].base*32!=base)unknown("texture "+hex(base)+" inside buffer "+hex(buffers_[std::size_t(drawn)].base*32));
@@ -212,7 +290,7 @@ std::int32_t Reader::texture(State& s) {
         const std::uint64_t form=name->format|(std::uint64_t(name->has_palette?0:s.texa&0x80FF)<<32);
         use.key=mixed(mixed(name->texture,form),name->has_palette && !lit?name->palette:0);
         if(lit)use.palette=name->palette;
-        if(pictures_.insert(use.key).second) {
+        if(isNew(pictures_,use.key)) {
             GsTextureNames::Picture p;
             if(!names_.picture(s.tex0,s.texa,p)) {unknown("texture format "+hex(psm));return -1;}
             Picture made{use.key,use.width,use.height,lit,{},{}};
@@ -221,8 +299,8 @@ std::int32_t Reader::texture(State& s) {
             else made.colours=std::move(p.colours);
             step_.pictures.push_back(std::move(made));
         }
-        if(lit && palettes_.insert(use.palette).second)step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
-        if(lit && match_lit && !use.name_unsure && lit_.insert(mixed(use.key,use.palette)).second)
+        if(lit && isNew(palettes_,use.palette))step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
+        if(lit && match_lit && !use.name_unsure && isNew(lit_,mixed(use.key,use.palette)))
             if(const auto colours=names_.colours(s.tex0,s.texa))step_.lit.push_back({use.key,use.palette,*colours});
     }
     for(std::size_t k=step_.textures.size();k-->0;)if(step_.textures[k]==use)return std::int32_t(k);
@@ -268,7 +346,7 @@ bool Reader::ink(const State& s,std::int32_t edges) {
     return ink_buffer_==edges;
 }
 
-void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
+void Reader::vertex(unsigned r,std::uint64_t value,Source from) {
     regs_[r]=value;
     // A model's palettes are painted (CharaDraw_PaintShade) before anything reads them: the pages of one that had never
     // been drawn were not known as palettes yet, and it stood black for its first step. The plain ones it mixes lie
@@ -281,19 +359,12 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
     const bool drawing=r<0x0C,fogged=(r&1)==0;
     const std::uint32_t prim=(regs_[0x1A]&1)?std::uint32_t(regs_[0]&0x7FF):std::uint32_t((regs_[0]&7)|(regs_[0x1B]&0x7F8));
     const unsigned type=prim&7,context=(prim>>9)&1;
-    const auto corner=[&](std::uint64_t value,std::uint64_t rgbaq,std::uint64_t st,std::uint64_t uv) {
-    Vertex v{};
-    v.x=float(int(value&0xFFFF)-int(regs_[0x18+context]&0xFFFF))/16.0f;v.y=float(int((value>>16)&0xFFFF)-int((regs_[0x18+context]>>32)&0xFFFF))/16.0f;
-    v.z=fogged?std::uint32_t(value>>32)&0xFFFFFFu:std::uint32_t(value>>32);v.fog=fogged?float(value>>56):255.0f;
-    v.rgba=std::uint32_t(rgbaq);
-    if((prim>>8)&1) {v.s=float(uv&0x3FFF)/16.0f;v.t=float((uv>>16)&0x3FFF)/16.0f;v.q=1;} // FST: in texels.
-    else {v.s=asFloat(std::uint32_t(st));v.t=asFloat(std::uint32_t(st>>32));v.q=asFloat(std::uint32_t(rgbaq>>32));}
-    return v;
-    };
     const auto place=queued_<3?queued_:2;
     const unsigned needed=type==0?1:(type==1 || type==2 || type==6)?2:type==7?99:3;
-    queue_[place]=corner(value,regs_[1],regs_[2],regs_[3]);
-    queue_before_[place]=corner(before,regs_before_[1],regs_before_[2],regs_before_[3]);
+    const auto offset=regs_[0x18+context];
+    queue_[place]=corner(prim,fogged,offset,value,regs_[1],regs_[2],regs_[3]);
+    if(offset!=offset_noted_) {offset_noted_=offset;older({Older::Offset,Form::Same,0,0,0,offset});}
+    older({Older::Corner,Form::Same,std::uint8_t(place),std::uint8_t(fogged),prim,value},from);
     if(++queued_<needed)return;
     if(drawing) {
         // A palette the names' copy has drawn. What is larger than one also covers a picture (the bloom's clear, where
@@ -334,38 +405,12 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
             if(kind==Draw::DepthToAlpha) {auto picture=s;picture.frame&=~(63ull<<24);picture.scissor=(picture.scissor&0xFFFFFFFFull)|(std::uint64_t(((s.scissor>>48)&0x7FF)/2)<<48);to=buffer(picture,false);}
             else to=buffer(step_.states[with],false,reduced);
             const auto first=std::uint32_t(step_.vertices.size());
-            const auto shape=[&](std::vector<Vertex>& all,Vertex a,Vertex b,Vertex c,bool flat) {
-            const auto rectangle=[&](Vertex from,Vertex upto) { // Corners; colour, depth and Q are the second one's.
-                from.rgba=upto.rgba;from.z=upto.z;from.q=upto.q;from.fog=upto.fog;
-                Vertex d=from,e=from;d.x=upto.x;d.s=upto.s;e.y=upto.y;e.t=upto.t;
-                all.insert(all.end(),{from,d,e,e,d,upto});
-            };
-            if(kind==Draw::DepthToAlpha) {
-                // The game's strips reach, as halves of 32-bit pixels, the whole picture: drawn once as such.
-                
-                a.x=a.y=0;b.x=512;b.y=448;
-            }
-            if(kind==Draw::Look)all.insert(all.end(),{a,b,b});
-            else if(type==6)rectangle(a,b);
-            else if(type==0) {b=a;b.x+=1;b.y+=1;rectangle(a,b);}
-            else if(type==1 || type==2) { // A line is one of the game's pixels wide, across its longer direction.
-                if(!((prim>>3)&1))a.rgba=b.rgba;
-                // Its pixels are those nearest to it: half a pixel to each side.
-                if(flat) {a.y-=0.5f;b.y-=0.5f;} else {a.x-=0.5f;b.x-=0.5f;}
-                Vertex d=a,e=b;
-                if(flat) {d.y+=1;e.y+=1;} else {d.x+=1;e.x+=1;}
-                all.insert(all.end(),{a,b,d,d,b,e});
-            } else {
-                if(!((prim>>3)&1))a.rgba=b.rgba=c.rgba; // Flat: the last vertex's.
-                all.insert(all.end(),{a,b,c});
-            }
-            };
             if(kind==Draw::DepthToAlpha) {
                 if(!step_.draws.empty() && step_.draws.back().kind==kind) {queued_=0;return;}
                 half[0]=half[1]=0.5f;
             }
             const bool flat=std::abs(b.x-a.x)>=std::abs(b.y-a.y);
-            shape(step_.vertices,a,b,c,flat);shape(step_.vertices_before,queue_before_[0],queue_before_[1],queue_before_[2],flat);
+            shape(step_.vertices,kind,prim,a,b,c,flat);older({Older::Shape,Form::Same,std::uint8_t(kind),std::uint8_t(flat),prim});
             // A rectangle, or half of one, with an upright picture in texels.
             const auto along=[](float xa,float xb,float xc,float sa,float sb,float sc) {
                 return (xa==xb || xb==xc || xa==xc) && !(xa==xb && xb==xc) && (xa!=xb || sa==sb) && (xb!=xc || sb==sc) && (xa!=xc || sa==sc);
@@ -396,10 +441,8 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
         }
     }
     // What the next primitive keeps.
-    for(auto* q:{&queue_,&queue_before_}) {
-        auto& k=*q;
-        if(type==2)k[0]=k[1]; else if(type==4) {k[0]=k[1];k[1]=k[2];} else if(type==5)k[1]=k[2];
-    }
+    keepCorners(queue_,type);
+    if(type==2 || type==4 || type==5)older({Older::Keep,Form::Same,0,0,type});
     if(type==2)queued_=1;
     else if(type==4 || type==5)queued_=2;
     else queued_=0;
@@ -452,12 +495,14 @@ void Reader::batch(unsigned top) {
         const auto n=constant_quads[unsigned(program_)];
         step_.constants.resize(step_.constants.size()+n);
         std::memcpy(&step_.constants[constants_],model_constants_.data(),n*16);
-        step_.constants_before.resize(step_.constants.size());
-        std::memcpy(&step_.constants_before[constants_],model_constants_before_.data(),n*16);
+        older({Older::Constants,Form::Same,0,0,n});
     }
     const auto first=std::uint32_t(quads_.size());
-    quads_.resize(first+count*per);
-    for(unsigned k=0;k<count*per;++k)std::memcpy(&quads_[first+k],quad(headers+k),16);
+    for(unsigned k=0;k<count*per;) { // In one piece, or two around the memory's end.
+        const unsigned from=(top+headers+k)&word_mask,run=std::min(count*per-k,word_mask+1-from);
+        const auto* at=reinterpret_cast<const Quad*>(data_.data()+std::size_t(from)*16);
+        quads_.insert(quads_.end(),at,at+run);k+=run;
+    }
     if(on_batch)on_batch({program_,&step_.constants[constants_],&quads_[first],count,starts_-1,{tex0[0],tex0[1]},{held[0],held[1]}});
     if(runs_.empty() || runs_.back().state[0]!=states[0] || runs_.back().state[1]!=states[1])runs_.push_back({{states[0],states[1]},{}});
     runs_.back().batches.push_back({first/per,count});
@@ -471,7 +516,7 @@ void Reader::endModel() {
         auto key=XXH3_64bits(&quads_[std::size_t(from)*per],std::size_t(to-from)*per*16);
         for(const auto& b:run.batches)key=mixed(key,b.second);
         key=mixed(key,unsigned(program_));
-        if(meshes_.insert(key).second) {
+        if(isNew(meshes_,key)) {
             Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{}};
             for(const auto& [first,count]:run.batches)for(unsigned k=2;k<count;++k) {
                 const auto last=first-from+k;
@@ -496,6 +541,27 @@ void Reader::endModel() {
 void Reader::list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before) {
     past_=before.size()==words.size() && !words.empty()?reinterpret_cast<const std::uint8_t*>(before.data())-reinterpret_cast<const std::uint8_t*>(words.data()):0;
     if(past_)moves_=true;
+    later_=false;read(words);
+}
+
+void Reader::listFirst(std::span<const std::uint32_t> words) {past_=0;olders_.clear();later_=true;read(words);later_=false;}
+
+void Reader::listBefore(const Vif1Overlay* before) {
+    if(before)moves_=true;
+    const std::ptrdiff_t past=before?reinterpret_cast<const std::uint8_t*>(before->buffer())-data_from_:0;
+    std::size_t changed=0,from=~std::size_t(0),to=~std::size_t(0); // The next block that differs, in bytes.
+    const auto next=[&](std::size_t n) {changed=n;if(before && n<before->blocks().size()) {from=before->blocks()[n].first*4;to=before->blocks()[n].second*4;} else from=to=~std::size_t(0);};
+    next(0);
+    for(const auto& o:olders_) {
+        const bool here=o.form!=Form::Same || o.kind==Older::Unpack;
+        while(here && o.value>=to)next(changed+1);
+        apply(o,here && o.value>=from?past:0);
+    }
+    olders_.clear();
+}
+
+void Reader::read(std::span<const std::uint32_t> words) {
+    data_from_=reinterpret_cast<const std::uint8_t*>(words.data());
     for(std::size_t at=0;at<words.size();) {
         const std::uint32_t code=words[at];
         const unsigned command=(code>>24)&0x7F,num=(code>>16)&0xFF,imm=code&0xFFFF;
@@ -511,7 +577,7 @@ void Reader::list(std::span<const std::uint32_t> words,std::span<const std::uint
             for(unsigned n=0;n<count;) {
                 const unsigned to=(address+n)&word_mask,run=std::min(count-n,word_mask+1-to);
                 std::memcpy(data_.data()+std::size_t(to)*16,from+std::size_t(n)*4,std::size_t(run)*16);
-                std::memcpy(data_before_.data()+std::size_t(to)*16,reinterpret_cast<const std::uint8_t*>(from+std::size_t(n)*4)+past_,std::size_t(run)*16);
+                if(to<most_constants)older({Older::Unpack,Form::Same,std::uint8_t(to),std::uint8_t(std::min(run,most_constants-to)),0,std::uint64_t(reinterpret_cast<const std::uint8_t*>(from+std::size_t(n)*4)-data_from_)});
                 n+=run;
             }
             continue;
@@ -528,7 +594,7 @@ void Reader::list(std::span<const std::uint32_t> words,std::span<const std::uint
             const auto top=tops_;++starts_;
             dbf_=!dbf_;tops_=(base_+(dbf_?ofst_:0))&0x3FF;
             if(command==0x17)batch(top);
-            else {startModel();std::memcpy(model_constants_.data(),data_.data(),sizeof model_constants_);std::memcpy(model_constants_before_.data(),data_before_.data(),sizeof model_constants_);}
+            else {startModel();std::memcpy(model_constants_.data(),data_.data(),sizeof model_constants_);older({Older::Start});}
             break;
         }
         case 0x20:operands(1);break;

@@ -7,6 +7,7 @@
 // BT2_SCENE_BETWEEN=<n>: n - 1 pictures between each two steps (scene-<flip>-t<k>.ppm), and how far what is mixed for the
 // middle is from what the vector unit is given for the middle of the original renderer's 60 fps.
 //     bt2-scene-check <folder> <first flip> [flips] [<width>x<height>]
+#include "scene/list_pairing.h"
 #include "scene/scene_reader.h"
 #include "scene/scene_renderer.h"
 #include "vu/vif1_blend.h"
@@ -80,7 +81,7 @@ int main(int argc,char** argv) {
     if(width) {card=std::make_unique<Card>();card->renderer->resize(width,height);}
     auto reader=std::make_unique<scene::Reader>();
     reader->start(memory,registers,*vif);
-    scene::Step check_middle;
+    scene::Step check_middle;scene::ListPairing pairs;unsigned parts_seen=0,parts_moving=0,parts_differ=0;
     std::array<Tally,10> tallies{};
     std::vector<std::vector<std::vector<std::uint8_t>>> kicks(1); // By start of the unit: the packets it sent.
     vif->vu.on_ran=[&](std::uint32_t,std::uint64_t,std::uint64_t){kicks.emplace_back();};
@@ -175,9 +176,30 @@ int main(int argc,char** argv) {
             for(std::size_t k=0;k<lists.size();++k)other->list(middle[k].empty()?lists[k]:middle[k]);
             check_middle=other->take();
         }
+        // As a running game reads them, the older values afterwards (Reader::listFirst): the same step has to come out.
+        scene::Step in_parts;bool same_pairs=true;
+        {
+            auto other=std::make_unique<scene::Reader>(*reader);other->on_batch={};
+            for(std::size_t k=0;k<lists.size();++k) {
+                const auto shared=[](const std::vector<std::uint32_t>& l) {return std::make_shared<std::vector<std::uint32_t>>(l);};
+                const auto words=shared(lists[k]);std::optional<Vif1Walk> walk;
+                scene::ListPairing::Kept last;if(k<older_lists.size())last.words=shared(older_lists[k]);
+                pairs.start(words,last.words?&last:nullptr);other->listFirst(*words);
+                const bool moves=pairs.finish(walk)==scene::ListPairing::Found::Moves;
+                other->listBefore(moves?&pairs.before():nullptr);
+                same_pairs=same_pairs && moves==!before[k].empty(); // Not at a camera's cut, which is only looked for there.
+            }
+            in_parts=other->take();
+        }
         const auto reading=std::chrono::steady_clock::now();
         for(std::size_t k=0;k<lists.size();++k)reader->list(lists[k],before[k]);
         auto step=reader->take();
+        const auto equal=[](const auto& a,const auto& b) {return a.size()==b.size() && (a.empty() || !std::memcmp(a.data(),b.data(),a.size()*sizeof a[0]));};
+        if(!equal(step.vertices,in_parts.vertices) || !equal(step.constants,in_parts.constants) || step.draws.size()!=in_parts.draws.size())++parts_differ;
+        if(same_pairs) {
+            ++parts_seen;parts_moving+=!step.constants_before.empty();
+            if(!equal(step.vertices_before,in_parts.vertices_before) || !equal(step.constants_before,in_parts.constants_before))++parts_differ;
+        }
         if(blend_ms>0) {
             std::vector<scene::Quad> constants;std::vector<scene::Vertex> corners;
             const auto mixing=std::chrono::steady_clock::now();
@@ -249,7 +271,8 @@ int main(int argc,char** argv) {
             if(t && t->palette && t->buffer>=0 && std::getenv("BT2_SCENE_DRAWS")[0]=='2')for(const auto& p:step.palettes)if(p.key==t->palette) {std::printf("      palette");for(int k=0;k<256;k+=5)std::printf(" %08x",p.colours[std::size_t(k)]);std::printf("\n");}
         }
     }
-    bool good=true;
+    bool good=!parts_differ;
+    std::printf("read in two parts: %u steps with their older values, %u of them moving, %u differ\n",parts_seen,parts_moving,parts_differ);
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
         std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one, %llu with another texture\n",program_names[k],
             (unsigned long long)t.batches,(unsigned long long)t.vertices,(unsigned long long)t.left_out,(unsigned long long)t.outside,t.most,t.most_z,t.most_st,t.most_colour,(unsigned long long)t.unmatched,(unsigned long long)t.wrongly,(unsigned long long)t.other_texture);

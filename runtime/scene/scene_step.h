@@ -114,5 +114,7 @@ struct Placed {float x,y,z,w;float s,t,q;std::array<float,4> colour;bool outside
 Placed place(Program program,unsigned list,const Quad* constants,const Quad* vertex);
 constexpr bool clips(Program p) {return p==Program::Still || p==Program::StillMtx || p==Program::Shadow;}
 // The triangles of a model of theirs with a corner outside the unit's box, as they are drawn: corners of the chip's 4096 x 4096.
-void cut(Program program,const Quad* constants,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out);
+// `around`: the lowest and highest of its places (around()), which tell of most models at once that none is.
+std::array<Quad,2> around(Program program,const std::vector<Quad>& quads);
+void cut(Program program,const Quad* constants,const std::vector<Quad>& quads,const std::vector<std::uint32_t>& indices,std::vector<Vertex>& out,const std::array<Quad,2>* around=nullptr);
 }

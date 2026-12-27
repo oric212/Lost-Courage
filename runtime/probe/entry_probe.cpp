@@ -908,7 +908,7 @@ int main(int argc, char** argv) {
                     return std::pair(width, height);
                 }, pictures);
                 if (const char* view = std::getenv("BT2_ONLINE_VIEW")) new_renderer->hideView(3 - unsigned(std::atoi(view))); // As the original (below).
-                runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
+                runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {return new_renderer->list(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
                 new_renderer->own_shown = noteOwn;
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());

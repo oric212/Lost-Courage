@@ -96,7 +96,7 @@ bool blendCamera(const std::uint32_t* older,const std::uint32_t* newer,double t,
 }
 
 std::optional<Vif1Walk> walkVif1(std::span<const std::uint32_t> words) {
-    Vif1Walk out;
+    Vif1Walk out;out.unpacks.reserve(words.size()/96+16); // A fight's: one in 100 to 140 words.
     unsigned wl=1,cl=1;
     std::size_t i=0;
     std::vector<std::pair<unsigned,std::uint64_t>> program; // VU1 micro memory in force: each MPG's load address and data hash.
@@ -404,7 +404,11 @@ std::optional<Vif1Pairing> pairVif1(const Vif1Walk& older,const Vif1Walk& newer,
     if(!fine(ia,ua.size(),ib,ub.size()))return std::nullopt;
     out.aligned=rest;out.edits=rest-2*rest_pairs;
     if(out.edits>max_edits)return std::nullopt;
-    std::sort(out.pairs.begin(),out.pairs.end(),[](const auto& p,const auto& q){return p.second<q.second;});
+    // In the newer list's order: each of its unpacks has one partner at most.
+    std::vector<std::size_t> partner(b.size(),SIZE_MAX);
+    for(const auto& [i,j]:out.pairs)partner[j]=i;
+    out.pairs.clear();
+    for(std::size_t j=0;j<partner.size();++j)if(partner[j]!=SIZE_MAX)out.pairs.emplace_back(partner[j],j);
     return out;
 }
 

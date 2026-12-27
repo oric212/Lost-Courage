@@ -4,9 +4,9 @@
 #include "host/sample_profiler.h"
 #include "host/frame_pacer.h"
 #include "host/usual_moment.h"
+#include "scene/list_pairing.h"
 #include "scene/scene_reader.h"
 #include "scene/scene_renderer.h"
-#include "vu/vif1_blend.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -42,7 +42,7 @@ struct Live::State {
     // The reading thread's work, in the order of the game's data.
     struct Work {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
-        std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
+        std::vector<std::uint8_t> data;ListPairing::Words words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
         bool two_tone=false,edge_light=false; // Renderer's.
     };
@@ -54,14 +54,14 @@ struct Live::State {
     std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0}; // forget: Renderer::take's.
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
-    bool in_step=false,has_list=false;
+    bool in_step=false,has_list=false;ListPairing::Words running; // running: the list the original runs too, read by both.
     static constexpr unsigned least_size=16;std::pair<unsigned,unsigned> last_size{1280,896}; // A window made smaller than this shows nothing (minimised, it is 1 x 1).
     // The reading thread's.
-    Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;std::vector<std::uint32_t> before; // A step's lists, those of the step before; the newest with the older values.
+    Reader reader;using Kept=ListPairing::Kept;std::vector<Kept> lists,older;ListPairing pairs; // A step's lists, those of the step before.
     // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
-    std::mutex spare_lock;std::vector<std::vector<std::uint32_t>> spare;
-    std::vector<std::uint32_t> spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return {};auto w=std::move(spare.back());spare.pop_back();return w;}
-    void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8)spare.push_back(std::move(k.words));all.clear();}
+    std::mutex spare_lock;std::vector<ListPairing::Words> spare;
+    ListPairing::Words spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return std::make_shared<std::vector<std::uint32_t>>();auto w=std::move(spare.back());spare.pop_back();return w;}
+    void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8 && k.words.use_count()==1)spare.push_back(std::move(k.words));all.clear();}
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
@@ -127,24 +127,19 @@ struct Live::State {
         }
         return true;
     }
-    void readList(std::vector<std::uint32_t> words) {
+    void readList(ListPairing::Words list) {
+        const auto& words=*list;
         const auto began=Clock::now();
-        before.clear();
-        std::optional<Vif1Walk> b;
-        if(!vif1SpareTransfer(words.size()) || taken<older.size())b=walkVif1(words);
-        if(taken<older.size()) {
-            const auto& last=older[taken].words;auto& a=older[taken].walk;
-            if(!a)a=walkVif1(last);
-            if(a && b && firstCameraTurn(*a,last,*b,words)<vif1_camera_cut) {++cuts;moves=false;}
-            else if(const auto pairs=a && b?pairVif1(*a,*b):std::nullopt;!pairs) {++unpaired;moves=false;}
-            else if(cameraTurn(*pairs,last,words)<vif1_camera_cut) {++cuts;moves=false;}
-            else blendVif1(before,*pairs,last,words,0.0f);
-        } else if(!vif1SpareTransfer(words.size()))moves=false;
-        const auto paired=Clock::now();
-        reader.list(words,before);
-        pairing.add(ms(paired-began));reading.add(ms(Clock::now()-paired));
+        pairs.start(list,taken<older.size()?&older[taken]:nullptr);
+        reader.listFirst(words);
+        std::optional<Vif1Walk> walk;const auto found=pairs.finish(walk);
+        if(found==ListPairing::Found::Cut)++cuts;
+        if(found==ListPairing::Found::Unpaired)++unpaired;
+        if(found==ListPairing::Found::New?!vif1SpareTransfer(words.size()):found!=ListPairing::Found::Moves)moves=false;
+        reader.listBefore(found==ListPairing::Found::Moves?&pairs.before():nullptr);
+        pairing.add(pairs.took());reading.add(ms(Clock::now()-began));
         if(lists.size()<=taken)lists.resize(taken+1);
-        lists[taken++]={std::move(words),std::move(b)};
+        lists[taken++]={std::move(list),std::move(walk)};
     }
     void finish(Work& w) {
         Pictures p;p.step=reader.take();
@@ -342,7 +337,7 @@ Live::~Live() {
     if(s.reads.joinable())s.reads.join();
     if(s.draws.joinable())s.draws.join();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
-             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing (beside the reading) "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
     if(const auto text=s.renderer->effectsSummary();!text.empty())std::cerr<<text<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
@@ -357,10 +352,11 @@ void Live::gif(std::span<const std::uint8_t> data,bool from_vif1) {
     State::Work w{State::Work::Gif};w.data.assign(data.begin(),data.end());s.push(std::move(w));
 }
 
-void Live::list(std::span<const std::uint32_t> words) {
+std::span<const std::uint32_t> Live::list(std::vector<std::uint32_t>& words) {
     auto& s=*state_;
-    if(!s.in_step)return;
-    State::Work w{State::Work::List};w.words=s.spareWords();w.words.assign(words.begin(),words.end());s.push(std::move(w));
+    if(!s.in_step)return words;
+    State::Work w{State::Work::List};w.words=s.spareWords();w.words->swap(words);s.running=w.words;s.push(std::move(w));
+    return *s.running;
 }
 
 void Live::startStep(const Vif1& vif) {
