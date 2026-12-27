@@ -2,16 +2,17 @@
 #include "game/save_data.h"
 #include "gfx/gfx_reg.h"
 #include "sys/gs.h"
+#include "sys/hw.h"
 #include "sys/vif_list.h"
 
 /* Single settings of the graphics chip, sent as packets of their own, and the clearing of rectangles. */
 
-#define GS_PMODE (*(volatile u64 *)0x12000000)
-#define GS_DISPFB1 (*(volatile u64 *)0x12000070)
-#define GS_DISPLAY1 (*(volatile u64 *)0x12000080)
-#define GS_DISPFB2 (*(volatile u64 *)0x12000090)
-#define GS_DISPLAY2 (*(volatile u64 *)0x120000A0)
-#define GS_EXTWRITE (*(volatile u64 *)0x120000D0)
+#define GS_PMODE 0x12000000
+#define GS_DISPFB1 0x12000070
+#define GS_DISPLAY1 0x12000080
+#define GS_DISPFB2 0x12000090
+#define GS_DISPLAY2 0x120000A0
+#define GS_EXTWRITE 0x120000D0
 
 #define GS_PRIM 0x00
 #define GS_RGBAQ_REG 0x01
@@ -48,12 +49,12 @@ void GsReg_ShowBuffer(s32 field, s32 isOn) {
     s32 x = gSaveData->screenX * 4 + 0x27C;
     s32 y = gSaveData->screenY * 2 + 0x32;
 
-    GS_PMODE = (isOn & 1) ? 0x7F23 : 0xFF23;
-    GS_DISPFB2 = (!(gGfxState.frame & 1) ? 0x1070 : 0x1000);
-    GS_DISPLAY2 = (u64)x | ((u64)y << 12) | 0x1BF9FF02000000;
-    GS_DISPFB1 = (!(gGfxState.frame & 1) ? 0x1070 : 0x1000);
-    GS_DISPLAY1 = (u64)x | ((u64)(y + 1) << 12) | 0x1BF9FF02000000;
-    GS_EXTWRITE = 0;
+    HW_WRITE64(GS_PMODE, (isOn & 1) ? 0x7F23 : 0xFF23);
+    HW_WRITE64(GS_DISPFB2, (!(gGfxState.frame & 1) ? 0x1070 : 0x1000));
+    HW_WRITE64(GS_DISPLAY2, (u64)x | ((u64)y << 12) | 0x1BF9FF02000000);
+    HW_WRITE64(GS_DISPFB1, (!(gGfxState.frame & 1) ? 0x1070 : 0x1000));
+    HW_WRITE64(GS_DISPLAY1, (u64)x | ((u64)(y + 1) << 12) | 0x1BF9FF02000000);
+    HW_WRITE64(GS_EXTWRITE, 0);
 }
 
 void GsReg_FlushTex(void) {

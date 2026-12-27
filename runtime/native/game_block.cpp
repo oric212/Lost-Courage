@@ -29,6 +29,7 @@
 
 namespace {
 constexpr std::uint32_t block_base = 0x04000000;
+enum : std::uint32_t {hw_read32 = 0x02000000, hw_write32 = 0x02000004, hw_read64 = 0x02000008, hw_write64 = 0x0200000C}; // game/build.py, HARDWARE.
 
 struct NativeFrame { // Its layout is known to bridge.asm.
     std::uint64_t host_rsp;
@@ -269,9 +270,28 @@ extern "C" void native_enter(NativeFrame*);
 extern "C" void native_callout();
 extern "C" void native_return();
 
+// A hardware register that the C reads or writes (decomp/include/sys/hw.h). It does not count as a call: time passes as in
+// the recompiled code. A read may let a field pass, whose handlers use the stack below the C's.
+void hardware(NativeFrame* frame, Callout* call) {
+    auto& context = *frame->context;
+    auto& runtime = *frame->runtime;
+    const auto address = std::uint32_t(call->ints[0]);
+    runtime.countMainCalls(std::exchange(frame->calls, 0));
+    const std::uint64_t saved_sp = context.r[29].low;
+    context.r[29].low = (std::uint32_t(call->guest_rsp) - 128) & ~15u;
+    switch (std::uint32_t(call->target)) {
+        case hw_read32: call->result = runtime.Load32(frame->rdram, &context, address);break;
+        case hw_write32: runtime.Store32(frame->rdram, &context, address, std::uint32_t(call->ints[1]));break;
+        case hw_read64: call->result = runtime.Load64(frame->rdram, &context, address);break;
+        default: runtime.Store64(frame->rdram, &context, address, call->ints[1]);
+    }
+    context.r[29].low = saved_sp;
+}
+
 // The PS2 passes the first eight integers in a0 to t3 and the first eight floats in f12 to f19, the rest in 8-byte
 // slots from sp up; System V passes six and eight, the rest in 8-byte slots above the return address.
 void callOut(NativeFrame* frame, Callout* call) {
+    if (call->target >= hw_read32 && call->target <= hw_write64) return hardware(frame, call);
     auto& context = *frame->context;
     auto& runtime = *frame->runtime;
     const auto target = std::uint32_t(call->target);
