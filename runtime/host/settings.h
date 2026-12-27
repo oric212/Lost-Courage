@@ -25,6 +25,8 @@ struct Settings {
     bool energy_light=false;        // Fights: blasts and beams light what is near them (decomp/src/gfx/look.c, gs/gpu/native/look.cpp).
     bool contact_shadows=false;     // Fights: it is darker where things meet (the same).
     bool rich_colours=false;        // Fights: stronger colours (the same).
+    bool fighter_shading=false;     // Fighters in two clean tones (scene/shaders/scene.frag; the new renderer only).
+    bool fighter_edge_light=false;  // A thin light along their edges (the same).
     bool sixty_fps=false;           // Pictures between the frames of fights and the story's map and scenes (gs/gpu/in_between_frames.h).
     bool new_renderer=false;        // Fights and the story's scenes drawn by the new renderer, at the window's resolution (docs/renderer.md).
     unsigned new_renderer_rate=90; // Its pictures a second in fights and the story; 0: as many as the screen shows.
@@ -57,7 +59,7 @@ struct Settings {
         std::ostringstream out;
         out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
            <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
-           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
+           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nsixty_fps = "<<sixty_fps<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
            <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
            <<"\nnew_renderer = "<<new_renderer<<"\nnew_renderer_rate = "<<new_renderer_rate<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
@@ -105,6 +107,8 @@ struct Settings {
             else if(key=="energy_light")s.energy_light=number(0,1);
             else if(key=="contact_shadows")s.contact_shadows=number(0,1);
             else if(key=="rich_colours")s.rich_colours=number(0,1);
+            else if(key=="fighter_shading")s.fighter_shading=number(0,1);
+            else if(key=="fighter_edge_light")s.fighter_edge_light=number(0,1);
             else if(key=="sixty_fps")s.sixty_fps=number(0,1);
             else if(key=="new_renderer")s.new_renderer=number(0,1);
             else if(key=="new_renderer_rate") {

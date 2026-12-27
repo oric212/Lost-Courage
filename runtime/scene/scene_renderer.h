@@ -28,6 +28,7 @@ public:
     const Vulkan::Image* picture() const {return picture_;}
     std::shared_ptr<HdTexturePack> pack; // HD textures; null: the game's own.
     unsigned smoke=3; // Smoke and dust (BT2_SMOKE): 1 soft where it meets the scene, 2 finer detail; 0 as the game draws it.
+    bool two_tone=false,edge_light=false; // The fighters' shading in two tones, a thin light along their edges (shaders/scene.frag).
     bool smooth=true; // Smooth edges (shaders/smooth.frag).
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: the image of a buffer of the last step drawn, by its index.
@@ -56,7 +57,7 @@ private:
     const Vulkan::Image* picture_=nullptr;
     std::set<std::uint32_t> ways_;
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;
-    struct Texture {Vulkan::ImageHandle image;bool indexed;bool thin=false;};
+    struct Texture {Vulkan::ImageHandle image;bool indexed;bool thin=false;std::array<float,4> tones{};}; // tones: twoTones; none: 0.
     std::unordered_map<std::uint64_t,Texture> pictures_;std::size_t picture_bytes_=0;
     // The pack's picture for each of the step's textures (null: none), and its colours' change to the game's.
     struct Hd {Vulkan::ImageHandle image;bool recoloured=false;TextureColours::Fit fit;};std::vector<Hd> hd_;

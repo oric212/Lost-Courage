@@ -205,7 +205,7 @@ int main(int argc,char** argv) {
         for(const auto& [what,n]:step.missing)std::printf("  left out, its texture is not there: %s (%u)\n",what.c_str(),n);
         if(card) {
             auto& r=*card->renderer;auto& device=*card->device;
-            r.take(step);r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
+            r.take(step);r.two_tone=std::getenv("BT2_FIGHTER_SHADING") && std::getenv("BT2_FIGHTER_SHADING")[0]!='0';r.edge_light=std::getenv("BT2_FIGHTER_EDGE_LIGHT") && std::getenv("BT2_FIGHTER_EDGE_LIGHT")[0]!='0';r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
             if(const char* stop=std::getenv("BT2_SCENE_STOP"))step.draws.resize(std::min(step.draws.size(),std::size_t(std::atoi(stop)))); // Only the first draws.
             // The first drawing is the picture; the last step is then drawn again for its times (each adds to the bloom's trail).
             const char* often=std::getenv("BT2_SCENE_REPEAT");const unsigned repeat=often && flip+1==first+flips?std::max(1u,unsigned(std::atoi(often))):0u;

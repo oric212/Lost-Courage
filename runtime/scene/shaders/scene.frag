@@ -4,6 +4,7 @@
 // (alpha 128 is one). Blending is the card's where it can be; with FEEDBACK this reads what the target holds (`before`).
 #include "scene_state.h"
 layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in the common ones, unused, the smoke's code cost 0.65 ms a picture at 4K.
+layout(constant_id=1) const bool FIGHTER=false; // The fighters' shading and edge light: likewise.
 layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
@@ -13,6 +14,9 @@ layout(location=0) in vec3 st;
 layout(location=1) noperspective in vec4 colour;
 layout(location=2) flat in vec4 limits;
 layout(location=3) flat in vec2 smoke;
+layout(location=4) in vec3 normal;
+layout(location=5) in vec3 to_eye;
+layout(location=6) flat in vec4 light;
 layout(location=0,index=0) out vec4 result;
 layout(location=0,index=1) out vec4 factor;
 
@@ -97,6 +101,30 @@ vec4 smokeTexel() {
     return floor(clamp(vec4(t.rgb*(1.0+detail*0.45),t.a+detail*a*(1.0-a*0.6)*200.0),0.0,255.0));
 }
 
+// The fighters' light is a strip of shades that the game takes from the picture, laid on by one value a corner: hard steps,
+// straight in every triangle, three or four of them. Here the value is worked out for each pixel, and the strip's own colours
+// make two tones with a short soft step between (their places: Renderer, twoTones). Fog, flashes and Kaio-ken are in the
+// colours below it already. In the shader, as the strip's coordinate is made on the graphics card from here on.
+vec3 shade(float x) {
+    if(has(INDEXED))return fetch(vec2(x*s.texture.x,0.0)).rgb;
+    const vec3 t=textureLod(picture,vec2(x,0.0),0.0).rgb*255.0;
+    return has(RECOLOUR)?clamp(t*s.gain.rgb+s.offset.rgb,0.0,255.0):t;
+}
+vec3 twoTone() {
+    const float at=dot(normalize(normal),light.xyz)*0.5+0.5+light.w*0.5;
+    const float soft=max(0.012,fwidth(at)*0.75);
+    const vec3 dark=min((shade(s.region.z)+shade(s.region.w))*0.5*vec3(1.12,1.0,0.9),255.0); // What is taken away: less blue, so the shadow is cooler.
+    return mix(shade(s.region.y),dark,smoothstep(s.region.x-soft,s.region.x+soft,at));
+}
+// A thin light where the surface turns from the eye, in the colour of what it lies on: under fog, a flash or in a dark
+// scene it is as pale, bright or dark as that. Stronger on the side of the light.
+vec3 edgeLight(vec3 c) {
+    const vec3 n=normalize(normal);
+    const float facing=dot(n,normalize(to_eye)),lit=smoothstep(0.35,-0.35,dot(n,light.xyz));
+    const float edge=smoothstep(0.3,0.18,facing)*smoothstep(-0.3,-0.1,facing)*(0.35+0.65*lit);
+    return min(c+(c*0.3+18.0*smoothstep(0.0,24.0,max(c.r,max(c.g,c.b))))*edge,255.0);
+}
+
 float pick(uint which,float source,float target) {return which==0u?source:which==1u?target:0.0;}
 
 void main() {
@@ -134,6 +162,8 @@ void main() {
         if(has(DECAL))c=vec4(t.rgb,has(TCC)?t.a:c.a);
         else if(has(HIGHLIGHT))c=vec4(min(t.rgb*c.rgb/128.0+c.a,255.0),has(TCC)?min(t.a+c.a,255.0):c.a);
         else c=min(vec4(t.rgb*c.rgb/128.0,has(TCC)?t.a*c.a/128.0:c.a),255.0);
+        if(FIGHTER && has(TWO_TONE))c.rgb=twoTone();
+        if(FIGHTER && has(EDGE_LIGHT))c.rgb=edgeLight(c.rgb);
         c=floor(c+0.02); // The chip rounds down at every step: many faint sprites on each other show it.
     }
     bool keep_alpha=false;

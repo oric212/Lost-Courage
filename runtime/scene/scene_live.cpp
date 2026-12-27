@@ -1,5 +1,6 @@
 #include "scene/scene_live.h"
 #include "gs/gpu/gpu_gs_mirror.h"
+#include "host/live_settings.h"
 #include "host/sample_profiler.h"
 #include "host/frame_pacer.h"
 #include "host/usual_moment.h"
@@ -42,10 +43,11 @@ struct Live::State {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
         std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
+        bool two_tone=false,edge_light=false; // Renderer's.
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
+    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
     std::deque<Pictures> pictures;
     std::atomic<bool> undrawable{false},usable{false},forget{false},failed{false};
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
@@ -153,7 +155,7 @@ struct Live::State {
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
         if(w.between && w.shown) {listed.add(ms(list_at-w.field_start));was_read.add(ms(read_at-w.field_start));asked.add(ms(w.pushed-w.field_start));began_at.add(ms(p.first-w.field_start));}
-        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;
+        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
         changed.notify_all();
@@ -217,7 +219,7 @@ struct Live::State {
         }
         if(p.shown && smaller) {p.width=unsigned(p.width*drawing_sizes[smaller])&~1u;p.height=unsigned(p.height*drawing_sizes[smaller])&~1u;++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->pack=std::move(p.pack);renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
+        locked([&]{renderer->pack=std::move(p.pack);renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
         const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
         const bool moving=!p.step.constants_before.empty();
@@ -364,6 +366,7 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     if(!s.in_step)return false;
     s.in_step=false;
     State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();w.between=between;
+    w.two_tone=live_settings::on("BT2_FIGHTER_SHADING");w.edge_light=live_settings::on("BT2_FIGHTER_EDGE_LIGHT"); // Read here, where the menu changes them; a step's pictures share them.
     const bool ours=w.shown;
     s.push(std::move(w));
     return ours;
