@@ -223,12 +223,13 @@ template<class C> bool thin(const C& colours) {return std::none_of(colours.begin
 }
 
 namespace {
-// A fighter's strip of shades as two tones: where on it (0 to 1) they meet, where the lit one is read, and the two places
-// that make the dark one, mostly the first. The game's own strips have a lit part and one to three darker steps, whose places differ by
-// material (skin gets darker early, hair only on its far side). With three the first is hardly seen, and with the light
-// mostly behind the camera or before it the second alone would leave a whole back in one tone: they meet inside the second.
-// The two dark places are one for three steps or fewer, which tells the shader to keep to the game's own value.
-// All 0 for a strip that is no such row of steps (metal), which stays as it is.
+// A fighter's strip of shades as two tones: where on it (0 to 1) they meet, and the middles of its lit band, of its main dark
+// one and of the one between them (else the lit one's), which has a part in the lit tone. Cloth and skin have a lit band and
+// three darker ones, of which the middle one is the shadow that is seen; with the light mostly behind the camera or before
+// it, a border at that band's beginning would leave a whole back in one tone: the tones meet a little inside it.
+// All 0 for a strip that stays as it is: one that is no such row of bands (metal), and one that gets dark on its far half
+// only: hair, and the suit of Goku as a Super Saiyan. Its narrow bands go from yellow over gold to brown, and two of them alone made the
+// hair flat and the suit brown.
 std::array<float,4> twoTones(const Picture& p) {
     if(p.indexed || p.width!=256 || p.colours.size()<p.width)return {};
     std::array<unsigned,5> from{};unsigned steps=1;
@@ -238,11 +239,11 @@ std::array<float,4> twoTones(const Picture& p) {
         if(steps==from.size())return {};
         from[steps++]=x;
     }
-    if(steps<2)return {};
+    if(steps<2 || from[1]>=128)return {};
     const auto middle=[&](unsigned k) {return (float(from[k])+(k+1<steps?float(from[k+1]):256.0f))*0.5f/256.0f;};
-    const unsigned dark=steps>3?2:1,last=steps>3?3:1; // Hair's last step is small and far deeper: its share would make yellow hair orange.
+    const unsigned dark=steps>3?2:1;
     const float meet=steps>3?float(from[2])+0.25f*float(from[3]-from[2]):float(from[1]);
-    return {meet/256.0f,middle(0),middle(dark),middle(last)};
+    return {meet/256.0f,middle(0),middle(dark),middle(dark-1)};
 }
 }
 

@@ -123,13 +123,14 @@ vec3 shade(float x) {
     return has(RECOLOUR)?clamp(t*s.gain.rgb+s.offset.rgb,0.0,255.0):t;
 }
 vec3 twoTone() {
-    // Hair (one dark place): the corners' mean as the game has it. Across a spike they look apart, and a normal made one long
-    // again between them would put most of its face in the dark.
-    const vec3 n=s.region.z==s.region.w?normal:normalize(normal);
-    const float at=dot(n,light.xyz)*0.5+0.5+light.w*0.5;
+    // Between the corners the normal is shorter. Made as long again it gives round borders, but where the corners look apart
+    // it also spreads the dark over light patches of the game's own: half the way keeps both.
+    const float at=dot(mix(normal,normalize(normal),0.5),light.xyz)*0.5+0.5+light.w*0.5;
     const float soft=max(0.012,fwidth(at)*0.75);
-    const vec3 dark=min(mix(shade(s.region.z),shade(s.region.w),0.25)*vec3(1.05,1.0,0.9),255.0); // What is taken away: less blue, so the shadow is cooler. More red, and yellow cloth turns olive.
-    return mix(shade(s.region.y),dark,smoothstep(s.region.x-soft,s.region.x+soft,at));
+    // The dark tone is the game's own shadow, with less blue taken away, so it is cooler. More red, or a share of the darkest
+    // band, makes yellow cloth brown. The lit one has some of the band after it, which gives yellow cloth its gold.
+    const vec3 lit=mix(shade(s.region.y),shade(s.region.w),0.35),dark=shade(s.region.z)*vec3(1.0,1.0,0.9);
+    return mix(lit,dark,smoothstep(s.region.x-soft,s.region.x+soft,at));
 }
 // A thin light where the surface turns from the eye, in the colour of what it lies on: under fog, a flash or in a dark
 // scene it is as pale, bright or dark as that. Stronger on the side of the light.
