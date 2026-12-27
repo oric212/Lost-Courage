@@ -74,7 +74,7 @@ def run(env, frames, every, looks):
         originals, new = [o for o in (shots / f"o{f}.ppm", shots / f"o{f + 1}.ppm") if o.exists()], shots / f"n{f}.ppm"
         if originals and new.exists():
             y = picture(new)
-            found.append(min(((*difference(x, y)[::-1], f, x, y) for x in map(picture, originals)), key=lambda r: r[0]))
+            found.append(min(((*difference(x, y)[::-1], f, x, y) for x in map(picture, originals)), key=lambda r: r[1]))  # The same moment has the smaller mean; by the worst block a fault in one place chose the wrong one.
     found.sort(key=lambda r: -r[0])
     for block, _, f, x, y in found[:2]:
         Image.fromarray(np.hstack([x, y, np.clip(np.abs(x - y) * 4, 0, 255)]).astype(np.uint8)).save(OUT / f"{name}-{f}.png")
