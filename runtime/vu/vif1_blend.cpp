@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <tuple>
@@ -54,6 +55,29 @@ bool takeApart(const std::uint32_t* m,Lens& out) {
     // The depth row must lie along the view, or this is no camera.
     const double l=std::sqrt(dot(z,z));
     return std::abs(std::abs(out.depth[0])-l)<=1e-3*(l+1e-9);
+}
+// How far the camera went from one block to the other, and the cosine of the axis that turned most. False: not cameras.
+bool cameraWay(const std::uint32_t* older,const std::uint32_t* newer,double& way,double& least) {
+    for(const std::size_t half:{std::size_t(0),std::size_t(16)}) {
+        Lens x,y;
+        if(!takeApart(older+half,x) || !takeApart(newer+half,y))continue;
+        way=0;least=1;
+        for(unsigned c=0;c<3;++c) {
+            double u=0,v=0,turn=0;for(unsigned k=0;k<3;++k) {u-=x.r[k][c]*x.move[k];v-=y.r[k][c]*y.move[k];turn+=x.r[c][k]*y.r[c][k];}
+            way+=(u-v)*(u-v);least=std::min(least,turn);
+        }
+        way=std::sqrt(way);return true;
+    }
+    return false;
+}
+// Both camera blocks carry the C's shot (sameShot), not the same one, and the camera did jump: the C counts it up also where
+// it only may. A jump to a place that looks the same way is no turn.
+bool jumped(std::span<const std::uint32_t> older,std::size_t a,std::span<const std::uint32_t> newer,std::size_t b) {
+    if(a+52>older.size() || b+52>newer.size())return false;
+    const std::uint32_t p=older[a+51],q=newer[b+51];
+    if(p==q || (p&0xFFFF8000u)!=0x8000u || (q&0xFFFF8000u)!=0x8000u)return false;
+    double way,least;
+    return !cameraWay(older.data()+a,newer.data()+b,way,least) || way>1 || least<0.998;
 }
 // The camera between two: its place halfway, its axes turned (a turn about one axis at an even speed), its lens blended.
 // The matrices' own blend shrinks the picture by the cosine of half the turn: 4% at 32 degrees. False: not cameras.
@@ -665,6 +689,7 @@ float cameraTurn(const Vif1Pairing& pairing,std::span<const std::uint32_t> older
             if(la>1e-12f && lb>1e-12f && std::isfinite(dot))turn=std::min(turn,dot/std::sqrt(la*lb));
         }
         if(turn<vif1_camera_cut && turn>vif1_swing && sameShot(older,x.start,newer,y.start))turn=1; // A swing.
+        if(jumped(older,x.start,newer,y.start))turn=-1;
         smallest=std::min(smallest,turn);
     }
     return smallest;
@@ -678,5 +703,9 @@ float firstCameraTurn(const Vif1Walk& older,std::span<const std::uint32_t> older
     const auto* x=first(older);const auto* y=first(newer);
     if(!x || !y || !sameCamera(older_words,x->start,newer_words,y->start))return 1;
     Vif1Pairing one{&older.unpacks,&newer.unpacks,{{std::size_t(x-older.unpacks.data()),std::size_t(y-newer.unpacks.data())}}};
-    return cameraTurn(one,older_words,newer_words);
+    const float turn=cameraTurn(one,older_words,newer_words);
+    static const bool log=std::getenv("BT2_CAMERA_LOG")!=nullptr; // Each step, for tools/check/camera_cuts.py.
+    if(double way,least;log && y->start+52<=newer_words.size() && x->start+52<=older_words.size() && cameraWay(older_words.data()+x->start,newer_words.data()+y->start,way,least))
+        std::fprintf(stderr,"Camera %.3f %.5f %d %X %X\n",way,least,int(turn<vif1_camera_cut),older_words[x->start+51]&0x7FFF,newer_words[y->start+51]&0x7FFF);
+    return turn;
 }

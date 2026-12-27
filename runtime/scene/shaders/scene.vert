@@ -64,10 +64,13 @@ void main() {
             const vec2 per=(high.zw-low.zw)/max(high.xy-low.xy,vec2(1e-6));
             if((flags&HD)!=0u) { // The pack's art, as the original draws it: from where its coordinates start, up to the end of the last texel shown.
                 const vec2 one=(flags&TEXELS)!=0u?vec2(1.0):s.texture.xy/v.q;
-                const vec2 last=max(ceil(high.xy-0.001)-1.0-low.xy,vec2(0.0)),p=low.zw*one,q=(low.zw+last*per)*one;
+                const vec2 last=max(min(ceil(high.xy-0.001),high.xy)-1.0-low.xy,vec2(0.0)),p=low.zw*one,q=(low.zw+last*per)*one;
                 const vec2 from=min(p,q),to=floor(max(p,q)+0.001)+1.0;
                 if(all(greaterThanEqual(from,vec2(0.0))) && all(lessThanEqual(to,s.texture.xy))) { // To the middles of the art's own edge texels: what is beyond them belongs to its neighbours on the sheet.
-                    limits=vec4(from+0.5/s.texture.zw,to-0.5/s.texture.zw);st.xy-=per*0.5;return;
+                    // (Of the smaller copy that is read, where the picture has fewer pixels than the art.)
+                    const vec2 level=exp2(ceil(max(log2(max(abs(per*one)*s.texture.zw/s.scale.xy,vec2(1.0)))-0.01,0.0)));
+                    const vec2 half_one=min(0.5*max(level.x,level.y)/s.texture.zw,vec2(0.5));
+                    limits=vec4(from+half_one,to-half_one);st.xy-=per*0.5;return;
                 }
             }
             st.xy+=(edge-vec2(v.x,v.y))*per;
@@ -77,7 +80,11 @@ void main() {
             if(!smoothed && (flags&BUFFER)==0u)st.xy+=(0.5-push.half_texel)*min(abs(per),vec2(1.0))/((flags&TEXELS)!=0u?vec2(1.0):s.texture.xy)*v.q;
             if((flags&BUFFER)!=0u)return;
             const vec2 texels=(flags&TEXELS)!=0u?vec2(1.0):s.texture.xy/v.q;
-            const vec2 first=ceil(low.xy-0.001),last=ceil(high.xy-0.001)-1.0;
+            const vec2 first=ceil(low.xy-0.001);
+            vec2 last=ceil(high.xy-0.001)-1.0;
+            // Between two pixels (the bars shaken by a hit, pictures between two steps) no further than at rest: the frame's
+            // first row, read again past its last, was a line under the bars.
+            for(int i=0;i<2;++i)if(high[i]-1.0>=first[i])last[i]=min(last[i],high[i]-1.0);
             const vec2 p=(low.zw+(first-low.xy)*per)*texels,q=(low.zw+(last-low.xy)*per)*texels;
             for(int i=0;i<2;++i)if(last[i]>=first[i]) {limits[i]=min(p[i],q[i]);limits[i+2]=max(p[i],q[i]);}
         }

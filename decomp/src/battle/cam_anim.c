@@ -171,6 +171,56 @@ void CamAnim_Set(CamAnim *anim) {
     sceVu0UnitMatrix(gCamAnim->parent);
 }
 
+#ifdef BT2_PC
+/* How far the camera goes between two moments of a recording; a turn of 0.1 counts as much as 1 of the way. */
+static f32 CamAnim_GetWay(CamValues *a, CamValues *b) {
+    f32 way = 0.0f;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 turn = b->angle[i] - a->angle[i];
+
+        /* No loop: it would not end with a value too large to change. */
+        turn -= TWO_PI * __builtin_floorf(turn / TWO_PI + 0.5f);
+        way += __builtin_fabsf(b->pos[i] - a->pos[i]) + 10.0f * __builtin_fabsf(turn);
+    }
+    return way;
+}
+
+/*
+ * A recording holds several shots, one after the other. Between two pictures it goes to the next one when the way is far
+ * longer than just before and just after, where it has something there. The pictures in between must not show a camera halfway from one to the other.
+ */
+static void CamAnim_FindCut(f32 from, f32 to) {
+    CamValues values[4];
+    f32 step = to - from;
+    f32 way;
+
+    if (step <= 0.0f) {
+        return;
+    }
+    CamAnim_GetValues(&values[1], from);
+    CamAnim_GetValues(&values[2], to);
+    way = CamAnim_GetWay(&values[1], &values[2]);
+    if (!(way > 1.0f)) {
+        return;
+    }
+    if (from - step >= 0.0f) {
+        CamAnim_GetValues(&values[0], from - step);
+        if (way <= 4.0f * CamAnim_GetWay(&values[0], &values[1])) {
+            return;
+        }
+    }
+    if (to + step <= CamAnim_GetEnd()) {
+        CamAnim_GetValues(&values[3], to + step);
+        if (way <= 4.0f * CamAnim_GetWay(&values[2], &values[3])) {
+            return;
+        }
+    }
+    PC_SETTINGS->shot++;
+}
+#endif
+
 /* Returns 1 if nothing is played. */
 s32 CamAnim_Update(void) {
     if (gCamAnim->isFixed) {
@@ -225,6 +275,35 @@ s32 CamAnim_Update(void) {
         }
         values = &gCamAnim->values;
         CamAnim_GetValues(values, gCamAnim->time);
+#ifdef BT2_PC
+        {
+            static CamAnim *last;
+            static f32 lastTime;
+            static f32 lastPlace[3];
+            static f32 lastWay;
+            static s32 isFirst;
+            f32 way = 0.0f;
+
+            /* The camera goes with a fighter. The game may put it elsewhere a picture after the recording has begun. */
+            for (i = 0; i < 3; i++) {
+                way += __builtin_fabsf(gCamAnim->parent[3][i] - lastPlace[i]);
+                lastPlace[i] = gCamAnim->parent[3][i];
+            }
+            if (last != gCamAnim->anim || gCamAnim->time < lastTime) {
+                way = 0.0f;
+                isFirst = 1;
+            } else {
+                CamAnim_FindCut(lastTime, gCamAnim->time);
+                if (way > (isFirst ? 1.0f : 10.0f) && way > 4.0f * lastWay) {
+                    PC_SETTINGS->shot++;
+                }
+                isFirst = 0;
+            }
+            last = gCamAnim->anim;
+            lastTime = gCamAnim->time;
+            lastWay = way;
+        }
+#endif
         {
             VuPoint start;
 

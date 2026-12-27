@@ -74,6 +74,11 @@ void toGame(std::span<std::uint8_t> memory) {
     const bool look=scene || rate==4 || rate==16 || rate==32; // The new renderer draws them at any size (scene/scene_look.h).
     const std::int32_t looks[]{look && on("BT2_ENERGY_LIGHT"),look && on("BT2_CONTACT_SHADOWS"),look && on("BT2_RICH_COLOURS")};
     std::memcpy(memory.data()+settings+44,looks,sizeof looks);
+    // BT2_DEBUG_ATTACK=<state> (tool runs; decomp/src/battle/debug_attack.c): side 0 attacks by itself, 0xB9 for example; all: each of its large attacks.
+    const char* attack=std::getenv("BT2_DEBUG_ATTACK");
+    if(attack && std::getenv("BT2_PLAYER_SETTINGS"))throw std::runtime_error("BT2_DEBUG_ATTACK is for tool runs, not a player's session");
+    const std::int32_t state=!attack?0:std::string_view(attack)=="all"?-1:std::int32_t(std::stoul(attack,nullptr,0));
+    std::memcpy(memory.data()+settings+60,&state,sizeof state);
 }
 
 void atStart() {

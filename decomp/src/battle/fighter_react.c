@@ -10,6 +10,10 @@
  * picture, choose the state that follows (or -1), end.
  */
 
+#ifdef BT2_PC
+s32 DebugAttack_GetState(Fighter *fighter); /* debug_attack.c */
+#endif
+
 #define PI 3.1415926f
 #define TWO_PI 6.2831853f
 #define QUARTER_PI 0.78539816f
@@ -88,6 +92,12 @@ s32 Fighter_GetForcedState(Fighter *fighter) {
     if (fighter->unk1014) {
         return STATE_NONE;
     }
+#ifdef BT2_PC
+    next = DebugAttack_GetState(fighter);
+    if (next != STATE_NONE) {
+        return next;
+    }
+#endif
     if (Fighter_IsBit(fighter, 7, 0x400)) {
         switch (Fighter_GetTechNum(fighter)) {
             case 2:

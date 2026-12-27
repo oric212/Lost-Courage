@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs many scenes with the new renderer beside the original, and compares their pictures.
 
-    python tools/check/scene_sweep.py fights|story|towns|screens [--part 0/4] [--jobs 5]
+    python tools/check/scene_sweep.py fights|story|towns|screens [--part 0/4] [--jobs 1]
     python tools/check/scene_sweep.py case <VAR=value> ...
 
 The scenes are tools/check/sweep.py's. No window, no sound. Every --every-th picture is taken from both renderers in the
@@ -25,6 +25,7 @@ from PIL import Image
 import sweep
 
 sys.path.insert(0, str(sweep.ROOT / "tools"))
+import quiet
 from player_folders import Folders
 
 ROOT = sweep.ROOT
@@ -92,13 +93,14 @@ def main():
     p.add_argument("what", choices=("story", "towns", "fights", "screens", "case"))
     p.add_argument("set", nargs="*", metavar="VAR=value")
     p.add_argument("--part", default="0/1")
-    p.add_argument("--jobs", type=int, default=5)
+    p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--frames", type=int)
     p.add_argument("--every", type=int, default=150)
     p.add_argument("--looks", action="store_true", help="with the PC's looks: blast lighting, soft shadows, vivid colours, finer smoke, lighter blur; rows go to <what>-looks.tsv")
     p.add_argument("--again", action="store_true")
     p.add_argument("--fresh", action="store_true", help="copy the built program first (always, when there is no copy)")
     a = p.parse_args()
+    quiet.enter()
     for folder in (OUT, ROOT / "build/runs"):
         folder.mkdir(parents=True, exist_ok=True)
     built = ROOT / "build/Release" / PROGRAM.name

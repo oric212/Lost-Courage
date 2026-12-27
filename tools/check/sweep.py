@@ -23,6 +23,8 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import quiet
 SCENES = ROOT / "build/sweep/scenes.json"
 MEMORY = 0x3B4000, 0x1939000  # The game's data, without the stacks.
 
@@ -95,11 +97,12 @@ def main():
     p.add_argument("what", choices=("story", "towns", "fights", "screens", "case"))
     p.add_argument("set", nargs="*", metavar="VAR=value")
     p.add_argument("--part", default="0/1", help="K/N: only every Nth scene from the Kth on")
-    p.add_argument("--jobs", type=int, default=8, help="scenes at the same time, about 0.4 GB each")
+    p.add_argument("--jobs", type=int, default=1, help="scenes at the same time, about 0.4 GB each")
     p.add_argument("--frames", type=int)
     p.add_argument("--again", action="store_true")
     p.add_argument("--keep", action="store_true", help="keep the memory of both runs for compare_memory.py")
     a = p.parse_args()
+    quiet.enter()
     (ROOT / "build/sweep").mkdir(parents=True, exist_ok=True)
     k, n = map(int, a.part.split("/"))
     cases = [(dict(s.split("=", 1) for s in a.set), 6000)] if a.what == "case" else list(globals()[a.what]())[k::n]

@@ -236,6 +236,7 @@ game/story_visit
 game/task_queue
 gfx/bloom
 gfx/look
+battle/debug_attack
 gfx/bubble
 gfx/camera
 gfx/chara_chain

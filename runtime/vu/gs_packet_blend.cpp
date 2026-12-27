@@ -359,6 +359,24 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
                 if(!reproject(view->older,pb.positions[v],old_place[v]))seen[n]=0;
             }
         }
+        // A piece of the HUD follows only itself: what moved more than a few pixels moved whole, with the same part of its
+        // texture. A bar that appeared as another went took its place in between, stretched over the screen (2026-12-27).
+        const auto itself=[&](std::size_t n,std::size_t with) {
+            const auto& unit=pb.units[n];const auto& other=pa.units[with];
+            if(!unit.flat)return true;
+            if(!other.flat)return false;
+            const Position *p=&pa.positions[other.first],*q=&pb.positions[unit.first];
+            bool near=true,whole=unit.placed==other.placed;
+            for(std::size_t v=0;v<unit.count;++v) {
+                near=near && std::abs(q[v].x-p[v].x)<=8*16 && std::abs(q[v].y-p[v].y)<=8*16;
+                whole=whole && std::abs(q[v].x-p[v].x-(q[0].x-p[0].x))<=16 && std::abs(q[v].y-p[v].y-(q[0].y-p[0].y))<=16;
+                if(unit.placed && whole) {
+                    const Place &e=pb.places[unit.first+v],&f=pa.places[other.first+v];
+                    whole=std::abs(e.u-f.u)<=1 && std::abs(e.v-f.v)<=1;
+                }
+            }
+            return near || whole;
+        };
         // The nearest unused candidate to a unit whose vertices are expected at `q0`: the one whose farthest vertex is
         // least far, the first in (x, unit) order among equals, every vertex within `reach`. Its first vertex is within
         // that across; candidates are taken outward from the unit's x, and a side ends where that x alone is farther than
@@ -376,7 +394,7 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
                 if(c.y!=corner0.y && std::abs(std::int64_t(q0->y)-c.y)>(best==SIZE_MAX?reach:best_distance))return;
                 const std::size_t index=c.unit;
                 const auto& candidate=pa.units[index];
-                if(candidate.used || candidate.count!=unit.count)return;
+                if(candidate.used || candidate.count!=unit.count || !itself(n,index))return;
                 if(by_place) {
                     if(!candidate.placed)return;
                     for(std::size_t v=0;v<unit.count;++v) {
@@ -455,7 +473,7 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
                                     const auto &a0=pa.positions[other.first+v],&b0=pb.positions[unit.first+v];
                                     far=std::max<std::int64_t>({far,std::abs(b0.x-a0.x),std::abs(b0.y-a0.y)});
                                 }
-                                if(far<=limit)take(n,o,1);
+                                if(far<=limit && itself(n,o))take(n,o,1);
                             }
                         }
                         ++p;++q;
@@ -520,6 +538,41 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
                 r=e;
             }
         }
+        // Last, what grows or shrinks as it comes or goes: a ki blast flying at the camera is nearly twice as large a step
+        // later, so its corners do not move alike, and each step shows another picture of its sheet. It jumped from step to
+        // step, seen most behind the clear parts of the HUD (the user, 2026-12-27). Of the units left, those of some size
+        // (sparks take each other's), blended, alike but for the texture's address, of the same shape, with as large a part
+        // of the texture, within 2.5 times the size, that still nearly touch: those that change least first.
+        struct Glow {std::size_t unit;double x,y,size;};struct Match {double cost;std::size_t unit,older;};
+        thread_local std::vector<Glow> glows,old_glows;thread_local std::vector<Match> matches;
+        const auto glow=[&](const Parsed& of,std::size_t n,std::vector<Glow>& to) {
+            const auto& unit=of.units[n];
+            if(!unit.placed || !unit.tinted || unit.flat || unit.count<3 || unit.count>8)return;
+            Glow g{n,0,0,0};const Position* p=&of.positions[unit.first];const double count=double(unit.count);
+            for(std::size_t v=0;v<unit.count;++v) {g.x+=p[v].x/count;g.y+=p[v].y/count;}
+            for(std::size_t v=0;v<unit.count;++v)g.size=std::max(g.size,std::hypot(p[v].x-g.x,p[v].y-g.y));
+            if(g.size>=12*16)to.push_back(g);
+        };
+        matches.clear();glows.clear();old_glows.clear();
+        for(std::size_t n=0;n<many;++n)if(partner[n]==SIZE_MAX)glow(pb,n,glows);
+        if(!glows.empty()) {
+            for(std::size_t n=0;n<pa.units.size();++n)if(!pa.units[n].used)glow(pa,n,old_glows);
+            for(const auto& g:glows)for(const auto& o:old_glows) {
+                const auto& unit=pb.units[g.unit];const auto& other=pa.units[o.unit];
+                const double away=std::hypot(g.x-o.x,g.y-o.y);
+                if(other.loose!=unit.loose || other.count!=unit.count || g.size>o.size*2.5 || o.size>g.size*2.5 || away>(g.size+o.size)*0.75 || away>double(limit))continue;
+                bool same=true;
+                const float du=pb.places[unit.first].u-pa.places[other.first].u,dv=pb.places[unit.first].v-pa.places[other.first].v;
+                for(std::size_t v=0;v<unit.count && same;++v) {
+                    const Place &f=pb.places[unit.first+v],&h=pa.places[other.first+v];
+                    const Position &q=pb.positions[unit.first+v],&p=pa.positions[other.first+v];
+                    same=std::abs(f.u-h.u-du)<=1 && std::abs(f.v-h.v-dv)<=1 && std::hypot((q.x-g.x)/g.size-(p.x-o.x)/o.size,(q.y-g.y)/g.size-(p.y-o.y)/o.size)<=0.35;
+                }
+                if(same)matches.push_back({away+std::abs(g.size-o.size),g.unit,o.unit});
+            }
+        }
+        std::sort(matches.begin(),matches.end(),[](const Match& p,const Match& q){return std::tie(p.cost,p.unit,p.older)<std::tie(q.cost,q.unit,q.older);});
+        for(const auto& m:matches)if(partner[m.unit]==SIZE_MAX && !pa.units[m.older].used) {take(m.unit,m.older,2);drifts[m.unit]=0;}
         const auto corner=[&](std::size_t n) {
             if(fixed[n] || !seen[n] || partner[n]==SIZE_MAX)return false;
             for(std::size_t v=0;v<pb.units[n].count;++v) {
@@ -550,6 +603,7 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
     corners.clear();
     for(std::size_t u=0;u<units.size();++u)for(std::size_t n=units[u].first;n<units[u].first+units[u].count;++n) {
         now[n]=read(newer,vertices[n]);owner[n]=u;
+        if(units[u].flat)continue; // The HUD's pieces move each on its own.
         corners.push_back((std::uint64_t(now[n].x)|std::uint64_t(now[n].y)<<16)<<32|n);
     }
     sortCorners(corners,corners_other);
@@ -564,12 +618,11 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
         // screen: one picture without the light, 2026-12-21.)
         const auto& place=now[cornerVertex(corners[r])];
         const bool joins=!(cutAcross(place) && cutDown(place));
-        std::array<std::size_t,2> first{SIZE_MAX,SIZE_MAX}; // The first unit here, in the world and on the screen: the two never join.
+        std::size_t first=SIZE_MAX; // The first unit here.
         while(e<corners.size() && corners[e]>>32==corners[r]>>32) {
             const std::size_t u=owner[cornerVertex(corners[e])];
-            auto& with=first[units[u].flat];
-            if(with==SIZE_MAX)with=u;
-            else if(joins)group[root(u)]=root(with);
+            if(first==SIZE_MAX)first=u;
+            else if(joins)group[root(u)]=root(first);
             ++e;
         }
         if(e-r>1) {
@@ -634,10 +687,14 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
     std::size_t blended=0;
     for(std::size_t u=0;u<units.size();++u) {
         const std::size_t m=root(u);
+        if(units[u].flat)for(std::size_t n=units[u].first;units[u].paired && n<units[u].first+units[u].count;++n) {
+            shift[n]={from[n].x-now[n].x,from[n].y-now[n].y,from[n].z-now[n].z};known[n]=1;
+        }
         const auto tint=[&](std::uint32_t* words) {
             if(units[u].tinted && !units[u].outvoted)for(std::size_t n=units[u].first;n<units[u].first+units[u].count;++n)writeTint(words,tints[n],tint_from[n],t);
         };
-        if(mesh_fixed[m]>=0)if(const auto* view=viewAt((*b)[units[u].block].start)) {
+        if(units[u].flat) {if(!units[u].paired)continue;}
+        else if(mesh_fixed[m]>=0)if(const auto* view=viewAt((*b)[units[u].block].start)) {
             auto* words=out.touch((*b)[units[u].block]);
             for(std::size_t n=units[u].first;n<units[u].first+units[u].count;++n)
                 if(Position p;reproject(view->between,now[n],p)) {holdClipped(now[n],p);write(words,vertices[n],p);}
@@ -645,7 +702,7 @@ std::size_t blendGsPackets(Vif1Overlay& out,std::span<const std::uint32_t> older
             blended+=units[u].count;
             continue;
         }
-        if(!mesh_count[m] || mesh_units[m]<0 || (!placed_mesh[m] && !whole_mesh[m]))continue;
+        if(!units[u].flat && (!mesh_count[m] || mesh_units[m]<0 || (!placed_mesh[m] && !whole_mesh[m])))continue;
         Total mean;std::int64_t own=0;
         for(std::size_t n=units[u].first;n<units[u].first+units[u].count;++n)
             if(known[n]) {mean.x+=shift[n].x;mean.y+=shift[n].y;mean.z+=shift[n].z;++own;}

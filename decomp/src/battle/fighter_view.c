@@ -1188,6 +1188,9 @@ void FighterView_EndFlight(Fighter *fighter) {
     FighterView *view = VIEW(fighter);
 
     if (view->flags & VIEW_FLAG_4) {
+#ifdef BT2_PC
+        PC_SETTINGS->shot++;
+#endif
         Fighter_SetBit(fighter, 14, 0x40, 1);
     }
     if (view->flags & VIEW_FLAG_20) {

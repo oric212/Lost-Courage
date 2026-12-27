@@ -895,7 +895,12 @@ int main(int argc, char** argv) {
                 if (!run_ahead::requested()) throw std::runtime_error("BT2_SCENE needs run-ahead (BT2_RUN_AHEAD=1)");
                 if (const char* list = std::getenv("BT2_SCENE_SNAPSHOT"); list && scene_snapshots.empty()) {
                     std::stringstream entries(list);
-                    for (std::string entry; std::getline(entries, entry, ';');) scene_snapshots[unsigned(std::stoul(entry))] = entry.substr(entry.find(':') + 1);
+                    for (std::string entry; std::getline(entries, entry, ';');) {
+                        const auto path = entry.substr(entry.find(':') + 1); // <flip>:<file>, or <first>-<last>:<folder>.
+                        unsigned from = 0, to = 0;
+                        if (std::sscanf(entry.c_str(), "%u-%u:", &from, &to) == 2) for (char name[16]; from <= to; ++from) {std::snprintf(name, sizeof name, "/%05u.ppm", from);scene_snapshots[from] = path + name;}
+                        else scene_snapshots[unsigned(std::stoul(entry))] = path;
+                    }
                 }
                 const char* rate = std::getenv("BT2_SCENE_RATE");
                 double pictures = 120;

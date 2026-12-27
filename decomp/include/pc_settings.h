@@ -21,6 +21,7 @@ typedef struct {
     s32 hasContactShadows; /* fights: it is darker where things meet */
     s32 hasRichColors; /* fights: stronger colours */
     s32 fightsBegun; /* the game counts the fights whose loading is over here, before their first picture */
+    s32 debugAttack; /* tool runs: the state that side 0 is forced into, -1: several in turn, 0: none (src/battle/debug_attack.c) */
 } PcSettings;
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)
