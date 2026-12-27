@@ -61,6 +61,7 @@ struct Live::State {
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
+    Vulkan::ImageHandle newest; // The last one drawn; under `lock`. None of the others is drawn into again before seven more.
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,forgotten=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
     std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
@@ -87,7 +88,7 @@ struct Live::State {
         draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this,ready=false]() mutable {if(!std::exchange(ready,true))prepare();return drawNext();});});
     }
     ~State() {
-        original.whilePausedAside([&]{renderer.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
+        original.whilePausedAside([&]{renderer.reset();newest.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
     }
     template<class Next> void run(Next next) { // All a thread does stands in here: thrown past it, it would end the game.
         try {while(next()) {}}
@@ -290,6 +291,7 @@ struct Live::State {
             });
             recording.add(ms(Clock::now()-began));
             ++drawn;
+            if(image) {std::lock_guard hold(lock);newest=image;}
             if(p.shown && image) {
                 handing.add(ms(Clock::now()-from));
                 if(Clock::now()>at+period/2)++late;
@@ -373,6 +375,29 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     w.size=s.last_size;w.shown=ours && seen;
     s.push(std::move(w));
     return ours;
+}
+
+DisplayFrame Live::picture() {
+    auto& s=*state_;DisplayFrame frame;
+    // The game's thread has the original's GS thread's command pools: that one stands still meanwhile.
+    s.original.whilePausedAside([&] {
+        Vulkan::ImageHandle image;{std::lock_guard hold(s.lock);image=s.newest;}
+        if(!image)return;
+        auto& device=s.original.device();
+        frame.width=image->get_width();frame.height=image->get_height();
+        Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::CachedHost;info.size=VkDeviceSize(frame.width)*frame.height*4;info.usage=VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        const auto buffer=makeBuffer(device,info);
+        Recording cmd(device);
+        cmd->barrier(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,VK_ACCESS_2_MEMORY_WRITE_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
+        cmd->copy_image_to_buffer(*buffer,*image,0,{0,0,0},{frame.width,frame.height,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+        cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
+        Vulkan::Fence done;cmd.submit(&done);done->wait();
+        const auto* rgba=static_cast<const std::uint32_t*>(device.map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));
+        frame.bgra.resize(std::size_t(frame.width)*frame.height);
+        for(std::size_t k=0;k<frame.bgra.size();++k) {const auto c=rgba[k];frame.bgra[k]=0xFF000000u|((c&0xFF)<<16)|(c&0xFF00)|((c>>16)&0xFF);}
+        device.unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
+    });
+    return frame;
 }
 
 void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}

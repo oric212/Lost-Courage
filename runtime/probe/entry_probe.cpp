@@ -865,6 +865,7 @@ int main(int argc, char** argv) {
             // size without a window (from that flip on another, as a window's changes); BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
             static std::unique_ptr<scene::Live> new_renderer;
             static std::map<unsigned, std::string> scene_snapshots;
+            static bool new_shown = false; // The last picture shown was its.
             // While the new renderer's pictures are shown the original's, which nobody sees, are drawn with one sample a pixel:
             // what follows the fight starts from them. BT2_SCENE_REST=0: as ever (comparisons).
             static bool original_rests = false;
@@ -907,7 +908,10 @@ int main(int argc, char** argv) {
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
                 viewer.setPresenter(&gpu_mirror.windowPresenter());
-                if (player) player->picture_source = [] { return gpu_mirror.readback(); };
+                if (player) player->picture_source = [] {
+                    if (new_renderer && new_shown) try {if (auto picture = new_renderer->picture(); picture.width) return picture;} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
+                    return gpu_mirror.readback();
+                };
             }
             // Early fight frames (with Low input lag; host/list_prediction.h): at the end of the field in which a fight frame's
             // list was sent, the main renderer has drawn the picture the game shows two flips later; it goes out then, a game
@@ -1184,7 +1188,7 @@ int main(int argc, char** argv) {
                             static unsigned unlike = 0; // As in the story: for a step or two the change, which stops everything for a moment, is not worth it.
                             const auto shot = scene_snapshots.find(flip);
                             if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
-                                unlike = 0;
+                                unlike = 0;new_shown = true;
                                 rest_original(true);
                                 if (player) player->shown();
                                 viewer.presentedElsewhere(low_lag::picture_size.first, low_lag::picture_size.second, flip);
@@ -1193,6 +1197,7 @@ int main(int argc, char** argv) {
                             if (new_renderer->undrawable() && ++unlike >= 30) rest_original(false); // The original's own pictures are seen now.
                         }
                         if (!shows) return false;
+                        new_shown = false;
                         const Clock::duration period = pacer->period();
                         // 60 fps: its in-between picture at the usual moment after the field's start (finished up to two fields
                         // after it: the list comes late in the field), its own picture a field later.
@@ -1334,7 +1339,7 @@ int main(int argc, char** argv) {
                     } else new_renderer->leave();
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
-                    ours_before = ours;
+                    ours_before = new_shown = ours;
                     // The change stops everything for 0.1 s: done as a fight's loading ends, not among its first pictures.
                     static std::uint32_t fights = 0;static unsigned begins = 0;
                     if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}
