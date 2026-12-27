@@ -267,7 +267,18 @@ target_precompile_headers(lost-courage PRIVATE
     <algorithm> <array> <bit> <cstdint> <cstdlib> <cstring> <functional> <iostream> <map> <memory>
     <optional> <set> <span> <stdexcept> <string> <unordered_map> <vector> <immintrin.h>)
 
-target_link_libraries(lost-courage PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
+# BT2_RECOMPILED_OBJECTS: the recompiled game's objects of another checkout's build (its bt2-recompiled.dir/Release), linked as
+# they are: a second checkout is built in a minute. Only while runtime/ee's headers are the same in both.
+set(BT2_RECOMPILED_OBJECTS "" CACHE PATH "Built objects of the recompiled game to link in place of compiling them")
+if(BT2_RECOMPILED_OBJECTS)
+    file(GLOB_RECURSE BT2_BUILT_OBJECTS "${BT2_RECOMPILED_OBJECTS}/*.obj" "${BT2_RECOMPILED_OBJECTS}/*.o")
+    target_sources(lost-courage PRIVATE ${BT2_BUILT_OBJECTS})
+    set_source_files_properties(${BT2_BUILT_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED FALSE)
+    set_target_properties(bt2-recompiled PROPERTIES EXCLUDE_FROM_ALL TRUE)
+    target_link_libraries(lost-courage PRIVATE bt2-runtime bt2-gpu)
+else()
+    target_link_libraries(lost-courage PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
+endif()
 if(MSVC)
     target_link_libraries(lost-courage PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
     # A windowed program, so that no command window flashes up with it (host/double_click.h). Linked whole each time: an
