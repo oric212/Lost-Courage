@@ -60,7 +60,7 @@ struct Live::State {
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
-    std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
+    std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
     std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
     Times listed,was_read,asked,began_at,first_shown; // From a step's field on (between pictures alone): its list is there, is read, the original has run it too, the first picture's drawing begins, it is shown.
@@ -147,7 +147,8 @@ struct Live::State {
         ++steps;
         for(const auto& d:p.step.draws)if(d.kind==Draw::Model)if(auto& [n,first]=programs[std::size_t(d.program)];!n++)first=steps;
         const bool good=p.step.unknown.empty() && !p.step.empty();
-        if(!good) {++unusable;for(const auto& [what,n]:p.step.unknown)++unknown[what];}
+        if(!good) {++unusable;for(const auto& [what,times]:p.step.unknown)if(auto& [n,first]=unknown[what];!n++)first=steps;}
+        for(const auto& [what,times]:p.step.missing)if(auto& [n,first]=missing[what];!n++)first=steps;
         usable=good;undrawable=!p.step.unknown.empty();
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
@@ -337,7 +338,8 @@ Live::~Live() {
              <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
-    for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
+    for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
+    for(const auto& [what,n]:s.missing)std::cerr<<"  drawn without its texture, left out: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
 }
 
 void Live::gif(std::span<const std::uint8_t> data,bool from_vif1) {

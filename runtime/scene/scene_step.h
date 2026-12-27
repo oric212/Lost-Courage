@@ -24,7 +24,8 @@ struct State {
     std::uint32_t prim=0; // PRIM's 11 bits, with PRMODE's in place of them where PRMODECONT says so.
     std::uint32_t fog=0;
     std::uint8_t fba=0,colclamp=1,pabe=0;
-    std::int32_t texture=-1; // Step::textures.
+    std::int32_t texture=-1; // Step::textures; no_texture: nothing is drawn with it.
+    static constexpr std::int32_t no_texture=-2;
     bool operator==(const State&) const=default;
     unsigned frameBase() const {return unsigned(frame&0x1FF);}
     unsigned frameWidth() const {return unsigned((frame>>16)&0x3F);}
@@ -98,6 +99,7 @@ struct Step {
     // First seen in this step: the renderer keeps them.
     std::vector<Mesh> meshes;std::vector<Picture> pictures;std::vector<Palette> palettes;std::vector<Lit> lit;
     std::map<std::string,unsigned> unknown; // What the renderer cannot draw yet, by name: with any, the picture is the original renderer's.
+    std::map<std::string,unsigned> missing; // Textures drawn with before the game sent them, by name: nothing is drawn (Reader::texture).
     bool empty() const {return draws.empty();}
 };
 

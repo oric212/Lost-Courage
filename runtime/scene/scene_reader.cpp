@@ -152,6 +152,9 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
     const auto same=[&](const Buffer& b) {return b.base==base && b.width==width && b.format==format;};
     const auto there=page_[base%512];
+    // The screen itself is never kept small: the original's minimap, pasted onto it at 200 of its 256 pixels, went to a
+    // small buffer of the same place, and all that came after it (the fades) with it.
+    if(reduced>0 && there>=0 && width==8 && same(buffers_[std::size_t(there)]) && buffers_[std::size_t(there)].models)reduced=-1;
     std::int32_t found=reduced<0 && there>=0 && same(buffers_[std::size_t(there)])?there:-1;
     for(std::size_t k=0;k<buffers_.size() && found<0;++k)
         if(same(buffers_[k]) && buffers_[k].reduced==(reduced>0))found=std::int32_t(k);
@@ -174,9 +177,12 @@ std::int32_t Reader::texture(State& s) {
     use.width=std::uint16_t(1u<<std::min(unsigned((s.tex0>>26)&15),10u));use.height=std::uint16_t(1u<<std::min(unsigned((s.tex0>>30)&15),10u));
     const auto drawn=page_[(base/32)%512];
     const unsigned zbase=unsigned(regs_[0x4E]&0x1FF)*32;
+    // An effect that starts after the step's updates is drawn once before its textures are sent (battle_scene.c): the place
+    // it had the last time holds a picture made since. The original reads that picture's bytes as indices, chance colours for
+    // one step; here it shows a step later, with its texture. Nothing else reads a buffer so.
+    if(drawn>=0 && (psm==0x13 || psm==0x14)) {++step_.missing[hex(psm)+" at "+hex(base)];return State::no_texture;}
     if(drawn>=0 || (psm&0x30)==0x30) {
         use.buffer=drawn;
-        if(psm==0x13 || psm==0x14)unknown("buffer read as "+hex(psm));
         if(psm==0x1B || psm==0x24 || psm==0x2C) { // Its alpha is an index.
             const auto entries=names_.palette(s.tex0);
             use.palette=XXH3_64bits(entries.data(),sizeof entries);
@@ -251,6 +257,11 @@ bool Reader::ink(const State& s,std::int32_t edges) {
 
 void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
     regs_[r]=value;
+    // A model's palettes are painted (CharaDraw_PaintShade) before anything reads them: the pages of one that had never
+    // been drawn were not known as palettes yet, and it stood black for its first step. The plain ones it mixes lie
+    // right behind, uploaded; so do the bloom's small pictures, but drawn, and read smoothed.
+    if(const auto frame=regs_[0x4C],tex0=regs_[0x06];r<0x0C && (regs_[0]&0x207)==6 && (frame&0x3F3F0000)==0x10000 && (tex0&0x3FFF)==(frame&0x1FF)*32+0x40 && !regs_[0x14] && page_[((frame&0x1FF)+2)%512]<0)
+        for(unsigned k=0;k<2;++k)names_.watchPalettes(unsigned(frame+k)%512);
     const auto painted=names_.painted_sprites;
     names_.reg(r,value);
     if(!in_step_)return;
@@ -275,10 +286,12 @@ void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
         // A palette the names' copy has drawn. What is larger than one also covers a picture (the bloom's clear, where
         // palettes had been).
         const bool small=type==6 && std::abs(queue_[1].x-queue_[0].x)<=64 && std::abs(queue_[1].y-queue_[0].y)<=64;
-        if(names_.painted_sprites!=painted && small) {}
-        else {
+        const bool palette=names_.painted_sprites!=painted && small;
+        if(!palette) {
             if(!runs_.empty())endModel();
             if(state_changed_ || open_state_==~0u) {open_state_=state(prim,false);state_changed_=false;}
+        }
+        if(!palette && step_.states[open_state_].texture!=State::no_texture) {
             const auto s=step_.states[open_state_];
             const auto* use=s.texture>=0?&step_.textures[std::size_t(s.texture)]:nullptr;
             const bool of_buffer=use && use->buffer!=-1,of_depth=use && use->buffer==TextureUse::depth_buffer;
@@ -458,7 +471,7 @@ void Reader::endModel() {
             step_.meshes.push_back(std::move(mesh));
         }
         for(unsigned list=0;list<2;++list) {
-            if(run.state[list]==~0u)continue;
+            if(run.state[list]==~0u || step_.states[run.state[list]].texture==State::no_texture)continue;
             Draw d;d.kind=Draw::Model;d.program=program_;d.list=std::uint8_t(list);d.state=run.state[list];d.buffer=buffer(step_.states[d.state],true);
             d.constants=constants_;d.mesh=key;d.at=model_at_;d.name=name_;
             step_.draws.push_back(d);

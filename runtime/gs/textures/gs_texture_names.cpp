@@ -606,6 +606,13 @@ void GsTextureNames::takeLatePage(unsigned page,const std::uint32_t* words) {
     late_copied_.set(page%512);++generation_;
 }
 
+void GsTextureNames::watchPalettes(unsigned page) {
+    if(clut_pages_[page])return;
+    clut_pages_.set(page);
+    // Drawn by the renderer before it was watched: its blocks keep that until written.
+    if(page_any_drawn_[page] && page_any_drawn_[page]>=page_written_[page]) {++generation_;for(unsigned b=0;b<32;++b)block_drawn_[page*32+b]=generation_;}
+}
+
 void GsTextureNames::loadClut(std::uint64_t tex0) {
     const unsigned psm=unsigned((tex0>>20)&63),cbp=unsigned((tex0>>37)&0x3FFF),cpsm=unsigned((tex0>>51)&15);
     const unsigned csm=unsigned((tex0>>55)&1),csa=unsigned((tex0>>56)&31);
@@ -614,12 +621,7 @@ void GsTextureNames::loadClut(std::uint64_t tex0) {
     ++clut_loads;
     writePending();
     const unsigned first_page=(cbp/32)%512,last_page=((cbp+3)/32)%512;
-    for(const unsigned page:{first_page,last_page}) {
-        if(clut_pages_[page])continue;
-        clut_pages_.set(page);
-        // Drawn by the renderer before it was watched: its blocks keep that until written.
-        if(page_any_drawn_[page] && page_any_drawn_[page]>=page_written_[page]) {++generation_;for(unsigned b=0;b<32;++b)block_drawn_[page*32+b]=generation_;}
-    }
+    watchPalettes(first_page);watchPalettes(last_page);
     // Drawn: a draw since the last upload covered one of the palette's own blocks (16 entries one block, 256 four).
     const unsigned blocks=f->palette==16?1u:4u;
     bool from_drawn=false;

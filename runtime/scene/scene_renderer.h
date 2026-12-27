@@ -35,6 +35,7 @@ public:
 private:
     void findHd(const Step& step);
     void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners);
+    bool fades(const Step& step,const Draw& draw,const std::vector<Quad>& constants) const;
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
     struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0;};
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};

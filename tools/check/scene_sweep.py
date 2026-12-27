@@ -65,14 +65,16 @@ def run(env, frames, every, looks):
         code = subprocess.run([str(PROGRAM), str(ROOT / f"build/runs/{name}.json"), str(DISC)], cwd=ROOT, env=base | {"BT2_GPU_GS": "on", "BT2_FRAME_LIMIT": str(frames)} | env, stdout=f, stderr=subprocess.STDOUT).returncode
     said = log.read_text(encoding="utf8", errors="replace")
     steps = re.search(r"New renderer: (\d+) steps \((\d+) not drawable", said)
-    why = re.findall(r"not drawable: (.*)", said) + re.findall(r"new renderer stopped: (.*)", said)
+    if "everything runs recompiled" in said:
+        sys.exit(f"The game's C was not found: {log}")
+    why = re.findall(r"not drawable: (.*)", said) + re.findall(r"new renderer stopped: (.*)", said) + re.findall(r"drawn without its texture, (left out: .*)", said)
     ways = re.search(r"New ways to draw [^:]*:(.*)", said)
     found = []
     for f in flips:
         originals, new = [o for o in (shots / f"o{f}.ppm", shots / f"o{f + 1}.ppm") if o.exists()], shots / f"n{f}.ppm"
         if originals and new.exists():
             y = picture(new)
-            found.append(min(((*difference(x, y)[::-1], f, x, y) for x in map(picture, originals)), key=lambda r: r[0]))
+            found.append(min(((*difference(x, y)[::-1], f, x, y) for x in map(picture, originals)), key=lambda r: r[1]))  # The same moment has the smaller mean; by the worst block a fault in one place chose the wrong one.
     found.sort(key=lambda r: -r[0])
     for block, _, f, x, y in found[:2]:
         Image.fromarray(np.hstack([x, y, np.clip(np.abs(x - y) * 4, 0, 255)]).astype(np.uint8)).save(OUT / f"{name}-{f}.png")
@@ -100,11 +102,13 @@ def main():
     for folder in (OUT, ROOT / "build/runs"):
         folder.mkdir(parents=True, exist_ok=True)
     built = ROOT / "build/Release" / PROGRAM.name
-    if a.fresh or not PROGRAM.exists():
+    if a.fresh or not PROGRAM.exists() or not (OUT / "game").exists():
         PROGRAM.parent.mkdir(exist_ok=True)
         for f in (built, built.with_suffix(".pdb")):
             if f.exists():
                 shutil.copy2(f, PROGRAM.parent)
+        # Its C lies beside the program's folder (runtime/native/game_block.cpp); without it the recompiled game runs.
+        shutil.copytree(ROOT / "build/game", OUT / "game", dirs_exist_ok=True)
     k, n = map(int, a.part.split("/"))
     cases = [(dict(s.split("=", 1) for s in a.set), 6000)] if a.what == "case" else list(getattr(sweep, a.what)())[k::n]
     table = OUT / f"{a.what}{'-looks' * a.looks}.tsv"
