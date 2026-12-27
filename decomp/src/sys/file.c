@@ -27,7 +27,9 @@ extern s32 gFileQueue[0x186];
 /* Vertical blank callback. */
 s32 File_VblankCallback(s32 cause) {
     ADXM_ExecVint(0);
+#ifndef BT2_PC /* there the runtime ends the interrupt */
     __asm__ volatile("sync.l; ei");
+#endif
     return 0;
 }
 

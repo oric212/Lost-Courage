@@ -2,6 +2,7 @@
 #include "game/save_data.h"
 #include "screen/film.h"
 #include "sys/file.h"
+#include "sys/hw.h"
 #include "sys/lib.h"
 #include "sys/mwply.h"
 #include "sys/pad.h"
@@ -13,12 +14,12 @@
 #define FADE_STEP 8
 
 /* Registers of the display circuits. */
-#define GS_DISPFB1 ((volatile u64 *)0x12000070)
-#define GS_DISPLAY1 ((volatile u64 *)0x12000080)
-#define GS_DISPFB2 ((volatile u64 *)0x12000090)
-#define GS_DISPLAY2 ((volatile u64 *)0x120000A0)
-#define GS_BGCOLOR ((volatile u64 *)0x120000D0)
-#define GS_CSR ((volatile u64 *)0x12001000)
+#define GS_DISPFB1 0x12000070
+#define GS_DISPLAY1 0x12000080
+#define GS_DISPFB2 0x12000090
+#define GS_DISPLAY2 0x120000A0
+#define GS_BGCOLOR 0x120000D0
+#define GS_CSR 0x12001000
 
 /* Sony's double buffer: two display settings, two drawing settings with their clearing. */
 typedef struct {
@@ -155,7 +156,7 @@ void Film_Play(const char *name) {
 
         func_002B7BD8();
         Pad_Update();
-        field = (*GS_CSR >> 13) & 1;
+        field = (HW_READ64(GS_CSR) >> 13) & 1;
         if (field == 0) {
             mwPlyGetCurFrm(ply, &frm);
             if (frm.bufadr != NULL) {
@@ -165,11 +166,11 @@ void Film_Play(const char *name) {
         }
         y = gSaveData->screenY * 2 + 50;
         x = gSaveData->screenX * 4 + 636;
-        *GS_DISPFB2 = 0x1000;
-        *GS_DISPLAY2 = (u64)x | ((u64)y << 12) | 0x1BF9FF02000000;
-        *GS_DISPFB1 = 0x1000;
-        *GS_DISPLAY1 = (u64)x | ((u64)(y + 1) << 12) | 0x1BF9FF02000000;
-        *GS_BGCOLOR = 0;
+        HW_WRITE64(GS_DISPFB2, 0x1000);
+        HW_WRITE64(GS_DISPLAY2, (u64)x | ((u64)y << 12) | 0x1BF9FF02000000);
+        HW_WRITE64(GS_DISPFB1, 0x1000);
+        HW_WRITE64(GS_DISPLAY1, (u64)x | ((u64)(y + 1) << 12) | 0x1BF9FF02000000);
+        HW_WRITE64(GS_BGCOLOR, 0);
         if (field == 0) {
             s32 alpha = fade > FADE_FULL ? FADE_FULL : fade;
 
