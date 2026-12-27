@@ -280,8 +280,10 @@ inline MenuScreen displayTab(MenuHost& host,Settings& s,std::function<void()> ch
     screen.entries.push_back(toggle("FPS counter",s.show_frame_rate,changed,"Pictures per second in the corner."));
     return screen;
 }
+// The size the new renderer draws the running game at, or would when it is off; set by the program that runs the game.
+inline std::function<std::pair<unsigned,unsigned>()> drawn_size;
 // `pack`: the texture pack's folder name, empty when there is none; not given, the entry does not say.
-// `shown`: the size of the game's picture in the window, which the new renderer draws at.
+// `shown`: the size the new renderer draws at.
 inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<std::pair<unsigned,unsigned>()> shown,std::function<std::optional<std::string>()> pack={}) {
     MenuScreen screen;
     // One row for how sharp the game is: the original renderer's samples, then the new renderer (docs/renderer.md). 32x only by
@@ -289,7 +291,9 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     MenuEntry resolution;resolution.label="Resolution";
     resolution.value=[&s,shown] {
         if(!s.new_renderer)return superSamplingName(s.super_sampling);
-        const auto [width,height]=shown();return std::to_string(width)+" x "+std::to_string(height);
+        const auto [width,height]=shown();
+        // From 32 pixels for one of the game's 512 x 448 on, as many as the original's 32x has samples (a 4K screen: 36).
+        return (std::uint64_t(width)*height>=32u*512u*448u?"32x, ":"")+std::to_string(width)+" x "+std::to_string(height);
     };
     resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the window's, round.
         if(s.new_renderer) {s.new_renderer=false;s.super_sampling=direction<0?16:1;}
@@ -368,7 +372,7 @@ inline MenuScreen settingsTabs(MenuHost& host,Settings& s,std::string title,std:
                                std::function<std::optional<std::string>()> pack={},unsigned tab=0,std::vector<MenuEntry> game={}) {
     MenuScreen screen;
     switch(tab) {
-    case 0:screen=graphicsTab(s,changed,[&host]{return host.window().shownSize(640,448);},pack);break;
+    case 0:screen=graphicsTab(s,changed,[&host]{return drawn_size?drawn_size():host.window().shownSize(640,448);},pack);break;
     case 1:screen=displayTab(host,s,changed);break;
     case 2:screen=controlsTab(host,s,changed);break;
     case 3:screen=soundTab(s,changed);break;

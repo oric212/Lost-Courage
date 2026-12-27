@@ -921,6 +921,9 @@ int main(int argc, char** argv) {
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
                 viewer.setPresenter(&gpu_mirror.windowPresenter());
+                menu_screens::drawn_size = [] {
+                    return new_renderer ? new_renderer->drawnSize() : viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
+                };
                 if (player) player->picture_source = [] {
                     if (new_renderer && new_shown) try {if (auto picture = new_renderer->picture(); picture.width) return picture;} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
                     return gpu_mirror.readback();

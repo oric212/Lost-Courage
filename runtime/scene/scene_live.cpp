@@ -73,7 +73,7 @@ struct Live::State {
     Clock::time_point list_at{},read_at{};
     struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;Clock::duration since_field{};};std::deque<Mark> marks;
     static constexpr std::size_t most_waiting=3;std::deque<Vulkan::Fence> waiting; // Pictures the card has not drawn yet.
-    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0,smaller=0;std::uint64_t fewer=0,lowered=0,at_lower=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
+    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0;std::atomic<unsigned> smaller{0};std::uint64_t fewer=0,lowered=0,at_lower=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
     // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
     UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
     // From a step's field until the card has drawn its first picture, which is begun as soon as the step is read: one wait for
@@ -184,6 +184,10 @@ struct Live::State {
     // than it can draw, it falls behind without end (pictures 0.9 s late at 6400x3600, 2026-12-27). Fewer at once, more only
     // when they have fitted well for a second.
     static constexpr std::array<double,4> drawing_sizes{1.0,0.9,0.8,0.7}; // Of the window's.
+    std::pair<unsigned,unsigned> drawnAt(std::pair<unsigned,unsigned> window) const {
+        const unsigned at=smaller;if(!at)return window;
+        return {std::max(unsigned(window.first*drawing_sizes[at])&~1u,2u),std::max(unsigned(window.second*drawing_sizes[at])&~1u,2u)};
+    }
     unsigned fitting(double step,unsigned most) {
         if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
         auto sorted=costs;std::nth_element(sorted.begin(),sorted.begin()+sorted.size()/2,sorted.end());
@@ -216,7 +220,7 @@ struct Live::State {
             if(stop || failed)return false;
             p=std::move(pictures.front());pictures.pop_front();
         }
-        if(p.shown && smaller) {p.width=std::max(unsigned(p.width*drawing_sizes[smaller])&~1u,2u);p.height=std::max(unsigned(p.height*drawing_sizes[smaller])&~1u,2u);++at_lower;}
+        if(p.shown && smaller) {std::tie(p.width,p.height)=drawnAt({p.width,p.height});++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
         locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
@@ -405,6 +409,8 @@ DisplayFrame Live::picture() {
 void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}
 
 bool Live::undrawable() const {return state_->undrawable || state_->failed;}
+
+std::pair<unsigned,unsigned> Live::drawnSize() const {return state_->drawnAt(state_->size());}
 
 void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {
     State::Work w{State::Work::Pack};w.pack=std::move(pack);state_->push(std::move(w));

@@ -135,10 +135,10 @@ vec3 lit(View v, vec3 at)
 		// Which way a surface faces is not asked: from single pixels of these few large triangles it comes out in blocks.
 		// But what the light is behind of shows its other side: it gets less.
 		float before = dot(to_light, -normalize(at)) / max(away, 0.001);
-		sum += c.rgb * (4.4 * c.w * fade * (0.7 + 0.3 * before));
+		sum += c.rgb * (3.0 * c.w * fade * (0.7 + 0.3 * before));
 	}
 	// Many at once grow together slowly, and none turns a surface into its own colour altogether.
-	return 0.65 * (1.0 - exp(-sum / 0.65));
+	return 0.45 * (1.0 - exp(-sum / 0.45));
 }
 
 const float shadow_reach = 7.0; // How near things must be to darken each other, in the world.
@@ -225,9 +225,11 @@ vec3 richer(vec3 c)
 	float l = luma(c), h = highest(c), s = h > 0.0 ? (h - lowest(c)) / h : 0.0;
 	// Skin and the other warm tones: red the most, green between it and blue.
 	float warm = smoothstep(0.02, 0.2, c.r - c.b) * step(c.g, c.r) * step(c.b, c.g);
-	float more = 0.42 * (1.0 - 0.6 * s) * (1.0 - 0.6 * warm);
-	// A little more contrast, about a middle grey, with both ends where they were.
-	float bent = l + 0.17 * l * (1.0 - l) * (2.0 * l - 0.84) * 2.0;
+	float more = 0.5 * (1.0 - 0.6 * s) * (1.0 - 0.6 * warm);
+	// Deep colours, not bright ones (the user, 2026-12-27: as in Raging Blast): the dark half gets darker, and the bright half
+	// a little too, which leaves its colours room. Both ends stay where they were.
+	float bend = 0.34 * l * (1.0 - l) * (2.0 * l - 0.84);
+	float bent = l + (bend > 0.0 ? -0.4 * bend : bend);
 	vec3 away = (c - l) * (1.0 + more);
 	// Dark places a trace cooler.
 	away += vec3(-0.012, -0.002, 0.016) * (1.0 - smoothstep(0.0, 0.45, l)) * smoothstep(0.0, 0.08, l);
