@@ -229,7 +229,7 @@ void main() {
         }
         // scene_renderer.cpp's factors: what the source is multiplied with here, the target's in `factor`.
         if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0 || soft?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
-        else if(C==1u) {out_colour*=255.0/128.0;over=1.0;}                        // Cs * Ad: the card multiplies with it.
+        else if(C==1u) {out_colour*=255.0/128.0;if((s.mode.z>>16)!=0u)out_colour=max(out_colour-1.0,0.0);over=1.0;} // Cs * Ad: the card multiplies with it, and with 1 at most: the rest is drawn by itself.
         else if(A==1u) {out_colour*=f;over=min(f,1.0);}                           // (Cd - Cs) * C
         else {out_colour=floor(c.rgb*f+0.01)/255.0;over=D==1u?1.0:0.0;}                                  // Cs * C, added or taken away
     }

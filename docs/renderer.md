@@ -37,6 +37,8 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 - **Menus,** at the game's own 60 a second, nothing in between (the user, 2026-12-27). A step that draws nothing (a film, a black screen) is shown by the original, which rests at one sample meanwhile.
 - **HD textures and text, blast lighting, soft shadows, vivid colours, finer smoke** as the original has them.
 - **Smoke is shaded once for each 2 x 2 pixels** where the card can (`BT2_SCENE_COARSE=0`: every pixel), its edges and depth by pixel. A scene with thick smoke went from 6.5 to 5.0 ms at 4K, the pictures alike.
+- **A pixel that fails the alpha test may still draw its colour, without depth** (leaves of a breaking tree): such models are drawn twice, the passing pixels first.
+- **The console stops a light at 1 only after it was multiplied,** the card before: what goes above 1 is added in a second draw (Cell's armour).
 - **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display.
 - **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur: Light" weakens it.
 - **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after ten roomy seconds; only then are some left out, evenly.
@@ -100,7 +102,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 | 2. Stage and fighters at 4K, any number of pictures a step | done: about 1 ms of processor and 5 to 7 ms of graphics card a picture |
 | 3. Shadows, outline, blur, bloom | done |
 | 4. Shown in the running game, evenly | done in a window. Not measured: full screen |
-| 5. Every stage, fighter and effect | nothing undrawable in 8 long fights and 16 story parts; not every fighter and effect was seen |
+| 5. Every stage, fighter and effect | the sweep of 365 scenes (menus, towns, 65 fights, 200 story parts) ran without a crash; in four an effect is left out for one step, its texture not there yet. Not every fighter and effect was looked at |
 | 6. Split screen, scenes, HD textures, looks, smooth edges | done |
 | 7. A setting in the menu | built, off at first. *Done when* the user has played with it |
 

@@ -382,9 +382,9 @@ void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw
     };
     target_of(light_colours_,LookData::most_lights,1);target_of(closed_,game_width,game_height);target_of(most_,game_width,game_height);target_of(away_,game_width,game_height,VK_FORMAT_R32G32_SFLOAT);
     const auto& numbers=upload(cmd,look_buffer_,&data,sizeof data);
-    const Vulkan::ImageView* parts=&blank_->get_view(); // The depth buffer's top byte (gfx/outline.c), a buffer of its own here.
+    const Vulkan::ImageView* parts=&blank_->get_view(); // The depth buffer's top byte (gfx/outline.c), a buffer of its own here; the radar is drawn at the same place, narrower.
     const auto depth_base=unsigned(step.states[draw.state].zbuf&0x1FF);
-    for(std::size_t b=0;b<step.buffers.size();++b)if(step.buffers[b].base==depth_base && !step.buffers[b].reduced && step.buffers[b].format==0 && targets_[b].image) {parts=&targets_[b].image->get_view();break;}
+    for(std::size_t b=0;b<step.buffers.size();++b)if(step.buffers[b].base==depth_base && step.buffers[b].width==step.buffers[std::size_t(draw.buffer)].width && !step.buffers[b].reduced && step.buffers[b].format==0 && targets_[b].image) {parts=&targets_[b].image->get_view();break;}
     cmd.copy_image(*before_,*to.image,{0,0,0},{0,0,0},{width_,height_,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});settle(cmd);
     const auto pass=[&](unsigned number,const Vulkan::Image& image,bool keep) {
         Vulkan::RenderPassInfo info;info.color_attachments[0]=&image.get_view();info.num_color_attachments=1;info.store_attachments=1;
@@ -650,6 +650,25 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         o.mode[0]=flags;
         data.push_back(o);
     }
+    // A model of which some pixels fail their alpha test and are then drawn without their depth: the leaves of a tree that
+    // broke, whose gaps else hide the dust behind them. Drawn twice: what passes, then the rest with the test turned round.
+    // And light times the target's alpha (what shines on Cell's armour), which the card takes up to 1 where the game's goes
+    // to 2: what is above it first, without its alpha, then the light as it is.
+    std::vector<std::uint32_t> halves(step.draws.size());std::unordered_map<std::uint32_t,std::uint32_t> halved; // The first of two states, 0: none.
+    for(std::size_t n=0;n<step.draws.size();++n) {
+        const auto& d=step.draws[n];const auto& s=step.states[d.state];
+        const unsigned compare=unsigned((s.test>>1)&7),fail=unsigned((s.test>>12)&3);
+        const bool bright=d.kind==Draw::Model && s.blended() && ((s.alpha>>4)&3)==1 && !(data[of_draw[n]].mode[0]&feedback);
+        if(!bright && (d.kind!=Draw::Model || !(s.test&1) || (fail!=1 && fail!=3) || compare<4 || compare>6 || ((s.zbuf>>32)&1) || !targets_[std::size_t(d.buffer)].screen || (data[of_draw[n]].mode[0]&feedback) || fades(step,d,step_constants)))continue;
+        const auto [found,fresh]=halved.emplace(of_draw[n],std::uint32_t(data.size()));
+        halves[n]=found->second;
+        if(!fresh)continue;
+        auto o=data[of_draw[n]];
+        if(bright) {const auto whole=o;o.mode[2]|=1u<<16;data.push_back(o);data.push_back(whole);continue;}
+        const std::uint32_t reference=o.mode[1]&0xFF00u;
+        o.mode[1]=reference|compare;data.push_back(o);
+        o.mode[1]=reference|(compare==4?7u:compare==5?2u:3u);data.push_back(o); // Equal, at least, above: not equal, below, at most.
+    }
     const auto& constants=upload(cmd,constants_buffer_,step_constants.data(),step_constants.size()*16);
     const auto& states=upload(cmd,states_buffer_,data.data(),data.size()*sizeof(StateData));
     const auto& vertices=upload(cmd,vertices_buffer_,corners.data(),corners.size()*sizeof(Vertex));
@@ -792,8 +811,12 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         if(!way.tests)way.compare=1;
         way.smoke=(flags&(smoke_soft|smoke_detail))!=0;way.fighter=(flags&(two_tones|edge_lit))!=0;
         if(!way.dated)way.one=0;
-        setWay(cmd,way);ways_.insert(way.number());
-        Push push{of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
+        for(unsigned half=0;half<(halves[n]?2u:1u);++half) {
+        const bool above=halves[n] && data[halves[n]].mode[2]>>16; // Light above 1, not an alpha test.
+        if(half && !above) {way.writes=0;if(((s.test>>12)&3)==3)way.mask&=7;}
+        Way now=way;if(above && !half) {now.mask&=7;now.writes=0;now.sets=0;}
+        setWay(cmd,now);ways_.insert(now.number());
+        Push push{halves[n]?halves[n]+half:of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
         if(mesh) {
             push.first=mesh->quad;
             if(block!=mesh->block) {cmd.set_storage_buffer(0,2,*blocks_[mesh->block].vertices);block=mesh->block;}
@@ -803,6 +826,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             if(const auto [first,count]=cuts[n];count) {push.first=first;push.program=0;cmd.push_constants(&push,0,sizeof push);cmd.draw(count,1,first);}
         } else {cmd.push_constants(&push,0,sizeof push);cmd.draw(d.count,1,d.first);}
         ++counts.draws;
+        }
         if(to.screen && (step.buffers[std::size_t(d.buffer)].models || !with_models))picture_=to.image.get();
     }
     close();

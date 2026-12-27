@@ -52,7 +52,8 @@ bool lookOf(std::span<const Vertex> sprites,LookData& data,LookPush& push) {
             auto& view=data.views[push.view_count++];
             std::copy(a,a+4,view.lens);
             view.depth[0]=b[0];view.depth[1]=b[1];view.depth[2]=1e9f;
-            view.area[0]=std::int32_t(last.rgba&1023u);view.area[1]=std::int32_t(last.rgba>>10&1023u);
+            const auto area=std::uint32_t(b[3]);
+            view.area[0]=std::int32_t(area&1023u);view.area[1]=std::int32_t(area>>10&1023u);
             view.area[2]=view.area[3]=std::int32_t(push.light_count);
             push.parts=std::uint32_t(b[2]);
         } else {
