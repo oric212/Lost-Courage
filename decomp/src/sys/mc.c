@@ -386,6 +386,12 @@ s32 Mc_Write(s32 port, void *data, s32 size, McSave *save) {
         if (gMcPort[port].result < 0) {
             if (gMcPort[port].result == MC_DENIED) {
                 gMcPort[port].result = 0;
+#ifdef BT2_PC
+                if (save->icon[0] == NULL) { /* saving by itself: the save is written without one */
+                    gMcStep = 20;
+                    return 1;
+                }
+#endif
                 gMcStep++;
             }
             return 0;
@@ -408,6 +414,12 @@ s32 Mc_Write(s32 port, void *data, s32 size, McSave *save) {
         return 0;
     case 13:
         MC_WAIT();
+#ifdef BT2_PC
+        if (save->icon[0] == NULL) { /* another icon stays */
+            gMcStep = 18;
+            return 0;
+        }
+#endif
         if (save->iconSize[0] != gMcPort[port].result) {
             gMcStep++;
             return 0;
@@ -592,6 +604,11 @@ s32 Mc_CheckFiles(s32 port, McSave *save) {
         return 0;
     case 3:
         MC_WAIT();
+#ifdef BT2_PC
+        /* The data is the save. The icon files are for the PS2's browser: Mc_RestoreIcon makes missing ones. */
+        gMcStep = 12;
+        return 1;
+#endif
         gMcStep++;
         return 0;
     case 4:
@@ -797,6 +814,26 @@ s32 Mc_Checksum(u32 *data, s32 size, s32 set) {
 /* Clusters of 1 KB that a file fills. */
 #define MC_CLUSTERS(bytes) (((bytes) + 1023) / 1024)
 
+#ifdef BT2_PC
+#define NEEDED_OVER 24
+
+/* MC_WAIT_OPEN for an icon file: a save may lack it, and all its clusters then count as missing. */
+#define MC_WAIT_ICON(clusters, next)                               \
+    if (sceMcSync(1, NULL, &gMcPort[port].result) != 1) {          \
+        return 0;                                                  \
+    }                                                              \
+    if (gMcPort[port].result == MC_DENIED) {                       \
+        gMcPort[port].result = 0;                                  \
+        gMcPort[port].size += (clusters);                          \
+        gMcStep = (next);                                          \
+        return gMcStep == NEEDED_OVER;                             \
+    }                                                              \
+    if (gMcPort[port].result < 0) {                                \
+        return 0;                                                  \
+    }                                                              \
+    gMcPort[port].fd = gMcPort[port].result;
+#endif
+
 /* How many clusters are missing for a save, less what its files fill already: `size` of the port. */
 s32 Mc_GetNeeded(s32 port, McSave *save) {
     MC_BEGIN(MC_OP_NEEDED);
@@ -842,7 +879,11 @@ s32 Mc_GetNeeded(s32 port, McSave *save) {
         gMcStep++;
         return 0;
     case 9:
+#ifdef BT2_PC
+        MC_WAIT_ICON(1, 16)
+#else
         MC_WAIT_OPEN();
+#endif
         gMcStep++;
         return 0;
     case 10:
@@ -875,7 +916,11 @@ s32 Mc_GetNeeded(s32 port, McSave *save) {
         gMcStep++;
         return 0;
     case 17:
+#ifdef BT2_PC
+        MC_WAIT_ICON(54, NEEDED_OVER)
+#else
         MC_WAIT_OPEN();
+#endif
         gMcStep++;
         return 0;
     case 18:
@@ -946,10 +991,37 @@ void Mc_SetOnCard(void) {
     gGameWork->flags |= GAME_FLAG_ON_CARD;
 }
 
+/* Only a card that says so has none: what cannot be read is not written over without a question. */
 s32 Mc_HasSave(McSave *save) {
+    s32 has = 1;
     s32 i;
 
-    MC_FINISH(Mc_CheckFiles(0, save));
+    Mc_ResetStep();
+    gMcPort[0].result = 0;
+    for (i = 0; !Mc_CheckFiles(0, save); i++) {
+        if (gMcPort[0].result < 0 || i > QUIET_STEPS) {
+            has = gMcPort[0].result != MC_DENIED;
+            break;
+        }
+    }
+    Mc_ResetStep();
+    return has;
+}
+
+s32 Mc_RestoreIcon(McSave *save) {
+    s32 i;
+
+    if (!Mc_HasSave(save)) {
+        return 0;
+    }
+    MC_FINISH(Mc_GetInfo(0));
+    MC_FINISH(Mc_GetNeeded(0, save));
+    if (gMcPort[0].size > 0) {
+        if (save->icon[0] == NULL || gMcPort[0].free < gMcPort[0].size) {
+            return 0;
+        }
+        MC_FINISH(Mc_CreateSave(0, save));
+    }
     return 1;
 }
 
@@ -961,10 +1033,7 @@ s32 Mc_SaveQuietly(McSave *save) {
         return 0;
     }
     if (Mc_HasSave(save)) {
-        MC_FINISH(Mc_GetNeeded(0, save));
-        if (gMcPort[0].size > 0) {
-            return 0;
-        }
+        Mc_RestoreIcon(save); /* saved also without it */
     } else {
         if (save->icon[0] == NULL) {
             return 0;

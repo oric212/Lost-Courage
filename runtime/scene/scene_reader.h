@@ -14,12 +14,13 @@ namespace scene {
 
 class Reader {
 public:
+    Reader() {names_.count_drawn=false;} // Only the original's names keep the naming log.
     // GS data that does not come with a list (loads, on the other paths): registers and memory are followed.
     void gif(std::span<const std::uint8_t> data);
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
     void start(std::span<const std::uint32_t> gs_memory,const std::array<std::uint64_t,0x64>& registers,const Vif1& vif);
     void follow(const Vif1& vif);                      // The vector unit as the next list finds it.
-    void begin();                                      // A new step.
+    void begin(unsigned forget=0);                     // A new step; `forget`: what Renderer::take asked for (Step::fresh).
     // One transfer to VIF1 of the step. `before`: the same list with what moves where the step before had it (blendVif1 at
     // 0); the step then has both.
     void list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before={});
@@ -31,7 +32,7 @@ public:
     unsigned hidden_view=0;
     bool match_lit=false; // With an HD texture pack: Step::lit is filled.
     GsTextureNames& names() {return names_;}
-    void forget() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // The renderer has let go of what it kept.
+    void sendAgain() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // What the renderer has comes once more; also inside a step.
 private:
     std::uint64_t shownScissor(std::uint64_t scissor) const;
     void reg(unsigned r,std::uint64_t value) {reg(r,value,value);}
@@ -74,6 +75,7 @@ private:
     std::array<Quad,most_constants> model_constants_{},model_constants_before_{}; // The unit's first values as the model's program started.
     std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
     std::vector<Buffer> buffers_; // Kept from step to step: a step reads the one before.
+    std::vector<unsigned> buffer_step_;unsigned steps_=0,buffers_made_=0; // By buffer: the last step that drew into it.
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
     std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_,lit_;
 };

@@ -77,9 +77,7 @@ void toGame(std::span<std::uint8_t> memory) {
 
 void atStart() {
     if(const char* path=std::getenv("BT2_PLAYER_SETTINGS")) {
-        const auto settings=Settings::load(path);
-        if(!settings)throw std::runtime_error(std::string("No settings file at ")+path);
-        write(*settings);
+        write(Settings::load(path));
     }
     variable_refresh=on("BT2_VARIABLE_REFRESH");
 }

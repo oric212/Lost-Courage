@@ -1,5 +1,7 @@
 #include "host/save_files.h"
 #include "host/local_time.h"
+#include "host/utf8.h"
+#include "services/whole_file.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -108,8 +110,8 @@ private:
             } else if(kind==2) {
                 static constexpr unsigned order[]{16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
                 const unsigned nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4;
-                std::vector<unsigned> small(19,0);for(unsigned i=0;i<nc;++i)small[order[i]]=bits(3);
-                const auto c=codes(small);std::vector<unsigned> l;
+                std::vector<unsigned> short_codes(19,0);for(unsigned i=0;i<nc;++i)short_codes[order[i]]=bits(3);
+                const auto c=codes(short_codes);std::vector<unsigned> l;
                 while(l.size()<nl+nd) {
                     const unsigned s=symbol(c);
                     if(s<16) {l.push_back(s);continue;}
@@ -268,11 +270,15 @@ Bytes load(const fs::path& file) {
     if(data.size()!=size)bad("The file cannot be read.");
     return data;
 }
-void store(const fs::path& file,View data) {
-    std::ofstream out(file,std::ios::binary|std::ios::trunc);
-    out.write(reinterpret_cast<const char*>(data.data()),std::streamsize(data.size()));out.close();
-    if(!out)bad("The file cannot be written.");
+void store(const fs::path& file,View data) {if(const auto wrong=whole_file::write(file,data);!wrong.empty())bad(wrong);}
+// What lies in a save's folder on this computer that is not the save's: this program's own files, and any whose name a card
+// cannot have (a copy the player made, say).
+bool notOfSave(const fs::path& path) {
+    const auto name=utf8(path.filename());
+    return name=="entries.txt" || path.extension()==whole_file::fresh || path.extension()==whole_file::backup || name.size()>31
+        || !std::all_of(name.begin(),name.end(),[](unsigned char c){return c>=0x20 && c<0x7F;});
 }
+constexpr const char* aside=".bt2-old"; // The save that an import is replacing.
 std::string hex(const Stamp& s) {std::string t;char b[3];for(const auto x:s) {std::snprintf(b,sizeof b,"%02x",x);t+=b;}return t;}
 std::string line(const std::string& name,std::uint16_t mode,const Stamp& created,const Stamp& modified) {
     char m[5];std::snprintf(m,sizeof m,"%04x",unsigned(mode));return name+" "+m+" "+hex(created)+" "+hex(modified)+"\n";
@@ -298,15 +304,15 @@ Save readBytes(View data) {
 Save read(const fs::path& file) {return readBytes(load(file));}
 
 namespace {
-Save fromCardAsItIs(const fs::path& card) {
-    const auto folder=card/game_folder;std::error_code error;
+Save fromFolder(const fs::path& folder) {
+    whole_file::finish();
+    std::error_code error;
     if(!fs::is_directory(folder,error))bad("There is no save on the memory card yet.");
     Save save;save.folder=game_folder;save.mode=0x8427;
     for(const auto& e:fs::directory_iterator(folder)) {
-        const auto name=e.path().filename();
-        if(name=="entries.txt" || name.extension()==".bt2-new")continue;
+        if(notOfSave(e.path()))continue;
         if(!e.is_regular_file())bad("The save on the memory card holds a folder, which a save cannot.");
-        File f;f.name=name.string();f.mode=0x8497;f.data=load(e.path());save.files.push_back(std::move(f));
+        File f;f.name=utf8(e.path().filename());f.mode=0x8497;f.data=load(e.path());save.files.push_back(std::move(f));
     }
     // Modes and times; the card's order too, which entries.txt keeps.
     std::vector<std::string> order;std::ifstream in(folder/"entries.txt");
@@ -327,7 +333,7 @@ Save fromCardAsItIs(const fs::path& card) {
     return save;
 }
 }
-Save fromCard(const fs::path& card) {auto save=fromCardAsItIs(card);check(save);return save;}
+Save fromCard(const fs::path& card) {auto save=fromFolder(card/game_folder);check(save);return save;}
 
 std::vector<std::uint8_t> toPsu(const Save& save) {
     Bytes out;
@@ -348,9 +354,23 @@ std::vector<std::uint8_t> toPsu(const Save& save) {
     return out;
 }
 
+std::string recover(const fs::path& card,const fs::path& backups) {
+    const auto target=card/game_folder,old=card/(std::string(game_folder)+aside);
+    whole_file::finish();
+    std::error_code error;
+    fs::remove_all(card/(std::string(game_folder)+whole_file::fresh),error);
+    if(!fs::is_directory(old,error))return {};
+    if(!fs::exists(target,error)) {fs::rename(old,target);return "The save is back in its place: an import had been cut short.";}
+    // Both are there: the import was over but for this, or a game was begun since. The older one may be the only copy.
+    fs::create_directories(backups);
+    const auto file=freshName(backups," before import.psu");
+    store(file,toPsu(fromFolder(old)));fs::remove_all(old,error);
+    return "A save that an import had moved aside is now in "+utf8(file)+".";
+}
+
 fs::path importTo(const fs::path& card,const Save& save,const fs::path& backups) {
-    check(save);
-    const auto target=card/save.folder,fresh=card/(save.folder+".bt2-new");
+    check(save);recover(card,backups);
+    const auto target=card/save.folder,fresh=card/(save.folder+whole_file::fresh);
     fs::remove_all(fresh);fs::create_directories(fresh);
     fs::path backup;
     try {
@@ -360,11 +380,16 @@ fs::path importTo(const fs::path& card,const Save& save,const fs::path& backups)
         if(fs::exists(target)) {
             fs::create_directories(backups);
             const auto file=freshName(backups," before import.psu");
-            store(file,toPsu(fromCardAsItIs(card)));backup=file;
-            const auto old=card/(save.folder+".bt2-old");
-            fs::remove_all(old);fs::rename(target,old);
+            store(file,toPsu(fromFolder(target)));backup=file;
+            const auto old=card/(save.folder+aside);
+            fs::rename(target,old);
             try {fs::rename(fresh,target);} catch(...) {fs::rename(old,target);throw;}
-            std::error_code error;fs::remove_all(old,error);
+            std::error_code error;
+            std::vector<fs::path> others; // What the backup does not have stays, but for our own.
+            for(fs::directory_iterator it(old,error),end;!error && it!=end;it.increment(error))
+                if(notOfSave(it->path()) && it->path().filename()!="entries.txt" && it->path().extension()!=whole_file::fresh)others.push_back(it->path());
+            for(const auto& other:others)fs::rename(other,target/other.filename(),error);
+            fs::remove_all(old,error);
         } else fs::rename(fresh,target);
     } catch(...) {std::error_code error;fs::remove_all(fresh,error);throw;}
     return backup;
@@ -381,7 +406,7 @@ std::vector<fs::path> find(const std::vector<fs::path>& folders,std::size_t most
     for(const auto& folder:folders) {
         std::error_code error;
         for(fs::directory_iterator it(folder,error),end;!error && it!=end;it.increment(error)) {
-            auto kind=it->path().extension().string();
+            auto kind=utf8(it->path().extension());
             std::transform(kind.begin(),kind.end(),kind.begin(),[](unsigned char c){return char(std::tolower(c));});
             std::error_code one;
             if((kind==".ps2" || kind==".cbs" || kind==".psu") && it->is_regular_file(one))found.emplace_back(it->last_write_time(one),it->path());

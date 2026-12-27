@@ -46,10 +46,17 @@ void Reader::follow(const Vif1& vif) {
     data_=data_before_=vif.vu.data;cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
 }
 
-void Reader::begin() {
+void Reader::begin(unsigned forget) {
+    // A buffer of which no page is left, and not drawn into for ten seconds, is gone.
+    if(++steps_%64==0)for(std::size_t k=0;k<buffers_.size();++k)
+        if(buffers_[k].number && steps_-buffer_step_[k]>300 && std::find(page_.begin(),page_.end(),std::int32_t(k))==page_.end())buffers_[k]={~0u};
+    if(forget&Step::Models)meshes_.clear();
+    if(forget&Step::Pictures)pictures_.clear();
+    if(forget&Step::Palettes) {palettes_.clear();lit_.clear();}
     // Room for as much as the step before had: grown bit by bit, its arrays were copied several times.
     const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8;
     step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    step_.fresh=forget;
 }
 
 namespace {
@@ -158,7 +165,13 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     std::int32_t found=reduced<0 && there>=0 && same(buffers_[std::size_t(there)])?there:-1;
     for(std::size_t k=0;k<buffers_.size() && found<0;++k)
         if(same(buffers_[k]) && buffers_[k].reduced==(reduced>0))found=std::int32_t(k);
-    if(found<0) {found=std::int32_t(buffers_.size());buffers_.push_back({base,width,format,reduced>0});}
+    if(found<0) {
+        const auto free=std::find_if(buffers_.begin(),buffers_.end(),[](const Buffer& b) {return !b.number;});
+        found=std::int32_t(free-buffers_.begin());
+        if(free==buffers_.end()) {buffers_.emplace_back();buffer_step_.push_back(0);}
+        buffers_[std::size_t(found)]={base,width,format,reduced>0,0,false,++buffers_made_};
+    }
+    buffer_step_[std::size_t(found)]=steps_;
     // The clear just before a small picture's first sprite is that picture's.
     if(reduced>0 && there>=0 && there!=found && same(buffers_[std::size_t(there)]))
         for(auto d=step_.draws.rbegin();d!=step_.draws.rend() && d->buffer==there && d->kind==Draw::Triangles && step_.states[d->state].texture<0;++d)d->buffer=found;

@@ -26,6 +26,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <utility>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -38,6 +39,7 @@ struct Online {
     std::array<PadInput,2> ports{};
     PlayerSession* player=nullptr;FramePacer* pacer=nullptr;ViewerWindow* window=nullptr; // The window: a player's run, not a test without one.
     unsigned fields=0;
+    std::string ended_held; // The session ended while Windows held the game's thread (ViewerWindow::while_held): why.
     std::uint64_t fight_frames=0;unsigned fight_seen=0;bool fighting=false; // The fight frames at the last check, the field a fight last ran.
     ~Online() {
         if(session)
@@ -57,12 +59,14 @@ void setSwitch(const char* name,const char* value) {
 // The program ends now: its window goes at once, and what still stops it after five seconds (the graphics device's end can
 // wait forever) is cut off, so that no window and no program stay behind.
 void endSurely() {
+    if(online.upnp)online.upnp->close(); // At once: what still ends may take its time.
     if(!online.window)return;
 #ifdef _WIN32
     online.window->setVisible(false);
 #endif
     std::thread([] {
         std::this_thread::sleep_for(std::chrono::seconds(5));
+        UpnpPort::closeAll(std::chrono::seconds(5)); // Still asking the router.
         std::fputs("Online battle: the program did not end by itself\n",stderr);std::fflush(stderr);
 #ifdef _WIN32
         TerminateProcess(GetCurrentProcess(),PlayerSession::online_ended_exit_code);
@@ -78,17 +82,21 @@ void endSurely() {
 // player left); then the reason was a line in the corner for two seconds.
 [[noreturn]] void endForPlayer(const std::string& reason) {
     std::cerr<<"Online battle ended: "<<reason<<std::endl;
+    if(online.upnp)online.upnp->close(); // The screen that says why stays for ten seconds.
     if(!online.window)std::exit(PlayerSession::online_ended_exit_code);
     switch(online.session->ending()) {
     case Lockstep::Ending::Left: online.player->endOnline("The other player left the battle","They ended it or closed their game.");
-    case Lockstep::Ending::Silent: online.player->endOnline("The connection to the other player was lost","Nothing came through for 5 seconds: a network failed, or their game stopped.");
+    case Lockstep::Ending::Silent: online.player->endOnline("The connection to the other player was lost",online.session->fieldsPlayed()>online.session->delay()?
+        "Nothing came through for 5 seconds: a network failed, or their game stopped.":"Their game did not start: it stopped, or a network failed.");
     case Lockstep::Ending::Apart: online.player->endOnline("The two games no longer matched","A fault of the game, not of a player. Start a new battle.");
     default: online.player->endOnline("The online battle stopped",reason);
     }
 }
+// Nothing may be thrown through a window's loop: what ended the session there is thrown at the next step.
+void throwHeld() {if(!online.ended_held.empty())throw std::runtime_error(std::exchange(online.ended_held,{}));}
 // Runs a session step; in a player's game the session's end ends the game (endForPlayer), in a tool run it is thrown.
 template<class Step> auto sessionStep(Step step) {
-    try {return step();}
+    try {throwHeld();return step();}
     catch(const std::runtime_error& error) {
         if(!online.player || !std::string_view(error.what()).starts_with("Online session: "))throw;
         endForPlayer(error.what());
@@ -288,9 +296,17 @@ void startOnlineSession(EeRuntime& runtime,ViewerWindow* window,HostInput* input
             char text[96];std::snprintf(text,sizeof text,"Waiting for the other player... %.0f s   (Esc: menu)",seconds);
             online.player->onlineStatus(text,true);
         } else window->pump();
+        throwHeld();
         if(window->closed())std::exit(0);
         if(seconds>=0.25)online.player->menuWhileWaiting();
     };
+#ifdef _WIN32
+    if(player && window)window->while_held=[] {
+        try {if(online.session && online.ended_held.empty())online.session->keepAlive();}
+        catch(const std::runtime_error& error) {online.ended_held=error.what();}
+        return online.ended_held.empty();
+    };
+#endif
     online.player=player;online.pacer=pacer;online.window=player?window:nullptr;
     if(player)player->online_keep_alive=[]{sessionStep([]{online.session->keepAlive();});};
     // STUN in a player's game (its codes need the internet address), or with BT2_NET_STUN=1 in a tool run.

@@ -149,10 +149,21 @@ Answer ask(const Router& router,const std::string& action,const std::string& arg
 
 UpnpPort::UpnpPort(std::uint16_t port):port_(port),thread_([this]{run();}) {}
 
-UpnpPort::~UpnpPort() {
+UpnpPort::~UpnpPort() {close();thread_.join();}
+void UpnpPort::close() {
     {std::lock_guard guard(lock_);stop_=true;}
     stop_signal_.notify_all();
-    thread_.join();
+}
+void UpnpPort::closeAll(std::chrono::milliseconds patience) {
+    all_close_=true;
+    for(const auto until=std::chrono::steady_clock::now()+patience;open_ && std::chrono::steady_clock::now()<until;)
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+}
+bool UpnpPort::waitForEnd(std::chrono::seconds limit) {
+    const auto until=std::chrono::steady_clock::now()+limit;
+    std::unique_lock guard(lock_);
+    while(!stop_ && !all_close_ && std::chrono::steady_clock::now()<until)stop_signal_.wait_for(guard,std::chrono::milliseconds(200)); // closeAll does not signal.
+    return stop_ || all_close_;
 }
 
 UpnpPort::State UpnpPort::state() const {std::lock_guard guard(lock_);return state_;}
@@ -179,12 +190,22 @@ void UpnpPort::run() {
     const auto stopped=[this] {std::lock_guard guard(lock_);return stop_;};
     const std::string port=std::to_string(port_),named="<NewRemoteHost></NewRemoteHost><NewExternalPort>"+port+"</NewExternalPort><NewProtocol>UDP</NewProtocol>";
     std::optional<Router> router;
+    ++open_;
     const std::string local=localAddress();
+    // Asked for an hour and again every half: the port of a program that was ended closes by itself. Some routers only know
+    // ports without an end (error 725).
+    unsigned seconds=3600;
+    const auto open=[&] {
+        const auto request=[&]{return ask(*router,"AddPortMapping",named+"<NewInternalPort>"+port+"</NewInternalPort><NewInternalClient>"+local
+            +"</NewInternalClient><NewEnabled>1</NewEnabled><NewPortMappingDescription>Lost Courage online battle</NewPortMappingDescription><NewLeaseDuration>"+std::to_string(seconds)+"</NewLeaseDuration>");};
+        auto answer=request();
+        if(answer.code!=200 && seconds && element(answer.body,"errorCode")=="725") {seconds=0;answer=request();}
+        return answer;
+    };
     if(local.empty())fail("no network address");
     else if(!(router=findRouter(local,stopped)))fail("no answer from the router");
     else {
-        const auto added=ask(*router,"AddPortMapping",named+"<NewInternalPort>"+port+"</NewInternalPort><NewInternalClient>"+local
-            +"</NewInternalClient><NewEnabled>1</NewEnabled><NewPortMappingDescription>Lost Courage online battle</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration>");
+        const auto added=open();
         if(added.code!=200) {
             const auto error=element(added.body,"errorCode");
             fail(error=="718"?"the router refused: another PC uses the port":"the router refused"+(error.empty()?"":" (UPnP error "+error+")"));
@@ -195,9 +216,9 @@ void UpnpPort::run() {
             std::lock_guard guard(lock_);state_=State::Opened;external_=external;
         }
     }
-    {
-        std::unique_lock guard(lock_);
-        stop_signal_.wait(guard,[this]{return stop_;});
+    if(router) {
+        while(!waitForEnd(std::chrono::minutes(30)))if(seconds)open();
+        ask(*router,"DeletePortMapping",named);
     }
-    if(router)ask(*router,"DeletePortMapping",named);
+    --open_;
 }

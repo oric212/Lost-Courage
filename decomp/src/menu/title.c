@@ -450,6 +450,11 @@ void Title_Control(s32 *ret) {
             gTitle->idle = 0;
             *ret = 0;
             if (gTitle->cursor == ENTRY_GO_ON) {
+#ifdef BT2_PC
+                if (gGameWork->flags & GAME_FLAG_ON_CARD) {
+                    Mc_RestoreIcon(&gTitle->save); /* a PS2 finds no save without them */
+                }
+#endif
                 gTitle->flags |= TITLE_DONE;
                 gTitle->flags |= TITLE_LEAVE;
                 gTitle->time = 15;
@@ -949,6 +954,9 @@ void Title_StepCard(void) {
                 *(SaveFile *)gSaveData = gTitle->data;
                 ScreenOption_Apply();
                 GameWork_Reset();
+#ifdef BT2_PC
+                Mc_RestoreIcon(&gTitle->save);
+#endif
                 SET_ERROR(TITLE_READ_OVER);
             }
         }
