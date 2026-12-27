@@ -202,6 +202,7 @@ int main(int argc,char** argv) {
                     flip,ms,step.draws.size(),models,step.states.size(),step.textures.size(),step.buffers.size(),step.vertices.size(),step.constants.size(),step.meshes.size(),step.pictures.size(),step.palettes.size());
         for(const auto& b:step.buffers)std::printf("  buffer %x width %u format %x rows %u%s%s\n",b.base,b.width,b.format,b.rows,b.reduced?" reduced":"",b.models?" models":"");
         for(const auto& [what,n]:step.unknown)std::printf("  unknown: %s (%u)\n",what.c_str(),n);
+        for(const auto& [what,n]:step.missing)std::printf("  left out, its texture is not there: %s (%u)\n",what.c_str(),n);
         if(card) {
             auto& r=*card->renderer;auto& device=*card->device;
             r.take(step);r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';

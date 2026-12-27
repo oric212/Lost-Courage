@@ -99,6 +99,7 @@ public:
     // always the same, and this names as exactly as a read that waits (measured: the same share of draws).
     std::vector<unsigned> drawnPalettePages() const;
     void takeDrawnPage(unsigned page,const std::uint32_t* words); // The page's 2048 words.
+    void watchPalettes(unsigned page); // As a CLUT load from it does: for who knows before the first one.
     // A palette drawn and then overwritten in the same frame (Frieza's dome: a relit palette for one pass, the sheen's
     // uploaded over it for the next): the end-of-frame copy shows the upload. On such an upload into a page the game drew
     // over, before the upload reaches the renderer, on_late_upload asks for a copy of the page as drawn; the renderer
