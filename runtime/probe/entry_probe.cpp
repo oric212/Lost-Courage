@@ -1276,14 +1276,15 @@ int main(int argc, char** argv) {
                         sixty_fps::direct = false;
                     }
                     const bool scene = live_settings::on("BT2_SCENE");
-                    if (new_renderer && (!scene || changed(4, 6))) { // Made again below; the original goes on where it is.
+                    // Made again below; the original goes on where it is. Also for another pack: the old one's loader lives as long
+                    // as its last user, and the new one's would run beside it under the same thread index (HdTexturePack).
+                    if (new_renderer && (!scene || changed(1, 3) || changed(4, 6))) {
                         runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
                         new_renderer.reset();rest_original(false);
                     }
                     if (changed(1, 3)) {
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
-                        if (new_renderer) new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                     }
                     if (changed(0, 1)) {
                         super_sampling = player->settings.super_sampling;original_rests = false;
