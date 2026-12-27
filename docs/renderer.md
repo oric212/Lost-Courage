@@ -92,5 +92,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 ## Open
 
 - **A fight begins** with one longer still, about 0.2 s, before its first picture: the original is set to rest there.
-- **Energy light** was not compared with the original during a blast.
-- **The heaviest story fights** get an even 90 pictures a second at 4K, not 120.
+- **Blast lighting** was compared with the original in one blast only.
+- **The opening film** is shown 30 times a second, with the original alone 60, and begins with a pause of 0.14 s in place of 0.04.
+- **The encyclopedia's models** have darker outlines than the original's at 4K.
+- **Not looked at:** full screen, buying in the shop, saving and loading, a tournament's tables, the menu screens that did not start by themselves (12, 26, 34, 64).
