@@ -57,7 +57,7 @@ private:
     void findHd(const Step& step);
     bool isEffect(const Step& step,const Draw& draw) const;
     bool enlargeEffects(const Step& step);
-    void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners);
+    void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners,bool veiled);
     bool fades(const Step& step,const Draw& draw,const std::vector<Quad>& constants) const;
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
     struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0,number=0;};
@@ -73,6 +73,7 @@ private:
     unsigned width_=0,height_=0;
     std::vector<Target> targets_,former_; // former_: from before the last resize, until each is drawn into again.
     Vulkan::ImageHandle depth_,before_,behind_,blank_,grain_,light_colours_,closed_,most_,away_; // The last four: look()'s.
+    Vulkan::ImageHandle veil_; // How much of the scene shows through its smoke, for look().
     Vulkan::BufferHandle look_buffer_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.
     std::vector<Quad> constants_;std::vector<Vertex> corners_,all_;

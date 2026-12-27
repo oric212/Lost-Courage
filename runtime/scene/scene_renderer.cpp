@@ -15,6 +15,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 
 namespace scene {
 namespace {
@@ -78,7 +79,7 @@ Blend blendOf(const State& s) {
 // ever (Renderer::prepare).
 struct Way {
     unsigned screen=0,tests=0,writes=0,compare=1,mask=0,dated=0,sets=0,one=0;
-    unsigned blend=0; // 0: off (the shader's), 1: the source, 2: + target * factor, 3: source * its alpha +, 4: target * factor - source, 5: both.
+    unsigned blend=0; // 0: off (the shader's), 1: the source, 2: + target * factor, 3: source * its alpha +, 4: target * factor - source, 5: both, 6: target * factor (the veil: Renderer::veil_).
     unsigned smoke=0,fighter=0; // The shaders' SMOKE and FIGHTER.
     std::uint32_t number() const {return screen|tests<<1|writes<<2|compare<<3|mask<<5|dated<<9|sets<<10|one<<11|blend<<12|smoke<<15|fighter<<16;}
     static Way of(std::uint32_t n) {return {n&1,n>>1&1,n>>2&1,n>>3&3,n>>5&15,n>>9&1,n>>10&1,n>>11&1,n>>12&7,n>>15&1,n>>16&1};}
@@ -91,7 +92,7 @@ constexpr std::uint32_t known_ways[]={
 void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
     cmd.set_specialization_constant_mask(3);cmd.set_specialization_constant(0,w.smoke);cmd.set_specialization_constant(1,w.fighter);
     static const bool coarse=!std::getenv("BT2_SCENE_COARSE") || std::getenv("BT2_SCENE_COARSE")[0]!='0';
-    cmd.set_coarse_shading(w.smoke && coarse); // Smoke is soft: one shading for four pixels, its edges and depth still by pixel. BT2_SCENE_COARSE=0: every pixel.
+    cmd.set_coarse_shading((w.smoke || w.blend==6) && coarse); // Smoke is soft: one shading for four pixels, its edges and depth still by pixel. BT2_SCENE_COARSE=0: every pixel.
     cmd.set_depth_test(w.tests,w.writes);
     cmd.set_depth_compare(w.compare==0?VK_COMPARE_OP_NEVER:w.compare==1?VK_COMPARE_OP_ALWAYS:w.compare==2?VK_COMPARE_OP_GREATER_OR_EQUAL:VK_COMPARE_OP_GREATER);
     cmd.set_color_write_mask(w.mask);
@@ -102,8 +103,8 @@ void setWay(Vulkan::CommandBuffer& cmd,const Way& w) {
     }
     cmd.set_blend_enable(w.blend!=0);
     if(w.blend) {
-        cmd.set_blend_factors(w.blend==3 || w.blend==5?VK_BLEND_FACTOR_DST_ALPHA:VK_BLEND_FACTOR_ONE,VK_BLEND_FACTOR_ONE,w.blend>1?VK_BLEND_FACTOR_SRC1_COLOR:VK_BLEND_FACTOR_ZERO,VK_BLEND_FACTOR_SRC1_ALPHA);
-        cmd.set_blend_op(w.blend>=4?VK_BLEND_OP_REVERSE_SUBTRACT:VK_BLEND_OP_ADD,VK_BLEND_OP_ADD);
+        cmd.set_blend_factors(w.blend==6?VK_BLEND_FACTOR_ZERO:w.blend==3 || w.blend==5?VK_BLEND_FACTOR_DST_ALPHA:VK_BLEND_FACTOR_ONE,VK_BLEND_FACTOR_ONE,w.blend>1?VK_BLEND_FACTOR_SRC1_COLOR:VK_BLEND_FACTOR_ZERO,VK_BLEND_FACTOR_SRC1_ALPHA);
+        cmd.set_blend_op(w.blend==4 || w.blend==5?VK_BLEND_OP_REVERSE_SUBTRACT:VK_BLEND_OP_ADD,VK_BLEND_OP_ADD);
     }
 }
 }
@@ -173,7 +174,7 @@ Renderer::Renderer(Vulkan::Device& device):device_(device) {
         Vulkan::ResourceLayout v,f;
         v.push_constant_size=f.push_constant_size=sizeof(LookPush);f.output_mask=1;f.spec_constant_mask=1;
         f.sets[0].storage_buffer_mask=1;f.sets[0].meta[0].array_size=1;
-        for(unsigned b=0;b<6;++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
+        for(unsigned b=0;b<7;++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
         look_=device.request_program(device.request_shader(cover_vert_spv,sizeof cover_vert_spv,&v),device.request_shader(scene_look_frag_spv,sizeof scene_look_frag_spv,&f));
     }
     const std::uint32_t none=0;const Vulkan::ImageInitialData data{&none,0,0};
@@ -369,8 +370,8 @@ void Renderer::findHd(const Step& step) {
     }
 }
 
-void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners) {
-    LookData data;LookPush push;
+void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners,bool veiled) {
+    LookData data;LookPush push;push.veiled=veiled;
     const auto& to=targets_[std::size_t(draw.buffer)];
     if(!to.screen || !lookOf({corners.data()+draw.first,draw.count},data,push))return;
     push.scale[0]=to.sx;push.scale[1]=to.sy;
@@ -396,6 +397,7 @@ void Renderer::look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw
         const auto nearest=Vulkan::StockSampler::NearestClamp;
         cmd.set_texture(1,0,before_->get_view(),nearest);cmd.set_texture(1,1,depth_->get_view(),nearest);cmd.set_texture(1,2,*parts,nearest);
         cmd.set_texture(1,3,number?light_colours_->get_view():blank_->get_view(),nearest);cmd.set_texture(1,4,number==1?away_->get_view():number==2 || number==3?closed_->get_view():blank_->get_view(),nearest);cmd.set_texture(1,5,number==2?most_->get_view():blank_->get_view(),nearest);
+        cmd.set_texture(1,6,number==2 && veiled?veil_->get_view():blank_->get_view(),nearest);
         cmd.draw(3);cmd.end_render_pass();cmd.set_specialization_constant_mask(0);settle(cmd);
     };
     pass(0,*light_colours_,false);
@@ -412,7 +414,7 @@ void Renderer::resize(unsigned width,unsigned height) {
     depth_=makeImage(device_,info);
     info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
-    before_=makeImage(device_,info);behind_.reset();
+    before_=makeImage(device_,info);behind_.reset();veil_.reset();
 }
 
 Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index) {
@@ -557,6 +559,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
 
     // Each draw's state for the shaders, once for each state, buffer and way to blend.
     std::vector<StateData> data;std::vector<std::uint32_t> of_draw(step.draws.size());
+    std::unordered_set<std::uint32_t> puffs; // Those of smoke and dust.
     std::unordered_map<std::uint64_t,std::uint32_t> known;
     for(std::size_t n=0;n<step.draws.size();++n) {
         const auto& d=step.draws[n];const auto& s=step.states[d.state];
@@ -623,8 +626,9 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             o.more[1]=std::uint32_t((s.texa&0x80FF)|(((s.texa>>32)&0xFF)<<16));
             if(psm==0x02 || psm==0x0A)flags|=short_texture; else if(psm==0x01)flags|=texture24;
             // (Tested against the depth, unlike the display's boxes, which are small textures too.)
-            if(smoke && d.kind==Draw::Triangles && t.buffer==-1 && t.width<=64 && t.height<=64 && to.screen && s.blended() && (s.alpha&0xFF)==0x44 && ((s.test>>16)&1) && ((s.test>>17)&3)>=2 && ((s.zbuf>>32)&1) && !(flags&feedback))
-                flags|=(smoke&1?smoke_soft:0u)|(smoke&2?smoke_detail:0u);
+            if(d.kind==Draw::Triangles && t.buffer==-1 && t.width<=64 && t.height<=64 && to.screen && s.blended() && (s.alpha&0xFF)==0x44 && ((s.test>>16)&1) && ((s.test>>17)&3)>=2 && ((s.zbuf>>32)&1) && !(flags&feedback)) {
+                flags|=(smoke&1?smoke_soft:0u)|(smoke&2?smoke_detail:0u);puffs.insert(std::uint32_t(data.size()));
+            }
             if(t.buffer>=0) {
                 const auto& from=targets_[std::size_t(t.buffer)];
                 flags|=of_buffer;
@@ -726,7 +730,47 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         if(n && n-1==last_model)smoothEdges(step.draws[n-1].buffer);
         const auto& d=step.draws[n];const auto& s=step.states[d.state];const auto& o=data[of_draw[n]];
         const auto& to=targets_[std::size_t(d.buffer)];const std::uint32_t flags=o.mode[0];
-        if(d.kind==Draw::Look) {close();look(cmd,step,d,corners);continue;}
+        if(d.kind==Draw::Look) {
+            close();
+            // How much of the scene still shows through the smoke drawn so far: the look knows places by their depth, which
+            // is that of what the smoke hides. The puffs again, without their finer detail, onto a picture that is 1.
+            bool veiled=false;
+            for(std::size_t p=0;p<n;++p) {
+                const auto& puff=step.draws[p];
+                if(puff.buffer!=d.buffer || !to.screen || !puffs.contains(of_draw[p]))continue;
+                const auto& ps=step.states[puff.state];const auto& use=step.textures[std::size_t(ps.texture)];const auto& po=data[of_draw[p]];
+                if(!veiled) {
+                    veiled=true;
+                    if(!veil_) {
+                        auto info=Vulkan::ImageCreateInfo::render_target(width_,height_,VK_FORMAT_R8G8B8A8_UNORM);
+                        info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
+                        veil_=makeImage(device_,info);
+                    }
+                    Vulkan::RenderPassInfo info;info.color_attachments[0]=&veil_->get_view();info.num_color_attachments=1;info.clear_attachments=info.store_attachments=1;
+                    for(auto& one:info.clear_color[0].float32)one=1.0f;
+                    info.depth_stencil=&depth_->get_view();info.op_flags=Vulkan::RENDER_PASS_OP_LOAD_DEPTH_STENCIL_BIT|Vulkan::RENDER_PASS_OP_STORE_DEPTH_STENCIL_BIT;
+                    cmd.begin_render_pass(info);++counts.passes;
+                    cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+                    bind();
+                }
+                const auto edge=[](unsigned v,float scale,unsigned most) {return std::min(unsigned(std::lround(float(v)*scale)),most);};
+                const unsigned x0=edge(unsigned(ps.scissor&0x7FF),to.sx,to.width),x1=edge(unsigned((ps.scissor>>16)&0x7FF)+1,to.sx,to.width);
+                const unsigned y0=edge(unsigned((ps.scissor>>32)&0x7FF),to.sy,to.height),y1=edge(unsigned((ps.scissor>>48)&0x7FF)+1,to.sy,to.height);
+                if(x0>=x1 || y0>=y1)continue;
+                cmd.set_scissor({{std::int32_t(x0),std::int32_t(y0)},{x1-x0,y1-y0}});
+                const std::uint32_t pf=po.mode[0];const unsigned wraps=(pf&wrap_s?2u:0u)|(pf&wrap_t?4u:0u);
+                const Vulkan::ImageView* view=&blank_->get_view();unsigned sampler=0;
+                if(hd_[std::size_t(ps.texture)].image) {view=&hd_[std::size_t(ps.texture)].image->get_view();sampler=9u|wraps;}
+                else if(const auto picture=pictures_.find(use.key);picture!=pictures_.end()) {view=&picture->second.image->get_view();sampler=(pf&linear?9u:0u)|wraps;}
+                cmd.set_texture(1,0,*view,*samplers_[sampler]);
+                Way way;way.screen=way.tests=1;way.compare=unsigned((ps.test>>17)&3);way.mask=15;way.blend=6;
+                setWay(cmd,way);ways_.insert(way.number());
+                const Push push{of_draw[p],puff.constants,puff.first,unsigned(puff.program)|(puff.upright?1u<<16:0u)|(std::uint32_t(puff.list)<<8),{puff.half[0],puff.half[1]}};
+                cmd.push_constants(&push,0,sizeof push);cmd.draw(puff.count,1,puff.first);++counts.draws;
+            }
+            if(veiled) {cmd.end_render_pass();cmd.set_coarse_shading(false);settle(cmd);}
+            look(cmd,step,d,corners,veiled);continue;
+        }
         const Kept* mesh=nullptr;
         if(d.kind==Draw::Model) {const auto found=meshes_.find(d.mesh);if(found==meshes_.end())continue;mesh=&found->second;}
         const auto* t=s.texture>=0?&step.textures[std::size_t(s.texture)]:nullptr;

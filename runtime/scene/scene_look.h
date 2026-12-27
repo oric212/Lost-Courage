@@ -11,7 +11,7 @@ struct LookData {
     static constexpr unsigned most_views=2,most_lights=32;
     LookView views[most_views]{};LookLight lights[most_lights]{};
 };
-struct LookPush {std::uint32_t parts=0,view_count=0,light_count=0,unused=0;float scale[2]{1,1};};
+struct LookPush {std::uint32_t parts=0,view_count=0,light_count=0,veiled=0;float scale[2]{1,1};};
 // False: nothing to draw.
 bool lookOf(std::span<const Vertex> sprites,LookData& data,LookPush& push);
 }

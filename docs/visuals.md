@@ -44,7 +44,7 @@ One setting, "Enhanced lighting", for three looks: blast lighting, soft shadows,
 - **In the renderer:** `gs/gpu/native/look.cpp` and `look.comp`, one pass from the picture and its depth. It uses no earlier picture, so the pictures in between match.
 - **Contact shadows fall on the ground and the stage only.** On fighters they made black, blocky spots in every fold (seen by the user). A fighter is known by his material's number: the top byte of the depth's words, laid out as a picture of colours, not as depth.
 - **Deep colours, not bright ones** (the user, 2026-12-27: too bright; the aim is the look of Raging Blast 1 and 2). Vivid colours lifted all bright places; now it deepens them a little and has more colour. Blast lighting is a third weaker. Over 36 pictures of three fights with every look on, against the plain game: bright places +7.4 of 255 before, -1.7 now; the strength of colours +6.5 before, +10.6 now.
-- **Open:** blast lighting works from the depth behind smoke, so in thick dust it shows the ground and fighters through it, fainter than before.
+- **Smoke hides what is behind it from the light and the soft shadows** (the user, 2026-12-27: the other fighter showed through thick dust). The look knows places by their depth, which is that of what the smoke hides; so the new renderer draws the puffs once more, into a picture of how much still shows through (`veil_`), and both are weakened by it. At 4K the median stays 5.2 ms a picture, the slowest hundredth goes from 9.1 to 9.6. **Open:** the original renderer still has the fault.
 - **Cost:** 0.1 to 0.2 ms of the graphics card a game step at 16x.
 
 ### 2. Fighters (built)

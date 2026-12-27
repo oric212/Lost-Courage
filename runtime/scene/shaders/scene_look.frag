@@ -19,13 +19,14 @@ struct Light
 	vec4 size; // Their radii there; z: how far it reaches in the view.
 };
 layout(std430,set=0,binding=0) readonly buffer Look {View views[2];Light lights[32];} look;
-layout(push_constant) uniform Push {uint parts,view_count,light_count,unused;vec2 scale;} push; // Parts: 1 light, 2 shadows, 4 colours; the picture's pixels per game pixel.
+layout(push_constant) uniform Push {uint parts,view_count,light_count,veiled;vec2 scale;} push; // Parts: 1 light, 2 shadows, 4 colours; the picture's pixels per game pixel.
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D depth;
 layout(set=1,binding=2) uniform sampler2D parts;     // Its alpha: the number of a fighter's part, 0 elsewhere.
 layout(set=1,binding=3) uniform sampler2D light_colours;
 layout(set=1,binding=4) uniform sampler2D closed;    // How closed in (-1: a fighter), and how far away; for STEP 1 what STEP 4 wrote.
 layout(set=1,binding=5) uniform sampler2D most;      // The most closed in of the 5 x 5 around.
+layout(set=1,binding=6) uniform sampler2D veil;      // How much of the scene shows through its smoke, where push.veiled.
 layout(location=0) out vec4 result;
 
 ivec2 fine(vec2 p) {return clamp(ivec2(p*push.scale),ivec2(0),textureSize(depth,0)-1);}
@@ -248,9 +249,16 @@ void main()
 	}
 	const ivec2 at=ivec2(gl_FragCoord.xy);
 	vec3 c=texelFetch(picture,at,0).rgb;
-	const Shade s=shade_place(v,p,distance_of(v,depthAt(at)),is_fighter(p));
+	Shade s=shade_place(v,p,distance_of(v,depthAt(at)),is_fighter(p));
 	const vec2 inside=fract(p);
-	const float dark=mix(mix(s.shadow.x,s.shadow.y,inside.x),mix(s.shadow.z,s.shadow.w,inside.x),inside.y);
+	float dark=mix(mix(s.shadow.x,s.shadow.y,inside.x),mix(s.shadow.z,s.shadow.w,inside.x),inside.y);
+	if (push.veiled!=0u)
+	{
+		// What the smoke hides gets no light and no shadow, or its shape would show on the smoke.
+		const float seen=texelFetch(veil,at,0).r;
+		s.light*=seen;
+		dark*=seen;
+	}
 	if (dark>0.0)
 		c*=1.0-0.7*min(dark,1.0)*(1.0-smoothstep(0.6,0.95,luma(c)));
 	if (highest(s.light)>0.0)
