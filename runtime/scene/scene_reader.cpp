@@ -46,10 +46,14 @@ void Reader::follow(const Vif1& vif) {
     data_=data_before_=vif.vu.data;cycle_=vif.r.cycle;base_=vif.r.base;ofst_=vif.r.ofst;tops_=vif.r.tops;dbf_=vif.r.dbf;
 }
 
-void Reader::begin() {
+void Reader::begin(unsigned forget) {
+    if(forget&Step::Models)meshes_.clear();
+    if(forget&Step::Pictures)pictures_.clear();
+    if(forget&Step::Palettes) {palettes_.clear();lit_.clear();}
     // Room for as much as the step before had: grown bit by bit, its arrays were copied several times.
     const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8;
     step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    step_.fresh=forget;
 }
 
 namespace {

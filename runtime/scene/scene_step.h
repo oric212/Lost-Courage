@@ -96,7 +96,9 @@ struct Step {
     std::vector<Vertex> vertices_before;std::vector<Quad> constants_before;
     std::vector<std::array<std::uint32_t,4>> names{{}};
     std::uint32_t shot=0;            // draw_prog.c: which camera drew the stage, and whether it cut.
-    // First seen in this step: the renderer keeps them.
+    // First seen in this step: the renderer keeps them. `fresh`: kinds the reader has forgotten before it, so that the step brings
+    // all it draws with of those, and the renderer lets go of what it had.
+    enum Kind : unsigned {Models=1,Pictures=2,Palettes=4};unsigned fresh=0;
     std::vector<Mesh> meshes;std::vector<Picture> pictures;std::vector<Palette> palettes;std::vector<Lit> lit;
     std::map<std::string,unsigned> unknown; // What the renderer cannot draw yet, by name: with any, the picture is the original renderer's.
     std::map<std::string,unsigned> missing; // Textures drawn with before the game sent them, by name: nothing is drawn (Reader::texture).

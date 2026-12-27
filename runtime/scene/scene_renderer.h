@@ -14,8 +14,9 @@ namespace scene {
 class Renderer {
 public:
     explicit Renderer(Vulkan::Device& device);
-    // Keeps the step's new models, pictures and palettes. True when the reader is to send everything again (Reader::forget).
-    bool take(const Step& step);
+    // Keeps the step's new models, pictures and palettes. Returns the kinds (Step::Kind) there is too much of: for the reader's
+    // next Reader::begin. Until that step comes (Step::fresh) they are kept, as the steps between rely on them.
+    unsigned take(const Step& step);
     // Makes the nth pipeline fights are drawn with (one a call, as each may take the driver long); false past the last.
     bool prepare(Vulkan::CommandBuffer& cmd,std::size_t n);
     std::vector<std::uint32_t> newWays() const; // Those drawn with that prepare does not know.
@@ -64,6 +65,8 @@ private:
     std::map<std::pair<std::uint64_t,std::uint64_t>,LitChoice> lit_; // By picture and palette.
     std::vector<std::uint32_t> palette_words_;std::unordered_map<std::uint64_t,std::uint32_t> palettes_;std::unordered_set<std::uint64_t> thin_palettes_; // thin: no alpha above 0x80.
     std::size_t palettes_sent_=0;
+    unsigned asked_=0; // Asked for by take(), not yet come.
+    std::size_t most_blocks_=16,most_picture_bytes_=std::size_t(1)<<30,most_palettes_=4096;
     Vulkan::BufferHandle constants_buffer_,states_buffer_,vertices_buffer_,palettes_buffer_;
 };
 }

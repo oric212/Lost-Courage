@@ -9,14 +9,14 @@
 #include "scene/shaders/smooth_frag_spv.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <span>
 
 namespace scene {
 namespace {
 constexpr unsigned game_width=512,game_height=448;
-constexpr std::size_t block_quads=std::size_t(1)<<20,block_indices=std::size_t(1)<<20,most_blocks=16;
-constexpr std::size_t most_picture_bytes=std::size_t(1)<<30,most_palette_words=std::size_t(1)<<20;
+constexpr std::size_t block_quads=std::size_t(1)<<20,block_indices=std::size_t(1)<<20;
 
 enum Flag : std::uint32_t { // shaders/scene_state.h
     textured=1,tcc=2,decal=4,texels=8,indexed=16,of_buffer=32,buffer_index=64,linear=128,wrap_s=256,wrap_t=512,fba=1024,feedback=2048,
@@ -132,6 +132,10 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
 
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
     if(const char* look=std::getenv("BT2_SMOKE"))smoke=unsigned(std::atoi(look));
+    if(const char* most=std::getenv("BT2_SCENE_KEEP")) { // <blocks of models>,<MB of pictures>,<palettes>: small ones for checks of take().
+        unsigned blocks=16,megabytes=1024,palettes=4096;std::sscanf(most,"%u,%u,%u",&blocks,&megabytes,&palettes);
+        most_blocks_=blocks;most_picture_bytes_=std::size_t(megabytes)<<20;most_palettes_=palettes;
+    }
     scene_=program(device,scene_vert_spv,scene_frag_spv,true);
     marks_=program(device,cover_vert_spv,marks_frag_spv,false);
     smooth_=program(device,cover_vert_spv,smooth_frag_spv,false);
@@ -199,11 +203,11 @@ namespace {
 template<class C> bool thin(const C& colours) {return std::none_of(colours.begin(),colours.end(),[](std::uint32_t c) {return (c>>24)>0x80;});}
 }
 
-bool Renderer::take(const Step& step) {
-    bool again=false;
-    if(blocks_.size()>=most_blocks) {blocks_.clear();meshes_.clear();again=true;}
-    if(picture_bytes_>=most_picture_bytes) {pictures_.clear();picture_bytes_=0;again=true;}
-    if(palette_words_.size()>=most_palette_words) {palette_words_.clear();palettes_.clear();thin_palettes_.clear();palettes_sent_=0;again=true;}
+unsigned Renderer::take(const Step& step) {
+    if(step.fresh&Step::Models) {blocks_.clear();meshes_.clear();}
+    if(step.fresh&Step::Pictures) {pictures_.clear();picture_bytes_=0;}
+    if(step.fresh&Step::Palettes) {palette_words_.clear();palettes_.clear();thin_palettes_.clear();palettes_sent_=0;lit_.clear();}
+    asked_&=~step.fresh;
     if(!step.meshes.empty()) {
         auto cmd=device_.request_command_buffer();
         for(const auto& mesh:step.meshes) {
@@ -244,10 +248,12 @@ bool Renderer::take(const Step& step) {
         palette_words_.insert(palette_words_.end(),p.colours.begin(),p.colours.end());
         if(thin(p.colours))thin_palettes_.insert(p.key);
     }
-    if(lit_.size()>=4096) {lit_.clear();again=true;}
     for(const auto& l:step.lit)lit_[{l.picture,l.palette}]={l.colours,false,{},{}};
     findHd(step);
-    return again;
+    const unsigned full=(blocks_.size()>=most_blocks_?Step::Models:0u)|(picture_bytes_>=most_picture_bytes_?Step::Pictures:0u)|(palettes_.size()>=most_palettes_ || lit_.size()>=most_palettes_?Step::Palettes:0u);
+    const unsigned ask=full&~asked_;
+    asked_|=ask;
+    return ask;
 }
 
 // As GpuGsBackend::replaceTextures finds them for the original.

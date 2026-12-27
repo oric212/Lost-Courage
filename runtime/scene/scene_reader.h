@@ -19,7 +19,7 @@ public:
     // The state a list starts from, in place of having followed everything before (checks; continueFrom in a running game).
     void start(std::span<const std::uint32_t> gs_memory,const std::array<std::uint64_t,0x64>& registers,const Vif1& vif);
     void follow(const Vif1& vif);                      // The vector unit as the next list finds it.
-    void begin();                                      // A new step.
+    void begin(unsigned forget=0);                     // A new step; `forget`: what Renderer::take asked for (Step::fresh).
     // One transfer to VIF1 of the step. `before`: the same list with what moves where the step before had it (blendVif1 at
     // 0); the step then has both.
     void list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before={});
@@ -31,7 +31,7 @@ public:
     unsigned hidden_view=0;
     bool match_lit=false; // With an HD texture pack: Step::lit is filled.
     GsTextureNames& names() {return names_;}
-    void forget() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // The renderer has let go of what it kept.
+    void sendAgain() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // What the renderer has comes once more; also inside a step.
 private:
     std::uint64_t shownScissor(std::uint64_t scissor) const;
     void reg(unsigned r,std::uint64_t value) {reg(r,value,value);}
