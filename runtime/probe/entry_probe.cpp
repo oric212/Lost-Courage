@@ -131,6 +131,15 @@ static void noteShown(unsigned flip, std::chrono::steady_clock::time_point at) {
     log << "shown," << flip << ',' << std::chrono::duration_cast<std::chrono::microseconds>(at.time_since_epoch()).count() << '\n';
 }
 
+// "own,<microseconds>,<microseconds>": the field a fight step was computed in began, and its own picture is presented.
+static void noteOwn(std::chrono::steady_clock::time_point field_start, std::chrono::steady_clock::time_point at) {
+    auto& log = latencyLog();
+    if (!log.is_open()) return;
+    const auto us = [](auto t) {return std::chrono::duration_cast<std::chrono::microseconds>(t.time_since_epoch()).count();};
+    std::lock_guard hold(latency_lock);
+    log << "own," << us(field_start) << ',' << us(at) << '\n';
+}
+
 // BT2_SIXTY_FPS_SNAPSHOT="<flip>:<path>;...": the in-between pictures of those flips' frames, written (a check).
 static const std::map<unsigned, std::string>& sixtySnapshots() {
     static const std::map<unsigned, std::string> shots = [] {
@@ -882,6 +891,7 @@ int main(int argc, char** argv) {
                 }, pictures);
                 runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
+                new_renderer->own_shown = noteOwn;
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                 std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
             };
@@ -920,7 +930,7 @@ int main(int argc, char** argv) {
                     // is done second presents the main renderer's, a field after the in-between picture.
                     struct Pair {
                         std::mutex lock;unsigned slot = 0, flip = 0;bool pending = false, main_done = false, main_ok = false, in_between_done = false, in_between_shown = false, repeated = false;
-                        std::chrono::steady_clock::time_point at{}, planned{}, main_at{};
+                        std::chrono::steady_clock::time_point at{}, planned{}, main_at{}, began{};
                         // The second one, under the lock: a field after the in-between picture's time. A field after the
                         // in-between picture as flipped, it came 0.1 to 0.6 ms late (the presenter's wake-up), and the
                         // next in-between picture, at its own time, that much less than a field after it (2026-12-10).
@@ -943,7 +953,7 @@ int main(int argc, char** argv) {
                             const auto shown_at = in_between_shown ? after_in_between : repeated ? at + field : at;
                             main_at = shown_at;
                             gpu_mirror.presentHeldAt(slot, shown_at);
-                            noteShown(flip, shown_at);
+                            noteShown(flip, shown_at);noteOwn(began, shown_at);
                         }
                     };
                     static std::array<Pair, early_pair_slots> pairs;
@@ -963,7 +973,7 @@ int main(int argc, char** argv) {
                     {
                         std::lock_guard hold(pair.lock);
                         if (pair.pending && !(pair.main_done && pair.in_between_done)) return false; // Still busy from four frames ago.
-                        pair.pending = true;pair.main_done = pair.main_ok = pair.in_between_done = pair.in_between_shown = pair.repeated = false;pair.slot = slot;pair.flip = field;
+                        pair.pending = true;pair.main_done = pair.main_ok = pair.in_between_done = pair.in_between_shown = pair.repeated = false;pair.slot = slot;pair.flip = field;pair.began = field_end;
                     }
                     const unsigned crt = runtime.gs_crt_request[1];
                     try {
@@ -1194,7 +1204,7 @@ int main(int argc, char** argv) {
                             const auto after = std::clamp<Clock::duration>(Clock::now() - field_start, Clock::duration::zero(), 2 * period);
                             const auto at = field_start + std::max(after, std::min<Clock::duration>(ready.note(after), 2 * period));
                             gpu_mirror.presentHeldAt(slot, at, 'A');
-                            noteShown(flip, at);
+                            noteShown(flip, at);noteOwn(field_start, at);
                             if (auto& latency_log = latencyLog(); latency_log.is_open()) {
                                 const auto us = [](Clock::time_point t) {return std::chrono::duration_cast<std::chrono::microseconds>(t.time_since_epoch()).count();};
                                 std::lock_guard hold(latency_lock);

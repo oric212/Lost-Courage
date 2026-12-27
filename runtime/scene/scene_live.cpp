@@ -44,9 +44,10 @@ struct Live::State {
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {Step step;Clock::time_point first{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
+    struct Pictures {Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
     std::deque<Pictures> pictures;
     std::atomic<bool> usable{false},forget{false},failed{false};
+    const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
     bool in_step=false,has_list=false;
     // The reading thread's.
@@ -130,7 +131,7 @@ struct Live::State {
         if(!good) {++unusable;for(const auto& [what,n]:p.step.unknown)++unknown[what];}
         usable=good;
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
-        p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
+        p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
         p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
@@ -200,7 +201,9 @@ struct Live::State {
                 handing.add(ms(Clock::now()-at));
                 if(Clock::now()>at+period/2)++late;
                 marks.back().handed=Clock::now()-at;
-                original.presentAt(image,at+std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16)),'S');
+                const auto shown_at=at+std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16));
+                original.presentAt(image,shown_at,'S');
+                if(last && own_shown && *own_shown)(*own_shown)(p.field_start,shown_at);
             }
             if(!p.path.empty() && image)save(*image,last?p.path:p.path.substr(0,p.path.size()-4)+"-t"+std::to_string(k+1)+".ppm");
             // The card's times are there some frames later.
@@ -235,7 +238,7 @@ struct Live::State {
     }
 };
 
-Live::Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):state_(std::make_unique<State>(original,registers,std::move(size),rate)) {}
+Live::Live(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):state_(std::make_unique<State>(original,registers,std::move(size),rate)) {state_->own_shown=&own_shown;}
 
 Live::~Live() {
     auto& s=*state_;
