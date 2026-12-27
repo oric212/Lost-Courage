@@ -1,5 +1,6 @@
 // Draws a Step (scene_step.h) with the graphics card's rasterizer at any resolution (docs/renderer.md).
 #pragma once
+#include "scene/effect_textures.h"
 #include "scene/scene_step.h"
 #include "gs/gpu/hd_texture_pack.h"
 #include "device.hpp"
@@ -28,12 +29,16 @@ public:
     const Vulkan::Image* picture() const {return picture_;}
     std::shared_ptr<HdTexturePack> pack; // HD textures; null: the game's own.
     unsigned smoke=3; // Smoke and dust (BT2_SMOKE): 1 soft where it meets the scene, 2 finer detail; 0 as the game draws it.
+    bool smooth_effects=false; // Beams, blasts and the like from larger pictures (scene/effect_textures.h).
+    std::string effectsSummary() {return effects_?effects_->summary():std::string();}
     bool smooth=true; // Smooth edges (shaders/smooth.frag).
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: the image of a buffer of the last step drawn, by its index.
     const Vulkan::Image* image(std::size_t buffer) const {return buffer<targets_.size() && targets_[buffer].image?targets_[buffer].image.get():nullptr;}
 private:
     void findHd(const Step& step);
+    bool isEffect(const Step& step,const Draw& draw) const;
+    bool enlargeEffects(const Step& step);
     void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners);
     bool fades(const Step& step,const Draw& draw,const std::vector<Quad>& constants) const;
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
@@ -59,9 +64,14 @@ private:
     struct Texture {Vulkan::ImageHandle image;bool indexed;bool thin=false;};
     std::unordered_map<std::uint64_t,Texture> pictures_;std::size_t picture_bytes_=0;
     // The pack's picture for each of the step's textures (null: none), and its colours' change to the game's.
-    struct Hd {Vulkan::ImageHandle image;bool recoloured=false;TextureColours::Fit fit;};std::vector<Hd> hd_;
+    struct Hd {Vulkan::ImageHandle image;bool loading=false,recoloured=false;TextureColours::Fit fit;};std::vector<Hd> hd_;
     struct LitChoice {TextureColours colours;bool chosen=false;std::optional<HdTexturePack::Key> key;TextureColours::Fit fit;};
     std::map<std::pair<std::uint64_t,std::uint64_t>,LitChoice> lit_; // By picture and palette.
+    // By the picture: the effects' larger ones (null: being made), and the small ones as they came, from which they are made.
+    std::unique_ptr<EffectTextures> effects_;std::unordered_map<std::uint64_t,Vulkan::ImageHandle> large_;std::unordered_map<std::uint64_t,EffectTextures::Picture> small_;
+    std::unordered_map<std::uint64_t,unsigned> palettes_of_; // By the picture's name, those enlarged.
+    std::unordered_set<std::uint64_t> filled_; // Names of which one was no light (EffectTextures::fades): the sea's waves fade away in some of its palettes.
+    std::size_t large_bytes_=0;bool effects_ready_=false; // Ready: small_ has all that the reader does not send again.
     std::vector<std::uint32_t> palette_words_;std::unordered_map<std::uint64_t,std::uint32_t> palettes_;std::unordered_set<std::uint64_t> thin_palettes_; // thin: no alpha above 0x80.
     std::size_t palettes_sent_=0;
     Vulkan::BufferHandle constants_buffer_,states_buffer_,vertices_buffer_,palettes_buffer_;

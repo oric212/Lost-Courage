@@ -897,6 +897,7 @@ int main(int argc, char** argv) {
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
                 new_renderer->own_shown = noteOwn;
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
+                new_renderer->smoothEffects(live_settings::on("BT2_SMOOTH_EFFECTS"));
                 std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
             };
             if (live_settings::on("BT2_SCENE")) make_scene();
@@ -1258,6 +1259,7 @@ int main(int argc, char** argv) {
                 live_settings::write(player->settings);
                 live_settings::toGame(runtime.memory());
                 viewer.setWidescreen(player->settings.widescreen);
+                if (new_renderer) new_renderer->smoothEffects(live_settings::on("BT2_SMOOTH_EFFECTS"));
                 // The renderer. A change of it ends the in-between pictures' renderer first, which is then made again as the
                 // main one is: they share the device, the pack and the size of the states handed over.
                 const auto now = rendererSettings();
