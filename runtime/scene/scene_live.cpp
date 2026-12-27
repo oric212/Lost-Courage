@@ -368,7 +368,7 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     // A window too small to see is drawn for at the size it had, and shown nothing: the step's own picture alone, for what the next ones take from it.
     const auto size=s.size();const bool seen=size.first>=State::least_size && size.second>=State::least_size;
     if(seen)s.last_size=size;
-    const bool ours=shown && s.usable;
+    const bool ours=shown && s.usable && !s.failed; // The reading thread may find a step good after the drawing one has failed.
     w.size=s.last_size;w.shown=ours && seen;
     s.push(std::move(w));
     return ours;
