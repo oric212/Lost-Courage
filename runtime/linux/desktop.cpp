@@ -278,20 +278,20 @@ std::string keyName(unsigned key) {
     if(!*name)name=SDL_GetScancodeName(code);
     return name;
 }
-std::vector<GamepadState> gamepads() {
+std::vector<HostPad> gamepads() {
     startGamepads();
     pump();
-    std::vector<GamepadState> out;
+    std::vector<HostPad> out;
     for(auto& pad:pads) {
         const auto state=read(pad.handle);
         pad.listed=state.connected;
-        if(state.connected)out.push_back(state);
+        if(state.connected)out.push_back({pad.id,state});
     }
     return out;
 }
-std::vector<std::uint32_t> takePressedButtons() {
-    std::vector<std::uint32_t> out;
-    for(auto& pad:pads)if(pad.listed)out.push_back(std::exchange(pad.pressed,0));
+std::vector<PadPresses> takePressedButtons() {
+    std::vector<PadPresses> out;
+    for(auto& pad:pads)if(pad.listed)out.push_back({pad.id,std::exchange(pad.pressed,0)});
     return out;
 }
 

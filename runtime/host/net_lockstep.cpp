@@ -3,6 +3,7 @@
 #include "host/sockets.h"
 #include "host/stun.h"
 #include <algorithm>
+#include <bit>
 #include <charconv>
 #include <cmath>
 #include <cstring>
@@ -11,14 +12,18 @@
 #include <random>
 #include <thread>
 
-// Packets: "BT2L", a kind byte, then little-endian fields.
-// 1 hello (joiner, every 100 ms): program u64, rules u32, stamp u32.
-// 2 welcome (host, to each hello): program u64, rules u32, delay u8 (0: the joiner chooses it), the hello's stamp u32.
-// 5 start (joiner, every 50 ms until answered): delay u8, round trip ms u16. 6 go (host, to each start): delay u8.
-// 3 inputs: fields of the other player's input held u32, first field u32, count u8, count inputs of 6 bytes
+// Packets: "BT2L", a kind byte, then little-endian fields. The greeting is the joiner's random number, the session the host's.
+// 1 hello (joiner, every 100 ms): program u64, rules u32, stamp u32, greeting u64.
+// 2 welcome (host, to each hello): program u64, rules u32, delay u8 (0: the joiner chooses it), the hello's stamp u32,
+//   greeting u64, session u64.
+// 5 start (joiner, every 50 ms until answered): delay u8, round trip ms u16, greeting u64, session u64.
+// 6 go (host, to each start): delay u8, session u64.
+// 3 inputs: session u64, fields of the other player's input held u32, first field u32, count u8, count inputs of 6 bytes
 //   (buttons u16, sticks RX RY LX LY), the sender's latest drift check: field u32 (none: all ones), hash u64; then
 //   the sender's stamp u32, the other side's latest stamp u32 and how many ms ago it came u16 (none: all ones).
-// 4 bye: why u8 (0 left, 1 the games went apart, 2 a different program, 3 different gameplay settings).
+// 4 bye: why u8 (0 left, 1 the games went apart, 2 a different program, 3 different gameplay settings, 4 silence), then the
+//   session u64, or to a refused hello its greeting.
+// A hello's program and a bye's reason stay where they are: builds from before the greeting still learn that they differ.
 // Lost packets heal by themselves: every inputs packet repeats what the other side has not confirmed.
 
 namespace {
@@ -30,6 +35,7 @@ constexpr std::uint32_t no_check=0xFFFFFFFFu;
 constexpr std::uint16_t no_stamp=0xFFFF;
 constexpr unsigned max_inputs=32; // Per packet: more than the two sides can be apart (twice the delay).
 constexpr auto resend=std::chrono::milliseconds(10),greet=std::chrono::milliseconds(100),restart=std::chrono::milliseconds(50);
+constexpr unsigned max_waiting=512; // Packets taken at a time: a flood must not hold the game.
 constexpr double field_ms=1001.0/60.0;
 
 struct Writer {
@@ -56,6 +62,20 @@ std::optional<Kind> kindOf(std::span<const std::uint8_t> packet) {
     if(packet.size()<5 || !std::equal(magic.begin(),magic.end(),packet.begin()))return std::nullopt;
     return Kind(packet[4]);
 }
+// SipHash-2-4 of one number (Aumasson and Bernstein, 2012): without the key its results cannot be foretold.
+std::uint64_t keyed(const std::array<std::uint64_t,2>& key,std::uint64_t value) {
+    std::uint64_t a=key[0]^0x736F6D6570736575ull,b=key[1]^0x646F72616E646F6Dull,c=key[0]^0x6C7967656E657261ull,d=key[1]^0x7465646279746573ull;
+    const auto rounds=[&](unsigned count) {
+        while(count--) {
+            a+=b;b=std::rotl(b,13)^a;a=std::rotl(a,32);c+=d;d=std::rotl(d,16)^c;
+            a+=d;d=std::rotl(d,21)^a;c+=b;b=std::rotl(b,17)^c;c=std::rotl(c,32);
+        }
+    };
+    for(const std::uint64_t word:{value,std::uint64_t(8)<<56}) {d^=word;rounds(2);a^=word;}
+    c^=0xFF;rounds(4);
+    return a^b^c^d;
+}
+std::uint64_t randomNumber() {std::random_device random;return std::uint64_t(random())<<32|random();}
 std::string why(Why reason,const std::string& rule_names) {
     switch(reason) {
     case Apart: return "the two games went apart (found by the other player)";
@@ -76,14 +96,15 @@ Lockstep::Ending endingOf(std::uint8_t reason) {
 Lockstep::Lockstep(LockstepTransport& transport,const LockstepOptions& options):transport_(transport),options_(options),made_(Clock::now()) {
     if(options.host && options.delay>max_delay)throw std::runtime_error("Online session: the input delay is 1 to "+std::to_string(max_delay)+" fields, or 0 to choose it");
     greeted_=made_-greet;
+    if(options.host)secret_={randomNumber(),randomNumber()};else greeting_=randomNumber();
 }
 
 Lockstep::~Lockstep() {leave();}
 
 void Lockstep::leave() {
-    if(!connected_ || ended_)return;
+    if(ended_ || !(connected_ || starting_))return; // Starting: the host may have begun already.
     ended_=true;
-    Writer bye(Bye);bye.u8(Left);
+    Writer bye(Bye);bye.u8(Left);bye.u64(session_);
     for(int n=0;n<3;++n)transport_.send(bye.bytes);
 }
 
@@ -100,9 +121,7 @@ bool Lockstep::connect(std::chrono::milliseconds timeout) {
     if(connected_)return true;
     const auto begin=Clock::now();
     // A greeting that does not match ends both sides' attempts, each saying why.
-    const auto refuse=[&](Why reason) {
-        Writer bye(Bye);bye.u8(reason);
-        for(int n=0;n<3;++n)transport_.send(bye.bytes); // As leave(): one may be lost, and the other player would wait on without a reason.
+    const auto refused=[&](Why reason) {
         ended_=true;refusal_=reason==Rules?Refusal::Rules:Refusal::Version;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));
     };
     while(!connected_) {
@@ -119,37 +138,61 @@ bool Lockstep::connect(std::chrono::milliseconds timeout) {
         else if(Clock::now()-*hold_began_>max_hold)exchanging=false;
         if(Clock::now()-begin>timeout && !exchanging)return false;
         if(!options_.host && Clock::now()-greeted_>=(starting_?restart:greet)) {
-            if(starting_) {Writer out(Start);out.u8(std::uint8_t(*starting_));out.u16(std::uint16_t(std::min(rtt_ms_,65000.0)));transport_.send(out.bytes);}
-            else {Writer hello(Hello);hello.u64(options_.program);hello.u32(options_.rules);hello.u32(now());transport_.send(hello.bytes);}
+            // No answer for long: the host is starting its renderer (it answers after that), or was started again and does not
+            // know this session's number (it answers the greeting).
+            const bool long_ago=starting_ && Clock::now()-*exchanged_>max_hold;
+            if(starting_) {Writer out(Start);out.u8(std::uint8_t(*starting_));out.u16(std::uint16_t(std::min(rtt_ms_,65000.0)));out.u64(greeting_);out.u64(session_);transport_.send(out.bytes);}
+            if(!starting_ || long_ago) {Writer hello(Hello);hello.u64(options_.program);hello.u32(options_.rules);hello.u32(now());hello.u64(greeting_);transport_.send(hello.bytes);}
             greeted_=Clock::now();
         }
         const auto packet=transport_.receive(std::chrono::milliseconds(10));
         if(!packet)continue;
-        const auto kind=kindOf(*packet);
+        const auto kind=kindOf(packet->bytes);
         if(!kind)continue;
-        Reader in{*packet};
+        Reader in{packet->bytes};
         if(*kind==Bye) {
             const auto reason=Why(in.u8());
-            if(in.ok && (reason==Different || reason==Rules)) {ended_=true;refusal_=reason==Rules?Refusal::Rules:Refusal::Version;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));}
+            if(options_.host || !in.ok || (reason!=Different && reason!=Rules))continue;
+            const auto greeting=in.u64();
+            // A host of a build from before the greeting sends none; only the first answer can be such a one.
+            if(in.ok?greeting==greeting_:reason==Different && !exchanged_)refused(reason);
             continue;
         }
         if(options_.host && *kind==Hello) {
             const auto program=in.u64();const auto rules=in.u32();const auto stamp=in.u32();
             if(!in.ok)continue;
-            if(program!=options_.program)refuse(Different);
-            if(rules!=options_.rules)refuse(Rules);
-            sendWelcome(stamp);exchanged_=Clock::now();
+            const auto greeting=in.u64(); // 0 from a build before it, which differs.
+            const bool expected=transport_.expected(packet->from);
+            if(program!=options_.program || rules!=options_.rules) {
+                // Whoever greets learns why. This side's wait ends only when it can be the player awaited: not from an address
+                // that their reply code does not name, nor while another's greetings are being answered.
+                const Why reason=program!=options_.program?Different:Rules;
+                const bool ends=expected && !(exchanged_ && Clock::now()-*exchanged_<std::chrono::seconds(1));
+                Writer bye(Bye);bye.u8(reason);bye.u64(greeting);
+                for(int n=0;n<(ends?3:1);++n)transport_.answer(bye.bytes,packet->from); // As leave(): one may be lost, and the other player would wait on without a reason.
+                if(ends)refused(reason);
+                continue;
+            }
+            if(!in.ok)continue;
+            Writer welcome(Welcome);welcome.u64(options_.program);welcome.u32(options_.rules);welcome.u8(std::uint8_t(options_.delay));
+            welcome.u32(stamp);welcome.u64(greeting);welcome.u64(sessionFor(greeting));
+            transport_.answer(welcome.bytes,packet->from);
+            if(expected)exchanged_=Clock::now();
         } else if(options_.host && *kind==Start) {
-            const unsigned delay=in.u8();const unsigned rtt=in.u16();
-            if(!in.ok || !delay || delay>max_delay)continue;
-            rtt_ms_=rtt;start(delay);
-            Writer go(Go);go.u8(std::uint8_t(delay));transport_.send(go.bytes);
+            const unsigned delay=in.u8();const unsigned rtt=in.u16();const auto greeting=in.u64(),session=in.u64();
+            if(!in.ok || !delay || delay>max_delay || (options_.delay && delay!=options_.delay) || session!=sessionFor(greeting))continue;
+            session_=session;transport_.settle(packet->from);rtt_ms_=rtt;start(delay);
+            Writer go(Go);go.u8(std::uint8_t(delay));go.u64(session_);
+            for(int n=0;n<3;++n)transport_.send(go.bytes); // The next answer comes only when this side's renderer has started.
         } else if(!options_.host && *kind==Welcome) {
             const auto program=in.u64();const auto rules=in.u32();const unsigned delay=in.u8();const auto echo=in.u32();
-            if(!in.ok)continue;
-            if(program!=options_.program)refuse(Different);
-            if(rules!=options_.rules)refuse(Rules);
+            const auto greeting=in.u64(),session=in.u64();
+            if(!in.ok || greeting!=greeting_ || program!=options_.program || rules!=options_.rules)continue; // The host refuses by itself.
             if(delay>max_delay)throw std::runtime_error("Online session: the host's input delay is outside 1 to "+std::to_string(max_delay));
+            if(session!=session_) { // The first answer, or a host that was started again meanwhile.
+                session_=session;transport_.settle(packet->from);
+                samples_.clear();exchanged_.reset();starting_.reset();
+            }
             if(starting_)continue;
             // The first answer may have waited for the host's window loop (and this side's) and is not counted; the next
             // greetings go at once, both sides now reading without pause (above).
@@ -164,6 +207,8 @@ bool Lockstep::connect(std::chrono::milliseconds timeout) {
             starting_=delay?delay:delayFor(rtt_ms_,sorted[sorted.size()/2]-sorted.front());
             greeted_=Clock::now()-restart; // Start at once.
         } else if(!options_.host && starting_ && (*kind==Go || *kind==Inputs)) {
+            if(*kind==Go)in.u8();
+            if(in.u64()!=session_ || !in.ok)continue;
             start(*starting_); // The host started (an inputs packet: its answer was lost).
             if(*kind==Inputs)handle(*packet);
         }
@@ -178,13 +223,29 @@ void Lockstep::start(unsigned delay) {
     heard_=Clock::now();
 }
 
+std::uint64_t Lockstep::sessionFor(std::uint64_t greeting) const {return keyed(secret_,greeting);}
+
+void Lockstep::takeWaiting() {
+    for(unsigned n=0;n<max_waiting;++n) {
+        const auto packet=transport_.receive(std::chrono::milliseconds(0));
+        if(!packet)return;
+        handle(*packet);
+    }
+}
+
+void Lockstep::checkSilence() {
+    const auto limit=has_peer_stamp_?options_.silence:options_.first_silence;
+    if(Clock::now()-heard_>limit)stop("no word from the other player for "+std::to_string(limit.count()/1000)+" s",Silent);
+}
+
 std::array<PadInput,2> Lockstep::field(const PadInput& local,std::uint64_t check) {
     if(!connected_ || ended_)throw std::logic_error("Lockstep::field outside a session");
-    while(const auto packet=transport_.receive(std::chrono::milliseconds(0)))handle(*packet);
+    takeWaiting();
     if(field_%check_interval==0) {
         last_check_={field_,check};
         if(const auto theirs=peer_checks_.find(field_);theirs!=peer_checks_.end()) {compareCheck(field_,check,theirs->second);peer_checks_.erase(theirs);}
         else checks_[field_]=check;
+        while(checks_.size()>8)checks_.erase(checks_.begin()); // The other side sends each of its own for 60 fields.
     }
     local_.push_back(local);
     sendInputs();
@@ -196,8 +257,7 @@ std::array<PadInput,2> Lockstep::field(const PadInput& local,std::uint64_t check
             if(const auto packet=transport_.receive(resend))handle(*packet);
             const auto now=Clock::now();
             if(now-sent>=resend) {sendInputs();sent=now;}
-            if(now-heard_>options_.silence)
-                stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Silent);
+            checkSilence();
             if(options_.waiting && now-told>=std::chrono::milliseconds(100)) {told=now;options_.waiting(std::chrono::duration<double>(now-begin).count());}
         }
         last_wait_=std::chrono::duration<double>(Clock::now()-begin).count();
@@ -210,19 +270,13 @@ std::array<PadInput,2> Lockstep::field(const PadInput& local,std::uint64_t check
 
 void Lockstep::keepAlive() {
     if(!connected_ || ended_)return;
-    while(const auto packet=transport_.receive(std::chrono::milliseconds(0)))handle(*packet);
-    if(Clock::now()-heard_>options_.silence)
-        stop("no word from the other player for "+std::to_string(options_.silence.count()/1000)+" s",Silent);
+    takeWaiting();
+    checkSilence();
     sendInputs();
 }
 
-void Lockstep::sendWelcome(std::uint32_t echo) {
-    Writer welcome(Welcome);welcome.u64(options_.program);welcome.u32(options_.rules);welcome.u8(std::uint8_t(options_.delay));welcome.u32(echo);
-    transport_.send(welcome.bytes);
-}
-
 void Lockstep::sendInputs() {
-    Writer out(Inputs);
+    Writer out(Inputs);out.u64(session_);
     const unsigned first=std::min<unsigned>(peer_has_,unsigned(local_.size()));
     const unsigned count=std::min<unsigned>(unsigned(local_.size())-first,max_inputs);
     out.u32(unsigned(remote_.size()));out.u32(first);out.u8(std::uint8_t(count));
@@ -239,48 +293,55 @@ void Lockstep::sendInputs() {
     transport_.send(out.bytes);
 }
 
-void Lockstep::handle(std::span<const std::uint8_t> packet) {
-    const auto kind=kindOf(packet);
+// A packet while the session runs. Only those with its number count; a greeting (the other player started again, or a
+// stranger) is not answered.
+void Lockstep::handle(const LockstepPacket& packet) {
+    const auto kind=kindOf(packet.bytes);
     if(!kind)return; // Not ours.
-    Reader in{packet};
+    Reader in{packet.bytes};
     switch(*kind) {
-    case Hello: { // The joiner missed the answers.
-        const auto program=in.u64();const auto rules=in.u32();const auto stamp=in.u32();
-        if(options_.host && in.ok && program==options_.program && rules==options_.rules)sendWelcome(stamp);
-        break;
+    case Start: { // The joiner missed the go.
+        in.u8();in.u16();in.u64();
+        if(!options_.host || in.u64()!=session_ || !in.ok)return;
+        Writer go(Go);go.u8(std::uint8_t(delay_));go.u64(session_);transport_.answer(go.bytes,packet.from);
+        return;
     }
-    case Start: // The joiner missed the go.
-        if(options_.host) {Writer go(Go);go.u8(std::uint8_t(delay_));transport_.send(go.bytes);}
-        break;
-    case Welcome: case Go: break;
     case Inputs: {
+        if(in.u64()!=session_)return;
         const unsigned has=in.u32(),first=in.u32(),count=in.u8();
-        std::vector<PadInput> inputs(count);
-        for(auto& input:inputs) {input.pressed=in.u16();for(auto& stick:input.sticks)stick=in.u8();}
+        if(!in.ok || count>max_inputs)return;
+        std::array<PadInput,max_inputs> inputs;
+        for(unsigned n=0;n<count;++n) {inputs[n].pressed=in.u16();for(auto& stick:inputs[n].sticks)stick=in.u8();}
         const unsigned check_field=in.u32();const std::uint64_t check=in.u64();
         const auto stamp=in.u32();const auto echo=in.u32();const auto held=in.u16();
         if(!in.ok)return;
         peer_has_=std::max(peer_has_,std::min<unsigned>(has,unsigned(local_.size())));
-        for(unsigned n=0;n<count;++n)if(first+n==remote_.size())remote_.push_back(inputs[n]);
+        // The other game cannot be further than the inputs it had from here: what lies beyond its own delay is not kept.
+        const std::size_t furthest=local_.size()+delay_;
+        for(unsigned n=0;n<count;++n)if(std::size_t(first)+n==remote_.size() && remote_.size()<furthest)remote_.push_back(inputs[n]);
         if(check_field!=no_check) {
             if(const auto mine=checks_.find(check_field);mine!=checks_.end()) {compareCheck(check_field,mine->second,check);checks_.erase(mine);}
-            else if(check_field>=field_)peer_checks_[check_field]=check; // Not reached here yet.
+            else if(check_field>=field_ && check_field<local_.size() && check_field%check_interval==0)peer_checks_[check_field]=check; // Not reached here yet.
         }
-        if(!has_peer_stamp_ || std::int32_t(stamp-peer_stamp_)>0) {peer_stamp_=stamp;peer_stamp_at_=Clock::now();has_peer_stamp_=true;}
+        if(!has_peer_stamp_ || std::int32_t(stamp-peer_stamp_)>0) {
+            // Newer than all before: the other game goes on, and from here (a router may have given it another address).
+            peer_stamp_=stamp;heard_=peer_stamp_at_=Clock::now();has_peer_stamp_=true;
+            transport_.settle(packet.from);
+        }
         if(held!=no_stamp) {
             const double sample=double(std::int32_t(now()-echo-held));
             if(sample>=0 && sample<10000)rtt_ms_=rtt_ms_>0?rtt_ms_*0.9+sample*0.1:sample;
         }
-        break;
+        return;
     }
     case Bye: {
         const auto reason=Why(in.u8());
+        if(in.u64()!=session_ || !in.ok)return;
         ended_=true;ending_=endingOf(reason);
         throw std::runtime_error("Online session: "+why(reason,options_.rule_names)+" at field "+std::to_string(field_));
     }
     default: return;
     }
-    heard_=Clock::now();
 }
 
 void Lockstep::compareCheck(unsigned field,std::uint64_t mine,std::uint64_t theirs) {
@@ -290,7 +351,7 @@ void Lockstep::compareCheck(unsigned field,std::uint64_t mine,std::uint64_t thei
 
 void Lockstep::stop(const std::string& reason,std::uint8_t reason_code) {
     ended_=true;ending_=endingOf(reason_code);
-    Writer bye(Bye);bye.u8(reason_code);
+    Writer bye(Bye);bye.u8(reason_code);bye.u64(session_);
     for(int n=0;n<3;++n)transport_.send(bye.bytes);
     throw std::runtime_error("Online session: "+reason);
 }
@@ -347,13 +408,16 @@ class SimulatedNetwork final : public LockstepTransport {
 public:
     SimulatedNetwork(std::unique_ptr<LockstepTransport> inner,const NetworkSimulation& simulation):inner_(std::move(inner)),simulation_(simulation) {}
     void send(std::span<const std::uint8_t> packet) override {inner_->send(packet);}
+    void answer(std::span<const std::uint8_t> packet,const LockstepSource& to) override {inner_->answer(packet,to);}
+    void settle(const LockstepSource& peer) override {inner_->settle(peer);}
+    bool expected(const LockstepSource& from) const override {return inner_->expected(from);}
     std::vector<connection_code::Address> publicAddresses() const override {return inner_->publicAddresses();}
     bool findingAddresses() const override {return inner_->findingAddresses();}
     void punch(const std::vector<connection_code::Address>& to) override {inner_->punch(to);}
-    std::optional<std::vector<std::uint8_t>> receive(std::chrono::milliseconds timeout) override {
+    std::optional<LockstepPacket> receive(std::chrono::milliseconds timeout) override {
         const auto deadline=Clock::now()+timeout;
         while(true) {
-            while(auto packet=inner_->receive(std::chrono::milliseconds(0)))hold(std::move(*packet));
+            for(unsigned n=0;n<max_waiting;++n) {auto packet=inner_->receive(std::chrono::milliseconds(0));if(!packet)break;hold(std::move(*packet));}
             const auto now=Clock::now();
             if(!held_.empty() && held_.front().first<=now) {auto packet=std::move(held_.front().second);held_.pop_front();return packet;}
             if(now>=deadline)return std::nullopt;
@@ -363,10 +427,11 @@ public:
     }
 private:
     std::unique_ptr<LockstepTransport> inner_;NetworkSimulation simulation_;
-    std::deque<std::pair<Clock::time_point,std::vector<std::uint8_t>>> held_;
+    std::deque<std::pair<Clock::time_point,LockstepPacket>> held_;
     std::mt19937 random_{7};unsigned received_=0;
     // A packet that came: lost, or held until its time (never before the one ahead of it).
-    void hold(std::vector<std::uint8_t> packet) {
+    void hold(LockstepPacket packet) {
+        if(held_.size()>=4096)return;
         if(simulation_.loss_every && ++received_%simulation_.loss_every==0)return;
         auto due=Clock::now()+simulation_.latency;
         if(simulation_.jitter.count())due+=std::chrono::milliseconds(std::uniform_int_distribution<long long>(-simulation_.jitter.count(),simulation_.jitter.count())(random_));
@@ -398,7 +463,6 @@ public:
         started_=true;
         main_=openSocket(host?port:0);
         if(main_==INVALID_SOCKET)throw error("port "+std::to_string(port)+" cannot be opened (another program may use it)");
-        active_=main_;
         sockaddr_in6 local{};sockets::Length size=sizeof local;getsockname(main_,reinterpret_cast<sockaddr*>(&local),&size);
         port_=ntohs(local.sin6_port);
         for(const auto& t:targets) {
@@ -426,13 +490,28 @@ public:
         if(started_)sockets::end();
     }
     void send(std::span<const std::uint8_t> packet) override {
-        if(has_peer_) {sendFrom(active_,peer_,packet);return;}
+        if(has_peer_) {answer(packet,peer_);return;}
         // The joiner greets the host's addresses; while STUN is asked (at most 2 s) it waits, since whether its own
         // router changes ports decides how it reaches the host.
         if(host_ || (stunAsking() && Clock::now()-made_<std::chrono::seconds(2)))return;
         if(reach_.empty())startReaching(targets_,std::vector<std::uint8_t>(packet.begin(),packet.end()));
         else payload_.assign(packet.begin(),packet.end());
         tend(); // Out at once (every 100 ms at most).
+    }
+    void answer(std::span<const std::uint8_t> packet,const LockstepSource& to) override {
+        sockaddr_in6 at{};at.sin6_family=AF_INET6;at.sin6_port=htons(to.port);at.sin6_scope_id=to.scope;
+        std::memcpy(&at.sin6_addr,to.address.data(),to.address.size());
+        sendFrom(SOCKET(to.socket),at,packet);
+    }
+    void settle(const LockstepSource& peer) override {
+        if(has_peer_ && peer==peer_)return;
+        std::cerr<<"Online session: "<<(has_peer_?"the other player's address changed to ":host_?"the other player answers from ":"the host answered from ")<<text(peer)
+                 <<(SOCKET(peer.socket)==main_?"":" (on one of the opened ports)")<<std::endl;
+        peer_=peer;has_peer_=true;reach_.clear();
+        closeExtras(SOCKET(peer.socket));
+    }
+    bool expected(const LockstepSource& from) const override {
+        return expected_.empty() || std::any_of(expected_.begin(),expected_.end(),[&](const Target& t){return sameAddress(from,t.at);});
     }
     std::vector<connection_code::Address> publicAddresses() const override {
         std::vector<connection_code::Address> out;
@@ -444,11 +523,12 @@ public:
     void punch(const std::vector<connection_code::Address>& to) override {
         std::vector<Target> targets;
         for(const auto& a:to) {Target at{};at.hard=a.changes_port;if(resolve(a.address,a.port,at.at))targets.push_back(at);}
+        expected_=targets;
         if(!has_peer_)startReaching(targets,std::vector<std::uint8_t>(punch_magic.begin(),punch_magic.end()));
     }
-    std::optional<std::vector<std::uint8_t>> receive(std::chrono::milliseconds timeout) override {
+    std::optional<LockstepPacket> receive(std::chrono::milliseconds timeout) override {
         const auto deadline=Clock::now()+timeout;
-        while(true) {
+        for(unsigned late=0;;) {
             tend();
             // Waits in short slices, so STUN, punches and probes keep going while a field or the connection waits.
             const auto left=std::chrono::duration_cast<std::chrono::milliseconds>(std::max(std::min(deadline-Clock::now(),
@@ -464,7 +544,7 @@ public:
                 if(!(p.revents&POLLRDNORM))continue;
                 if(auto packet=take(p.fd))return packet;
             }
-            if(Clock::now()>=deadline)return std::nullopt;
+            if(Clock::now()>=deadline && ++late>=max_waiting)return std::nullopt; // Past what is not the game's, but not forever.
         }
     }
 private:
@@ -494,6 +574,7 @@ private:
         freeaddrinfo(found);
         return true;
     }
+    static bool sameAddress(const LockstepSource& a,const sockaddr_in6& b) {return !std::memcmp(a.address.data(),&b.sin6_addr,sizeof b.sin6_addr);}
     static bool sameAddress(const sockaddr_in6& a,const sockaddr_in6& b) {return !std::memcmp(&a.sin6_addr,&b.sin6_addr,sizeof a.sin6_addr);}
     static bool sameEndpoint(const sockaddr_in6& a,const sockaddr_in6& b) {return a.sin6_port==b.sin6_port && sameAddress(a,b);}
     static bool isV4(const sockaddr_in6& a) {return IN6_IS_ADDR_V4MAPPED(&a.sin6_addr);}
@@ -502,6 +583,10 @@ private:
         if(isV4(a))inet_ntop(AF_INET,&sockets::bytes(a.sin6_addr)[12],out,sizeof out);
         else inet_ntop(AF_INET6,&a.sin6_addr,out,sizeof out);
         return std::string(out)+":"+std::to_string(ntohs(a.sin6_port));
+    }
+    static std::string text(const LockstepSource& a) {
+        sockaddr_in6 at{};at.sin6_port=htons(a.port);std::memcpy(&at.sin6_addr,a.address.data(),a.address.size());
+        return text(at);
     }
     // This PC's global IPv6 address (2000::/3), the one it sends from; empty without one. A UDP socket "connected" to an
     // internet address sends nothing; it only picks the address a packet would leave from.
@@ -543,33 +628,22 @@ private:
         extras_.clear();
         if(keep!=INVALID_SOCKET && keep!=main_)extras_.push_back(keep);
     }
-    // A datagram on socket `s`: STUN answers and punch packets are handled here; a game packet from the other player is
-    // returned. The first that gets through decides the address and socket the session uses.
-    std::optional<std::vector<std::uint8_t>> take(SOCKET s) {
-        std::vector<std::uint8_t> packet(1500);
+    // A datagram on socket `s`: STUN answers and punch packets are handled here, a packet of this game is returned.
+    std::optional<LockstepPacket> take(SOCKET s) {
+        std::array<std::uint8_t,1500> bytes;
         sockaddr_in6 from{};sockets::Length from_size=sizeof from;
-        const int size=::recvfrom(s,reinterpret_cast<char*>(packet.data()),int(packet.size()),0,reinterpret_cast<sockaddr*>(&from),&from_size);
+        const int size=::recvfrom(s,reinterpret_cast<char*>(bytes.data()),int(bytes.size()),0,reinterpret_cast<sockaddr*>(&from),&from_size);
         if(size<0)return std::nullopt;
-        packet.resize(std::size_t(size));
+        const std::span packet(bytes.data(),std::size_t(size));
         if(stun::isStun(packet)) {if(s==main_)stunAnswer(packet,from);return std::nullopt;}
-        if(packet.size()>=4 && std::equal(punch_magic.begin(),punch_magic.end(),packet.begin()))return std::nullopt; // Only opens the way.
-        const bool ours=packet.size()>=5 && std::equal(magic.begin(),magic.end(),packet.begin());
-        if(has_peer_) {
-            if(s!=active_ || !sameEndpoint(from,peer_)) {
-                // The host's other player greeting again from elsewhere once silent for a second (it started again).
-                if(!host_ || !ours || packet[4]!=Hello || Clock::now()-heard_<std::chrono::seconds(1))return std::nullopt;
-            } else {heard_=Clock::now();return packet;}
-        }
-        // The joiner: the host answering at any of its addresses (any port: a router that changes ports answers from
-        // another); the host: the first greeting from anyone.
-        if(!ours)return std::nullopt;
-        if(!host_ && !std::any_of(targets_.begin(),targets_.end(),[&](const Target& t){return sameAddress(from,t.at);}))return std::nullopt;
-        if(host_ && packet[4]!=Hello)return std::nullopt;
-        peer_=from;has_peer_=true;active_=s;heard_=Clock::now();reach_.clear();
-        std::cerr<<"Online session: "<<(host_?"the other player greeted from ":"the host answered from ")<<text(from)
-                 <<(s==main_?"":" (on one of the opened ports)")<<std::endl;
-        closeExtras(s);
-        return packet;
+        if(packet.size()<5 || !std::equal(magic.begin(),magic.end(),packet.begin()))return std::nullopt; // Also a punch packet: it only opens the way.
+        // The joiner hears the host at any of its addresses (any port: a router that changes ports answers from another)
+        // until the session's number tells who it is.
+        if(!host_ && !has_peer_ && !std::any_of(targets_.begin(),targets_.end(),[&](const Target& t){return sameAddress(from,t.at);}))return std::nullopt;
+        LockstepPacket out{{packet.begin(),packet.end()},{}};
+        std::memcpy(out.from.address.data(),&from.sin6_addr,out.from.address.size());
+        out.from.scope=from.sin6_scope_id;out.from.port=ntohs(from.sin6_port);out.from.socket=std::uintptr_t(s);
+        return out;
     }
     // A STUN server's answer: the port it saw. Once both answered (or 2 s after the first), the IPv4 address is settled,
     // marked when the two saw different ports (the router changes ports).
@@ -624,9 +698,10 @@ private:
     }
     bool host_,started_=false,has_peer_=false;
     Clock::time_point made_;
-    SOCKET main_=INVALID_SOCKET,active_=INVALID_SOCKET;std::uint16_t port_=0;
+    SOCKET main_=INVALID_SOCKET;std::uint16_t port_=0;
     std::vector<SOCKET> extras_;std::size_t extra_turn_=0; // A hard side's opened ports.
-    sockaddr_in6 peer_{};Clock::time_point heard_{};
+    LockstepSource peer_{};
+    std::vector<Target> expected_; // The host's: the addresses of the joiner's reply code.
     std::vector<Target> targets_; // The joiner's: the host's addresses.
     std::vector<Target> reach_;std::vector<std::uint8_t> payload_;Clock::time_point last_reach_{};std::uint64_t probes_=0;
     std::vector<sockaddr_in6> stun_servers_;std::vector<unsigned> stun_ports_;stun::Transaction transaction_{};

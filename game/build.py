@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 IMAGE = "bt3-port-release:jammy"  # Any image with GCC (x32) and Python 3 does.
 BASE = 0x04000000
 DATA = 0x190000
+# The runtime's own functions for the C (decomp/include/sys/hw.h), at addresses behind main RAM: game_block.cpp answers there.
+HARDWARE = {"Hw_Read32": 0x02000000, "Hw_Write32": 0x02000004, "Hw_Read64": 0x02000008, "Hw_Write64": 0x0200000C}
 FLAGS = ["-mx32", "-O2", "-std=gnu89", "-w", "-frounding-math", "-fno-strict-aliasing", "-fwrapv", "-ffp-contract=off", "-fno-math-errno",
          "-fno-pic", "-fcf-protection=none", "-fno-stack-protector", "-fno-asynchronous-unwind-tables", "-mno-red-zone",
          "-ffixed-r15", *(f"-ffixed-xmm{n}" for n in range(11, 16)), "-ffixed-r13", "-ffixed-r14", "-mno-sse3", "-mindirect-branch=thunk-extern", "-fno-tree-loop-distribute-patterns", "-fno-common", 
@@ -493,7 +495,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     marked = [n for f in (decomp / "config/symbols").glob("*.txt") for n in re.findall(r"(?m)^(\w+)\s*=.*type:func", f.read_text(encoding="utf8"))]
     found, adapters = signatures(decomp)
-    (out / "job.json").write_text(json.dumps({"symbols": symbols(decomp), "signatures": found, "adapters": adapters, "files": files, "functions": marked}))
+    (out / "job.json").write_text(json.dumps({"symbols": symbols(decomp) | HARDWARE, "signatures": found, "adapters": adapters, "files": files, "functions": marked}))
     user = ["--user", f"{os.getuid()}:{os.getgid()}"] if os.name == "posix" else []  # On Linux the files would be root's.
     sys.exit(subprocess.run(["docker", "run", "--rm", "--network", "none", *user, "-v", f"{decomp}:/decomp:ro", "-v", f"{ROOT}:/native:ro",
                              "-v", f"{out}:/out", IMAGE, "python3", "/native/game/build.py", "--inside"]).returncode)

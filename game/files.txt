@@ -1,5 +1,5 @@
 # The game's files that are compiled from C (decomp/src), one per line. "-Name" behind a file leaves that function
-# recompiled: here those that use the PS2's hardware registers, which the runtime sees only from recompiled code.
+# recompiled; none needs it now. The hardware's registers: decomp/include/sys/hw.h.
 sys/mt19937
 sys/rand_mt
 sys/list
@@ -262,7 +262,7 @@ gfx/edge_wall
 gfx/fx_fade
 gfx/geyser
 gfx/gfx_frame
-gfx/gfx_reg -GsReg_ShowBuffer
+gfx/gfx_reg
 gfx/motion_blur
 gfx/movie
 gfx/movie_clip
@@ -362,7 +362,7 @@ menu/ultimate_result
 menu/ultimate_save
 menu/ultimate_tower
 screen/chara_edit
-screen/film -Film_Play
+screen/film
 screen/item_list
 screen/item_text
 screen/item_wish
@@ -378,9 +378,9 @@ screen/team_select
 screen/voice_text
 screen/yes_no
 sys/adx
-sys/dma -Dma_Init -Dma_SendVif1List -Dma_SendVif1ListWait -Dma_SendVif1Scratch -Dma_SendVif1ScratchWait -Dma_SendGifList -Dma_SendGifListWait -Dma_SendGif -Dma_SendGifWait
+sys/dma
 sys/file
-sys/line_timer -LineTimer_Init -LineTimer_Start -LineTimer_Wait
+sys/line_timer
 sys/math3d
 sys/mc
 sys/mem

@@ -148,7 +148,7 @@ int main(int argc,char** argv) {
             } else ++t.cut_otherwise;
         }
     };
-    std::vector<std::vector<std::uint32_t>> older_lists;
+    std::vector<std::vector<std::uint32_t>> older_lists;unsigned forget=0;
     const char* parts_text=std::getenv("BT2_SCENE_BETWEEN");const unsigned parts=parts_text?std::max(1,std::atoi(parts_text)):1;
     for(unsigned flip=first;flip<first+flips;++flip) {
         const auto file=load(folder+"/vif1-"+std::to_string(flip)+".bin");
@@ -158,7 +158,7 @@ int main(int argc,char** argv) {
             lists.emplace_back(n);std::memcpy(lists.back().data(),&file[at],std::size_t(n)*4);at+=std::size_t(n)*4;
         }
         for(const auto& words:lists)vif->run(words,[](auto){},[&](std::span<const std::uint8_t> packet){kicks.back().emplace_back(packet.begin(),packet.end());});
-        reader->begin();
+        reader->begin(std::exchange(forget,0u));
         const auto began=std::chrono::steady_clock::now();
         std::vector<std::vector<std::uint32_t>> before(lists.size()),middle(lists.size());
         double blend_ms=0;
@@ -205,7 +205,7 @@ int main(int argc,char** argv) {
         for(const auto& [what,n]:step.missing)std::printf("  left out, its texture is not there: %s (%u)\n",what.c_str(),n);
         if(card) {
             auto& r=*card->renderer;auto& device=*card->device;
-            r.take(step);r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
+            forget=r.take(step);r.two_tone=std::getenv("BT2_FIGHTER_SHADING") && std::getenv("BT2_FIGHTER_SHADING")[0]!='0';r.edge_light=std::getenv("BT2_FIGHTER_EDGE_LIGHT") && std::getenv("BT2_FIGHTER_EDGE_LIGHT")[0]!='0';r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
             if(const char* stop=std::getenv("BT2_SCENE_STOP"))step.draws.resize(std::min(step.draws.size(),std::size_t(std::atoi(stop)))); // Only the first draws.
             // The first drawing is the picture; the last step is then drawn again for its times (each adds to the bloom's trail).
             const char* often=std::getenv("BT2_SCENE_REPEAT");const unsigned repeat=often && flip+1==first+flips?std::max(1u,unsigned(std::atoi(often))):0u;

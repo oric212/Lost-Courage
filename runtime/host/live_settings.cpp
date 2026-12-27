@@ -33,6 +33,8 @@ void write(const Settings& s) {
     flag("BT2_ENERGY_LIGHT",s.energy_light);
     flag("BT2_CONTACT_SHADOWS",s.contact_shadows);
     flag("BT2_RICH_COLOURS",s.rich_colours);
+    flag("BT2_FIGHTER_SHADING",s.fighter_shading);
+    flag("BT2_FIGHTER_EDGE_LIGHT",s.fighter_edge_light);
     flag("BT2_SMOOTH_EFFECTS",s.smooth_effects);
     flag("BT2_QUICK_START",s.quick_start && !online);
     flag("BT2_VARIABLE_REFRESH",s.variable_refresh);
@@ -75,9 +77,7 @@ void toGame(std::span<std::uint8_t> memory) {
 
 void atStart() {
     if(const char* path=std::getenv("BT2_PLAYER_SETTINGS")) {
-        const auto settings=Settings::load(path);
-        if(!settings)throw std::runtime_error(std::string("No settings file at ")+path);
-        write(*settings);
+        write(Settings::load(path));
     }
     variable_refresh=on("BT2_VARIABLE_REFRESH");
 }

@@ -18,6 +18,7 @@
 #include <windows.h>
 #include <dbghelp.h>
 #include "host/stop_reasons.h"
+#include "host/utf8.h"
 #include <algorithm>
 #include <csignal>
 #include <cstdio>
@@ -80,8 +81,8 @@ inline void report(const char* what,EXCEPTION_POINTERS* exception,const std::str
         char name[64];std::strftime(name,sizeof name,"crash-%Y-%m-%d-%H%M%S.dmp",&local);
         DumpJob job{exception,GetCurrentThreadId(),folder()/name};
         if(const HANDLE thread=CreateThread(nullptr,0,dumpThread,&job,0,nullptr)) {WaitForSingleObject(thread,30000);CloseHandle(thread);}
-        if(job.written)std::fprintf(stderr,"Crash: a crash dump was written to %s\n",job.path.string().c_str());
-        else std::fprintf(stderr,"Crash: the crash dump could not be written to %s\n",job.path.string().c_str());
+        if(job.written)std::fprintf(stderr,"Crash: a crash dump was written to %s\n",utf8(job.path).c_str());
+        else std::fprintf(stderr,"Crash: the crash dump could not be written to %s\n",utf8(job.path).c_str());
     }
     std::fflush(stderr);
 }
@@ -130,7 +131,7 @@ inline void install(const std::filesystem::path& dumps,std::function<std::string
         // Only the newest few dumps are kept (each is a few megabytes).
         std::vector<std::filesystem::path> old;
         for(std::filesystem::directory_iterator at(dumps,error),end;!error && at!=end;at.increment(error))
-            if(const auto name=at->path().filename().string();name.starts_with("crash-") && at->path().extension()==".dmp")old.push_back(at->path());
+            if(const auto name=utf8(at->path().filename());name.starts_with("crash-") && at->path().extension()==".dmp")old.push_back(at->path());
         std::sort(old.begin(),old.end()); // The names hold the date and time.
         for(std::size_t n=0;n+kept_dumps<=old.size();++n)std::filesystem::remove(old[n],error);
         error.clear();

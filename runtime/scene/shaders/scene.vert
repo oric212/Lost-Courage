@@ -4,6 +4,7 @@
 // and the vertices of everything that is not a model.
 #include "scene_state.h"
 layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in the common ones, unused, the smoke's code cost 0.65 ms a picture at 4K.
+layout(constant_id=1) const bool FIGHTER=false; // The fighters' shading and edge light: likewise.
 layout(std430,set=0,binding=0) readonly buffer Constants {vec4 c[];};
 layout(std430,set=0,binding=2) readonly buffer Mesh {vec4 mesh[];};
 struct Corner {float x,y;uint z,rgba;float s,t,q,fog;};
@@ -12,6 +13,9 @@ layout(location=0) out vec3 st;
 layout(location=1) noperspective out vec4 colour;
 layout(location=2) flat out vec4 limits; // The texels an upright rectangle may be read at.
 layout(location=3) flat out vec2 smoke; // Finer detail (1); how fast it fades before what is behind it. 0: not a puff that faces the camera.
+layout(location=4) out vec3 normal; // FIGHTER: in the world, as the two after it.
+layout(location=5) out vec3 to_eye;
+layout(location=6) flat out vec4 light; // Its direction, and what is added.
 invariant gl_Position;
 
 vec4 k(uint n) {return c[push.constants+n];}
@@ -23,6 +27,7 @@ void main() {
     vec4 at,box=vec4(0.0); // box: scene_place.cpp, past.
     const uint program=push.program&255u,list=(push.program>>8)&255u;
     limits=vec4(-1e9,-1e9,1e9,1e9);smoke=vec2(0.0);
+    if(FIGHTER) {normal=to_eye=vec3(0.0,0.0,1.0);light=vec4(0.0);}
     if(program==0u) {
         const Corner v=corners[gl_VertexIndex];
         // Exact for 24 bits.
@@ -93,6 +98,17 @@ void main() {
         const vec4 world=two+(one-two)*p.w;
         const uint to=program==9u?10u:program==3u || program==4u?11u:14u;
         at=mul(to,world.xyz,1.0);if(program!=4u)box=mul(to+4u,world.xyz,1.0);
+        if(FIGHTER) {
+            const vec3 n1=k(0u).xyz*a.x+k(1u).xyz*a.y+k(2u).xyz*a.z,n2=k(4u).xyz*a.x+k(5u).xyz*a.y+k(6u).xyz*a.z;
+            normal=n2+(n1-n2)*p.w;
+            light=vec4(k(10u).x,k(11u).x,k(12u).x,k(13u).x);
+            // The way to the eye is the line all of whose points fall on this one of the picture: no camera's place is sent.
+            const vec3 x=vec3(k(to).x,k(to+1u).x,k(to+2u).x),y=vec3(k(to).y,k(to+1u).y,k(to+2u).y);
+            const vec3 z=vec3(k(to).z,k(to+1u).z,k(to+2u).z),w=vec3(k(to).w,k(to+1u).w,k(to+2u).w);
+            const vec3 line=at.w==0.0?cross(x,y):cross(x-w*(at.x/at.w),y-w*(at.y/at.w));
+            const float ahead=dot(w,line);
+            to_eye=normalize(line)*((ahead!=0.0?ahead<0.0:dot(z,line)>0.0)?1.0:-1.0);
+        }
         if(program==3u || program==4u)colour=k(10u);
         else if(program!=9u) {
             colour=k(22u+list);

@@ -1,8 +1,11 @@
 // The host of an online battle (docs/plans/online/ONLINE_BATTLE_PLAN.md): its UDP port opened on the home router by
 // UPnP (Windows' NAT traversal API), so the other player can reach it without forwarding the port by hand, and the
 // addresses to tell the other player. The router is asked on a thread of its own (finding it can take seconds); the
-// port is closed again when this ends. Routers without UPnP, or with it switched off, leave it to the player.
+// port is closed again when this ends, and when the program crashes (closeAll); a program ended from outside leaves it open:
+// on Linux for an hour at most, on Windows, whose interface knows no time limit, until the next battle hosted. Routers without UPnP, or with it switched off, leave it to the player.
 #pragma once
+#include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -16,6 +19,9 @@ public:
     ~UpnpPort(); // Closes the port on the router again.
     UpnpPort(const UpnpPort&)=delete;
     UpnpPort& operator=(const UpnpPort&)=delete;
+    void close(); // The same without waiting for the router's answer.
+    // For a program about to end by force: closes every port, waiting for the router at most this long.
+    static void closeAll(std::chrono::milliseconds patience);
     State state() const;
     std::string externalAddress() const; // The router's address on the internet, once opened.
     std::string failure() const;         // Why it could not be opened.
@@ -23,6 +29,10 @@ public:
     static std::string localAddress();
 private:
     void run();
+    // The port of closeAll, which may come while anything is locked or gone: the thread looks at these by itself.
+    inline static std::atomic<bool> all_close_{false};
+    inline static std::atomic<int> open_{0}; // Ports asked for or open.
+    bool waitForEnd(std::chrono::seconds limit); // Until the port is to be closed; false when `limit` passed first.
     std::uint16_t port_;
     mutable std::mutex lock_;std::condition_variable stop_signal_;bool stop_=false;
     State state_=State::Asking;std::string external_,failure_;

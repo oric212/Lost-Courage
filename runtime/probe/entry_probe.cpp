@@ -26,6 +26,7 @@
 #include "host/frame_pacer.h"
 #include "host/host_input.h"
 #include "host/input_mapping.h"
+#include "host/upnp_port.h"
 #include "host/loading_skip.h"
 #include "host/player_session.h"
 #include "host/power_throttling.h"
@@ -182,6 +183,7 @@ int main(int argc, char** argv) {
         else if (const char* dumps = std::getenv("BT2_CRASH_DUMPS")) folder = dumps;
         if (!folder.empty())
             crash_handler::install(folder, [folder] {
+                UpnpPort::closeAll(std::chrono::seconds(2)); // An online battle's port on the router (host/upnp_port.h).
                 std::string text = drop_log.summary();
                 if (flight_recorder.fields()) {
                     const auto record = flight_recorder.write(folder, "the run stopped (its reason is in the run's messages, user/last-run.log).");
@@ -581,8 +583,12 @@ int main(int argc, char** argv) {
             if (const char* card = std::getenv("BT2_CARD_FOLDER")) runtime.memory_card_folder = card;
 #endif
             // Named in the run's log: the card the game loads from and saves to (in a player's run, the launcher's).
-            if (!runtime.memory_card_folder.empty())
+            if (!runtime.memory_card_folder.empty()) {
                 std::cerr << "Memory card in slot 1: " << reinterpret_cast<const char*>(runtime.memory_card_folder.u8string().c_str()) << std::endl;
+                try {
+                    if (const auto done = save_files::recover(runtime.memory_card_folder, runtime.memory_card_folder.parent_path()); !done.empty()) std::cerr << "Memory card: " << done << std::endl;
+                } catch (const std::exception& e) {std::cerr << "Memory card: what an import left could not be put back: " << e.what() << std::endl;}
+            }
         }
         // BT2_VU1_INTERPRET: run every VU1 microprogram in the interpreter, also where the build has a native translation.
         if (std::getenv("BT2_VU1_INTERPRET")) runtime.vif1.vu.use_native = false;
@@ -744,7 +750,11 @@ int main(int argc, char** argv) {
                     throw std::runtime_error("BT2_HD_BUTTONS must be xbox or playstation");
                 gpu_mirror.enableHdTextures(folder, budget_mb << 20, texture_name_log.names, !buttons || std::string_view(buttons) == "playstation");
             };
-            start_hd_textures();
+            // A pack that cannot be read ends a tool's run; a player plays without it, as after a change in the menu.
+            try {start_hd_textures();} catch (const std::exception& e) {
+                if (!live_settings::playing()) throw;
+                std::cerr << "HD textures: " << e.what() << std::endl;
+            }
             // A player may turn HD textures on later: their names must have followed GS memory from the start.
             if (live_settings::playing() && !gpu_mirror.hasHdTextures()) {
                 texture_name_log.names.count_drawn = !texture_name_log.path.empty();
@@ -861,10 +871,11 @@ int main(int argc, char** argv) {
                 std::cerr << "60 fps battles: in-between pictures on" << (in_between->replay_only ? " (replay check)" : "") << std::endl;
             };
             // BT2_SCENE=1: fights drawn by the new renderer (scene/scene_live.h), BT2_SCENE_RATE pictures a second (default 120), in
-            // place of the 60 fps pictures. Its lists come with run-ahead. BT2_SCENE_SIZE=<w>x<h>: the pictures' size without a
-            // window; BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
+            // place of the 60 fps pictures. Its lists come with run-ahead. BT2_SCENE_SIZE=<w>x<h>[;<flip>:<w>x<h>...]: the pictures'
+            // size without a window (from that flip on another, as a window's changes); BT2_SCENE_SNAPSHOT="<flip>:<path>;..." writes a step's pictures.
             static std::unique_ptr<scene::Live> new_renderer;
             static std::map<unsigned, std::string> scene_snapshots;
+            static bool new_shown = false; // The last picture shown was its.
             // While the new renderer's pictures are shown the original's, which nobody sees, are drawn with one sample a pixel:
             // what follows the fight starts from them. BT2_SCENE_REST=0: as ever (comparisons).
             static bool original_rests = false;
@@ -886,9 +897,13 @@ int main(int argc, char** argv) {
                 double pictures = 120;
                 if (rate && std::string_view(rate) == "screen") pictures = viewer_mode ? std::clamp(viewer.refreshRate(), 60.0, 480.0) : 60;
                 else if (rate) pictures = std::stod(rate);
-                new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [viewer_mode] {
+                new_renderer = std::make_unique<scene::Live>(gpu_mirror, runtime.gs_sink.state.regs, [&runtime, viewer_mode] {
                     unsigned width = 1920, height = 1080;
-                    if (const char* size = std::getenv("BT2_SCENE_SIZE")) std::sscanf(size, "%ux%u", &width, &height);
+                    if (const char* size = std::getenv("BT2_SCENE_SIZE")) {
+                        std::sscanf(size, "%ux%u", &width, &height);
+                        unsigned flip = 0, w = 0, h = 0;
+                        while ((size = std::strchr(size, ';'))) if (std::sscanf(++size, "%u:%ux%u", &flip, &w, &h) == 3 && runtime.gs_display_flips >= flip) {width = w;height = h;}
+                    }
                     else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
                     return std::pair(width, height);
                 }, pictures);
@@ -900,13 +915,16 @@ int main(int argc, char** argv) {
                 new_renderer->smoothEffects(live_settings::on("BT2_SMOOTH_EFFECTS"));
                 std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
             };
-            if (live_settings::on("BT2_SCENE")) make_scene();
+            if (live_settings::on("BT2_SCENE")) try {make_scene();} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << "; the original renderer draws" << std::endl;}
             if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.
             if (viewer_mode && !std::getenv("BT2_VIEWER_GDI")) {
                 viewer.setPresenter(&gpu_mirror.windowPresenter());
-                if (player) player->picture_source = [] { return gpu_mirror.readback(); };
+                if (player) player->picture_source = [] {
+                    if (new_renderer && new_shown) try {if (auto picture = new_renderer->picture(); picture.width) return picture;} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << std::endl;}
+                    return gpu_mirror.readback();
+                };
             }
             // Early fight frames (with Low input lag; host/list_prediction.h): at the end of the field in which a fight frame's
             // list was sent, the main renderer has drawn the picture the game shows two flips later; it goes out then, a game
@@ -1180,15 +1198,19 @@ int main(int argc, char** argv) {
                         using Clock = std::chrono::steady_clock;
                         const Clock::time_point t0 = Clock::now(), field_start = pacer ? pacer->deadline() - pacer->period() : t0;
                         if (new_renderer) {
+                            static unsigned unlike = 0; // As in the story: for a step or two the change, which stops everything for a moment, is not worth it.
                             const auto shot = scene_snapshots.find(flip);
                             if (new_renderer->finishStep(field_start, shows, shot == scene_snapshots.end() ? std::string() : shot->second)) {
+                                unlike = 0;new_shown = true;
                                 rest_original(true);
                                 if (player) player->shown();
                                 viewer.presentedElsewhere(low_lag::picture_size.first, low_lag::picture_size.second, flip);
                                 return true;
                             }
+                            if (new_renderer->undrawable() && ++unlike >= 30) rest_original(false); // The original's own pictures are seen now.
                         }
                         if (!shows) return false;
+                        new_shown = false;
                         const Clock::duration period = pacer->period();
                         // 60 fps: its in-between picture at the usual moment after the field's start (finished up to two fields
                         // after it: the list comes late in the field), its own picture a field later.
@@ -1273,14 +1295,15 @@ int main(int argc, char** argv) {
                         sixty_fps::direct = false;
                     }
                     const bool scene = live_settings::on("BT2_SCENE");
-                    if (new_renderer && (!scene || changed(4, 6))) { // Made again below; the original goes on where it is.
+                    // Made again below; the original goes on where it is. Also for another pack: the old one's loader lives as long
+                    // as its last user, and the new one's would run beside it under the same thread index (HdTexturePack).
+                    if (new_renderer && (!scene || changed(1, 3) || changed(4, 6))) {
                         runtime.take_vif1_transfer = nullptr;runtime.gs_sink.on_input = nullptr;
                         new_renderer.reset();rest_original(false);
                     }
                     if (changed(1, 3)) {
                         gpu_mirror.change([](GpuGsBackend& gpu) {gpu.disableHdTextures();});
                         try {start_hd_textures();} catch (const std::exception& e) {std::cerr << "HD textures: " << e.what() << std::endl;}
-                        if (new_renderer) new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                     }
                     if (changed(0, 1)) {
                         super_sampling = player->settings.super_sampling;original_rests = false;
@@ -1330,7 +1353,7 @@ int main(int argc, char** argv) {
                     } else new_renderer->leave();
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
-                    ours_before = ours;
+                    ours_before = new_shown = ours;
                     // The change stops both renderers' threads for a moment: done as a fight's loading ends, not among its first pictures.
                     static std::uint32_t fights = 0;static unsigned begins = 0;
                     if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}

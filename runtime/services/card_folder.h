@@ -5,8 +5,11 @@
 // listing, making folders, deleting and setting an entry's data, with the card library's result
 // codes. Paths are the card's ("/SAVE/file", or relative to the current directory); nothing outside
 // the folder can be named. An open file is held in memory; closing or flushing a changed one writes
-// a temporary file and renames it over the old one, so a file on the host is never half written.
+// it whole or not at all (services/whole_file.h). The save's own file, which has its folder's name,
+// leaves the one before it beside it as ".bt2-bak", for the player's hand: the game never sees it.
+// It takes its place a moment after the game was answered: the game does not wait for the disk.
 #pragma once
+#include "services/whole_file.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -65,6 +68,7 @@ public:
             setLine(path/"entries.txt",".",folder_mode,&stamp,&stamp);
             return 0;
         }
+        if(isSave(path))whole_file::finish();
         const bool exists=std::filesystem::is_regular_file(path,error);
         if(!exists && (!(flags&create_flag) || !(flags&write_flag) || std::filesystem::exists(path,error) || !inSave(path)))return no_entry;
         for(int fd=0;fd<max_open;++fd)if(!open_[fd].used) {
@@ -75,10 +79,13 @@ public:
                 const auto stamp=now();
                 f.changed=true;f.path=path;
                 if(!store(f))return denied;
-                setLine(path.parent_path()/"entries.txt",path.filename().string(),file_mode,&stamp,&stamp);
+                setLine(path.parent_path()/"entries.txt",text(path.filename()),file_mode,&stamp,&stamp);
             } else if(!(flags&truncate_flag)) {
                 std::ifstream in(path,std::ios::binary);
                 f.data.assign(std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>());
+                // One that is there but cannot be read is not an empty one.
+                const auto size=std::filesystem::file_size(path,error);
+                if(!in.is_open() || error || size!=f.data.size()) {f={};return denied;}
             } else f.changed=true;
             f.used=true;f.path=path;f.writable=(flags&write_flag)!=0;f.readable=(flags&read_flag)!=0;
             return fd;
@@ -116,16 +123,21 @@ public:
     int remove(const std::string& name) {
         const auto path=resolve(name);
         std::error_code error;
+        whole_file::finish();
         if(path.empty() || hidden(path) || path==root_ || !std::filesystem::exists(path,error))return no_entry;
         for(const auto& f:open_)if(f.used && f.path==path)return denied;
         if(std::filesystem::is_directory(path,error)) {
-            for(std::filesystem::directory_iterator it(path,error),end;!error && it!=end;it.increment(error))if(!hidden(it->path()))return not_empty;
+            std::vector<std::filesystem::path> ours; // What the card does not show goes with its folder.
+            for(std::filesystem::directory_iterator it(path,error),end;!error && it!=end;it.increment(error)) {
+                if(!hidden(it->path()))return not_empty;
+                ours.push_back(it->path());
+            }
             if(std::filesystem::path(root_/current_)==path)current_.clear();
-            std::filesystem::remove(path/"entries.txt",error);
+            for(const auto& file:ours)std::filesystem::remove(file,error);
             return std::filesystem::remove(path,error)?0:denied;
         }
         if(!std::filesystem::remove(path,error))return denied;
-        setLine(path.parent_path()/"entries.txt",path.filename().string(),0,nullptr,nullptr);
+        setLine(path.parent_path()/"entries.txt",text(path.filename()),0,nullptr,nullptr);
         return 0;
     }
     // Sets the parts of an entry's data that `valid` names (1: created, 2: modified, 4: mode); 0, or
@@ -148,7 +160,7 @@ public:
     std::uint32_t freeClusters() const {
         std::uint64_t used=0;std::error_code error;
         for(std::filesystem::recursive_directory_iterator it(root_,error),end;!error && it!=end;it.increment(error)) {
-            if(hidden(it->path()))continue;
+            if(hidden(it->path())) {it.disable_recursion_pending();continue;}
             used+=it->is_regular_file(error)?(it->file_size(error)+1023)/1024+2:2;
         }
         return used>=clusters?0u:std::uint32_t(clusters-used);
@@ -209,24 +221,31 @@ private:
     std::filesystem::path root_;std::string current_;std::array<Open,max_open> open_{};
 
     bool valid(int fd) const {return fd>=0 && fd<max_open && open_[fd].used;}
-    static bool hidden(const std::filesystem::path& path) {return path.filename()=="entries.txt" || path.extension()==".bt2-new";}
+    // What this program keeps in the card's folder that is not on the card.
+    static bool hidden(const std::filesystem::path& path) {
+        const auto kind=path.extension();
+        return path.filename()=="entries.txt" || kind==whole_file::fresh || kind==whole_file::backup || kind==".bt2-old"; // The last: save_files.h.
+    }
+    // The save's own file has its folder's name.
+    static bool isSave(const std::filesystem::path& path) {return path.filename()==path.parent_path().filename();}
+    // Names as UTF-8, which every name is, whatever the system's code page.
+    static std::string text(const std::filesystem::path& path) {const auto t=path.u8string();return std::string(t.begin(),t.end());}
     // Files live in a save's folder, never at the top of the card.
     bool inSave(const std::filesystem::path& path) const {
         std::error_code error;
         return path.parent_path()!=root_ && std::filesystem::is_directory(path.parent_path(),error);
     }
-    // Writes a changed file to the host under a temporary name and renames it over the old one.
+    // Writes a changed file to the host.
     bool store(Open& f) {
         if(!f.changed)return true;
-        auto fresh=f.path;fresh+=".bt2-new";
-        {
-            std::ofstream out(fresh,std::ios::binary|std::ios::trunc);
-            out.write(reinterpret_cast<const char*>(f.data.data()),std::streamsize(f.data.size()));
-            if(!out)return false;
+        // An empty one is only a name for the save that follows. A save that did not take its place is told at the next.
+        const bool later=isSave(f.path) && !f.data.empty();
+        auto wrong=later?whole_file::takeFailure():std::string();
+        if(wrong.empty())wrong=later?whole_file::writeLater(f.path,f.data,true):whole_file::write(f.path,f.data,{.to_disk=false});
+        if(!wrong.empty()) {
+            std::fprintf(stderr,"Memory card: %s not saved. %s\n",text(f.path).c_str(),wrong.c_str());
+            return false;
         }
-        std::error_code error;
-        std::filesystem::rename(fresh,f.path,error);
-        if(error)return false;
         f.changed=false;
         const auto stamp=now();
         Entry e=entry(f.path);
@@ -253,8 +272,9 @@ private:
             char mode_text[5];std::snprintf(mode_text,sizeof mode_text,"%04x",unsigned(mode));
             lines.push_back(name+" "+mode_text+" "+hex(*created)+" "+hex(*modified));
         }
-        std::ofstream out(file,std::ios::binary|std::ios::trunc);
-        for(const auto& line:lines)out<<line<<'\n';
+        std::string all;
+        for(const auto& line:lines)all+=line+'\n';
+        whole_file::write(file,{reinterpret_cast<const std::uint8_t*>(all.data()),all.size()},{.to_disk=false}); // Without it entries get the usual mode.
     }
     // The host path of a card path, or empty when it would leave the card or uses characters a card name cannot have.
     std::filesystem::path resolve(const std::string& name) const {
@@ -268,12 +288,12 @@ private:
             parts.push_back(part);
         }
         auto path=root_;
-        for(const auto& part:parts)path/=part;
+        for(const auto& part:parts)path/=std::u8string(part.begin(),part.end());
         return path;
     }
     Entry entry(const std::filesystem::path& path) const {
         std::error_code error;
-        Entry e;e.name=path.filename().string();
+        Entry e;e.name=text(path.filename());
         const bool folder=std::filesystem::is_directory(path,error);
         e.mode=folder?folder_mode:file_mode;
         e.size=folder?0u:std::uint32_t(std::filesystem::file_size(path,error));

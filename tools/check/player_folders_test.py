@@ -83,6 +83,54 @@ class Test(unittest.TestCase):
         self.assertTrue((self.home / "saves/Card 2/S").is_dir() or (self.f.card() / "S").is_dir())
         self.assertEqual(self.f.card().name, "Card 2")
 
+    def cards(self, *names, save=()):
+        self.f.prepare()
+        for name in names:
+            (self.f.saves / name).mkdir()
+        for name in save:
+            (self.f.saves / name / pf.SAVE).mkdir(parents=True)
+
+    def test_backup_is_not_the_card(self):
+        self.cards(save=("Backup of Card 1", "Card 1", "Card 10", "Card 2"))
+        self.assertEqual(self.f.card().name, "Card 1")
+
+    def test_card_with_a_save_comes_first(self):
+        self.cards("Card 1", save=("Mine",))
+        self.assertEqual(self.f.card().name, "Mine")
+        self.assertIn("memory_card = Mine", self.f.settings.read_text())
+        (self.f.saves / "A copy" / pf.SAVE).mkdir(parents=True)
+        self.assertEqual(self.f.card().name, "Mine")  # The settings name it now.
+
+    def test_copy_cut_short(self):
+        self.cards("Card 1", save=("Card 0.part",))
+        self.assertEqual(self.f.card().name, "Card 1")
+
+    def test_only_a_copy_cut_short(self):
+        self.cards(save=("Card 2.part",))
+        self.assertEqual(self.f.card().name, "Card 1")
+
+    def test_settings_keep_their_other_lines(self):
+        self.cards("Card 3")
+        before = b"disc = \xc3\x9c.iso\r\nmemory_card = \r\nwide\xff = 1\r\nlast = 2"
+        self.f.settings.write_bytes(before)
+        self.f.card()
+        self.assertEqual(self.f.settings.read_bytes(), before.replace(b"memory_card = ", b"memory_card = Card 3"))
+        self.f.settings.write_bytes(b"last = 2")
+        self.f.card()
+        self.assertEqual(self.f.settings.read_bytes(), b"last = 2\nmemory_card = Card 3\n")
+
+    def test_settings_that_cannot_be_written(self):
+        self.cards("Card 3")
+        self.f.settings.chmod(0o444)
+        self.addCleanup(self.f.settings.chmod, 0o644)
+        self.assertEqual(self.f.card().name, "Card 3")
+        self.assertEqual([p.name for p in self.f.user.iterdir()], ["settings"])
+
+    def test_name_that_is_no_folder(self):
+        self.cards("Card 3")
+        self.f.settings.write_text("memory_card = ../../elsewhere\n")
+        self.assertEqual(self.f.card(), self.f.saves / "Card 3")
+
     def test_textures(self):
         self.f.prepare()
         (self.f.textures / "a").mkdir()
