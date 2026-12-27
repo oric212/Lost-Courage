@@ -51,7 +51,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 - **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
 - **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
-- **The Graphics tab has seven rows** (the user, 2026-12-27: too many options). "Resolution" goes from the original renderer's samples to "Your screen's", the new renderer. "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
+- **The Graphics tab has seven rows** (the user, 2026-12-27: too many options). "Resolution" goes from the original renderer's samples to the size of the picture in the window, in numbers: the new renderer. "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
 - **Always on, no settings:** low input lag, fast loading (not online) and edge smoothing. Setting `BT2_LOW_INPUT_LAG`, `BT2_FAST_LOADING` or `BT2_EDGE_FILTER` to 0 turns them off for comparisons.
 - **In the game's own C** (`#ifdef BT2_PC` in `decomp/`), told by the few numbers of `decomp/include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
 
@@ -298,7 +298,7 @@ Each step ends with a playable game and a commit.
 5. **Extras,** one at a time, in the game's C where that is simpler (rule in [AGENTS.md](../AGENTS.md)). Better graphics: [visuals.md](visuals.md), five of six steps built.
 6. **Linux** (the user, 2026-12-25). The game runs; see [Linux](#linux) for what was seen and what was not.
    *Done when* it was played on a Linux PC: picture, sound, controller.
-7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the setting Resolution: "Your screen's", off at first.
+7. **A renderer of our own for fights** (the user, 2026-12-27): 4K and 120 pictures a second. [renderer.md](renderer.md); the original renderer stays as the reference. Built, as the last choice of "Resolution", off at first.
    *Done when* the user has played with it.
 
 ## Linux

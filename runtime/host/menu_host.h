@@ -281,19 +281,23 @@ inline MenuScreen displayTab(MenuHost& host,Settings& s,std::function<void()> ch
     return screen;
 }
 // `pack`: the texture pack's folder name, empty when there is none; not given, the entry does not say.
-inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<std::optional<std::string>()> pack={}) {
+// `shown`: the size of the game's picture in the window, which the new renderer draws at.
+inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::function<std::pair<unsigned,unsigned>()> shown,std::function<std::optional<std::string>()> pack={}) {
     MenuScreen screen;
     // One row for how sharp the game is: the original renderer's samples, then the new renderer (docs/renderer.md). 32x only by
     // hand (settings file, BT2_SUPER_SAMPLING): too slow to play.
     MenuEntry resolution;resolution.label="Resolution";
-    resolution.value=[&s]{return s.new_renderer?std::string("Your screen's"):superSamplingName(s.super_sampling);};
-    resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the screen's, round.
+    resolution.value=[&s,shown] {
+        if(!s.new_renderer)return superSamplingName(s.super_sampling);
+        const auto [width,height]=shown();return std::to_string(width)+" x "+std::to_string(height);
+    };
+    resolution.adjust=[&s,changed](int direction) { // 1, 2, 4, 8, 16, the window's, round.
         if(s.new_renderer) {s.new_renderer=false;s.super_sampling=direction<0?16:1;}
         else if(direction<0?s.super_sampling==1:s.super_sampling>=16)s.new_renderer=true;
         else s.super_sampling=direction<0?s.super_sampling/2:s.super_sampling*2;
         changed();
     };
-    resolution.note="\"Your screen's\" is the sharpest, with more pictures a second and both looks below.";
+    resolution.note="The last one fits your screen exactly, with more pictures a second and both looks below.";
     screen.entries.push_back(resolution);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
@@ -364,7 +368,7 @@ inline MenuScreen settingsTabs(MenuHost& host,Settings& s,std::string title,std:
                                std::function<std::optional<std::string>()> pack={},unsigned tab=0,std::vector<MenuEntry> game={}) {
     MenuScreen screen;
     switch(tab) {
-    case 0:screen=graphicsTab(s,changed,pack);break;
+    case 0:screen=graphicsTab(s,changed,[&host]{return host.window().shownSize(640,448);},pack);break;
     case 1:screen=displayTab(host,s,changed);break;
     case 2:screen=controlsTab(host,s,changed);break;
     case 3:screen=soundTab(s,changed);break;
