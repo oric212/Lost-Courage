@@ -367,6 +367,8 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     return ours;
 }
 
+void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}
+
 bool Live::undrawable() const {return state_->undrawable || state_->failed;}
 
 void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {

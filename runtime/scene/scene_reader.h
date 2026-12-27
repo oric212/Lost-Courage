@@ -27,10 +27,13 @@ public:
     // For the check against the vector unit: each batch of model vertices as it is read; `start` counts the unit's starts.
     struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;std::uint64_t tex0[2],held[2];}; // tex0: by list, all ones without a texture; held: the registers before the batch.
     std::function<void(const Batch&)> on_batch;
+    // Online: the other player's view mark (GsCommandSink::hidden_view; 0: none), whose drawing is left out.
+    unsigned hidden_view=0;
     bool match_lit=false; // With an HD texture pack: Step::lit is filled.
     GsTextureNames& names() {return names_;}
     void forget() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // The renderer has let go of what it kept.
 private:
+    std::uint64_t shownScissor(std::uint64_t scissor) const;
     void reg(unsigned r,std::uint64_t value) {reg(r,value,value);}
     void reg(unsigned r,std::uint64_t value,std::uint64_t before);
     void packet(const std::uint8_t* data,std::size_t quads);

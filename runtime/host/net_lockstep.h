@@ -59,7 +59,7 @@ struct LockstepOptions {
     unsigned delay=0;          // The host's input delay in fields, 1 to 8; 0: chosen from the round trip measured on connecting.
     std::uint64_t program=0;   // The running program's hash: two different builds refuse each other.
     std::uint32_t rules=0;     // Settings that change the fight, as bits: two players must have them alike.
-    std::string rule_names;    // Those settings, named in the refusal.
+    std::string rule_names;    // What differs when they are not alike, for the refusal's message.
     std::chrono::milliseconds silence{5000}; // No word from the other player for this long ends the session.
     // While a field waits for the other player: called every 100 ms with how long it has waited (to keep a window
     // answering and say why the game stands still). It may throw to end the session.
@@ -90,6 +90,9 @@ public:
     // field, with a field to spare for the two games' pacing.
     static unsigned delayFor(double round_trip_ms,double spread_ms);
     unsigned delay() const {return delay_;}
+    // Why connect() refused, or was refused by, the other player: the caller says it in its own words.
+    enum class Refusal {None,Version,Rules};
+    Refusal refusal() const {return refusal_;}
     bool host() const {return options_.host;}
     unsigned fieldsPlayed() const {return field_;}
     unsigned checksCompared() const {return checks_compared_;}
@@ -109,6 +112,7 @@ private:
     LockstepOptions options_;
     unsigned delay_=0,field_=0,peer_has_=0,checks_compared_=0;
     bool connected_=false,ended_=false;
+    Refusal refusal_=Refusal::None;
     std::vector<PadInput> local_,remote_;      // By field; the first `delay` fields are neutral on both sides.
     std::map<unsigned,std::uint64_t> checks_,peer_checks_; // Drift hashes not yet compared, by field.
     std::optional<std::pair<unsigned,std::uint64_t>> last_check_;

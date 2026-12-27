@@ -52,8 +52,13 @@ void Reader::begin() {
     step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
 }
 
+namespace {
+bool nothingShown(std::uint64_t scissor) {return (scissor&0x7FF)>((scissor>>16)&0x7FF);}
+}
+
 Step Reader::take() {
     endModel();in_step_=false;
+    if(hidden_view)std::erase_if(step_.draws,[&](const Draw& d) {return nothingShown(step_.states[d.state].scissor);});
     step_.buffers=buffers_;
     step_size_={step_.vertices.size(),step_.draws.size()};
     if(!moves_) {step_.vertices_before.clear();step_.constants_before.clear();}
@@ -90,6 +95,13 @@ void Reader::reg(unsigned r,std::uint64_t value,std::uint64_t before) {
     }
 }
 
+// As GsCommandSink::hideView: empty when its top row is the hidden view's mark, or when it is one half of the split screen.
+std::uint64_t Reader::shownScissor(std::uint64_t scissor) const {
+    const unsigned x0=unsigned(scissor&0x7FF),x1=unsigned((scissor>>16)&0x7FF),y0=unsigned((scissor>>32)&0x7FF),y1=unsigned((scissor>>48)&0x7FF);
+    const bool half=y0==0 && y1==447 && ((x0==0 && x1==255) || (x0==256 && x1==511));
+    return y0==hidden_view || half?0x7FFull|(0x7FFull<<32):scissor;
+}
+
 void Reader::packet(const std::uint8_t* data,std::size_t quads) {
     std::size_t at=0;
     if(image_left_) {
@@ -117,7 +129,7 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
                 case 0x4:reg((hi>>47)&1?0x0C:0x04,fogged(lo,hi),fogged(lo0,hi0));break;
                 case 0x5:reg((hi>>47)&1?0x0D:0x05,plain(lo,hi),plain(lo0,hi0));break;
                 case 0xA:reg(0x0A,((hi>>36)&0xFF)<<56);break;
-                case 0xE:reg(unsigned(hi&0xFF),lo,lo0);break;
+                case 0xE: {const unsigned to=unsigned(hi&0xFF);const bool scissor=hidden_view && (to==0x40 || to==0x41);reg(to,scissor?shownScissor(lo):lo,lo0);break;}
                 case 0xF:break;
                 default:reg(d,lo);break;
                 }

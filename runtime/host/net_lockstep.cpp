@@ -60,7 +60,7 @@ std::string why(Why reason,const std::string& rule_names) {
     switch(reason) {
     case Apart: return "the two games went apart (found by the other player)";
     case Different: return "the other player runs a different build of the game";
-    case Rules: return "the other player's gameplay settings differ ("+rule_names+" must be alike)";
+    case Rules: return rule_names;
     default: return "the other player left the session";
     }
 }
@@ -94,8 +94,9 @@ bool Lockstep::connect(std::chrono::milliseconds timeout) {
     const auto begin=Clock::now();
     // A greeting that does not match ends both sides' attempts, each saying why.
     const auto refuse=[&](Why reason) {
-        Writer bye(Bye);bye.u8(reason);transport_.send(bye.bytes);
-        ended_=true;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));
+        Writer bye(Bye);bye.u8(reason);
+        for(int n=0;n<3;++n)transport_.send(bye.bytes); // As leave(): one may be lost, and the other player would wait on without a reason.
+        ended_=true;refusal_=reason==Rules?Refusal::Rules:Refusal::Version;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));
     };
     while(!connected_) {
         // Once greetings are answered, both sides stay here until the session starts (or the other side falls silent for
@@ -122,7 +123,7 @@ bool Lockstep::connect(std::chrono::milliseconds timeout) {
         Reader in{*packet};
         if(*kind==Bye) {
             const auto reason=Why(in.u8());
-            if(in.ok && (reason==Different || reason==Rules)) {ended_=true;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));}
+            if(in.ok && (reason==Different || reason==Rules)) {ended_=true;refusal_=reason==Rules?Refusal::Rules:Refusal::Version;throw std::runtime_error("Online session: "+why(reason,options_.rule_names));}
             continue;
         }
         if(options_.host && *kind==Hello) {

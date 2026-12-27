@@ -51,6 +51,7 @@ public:
         const auto done=std::move(typing_.done);typing_={};prompt_.clear();
         if(done)done(std::move(text));
     }
+    void stopTyping() {typing_={};prompt_.clear();}
     void type(std::string prompt,std::string text,std::string allowed,std::size_t length,std::function<void(std::string)> done) {
         typing_={std::move(prompt),std::move(text),std::move(allowed),length,std::move(done)};
         prompt_=typing_.prompt+": "+typing_.text+"_";snapshot();

@@ -687,7 +687,7 @@ int main(int argc, char** argv) {
             ~KernelReads() {if (path.empty()) return;std::ofstream out(path);for (const auto& [offset, value] : words) out << std::hex << offset << ' ' << value << '\n';}
         } kernel_reads;
         if (const char* path = std::getenv("BT2_KERNEL_READS")) {kernel_reads.path = path;runtime.kernel_word_reads = &kernel_reads.words;}
-        startOnlineSession(runtime, player ? &viewer : nullptr, host_input.get(), player.get(), pacer.get()); // BT2_NET: connects; both ports then play the session's input (online_session.h).
+        startOnlineSession(runtime, player && viewer_mode ? &viewer : nullptr, host_input.get(), player.get(), pacer.get()); // BT2_NET: connects; both ports then play the session's input (online_session.h).
         // BT2_TEXTURE_NAMES=<path>: name each texture drawn as PCSX2's texture replacement does and write
         // the names with how often each was named, and what the names' copy of GS memory did not follow,
         // when the run ends (docs/plans/graphics/HD_TEXTURES_PLAN.md, step 1).
@@ -890,6 +890,7 @@ int main(int argc, char** argv) {
                     else if (viewer_mode) std::tie(width, height) = viewer.shownSize(low_lag::picture_size.first, low_lag::picture_size.second);
                     return std::pair(width, height);
                 }, pictures);
+                if (const char* view = std::getenv("BT2_ONLINE_VIEW")) new_renderer->hideView(3 - unsigned(std::atoi(view))); // As the original (below).
                 runtime.take_vif1_transfer = [](std::vector<std::uint32_t>& words) {new_renderer->list(words);return std::span<const std::uint32_t>(words);};
                 runtime.gs_sink.on_input = [&runtime](std::span<const std::uint8_t> data) {new_renderer->gif(data, runtime.vif1_running);};
                 new_renderer->own_shown = noteOwn;
@@ -1249,7 +1250,9 @@ int main(int argc, char** argv) {
             };
             renderer_settings = rendererSettings();
             static const auto follow_settings = [&runtime] {
-                if (!player || player->online || !player->takeChanged()) return;
+                // Online the menu has no settings; a test may change them (BT2_SETTINGS_TEST).
+                static const bool testing = std::getenv("BT2_SETTINGS_TEST") != nullptr;
+                if (!player || (player->online && !testing) || !player->takeChanged()) return;
                 live_settings::write(player->settings);
                 live_settings::toGame(runtime.memory());
                 viewer.setWidescreen(player->settings.widescreen);
@@ -1314,7 +1317,7 @@ int main(int argc, char** argv) {
                     // Every other screen too, at its own rate; a step without drawing (a film, a black screen) is the original's to
                     // show. BT2_SCENE_MENUS=0: fights and the story alone.
                     static const bool menus = !std::getenv("BT2_SCENE_MENUS") || live_settings::on("BT2_SCENE_MENUS");
-                    const bool moving = std::exchange(sixty_fps::story_waits, 0u) > 0, story = (moving || menus) && !(pacer && pacer->freeRun()) && !std::getenv("BT2_NET");
+                    const bool moving = std::exchange(sixty_fps::story_waits, 0u) > 0, story = (moving || menus) && !(pacer && pacer->freeRun());
                     if (story_step && story) {
                         const auto shot = scene_snapshots.find(flip);
                         const auto now = std::chrono::steady_clock::now();
@@ -1740,6 +1743,10 @@ int main(int argc, char** argv) {
                 if (ee->scene_step && !ee->fight_step) {++sixty_fps::fight_waits;++sixty_fps::story_waits;}
                 // On the map the player steers: its small map is open then (gStory.windows.isMapOpen).
                 sixty_fps::watching = ee->scene_step && !ee->fight_step && !rdram[0x3B2A0F];
+                // Online the fights' steps are taken at their flips, as the scenes' are, not by the run-ahead: that reads the
+                // controllers at another moment, and in lockstep both games must read them at the same one.
+                static const bool online = std::getenv("BT2_NET") != nullptr;
+                if (ee->fight_step && online) ++sixty_fps::story_waits;
                 if (ee->fight_step) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee->vblank_deliveries;}
                 if (ee->fight_step && rerun_check::on()) rerun_check::fightWait(*ee, *context);
                 else if (ee->fight_step && run_ahead::requested()) run_ahead::fightWait(*ee); // probe/run_ahead.h

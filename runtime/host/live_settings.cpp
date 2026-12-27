@@ -27,7 +27,7 @@ void write(const Settings& s) {
     put("BT2_SUPER_SAMPLING",std::to_string(s.super_sampling).c_str());
     flag("BT2_WIDESCREEN",s.widescreen);
     flag("BT2_SIXTY_FPS",s.sixty_fps);
-    flag("BT2_SCENE",s.new_renderer && !online);
+    flag("BT2_SCENE",s.new_renderer);
     put("BT2_SCENE_RATE",s.new_renderer_rate?std::to_string(s.new_renderer_rate).c_str():"screen");
     flag("BT2_LIGHT_BLUR",s.light_blur);
     flag("BT2_ENERGY_LIGHT",s.energy_light);

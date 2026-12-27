@@ -115,7 +115,10 @@ bool EeRuntime::callNativeService(std::uint8_t* rdram,R5900Context* context,cons
         const auto add=[&](std::uint8_t byte){service_request_hash=(service_request_hash^byte)*0x100000001B3ull;};
         const auto add32=[&](std::uint32_t word){for(unsigned n=0;n<4;++n)add(std::uint8_t(word>>(8*n)));};
         add32(server.id);add32(r.rpc_number);add32(r.send_size);
-        if(r.send_source)for(std::uint32_t n=0;n<r.send_size;++n)add(read8(rdram,r.send_source+n));
+        // A controller port's request carries two words of whatever its stack held (9 and 10), which nothing reads. Online they
+        // differ once one player's game draws a prompt the other's leaves out: a beam struggle ended the battle (2026-12-27).
+        const bool port=server.id==0x8000131E || server.id==0x8000131F;
+        if(r.send_source)for(std::uint32_t n=0;n<r.send_size;++n)if(!port || (n>>2!=9 && n>>2!=10))add(read8(rdram,r.send_source+n));
     }
     // A refused request names itself: server, function number, sizes and the first send words.
     try {

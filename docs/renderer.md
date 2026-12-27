@@ -4,7 +4,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films, online battles (they run without the run-ahead that hands over each step) and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
 - **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
@@ -33,6 +33,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 ## What it draws
 
 - **Fights** of every stage, split screen, and the story's map and scenes.
+- **Online battles,** each player with a renderer and a rate of their own. Their steps are taken where the game shows them, as the scenes' are, not by the run-ahead, which reads the controllers at another moment; so a press shows later than offline (not measured). The other player's view is left out by its scissor's first line, as the original does. The settings stay closed during a battle (the user, 2026-12-27).
 - **Menus,** at the game's own 60 a second, nothing in between (the user, 2026-12-27). A step that draws nothing (a film, a black screen) is shown by the original, which rests at one sample meanwhile.
 - **HD textures and text, blast lighting, soft shadows, vivid colours, finer smoke** as the original has them.
 - **Smoke is shaded once for each 2 x 2 pixels** where the card can (`BT2_SCENE_COARSE=0`: every pixel), its edges and depth by pixel. A scene with thick smoke went from 6.5 to 5.0 ms at 4K, the pictures alike.
@@ -49,7 +50,8 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 | The same drawn at 6000 x 3376, too much for the card | 96.3% | |
 | Story scenes | 97 to 100% in most seconds | 5.3 ms |
 | Story fight with thick smoke (episode 0, part 16) | 96.7% with its opening scenes; in the fight 98 to 100% in nearly every second, a third of it at 90 or 80 % of the size | 5.3 ms, up to 6.9 |
-| The same at 90 | 93.6% with its opening scenes, which have fewer pictures; the fight even, never smaller | 6.0 ms |
+| Online fight at 90, both games on this PC, drawn smaller | 97.3% | |
+| The same story fight at 90 | 93.6% with its opening scenes, which have fewer pictures; the fight even, never smaller | 6.0 ms |
 
 | From a step's field to its own picture, HD textures and all looks | Median (slowest tenth from) | Before the changes below |
 | --- | --- | --- |
@@ -97,4 +99,4 @@ The original at 30 needs about 15 ms (measured earlier). More pictures a step me
 - **A fight begins** with one longer still, about 0.2 s, before its first picture: the original is set to rest there.
 - **Blast lighting** was compared with the original in one blast only.
 - **The memory card window** lacks its white top and bottom lines for some pictures while it opens (0.2 to 0.9% of the pixels).
-- **Not looked at:** full screen; online with the new renderer; a tournament after a won match and its prize; selling with "Yes"; formatting, overwriting and a full or missing memory card. Buying, saving, loading, the tournament's tables up to a match and a lost match look as the original's.
+- **Not looked at:** full screen; online between two PCs; a tournament after a won match and its prize; selling with "Yes"; formatting, overwriting and a full or missing memory card. Buying, saving, loading, the tournament's tables up to a match and a lost match look as the original's.

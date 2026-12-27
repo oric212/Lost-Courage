@@ -37,6 +37,7 @@ public:
     bool finishStep(Clock::time_point field_start,bool shown,const std::string& path={},bool between=true); // Not `between`: its own picture alone (the menus stay at 60; the user, 2026-12-27).
     std::function<void(Clock::time_point field_start,Clock::time_point at)> own_shown; // When a step's own picture (the last of its) goes to the screen; on the drawing thread. Set before the first step.
     void useHdTextures(std::shared_ptr<HdTexturePack> pack); // Null: the game's own. From the next step on.
+    void hideView(unsigned mark); // Online battles: the other player's view left out, as by GsCommandSink::hidden_view. Before the first step.
     void leave(); // The fight's loop ended: the next step has none before it.
 private:
     struct State;

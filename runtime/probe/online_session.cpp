@@ -168,9 +168,20 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
     if(address.host)host.on_paste=paste;
     {auto first=screen();showing=shown(first);host.menu.open(std::move(first));}
     host.menu.on_leave_root=cancel;
-    unsigned ticks=0;
+    unsigned ticks=0;bool refused=false;
     host.every(50,[&] {
-        if(online.session->connect(30ms)) {connected=true;host.finished=true;return;}
+        if(refused)return;
+        try {if(online.session->connect(30ms)) {connected=true;host.finished=true;return;}}
+        catch(const std::runtime_error& error) {
+            // The other player's game does not go with this one: the window says why until it is closed. Before, it closed by
+            // itself and a message told only that the game had stopped.
+            if(online.session->refusal()==Lockstep::Refusal::None)throw;
+            std::cerr<<"Online battle refused: "<<error.what()<<std::endl;
+            refused=true;host.stopTyping();host.on_copy=nullptr;host.on_paste=nullptr;
+            const char* buttons=std::getenv("BT2_STRUGGLE_BUTTONS");
+            host.menu.replace(online_screens::refused(online.session->refusal()==Lockstep::Refusal::Version,buttons && std::string_view(buttons)=="1",cancel));
+            return;
+        }
         if(const auto code=toGive();code && *code!=auto_copied && copy(*code))auto_copied=*code;
         if(address.host && !host.typing() && ++ticks%10==0)takeReply(host.clipboardText(),false);
         // The joiner: after a while without an answer, the note says what to check (the host needs time to copy the reply).
@@ -256,7 +267,8 @@ void startOnlineSession(EeRuntime& runtime,ViewerWindow* window,HostInput* input
     options.program=programHash();
     // Settings that change the fight must be alike on both machines (graphics settings and drawing patches need not be).
     if(const char* buttons=std::getenv("BT2_STRUGGLE_BUTTONS");buttons && std::string_view(buttons)=="1")options.rules|=1;
-    options.rule_names="Beam struggles by buttons";
+    options.rule_names=options.rules&1?"\"Struggle buttons\" is on here and off for the other player: both need the same"
+                                      :"\"Struggle buttons\" is off here and on for the other player: both need the same";
     // A field waiting for the other player: after a quarter of a second the window says so over the game's last
     // picture, and it keeps answering (closing it leaves the battle).
     // The menu's combination opens the online menu meanwhile (End online battle, or wait on), so a player is never stuck
@@ -289,17 +301,20 @@ void startOnlineSession(EeRuntime& runtime,ViewerWindow* window,HostInput* input
     if(window)window->attention();
     // The local controller: the player's (live), or BT2_PAD_SCRIPT counted in fields as DualShock2 counts them.
     std::function<PadInput()> local=runtime.on_pad_input;
-    if(!local) {
+    if(!local || std::getenv("BT2_PAD_SCRIPT")) {
         struct Scripted {PadScript script;PadInput held;unsigned field=0;};
         const char* text=std::getenv("BT2_PAD_SCRIPT");
         auto scripted=std::make_shared<Scripted>(Scripted{text?PadScript::parse(text):PadScript{}});
-        local=[scripted] {
+        local=[scripted,live=local] {
+            if(live)live(); // A player's run with a script (tests): what else it does each field, the script's buttons.
             if(const auto input=scripted->script.at(++scripted->field))scripted->held=*input;
             return scripted->held;
         };
     }
     runtime.hash_service_requests=true;
-    // Port 2 is asked first each field (pad_service.cpp): the exchange happens there.
+    // Port 2 is asked first each field (pad_service.cpp): the exchange happens there. It is always connected, whatever the
+    // player's "second controller" says: without that setting a player's game never exchanged a field (2026-12-27).
+    runtime.pad2_connected=nullptr;
     runtime.on_pad2_input=[&runtime,local] {
         // Leaving tells the other player before anything else ends (the renderer's ending can take a while): registered at
         // the first field, after the renderers' objects exist, so it runs before their destructors (the last registered

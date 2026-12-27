@@ -75,6 +75,17 @@ inline MenuScreen hosting(const Hosting& h,std::function<void()> cancel,std::fun
     return screen;
 }
 
+// The two games refuse each other: why, and what to do. It stays until the player closes it. `buttons_here`: this player's
+// "Struggle buttons", the one setting that both need alike (the other player's is then the opposite).
+inline MenuScreen refused(bool version,bool buttons_here,std::function<void()> close) {
+    MenuScreen screen;screen.title="The battle cannot start";screen.first_look=true;screen.status=[]{return std::string("The battle cannot start");};
+    if(version)screen.entries.push_back(line("The other player has a different version","Both need the same version of the game."));
+    else screen.entries.push_back(line(std::string("Struggle buttons: ")+(buttons_here?"on for you, off for them":"off for you, on for them"),
+        "Both need the same. Change it in the settings menu, under Game."));
+    screen.entries.push_back(menuAction("Close",std::move(close),"Ends the program."));
+    return screen;
+}
+
 struct Joining {
     std::vector<connection_code::Address> host; // From the host's code.
     std::string reply;                          // This side's reply code, once its addresses are known.
