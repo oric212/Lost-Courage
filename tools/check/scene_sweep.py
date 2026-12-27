@@ -65,6 +65,8 @@ def run(env, frames, every, looks):
         code = subprocess.run([str(PROGRAM), str(ROOT / f"build/runs/{name}.json"), str(DISC)], cwd=ROOT, env=base | {"BT2_GPU_GS": "on", "BT2_FRAME_LIMIT": str(frames)} | env, stdout=f, stderr=subprocess.STDOUT).returncode
     said = log.read_text(encoding="utf8", errors="replace")
     steps = re.search(r"New renderer: (\d+) steps \((\d+) not drawable", said)
+    if "everything runs recompiled" in said:
+        sys.exit(f"The game's C was not found: {log}")
     why = re.findall(r"not drawable: (.*)", said) + re.findall(r"new renderer stopped: (.*)", said)
     ways = re.search(r"New ways to draw [^:]*:(.*)", said)
     found = []
@@ -99,11 +101,13 @@ def main():
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     built = ROOT / "build/Release" / PROGRAM.name
-    if a.fresh or not PROGRAM.exists():
+    if a.fresh or not PROGRAM.exists() or not (OUT / "game").exists():
         PROGRAM.parent.mkdir(exist_ok=True)
         for f in (built, built.with_suffix(".pdb")):
             if f.exists():
                 shutil.copy2(f, PROGRAM.parent)
+        # Its C lies beside the program's folder (runtime/native/game_block.cpp); without it the recompiled game runs.
+        shutil.copytree(ROOT / "build/game", OUT / "game", dirs_exist_ok=True)
     k, n = map(int, a.part.split("/"))
     cases = [(dict(s.split("=", 1) for s in a.set), 6000)] if a.what == "case" else list(getattr(sweep, a.what)())[k::n]
     table = OUT / f"{a.what}{'-looks' * a.looks}.tsv"
