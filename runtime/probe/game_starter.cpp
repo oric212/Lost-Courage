@@ -566,6 +566,8 @@ void installBattleStarter(EeRuntime& runtime,const BattleStart& start) {
 std::uint32_t parseScreenStart(std::string_view text) {
     const std::uint32_t mode=number(text,"BT2_START_SCREEN");
     if(!mode || mode>modes)throw std::runtime_error("BT2_START_SCREEN: mode outside 1 to 64");
+    // Map Select opens its film before its first picture; the film's hardware answers only after one (EeRuntime::ipuContext).
+    if(mode==34 || mode==64)throw std::runtime_error("BT2_START_SCREEN: Map Select (34, 64) is reached from 30 or 61 with BT2_PAD_SCRIPT");
     return mode;
 }
 

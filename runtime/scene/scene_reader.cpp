@@ -47,12 +47,15 @@ void Reader::follow(const Vif1& vif) {
 }
 
 void Reader::begin() {
-    step_={};in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    // Room for as much as the step before had: grown bit by bit, its arrays were copied several times.
+    const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8;
+    step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
 }
 
 Step Reader::take() {
     endModel();in_step_=false;
     step_.buffers=buffers_;
+    step_size_={step_.vertices.size(),step_.draws.size()};
     if(!moves_) {step_.vertices_before.clear();step_.constants_before.clear();}
     return std::move(step_);
 }

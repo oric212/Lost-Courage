@@ -108,9 +108,19 @@ void main() {
     }
     if(has(INK)) { // Where parts meet that the game's palette tells apart: a thin line with soft sides.
         const float part=atPixel(gl_FragCoord.xy).r;
-        const vec2 reach=0.42*s.scale.xy;
+        const float own=texelFetch(picture,ivec2(gl_FragCoord.xy),0).a;
+        // As much darkness as the original's line has, at every size: each place is read between its four pixels, or the
+        // line's width would jump with the size of the picture.
+        const vec2 reach=0.3*s.scale.xy;
         float other=0.0;
-        for(int i=0;i<12;++i) {const float turn=6.2831853*(float(i)+0.5)/12.0;other+=float(atPixel(gl_FragCoord.xy+reach*vec2(cos(turn),sin(turn))).r!=part);}
+        for(int i=0;i<12;++i) {
+            const float turn=6.2831853*(float(i)+0.5)/12.0;
+            const vec2 at=gl_FragCoord.xy+reach*vec2(cos(turn),sin(turn))-0.5,low=floor(at),f=at-low;
+            const vec4 around=textureGather(picture,(low+1.0)/s.scale.zw,3);
+            if(around==vec4(own))continue;
+            const vec4 share=vec4((1.0-f.x)*f.y,f.x*f.y,f.x*(1.0-f.y),(1.0-f.x)*(1.0-f.y));
+            for(int k=0;k<4;++k)if(around[k]!=own && entry(uint(around[k]*255.0+0.5)).r!=part)other+=share[k];
+        }
         result=vec4(0.0,0.0,0.0,min(other/12.0*2.5,1.0));factor=vec4(0.0);
         return;
     }

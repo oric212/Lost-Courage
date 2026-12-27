@@ -47,6 +47,7 @@ private:
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
 
+    std::array<std::size_t,2> step_size_{}; // The last step's vertices and draws.
     Step step_;bool in_step_=false; // Outside a step only GS memory and the registers are followed.
     GsTextureNames names_;
     std::array<std::uint64_t,0x64> regs_{};

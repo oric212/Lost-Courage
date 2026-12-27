@@ -1304,8 +1304,12 @@ int main(int argc, char** argv) {
                 }
                 // The new renderer in the story's map and scenes: a step is what the game drew from flip to flip, shown here
                 // in place of the original's picture.
-                static bool story_step = false;
+                static bool story_step = false, ours_before = false;
                 bool ours = false;
+                // A film draws at every second flip. A flip before which the game sent nothing repeats the picture before it: the
+                // original's again when that was the original's (the new renderer knows only later that the step was empty).
+                static auto sent_before = runtime.gs_sink.transfers;
+                const bool sent = std::exchange(sent_before, runtime.gs_sink.transfers) != runtime.gs_sink.transfers;
                 if (new_renderer) {
                     // Every other screen too, at its own rate; a step without drawing (a film, a black screen) is the original's to
                     // show. BT2_SCENE_MENUS=0: fights and the story alone.
@@ -1314,11 +1318,12 @@ int main(int argc, char** argv) {
                     if (story_step && story) {
                         const auto shot = scene_snapshots.find(flip);
                         const auto now = std::chrono::steady_clock::now();
-                        ours = new_renderer->finishStep(pacer ? std::min(now, pacer->deadline() - pacer->period()) : now, viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered(),
+                        ours = new_renderer->finishStep(pacer ? std::min(now, pacer->deadline() - pacer->period()) : now, (sent || ours_before) && viewer_mode && viewer.gpuPresented() && pacer && !viewer.covered(),
                                                         shot == scene_snapshots.end() ? std::string() : shot->second, moving);
                     } else new_renderer->leave();
                     if (story) new_renderer->startStep(runtime.vif1);
                     story_step = story;
+                    ours_before = ours;
                     // The change stops everything for 0.1 s: done as a fight's loading ends, not among its first pictures.
                     static std::uint32_t fights = 0;static unsigned begins = 0;
                     if (const auto begun = live_settings::fightsBegun(); begun != fights) {fights = begun;begins = 30;}

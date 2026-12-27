@@ -40,7 +40,7 @@ struct Live::State {
     // The reading thread's work, in the order of the game's data.
     struct Work {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
-        std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;
+        std::vector<std::uint8_t> data;std::vector<std::uint32_t> words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
@@ -52,17 +52,28 @@ struct Live::State {
     // The game's thread's.
     bool in_step=false,has_list=false;
     // The reading thread's.
-    Reader reader;std::vector<std::vector<std::uint32_t>> lists,older;std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
+    Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;std::vector<std::uint32_t> before; // A step's lists, those of the step before; the newest with the older values.
+    // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
+    std::mutex spare_lock;std::vector<std::vector<std::uint32_t>> spare;
+    std::vector<std::uint32_t> spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return {};auto w=std::move(spare.back());spare.pop_back();return w;}
+    void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8)spare.push_back(std::move(k.words));all.clear();}
+    std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::uint64_t> unknown;
     std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
-    struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;};std::deque<Mark> marks;
+    Times listed,was_read,asked,began_at,first_shown; // From a step's field on (between pictures alone): its list is there, is read, the original has run it too, the first picture's drawing begins, it is shown.
+    Clock::time_point list_at{},read_at{};
+    struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;Clock::duration since_field{};};std::deque<Mark> marks;
     static constexpr std::size_t most_waiting=3;std::deque<Vulkan::Fence> waiting; // Pictures the card has not drawn yet.
     std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0,smaller=0;std::uint64_t fewer=0,lowered=0,at_lower=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
     // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
     UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
+    // From a step's field until the card has drawn its first picture, which is begun as soon as the step is read: one wait for
+    // both. Each with a wait of its own (for the reading, then for the card), it was shown some milliseconds later.
+    UsualMoment whole{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
+    unsigned in_a_row=0;Clock::time_point last_first{}; // Steps of a fight so far; when the last one's first picture was to be shown.
     std::thread reads,draws;
 
     State(GpuGsMirror& original,const std::array<std::uint64_t,0x64>& registers,std::function<std::pair<unsigned,unsigned>()> size,double rate):original(original),size(std::move(size)),
@@ -86,6 +97,7 @@ struct Live::State {
     }
     void push(Work w) {
         if(failed)return;
+        w.pushed=Clock::now();
         {std::lock_guard hold(lock);work.push_back(std::move(w));}
         changed.notify_all();
     }
@@ -102,7 +114,7 @@ struct Live::State {
         case Work::Start:
             if(forget.exchange(false))reader.forget();
             reader.follow(*w.vif);reader.begin();taken=0;moves=true;break;
-        case Work::List:readList(std::move(w.words));break;
+        case Work::List:list_at=w.pushed;readList(std::move(w.words));read_at=Clock::now();break;
         case Work::Leave:older.clear();break;
         case Work::Pack:pack=std::move(w.pack);reader.match_lit=pack!=nullptr;reader.forget();break;
         case Work::Finish:finish(w);break;
@@ -111,10 +123,12 @@ struct Live::State {
     }
     void readList(std::vector<std::uint32_t> words) {
         const auto began=Clock::now();
-        std::vector<std::uint32_t> before;
+        before.clear();
+        std::optional<Vif1Walk> b;
+        if(!vif1SpareTransfer(words.size()) || taken<older.size())b=walkVif1(words);
         if(taken<older.size()) {
-            const auto& last=older[taken];
-            const auto a=walkVif1(last),b=walkVif1(words);
+            const auto& last=older[taken].words;auto& a=older[taken].walk;
+            if(!a)a=walkVif1(last);
             if(a && b && firstCameraTurn(*a,last,*b,words)<vif1_camera_cut) {++cuts;moves=false;}
             else if(const auto pairs=a && b?pairVif1(*a,*b):std::nullopt;!pairs) {++unpaired;moves=false;}
             else if(cameraTurn(*pairs,last,words)<vif1_camera_cut) {++cuts;moves=false;}
@@ -124,11 +138,11 @@ struct Live::State {
         reader.list(words,before);
         pairing.add(ms(paired-began));reading.add(ms(Clock::now()-paired));
         if(lists.size()<=taken)lists.resize(taken+1);
-        lists[taken++]=std::move(words);
+        lists[taken++]={std::move(words),std::move(b)};
     }
     void finish(Work& w) {
         Pictures p;p.step=reader.take();
-        lists.resize(taken);older.swap(lists);
+        lists.resize(taken);older.swap(lists);giveBack(lists);
         if(!moves) {p.step.vertices_before.clear();p.step.constants_before.clear();}
         ++steps;
         for(const auto& d:p.step.draws)if(d.kind==Draw::Model)if(auto& [n,first]=programs[std::size_t(d.program)];!n++)first=steps;
@@ -137,6 +151,7 @@ struct Live::State {
         usable=good;undrawable=!p.step.unknown.empty();
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
+        if(w.between && w.shown) {listed.add(ms(list_at-w.field_start));was_read.add(ms(read_at-w.field_start));asked.add(ms(w.pushed-w.field_start));began_at.add(ms(p.first-w.field_start));}
         p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
@@ -157,7 +172,9 @@ struct Live::State {
             const auto& m=marks.front();
             const double drew=original.device().convert_device_timestamp_delta(m.start->get_timestamp_ticks(),m.end->get_timestamp_ticks());
             card.add(drew*1000);costs[costs_seen++%costs.size()]=drew;
-            if(m.handed.count())done.note(m.handed+std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(drew)));
+            const auto drawing=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(drew));
+            if(m.handed.count())done.note(m.handed+drawing);
+            if(m.since_field.count())whole.note(std::min<Clock::duration>(m.since_field+drawing,std::chrono::milliseconds(45)));
             marks.pop_front();
         }
     }
@@ -207,6 +224,13 @@ struct Live::State {
         const auto count=std::chrono::duration<double>(length)/std::chrono::duration<double>(period);
         noteDrawn();
         const unsigned wanted=unsigned(std::max(1.0,std::ceil(count-0.02))),fits=p.shown?fitting(std::chrono::duration<double>(length).count(),wanted):wanted;
+        const auto from_begun=[this] {return std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16));};
+        in_a_row=p.between?in_a_row+1:0;
+        const bool at_once=p.between && p.shown; // The first picture is begun now, the others behind it.
+        if(at_once && whole.count())p.first=p.field_start+whole.now()-from_begun();
+        // Earlier by 2 ms a step at most: when the moment falls (by 25 ms after a fight's slow start), over some steps and not in one.
+        if(at_once && in_a_row>1)p.first=std::max(p.first,last_first+length-std::chrono::milliseconds(2)-from_begun());
+        last_first=p.first+from_begun();
         if(!p.between)due.emplace_back(p.first,1.0f);
         else if(fits<wanted)++fewer;
         if(!p.between) {}
@@ -217,12 +241,19 @@ struct Live::State {
             auto at=Clock::time_point((p.first.time_since_epoch()+period-Clock::duration(1))/period*period);
             for(;at<p.first+length;at+=period)due.emplace_back(at,std::min(1.0f,float(std::chrono::duration<double>(at-p.first+period)/std::chrono::duration<double>(length))));
         }
+        // A step's pictures are drawn one after another as soon as it is read, up to four periods before their time: what they
+        // show is known. Drawn each just in time, the later ones met the original renderer's work on the next step, and one in
+        // four of those was not done in time (2026-12-27). The presenter keeps them (GpuWindowPresenter::queue).
         for(std::size_t k=0;k<due.size();++k) {
+            const auto ahead=at_once && k?4*period:Clock::duration::zero();
             const auto [at,t]=due[k];const bool last=k+1==due.size();
             if(p.shown) {
                 std::unique_lock hold(lock);
-                changed.wait_until(hold,at,[&]{return stop.load();});
+                if(k || !at_once)changed.wait_until(hold,at-ahead,[&]{return stop.load();});
                 if(stop)return false;
+                hold.unlock();
+                if(ahead.count() && !waiting.empty()) // The one before is drawn first, or this one's time would count with it.
+                    if(const auto left=std::chrono::duration_cast<std::chrono::nanoseconds>(at-Clock::now()).count();left>0)waiting.back()->wait_timeout(std::uint64_t(left));
                 if(!last && Clock::now()>at+period) {++dropped;continue;} // Behind by more than a picture: only the step's last one matters.
             } else if(!last && p.path.empty())continue; // Only the buffers that go from step to step.
             if(p.shown) { // Never many waiting for the card: a step's own is waited for, as the next steps need it.
@@ -230,26 +261,26 @@ struct Live::State {
                 if(!last && waiting.size()>=most_waiting) {++dropped;continue;}
                 while(waiting.size()>=most_waiting) {waiting.front()->wait_timeout(200'000'000);waiting.pop_front();}
             }
-            const auto began=Clock::now();
+            const auto began=Clock::now(),from=(k?ahead.count():at_once)?began:at; // What its drawing is counted from.
             auto& image=shown_images[next_image++%shown_images.size()];
             locked([&] {
                 auto& device=original.device();
                 auto cmd=device.request_command_buffer();
                 auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
                 renderer->draw(*cmd,p.step,last && !moving?1.0f:t,last);
-                if(const auto* from=renderer->picture()) {
-                    if(!image || image->get_width()!=from->get_width() || image->get_height()!=from->get_height()) {
-                        auto info=Vulkan::ImageCreateInfo::render_target(from->get_width(),from->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
+                if(const auto* source=renderer->picture()) {
+                    if(!image || image->get_width()!=source->get_width() || image->get_height()!=source->get_height()) {
+                        auto info=Vulkan::ImageCreateInfo::render_target(source->get_width(),source->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
                         info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
                         image=device.create_image(info);
                     }
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
-                    cmd->copy_image(*image,*from,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+                    cmd->copy_image(*image,*source,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
                     // The game's last line is never seen (the original shows the one before it again): some menus leave it undrawn.
                     const int width=int(image->get_width()),height=int(image->get_height()),line=height-(height*447)/448;
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
                     for(int row=0;row<line;++row)
-                        cmd->copy_image(*image,*from,{0,height-line+row,0},{0,height-line-1,0},{unsigned(width),1,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+                        cmd->copy_image(*image,*source,{0,height-line+row,0},{0,height-line-1,0},{unsigned(width),1,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
                 }
                 marks.push_back({std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),{}});
@@ -258,11 +289,14 @@ struct Live::State {
             recording.add(ms(Clock::now()-began));
             ++drawn;
             if(p.shown && image) {
-                handing.add(ms(Clock::now()-at));
+                handing.add(ms(Clock::now()-from));
                 if(Clock::now()>at+period/2)++late;
-                marks.back().handed=Clock::now()-at;
-                const auto shown_at=at+std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16));
+                marks.back().handed=Clock::now()-from;
+                // Not a fight's first half second: it brings the models and textures, and counted, it held the pictures back for 4 s.
+                if(!k && in_a_row>15)marks.back().since_field=Clock::now()-p.field_start;
+                const auto shown_at=at+from_begun();
                 original.presentAt(image,shown_at,'S');
+                if(!k && p.between)first_shown.add(ms(shown_at-p.field_start));
                 if(last && own_shown && *own_shown)(*own_shown)(p.field_start,shown_at);
             }
             if(!p.path.empty() && image)save(*image,last?p.path:p.path.substr(0,p.path.size()-4)+"-t"+std::to_string(k+1)+".ppm");
@@ -301,6 +335,7 @@ Live::~Live() {
     if(s.draws.joinable())s.draws.join();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
              <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+    if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n<<" steps)"<<std::endl;
 }
@@ -314,7 +349,7 @@ void Live::gif(std::span<const std::uint8_t> data,bool from_vif1) {
 void Live::list(std::span<const std::uint32_t> words) {
     auto& s=*state_;
     if(!s.in_step)return;
-    State::Work w{State::Work::List};w.words.assign(words.begin(),words.end());s.push(std::move(w));
+    State::Work w{State::Work::List};w.words=s.spareWords();w.words.assign(words.begin(),words.end());s.push(std::move(w));
 }
 
 void Live::startStep(const Vif1& vif) {

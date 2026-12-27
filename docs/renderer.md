@@ -4,7 +4,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 ## Rules
 
-- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films, online battles and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
+- **The original renderer stays, whole** (the user, 2026-12-27). paraLLEl-GS and its passes draw the films, online battles (they run without the run-ahead that hands over each step) and everything the new one does not cover, and are the reference every picture is compared with. The new renderer stands beside it, in `runtime/scene/`, behind the setting "Native resolution" (`BT2_SCENE`), off at first; without it nothing changes.
 - **The fight itself never changes:** the game's memory is the same as with the original at 60 fps (3,377 fields of a fight compared, 2026-12-27).
 - **All or nothing:** a picture comes from one renderer only. A fight picture with something the new one does not know is counted and named, not half drawn.
 - **Runs for testing are silent** and, where possible, without a window (the user, 2026-12-27).
@@ -45,20 +45,22 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 | At 120 pictures a second | Within 1 ms of their time | Graphics card a picture |
 | --- | --- | --- |
 | Fight, plain | 98.8% | 5.1 ms |
-| Fight, HD textures and all looks | 99.2% (at 90: 99.6%) | 5.2 ms |
+| Fight, HD textures and all looks | 98.5 to 99.5% (at 90: 99.0 to 99.4%) | 5.2 ms |
 | The same drawn at 6000 x 3376, too much for the card | 96.3% | |
 | Story scenes | 97 to 100% in most seconds | 5.3 ms |
 | Story fight with thick smoke (episode 0, part 16) | 96.7% with its opening scenes; in the fight 98 to 100% in nearly every second, a third of it at 90 or 80 % of the size | 5.3 ms, up to 6.9 |
+| The same at 90 | 93.6% with its opening scenes, which have fewer pictures; the fight even, never smaller | 6.0 ms |
 
-| From a step's field to its own picture | Median |
-| --- | --- |
-| Original, 30 | 15 ms |
-| Original, 60 | 36 ms |
-| New, 60 | 42 ms |
-| New, 120 | 49 ms |
-| New, 144 | 55 ms |
+| From a step's field to its own picture, HD textures and all looks | Median (slowest tenth from) | Before the changes below |
+| --- | --- | --- |
+| Original, 60 at 16x | 39 ms (40) | |
+| New, 60 | 38 ms (39) | 42 ms (51) |
+| New, 90 | 42 ms (44) | 48 ms (68) |
+| New, 120 | 45 ms (46) | 53 ms (66) |
 
-More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
+The original at 30 needs about 15 ms (measured earlier). More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
+
+**How a step's pictures are timed** (`scene_live.cpp`): the first is begun as soon as the list is read, about 7 ms after the field, and shown at one usual moment that covers reading and drawing; two waits, one for each, cost about 5 ms more. The others are drawn right behind it, before the original renderer starts on the next step, and wait in the presenter for their time. A fight's first half second does not count for the usual moment. The memory of the lists and what is known of the last one are used again.
 
 ## Rules learnt
 
@@ -67,6 +69,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
 - **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
 - **The game's last line is never seen:** the original shows the one before it twice.
+- **The outline has as much darkness as the original's** at every size (0.94 to 1.08 times; it had 1.2 to 1.4), but is finer and deeper: a line at 4K is. Its places are read between pixels, or its width jumps with the picture's size.
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
 - **Pace is measured with nothing else running:** another run beside it made 120 look like 70.
 - **Measure the pace before committing** anything in `runtime/scene/shaders/`.
@@ -93,6 +96,5 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 
 - **A fight begins** with one longer still, about 0.2 s, before its first picture: the original is set to rest there.
 - **Blast lighting** was compared with the original in one blast only.
-- **The opening film** is shown 30 times a second, with the original alone 60, and begins with a pause of 0.14 s in place of 0.04.
-- **The encyclopedia's models** have darker outlines than the original's at 4K.
-- **Not looked at:** full screen, buying in the shop, saving and loading, a tournament's tables, the menu screens that did not start by themselves (12, 26, 34, 64).
+- **The memory card window** lacks its white top and bottom lines for some pictures while it opens (0.2 to 0.9% of the pixels).
+- **Not looked at:** full screen; online with the new renderer; a tournament after a won match and its prize; selling with "Yes"; formatting, overwriting and a full or missing memory card. Buying, saving, loading, the tournament's tables up to a match and a lost match look as the original's.

@@ -373,10 +373,11 @@ void GpuWindowPresenter::show(void* window,const DisplayFrame* frame,Rect at,uns
 // last); a further one replaces the newest. In a 60 fps fight the game's frame can be ready a frame early, so the
 // in-between and main pictures of the next frame wait behind those of this one: with two allowed, the next in-between
 // picture was replaced by its main picture, presented a field after the last one, and a field went without a new
-// picture (45 times in a 3,000-frame fight at 16x, 2026-12-10).
+// picture (45 times in a 3,000-frame fight at 16x, 2026-12-10). The new renderer's (S) are drawn ahead, up to four periods
+// before their time (scene_live.cpp): five.
 void GpuWindowPresenter::queue(Request request) {
     const bool scheduled=request.after_last || request.present_at!=std::chrono::steady_clock::time_point{};
-    if(pending_.size()>=(scheduled?3u:2u)) {
+    if(pending_.size()>=(request.kind=='S'?5u:scheduled?3u:2u)) {
         static std::ofstream log=[] {const char* p=std::getenv("BT2_LATENCY_LOG");return p?std::ofstream(std::string(p)+".replaced"):std::ofstream();}();
         if(log.is_open())log<<"replaced,"<<pending_.back().kind<<','<<request.kind<<','<<request.queued_us<<'\n';
         pending_.back()=std::move(request);
@@ -438,6 +439,9 @@ void GpuWindowPresenter::run() {
     SampleProfiler::sampleThisThreadIfNamed("presenter");
     // The precise part of the wait for a picture's time (below): a high resolution waitable timer, as the frame pacer's.
     PreciseTimer timer;
+    // The run's first picture makes the swapchain (0.14 to 0.29 s): shown when done, and not counted for the usual moment. With
+    // the new renderer the opening film's pictures were the next ones counted, and were held 0.2 s for it (2026-12-27).
+    bool first=true;
     for(;;) {
         Request request;
         {
@@ -451,6 +455,7 @@ void GpuWindowPresenter::run() {
             const auto started=std::max(std::chrono::steady_clock::now(),request.due);
             around_frame_([&]{presenting=present(request,copied);});
             if(!presenting)continue;
+            const bool begins=first;first=false;
             // Through DXGI the present's GPU part (the release of the swapchain image on the Vulkan graphics queue and
             // DXGI's copy into its backbuffer, which waits for it) is queued now, right behind the picture's copy, and
             // only the flip waits for the picture's time. Queued at that time, it waited behind the frame the main
@@ -473,7 +478,7 @@ void GpuWindowPresenter::run() {
             flight_recorder.picture(gpu_ms); // host/flight_recorder.h
             // A free run's pictures (fast loading saturates the GPU: about 60 ms each) would hold the paced ones after
             // it for 120 pictures; they are presented when done.
-            auto at=request.after_last?last_present_+*request.after_last:request.free_run?done:request.kind=='S'?request.present_at:request.due+usualCompletion(done-started);
+            auto at=request.after_last?last_present_+*request.after_last:request.free_run || begins?done:request.kind=='S'?request.present_at:request.due+usualCompletion(done-started);
             // With BT2_REFRESH_SLOTS=1 and BT2_PRESENT_WAIT=1 at the display's refreshes (no variable refresh): presented in the middle of the first refresh interval at
             // or after its time, never two in one interval (host/refresh_slots.h). The next picture scheduled a field
             // after this one counts from its time, not its slot, so the slots' rounding does not add up.
