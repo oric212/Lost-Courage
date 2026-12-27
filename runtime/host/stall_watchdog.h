@@ -85,13 +85,20 @@ inline void start(std::chrono::milliseconds limit) {
         const auto step=std::min<std::chrono::milliseconds>(limit/4,std::chrono::milliseconds(250));
         std::uint64_t seen=detail::beats().load();
         auto last=Clock::now(),checked=last;
+        unsigned noted=0;bool in_stop=false;
         for(;;) {
             std::this_thread::sleep_for(step);
             const auto now=Clock::now();
             const std::uint64_t beats=detail::beats().load();
             const bool asleep=now-checked>step*8+std::chrono::seconds(1); // This check came far later than asked.
             checked=now;
-            if(beats!=seen || !seen || asleep || detail::paused().load() || detail::debugged()) {seen=beats;last=now;continue;}
+            if(beats!=seen || !seen || asleep || detail::paused().load() || detail::debugged()) {seen=beats;last=now;in_stop=false;continue;}
+            // A stop that ends by itself is named too, the first few of a run: the player saw the picture stand.
+            if(!in_stop && noted<8 && now-last>=std::chrono::seconds(1)) {
+                in_stop=true;++noted;
+                std::fprintf(stderr,"No field for a second after field %llu; the game thread is at (most recent first):\n%s",static_cast<unsigned long long>(beats),detail::stackOf(game).c_str());
+                std::fflush(stderr);
+            }
             if(now-last<limit)continue;
             const auto seconds=std::chrono::duration_cast<std::chrono::seconds>(now-last).count();
             std::string lines="Stall watchdog: no field for "+std::to_string(seconds)+" s after field "+std::to_string(beats)

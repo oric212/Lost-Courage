@@ -142,7 +142,11 @@ public:
         MSG msg;
         // Windows keeps the thread in its own loop while the window is dragged or resized: not a stall.
         const stall_watchdog::Paused waiting;
-        while(PeekMessageA(&msg,nullptr,0,0,PM_REMOVE)) {TranslateMessage(&msg);DispatchMessageA(&msg);}
+        UINT last=0;const auto began=std::chrono::steady_clock::now();
+        while(PeekMessageA(&msg,nullptr,0,0,PM_REMOVE)) {last=msg.message;TranslateMessage(&msg);DispatchMessageA(&msg);}
+        // The watchdog does not see this wait: for the run's log.
+        if(const auto took=std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();took>=0.5)
+            std::fprintf(stderr,"Windows kept the game for %.1f s in the window's messages (the last one 0x%X).\n",took,last);
     }
     void waitUntilClosed() {
         MSG msg;

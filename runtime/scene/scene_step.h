@@ -55,6 +55,7 @@ struct Lit {std::uint64_t picture,palette;TextureColours colours;}; // A picture
 struct Buffer {
     unsigned base=0,width=0,format=0; // FRAME's FBP, FBW, PSM.
     bool reduced=false;
+    unsigned finer_x=1,finer_y=1;     // How much smaller a sharp copy (decomp's PC_SHARP_COPY) is: made as much finer, it keeps the picture's pixels.
     unsigned rows=0;                  // The highest row drawn, plus one.
     bool models=false;                // Models are drawn into it (the screen's, a shadow map).
     unsigned number=0;                // Tells it from the one that had its place in Step::buffers before; 0: the place is empty.

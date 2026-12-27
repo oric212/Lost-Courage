@@ -6,6 +6,9 @@
 #include "sys/lib.h"
 #include "sys/vif_list.h"
 #include "sys/vu0.h"
+#ifdef BT2_PC
+#include "pc_settings.h"
+#endif
 
 /* The picture is copied at half its height and drawn again as a net whose points sway around two centres. */
 
@@ -143,7 +146,11 @@ void WaterWarp_Draw(u8 isHalf, s32 side) {
     PUT(0x44, GS_ALPHA_1);
     PUT(0x1000000000000002, PKT_AD);
     PUT(0x116, GS_PRIM);
+#ifdef BT2_PC
+    PUT(PC_SHARP_COPY, GS_RGBAQ_REG);
+#else
     PUT(0x3F80000080808080, GS_RGBAQ_REG);
+#endif
     num = w / 32;
     step = texW / num;
     PUT((u64)num | 0x4400000000000000, PKT_UV_XYZ2);

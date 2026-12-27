@@ -7,6 +7,9 @@
 #include "gfx/tex_file.h"
 #include "sys/file.h"
 #include "sys/lib.h"
+#ifdef BT2_PC
+#include "pc_settings.h"
+#endif
 
 /*
  * The picture wavers, as in hot air or under water. A copy at half its size is drawn as a net of strips; each point of
@@ -179,7 +182,11 @@ void Ripple_DrawNet(Ripple *ripple, u8 isHalf, s32 side) {
     PUT(((u64)left << 4) | ((u64)right << 14) | 0xA | ((u64)bottom << 34), GS_CLAMP_1);
     PUT(0x1000000000000002, PKT_AD);
     PUT(0x116, GS_PRIM);
+#ifdef BT2_PC
+    PUT(PC_SHARP_COPY, GS_RGBAQ_REG);
+#else
     PUT(0x3F80000080808080, GS_RGBAQ_REG);
+#endif
     strip = 32;
     num = w / strip;
     step = texW / num;

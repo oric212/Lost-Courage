@@ -427,9 +427,9 @@ Renderer::Target& Renderer::target(Vulkan::CommandBuffer& cmd,const Buffer& buff
     // The first draw into it, or it grew: what was in it is gone, as nothing reads it before it is drawn again.
     if(picture_==t.image.get())picture_=nullptr;
     t.texels_x=texels_x;t.texels_y=texels_y;
-    t.sx=buffer.reduced?1.0f:float(width_)/game_width;t.sy=buffer.reduced?1.0f:float(height_)/game_height;
+    t.sx=buffer.reduced?1.0f:float(width_)/game_width*float(buffer.finer_x);t.sy=buffer.reduced?1.0f:float(height_)/game_height*float(buffer.finer_y);
     t.width=std::max(unsigned(std::lround(float(texels_x)*t.sx)),1u);t.height=std::max(unsigned(std::lround(float(texels_y)*t.sy)),1u);
-    t.screen=t.width==width_ && t.height==height_;
+    t.screen=t.width==width_ && t.height==height_ && buffer.finer_x*buffer.finer_y==1;
     auto info=Vulkan::ImageCreateInfo::render_target(t.width,t.height,VK_FORMAT_R8G8B8A8_UNORM);
     info.usage|=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;info.initial_layout=VK_IMAGE_LAYOUT_GENERAL;info.layout=Vulkan::ImageLayout::General;
     t.image=makeImage(device_,info);
@@ -617,9 +617,11 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             const unsigned ws=unsigned(s.clamp&3),wt=unsigned((s.clamp>>2)&3);
             const float limits[4]{float((s.clamp>>4)&0x3FF),float((s.clamp>>14)&0x3FF),float((s.clamp>>24)&0x3FF),float((s.clamp>>34)&0x3FF)};
             const bool fine=t.buffer>=0 && !step.buffers[std::size_t(t.buffer)].reduced && !step.buffers[std::size_t(d.buffer)].reduced;
-            const float inside=!(flags&linear)?0.0f:fine?0.5f/targets_[std::size_t(t.buffer)].sx:0.5f,upto=flags&linear?1.0f-inside:0.999f;
-            if(ws==0)flags|=wrap_s;else if(ws==2) {o.region[0]=limits[0]+inside;o.region[2]=limits[1]+upto;}
-            if(wt==0)flags|=wrap_t;else if(wt==2) {o.region[1]=limits[2]+inside;o.region[3]=limits[3]+upto;}
+            const auto inside=[&](float scale) {return !(flags&linear)?0.0f:fine?0.5f/scale:0.5f;};
+            const float in_x=inside(t.buffer>=0?targets_[std::size_t(t.buffer)].sx:1),in_y=inside(t.buffer>=0?targets_[std::size_t(t.buffer)].sy:1);
+            const float upto_x=flags&linear?1.0f-in_x:0.999f,upto_y=flags&linear?1.0f-in_y:0.999f;
+            if(ws==0)flags|=wrap_s;else if(ws==2) {o.region[0]=limits[0]+in_x;o.region[2]=limits[1]+upto_x;}
+            if(wt==0)flags|=wrap_t;else if(wt==2) {o.region[1]=limits[2]+in_y;o.region[3]=limits[3]+upto_y;}
             if(ws==3) {flags|=region_repeat_s;o.region[0]=limits[0];o.region[2]=limits[1];}
             if(wt==3) {flags|=region_repeat_t;o.region[1]=limits[2];o.region[3]=limits[3];}
             o.texture[0]=t.width;o.texture[1]=t.height;o.texture[2]=o.texture[3]=1;

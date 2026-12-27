@@ -230,7 +230,7 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
 
 void Reader::gif(std::span<const std::uint8_t> data) {past_=0;data_from_=data.data();packet(data.data(),data.size()/16);}
 
-std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
+std::int32_t Reader::buffer(const State& s,bool models,int reduced,unsigned finer_x,unsigned finer_y) {
     // As the last draw, and nothing went into GS memory since: its pages are marked.
     if(const Into& i=into_;reduced<0 && i.found>=0 && i.frame==(s.frame&0xFFFFFFFF) && i.scissor==s.scissor && i.models==models)return i.found;
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
@@ -241,12 +241,12 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     if(reduced>0 && there>=0 && width==8 && same(buffers_[std::size_t(there)]) && buffers_[std::size_t(there)].models)reduced=-1;
     std::int32_t found=reduced<0 && there>=0 && same(buffers_[std::size_t(there)])?there:-1;
     for(std::size_t k=0;k<buffers_.size() && found<0;++k)
-        if(same(buffers_[k]) && buffers_[k].reduced==(reduced>0))found=std::int32_t(k);
+        if(same(buffers_[k]) && buffers_[k].reduced==(reduced==1) && buffers_[k].finer_x==finer_x && buffers_[k].finer_y==finer_y)found=std::int32_t(k);
     if(found<0) {
         const auto free=std::find_if(buffers_.begin(),buffers_.end(),[](const Buffer& b) {return !b.number;});
         found=std::int32_t(free-buffers_.begin());
         if(free==buffers_.end()) {buffers_.emplace_back();buffer_step_.push_back(0);}
-        buffers_[std::size_t(found)]={base,width,format,reduced>0,0,false,++buffers_made_};
+        buffers_[std::size_t(found)]={base,width,format,reduced==1,finer_x,finer_y,0,false,++buffers_made_};
     }
     buffer_step_[std::size_t(found)]=steps_;
     // The clear just before a small picture's first sprite is that picture's.
@@ -381,13 +381,16 @@ void Reader::vertex(unsigned r,std::uint64_t value,Source from) {
             const bool of_buffer=use && use->buffer!=-1,of_depth=use && use->buffer==TextureUse::depth_buffer;
             Vertex a=queue_[0],b=queue_[1],c=queue_[2];
             float half[2]{0.5f,0.5f};
-            int reduced=-1;
+            int reduced=-1;unsigned finer[2]{1,1};
             if(type==6) {
                 if(use && !of_depth && ((prim>>8)&1) && b.x!=a.x && b.y!=a.y) {
                     const float du=(b.s-a.s)/(b.x-a.x),dv=(b.t-a.t)/(b.y-a.y);
                     const auto part=[](float f) {f-=std::floor(f);return f>=0.25f && f<0.75f?0.5f:0.0f;};
                     half[0]=part(a.s-a.x*du);half[1]=part(a.t-a.y*dv);
-                    if(of_buffer && !buffers_[std::size_t(use->buffer)].reduced && (std::abs(du)>1.2f || std::abs(dv)>1.2f))reduced=1;
+                    if(of_buffer && !buffers_[std::size_t(use->buffer)].reduced && (std::abs(du)>1.2f || std::abs(dv)>1.2f)) {
+                        reduced=1;
+                        if((regs_[1]>>32)==0x40000000) {reduced=2;finer[0]=std::max(unsigned(std::abs(du)+0.5f),1u);finer[1]=std::max(unsigned(std::abs(dv)+0.5f),1u);}
+                    }
                 } else if(!use && !s.blended() && !s.frameMask())reduced=0;
             }
             Draw::Kind kind=Draw::Triangles;
@@ -403,7 +406,7 @@ void Reader::vertex(unsigned r,std::uint64_t value,Source from) {
             }
             std::int32_t to;
             if(kind==Draw::DepthToAlpha) {auto picture=s;picture.frame&=~(63ull<<24);picture.scissor=(picture.scissor&0xFFFFFFFFull)|(std::uint64_t(((s.scissor>>48)&0x7FF)/2)<<48);to=buffer(picture,false);}
-            else to=buffer(step_.states[with],false,reduced);
+            else to=buffer(step_.states[with],false,reduced,finer[0],finer[1]);
             const auto first=std::uint32_t(step_.vertices.size());
             if(kind==Draw::DepthToAlpha) {
                 if(!step_.draws.empty() && step_.draws.back().kind==kind) {queued_=0;return;}

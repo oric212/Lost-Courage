@@ -26,6 +26,12 @@ typedef struct {
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)
 #define WIDE_OR(wide, normal) (PC_SETTINGS->isWide ? (wide) : (normal))
+
+/*
+ * The colour for a copy of the picture that is only bent, not blurred: the new renderer keeps it as sharp as the picture
+ * (runtime/scene/scene_reader.cpp). Its Q, 2.0 in the place of 1.0, has no use where texture coordinates are in pixels.
+ */
+#define PC_SHARP_COPY 0x4000000080808080
 #else
 #define WIDE_OR(wide, normal) normal
 #endif

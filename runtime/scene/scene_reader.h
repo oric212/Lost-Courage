@@ -64,7 +64,7 @@ private:
     std::uint32_t keep(const State& s); // Its place in Step::states.
     bool ink(const State& s,std::int32_t edges);
     std::int32_t texture(State& s);
-    std::int32_t buffer(const State& s,bool models,int reduced=-1); // reduced -1: as what is there.
+    std::int32_t buffer(const State& s,bool models,int reduced=-1,unsigned finer_x=1,unsigned finer_y=1); // reduced -1: as what is there; 2: a sharp copy.
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
 
