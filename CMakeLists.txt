@@ -142,7 +142,8 @@ endif()
 if(NOT BT2_RENDERER_DONE STREQUAL BT2_RENDERER_STATE)
     file(COPY "${BT2_PARALLEL_GS_DIR}/" DESTINATION "${BT2_RENDERER_DIR}" PATTERN ".git" EXCLUDE)
     find_package(Git REQUIRED)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --whitespace=nowarn --directory=build/renderer "${BT2_RENDERER_PATCH}"
+    # autocrlf: the copy's files may have Windows' line ends, which git allows for by itself only inside a clone.
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --whitespace=nowarn --directory=build/renderer "${BT2_RENDERER_PATCH}"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" COMMAND_ERROR_IS_FATAL ANY)
     file(WRITE "${BT2_RENDERER_DIR}/patched.txt" "${BT2_RENDERER_STATE}")
 endif()
@@ -189,9 +190,10 @@ else()
 endif()
 
 # Checks of runtime/host without the game: ninja bt2-host-tests, then run it.
-if(MSVC)
-    add_executable(bt2-host-tests EXCLUDE_FROM_ALL runtime/host/tests.cpp runtime/host/net_lockstep.cpp)
-    bt2_target(bt2-host-tests)
+add_executable(bt2-host-tests EXCLUDE_FROM_ALL runtime/host/tests.cpp runtime/host/net_lockstep.cpp)
+bt2_target(bt2-host-tests)
+if(NOT MSVC)
+    target_link_libraries(bt2-host-tests PRIVATE Threads::Threads)
 endif()
 
 # The recompiled game.

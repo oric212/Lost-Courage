@@ -148,7 +148,9 @@ void window() {
         view.pump();
         const auto state=input.gamepad();const auto pads=input.takePressed().pads;
         check(state.held(GamepadState::South) && state.held(GamepadState::LeftTrigger) && !state.held(GamepadState::RightTrigger) && state.ly==0 && state.lx==0x80,"a gamepad's state");
-        check(pads.size()==1 && pads[0]==(1u<<GamepadState::South|1u<<GamepadState::LeftTrigger),"a gamepad's presses");
+        const auto listed=input.gamepads();
+        check(pads.size()==1 && pads[0].buttons==(1u<<GamepadState::South|1u<<GamepadState::LeftTrigger),"a gamepad's presses");
+        check(listed.size()==1 && pads.size()==1 && listed[0].id && listed[0].id==pads[0].id,"its presses carry its number");
         SDL_CloseJoystick(stick);SDL_DetachVirtualJoystick(id);
         view.pump();check(input.gamepads().empty(),"a gamepad goes");
     }
