@@ -251,6 +251,11 @@ bool Reader::ink(const State& s,std::int32_t edges) {
 
 void Reader::vertex(unsigned r,std::uint64_t value,std::uint64_t before) {
     regs_[r]=value;
+    // A model's palettes are painted (CharaDraw_PaintShade) before anything reads them: the pages of one that had never
+    // been drawn were not known as palettes yet, and it stood black for its first step. The plain ones it mixes lie
+    // right behind, uploaded; so do the bloom's small pictures, but drawn, and read smoothed.
+    if(const auto frame=regs_[0x4C],tex0=regs_[0x06];r<0x0C && (regs_[0]&0x207)==6 && (frame&0x3F3F0000)==0x10000 && (tex0&0x3FFF)==(frame&0x1FF)*32+0x40 && !regs_[0x14] && page_[((frame&0x1FF)+2)%512]<0)
+        for(unsigned k=0;k<2;++k)names_.watchPalettes(unsigned(frame+k)%512);
     const auto painted=names_.painted_sprites;
     names_.reg(r,value);
     if(!in_step_)return;
