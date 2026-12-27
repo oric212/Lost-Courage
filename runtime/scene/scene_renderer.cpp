@@ -253,6 +253,8 @@ unsigned Renderer::take(const Step& step) {
         cmd.submit();
     }
     for(const auto& p:step.pictures) {
+        if(smooth_effects && !p.indexed && p.width<=EffectTextures::most_side && p.height<=EffectTextures::most_side && thin(p.colours) && !large_.contains(p.key))
+            small_.insert_or_assign(p.key,EffectTextures::Picture{p.key,p.width,p.height,p.colours,{}});
         if(pictures_.contains(p.key))continue;
         const auto copies=p.indexed?std::vector<std::vector<std::uint32_t>>{}:cutOutCopies(p);
         std::vector<Vulkan::ImageInitialData> data{{p.indexed?static_cast<const void*>(p.indices.data()):p.colours.data(),0,0}};
@@ -268,10 +270,50 @@ unsigned Renderer::take(const Step& step) {
     }
     for(const auto& l:step.lit)lit_[{l.picture,l.palette}]={l.colours,false,{},{}};
     findHd(step);
-    const unsigned full=(blocks_.size()>=most_blocks_?Step::Models:0u)|(picture_bytes_>=most_picture_bytes_?Step::Pictures:0u)|(palettes_.size()>=most_palettes_ || lit_.size()>=most_palettes_?Step::Palettes:0u);
+    const unsigned full=(enlargeEffects(step)?Step::Pictures:0u)|(blocks_.size()>=most_blocks_?Step::Models:0u)|(picture_bytes_>=most_picture_bytes_?Step::Pictures:0u)|(palettes_.size()>=most_palettes_ || lit_.size()>=most_palettes_?Step::Palettes:0u);
     const unsigned ask=full&~asked_;
     asked_|=ask;
     return ask;
+}
+
+// Light in the scene: mixed, added or taken away by its picture's alpha, hidden by what is nearer, hiding nothing itself. The display's
+// pictures are not tested against the depth, the stage's parts are models.
+bool Renderer::isEffect(const Step& step,const Draw& d) const {
+    const auto& s=step.states[d.state];
+    if(d.kind!=Draw::Triangles || d.upright || s.texture<0 || !s.blended() || ((s.alpha&0xFF)!=0x44 && (s.alpha&0xFF)!=0x48 && (s.alpha&0xFF)!=0x42))return false;
+    const auto& t=step.textures[std::size_t(s.texture)];
+    return t.buffer==-1 && !t.palette && t.width<=EffectTextures::most_side && t.height<=EffectTextures::most_side
+        && ((s.tex0>>34)&1) && ((s.test>>16)&1) && ((s.test>>17)&3)>=2 && ((s.zbuf>>32)&1);
+}
+
+// The larger pictures of the step's effects are asked for, and those that are done brought to the card, few at a time. Until
+// then the game's own is drawn. True when the reader is to send its pictures again.
+bool Renderer::enlargeEffects(const Step& step) {
+    if(!smooth_effects) {effects_ready_=false;return false;}
+    constexpr std::size_t most_bytes=std::size_t(256)<<20,most_small=2048,most_a_step=512*512;
+    constexpr unsigned most_palettes=8; // Of one picture: the game animates one with more, which would be changed again before each is made.
+    bool again=!effects_ready_;effects_ready_=true;
+    if(large_bytes_>=most_bytes || small_.size()>=most_small) {large_.clear();large_bytes_=0;small_.clear();palettes_of_.clear();again=true;}
+    if(!effects_)effects_=std::make_unique<EffectTextures>();
+    for(const auto& d:step.draws) {
+        if(!isEffect(step,d))continue;
+        const auto k=std::size_t(step.states[d.state].texture);const auto& hd=hd_[k];
+        if(hd.image || hd.loading)continue; // The pack's files come first.
+        const auto own=small_.find(step.textures[k].key);
+        if(own==small_.end())continue;
+        const auto name=step.textures[k].name;
+        if(!EffectTextures::fades(own->second.colours))filled_.insert(name);
+        if(filled_.contains(name) || ++palettes_of_[name]>most_palettes) {small_.erase(own);continue;}
+        large_[own->first];effects_->ask(std::move(own->second));small_.erase(own);
+    }
+    for(std::size_t brought=0;brought<most_a_step;) {
+        const auto made=effects_->take();
+        if(!made)break;
+        const Vulkan::ImageInitialData data{made->colours.data(),0,0};
+        large_[made->key]=makeImage(device_,Vulkan::ImageCreateInfo::immutable_2d_image(made->width,made->height,VK_FORMAT_R8G8B8A8_UNORM,true),&data);
+        brought+=made->colours.size();large_bytes_+=made->colours.size()*6;
+    }
+    return again;
 }
 
 // As GpuGsBackend::replaceTextures finds them for the original.
@@ -287,7 +329,8 @@ void Renderer::findHd(const Step& step) {
             if(found.image)hd.image=found.image->handle;
             return found.image!=nullptr;
         };
-        if((t.name_palettes && look(t.name_used)) || look(t.name_palette) || loading || !t.palette)continue;
+        const bool there=(t.name_palettes && look(t.name_used)) || look(t.name_palette);hd.loading=loading;
+        if(there || loading || !t.palette)continue;
         const auto at=lit_.find({t.key,t.palette});
         if(at==lit_.end())continue;
         auto& choice=at->second;
@@ -705,6 +748,8 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             else if(t && t->buffer==-1 && hd_[std::size_t(s.texture)].image) {
                 view=&hd_[std::size_t(s.texture)].image->get_view(); // Smoothed even where the game's own is not: it is mostly made smaller.
                 sampler=9u|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);
+            } else if(const auto large=smooth_effects && isEffect(step,d)?large_.find(t->key):large_.end();large!=large_.end() && large->second) {
+                view=&large->second->get_view();sampler=9u|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);
             } else if(t && t->buffer==-1)if(const auto p=pictures_.find(t->key);p!=pictures_.end()) {
                 view=&p->second.image->get_view();
                 sampler=(flags&linear?9u:0u)|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);

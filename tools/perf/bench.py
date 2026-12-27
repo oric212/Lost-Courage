@@ -54,7 +54,7 @@ if which == "recomp":  # Its names for two settings (its runtime/game/game_main.
         env["BT2_DOF_STRENGTH"] = "25"
 # Taken from the environment: the samples; the look of fights; the resolution without a window; the wait that keeps a
 # fight's pictures even (in_between_frames.h); the graphics card's time; the new renderer (scene/scene_live.h).
-for name in ("BT2_SUPER_SAMPLING", "BT2_ENERGY_LIGHT", "BT2_CONTACT_SHADOWS", "BT2_RICH_COLOURS", "BT2_SCANOUT_QUAD",
+for name in ("BT2_SUPER_SAMPLING", "BT2_ENERGY_LIGHT", "BT2_CONTACT_SHADOWS", "BT2_RICH_COLOURS", "BT2_SMOOTH_EFFECTS", "BT2_SCANOUT_QUAD",
              "BT2_EARLY_MARGIN_US", "BT2_GPU_TIMESTAMPS", "BT2_SCENE", "BT2_SCENE_SIZE", "BT2_SCENE_RATE", "BT2_SCENE_REST", "BT2_SCENE_SNAPSHOT",
              "BT2_SCENE_WAYS", "BT2_GPU_GS_SNAPSHOT", "BT2_VIF1_DUMP", "BT2_NATIVE_BLOOM"):
     if name in os.environ:
