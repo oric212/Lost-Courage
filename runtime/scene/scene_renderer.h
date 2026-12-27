@@ -12,11 +12,28 @@
 
 namespace scene {
 
+// Device's, but they throw where the card has no room: the original renderer then takes over (scene_live.cpp).
+Vulkan::ImageHandle makeImage(Vulkan::Device& device,const Vulkan::ImageCreateInfo& info,const Vulkan::ImageInitialData* data=nullptr);
+Vulkan::BufferHandle makeBuffer(Vulkan::Device& device,const Vulkan::BufferCreateInfo& info);
+// Commands being recorded. Thrown out of, they are given back unused: the device waits at its next frame for all it has handed out.
+class Recording {
+public:
+    explicit Recording(Vulkan::Device& device):device_(device),cmd_(device.request_command_buffer()) {}
+    ~Recording() {if(cmd_)device_.submit_discard(cmd_);}
+    Recording(const Recording&)=delete;Recording& operator=(const Recording&)=delete;
+    void submit(Vulkan::Fence* fence=nullptr) {auto cmd=std::move(cmd_);cmd_.reset();device_.submit(cmd,fence);}
+    Vulkan::CommandBuffer& operator*() {return *cmd_;}
+    Vulkan::CommandBuffer* operator->() {return cmd_.get();}
+private:
+    Vulkan::Device& device_;Vulkan::CommandBufferHandle cmd_;
+};
+
 class Renderer {
 public:
     explicit Renderer(Vulkan::Device& device);
-    // Keeps the step's new models, pictures and palettes. True when the reader is to send everything again (Reader::forget).
-    bool take(const Step& step);
+    // Keeps the step's new models, pictures and palettes. Returns the kinds (Step::Kind) there is too much of: for the reader's
+    // next Reader::begin. Until that step comes (Step::fresh) they are kept, as the steps between rely on them.
+    unsigned take(const Step& step);
     // Makes the nth pipeline fights are drawn with (one a call, as each may take the driver long); false past the last.
     bool prepare(Vulkan::CommandBuffer& cmd,std::size_t n);
     std::vector<std::uint32_t> newWays() const; // Those drawn with that prepare does not know.
@@ -42,7 +59,7 @@ private:
     void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners);
     bool fades(const Step& step,const Draw& draw,const std::vector<Quad>& constants) const;
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
-    struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0;};
+    struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0,number=0;};
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
     struct Kept {std::uint32_t block,quad,index,count;std::vector<Quad> quads;std::vector<std::uint32_t> indices;bool thin=false;}; // The last two: for cut().
     Target& target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index);
@@ -74,6 +91,8 @@ private:
     std::size_t large_bytes_=0;bool effects_ready_=false; // Ready: small_ has all that the reader does not send again.
     std::vector<std::uint32_t> palette_words_;std::unordered_map<std::uint64_t,std::uint32_t> palettes_;std::unordered_set<std::uint64_t> thin_palettes_; // thin: no alpha above 0x80.
     std::size_t palettes_sent_=0;
+    unsigned asked_=0; // Asked for by take(), not yet come.
+    std::size_t most_blocks_=16,most_picture_bytes_=std::size_t(1)<<30,most_palettes_=4096;
     Vulkan::BufferHandle constants_buffer_,states_buffer_,vertices_buffer_,palettes_buffer_;
 };
 }

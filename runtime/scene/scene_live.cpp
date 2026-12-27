@@ -24,9 +24,10 @@ namespace scene {
 namespace {
 constexpr unsigned draw_thread_index=1; // The device's command pools: the in-between renderer's, which is not made beside this one.
 double ms(std::chrono::steady_clock::duration d) {return std::chrono::duration<double,std::milli>(d).count();}
-struct Times { // Milliseconds of the last pictures or steps, for the summary.
-    std::vector<float> all;
-    void add(double v) {all.push_back(float(v));}
+struct Times { // Milliseconds of the last pictures or steps (some minutes of them), for the summary.
+    static constexpr std::size_t most=16384;
+    std::vector<float> all;std::size_t next=0;
+    void add(double v) {if(all.size()<most)all.push_back(float(v));else all[next++%most]=float(v);}
     std::string text() {
         if(all.empty())return "-";
         std::sort(all.begin(),all.end());char t[64];
@@ -48,10 +49,11 @@ struct Live::State {
     struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;};
     std::deque<Pictures> pictures;
     std::atomic<bool> smooth_effects{false};
-    std::atomic<bool> undrawable{false},usable{false},forget{false},failed{false};
+    std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0}; // forget: Renderer::take's.
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
     bool in_step=false,has_list=false;
+    static constexpr unsigned least_size=16;std::pair<unsigned,unsigned> last_size{1280,896}; // A window made smaller than this shows nothing (minimised, it is 1 x 1).
     // The reading thread's.
     Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;std::vector<std::uint32_t> before; // A step's lists, those of the step before; the newest with the older values.
     // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
@@ -61,7 +63,8 @@ struct Live::State {
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
     std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
-    std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
+    Vulkan::ImageHandle newest; // The last one drawn; under `lock`. None of the others is drawn into again before seven more.
+    std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,forgotten=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
     std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
     Times listed,was_read,asked,began_at,first_shown; // From a step's field on (between pictures alone): its list is there, is read, the original has run it too, the first picture's drawing begins, it is shown.
@@ -84,12 +87,12 @@ struct Live::State {
         Vif1 vif;reader.start(memory,registers,vif);
         original.whilePausedAside([&]{renderer=std::make_unique<Renderer>(original.device());});
         reads=std::thread([this]{SampleProfiler::sampleThisThreadIfNamed("scene-read");run([this]{return readNext();});});
-        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");prepare();run([this]{return drawNext();});});
+        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this,ready=false]() mutable {if(!std::exchange(ready,true))prepare();return drawNext();});});
     }
     ~State() {
-        original.whilePausedAside([&]{renderer.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
+        original.whilePausedAside([&]{renderer.reset();newest.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
     }
-    template<class Next> void run(Next next) {
+    template<class Next> void run(Next next) { // All a thread does stands in here: thrown past it, it would end the game.
         try {while(next()) {}}
         catch(const std::exception& e) {
             std::cerr<<"The new renderer stopped: "<<e.what()<<std::endl; // The original's pictures from here on.
@@ -113,11 +116,11 @@ struct Live::State {
         switch(w.kind) {
         case Work::Gif:reader.gif(w.data);break;
         case Work::Start:
-            if(forget.exchange(false))reader.forget();
-            reader.follow(*w.vif);reader.begin();taken=0;moves=true;break;
+            if(const auto what=forget.exchange(0)) {++forgotten;reader.begin(what);} else reader.begin();
+            reader.follow(*w.vif);taken=0;moves=true;break;
         case Work::List:list_at=w.pushed;readList(std::move(w.words));read_at=Clock::now();break;
         case Work::Leave:older.clear();break;
-        case Work::Pack:pack=std::move(w.pack);reader.match_lit=pack!=nullptr;reader.forget();break;
+        case Work::Pack:pack=std::move(w.pack);reader.match_lit=pack!=nullptr;reader.sendAgain();break;
         case Work::Finish:finish(w);break;
         }
         return true;
@@ -163,8 +166,8 @@ struct Live::State {
     void prepare() { // The pipelines, while the game starts.
         for(std::size_t n=0;!stop;++n) {
             std::lock_guard hold(original.aside());
-            auto cmd=original.device().request_command_buffer();
-            const bool more=renderer->prepare(*cmd,n);original.device().submit(cmd);
+            Recording cmd(original.device());
+            const bool more=renderer->prepare(*cmd,n);cmd.submit();
             if(!more)break;
         }
     }
@@ -216,9 +219,9 @@ struct Live::State {
             if(stop || failed)return false;
             p=std::move(pictures.front());pictures.pop_front();
         }
-        if(p.shown && smaller) {p.width=unsigned(p.width*drawing_sizes[smaller])&~1u;p.height=unsigned(p.height*drawing_sizes[smaller])&~1u;++at_lower;}
+        if(p.shown && smaller) {p.width=std::max(unsigned(p.width*drawing_sizes[smaller])&~1u,2u);p.height=std::max(unsigned(p.height*drawing_sizes[smaller])&~1u,2u);++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
+        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
         const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
         const bool moving=!p.step.constants_before.empty();
@@ -267,14 +270,14 @@ struct Live::State {
             auto& image=shown_images[next_image++%shown_images.size()];
             locked([&] {
                 auto& device=original.device();
-                auto cmd=device.request_command_buffer();
+                Recording cmd(device);
                 auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
                 renderer->draw(*cmd,p.step,last && !moving?1.0f:t,last);
                 if(const auto* source=renderer->picture()) {
                     if(!image || image->get_width()!=source->get_width() || image->get_height()!=source->get_height()) {
                         auto info=Vulkan::ImageCreateInfo::render_target(source->get_width(),source->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
                         info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
-                        image=device.create_image(info);
+                        image=makeImage(device,info);
                     }
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
                     cmd->copy_image(*image,*source,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
@@ -286,10 +289,11 @@ struct Live::State {
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
                 }
                 marks.push_back({std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),{}});
-                Vulkan::Fence drawn_by;device.submit(cmd,&drawn_by);if(p.shown)waiting.push_back(std::move(drawn_by));
+                Vulkan::Fence drawn_by;cmd.submit(&drawn_by);if(p.shown)waiting.push_back(std::move(drawn_by));
             });
             recording.add(ms(Clock::now()-began));
             ++drawn;
+            if(image) {std::lock_guard hold(lock);newest=image;}
             if(p.shown && image) {
                 handing.add(ms(Clock::now()-from));
                 if(Clock::now()>at+period/2)++late;
@@ -312,10 +316,10 @@ struct Live::State {
         auto& device=original.device();Vulkan::BufferHandle buffer;Vulkan::Fence fence;
         {
             std::lock_guard hold(original.aside());
-            buffer=device.create_buffer(info);auto cmd=device.request_command_buffer();
+            buffer=makeBuffer(device,info);Recording cmd(device);
             cmd->copy_image_to_buffer(*buffer,image,0,{0,0,0},{w,h,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
             cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
-            device.submit(cmd,&fence);
+            cmd.submit(&fence);
         }
         fence->wait();
         const auto* rgba=static_cast<const std::uint8_t*>(device.map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));
@@ -340,6 +344,7 @@ Live::~Live() {
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
     if(const auto text=s.renderer->effectsSummary();!text.empty())std::cerr<<text<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
+    if(s.forgotten)std::cerr<<"New renderer: what it keeps sent anew "<<s.forgotten<<" times"<<std::endl;
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
     for(const auto& [what,n]:s.missing)std::cerr<<"  drawn without its texture, left out: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
 }
@@ -365,10 +370,37 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     auto& s=*state_;
     if(!s.in_step)return false;
     s.in_step=false;
-    State::Work w{State::Work::Finish};w.field_start=field_start;w.shown=shown && s.usable;w.path=path;w.size=s.size();w.between=between;
-    const bool ours=w.shown;
+    State::Work w{State::Work::Finish};w.field_start=field_start;w.path=path;w.between=between;
+    // A window too small to see is drawn for at the size it had, and shown nothing: the step's own picture alone, for what the next ones take from it.
+    const auto size=s.size();const bool seen=size.first>=State::least_size && size.second>=State::least_size;
+    if(seen)s.last_size=size;
+    const bool ours=shown && s.usable && !s.failed; // The reading thread may find a step good after the drawing one has failed.
+    w.size=s.last_size;w.shown=ours && seen;
     s.push(std::move(w));
     return ours;
+}
+
+DisplayFrame Live::picture() {
+    auto& s=*state_;DisplayFrame frame;
+    // The game's thread has the original's GS thread's command pools: that one stands still meanwhile.
+    s.original.whilePausedAside([&] {
+        Vulkan::ImageHandle image;{std::lock_guard hold(s.lock);image=s.newest;}
+        if(!image)return;
+        auto& device=s.original.device();
+        frame.width=image->get_width();frame.height=image->get_height();
+        Vulkan::BufferCreateInfo info{};info.domain=Vulkan::BufferDomain::CachedHost;info.size=VkDeviceSize(frame.width)*frame.height*4;info.usage=VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+        const auto buffer=makeBuffer(device,info);
+        Recording cmd(device);
+        cmd->barrier(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,VK_ACCESS_2_MEMORY_WRITE_BIT,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_READ_BIT);
+        cmd->copy_image_to_buffer(*buffer,*image,0,{0,0,0},{frame.width,frame.height,1},0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
+        cmd->barrier(VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_PIPELINE_STAGE_2_HOST_BIT,VK_ACCESS_2_HOST_READ_BIT);
+        Vulkan::Fence done;cmd.submit(&done);done->wait();
+        const auto* rgba=static_cast<const std::uint32_t*>(device.map_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT));
+        frame.bgra.resize(std::size_t(frame.width)*frame.height);
+        for(std::size_t k=0;k<frame.bgra.size();++k) {const auto c=rgba[k];frame.bgra[k]=0xFF000000u|((c&0xFF)<<16)|(c&0xFF00)|((c>>16)&0xFF);}
+        device.unmap_host_buffer(*buffer,Vulkan::MEMORY_ACCESS_READ_BIT);
+    });
+    return frame;
 }
 
 void Live::hideView(unsigned mark) {state_->reader.hidden_view=mark;}
