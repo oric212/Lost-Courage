@@ -84,12 +84,12 @@ struct Live::State {
         Vif1 vif;reader.start(memory,registers,vif);
         original.whilePausedAside([&]{renderer=std::make_unique<Renderer>(original.device());});
         reads=std::thread([this]{SampleProfiler::sampleThisThreadIfNamed("scene-read");run([this]{return readNext();});});
-        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");prepare();run([this]{return drawNext();});});
+        draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this,ready=false]() mutable {if(!std::exchange(ready,true))prepare();return drawNext();});});
     }
     ~State() {
         original.whilePausedAside([&]{renderer.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
     }
-    template<class Next> void run(Next next) {
+    template<class Next> void run(Next next) { // All a thread does stands in here: thrown past it, it would end the game.
         try {while(next()) {}}
         catch(const std::exception& e) {
             std::cerr<<"The new renderer stopped: "<<e.what()<<std::endl; // The original's pictures from here on.
