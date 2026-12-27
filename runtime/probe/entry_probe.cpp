@@ -165,7 +165,8 @@ static void inBetweenOutcome(DropLog::InBetween outcome) {
 
 int main(int argc, char** argv) {
 #ifdef _WIN32
-    if (argc == 1) return double_click::play(); // Without a disc image: started by hand.
+    const bool terminal = double_click::useTerminal();
+    if (argc == 1) return double_click::play(terminal); // Without a disc image: started by hand.
 #endif
 #if defined(_WIN32) && defined(_DEBUG)
     // Automated runs: the debug library's assertions and heap reports go to the error output, not a dialog.

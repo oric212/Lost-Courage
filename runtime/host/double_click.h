@@ -1,5 +1,5 @@
 // The program started by itself, with a double-click: tools/run.py --play, which knows the player's folders, starts it again
-// with its disc image and settings. No console window stays; what goes wrong is said in a box.
+// with its disc image and settings. No console window opens; what goes wrong is said in a box.
 #pragma once
 #ifdef _WIN32
 #include "host/program_path.h"
@@ -27,12 +27,29 @@ inline std::optional<Ended> run(std::wstring command,const std::filesystem::path
     return ended;
 }
 
-inline int play() {
-    DWORD attached[2];
-    const bool own_console=GetConsoleProcessList(attached,2)<=1; // Not started from a terminal.
-    if(own_console)FreeConsole();
+// A windowed program has no console of its own: one started from a terminal writes to that one. What is already sent to a
+// file or a pipe stays there. False: there is no terminal.
+inline bool useTerminal() {
+    const DWORD names[]{STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
+    HANDLE before[3];bool sent[3];
+    for(int k=0;k<3;++k)before[k]=GetStdHandle(names[k]);
+    const bool terminal=AttachConsole(ATTACH_PARENT_PROCESS);
+    for(int k=0;k<3;++k) {
+        DWORD mode=0;
+        sent[k]=before[k] && before[k]!=INVALID_HANDLE_VALUE && GetFileType(before[k])!=FILE_TYPE_UNKNOWN && !GetConsoleMode(before[k],&mode);
+        if(sent[k])SetStdHandle(names[k],before[k]);
+    }
+    if(terminal) {
+        FILE* file=nullptr;
+        if(!sent[1])freopen_s(&file,"CONOUT$","w",stdout);
+        if(!sent[2])freopen_s(&file,"CONOUT$","w",stderr);
+    }
+    return terminal;
+}
+
+inline int play(bool terminal) {
     const auto say=[&](const std::wstring& text) {
-        if(own_console)MessageBoxW(nullptr,text.c_str(),L"Budokai Tenkaichi 2",MB_OK|MB_ICONERROR);
+        if(!terminal)MessageBoxW(nullptr,text.c_str(),L"Budokai Tenkaichi 2",MB_OK|MB_ICONERROR);
         else std::fwprintf(stderr,L"%ls\n",text.c_str());
         return 1;
     };

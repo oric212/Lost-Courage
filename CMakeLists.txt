@@ -270,7 +270,9 @@ target_precompile_headers(lost-courage PRIVATE
 target_link_libraries(lost-courage PRIVATE bt2-recompiled bt2-runtime bt2-gpu)
 if(MSVC)
     target_link_libraries(lost-courage PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
-    target_link_options(lost-courage PRIVATE /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL /OPT:NOREF /OPT:NOICF>)
+    # A windowed program, so that no command window flashes up with it (host/double_click.h). Linked whole each time: an
+    # incremental link once left a program that crashed before main (2026-12-27).
+    target_link_options(lost-courage PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL:NO /OPT:NOREF /OPT:NOICF>)
 else()
     # Parts of the C++ library that a system may have older than the one compiled with come along.
     target_link_options(lost-courage PRIVATE -static-libstdc++ -static-libgcc)

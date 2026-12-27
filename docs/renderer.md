@@ -44,10 +44,11 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 | At 120 pictures a second | Within 1 ms of their time | Graphics card a picture |
 | --- | --- | --- |
-| Fight, plain | 99.2% | 5.1 ms |
-| Fight, HD textures and all looks | 99.0% | 5.3 ms |
+| Fight, plain | 98.8% | 5.1 ms |
+| Fight, HD textures and all looks | 99.2% (at 90: 99.6%) | 5.2 ms |
+| The same drawn at 6000 x 3376, too much for the card | 96.3% | |
 | Story scenes | 97 to 100% in most seconds | 5.3 ms |
-| Story fight with thick smoke (episode 0, part 16) | falls to an even 90 a second | 6.4 ms, up to 7.6 |
+| Story fight with thick smoke (episode 0, part 16) | 96.7% with its opening scenes; in the fight 98 to 100% in nearly every second, a third of it at 90 or 80 % of the size | 5.3 ms, up to 6.9 |
 
 | From a step's field to its own picture | Median |
 | --- | --- |
@@ -66,6 +67,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
 - **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
 - **The game's last line is never seen:** the original shows the one before it twice.
+- **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
 - **Pace is measured with nothing else running:** another run beside it made 120 look like 70.
 - **Measure the pace before committing** anything in `runtime/scene/shaders/`.
 

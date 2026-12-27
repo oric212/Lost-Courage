@@ -102,7 +102,8 @@ def main():
     command = [str(program), str(runs / f"{a.name}.json"), str(disc)]
     if a.play:
         return play(command, env)
-    return subprocess.run(command, cwd=ROOT, env=env).returncode
+    # A windowed program is given its outputs only when they are named.
+    return subprocess.run(command, cwd=ROOT, env=env, stdout=sys.stdout, stderr=sys.stderr).returncode
 
 
 if __name__ == "__main__":
