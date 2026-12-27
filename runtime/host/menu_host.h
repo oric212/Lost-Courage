@@ -318,6 +318,7 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     screen.entries.push_back(toggle("Vivid colours",s.rich_colours,changed,"Fights: stronger colours. Needs 4x, 16x or native resolution."));
     screen.entries.push_back(toggle("Anime shading",s.fighter_shading,changed,"Fighters: one clean, cooler shadow. Needs native resolution."));
     screen.entries.push_back(toggle("Edge light",s.fighter_edge_light,changed,"Fighters: a thin light along their edges. Needs native resolution."));
+    screen.entries.push_back(toggle("Smooth effects",s.smooth_effects,changed,"Beams, blasts and lightning without blocky steps. Needs native resolution."));
     return screen;
 }
 inline MenuScreen controlsTab(MenuHost& host,Settings& s,std::function<void()> changed) {

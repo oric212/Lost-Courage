@@ -78,7 +78,19 @@ vec4 texel() {
         if(has(LINEAR) && !has(BUFFER_INDEX))return fourPixels(at*s.texture.zw);
         return atPixel(floor((at-push.half_texel)*s.texture.zw+0.5));
     }
-    if(has(INDEXED))return has(LINEAR)?four(at):fetch(floor(at));
+    if(has(INDEXED)) {
+        if(!has(LINEAR))return fetch(floor(at));
+        // A palette's numbers have no smaller copies: where a pixel covers more than a texel (a fighter far off), the mean of
+        // several places in it. The alpha is a part's number for the outline, not a mean.
+        vec4 t=four(at);
+        const vec2 across=dFdx(at),down=dFdy(at);
+        const float reach=max(dot(across,across),dot(down,down));
+        if(reach<=1.0 || limits.x>-1e8)return t;
+        const int n=int(min(ceil(sqrt(reach)),4.0));
+        vec3 sum=vec3(0.0);
+        for(int y=0;y<n;++y)for(int x=0;x<n;++x)sum+=four(at+across*((float(x)+0.5)/float(n)-0.5)+down*((float(y)+0.5)/float(n)-0.5)).rgb;
+        return vec4(sum/float(n*n),t.a);
+    }
     smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
     const vec4 t=texture(picture,at/s.texture.xy)*255.0;
     return has(RECOLOUR)?vec4(clamp(t.rgb*s.gain.rgb+s.offset.rgb,0.0,255.0),t.a):t;

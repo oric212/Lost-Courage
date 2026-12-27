@@ -49,6 +49,7 @@ struct Live::State {
     // The drawing thread's: a step, and when its pictures are due.
     struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
     std::deque<Pictures> pictures;
+    std::atomic<bool> smooth_effects{false};
     std::atomic<bool> undrawable{false},usable{false},forget{false},failed{false};
     const std::function<void(Clock::time_point,Clock::time_point)>* own_shown=nullptr; // Live::own_shown.
     // The game's thread's.
@@ -219,7 +220,7 @@ struct Live::State {
         }
         if(p.shown && smaller) {p.width=unsigned(p.width*drawing_sizes[smaller])&~1u;p.height=unsigned(p.height*drawing_sizes[smaller])&~1u;++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->pack=std::move(p.pack);renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
+        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);if(renderer->take(p.step))forget=true;});
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
         const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
         const bool moving=!p.step.constants_before.empty();
@@ -339,6 +340,7 @@ Live::~Live() {
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
              <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
+    if(const auto text=s.renderer->effectsSummary();!text.empty())std::cerr<<text<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}
     for(const auto& [what,n]:s.unknown)std::cerr<<"  not drawable: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
     for(const auto& [what,n]:s.missing)std::cerr<<"  drawn without its texture, left out: "<<what<<" ("<<n.first<<" steps, first "<<n.second<<")"<<std::endl;
@@ -379,6 +381,8 @@ bool Live::undrawable() const {return state_->undrawable || state_->failed;}
 void Live::useHdTextures(std::shared_ptr<HdTexturePack> pack) {
     State::Work w{State::Work::Pack};w.pack=std::move(pack);state_->push(std::move(w));
 }
+
+void Live::smoothEffects(bool on) {state_->smooth_effects=on;}
 
 void Live::leave() {
     auto& s=*state_;

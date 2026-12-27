@@ -23,14 +23,18 @@ constexpr Seed seeds[]{
 }
 
 GpuMemoryReserve::GpuMemoryReserve(Vulkan::Device& device,unsigned super_sampling):device_(device) {
-    // Super-sampled memory scales with the samples (16x recorded); at least one block of each kind.
-    for(const auto& s:seeds)device_.seed_memory_reserve(s.size,s.mode,s.properties,s.scales?std::max(1u,(s.blocks*super_sampling+15)/16):s.blocks);
+    expectSamples(super_sampling);
     device_.set_memory_reserve_wanted([this] {
         // Under the device's memory lock: only noted.
         {std::lock_guard hold(lock_);wanted_=true;}
         changed_.notify_all();
     });
     thread_=std::thread([this]{run();});
+}
+
+void GpuMemoryReserve::expectSamples(unsigned super_sampling) {
+    // Super-sampled memory scales with the samples (16x recorded); at least one block of each kind.
+    for(const auto& s:seeds)device_.seed_memory_reserve(s.size,s.mode,s.properties,s.scales?std::max(1u,(s.blocks*super_sampling+15)/16):s.blocks);
 }
 
 void GpuMemoryReserve::expectTextures(std::uint64_t budget_bytes) {

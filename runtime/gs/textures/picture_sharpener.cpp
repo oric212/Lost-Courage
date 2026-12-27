@@ -1,4 +1,5 @@
 #include "gs/textures/picture_sharpener.h"
+#include "host/thread_priority.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -20,7 +21,7 @@ template<class F> void rows(int height,const F& row) {
     constexpr int threads=4;
     const auto part=[&](int n){for(int y=height*n/threads;y<height*(n+1)/threads;++y)row(y);};
     std::array<std::jthread,threads-1> others;
-    for(int n=1;n<threads;++n)others[n-1]=std::jthread(part,n);
+    for(int n=1;n<threads;++n)others[n-1]=std::jthread([&part,n]{giveWayToTheGameIfSharing();part(n);});
     part(0);
 }
 
@@ -102,7 +103,7 @@ Plane<Colour> drawnTogether(const Plane<Colour>& in) {
 }
 }
 
-std::vector<std::uint32_t> sharpen(const std::vector<std::uint32_t>& pixels,unsigned width,unsigned height) {
+std::vector<std::uint32_t> sharpen(const std::vector<std::uint32_t>& pixels,unsigned width,unsigned height,Edges edges) {
     Plane<Colour> small{int(width),int(height)};
     for(std::size_t i=0;i<small.at.size();++i) {
         const auto p=pixels[i];const float a=float(p>>24)/255;
@@ -111,7 +112,7 @@ std::vector<std::uint32_t> sharpen(const std::vector<std::uint32_t>& pixels,unsi
     Plane<Colour> large(int(width*factor),int(height*factor));
     rows(large.height,[&](int y){for(int x=0;x<large.width;++x)large(x,y)=sample(small,(x+.5f)/factor-.5f,(y+.5f)/factor-.5f);});
     for(int i=0;i<2;++i)large=alongLines(large);
-    for(int i=0;i<2;++i)large=drawnTogether(large);
+    if(edges==Edges::Narrow)for(int i=0;i<2;++i)large=drawnTogether(large);
     std::vector<std::uint32_t> out(large.at.size());
     for(std::size_t i=0;i<out.size();++i) {
         const auto& c=large.at[i];const float a=std::clamp(c[3],0.f,1.f);
