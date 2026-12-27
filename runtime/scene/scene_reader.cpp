@@ -41,7 +41,7 @@ void Reader::start(std::span<const std::uint32_t> gs_memory,const std::array<std
         if(r!=0x53 && r!=0x04 && r!=0x05 && r!=0x0C && r!=0x0D)names_.reg(r,(r==0x06 || r==0x07)?registers[r]&~(7ull<<61):registers[r]);
     }
     follow(vif);
-    page_.fill(-1);
+    page_.fill(-1);into_={};
 }
 
 void Reader::follow(const Vif1& vif) {
@@ -50,8 +50,8 @@ void Reader::follow(const Vif1& vif) {
 
 void Reader::begin() {
     // Room for as much as the step before had: grown bit by bit, its arrays were copied several times.
-    const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8;
-    step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
+    const auto vertices=step_size_[0]+step_size_[0]/8,draws=step_size_[1]+step_size_[1]/8,constants=step_size_[2]+step_size_[2]/8;
+    step_={};step_.vertices.reserve(vertices);step_.vertices_before.reserve(vertices);step_.draws.reserve(draws);step_.constants.reserve(constants);step_.constants_before.reserve(constants);in_step_=true;moves_=false;queued_=0;state_changed_=true;open_state_=~0u;runs_.clear();ink_buffer_=-1;
 }
 
 namespace {
@@ -62,7 +62,7 @@ Step Reader::take() {
     endModel();in_step_=false;
     if(hidden_view)std::erase_if(step_.draws,[&](const Draw& d) {return nothingShown(step_.states[d.state].scissor);});
     step_.buffers=buffers_;
-    step_size_={step_.vertices.size(),step_.draws.size()};
+    step_size_={step_.vertices.size(),step_.draws.size(),step_.constants.size()};
     if(!moves_) {step_.vertices_before.clear();step_.constants_before.clear();}
     return std::move(step_);
 }
@@ -86,7 +86,7 @@ void Reader::reg(unsigned r,std::uint64_t value,std::uint64_t before) {
         const unsigned direction=unsigned(value&3);
         if(direction==2)unknown("copy inside GS memory");
         if(direction)return;
-        // What was drawn in these pages is replaced by the data.
+        into_.found=-1; // What was drawn in these pages is replaced by the data.
         const auto to=regs_[0x50],pos=regs_[0x51],size=regs_[0x52];
         const unsigned psm=unsigned((to>>56)&63),bp=unsigned((to>>32)&0x3FFF),bw=std::max(unsigned((to>>48)&63),1u);
         const unsigned x=unsigned((pos>>32)&0x7FF),y=unsigned((pos>>48)&0x7FF),w=unsigned(size&0xFFF),h=unsigned((size>>32)&0xFFF);
@@ -151,6 +151,8 @@ void Reader::packet(const std::uint8_t* data,std::size_t quads) {
 void Reader::gif(std::span<const std::uint8_t> data) {past_=0;packet(data.data(),data.size()/16);}
 
 std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
+    // As the last draw, and nothing went into GS memory since: its pages are marked.
+    if(const Into& i=into_;reduced<0 && i.found>=0 && i.frame==(s.frame&0xFFFFFFFF) && i.scissor==s.scissor && i.models==models)return i.found;
     const unsigned base=s.frameBase(),width=std::max(s.frameWidth(),1u),format=s.frameFormat();
     const auto same=[&](const Buffer& b) {return b.base==base && b.width==width && b.format==format;};
     const auto there=page_[base%512];
@@ -170,6 +172,7 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced) {
     const unsigned high=pageHeight(format);
     for(unsigned y=unsigned((s.scissor>>32)&0x7FF)/high;y<(bottom+high-1)/high;++y)
         for(unsigned x=unsigned(s.scissor&0x7FF)/64;x<right;++x)page_[(base+y*width+x)%512]=found;
+    into_={s.frame&0xFFFFFFFF,s.scissor,models,reduced<0?found:-1};
     return found;
 }
 
@@ -445,8 +448,11 @@ void Reader::batch(unsigned top) {
         std::memcpy(&step_.constants_before[constants_],model_constants_before_.data(),n*16);
     }
     const auto first=std::uint32_t(quads_.size());
-    quads_.resize(first+count*per);
-    for(unsigned k=0;k<count*per;++k)std::memcpy(&quads_[first+k],quad(headers+k),16);
+    for(unsigned k=0;k<count*per;) { // In one piece, or two around the memory's end.
+        const unsigned from=(top+headers+k)&word_mask,run=std::min(count*per-k,word_mask+1-from);
+        const auto* at=reinterpret_cast<const Quad*>(data_.data()+std::size_t(from)*16);
+        quads_.insert(quads_.end(),at,at+run);k+=run;
+    }
     if(on_batch)on_batch({program_,&step_.constants[constants_],&quads_[first],count,starts_-1,{tex0[0],tex0[1]},{held[0],held[1]}});
     if(runs_.empty() || runs_.back().state[0]!=states[0] || runs_.back().state[1]!=states[1])runs_.push_back({{states[0],states[1]},{}});
     runs_.back().batches.push_back({first/per,count});
@@ -485,7 +491,19 @@ void Reader::endModel() {
 void Reader::list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before) {
     past_=before.size()==words.size() && !words.empty()?reinterpret_cast<const std::uint8_t*>(before.data())-reinterpret_cast<const std::uint8_t*>(words.data()):0;
     if(past_)moves_=true;
+    read(words,nullptr);
+}
+
+void Reader::list(std::span<const std::uint32_t> words,const Vif1Overlay& before) {past_=0;moves_=true;read(words,&before);}
+
+void Reader::read(std::span<const std::uint32_t> words,const Vif1Overlay* before) {
+    std::size_t changed=0; // The next block that differs.
     for(std::size_t at=0;at<words.size();) {
+        if(before) {
+            const auto& blocks=before->blocks();
+            while(changed<blocks.size() && blocks[changed].first<at)++changed;
+            past_=changed<blocks.size() && blocks[changed].first==at?reinterpret_cast<const std::uint8_t*>(before->buffer())-reinterpret_cast<const std::uint8_t*>(words.data()):0;
+        }
         const std::uint32_t code=words[at];
         const unsigned command=(code>>24)&0x7F,num=(code>>16)&0xFF,imm=code&0xFFFF;
         at_=std::uint32_t(at);

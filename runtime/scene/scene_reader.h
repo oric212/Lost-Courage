@@ -4,6 +4,7 @@
 #include "gs/textures/gs_texture_names.h"
 #include "scene/scene_step.h"
 #include "vu/vif1.h"
+#include "vu/vif1_blend.h"
 #include <bit>
 #include <cstring>
 #include <functional>
@@ -24,6 +25,8 @@ public:
     // One transfer to VIF1 of the step. `before`: the same list with what moves where the step before had it (blendVif1 at
     // 0); the step then has both.
     void list(std::span<const std::uint32_t> words,std::span<const std::uint32_t> before={});
+    // The same with only the blocks that differ: the whole older list, megabytes written and read once more, took 0.5 ms.
+    void list(std::span<const std::uint32_t> words,const Vif1Overlay& before);
     Step take();                                       // The step read since begin().
     // For the check against the vector unit: each batch of model vertices as it is read; `start` counts the unit's starts.
     struct Batch {Program program;const Quad* constants;const Quad* vertices;unsigned count;unsigned start;std::uint64_t tex0[2],held[2];}; // tex0: by list, all ones without a texture; held: the registers before the batch.
@@ -34,6 +37,7 @@ public:
     GsTextureNames& names() {return names_;}
     void forget() {meshes_.clear();pictures_.clear();palettes_.clear();lit_.clear();} // The renderer has let go of what it kept.
 private:
+    void read(std::span<const std::uint32_t> words,const Vif1Overlay* before);
     std::uint64_t shownScissor(std::uint64_t scissor) const;
     void reg(unsigned r,std::uint64_t value) {reg(r,value,value);}
     void reg(unsigned r,std::uint64_t value,std::uint64_t before);
@@ -51,13 +55,13 @@ private:
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
 
-    std::array<std::size_t,2> step_size_{}; // The last step's vertices and draws.
+    std::array<std::size_t,3> step_size_{}; // The last step's vertices, draws and constants.
     Step step_;bool in_step_=false; // Outside a step only GS memory and the registers are followed.
     GsTextureNames names_;
     std::array<std::uint64_t,0x64> regs_{};
     float q_=1.0f;
     bool moves_=false; // The step has older values.
-    std::ptrdiff_t past_=0; // Bytes from the list being read to the one with the older values (0: none).
+    std::ptrdiff_t past_=0; // Bytes from the list being read to the one with the older values (0: none, or this block is the same there).
     std::array<std::uint64_t,4> regs_before_{};float q_before_=1.0f; // RGBAQ, ST and UV.
     unsigned image_left_=0; // Quads of IMAGE data still to come.
     // The vector unit's memory and VIF1's registers.
@@ -76,6 +80,7 @@ private:
     std::uint32_t constants_=0;std::uint32_t name_=0;std::uint32_t model_at_=0;
     std::vector<Buffer> buffers_; // Kept from step to step: a step reads the one before.
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
+    struct Into {std::uint64_t frame=0,scissor=0;bool models=false;std::int32_t found=-1;} into_; // buffer()'s last.
     std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_,lit_;
 };
 }

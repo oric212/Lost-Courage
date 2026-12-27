@@ -53,7 +53,7 @@ struct Live::State {
     // The game's thread's.
     bool in_step=false,has_list=false;
     // The reading thread's.
-    Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;std::vector<std::uint32_t> before; // A step's lists, those of the step before; the newest with the older values.
+    Reader reader;struct Kept {std::vector<std::uint32_t> words;std::optional<Vif1Walk> walk;};std::vector<Kept> lists,older;Vif1Overlay before; // A step's lists, those of the step before; what differs in the newest with the older values.
     // The lists' memory, used again: megabytes a step, which new each time cost about as much as reading them.
     std::mutex spare_lock;std::vector<std::vector<std::uint32_t>> spare;
     std::vector<std::uint32_t> spareWords() {std::lock_guard hold(spare_lock);if(spare.empty())return {};auto w=std::move(spare.back());spare.pop_back();return w;}
@@ -124,7 +124,7 @@ struct Live::State {
     }
     void readList(std::vector<std::uint32_t> words) {
         const auto began=Clock::now();
-        before.clear();
+        bool older_values=false;
         std::optional<Vif1Walk> b;
         if(!vif1SpareTransfer(words.size()) || taken<older.size())b=walkVif1(words);
         if(taken<older.size()) {
@@ -133,10 +133,10 @@ struct Live::State {
             if(a && b && firstCameraTurn(*a,last,*b,words)<vif1_camera_cut) {++cuts;moves=false;}
             else if(const auto pairs=a && b?pairVif1(*a,*b):std::nullopt;!pairs) {++unpaired;moves=false;}
             else if(cameraTurn(*pairs,last,words)<vif1_camera_cut) {++cuts;moves=false;}
-            else blendVif1(before,*pairs,last,words,0.0f);
+            else {before.reset(words);blendVif1(before,*pairs,last,words,0.0f);older_values=true;}
         } else if(!vif1SpareTransfer(words.size()))moves=false;
         const auto paired=Clock::now();
-        reader.list(words,before);
+        if(older_values)reader.list(words,before);else reader.list(words);
         pairing.add(ms(paired-began));reading.add(ms(Clock::now()-paired));
         if(lists.size()<=taken)lists.resize(taken+1);
         lists[taken++]={std::move(words),std::move(b)};
