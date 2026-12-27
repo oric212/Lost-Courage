@@ -97,7 +97,8 @@ def main():
     p.add_argument("--again", action="store_true")
     p.add_argument("--fresh", action="store_true", help="copy the built program first (always, when there is no copy)")
     a = p.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    for folder in (OUT, ROOT / "build/runs"):
+        folder.mkdir(parents=True, exist_ok=True)
     built = ROOT / "build/Release" / PROGRAM.name
     if a.fresh or not PROGRAM.exists():
         PROGRAM.parent.mkdir(exist_ok=True)
