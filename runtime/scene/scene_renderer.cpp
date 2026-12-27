@@ -144,6 +144,7 @@ bool Renderer::prepare(Vulkan::CommandBuffer& cmd,std::size_t n) {
 }
 
 Renderer::Renderer(Vulkan::Device& device):device_(device) {
+    if(!device.get_device_features().enabled_features.dualSrcBlend || std::getenv("BT2_SCENE_NO_DUAL"))throw std::runtime_error("this graphics card cannot blend with two colours (dualSrcBlend)"); // setWay.
     if(const char* look=std::getenv("BT2_SMOKE"))smoke=unsigned(std::atoi(look));
     // Pictures: an eighth of the card's memory, at most 1 GB.
     const auto& memory=device.get_memory_properties();VkDeviceSize card=0;

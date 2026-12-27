@@ -901,7 +901,7 @@ int main(int argc, char** argv) {
                 new_renderer->useHdTextures(gpu_mirror.sharedHdTextures());
                 std::cerr << "New renderer: on, " << pictures << " pictures a second" << std::endl;
             };
-            if (live_settings::on("BT2_SCENE")) make_scene();
+            if (live_settings::on("BT2_SCENE")) try {make_scene();} catch (const std::exception& e) {std::cerr << "New renderer: " << e.what() << "; the original renderer draws" << std::endl;}
             if (const char* sixty = std::getenv("BT2_SIXTY_FPS"); sixty && !new_renderer) make_in_between(sixty, false);
             // The window shows the renderer's picture on the GPU, without reading it back (host/window_presenter.h);
             // BT2_VIEWER_GDI=1 reads each picture back and draws it with GDI as before.

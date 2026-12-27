@@ -68,6 +68,15 @@ diff --git a/Granite/vulkan/context.cpp b/Granite/vulkan/context.cpp
  	ext.vk11_features.multiviewGeometryShader = VK_FALSE;
  	ext.vk11_features.multiviewTessellationShader = VK_FALSE;
  	ext.vk11_features.protectedMemory = VK_FALSE;
+@@ -2016,6 +2024,8 @@ bool Context::create_device(VkPhysicalDevice gpu_, VkSurfaceKHR surface,
+ 
+ 		if (pdf2.features.samplerAnisotropy)
+ 			enabled_features.samplerAnisotropy = VK_TRUE;
++		if (pdf2.features.dualSrcBlend)
++			enabled_features.dualSrcBlend = VK_TRUE;
+ 
+ 		pdf2.features = enabled_features;
+ 		ext.enabled_features = enabled_features;
 diff --git a/Granite/vulkan/context.hpp b/Granite/vulkan/context.hpp
 --- a/Granite/vulkan/context.hpp
 +++ b/Granite/vulkan/context.hpp
