@@ -5,7 +5,7 @@
 #include "xxhash.h"
 #include <algorithm>
 #include <array>
-#include <emmintrin.h>
+#include <tmmintrin.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -308,6 +308,24 @@ void GsTextureNames::writeBytes(std::span<const std::uint8_t> data,std::uint64_t
                 ++n;++x_;at+=4;
             }
             uploaded_pixels+=count; // A pixel split between two pieces goes through the general path below.
+        }
+        if(psm_==psm_ct24 && !partial_bytes_) {
+            // Whole 24-bit pixels, a block's row of 8 at a time (some attacks send the picture before as two of 512 x 224: pixel
+            // by pixel 0.8 ms each, here and in the scene reader's copy); what does not fill a row goes through the general path.
+            const __m128i spread=_mm_setr_epi8(0,1,2,-1,3,4,5,-1,6,7,8,-1,9,10,11,-1),kept=_mm_set1_epi32(int(0xFF000000u));
+            while((x0_+x_)%8==0 && w_-x_>=8 && data.size()-at>=28) { // 24 bytes; the second load reads 4 more.
+                const unsigned x=(x0_+x_)%2048;
+                const std::size_t at_word=(ct32_row+std::size_t(x/64)*2048+ct32_line[x%64])%memory_words;
+                mark(at_word);
+                auto* const to=&memory_[at_word]; // Words 0, 1, 4, 5, 8, 9, 12 and 13 from its first.
+                for(unsigned k=0;k<2;++k) {
+                    const __m128i four=_mm_shuffle_epi8(_mm_loadu_si128(reinterpret_cast<const __m128i*>(data.data()+at+k*12)),spread);
+                    auto* const low=reinterpret_cast<__m128i*>(to+k*8);auto* const high=reinterpret_cast<__m128i*>(to+k*8+4);
+                    _mm_storel_epi64(low,_mm_or_si128(_mm_and_si128(_mm_loadl_epi64(low),kept),four));
+                    _mm_storel_epi64(high,_mm_or_si128(_mm_and_si128(_mm_loadl_epi64(high),kept),_mm_srli_si128(four,8)));
+                }
+                x_+=8;at+=24;uploaded_pixels+=8;
+            }
         }
         for(;x_<w_;++x_) {
             std::uint32_t value;

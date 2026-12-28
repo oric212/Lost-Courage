@@ -262,6 +262,91 @@ std::int32_t Reader::buffer(const State& s,bool models,int reduced,unsigned fine
     return found;
 }
 
+namespace {
+// The indices of an 8-bit or 4-bit texture, as GsTextureNames::picture gives them, but a block of GS memory at a time: pixel by
+// pixel a scene's first step took 6 to 7 ms for its 40 to 50 textures. False: a texture of another kind, or smaller than a block.
+bool indicesOf(const std::vector<std::uint32_t>& memory,std::uint64_t tex0,std::vector<std::uint8_t>& out) {
+    const unsigned psm=unsigned((tex0>>20)&63),base=unsigned(tex0&0x3FFF),pages=unsigned((tex0>>14)&63)/2;
+    const unsigned width=1u<<((tex0>>26)&15),height=1u<<((tex0>>30)&15);
+    const bool four=psm==0x14;
+    const unsigned block_w=four?32:16,page_h=four?128:64;
+    if((!four && psm!=0x13) || width<block_w || height<16 || width>1024 || height>1024)return false;
+    // By a block's place in its page, and a pixel's in its block: the first byte or half byte.
+    struct Places {std::array<std::uint32_t,32> blocks8,blocks4;std::array<std::uint8_t,256> in8;std::array<std::uint16_t,512> in4;};
+    static const Places places=[] {
+        Places p{};
+        for(unsigned b=0;b<32;++b) {p.blocks8[b]=std::uint32_t(GsTextureNames::t8Byte(0,2,b%8*16,b/8*16));p.blocks4[b]=std::uint32_t(GsTextureNames::t4Nibble(0,2,b%4*32,b/4*16)/2)&~255u;}
+        for(auto& b:p.blocks8)b&=~255u;
+        for(unsigned k=0;k<256;++k)p.in8[k]=std::uint8_t(GsTextureNames::t8Byte(0,2,k%16,k/16));
+        for(unsigned k=0;k<512;++k)p.in4[k]=std::uint16_t(GsTextureNames::t4Nibble(0,2,k%32,k/32));
+        return p;
+    }();
+    out.resize(std::size_t(width)*height);
+    const auto* const bytes=reinterpret_cast<const std::uint8_t*>(memory.data());const std::size_t size=memory.size()*4;
+    for(unsigned y=0;y<height;y+=16)for(unsigned x=0;x<width;x+=block_w) {
+        const unsigned in_page=four?y%128/16*4+x%128/32:y%64/16*8+x%128/16;
+        const auto* const from=bytes+(std::size_t(base)*256+(std::size_t(y/page_h)*pages+x/128)*8192+(four?places.blocks4:places.blocks8)[in_page])%size;
+        auto* to=&out[std::size_t(y)*width+x];
+        if(four) {
+            const auto* place=places.in4.data();
+            for(unsigned r=0;r<16;++r,to+=width,place+=32)for(unsigned c=0;c<32;++c)to[c]=std::uint8_t((from[place[c]/2]>>(place[c]%2*4))&15);
+        } else {
+            const auto* place=places.in8.data();
+            for(unsigned r=0;r<16;++r,to+=width,place+=16)for(unsigned c=0;c<16;++c)to[c]=from[place[c]];
+        }
+    }
+    return true;
+}
+// The same for a texture that holds colours, 32 or 24 bits: of the latter, TEXA gives the alpha. (Some attacks upload the picture before as one: 0.9 ms.)
+bool coloursOf(const std::vector<std::uint32_t>& memory,std::uint64_t tex0,std::uint64_t texa,std::vector<std::uint32_t>& out) {
+    const unsigned psm=unsigned((tex0>>20)&63),width=1u<<((tex0>>26)&15),height=1u<<((tex0>>30)&15);
+    if(psm>1 || width<8 || height<8 || width>1024 || height>1024)return false;
+    static const auto places=[] {std::array<std::uint16_t,64*32> p{};for(unsigned k=0;k<p.size();++k)p[k]=std::uint16_t(GsTextureNames::ct32Word(0,1,k%64,k/64));return p;}();
+    const std::size_t base=std::size_t(tex0&0x3FFF)*64,pages=std::size_t((tex0>>14)&63)*2048;
+    const std::uint32_t alpha=std::uint32_t(texa&0xFF)<<24;const bool black_clear=(texa>>15)&1;
+    out.resize(std::size_t(width)*height);
+    auto* to=out.data();
+    for(unsigned y=0;y<height;++y)for(unsigned x=0;x<width;x+=8) {
+        const auto* const from=memory.data()+(base+y/32*pages+std::size_t(x/64)*2048+places[y%32*64+x%64])%memory.size(); // A block's row: words 0, 1, 4, 5, 8, 9, 12 and 13 from its first.
+        for(unsigned k=0;k<4;++k)std::memcpy(to+k*2,from+k*4,8);
+        if(psm)for(unsigned k=0;k<8;++k) {const auto c=to[k]&0xFFFFFF;to[k]=c|(!black_clear || c?alpha:0);}
+        to+=8;
+    }
+    return true;
+}
+}
+
+// What GsTextureNames::colours gives, from the indices.
+std::optional<TextureColours> Reader::colours(const State& s,std::uint64_t picture,const std::vector<std::uint8_t>* indices) {
+    const unsigned psm=unsigned((s.tex0>>20)&63),width=1u<<((s.tex0>>26)&15),height=1u<<((s.tex0>>30)&15),side=TextureColours::side;
+    auto kept=cells_.find(picture);
+    if(kept==cells_.end()) {
+        std::vector<std::uint8_t> read;
+        if(!indices) {if(!indicesOf(names_.memory(),s.tex0,read))return names_.colours(s.tex0,s.texa);indices=&read;}
+        const unsigned entries=psm==0x14?16:256;
+        if(width<16 || height<16 || (psm!=0x13 && psm!=0x14) || indices->size()!=std::size_t(width)*height)return names_.colours(s.tex0,s.texa);
+        std::vector<Cell> made;
+        for(unsigned cell=0;cell<TextureColours::cells;++cell) {
+            // Four counts side by side: neighbours are often alike, and one count would wait for the one before.
+            std::array<std::array<std::uint32_t,256>,4> counts{};
+            for(unsigned y=cell/side*(height/side),end=y+height/side;y<end;++y) {
+                const auto* p=indices->data()+std::size_t(y)*width+cell%side*(width/side);
+                for(unsigned x=0;x<width/side;x+=4) {++counts[0][p[x]];++counts[1][p[x+1]];++counts[2][p[x+2]];++counts[3][p[x+3]];}
+            }
+            for(unsigned k=0;k<entries;++k)if(const auto n=counts[0][k]+counts[1][k]+counts[2][k]+counts[3][k])made.push_back({std::uint16_t(k),std::uint8_t(cell),n});
+        }
+        if(cells_.size()>=4096)cells_.clear();
+        kept=cells_.emplace(picture,std::move(made)).first;
+    }
+    const auto entries=names_.palette(s.tex0);const bool opaque=((s.tex0>>51)&15)==1;
+    TextureColours out;out.width=width;
+    for(const auto& c:kept->second) {
+        const std::uint32_t e=entries[c.index];
+        out.add(c.cell,float(e&0xFF),float((e>>8)&0xFF),float((e>>16)&0xFF),opaque?1.0f:std::min(1.0f,float(e>>24)/128.0f),float(c.pixels));
+    }
+    out.finish();return out;
+}
+
 std::int32_t Reader::texture(State& s) {
     const unsigned base=unsigned(s.tex0&0x3FFF),psm=unsigned((s.tex0>>20)&63);
     TextureUse use;
@@ -292,7 +377,8 @@ std::int32_t Reader::texture(State& s) {
         if(lit)use.palette=name->palette;
         if(isNew(pictures_,use.key)) {
             GsTextureNames::Picture p;
-            if(!names_.picture(s.tex0,s.texa,p)) {unknown("texture format "+hex(psm));return -1;}
+            if(indicesOf(names_.memory(),s.tex0,p.indices))p.palette=names_.palette(s.tex0);
+            else if(!coloursOf(names_.memory(),s.tex0,s.texa,p.colours) && !names_.picture(s.tex0,s.texa,p)) {unknown("texture format "+hex(psm));return -1;}
             Picture made{use.key,use.width,use.height,lit,{},{}};
             if(lit)made.indices=std::move(p.indices);
             else if(name->has_palette) {made.colours.resize(p.indices.size());for(std::size_t k=0;k<p.indices.size();++k)made.colours[k]=p.palette[p.indices[k]];}
@@ -301,7 +387,9 @@ std::int32_t Reader::texture(State& s) {
         }
         if(lit && isNew(palettes_,use.palette))step_.palettes.push_back({use.palette,names_.palette(s.tex0)});
         if(lit && match_lit && !use.name_unsure && isNew(lit_,mixed(use.key,use.palette)))
-            if(const auto colours=names_.colours(s.tex0,s.texa))step_.lit.push_back({use.key,use.palette,*colours});
+            if(const auto found=colours(s,use.key,!step_.pictures.empty() && step_.pictures.back().key==use.key?&step_.pictures.back().indices:nullptr)) {
+                step_.lit.push_back({use.key,use.palette,*found});
+            }
     }
     for(std::size_t k=step_.textures.size();k-->0;)if(step_.textures[k]==use)return std::int32_t(k);
     step_.textures.push_back(use);
@@ -521,14 +609,17 @@ void Reader::endModel() {
         key=mixed(key,unsigned(program_));
         if(isNew(meshes_,key)) {
             Mesh mesh{key,program_,{quads_.begin()+std::ptrdiff_t(std::size_t(from)*per),quads_.begin()+std::ptrdiff_t(std::size_t(to)*per)},{}};
+            std::size_t corners=0;for(const auto& b:run.batches)if(b.second>2)corners+=(std::size_t(b.second)-2)*3;
+            mesh.indices.resize(corners);auto* to=mesh.indices.data(); // Put in one by one they were most of a new scene's models.
             for(const auto& [first,count]:run.batches)for(unsigned k=2;k<count;++k) {
                 const auto last=first-from+k;
                 if(program_==Program::Stage || program_==Program::Shadow) { // A vertex that draws nothing. (The shadow's program cuts such a triangle too, but its pieces carry the mark.)
                     std::uint32_t skip;std::memcpy(&skip,&mesh.quads[std::size_t(last)*per][3],4);
                     if(skip)continue;
                 }
-                mesh.indices.insert(mesh.indices.end(),{last-2,last-1,last});
+                to[0]=last-2;to[1]=last-1;to[2]=last;to+=3;
             }
+            mesh.indices.resize(std::size_t(to-mesh.indices.data()));
             step_.meshes.push_back(std::move(mesh));
         }
         for(unsigned list=0;list<2;++list) {

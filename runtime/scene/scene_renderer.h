@@ -39,6 +39,9 @@ public:
     std::vector<std::uint32_t> newWays() const; // Those drawn with that prepare does not know.
     // The game's 512 x 448 pixels become width x height; another size than before starts with empty buffers.
     void resize(unsigned width,unsigned height);
+    // Makes one image a call for a resize() to come, of those that the present size has drawn into; true when all are there. The size left
+    // behind stays ready too. Two sizes at most beside the present one (one on a small card), the longest unused goes first.
+    bool prepareSize(unsigned width,unsigned height);
     // The picture at t between the step before (0) and `step` (1). Those before 1 leave the buffers that go from step to
     // step (the bloom's trail) as they were, unless it is the step's `last`.
     void draw(Vulkan::CommandBuffer& cmd,const Step& step,float t=1,bool last=false);
@@ -51,18 +54,26 @@ public:
     std::string effectsSummary() {return effects_?effects_->summary():std::string();}
     bool smooth=true; // Smooth edges (shaders/smooth.frag).
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
+    // For checks: with it, when the card had finished each pass of a picture, and what it was (BT2_SCENE_PASSES, scene_check.cpp).
+    std::vector<std::pair<std::string,Vulkan::QueryPoolHandle>>* passed=nullptr;
     // For checks: the image of a buffer of the last step drawn, by its index.
     const Vulkan::Image* image(std::size_t buffer) const {return buffer<targets_.size() && targets_[buffer].image?targets_[buffer].image.get():nullptr;}
 private:
+    void takePictures(const Step& step);
     void findHd(const Step& step);
     bool isEffect(const Step& step,const Draw& draw) const;
     bool enlargeEffects(const Step& step);
+    void note(Vulkan::CommandBuffer& cmd,const std::string& what) {if(passed)passed->emplace_back(what,cmd.write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT));}
     void look(Vulkan::CommandBuffer& cmd,const Step& step,const Draw& draw,const std::vector<Vertex>& corners,bool veiled);
     bool fades(const Step& step,const Draw& draw,const std::vector<Quad>& constants) const;
     void drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& constants,const std::vector<Vertex>& step_corners);
-    struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0,number=0;};
+    struct Target {Vulkan::ImageHandle image;unsigned width=0,height=0;float sx=1,sy=1;bool screen=false;unsigned texels_x=0,texels_y=0,number=0,finer_x=1,finer_y=1;}; // finer: 0 for one of the game's own size.
     struct Block {Vulkan::BufferHandle vertices,indices;std::size_t quads=0,index=0;};
     struct Kept {std::uint32_t block,quad,index,count;std::vector<Quad> quads;std::vector<std::uint32_t> indices;bool thin=false;std::array<Quad,2> around{};}; // quads, indices and around: for cut().
+    // The images of a size that is not drawn at now; `spare`: of buffers, with nothing in them that counts.
+    struct Size {unsigned width=0,height=0;Vulkan::ImageHandle depth,before,behind,veil;std::vector<Vulkan::ImageHandle> spare;};
+    Vulkan::ImageHandle screenImage(unsigned width,unsigned height,VkFormat format,VkImageUsageFlags usage);
+    Vulkan::ImageHandle bufferImage(unsigned width,unsigned height);
     Target& target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index);
     void tightenOutlines(const Step& step);
     const Vulkan::Buffer& upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes);
@@ -73,6 +84,8 @@ private:
     unsigned width_=0,height_=0;
     std::vector<Target> targets_,former_; // former_: from before the last resize, until each is drawn into again.
     Vulkan::ImageHandle depth_,before_,behind_,blank_,grain_,light_colours_,closed_,most_,away_; // The last four: look()'s.
+    std::vector<Size> sizes_;std::size_t most_sizes_=2; // The last used at the end.
+    std::vector<Vulkan::ImageHandle> spare_; // Of the present size (Size::spare).
     Vulkan::ImageHandle veil_; // How much of the scene shows through its smoke, for look().
     Vulkan::BufferHandle look_buffer_;
     std::vector<Vulkan::ImageHandle> kept_; // By buffer: what it held, while a picture in between is drawn.

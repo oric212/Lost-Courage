@@ -4,6 +4,7 @@
 #include "host/sample_profiler.h"
 #include "host/frame_pacer.h"
 #include "host/usual_moment.h"
+#include "host/waiting.h"
 #include "scene/list_pairing.h"
 #include "scene/scene_reader.h"
 #include "scene/scene_renderer.h"
@@ -49,7 +50,7 @@ struct Live::State {
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
+    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0,flip=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
     std::deque<Pictures> pictures;
     std::atomic<bool> smooth_effects{false};
     std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0},last_flip{0};std::atomic<const char*> last_where{""}; // forget: Renderer::take's.
@@ -78,21 +79,39 @@ struct Live::State {
     void giveBack(std::vector<Kept>& all) {std::lock_guard hold(spare_lock);for(auto& k:all)if(spare.size()<8 && k.words.use_count()==1)spare.push_back(std::move(k.words));all.clear();}
     std::size_t taken=0;UsualMoment ready;bool moves=false;std::shared_ptr<HdTexturePack> pack;
     // The drawing thread's.
-    std::unique_ptr<Renderer> renderer;std::array<Vulkan::ImageHandle,8> shown_images;unsigned next_image=0;
+    std::unique_ptr<Renderer> renderer;
+    // The pictures handed to the presenter, by size, the newest used first: those of the size before stay, and those of a smaller
+    // one are made when the card has little time left, two a step after its drawing. Made while drawing, each cost it 3 to 4 ms.
+    struct Shown {unsigned width,height;std::array<Vulkan::ImageHandle,8> images;};std::deque<Shown> shown_images;unsigned next_image=0;
+    Shown& shownOf(unsigned width,unsigned height) {
+        const auto at=std::find_if(shown_images.begin(),shown_images.end(),[&](const Shown& s) {return s.width==width && s.height==height;});
+        if(at!=shown_images.end())return *at;
+        if(shown_images.size()>1)shown_images.erase(shown_images.begin()+(shown_images[0].width==drawing_width && shown_images[0].height==drawing_height?1:0));
+        return shown_images.emplace_back(Shown{width,height,{}});
+    }
+    void makeShown(Vulkan::ImageHandle& image,unsigned width,unsigned height) {
+        auto info=Vulkan::ImageCreateInfo::render_target(width,height,VK_FORMAT_R8G8B8A8_UNORM);
+        info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
+        image=makeImage(original.device(),info);
+    }
+    unsigned drawing_width=0,drawing_height=0;
+    Clock::rep last_handed=0;PreciseTimer pause; // For the wait for the presenter's copy: the time of the last picture handed to it.
     Vulkan::ImageHandle newest; // The last one drawn; under `lock`. None of the others is drawn into again before seven more.
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,forgotten=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
     std::array<std::pair<std::uint64_t,std::uint64_t>,10> programs{}; // By program: draws, and the first step with one.
     Times pairing,reading,recording,handing,card;
     Times listed,was_read,asked,began_at,first_shown; // From a step's field on (between pictures alone): its list is there, is read, the original has run it too, the first picture's drawing begins, it is shown.
     Clock::time_point list_at{},read_at{};
-    struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;Clock::duration since_field{};};std::deque<Mark> marks;
+    struct Mark {Vulkan::QueryPoolHandle start,end;Clock::duration handed;Clock::duration since_field{};std::string log{};};std::deque<Mark> marks;
     static constexpr std::size_t most_waiting=3;std::deque<Vulkan::Fence> waiting; // Pictures the card has not drawn yet.
-    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0;std::atomic<unsigned> smaller{0};std::uint64_t fewer=0,lowered=0,at_lower=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
+    std::array<double,48> costs{};std::size_t costs_seen=0;unsigned allowed=0,roomy=0;std::atomic<unsigned> smaller{0};std::uint64_t fewer=0,lowered=0,at_lower=0,pictures_smaller=0; // fitting()'s: what the last pictures took the card, in seconds; steps with fewer pictures than asked for.
     // From when a picture's drawing is to begin until the card has drawn it: it is shown that long after.
     UsualMoment done{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
     // From a step's field until the card has drawn its first picture, which is begun as soon as the step is read: one wait for
     // both. Each with a wait of its own (for the reading, then for the card), it was shown some milliseconds later.
-    UsualMoment whole{std::chrono::microseconds(2500),UsualMoment::Rise::Gentle};
+    // 3.5 ms spare, as a card with little to do slows down and takes 7 to 9 ms for some pictures in place of 4 (2026-12-28).
+    UsualMoment whole{std::chrono::microseconds(3500),UsualMoment::Rise::Gentle};
+    bool tight=false;unsigned behind=0,rest=0,hold=60,since_larger=1000; // fitting()'s, in steps: how many in a row the card was behind; until its next look; roomy ones before a larger size; since it grew. tight: it has little time left.
     unsigned in_a_row=0;Clock::time_point last_first{}; // Steps of a fight so far; when the last one's first picture was to be shown.
     std::thread reads,draws;
 
@@ -106,7 +125,7 @@ struct Live::State {
         draws=std::thread([this]{GpuGsBackend::registerRenderThread(draw_thread_index);SampleProfiler::sampleThisThreadIfNamed("scene-draw");run([this,ready=false]() mutable {if(!std::exchange(ready,true))prepare();return drawNext();});});
     }
     ~State() {
-        original.whilePausedAside([&]{renderer.reset();newest.reset();for(auto& i:shown_images)i.reset();marks.clear();waiting.clear();});
+        original.whilePausedAside([&]{renderer.reset();newest.reset();shown_images.clear();marks.clear();waiting.clear();});
     }
     template<class Next> void run(Next next) { // All a thread does stands in here: thrown past it, it would end the game.
         try {while(next()) {}}
@@ -176,7 +195,7 @@ struct Live::State {
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
         if(w.between && w.shown) {listed.add(ms(list_at-w.field_start));was_read.add(ms(read_at-w.field_start));asked.add(ms(w.pushed-w.field_start));began_at.add(ms(p.first-w.field_start));}
-        p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;
+        p.flip=w.flip;p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
         changed.notify_all();
@@ -190,11 +209,23 @@ struct Live::State {
             if(!more)break;
         }
     }
+    // BT2_SCENE_LOG=<file>: a line for each picture shown, for finding what made one late.
+    static std::ofstream& pictureLog() {
+        static auto& log=*[] { // Never destroyed: the thread that draws may outlast it.
+            const char* path=std::getenv("BT2_SCENE_LOG");if(!path)return new std::ofstream();
+            auto* made=new std::ofstream(path);auto& f=*made;f<<"flip,picture,due_us,field_us,taken_us,step_kept_us,waited_us,recorded_us,new_models,new_pictures,draws,passes,copies,width,submitted_us,card_begun_us,card_done_us,card_ms\n"<<std::flush;return made;
+        }();
+        return log;
+    }
     // The card's times are there some frames later.
     void noteDrawn() {
         while(!marks.empty() && marks.front().end->is_signalled()) {
             const auto& m=marks.front();
             const double drew=original.device().convert_device_timestamp_delta(m.start->get_timestamp_ticks(),m.end->get_timestamp_ticks());
+            if(!m.log.empty()) {
+                auto& device=original.device();
+                pictureLog()<<m.log<<device.convert_timestamp_to_absolute_nsec(*m.start)/1000<<','<<device.convert_timestamp_to_absolute_nsec(*m.end)/1000<<','<<drew*1000<<std::endl;
+            }
             card.add(drew*1000);costs[costs_seen++%costs.size()]=drew;
             const auto drawing=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(drew));
             if(m.handed.count())done.note(m.handed+drawing);
@@ -202,35 +233,48 @@ struct Live::State {
             marks.pop_front();
         }
     }
-    // How many pictures of a step the card has time for, of the `most` wanted: 85 % of the step at most is theirs. Given more
+    // How many pictures of a step the card has time for, of the `most` wanted: 80 % of the step at most is theirs. Given more
     // than it can draw, it falls behind without end (pictures 0.9 s late at 6400x3600, 2026-12-27). Fewer at once, more only
     // when they have fitted well for a second.
     static constexpr std::array<double,4> drawing_sizes{1.0,0.9,0.8,0.7}; // Of the window's.
-    std::pair<unsigned,unsigned> drawnAt(std::pair<unsigned,unsigned> window) const {
-        const unsigned at=smaller;if(!at)return window;
+    static std::pair<unsigned,unsigned> drawnAt(std::pair<unsigned,unsigned> window,unsigned at) {
+        if(!at)return window;
         return {std::max(unsigned(window.first*drawing_sizes[at])&~1u,2u),std::max(unsigned(window.second*drawing_sizes[at])&~1u,2u)};
     }
+    // Whether the card falls behind: when a step begins it still draws pictures of the one before, two steps in a row. That
+    // counts all its work, the original renderer's and the window's copies too (5 to 6.5 ms a step), and shows it some steps before
+    // pictures are late; the median of the costs alone moved when ten had been (2026-12-28). Not after a step that brought much new.
+    bool fallsBehind() {
+        if(rest) {--rest;behind=0;return false;}
+        if(waiting.empty() || in_a_row<=15 || waiting.back()->wait_timeout(0)) {behind=0;return false;}
+        return ++behind>=2;
+    }
     unsigned fitting(double step,unsigned most) {
+        const bool falls=fallsBehind();
         if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
         auto sorted=costs;std::nth_element(sorted.begin(),sorted.begin()+sorted.size()/2,sorted.end());
         const double cost=std::max(sorted[sorted.size()/2],1e-6);
         // Not all: the pictures get a little smaller first (the user wants them steady, 2026-12-27), and grow again once the
-        // larger ones would have fitted well for ten seconds.
+        // larger ones would have fitted well for two seconds; for ten when they had to shrink again within ten.
         const auto resized=[&](unsigned to) {
             const double was=drawing_sizes[smaller],now=drawing_sizes[to],change=(now*now)/(was*was);
             for(auto& c:costs)c*=change;
-            smaller=to;roomy=0;
+            if(to<smaller)since_larger=0;else hold=since_larger<300?300:60;
+            smaller=to;roomy=0;behind=0;rest=4;
         };
-        if(cost*most>step*0.85 && smaller+1<drawing_sizes.size()) {resized(smaller+1);++lowered;return allowed=most;}
-        if(smaller && allowed==most) {
+        tight=cost*most>step*0.68;
+        since_larger=std::min(since_larger+1,1000u);
+        const bool over=falls || cost*most>step*0.8;
+        if(over && smaller+1<drawing_sizes.size()) {resized(smaller+1);++lowered;return allowed=most;}
+        if(smaller && allowed==most && !over) { // Over at the smallest: some are left out, evenly.
             const double larger=drawing_sizes[smaller-1]/drawing_sizes[smaller];
             if(cost*larger*larger*most>step*0.75)roomy=0;
-            else if(++roomy>=300)resized(smaller-1);
+            else if(++roomy>=hold)resized(smaller-1);
             return most;
         }
         const auto fits=[&](double share) {return unsigned(std::clamp(step*share/cost,1.0,double(most)));};
         if(!allowed || allowed>most)allowed=most;
-        if(const auto now=fits(0.85);now<allowed) {allowed=now;roomy=0;}
+        if(const auto now=std::max(std::min(fits(0.8),falls?allowed-1:allowed),1u);now<allowed) {allowed=now;roomy=0;behind=0;rest=4;}
         else if(fits(0.75)>allowed) {if(++roomy>=30) {++allowed;roomy=0;}}
         else roomy=0;
         return allowed;
@@ -242,22 +286,34 @@ struct Live::State {
             if(stop || failed)return false;
             p=std::move(pictures.front());pictures.pop_front();
         }
-        if(p.shown && smaller) {std::tie(p.width,p.height)=drawnAt({p.width,p.height});++at_lower;}
-        const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
-        // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
+        const auto step_taken=Clock::now();
         const auto length=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(2*FramePacer::field_seconds));
-        const bool moving=!p.step.constants_before.empty();
-        std::vector<std::pair<Clock::time_point,float>> due;
         const auto count=std::chrono::duration<double>(length)/std::chrono::duration<double>(period);
         noteDrawn();
-        const unsigned wanted=unsigned(std::max(1.0,std::ceil(count-0.02))),fits=p.shown?fitting(std::chrono::duration<double>(length).count(),wanted):wanted;
+        const unsigned wanted=unsigned(std::max(1.0,std::ceil(count-0.02))),fits=p.shown?fitting(std::chrono::duration<double>(length).count(),wanted):wanted; // Before the step's size is set: it is the first drawn at a new one.
+        const std::pair window(p.width,p.height);
+        if(p.shown && smaller) {std::tie(p.width,p.height)=drawnAt(window,smaller);++at_lower;}
+        const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
+        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
+        const auto step_kept=Clock::now();
+        if(step_kept-step_taken>std::chrono::milliseconds(3))rest=std::max(rest,3u);
+        // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
+        const bool moving=!p.step.constants_before.empty();
+        std::vector<std::pair<Clock::time_point,float>> due;
         const auto from_begun=[this] {return std::min<Clock::duration>(done.now(),std::chrono::milliseconds(16));};
         in_a_row=p.between?in_a_row+1:0;
         const bool at_once=p.between && p.shown; // The first picture is begun now, the others behind it.
         if(at_once && whole.count())p.first=p.field_start+whole.now()-from_begun();
         // Earlier by 2 ms a step at most: when the moment falls (by 25 ms after a fight's slow start), over some steps and not in one.
         if(at_once && in_a_row>1)p.first=std::max(p.first,last_first+length-std::chrono::milliseconds(2)-from_begun());
+        // Never planned for a time that it cannot be ready by: after a cheap screen the usual moment is that of the cheap pictures for
+        // half a second, and a step read late has its pictures moved instead of the first two closer together.
+        if(at_once && costs_seen) {
+            double cost=0;const auto last=std::min<std::size_t>(costs_seen,3);
+            for(std::size_t k=1;k<=last;++k)cost=std::max(cost,costs[(costs_seen-k)%costs.size()]);
+            const auto ready_at=step_kept+std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(std::min(cost,0.012)))+std::chrono::milliseconds(2);
+            p.first=std::max(p.first,std::min<Clock::time_point>(ready_at,p.field_start+std::chrono::milliseconds(45))-from_begun());
+        }
         last_first=p.first+from_begun();
         if(!p.between)due.emplace_back(p.first,1.0f);
         else if(fits<wanted)++fewer;
@@ -289,19 +345,23 @@ struct Live::State {
                 if(!last && waiting.size()>=most_waiting) {++dropped;continue;}
                 while(waiting.size()>=most_waiting) {waiting.front()->wait_timeout(200'000'000);waiting.pop_front();}
             }
+            // The copy to the window of the picture before goes first (the presenter sends it when the one before that is shown): behind
+            // this drawing it would wait for it, and one late picture made all after it later. A moment only: the presenter may rest.
+            if(p.shown)for(const auto until=Clock::now()+std::chrono::milliseconds(3);pause && scene_picture_copied<last_handed && Clock::now()<until;)pause.wait(std::chrono::microseconds(100));
             const auto began=Clock::now(),from=(k?ahead.count():at_once)?began:at; // What its drawing is counted from.
-            auto& image=shown_images[next_image++%shown_images.size()];
+            Vulkan::ImageHandle image;const auto place=next_image++;
+            Clock::time_point entered;
             locked([&] {
+                entered=Clock::now();
                 auto& device=original.device();
                 Recording cmd(device);
                 auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
                 renderer->draw(*cmd,p.step,last && !moving?1.0f:t,last);
                 if(const auto* source=renderer->picture()) {
-                    if(!image || image->get_width()!=source->get_width() || image->get_height()!=source->get_height()) {
-                        auto info=Vulkan::ImageCreateInfo::render_target(source->get_width(),source->get_height(),VK_FORMAT_R8G8B8A8_UNORM);
-                        info.usage=VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT;info.initial_layout=VK_IMAGE_LAYOUT_UNDEFINED;
-                        image=makeImage(device,info);
-                    }
+                    drawing_width=source->get_width();drawing_height=source->get_height();
+                    auto& kept=shownOf(source->get_width(),source->get_height()).images;auto& own=kept[place%kept.size()];
+                    if(!own)makeShown(own,source->get_width(),source->get_height());
+                    image=own;
                     cmd->image_barrier(*image,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_PIPELINE_STAGE_2_TRANSFER_BIT,0,VK_PIPELINE_STAGE_2_TRANSFER_BIT,VK_ACCESS_2_TRANSFER_WRITE_BIT);
                     cmd->copy_image(*image,*source,{0,0,0},{0,0,0},{image->get_width(),image->get_height(),1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1});
                     // The game's last line is never seen (the original shows the one before it again): some menus leave it undrawn.
@@ -315,21 +375,41 @@ struct Live::State {
                 Vulkan::Fence drawn_by;cmd.submit(&drawn_by);if(p.shown)waiting.push_back(std::move(drawn_by));
             });
             recording.add(ms(Clock::now()-began));
+            if(p.shown && pictureLog().is_open()) {
+                const auto us=[](Clock::duration d) {return std::to_string(std::chrono::duration_cast<std::chrono::microseconds>(d).count())+',';};
+                const auto& c=renderer->counts;
+                marks.back().log=std::to_string(p.flip)+','+std::to_string(k+1)+','+us((at+from_begun()).time_since_epoch())+us(p.field_start.time_since_epoch())+us(step_taken.time_since_epoch())+us(step_kept-step_taken)+us(entered-began)+us(Clock::now()-entered)
+                    +std::to_string(p.step.meshes.size())+','+std::to_string(p.step.pictures.size())+','+std::to_string(c.draws)+','+std::to_string(c.passes)+','+std::to_string(c.copies)+','+std::to_string(p.width)+','+us(Clock::now().time_since_epoch());
+            }
             ++drawn;
             if(image) {std::lock_guard hold(lock);newest=image;}
             if(p.shown && image) {
+                if(smaller)++pictures_smaller;
                 handing.add(ms(Clock::now()-from));
                 if(Clock::now()>at+period/2)++late;
                 marks.back().handed=Clock::now()-from;
                 // Not a fight's first half second: it brings the models and textures, and counted, it held the pictures back for 4 s.
                 if(!k && in_a_row>15)marks.back().since_field=Clock::now()-p.field_start;
                 const auto shown_at=at+from_begun();
-                original.presentAt(image,shown_at,'S');
+                if(original.presentAt(image,shown_at,'S'))last_handed=shown_at.time_since_epoch().count();
                 if(!k && p.between)first_shown.add(ms(shown_at-p.field_start));
                 if(last && own_shown && *own_shown)(*own_shown)(p.field_start,shown_at);
             }
             if(!p.path.empty() && image)save(*image,last?p.path:p.path.substr(0,p.path.size()-4)+"-t"+std::to_string(k+1)+".ppm");
             noteDrawn();
+        }
+        // Those that will be needed soon (shown_images).
+        if(p.shown && p.between && (smaller || behind || tight)) {
+            const auto fill=[&](std::pair<unsigned,unsigned> size) {
+                auto& kept=shownOf(size.first,size.second).images;unsigned made=0;
+                for(unsigned k=0;k<kept.size() && made<2;++k)if(auto& i=kept[(next_image+k)%kept.size()];!i) {++made;locked([&]{try {makeShown(i,size.first,size.second);} catch(const std::exception&) {}});} // No room: only when it is needed.
+                return made>0;
+            };
+            if(!fill({p.width,p.height}) && (behind || tight) && smaller+1<drawing_sizes.size()) {
+                const auto next=drawnAt(window,smaller+1);
+                bool all=false;for(unsigned k=0;k<3 && !all;++k)locked([&]{all=renderer->prepareSize(next.first,next.second);}); // The renderer's own, 14 of them.
+                if(all)fill(next);
+            }
         }
         return true;
     }
@@ -364,7 +444,7 @@ Live::~Live() {
     if(s.draws.joinable())s.draws.join();
     s.endFallback();
     std::cerr<<std::dec<<"New renderer: "<<s.steps<<" steps ("<<s.unusable<<" not drawable, "<<s.cuts<<" cuts, "<<s.unpaired<<" not paired), "<<s.drawn<<" pictures ("<<s.late<<" handed over late, "
-             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing (beside the reading) "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
+             <<s.dropped<<" left out; "<<s.fewer<<" steps with fewer, "<<s.at_lower<<" smaller ("<<s.pictures_smaller<<" pictures) after "<<s.lowered<<" reductions, to fit the card); ms, half of them within: pairing (beside the reading) "<<s.pairing.text()<<", reading "<<s.reading.text()<<", recording "<<s.recording.text()<<", due to handed over "<<s.handing.text()<<", graphics card "<<s.card.text()<<std::endl;
     if(!s.listed.all.empty())std::cerr<<"New renderer, ms from a step's field on: list there "<<s.listed.text()<<", read "<<s.was_read.text()<<", run by the original too "<<s.asked.text()<<", first picture begun "<<s.began_at.text()<<", shown "<<s.first_shown.text()<<std::endl;
     if(const auto text=s.renderer->effectsSummary();!text.empty())std::cerr<<text<<std::endl;
     if(std::getenv("BT2_SCENE_WAYS")) {std::cerr<<"New ways to draw (scene/scene_ways.inc):";for(const auto w:s.renderer->newWays())std::cerr<<' '<<w<<',';std::cerr<<"\nPrograms (draws, first step):";for(std::size_t k=0;k<s.programs.size();++k)std::cerr<<' '<<k<<": "<<s.programs[k].first<<" ("<<s.programs[k].second<<')';std::cerr<<std::endl;}

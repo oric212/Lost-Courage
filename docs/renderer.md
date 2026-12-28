@@ -42,7 +42,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 - **The console stops a light at 1 only after it was multiplied,** the card before: what goes above 1 is added in a second draw (Cell's armour).
 - **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display.
 - **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur: Light" weakens it.
-- **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after ten roomy seconds; only then are some left out, evenly.
+- **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after two roomy seconds (ten if they had just grown); only then are some left out, evenly. It has none when it still draws a step's pictures as the next begins, two steps in a row, or when they take over 80 % of the step.
 
 ## Measured (RX 9070 XT, 3840 x 2160, in a window, 2026-12-27)
 
@@ -65,17 +65,31 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 
 The original at 30 needs about 15 ms (measured earlier). Since then (2026-12-27, evening) a step is read in 3.0 ms, not 6.5: its models are paired with the last step's beside the reading, on the thread `scene-pair` ("reading" in the summary includes the wait for it). At 90 with HD textures and all looks a step's first picture is shown 13.1 ms after its field, not 16.2 (one run each).
 
-At 120 with HD textures and all looks, the first 2,100 flips of the computer's fight 0,1,0 with thick dust (about 8,100 pictures): at 3840 x 2159 881 were drawn smaller, 6 or 7 left out, 9 or 11 handed over late (two runs); at 16x, 3186 x 1792, none smaller, 1 left out, 8 late. The puffs drawn once more for the look ([visuals.md](visuals.md)) change none of it, nor did making the pictures smaller sooner (tried, taken out).
+**Dropped pictures** (2026-12-28; HD textures and all looks, a silent window outside the screens, two runs each; late: more than 1 ms). A drop is a picture never shown, or one with a gap of over 1.5 periods before it:
+
+| Fight | 60 at 3186 x 1792 | 60 at 3840 x 2160 | 90 at 3840 x 2160 | At 90 before |
+| --- | --- | --- | --- | --- |
+| 0,1,0 | 0, 0 | 0, 2 | 0, 0 | 5, 8 |
+| Team fight 23,106,7 with a giant | 1, 1 | 0, 0 | 0, 0 | 44, 28 |
+| Story 0:16, thick smoke | 0, 0 | | 1, 1 | 2, 2 |
+| 1,12,1 | | | 0, 2 | 0, 0 |
+| 2,127,2; 22,107,6; 20,109,4 | | | 0, 0; 0, 1; 0, 0 | |
+
+In all 9 of 51,810, and 238 late. The two of the story fight come at the same scene change, where 587 models and 53 textures are new. The card takes 4.9 ms a picture in 0,1,0 at 90 (5.9 before), in its heaviest moment 6.8 (9.9). The first start after the shaders changed compiles them for about 9 s beside the game and may drop a picture. **Open:** in fullscreen at 60 the pictures reached the screen 0.9 or 4.4 ms after they were handed over, by turns, for ten seconds of a light scene; perhaps the card saves power between them (not proven).
+
+Before that, at 120 with HD textures and all looks, the first 2,100 flips of the computer's fight 0,1,0 with thick dust (about 8,100 pictures): at 3840 x 2159 881 were drawn smaller, 6 or 7 left out, 9 or 11 handed over late (two runs); at 16x, 3186 x 1792, none smaller, 1 left out, 8 late. The puffs drawn once more for the look ([visuals.md](visuals.md)) change none of it, nor did making the pictures smaller sooner (tried, taken out).
 
 Another frame rate or resolution chosen in a fight costs 3 to 4 ms while the new renderer stays; the original rests on meanwhile (it took 0.3 s when it did not).
 
 More pictures a step mean that its own, the last of them, comes later: 25 ms after the first at 120. That is the price of pictures in between.
 
-**How a step's pictures are timed** (`scene_live.cpp`): the first is begun as soon as the list is read, about 4 ms after the field, and shown at one usual moment that covers reading and drawing; two waits, one for each, cost about 5 ms more. The others are drawn right behind it, before the original renderer starts on the next step, and wait in the presenter for their time. A fight's first half second does not count for the usual moment. The memory of the lists and what is known of the last one are used again.
+**How a step's pictures are timed** (`scene_live.cpp`): the first is begun as soon as the list is read, about 4 ms after the field, and shown at one usual moment that covers reading and drawing; two waits, one for each, cost about 5 ms more. The usual moment has 3.5 ms spare: a card with little to do slows down, and takes 7 to 9 ms for some pictures in place of 4. The others are drawn right behind it, before the original renderer starts on the next step, and wait in the presenter for their time. A drawing waits (3 ms at most) until the presenter has sent the picture before to the window, or that copy waits behind it. The images of the next smaller size are made before they are needed. A fight's first half second does not count for the usual moment. The memory of the lists and what is known of the last one are used again.
 
 ## Rules learnt
 
 - **Code for a few draws goes into pipelines of its own** (a specialization constant). The smoke's, unused in the common shader, cost every picture 0.65 ms.
+- **A draw whose blending is known goes without the shader's second colour,** and none writes only some of the channels: half the time for a full-screen draw, and no new pass.
+- **The mean of 4 x 4 pixels is `precise`:** without it the heaviest step takes 6.0 ms, not 6.5, but one value in 200 differs.
 - **What reads the picture it draws into needs a copy of it,** at 4K 0.03 ms each. The story's stages needed 300, for colours that wrap: only where alpha exceeds 1, which theirs never does.
 - **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
 - **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
@@ -84,6 +98,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **The fight display's bars are cut to length by a mark** drawn with their own texture. The HD pack's soft borders and faint stray texels set it too and bit steps out of the bars' ends: from the pack, alpha below 32 sets none (`scene.frag`).
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
 - **No `wait_idle` in a running game:** 0.1 s and more, and the next picture is slow too. It was the still at a fight's beginning.
+- **What the drawing thread reads is never a static that is destroyed:** at the program's end it may still be at a picture (a crash when the game closed).
 - **What is kept is dropped only when a complete step comes** (`Step::fresh`), never in the middle of steps that rely on it.
 - **Effects may be drawn before their textures are sent:** those draws are left out for that step.
 - **A model that fails its alpha test everywhere writes no depth,** or a fading building hides who stands behind it.
@@ -97,6 +112,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - `BT2_SCENE_SNAPSHOT` and `BT2_GPU_GS_SNAPSHOT`, the same flips: both renderers' pictures of one run (`BT2_SCENE_REST=0`).
 - `tools/check/scene_sweep.py screens|towns|fights|story [--looks]`: both renderers over all scenes, every 150th picture compared, what cannot be drawn listed. After a build with `--fresh`.
 - `BT2_SCENE_SIZE=<w>x<h>;<flip>:<w>x<h>...`: a window that changes; `BT2_SCENE_KEEP=<blocks>,<MB>,<palettes>`: small limits; `BT2_SCENE_FAIL=<n>`: the nth picture or buffer has no room; `BT2_SCENE_NO_DUAL`: a card without two-colour blending. In the last two the original takes over.
+- `BT2_SCENE_LOG=<file>`: a line for each picture shown, with its times on the processor and the card, for finding what made one late.
 - `BT2_SAMPLES_LOG=1`: what a change of the original's samples costs.
 - `BT2_SETTINGS_TEST` changes the setting while the game runs.
 

@@ -23,6 +23,9 @@
 // How late the last in-between picture went out after its time (steady clock ticks; 0: in time), from the presenter's thread
 // to the one that sets their moment.
 inline std::atomic<std::chrono::steady_clock::duration::rep> in_between_late{0};
+// The time (ticks too) of the new renderer's last picture whose copy to the window the presenter has given to the card or left
+// out: scene_live.cpp sends no newer drawing before it.
+inline std::atomic<std::chrono::steady_clock::duration::rep> scene_picture_copied{0};
 
 class UsualMoment {
 public:

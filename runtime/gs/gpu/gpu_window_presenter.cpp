@@ -369,6 +369,12 @@ void GpuWindowPresenter::show(void* window,const DisplayFrame* frame,Rect at,uns
     changed_.notify_all();
 }
 
+// Under the lock.
+static void logReplaced(char left_out,char by,long long queued_us) {
+    static std::ofstream log=[] {const char* p=std::getenv("BT2_LATENCY_LOG");return p?std::ofstream(std::string(p)+".replaced"):std::ofstream();}();
+    if(log.is_open())log<<"replaced,"<<left_out<<','<<by<<','<<queued_us<<'\n';
+}
+
 // Two pictures wait behind the one being presented, three when the new one is scheduled (a time or a field after the
 // last); a further one replaces the newest. In a 60 fps fight the game's frame can be ready a frame early, so the
 // in-between and main pictures of the next frame wait behind those of this one: with two allowed, the next in-between
@@ -378,8 +384,7 @@ void GpuWindowPresenter::show(void* window,const DisplayFrame* frame,Rect at,uns
 void GpuWindowPresenter::queue(Request request) {
     const bool scheduled=request.after_last || request.present_at!=std::chrono::steady_clock::time_point{};
     if(pending_.size()>=(request.kind=='S'?5u:scheduled?3u:2u)) {
-        static std::ofstream log=[] {const char* p=std::getenv("BT2_LATENCY_LOG");return p?std::ofstream(std::string(p)+".replaced"):std::ofstream();}();
-        if(log.is_open())log<<"replaced,"<<pending_.back().kind<<','<<request.kind<<','<<request.queued_us<<'\n';
+        logReplaced(pending_.back().kind,request.kind,request.queued_us);
         pending_.back()=std::move(request);
     }
     else pending_.push_back(std::move(request));
@@ -449,12 +454,19 @@ void GpuWindowPresenter::run() {
             changed_.wait(guard,[this]{return !pending_.empty() || stop_;});
             if(pending_.empty())return;
             request=std::move(pending_.front());pending_.pop_front();
+            // The new renderer's: one is left out when the next one's time has come too. Each copy waits behind a drawing, so shown
+            // all, late pictures came 18 to 25 ms apart and ever later (0.1 s, ten gaps in a row; 2026-12-28).
+            while(request.kind=='S' && !pending_.empty() && pending_.front().kind=='S' && pending_.front().present_at<=std::chrono::steady_clock::now()) {
+                logReplaced(request.kind,'S',request.queued_us);
+                request=std::move(pending_.front());pending_.pop_front();
+            }
         }
         try {
             bool presenting=false;Vulkan::Fence copied;
             const auto started=std::max(std::chrono::steady_clock::now(),request.due);
             around_frame_([&]{presenting=present(request,copied);});
-            if(!presenting)continue;
+            const auto sent=[&] {if(request.kind=='S')scene_picture_copied=request.present_at.time_since_epoch().count();};
+            if(!presenting) {sent();continue;}
             const bool begins=first;first=false;
             // Through DXGI the present's GPU part (the release of the swapchain image on the Vulkan graphics queue and
             // DXGI's copy into its backbuffer, which waits for it) is queued now, right behind the picture's copy, and
@@ -464,6 +476,7 @@ void GpuWindowPresenter::run() {
             // statistics), the frames' own pictures, presented when the GPU is idle, on time (2026-12-10).
             const bool prepared=state_->wsi->uses_dxgi() && prepareEarly();
             if(prepared && !state_->wsi->end_frame())throw std::runtime_error("GPU presenter: presenting failed");
+            sent(); // DXGI's copy too: told before it, the next drawing went between the two and the picture waited 7 ms for it (2026-12-28).
             if(request.handed) {request.handed();request.handed={};}
             // A picture scheduled ahead is ready now (copied, its frame ended) and waits for its time, so only its
             // present comes then (a newer picture handed over meanwhile queues behind it). Its time: a field after
@@ -494,14 +507,16 @@ void GpuWindowPresenter::run() {
                 // A condition variable's wake-up on Windows is late by up to the system's timer tick, sometimes past a
                 // millisecond: waking 1 ms early, 5% of the in-between pictures still went out 0.5 to 1.2 ms late, and the
                 // flip's picture after each came that much less than a field later (the user's display at their
-                // settings, 2026-12-09). So the stoppable wait ends 3 ms early, a high resolution timer waits to 0.2 ms
+                // settings, 2026-12-09). So the stoppable wait ends 3 ms early, a high resolution timer waits to 0.8 ms
                 // before the time, and the rest is waited for by yielding, as the frame pacer does.
                 std::unique_lock guard(lock_);
                 const auto early=present_at-std::chrono::milliseconds(3);
                 while(!stop_ && std::chrono::steady_clock::now()<early)changed_.wait_until(guard,early);
                 if(stop_)return;
             }
-            const auto left=present_at-std::chrono::microseconds(200)-std::chrono::steady_clock::now();
+            // The timer counts in half milliseconds: ending 0.2 ms before the time, one picture in 70 was over 0.5 ms late though ready
+            // (2026-12-28).
+            const auto left=present_at-std::chrono::microseconds(800)-std::chrono::steady_clock::now();
             if(timer && left>std::chrono::microseconds(0))timer.wait(left);
             while(std::chrono::steady_clock::now()<present_at)relaxCore();
             const auto flipped=std::chrono::steady_clock::now();

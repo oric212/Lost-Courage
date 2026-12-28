@@ -6,11 +6,20 @@
 namespace scene {
 namespace {
 constexpr std::size_t worth_a_thread=std::size_t(1)<<16; // Words. A menu's lists are paired sooner than a thread wakes.
+
+// The search for what two lists share (alignSequences) keeps its notes in memory of the thread's own, up to 67 MB, which it got
+// bit by bit at the first scenes that differ much: 33 ms for a story fight's first step, 10 with the memory there. Taken before
+// the first list instead.
+void warm() {
+    std::vector<std::uint64_t> a(vif1_pair_max_edits/2,1),b(vif1_pair_max_edits/2,2);
+    (void)alignSequences(a,b,vif1_pair_max_edits);
+}
 }
 
 ListPairing::ListPairing() {
     thread_=std::thread([this] {
         SampleProfiler::sampleThisThreadIfNamed("scene-pair");
+        warm();
         std::unique_lock hold(lock_);
         for(;;) {
             changed_.wait(hold,[this]{return asked_ || stop_;});

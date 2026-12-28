@@ -5,6 +5,11 @@
 #include "scene_state.h"
 layout(constant_id=0) const bool SMOKE=false; // In pipelines of their own: in the common ones, unused, the smoke's code cost 0.65 ms a picture at 4K.
 layout(constant_id=1) const bool FIGHTER=false; // The fighters' shading and edge light: likewise.
+// Flags known to be set and not to be, and whether no draw has an alpha test: for the pipelines of the common kinds of draws
+// (scene_renderer.cpp, kinds). What is known needs no question a pixel, and texels are then read together, not one after another.
+layout(constant_id=2) const uint ON=0u;
+layout(constant_id=3) const uint OFF=0u;
+layout(constant_id=4) const bool UNTESTED=false;
 layout(std430,set=0,binding=4) readonly buffer Palettes {uint palettes[];};
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D before;
@@ -27,7 +32,7 @@ float smaller=0.0; // How far a picture is read from its smaller copies: 0 the p
 
 float wrapped(float at,float size,bool wrap) {return wrap?mod(at,size):clamp(at,0.0,size-1.0);}
 vec4 entry(uint index) {return unpackUnorm4x8(palettes[s.more.x+index])*255.0;}
-bool has(uint flag) {return (flags&flag)!=0u;}
+bool has(uint flag) {return (ON&flag)!=0u || ((OFF&flag)==0u && (flags&flag)!=0u);}
 
 vec4 texa(vec4 t) { // What a format without an alpha of 8 bits is read with.
     const float ta0=float(s.more.y&255u),ta1=float(s.more.y>>16);
@@ -56,7 +61,7 @@ vec4 fourPixels(vec2 at) {
     return mix(mix(atPixel(low),atPixel(low+vec2(1,0)),part.x),mix(atPixel(low+vec2(0,1)),atPixel(low+vec2(1,1)),part.x),part.y);
 }
 vec4 block(vec2 texel) { // The mean of a buffer's pixels over one of the game's.
-    vec4 sum=vec4(0.0);
+    precise vec4 sum=vec4(0.0); // Or each pipeline rounds a mean of 16 texels its own way: 0.5 % of the picture's values then differ, most by 1.
     for(int y=0;y<4;++y)for(int x=0;x<4;++x)sum+=atPixel((clamp(texel,vec2(0.0),s.scale.zw/s.texture.zw-1.0)+(vec2(x,y)+0.5)*0.25)*s.texture.zw);
     return sum/16.0;
 }
@@ -91,7 +96,7 @@ vec4 texel() {
         for(int y=0;y<n;++y)for(int x=0;x<n;++x)sum+=four(at+across*((float(x)+0.5)/float(n)-0.5)+down*((float(y)+0.5)/float(n)-0.5)).rgb;
         return vec4(sum/float(n*n),t.a);
     }
-    smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
+    if(!UNTESTED)smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
     const vec4 t=texture(picture,at/s.texture.xy)*255.0;
     return has(RECOLOUR)?vec4(clamp(t.rgb*s.gain.rgb+s.offset.rgb,0.0,255.0),t.a):t;
 }
@@ -173,7 +178,7 @@ void main() {
         vec4 t=SMOKE && has(SMOKE_DETAIL) && smoke.x>0.0?smokeTexel():floor(texel()+0.5);
         // Leaves are drawn only where alpha is full, which a smaller copy's mean of leaf and gap hardly ever is: there from
         // about two thirds on, or distant trees thin out. The texture's alpha alone: a tree that fades in has less of its own.
-        const uint test=s.mode.y&255u;
+        const uint test=UNTESTED?1u:s.mode.y&255u;
         if(smaller>0.0 && (test==5u || test==6u) && ((s.mode.y>>8)&255u)>=96u && t.a<128.0 && t.a>=128.0*(1.0-0.3*smaller))t.a=128.0;
         // A mark for what is drawn after it (the empty part of the fight display's bars) is set wherever the texture is not wholly
         // clear. The pack's art has soft borders and stray faint texels around its shapes, which bit steps out of the bars' ends.
@@ -186,7 +191,7 @@ void main() {
         c=floor(c+0.02); // The chip rounds down at every step: many faint sprites on each other show it.
     }
     bool keep_alpha=false;
-    const uint compare=s.mode.y&255u;
+    const uint compare=UNTESTED?1u:s.mode.y&255u;
     if(compare!=1u) {
         const float reference=float((s.mode.y>>8)&255u);
         const float a=floor(c.a+0.01);

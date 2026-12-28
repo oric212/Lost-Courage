@@ -4,6 +4,9 @@
 // With a size, each step is also drawn by the new renderer, without a window: <folder>/scene-<flip>.ppm; and with
 // BT2_SCENE_BUFFERS=1 every buffer (scene-<flip>-<base>-<n>.ppm, -a.pgm its alpha). BT2_SCENE_REPEAT=<n> draws each that
 // often and prints the times.
+// BT2_HD_TEXTURES=<folder>, BT2_SMOOTH_EFFECTS=1: as in the game, loaded before each step is drawn. BT2_SCENE_PASSES=1, with
+// BT2_SCENE_REPEAT: the card's time for each pass; BT2_SCENE_PICTURES=0: none written. BT2_SCENE_REPEAT_AT=<t>: with BT2_SCENE_BETWEEN, times a picture in between.
+// BT2_SCENE_SIZES=<w>x<h>,...: the steps are drawn at these sizes in turn, each prepared before (Renderer::prepareSize).
 // BT2_SCENE_BETWEEN=<n>: n - 1 pictures between each two steps (scene-<flip>-t<k>.ppm), and how far what is mixed for the
 // middle is from what the vector unit is given for the middle of the original renderer's 60 fps.
 //     bt2-scene-check <folder> <first flip> [flips] [<width>x<height>]
@@ -22,6 +25,7 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <thread>
 
 namespace {
 std::vector<char> load(const std::string& path) {
@@ -42,8 +46,11 @@ struct Card {
     Vulkan::DeviceHandle device=Util::make_handle<Vulkan::Device>();
     std::unique_ptr<scene::Renderer> renderer;
     Card() {
+        context->set_num_thread_indices(HdTexturePack::loader_thread_index+1);
         if(!Vulkan::Context::init_loader(nullptr) || !context->init_instance_and_device(nullptr,0,nullptr,0,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT)) {std::fprintf(stderr,"no Vulkan device\n");std::exit(2);}
         device->set_context(*context);renderer=std::make_unique<scene::Renderer>(*device);
+        if(const char* folder=std::getenv("BT2_HD_TEXTURES"))renderer->pack=std::make_shared<HdTexturePack>(*device,folder,std::uint64_t(4)<<30,false);
+        renderer->smooth_effects=std::getenv("BT2_SMOOTH_EFFECTS")!=nullptr;
     }
     ~Card() {device->wait_idle();}
     void save(const Vulkan::Image& image,const std::string& path,bool alpha) {
@@ -227,17 +234,34 @@ int main(int argc,char** argv) {
         for(const auto& [what,n]:step.missing)std::printf("  left out, its texture is not there: %s (%u)\n",what.c_str(),n);
         if(card) {
             auto& r=*card->renderer;auto& device=*card->device;
-            forget=r.take(step);r.two_tone=std::getenv("BT2_FIGHTER_SHADING") && std::getenv("BT2_FIGHTER_SHADING")[0]!='0';r.edge_light=std::getenv("BT2_FIGHTER_EDGE_LIGHT") && std::getenv("BT2_FIGHTER_EDGE_LIGHT")[0]!='0';r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
+            if(const char* text=std::getenv("BT2_SCENE_SIZES")) {
+                std::vector<std::pair<unsigned,unsigned>> sizes;
+                for(const char* at=text;at;at=std::strchr(at,',')) {at+=*at==',';unsigned w=0,h=0;if(std::sscanf(at,"%ux%u",&w,&h)==2)sizes.emplace_back(w,h);}
+                if(!sizes.empty()) {
+                    const auto [w,h]=sizes[(flip-first)%sizes.size()];unsigned calls=1;while(!r.prepareSize(w,h))++calls;
+                    const auto at=std::chrono::steady_clock::now();r.resize(w,h);width=w;height=h;
+                    std::printf("  size %ux%u: prepared in %u calls, changed in %.2f ms\n",w,h,calls,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-at).count());
+                }
+            }
+            forget=r.take(step);
+            if(r.pack || r.smooth_effects)for(unsigned k=0;k<24;++k) { // What is loaded or made beside the drawing is there.
+                if(r.pack) {r.pack->startFrame();r.pack->waitLoaded();}
+                std::this_thread::sleep_for(std::chrono::milliseconds(15));forget|=r.take(step);device.next_frame_context();
+            }
+            r.two_tone=std::getenv("BT2_FIGHTER_SHADING") && std::getenv("BT2_FIGHTER_SHADING")[0]!='0';r.edge_light=std::getenv("BT2_FIGHTER_EDGE_LIGHT") && std::getenv("BT2_FIGHTER_EDGE_LIGHT")[0]!='0';r.smooth=!std::getenv("BT2_SCENE_SMOOTH") || std::getenv("BT2_SCENE_SMOOTH")[0]!='0';
             if(const char* stop=std::getenv("BT2_SCENE_STOP"))step.draws.resize(std::min(step.draws.size(),std::size_t(std::atoi(stop)))); // Only the first draws.
             // The first drawing is the picture; the last step is then drawn again for its times (each adds to the bloom's trail).
             const char* often=std::getenv("BT2_SCENE_REPEAT");const unsigned repeat=often && flip+1==first+flips?std::max(1u,unsigned(std::atoi(often))):0u;
             std::vector<double> records,draws;
             std::vector<std::pair<Vulkan::QueryPoolHandle,Vulkan::QueryPoolHandle>> marks;
+            const float repeat_at=std::getenv("BT2_SCENE_REPEAT_AT")?float(std::atof(std::getenv("BT2_SCENE_REPEAT_AT"))):1.0f;float at_t=1;
+            std::vector<std::vector<std::pair<std::string,Vulkan::QueryPoolHandle>>> passes;
             const auto drawOnce=[&] {
                 auto cmd=device.request_command_buffer();
                 auto start=cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
                 const auto at=std::chrono::steady_clock::now();
-                r.draw(*cmd,step);
+                if(std::getenv("BT2_SCENE_PASSES")) {passes.emplace_back();r.passed=&passes.back();}
+                r.draw(*cmd,step,at_t);r.passed=nullptr;
                 records.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-at).count());
                 marks.emplace_back(std::move(start),cmd->write_timestamp(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT));
                 Vulkan::Fence fence;device.submit(cmd,&fence);fence->wait();
@@ -248,17 +272,22 @@ int main(int argc,char** argv) {
                 if(r.picture())card->save(*r.picture(),folder+"/scene-"+std::to_string(flip)+"-t"+std::to_string(k),false);
                 device.next_frame_context();
             }
-            drawOnce();
+            drawOnce();if(std::getenv("BT2_SCENE_SIZES"))std::printf("  first drawing: processor %.2f ms\n",records[0]);
             const std::string path=folder+"/scene-"+std::to_string(flip);
-            if(r.picture())card->save(*r.picture(),path,true);
+            if(r.picture() && !(std::getenv("BT2_SCENE_PICTURES") && std::getenv("BT2_SCENE_PICTURES")[0]=='0'))card->save(*r.picture(),path,true);
             if(std::getenv("BT2_SCENE_BUFFERS"))for(std::size_t k=0;k<step.buffers.size();++k)if(const auto* image=r.image(k)) {
                 char name[32];std::snprintf(name,sizeof name,"-%x-%zu",step.buffers[k].base,k);card->save(*image,path+name,true);
             }
             if(repeat) {
-                records.clear();marks.clear();
+                records.clear();marks.clear();passes.clear();at_t=repeat_at;
                 for(unsigned k=0;k<repeat;++k)drawOnce();
                 for(int k=0;k<8;++k)device.next_frame_context(); // The card's times are read when a context comes round.
                 for(const auto& [start,end]:marks)if(start->is_signalled() && end->is_signalled())draws.push_back(device.convert_device_timestamp_delta(start->get_timestamp_ticks(),end->get_timestamp_ticks())*1000);
+                if(!passes.empty())for(std::size_t n=0;n<passes[0].size();++n) {
+                    std::vector<double> times;
+                    for(std::size_t k=0;k<passes.size();++k)if(n<passes[k].size())times.push_back(device.convert_device_timestamp_delta((n?passes[k][n-1].second:marks[k].first)->get_timestamp_ticks(),passes[k][n].second->get_timestamp_ticks())*1000);
+                    std::sort(times.begin(),times.end());std::printf("  %6.3f ms %s\n",times[times.size()/2],passes[0][n].first.c_str());
+                }
                 std::sort(records.begin(),records.end());std::sort(draws.begin(),draws.end());
                 std::printf("  drawn at %ux%u: %u draws, %u passes, %u copies, %u marks; median of %u: processor %.2f ms, graphics card %.2f ms\n",width,height,r.counts.draws,r.counts.passes,r.counts.copies,r.counts.marks,repeat,records[records.size()/2],draws.empty()?-1:draws[draws.size()/2]);
             }
@@ -272,6 +301,7 @@ int main(int argc,char** argv) {
         }
     }
     bool good=!parts_differ;
+    if(card && std::getenv("BT2_SCENE_WAYS")) {std::printf("ways to draw that are not in scene_ways.inc:");for(const auto w:card->renderer->newWays())std::printf(" %u,",w);std::printf("\n");}
     std::printf("read in two parts: %u steps with their older values, %u of them moving, %u differ\n",parts_seen,parts_moving,parts_differ);
     for(unsigned k=1;k<10;++k)if(const auto& t=tallies[k];t.batches) {
         std::printf("%-8s %6llu batches %7llu vertices (%llu not drawn by the unit, %llu off the raster): at most %.4f px off, depth %.2g, ST %.2g, colour %d; %llu batches without a packet, %llu triangles drawn only by one, %llu with another texture\n",program_names[k],

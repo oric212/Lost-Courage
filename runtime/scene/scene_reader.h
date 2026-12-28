@@ -8,7 +8,9 @@
 #include <bit>
 #include <cstring>
 #include <functional>
+#include <optional>
 #include <span>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace scene {
@@ -64,6 +66,7 @@ private:
     std::uint32_t keep(const State& s); // Its place in Step::states.
     bool ink(const State& s,std::int32_t edges);
     std::int32_t texture(State& s);
+    std::optional<TextureColours> colours(const State& s,std::uint64_t picture,const std::vector<std::uint8_t>* indices); // indices: null when they are to be read.
     std::int32_t buffer(const State& s,bool models,int reduced=-1,unsigned finer_x=1,unsigned finer_y=1); // reduced -1: as what is there; 2: a sharp copy.
     void unknown(const std::string& what) {++step_.unknown[what];}
     std::uint32_t constant(unsigned word) const {std::uint32_t v;std::memcpy(&v,reinterpret_cast<const std::uint8_t*>(model_constants_.data())+word*4,4);return v;}
@@ -99,5 +102,7 @@ private:
     std::array<std::int32_t,512> page_{}; // The buffer last drawn into each page of GS memory (-1: uploaded data).
     struct Into {std::uint64_t frame=0,scissor=0;bool models=false;std::int32_t found=-1;} into_; // buffer()'s last.
     std::unordered_set<std::uint64_t> meshes_,pictures_,palettes_,lit_;
+    struct Cell {std::uint16_t index;std::uint8_t cell;std::uint32_t pixels;}; // How many pixels of a TextureColours cell have an index.
+    std::unordered_map<std::uint64_t,std::vector<Cell>> cells_; // By picture; at most 4096.
 };
 }
