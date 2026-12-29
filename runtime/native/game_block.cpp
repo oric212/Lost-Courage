@@ -29,7 +29,7 @@
 
 namespace {
 constexpr std::uint32_t block_base = 0x04000000;
-enum : std::uint32_t {hw_read32 = 0x02000000, hw_write32 = 0x02000004, hw_read64 = 0x02000008, hw_write64 = 0x0200000C}; // game/build.py, HARDWARE.
+enum : std::uint32_t {hw_read32 = 0x02000000, hw_write32 = 0x02000004, hw_read64 = 0x02000008, hw_write64 = 0x0200000C, wait_step = 0x02000010}; // game/build.py, HARDWARE.
 
 struct NativeFrame { // Its layout is known to bridge.asm.
     std::uint64_t host_rsp;
@@ -283,7 +283,8 @@ void hardware(NativeFrame* frame, Callout* call) {
         case hw_read32: call->result = runtime.Load32(frame->rdram, &context, address);break;
         case hw_write32: runtime.Store32(frame->rdram, &context, address, std::uint32_t(call->ints[1]));break;
         case hw_read64: call->result = runtime.Load64(frame->rdram, &context, address);break;
-        default: runtime.Store64(frame->rdram, &context, address, call->ints[1]);
+        case hw_write64: runtime.Store64(frame->rdram, &context, address, call->ints[1]);break;
+        default: if (runtime.on_wait_step) runtime.on_wait_step(address, call->ints[1] != 0); // Pc_WaitStep(kind, isSteered).
     }
     context.r[29].low = saved_sp;
 }
@@ -291,7 +292,7 @@ void hardware(NativeFrame* frame, Callout* call) {
 // The PS2 passes the first eight integers in a0 to t3 and the first eight floats in f12 to f19, the rest in 8-byte
 // slots from sp up; System V passes six and eight, the rest in 8-byte slots above the return address.
 void callOut(NativeFrame* frame, Callout* call) {
-    if (call->target >= hw_read32 && call->target <= hw_write64) return hardware(frame, call);
+    if (call->target >= hw_read32 && call->target <= wait_step) return hardware(frame, call);
     auto& context = *frame->context;
     auto& runtime = *frame->runtime;
     const auto target = std::uint32_t(call->target);

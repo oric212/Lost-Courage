@@ -21,8 +21,13 @@ typedef struct {
     s32 hasContactShadows; /* fights: it is darker where things meet */
     s32 hasRichColors; /* fights: stronger colours */
     s32 fightsBegun; /* the game counts the fights whose loading is over here, before their first picture */
+    s32 stepKind; /* the loop that runs: PC_STEP_..., for the pictures between its steps (Pc_WaitStep) */
     s32 debugAttack; /* tool runs: the state that side 0 is forced into, -1: several in turn, 0: none (src/battle/debug_attack.c) */
 } PcSettings;
+
+#define PC_STEP_OTHER 0
+#define PC_STEP_FIGHT 1
+#define PC_STEP_SCENE 2 /* a scene of the story or its map */
 
 #define PC_SETTINGS ((volatile PcSettings *)0x000FFF00)
 #define WIDE_OR(wide, normal) (PC_SETTINGS->isWide ? (wide) : (normal))

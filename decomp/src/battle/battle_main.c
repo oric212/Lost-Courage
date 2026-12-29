@@ -730,12 +730,17 @@ s32 Battle_DrawSplit(void) {
 
 void Battle_Loop(void) {
     s32 done;
+#ifdef BT2_PC
+    s32 stepKind;
+#endif
 
     done = 0;
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
 #ifdef BT2_PC
     gHudIsFight = 1;
     PC_SETTINGS->fightsBegun++;
+    stepKind = PC_SETTINGS->stepKind;
+    PC_SETTINGS->stepKind = PC_STEP_FIGHT;
 #endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
@@ -755,17 +760,23 @@ void Battle_Loop(void) {
     } while (!done);
 #ifdef BT2_PC
     gHudIsFight = 0;
+    PC_SETTINGS->stepKind = stepKind;
 #endif
 }
 
 void Battle_LoopSplit(void) {
     s32 done;
+#ifdef BT2_PC
+    s32 stepKind;
+#endif
 
     done = 0;
     Bgm_Play(gBattle->setup.bgm + 0x3E1F);
 #ifdef BT2_PC
     gHudIsFight = 1;
     PC_SETTINGS->fightsBegun++;
+    stepKind = PC_SETTINGS->stepKind;
+    PC_SETTINGS->stepKind = PC_STEP_FIGHT;
 #endif
     do {
         if (gBattle->flags & BATTLE_FLAG_RETRY) {
@@ -790,6 +801,7 @@ void Battle_LoopSplit(void) {
     } while (!done);
 #ifdef BT2_PC
     gHudIsFight = 0;
+    PC_SETTINGS->stepKind = stepKind;
 #endif
 }
 

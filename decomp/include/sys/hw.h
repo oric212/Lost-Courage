@@ -12,6 +12,8 @@ u32 Hw_Read32(u32 address);
 void Hw_Write32(u32 address, u32 value);
 u64 Hw_Read64(u32 address);
 void Hw_Write64(u32 address, u64 value);
+/* A step of the game is done and waits for its time: kind is PC_SETTINGS->stepKind, isSteered whether the player steers. */
+void Pc_WaitStep(s32 kind, s32 isSteered);
 #define HW_READ32(address) Hw_Read32(address)
 #define HW_WRITE32(address, value) Hw_Write32(address, value)
 #define HW_READ64(address) Hw_Read64(address)

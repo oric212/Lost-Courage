@@ -1793,51 +1793,31 @@ int main(int argc, char** argv) {
         }
         if (uncapped || sixty_fps::counting || pacer || run_ahead_measure::on() || rerun_check::on() || run_ahead::requested()) {
             if (uncapped && std::getenv("BT2_PLAYER_SETTINGS")) throw std::runtime_error("BT2_FIGHT_UNCAPPED is for tool runs, not a player's session");
-            static PS2Runtime::RecompiledFunction original_wait = nullptr;
             static unsigned from_flip = UINT32_MAX;if (uncapped) from_flip = static_cast<unsigned>(std::stoul(uncapped));
-            original_wait = runtime.replaceFunction(0x28C790, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
-                auto* ee = static_cast<EeRuntime*>(base);
-                // The waits of the fight's frame functions (EeRuntime::fight_step) and of the story's scenes, its map first
-                // (EeRuntime::scene_step): both get pictures in between. Other screens that wait the same way do not.
-                if (ee->scene_step && !ee->fight_step) {++sixty_fps::fight_waits;++sixty_fps::story_waits;}
-                // On the map the player steers: its small map is open then (gStory.windows.isMapOpen).
-                sixty_fps::watching = ee->scene_step && !ee->fight_step && !rdram[0x3B2A0F];
+            // The story's map and scenes too. BT2_SIXTY_FPS_STORY=0: 30 pictures a second there, as the original.
+            static const bool story = !(std::getenv("BT2_SIXTY_FPS_STORY") && std::string_view(std::getenv("BT2_SIXTY_FPS_STORY")) == "0");
+            static auto& ee = runtime;
+            runtime.on_wait_step = [](std::uint32_t kind, bool steered) {
+                const bool fight = kind == EeRuntime::fight_step, scene = kind == EeRuntime::scene_step && story;
+                // Fights and the story's scenes get pictures in between. Other screens that wait the same way do not.
+                if (scene) {++sixty_fps::fight_waits;++sixty_fps::story_waits;}
+                sixty_fps::watching = scene && !steered; // On the map the player steers.
                 // Online the fights' steps are taken at their flips, as the scenes' are, not by the run-ahead: that reads the
                 // controllers at another moment, and in lockstep both games must read them at the same one.
                 static const bool online = std::getenv("BT2_NET") != nullptr;
-                if (ee->fight_step && online) ++sixty_fps::story_waits;
-                if (ee->fight_step) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee->vblank_deliveries;}
-                if (ee->fight_step && rerun_check::on()) rerun_check::fightWait(*ee, *context);
-                else if (ee->fight_step && run_ahead::requested()) run_ahead::fightWait(*ee); // probe/run_ahead.h
-                else if (ee->fight_step && run_ahead_measure::on()) run_ahead_measure::fightWait(*ee); // probe/run_ahead_measure.h
-                if (ee->gs_display_flips >= from_flip) ee->timer1.writeCount(0x190);
+                if (fight && online) ++sixty_fps::story_waits;
+                if (fight) {++sixty_fps::fight_waits;sixty_fps::last_fight_field = ee.vblank_deliveries;}
+                if (fight && run_ahead::requested() && !rerun_check::on()) run_ahead::fightWait(ee); // probe/run_ahead.h
+                else if (fight && run_ahead_measure::on() && !rerun_check::on()) run_ahead_measure::fightWait(ee); // probe/run_ahead_measure.h
+                if (ee.gs_display_flips >= from_flip) ee.timer1.writeCount(0x190);
+            };
+            // A tool run that takes the game back to its wait and runs the step again, without the C (which it cannot take back): from
+            // outside. The flip it is given lies in a fight.
+            static PS2Runtime::RecompiledFunction original_wait = nullptr;
+            if (rerun_check::on()) original_wait = runtime.replaceFunction(0x28C790, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
+                rerun_check::fightWait(*static_cast<EeRuntime*>(base), *context);
                 original_wait(rdram, context, base);
             });
-        }
-        // The fight's frame functions mark EeRuntime::fight_step while they run (fight frames for 60 fps and the drop
-        // log).
-        {
-            static PS2Runtime::RecompiledFunction original_steps[2] = {};
-            struct InStep {
-                EeRuntime& ee;
-                explicit InStep(PS2Runtime* base) : ee(*static_cast<EeRuntime*>(base)) {++ee.fight_step;}
-                ~InStep() {--ee.fight_step;}
-            };
-            original_steps[0] = runtime.replaceFunction(0x102F30, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
-                InStep in(base);original_steps[0](rdram, context, base);
-            });
-            original_steps[1] = runtime.replaceFunction(0x102E80, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
-                InStep in(base);original_steps[1](rdram, context, base);
-            });
-            // The story's map and scenes (Story_RunScene). BT2_SIXTY_FPS_STORY=0: 30 pictures a second there, as the original.
-            static PS2Runtime::RecompiledFunction original_scene = nullptr;
-            const char* story = std::getenv("BT2_SIXTY_FPS_STORY");
-            if (!(story && std::string_view(story) == "0"))
-                original_scene = runtime.replaceFunction(0x2ABF30, [](std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
-                    auto& ee = *static_cast<EeRuntime*>(base);
-                    struct In {EeRuntime& ee;explicit In(EeRuntime& e) : ee(e) {++ee.scene_step;} ~In() {--ee.scene_step;}} in(ee);
-                    original_scene(rdram, context, base);
-                });
         }
         // The interpreter bridge for code no generated function holds (ee_interpreter.cpp). BT2_EE_INTERPRET:
         // "off" stops at such code as before; "all" runs every generated function interpreted as well

@@ -71,6 +71,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | Menus keep a button pressed while an entry still moves (the original loses it for 16 pictures), but not after a confirm, nor when nothing was held for less than 3 pictures before it | `Pad_Keep` in `pad.c`; fights read the controllers as before |
 | Menu artwork moves evenly: placed to a sixteenth of a PS2 pixel, not to whole ones | `CORNER_XYZ` in `movie_draw.c` |
 | Scrolling artwork moves by parts of its pixels too; texts move with the panel they stand on | `Movie_ScrollClipRect` in `movie.c`, `Text_SetFraction` in `text.c` |
+| Low input lag and the pictures in between (both renderers): the loops of fights and of the story say that they run, and the wait at a step's end tells the program (`Pc_WaitStep`). Without the C both are off | `Battle_Loop` and `Battle_LoopSplit` in `battle_main.c`, `Story_RunScene` in `story.c`, `LineTimer_Wait` in `line_timer.c` |
 | Looping menu animations without a repeated picture at each round | `MovieSprite_Step` in `movie_sprite.c` |
 | New screens without standing still: the archives' unpacker in C | `func_002B24C8` in `file.c` |
 | Widescreen on a split screen: the left player's radar keeps its parts together at the middle line | `sprite.c`, `hud_radar.c` |

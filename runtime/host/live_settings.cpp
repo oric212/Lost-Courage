@@ -78,7 +78,7 @@ void toGame(std::span<std::uint8_t> memory) {
     const char* attack=std::getenv("BT2_DEBUG_ATTACK");
     if(attack && std::getenv("BT2_PLAYER_SETTINGS"))throw std::runtime_error("BT2_DEBUG_ATTACK is for tool runs, not a player's session");
     const std::int32_t state=!attack?0:std::string_view(attack)=="all"?-1:std::int32_t(std::stoul(attack,nullptr,0));
-    std::memcpy(memory.data()+settings+60,&state,sizeof state);
+    std::memcpy(memory.data()+settings+64,&state,sizeof state);
 }
 
 void atStart() {

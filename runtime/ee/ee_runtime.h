@@ -589,10 +589,10 @@ public:
     // a spare buffer and returns where the same words now lie; the transfer runs from there.
     std::function<std::span<const std::uint32_t>(std::vector<std::uint32_t>&)> take_vif1_transfer;
     bool vif1_running=false; // While a VIF1 transfer runs: what reaches the GS sink is VU1's and VIF1's output.
-    // While one of the fight's frame functions runs (0x102F30, 0x102E80, called from the fight loop 0x103000; counted by
-    // the probe's hooks): its 400-line wait makes a fight frame.
-    unsigned fight_step=0;
-    unsigned scene_step=0; // Above 0 while a scene of the story runs (0x2ABF30), its map included: the same wait.
+    // A step of the game is done and waits for its time, told by its own C (Pc_WaitStep, decomp/src/sys/line_timer.c): what
+    // runs (decomp/include/pc_settings.h, PC_STEP_...), and whether the player steers there.
+    enum StepKind : std::uint32_t {other_step,fight_step,scene_step};
+    std::function<void(std::uint32_t kind,bool steered)> on_wait_step;
     std::function<void()> on_field_end; // At each VBLANK, before anything of the next field runs (state hash); never changes guest state.
     std::function<PadInput()> on_pad_input; // Live controller input, asked once per field; unset for scripted runs.
     // Asked first at each field (run-ahead, probe/run_ahead.h), with the numbers of the blocks the field writes for the two

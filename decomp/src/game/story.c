@@ -25,6 +25,9 @@
 #include "sys/sound.h"
 #include "sys/spu_mem.h"
 #include "sys/vif_list.h"
+#ifdef BT2_PC
+#include "pc_settings.h"
+#endif
 
 /*
  * The story: its small map, its sounds, which scene comes next, loading it, and the loop that runs it.
@@ -1151,6 +1154,11 @@ void Story_RunScene(void) {
     StoryRun *run = &gStory.run;
     const StorySceneFuncs *funcs = run->funcs;
     s32 isOver = 0;
+#ifdef BT2_PC
+    s32 stepKind = PC_SETTINGS->stepKind;
+
+    PC_SETTINGS->stepKind = PC_STEP_SCENE;
+#endif
 
     if (funcs->begin != NULL) {
         funcs->begin();
@@ -1228,6 +1236,9 @@ void Story_RunScene(void) {
         gStory.run.flags |= STORY_RUN_20000;
     }
     Adx_StopAll();
+#ifdef BT2_PC
+    PC_SETTINGS->stepKind = stepKind;
+#endif
 }
 
 /* Chooses the next scene. Returns 0 when a battle or the end of the chapter comes first. */
