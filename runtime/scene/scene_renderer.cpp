@@ -671,6 +671,36 @@ void Renderer::tightenOutlines(const Step& step) {
     }
 }
 
+// A picture squeezed to an eighth of its height or less (the memory card window while it unrolls) as the game reads it: one of
+// its rows for each of the game's lines. The mean of the rows a line covers lost the window's white border.
+bool Renderer::squeezed(const Step& step,const Draw& d) {
+    const auto& s=step.states[d.state];
+    if(d.kind!=Draw::Triangles || !d.upright || d.count%6 || s.texture<0 || step.textures[std::size_t(s.texture)].buffer!=-1 || !((s.prim>>8)&1))return false;
+    const auto flattened=[&](const Vertex* c) { // Two triangles, as the reader makes of a rectangle, in one colour.
+        const Vertex &a=c[0],&b=c[5];
+        if(c[1].x!=b.x || c[1].y!=a.y || c[2].x!=a.x || c[2].y!=b.y || c[1].s!=b.s || c[1].t!=a.t || c[2].s!=a.s || c[2].t!=b.t || a.fog<0)return false;
+        for(int k=1;k<6;++k)if(c[k].rgba!=a.rgba || c[k].z!=a.z)return false;
+        for(int k=3;k<5;++k)if((c[k].x!=c[1].x || c[k].y!=c[1].y) && (c[k].x!=c[2].x || c[k].y!=c[2].y))return false;
+        return a.y!=b.y && std::abs(b.t-a.t)>=8*std::abs(b.y-a.y);
+    };
+    bool any=false;
+    for(std::uint32_t v=d.first;v+6<=d.first+d.count;v+=6)any=any || flattened(&all_[v]);
+    if(!any)return false;
+    const bool art=bool(hd_[std::size_t(s.texture)].image);
+    for(std::uint32_t v=d.first;v<d.first+d.count;v+=6) {
+        const std::array<Vertex,6> c{all_[v],all_[v+1],all_[v+2],all_[v+3],all_[v+4],all_[v+5]};
+        if(!flattened(c.data())) {all_.insert(all_.end(),c.begin(),c.end());continue;}
+        const float per=(c[5].t-c[0].t)/(c[5].y-c[0].y);
+        const float low=std::min(c[0].y,c[5].y),high=std::max(c[0].y,c[5].y);
+        for(float y=std::ceil(low-0.001f);y<std::ceil(high-0.001f);++y) {
+            float row=c[0].t+(y-c[0].y)*per;
+            if(art)row=std::floor(row); // The shader reads the pack's art inside whole texels.
+            for(auto corner:c) {corner.y=corner.y==low?y:y+1;corner.t=row;all_.push_back(corner);}
+        }
+    }
+    return true;
+}
+
 // Whether every pixel of a model fails its alpha test and is then drawn without its depth: a building that fades before the
 // camera. With its depth it hid the fighters behind it, which the game draws after it.
 bool Renderer::fades(const Step& step,const Draw& d,const std::vector<Quad>& constants) const {
@@ -695,12 +725,13 @@ bool Renderer::fades(const Step& step,const Draw& d,const std::vector<Quad>& con
 }
 
 void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::vector<Quad>& step_constants,const std::vector<Vertex>& step_corners) {
-    // The step's own corners, then those of the models' triangles that are cut, by draw.
+    // The step's own corners, then by draw those of the models' triangles that are cut and those that take a squeezed picture's place.
     all_.assign(step_corners.begin(),step_corners.end());
     if(pack)tightenOutlines(step);
     std::vector<std::pair<std::uint32_t,std::uint32_t>> cuts(step.draws.size());
     for(std::size_t n=0;n<step.draws.size();++n) {
         const auto& d=step.draws[n];
+        if(const auto from=all_.size();squeezed(step,d)) {cuts[n]={std::uint32_t(from),std::uint32_t(all_.size()-from)};continue;}
         if(d.kind!=Draw::Model || !clips(d.program))continue;
         const auto mesh=meshes_.find(d.mesh);if(mesh==meshes_.end())continue;
         const auto first=all_.size();cut(d.program,&step_constants[d.constants],mesh->second.quads,mesh->second.indices,all_,&mesh->second.around);
@@ -1034,7 +1065,10 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.set_index_buffer(*blocks_[mesh->block].indices,0,VK_INDEX_TYPE_UINT32);
             cmd.draw_indexed(mesh->count,1,mesh->index,0);
             if(const auto [first,count]=cuts[n];count) {push.first=first;push.program=0;cmd.push_constants(&push,0,sizeof push);cmd.draw(count,1,first);}
-        } else {cmd.push_constants(&push,0,sizeof push);cmd.draw(d.count,1,d.first);}
+        } else {
+            const auto [first,count]=cuts[n].second?cuts[n]:std::pair(d.first,d.count);
+            push.first=first;cmd.push_constants(&push,0,sizeof push);cmd.draw(count,1,first);
+        }
         ++counts.draws;
         }
         if(to.screen && (step.buffers[std::size_t(d.buffer)].models || !with_models))picture_=to.image.get();

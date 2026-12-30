@@ -76,6 +76,7 @@ private:
     Vulkan::ImageHandle bufferImage(unsigned width,unsigned height);
     Target& target(Vulkan::CommandBuffer& cmd,const Buffer& buffer,std::size_t index);
     void tightenOutlines(const Step& step);
+    bool squeezed(const Step& step,const Draw& d);
     const Vulkan::Buffer& upload(Vulkan::CommandBuffer& cmd,Vulkan::BufferHandle& buffer,const void* data,std::size_t bytes);
 
     Vulkan::Device& device_;

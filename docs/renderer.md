@@ -94,6 +94,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **A new pipeline** is listed in `scene_ways.inc` (`BT2_SCENE_WAYS=1` prints what is missing), or it is made while drawing.
 - **Upright rectangles begin at whole game pixels,** lines lie half a pixel to each side, and an alpha above 1 needs the picture's own pixels: each was wrong and seen in the menus.
 - **The game's last line is never seen:** the original shows the one before it twice.
+- **A picture squeezed to an eighth of its height or less** is read as the game reads it, one of its rows for each of the game's lines (`Renderer::squeezed`): the mean of the rows lost the memory card window's white lines while it unrolls. Not from a sixth on: with the HD pack the bottom line was then lost instead.
 - **The outline has as much darkness as the original's** at every size (0.94 to 1.08 times; it had 1.2 to 1.4), but is finer and deeper: a line at 4K is. Its places are read between pixels, or its width jumps with the picture's size.
 - **The fight display's bars are cut to length by a mark** drawn with their own texture. The HD pack's soft borders and faint stray texels set it too and bit steps out of the bars' ends: from the pack, alpha below 32 sets none (`scene.frag`).
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
@@ -134,5 +135,4 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **To be tried in a window:** a fight that falls back to the original.
 - **The menu over a fight and minimising work** (2026-12-30; fight 0,1,0, silent, outside the screens, what the window shows taken from outside): in a window and in fullscreen, in fullscreen with the original renderer too; minimised with the menu open and in the fight; the frame rate changed from 60 to 90 in the menu (new renderer). The menu shows no picture of the game, so no old one either. The fight goes on while the window is minimised, and stays so (the user, 2026-12-30). Not seen: Alt+Tab and the taskbar on the display.
 - **Blast lighting** was compared with the original in one blast only.
-- **The memory card window** lacks its white top and bottom lines for some pictures while it opens (0.2 to 0.9% of the pixels).
 - **Not looked at:** full screen; online between two PCs; a tournament after a won match and its prize; selling with "Yes"; formatting, overwriting and a full or missing memory card. Buying, saving, loading, the tournament's tables up to a match and a lost match look as the original's.
