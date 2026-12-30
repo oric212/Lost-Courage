@@ -88,6 +88,17 @@ diff --git a/Granite/vulkan/context.hpp b/Granite/vulkan/context.hpp
  	VkPhysicalDeviceVideoMaintenance1FeaturesKHR video_maintenance1_features = {};
  	VkPhysicalDevicePipelineBinaryFeaturesKHR pipeline_binary_features = {};
  	VkPhysicalDevicePipelineBinaryPropertiesKHR pipeline_binary_properties = {};
+diff --git a/Granite/vulkan/wsi_dxgi.cpp b/Granite/vulkan/wsi_dxgi.cpp
+--- a/Granite/vulkan/wsi_dxgi.cpp
++++ b/Granite/vulkan/wsi_dxgi.cpp
+@@ -264,6 +264,7 @@ bool DXGIInteropSwapchain::init_swapchain(HWND hwnd_, VkSurfaceFormatKHR format,
+ 	desc.Height = height;
+ 	desc.BufferCount = count;
+ 	desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
++	desc.AlphaMode = DXGI_ALPHA_MODE_IGNORE; // The picture is opaque, said so: nothing behind it for Windows to mix in.
+ 	desc.SampleDesc.Count = 1;
+ 	desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+ 	desc.Format = convert_vk_format(format.format);
 diff --git a/gs/gs_interface.cpp b/gs/gs_interface.cpp
 --- a/gs/gs_interface.cpp
 +++ b/gs/gs_interface.cpp

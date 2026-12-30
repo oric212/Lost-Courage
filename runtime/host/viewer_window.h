@@ -18,9 +18,11 @@
 #include <stdexcept>
 #include <thread>
 #include <utility>
+#include <memory>
 #include "host/drop_log.h"
 #include "display_frame.h"
 #include "picture_layout.h"
+#include "picture_window.h"
 #include "window_presenter.h"
 #include "stall_watchdog.h"
 
@@ -33,12 +35,13 @@
 // picture (640 x 448) or the whole screen without a border; both, the scaling and a short status
 // text in the corner (the frame rate display) can change while it is open. With a presenter
 // (host/window_presenter.h) the pictures are shown on the GPU; the renderer's own picture then
-// reaches the window without a copy through the processor (presentRenderer).
+// reaches the window without a copy through the processor (presentRenderer). In fullscreen a presenter's pictures go to a
+// window of their own (host/picture_window.h), and this one is hidden: its size is still what the layout is made from.
 class ViewerWindow {
 public:
     enum class Scaling {Integer,Stretch};
     explicit ViewerWindow(Scaling scaling=Scaling::Integer):scaling_(scaling) {}
-    ~ViewerWindow() {if(hwnd_)DestroyWindow(hwnd_);}
+    ~ViewerWindow() {picture_.reset();if(hwnd_)DestroyWindow(hwnd_);}
     void present(const DisplayFrame& frame,unsigned flip) {
         present(covered_?cover_:frame,"Lost Courage - frame "+std::to_string(flip)+(frame.unwritten?" (unwritten pixels)":""));
     }
@@ -84,7 +87,10 @@ public:
     }
     // Fast forward or fast loading (WindowPresenter::freeRun).
     void setFreeRun(bool free_run) {if(presenter_)presenter_->freeRun(free_run);}
-    void setPresenter(WindowPresenter* presenter) {presenter_=presenter;}
+    void setPresenter(WindowPresenter* presenter) {
+        const bool changed=(presenter!=nullptr)!=(presenter_!=nullptr);presenter_=presenter;
+        if(changed && hwnd_ && fullscreen_)applyLayout();
+    }
     bool gpuPresented() const {return presenter_!=nullptr;}
     WindowPresenter::Presents presents() const {return presenter_?presenter_->presents():WindowPresenter::Presents{};} // window_presenter.h
     void setScaling(Scaling scaling) {scaling_=scaling;}
@@ -106,7 +112,7 @@ public:
     unsigned largestScale() const {
         MONITORINFO monitor{};monitor.cbSize=sizeof monitor;
         LONG width=GetSystemMetrics(SM_CXSCREEN),height=GetSystemMetrics(SM_CYSCREEN);
-        if(hwnd_ && GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor)) {width=monitor.rcMonitor.right-monitor.rcMonitor.left;height=monitor.rcMonitor.bottom-monitor.rcMonitor.top;}
+        if(hwnd_ && GetMonitorInfoA(MonitorFromWindow(shown(),MONITOR_DEFAULTTONEAREST),&monitor)) {width=monitor.rcMonitor.right-monitor.rcMonitor.left;height=monitor.rcMonitor.bottom-monitor.rcMonitor.top;}
         return picture_layout::nearestScale(width,height,LONG(pictureWidth(640,448)),448);
     }
     // The window's size as a multiple of 640 x 448, or the whole screen without a border.
@@ -124,7 +130,7 @@ public:
     // How often the screen the window is on shows a picture, a second; 60 where it does not say.
     double refreshRate() const {
         MONITORINFOEXW monitor{};monitor.cbSize=sizeof monitor;DEVMODEW mode{};mode.dmSize=sizeof mode;
-        if(!GetMonitorInfoW(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor) || !EnumDisplaySettingsW(monitor.szDevice,ENUM_CURRENT_SETTINGS,&mode) || mode.dmDisplayFrequency<2)return 60;
+        if(!GetMonitorInfoW(MonitorFromWindow(shown(),MONITOR_DEFAULTTONEAREST),&monitor) || !EnumDisplaySettingsW(monitor.szDevice,ENUM_CURRENT_SETTINGS,&mode) || mode.dmDisplayFrequency<2)return 60;
         return double(mode.dmDisplayFrequency);
     }
     // The pixels a renderer's picture of width x height takes in the window (what is drawn at its size is not scaled).
@@ -156,34 +162,36 @@ public:
     // open), where no picture and no field come; false ends that loop. An online battle keeps its connection so.
     std::function<bool()> while_held;
     bool closed() const {return closed_;}
-    bool focused() const {return hwnd_ && GetForegroundWindow()==hwnd_;} // Input is taken only then.
+    bool focused() const {return hwnd_ && GetForegroundWindow()==shown();} // Input is taken only then.
     // Brings the window forward where Windows allows it, and flashes it in the taskbar until it has the focus (an online
     // battle connected while the player was in a chat).
     void attention() {
         if(!hwnd_)return;
-        if(IsIconic(hwnd_))ShowWindow(hwnd_,SW_RESTORE); // Minimized: it would say what it has to say to nobody.
+        if(IsIconic(shown()))ShowWindow(shown(),SW_RESTORE); // Minimized: it would say what it has to say to nobody.
         if(focused())return;
-        SetForegroundWindow(hwnd_);
-        FLASHWINFO flash{sizeof flash,hwnd_,FLASHW_ALL|FLASHW_TIMERNOFG,0,0};FlashWindowEx(&flash);
+        SetForegroundWindow(shown());
+        FLASHWINFO flash{sizeof flash,shown(),FLASHW_ALL|FLASHW_TIMERNOFG,0,0};FlashWindowEx(&flash);
     }
     bool opened() const {return hwnd_!=nullptr;}
-    HWND handle() const {return hwnd_;} // For dialogs that belong to the window.
+    HWND handle() const {return hwnd_?shown():nullptr;} // For dialogs that belong to the window.
     // Hides the window, or shows it again in front.
     void setVisible(bool visible) {
         if(!hwnd_)return;
-        ShowWindow(hwnd_,visible?SW_SHOW:SW_HIDE);
-        if(visible)SetForegroundWindow(hwnd_);
+        ShowWindow(shown(),visible?SW_SHOW:SW_HIDE);
+        if(visible)SetForegroundWindow(shown());
     }
     // The window's top left corner on the screen, for the next window to open in the same place.
     std::optional<POINT> position() const {
         RECT at;
-        if(!hwnd_ || !GetWindowRect(hwnd_,&at))return std::nullopt;
+        if(!hwnd_ || !GetWindowRect(shown(),&at))return std::nullopt;
         return POINT{at.left,at.top};
     }
 private:
     Scaling scaling_;HWND hwnd_=nullptr;bool closed_=false;DisplayFrame frame_;
     unsigned scale_=2;bool fullscreen_=false,widescreen_=false;std::string title_,status_;
     WindowPresenter* presenter_=nullptr;
+    std::unique_ptr<PictureWindow> picture_;bool on_picture_=false,unseen_=false; // Kept once made: the presenter's swapchain may still belong to it.
+    HWND shown() const {return on_picture_?picture_->handle():hwnd_;} // The window the player sees.
     std::string status_drawn_;DisplayFrame status_image_; // The status text as a picture, for the presenter.
     bool covered_=false;DisplayFrame cover_; // setCovered: black at the game's size.
     void setTitle(const std::string& title) {if(title!=title_) {title_=title;SetWindowTextA(hwnd_,title.c_str());}}
@@ -191,15 +199,15 @@ private:
         return picture_layout::placement(client_width,client_height,width,height,widescreen_,scaling_==Scaling::Integer && !fullscreen_);
     }
     void showOnGpu(const DisplayFrame* frame,unsigned width,unsigned height,bool layout_only=false) {
-        RECT client;GetClientRect(hwnd_,&client);
+        RECT client;GetClientRect(shown(),&client);
         if(client.right<=0 || client.bottom<=0 || !width || !height)return; // Minimized.
         const auto at=placement(client.right,client.bottom,width,height);
         if(status_!=status_drawn_) {status_drawn_=status_;status_image_=drawStatus(status_);}
         // Whole multiples keep pixels as blocks; any other stretch (widescreen, scaling off) is filtered.
         const bool smooth=at.width%int(width) || at.height%int(height);
         const WindowPresenter::Rect status_at{at.x+6,at.y+4,int(status_image_.width),int(status_image_.height)};
-        if(layout_only)presenter_->layout(hwnd_,at,unsigned(client.right),unsigned(client.bottom),smooth,status_image_,status_at);
-        else presenter_->show(hwnd_,frame,at,unsigned(client.right),unsigned(client.bottom),smooth,status_image_,status_at);
+        if(layout_only)presenter_->layout(shown(),at,unsigned(client.right),unsigned(client.bottom),smooth,status_image_,status_at);
+        else presenter_->show(shown(),frame,at,unsigned(client.right),unsigned(client.bottom),smooth,status_image_,status_at);
     }
     // The status text as the GDI path draws it (yellow on black), as a picture.
     static DisplayFrame drawStatus(const std::string& text) {
@@ -224,13 +232,22 @@ private:
     unsigned pictureWidth(unsigned width,unsigned height) const {return picture_layout::shownWidth(width,height,widescreen_);}
     void applyLayout() {
         if(fullscreen_) {
-            MONITORINFOEXA monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor);
-            SetWindowLongPtrA(hwnd_,GWL_STYLE,WS_POPUP|WS_VISIBLE);
+            MONITORINFOEXA monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(shown(),MONITOR_DEFAULTTONEAREST),&monitor);
+            if(unseen_) { // A test run stays outside every screen.
+                RECT at;GetWindowRect(hwnd_,&at);OffsetRect(&monitor.rcMonitor,at.left-monitor.rcMonitor.left,at.top-monitor.rcMonitor.top);
+            }
+            const bool picture=presenter_!=nullptr;
+            if(!picture && on_picture_) {on_picture_=false;picture_->hide();}
+            SetWindowLongPtrA(hwnd_,GWL_STYLE,picture?WS_POPUP:WS_POPUP|WS_VISIBLE);
             // Above the taskbar while in front (frontmost): the taskbar is always on top, and Windows did not always
             // push it below the game's window; shown over the game it made Windows compose every picture, and 29 to 31%
             // of them were never shown on a 144 Hz display (the user saw the taskbar on top, 2026-12-10).
             SetWindowPos(hwnd_,frontmost(),monitor.rcMonitor.left,monitor.rcMonitor.top,monitor.rcMonitor.right-monitor.rcMonitor.left,
-                monitor.rcMonitor.bottom-monitor.rcMonitor.top,SWP_FRAMECHANGED);
+                monitor.rcMonitor.bottom-monitor.rcMonitor.top,SWP_FRAMECHANGED|(picture?SWP_HIDEWINDOW|SWP_NOACTIVATE:0));
+            if(picture) {
+                if(!picture_)picture_=std::make_unique<PictureWindow>(hwnd_,monitor.rcMonitor,unseen_);
+                picture_->show(monitor.rcMonitor);on_picture_=true;
+            }
             // Which screen it fills (with two screens Windows opens a window where the user works): the display's way
             // of showing it (flipped directly or composed) is measured per screen (docs/plans/graphics/HIGH_FRAME_RATE_PLAN.md).
             std::fprintf(stderr,"Viewer: fullscreen on %s (%ld x %ld at %ld,%ld)\n",monitor.szDevice,monitor.rcMonitor.right-monitor.rcMonitor.left,
@@ -238,11 +255,12 @@ private:
         } else {
             RECT r{0,0,LONG(pictureWidth(640*scale_,448*scale_)),LONG(448*scale_)};AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW,FALSE);
             SetWindowLongPtrA(hwnd_,GWL_STYLE,WS_OVERLAPPEDWINDOW|WS_VISIBLE);
-            RECT at;GetWindowRect(hwnd_,&at);
-            MONITORINFO monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(hwnd_,MONITOR_DEFAULTTONEAREST),&monitor);
+            RECT at;GetWindowRect(shown(),&at);
+            MONITORINFO monitor{};monitor.cbSize=sizeof monitor;GetMonitorInfoA(MonitorFromWindow(shown(),MONITOR_DEFAULTTONEAREST),&monitor);
             const RECT& free=monitor.rcWork; // Without the taskbar.
             const auto [x,y]=picture_layout::inside(at.left,at.top,r.right-r.left,r.bottom-r.top,free.left,free.top,free.right,free.bottom);
-            SetWindowPos(hwnd_,HWND_NOTOPMOST,x,y,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED);
+            SetWindowPos(hwnd_,HWND_NOTOPMOST,unseen_?at.left:x,unseen_?at.top:y,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED|SWP_SHOWWINDOW|(unseen_?SWP_NOACTIVATE:0));
+            if(on_picture_) {on_picture_=false;if(!unseen_)SetForegroundWindow(hwnd_);picture_->hide();} // In this order the focus stays with the game.
         }
     }
     // Fullscreen and in front: always on top (above the taskbar); otherwise an ordinary window.
@@ -259,11 +277,11 @@ private:
         int x=CW_USEDEFAULT,y=CW_USEDEFAULT;
         if(const char* at=std::getenv("BT2_WINDOW_AT")) {int ax=0,ay=0;if(std::sscanf(at,"%d,%d",&ax,&ay)==2) {x=ax;y=ay;}}
         const RECT place{x,y,x+r.right-r.left,y+r.bottom-r.top};
-        const bool unseen=x!=CW_USEDEFAULT && !MonitorFromRect(&place,MONITOR_DEFAULTTONULL);
-        hwnd_=CreateWindowExA(unseen?WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE:0,wc.lpszClassName,"Lost Courage",WS_OVERLAPPEDWINDOW|(unseen?0:WS_VISIBLE),x,y,
+        const bool unseen=unseen_=x!=CW_USEDEFAULT && !MonitorFromRect(&place,MONITOR_DEFAULTTONULL);
+        hwnd_=CreateWindowExA(unseen?WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE:0,wc.lpszClassName,"Lost Courage",WS_OVERLAPPEDWINDOW|(unseen || (fullscreen_ && presenter_)?0:WS_VISIBLE),x,y,
             r.right-r.left,r.bottom-r.top,nullptr,nullptr,wc.hInstance,this);
         if(!hwnd_)throw std::runtime_error("Viewer window creation failed");
-        if(unseen)ShowWindow(hwnd_,SW_SHOWNOACTIVATE);
+        if(unseen && !(fullscreen_ && presenter_))ShowWindow(hwnd_,SW_SHOWNOACTIVATE);
         SetWindowLongPtrA(hwnd_,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));
         if(fullscreen_)applyLayout();
     }
