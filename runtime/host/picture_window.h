@@ -3,8 +3,8 @@
 // for as long as the game means it to be seen, or mixes them into the desktop first, where some are never shown and the
 // others stay unevenly long. The game's own window, which starts small with a frame and is made fullscreen later, was mixed
 // in most of the time; the same fight in a window like this one went straight to the display with every picture shown
-// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30). This window did not yet get that every time (docs/plan.md, "The
-// fullscreen window"): which of the differences does it is not known. It is made the
+// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30). So did this one, except while a
+// launcher's overlay was open (docs/plan.md, "The fullscreen window"). Which of the differences does it is not known. It is made the
 // plain way: without a frame, over the whole screen before it is first shown, painted by nobody but the presenter, and
 // with a thread of its own for its messages.
 #ifdef _WIN32
