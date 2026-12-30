@@ -452,7 +452,7 @@ void evenStrength(std::uint8_t* rdram,std::uint32_t system) {
 // the cursor on the last course chosen (progress +0x64). The starter puts that cursor on the first course
 // not cleared, so the run takes the courses in turn, and gives side 1's fighters one health bar between them
 // (fighter record words 17 and 18, 10,000 per bar; a team of five, as Ginyu Force, gets a fifth each), so the CPU on side 0 wins a course's battles in turn and in
-// reasonable time (tool runs only). The same in the Dragon Tournament (mode 24): the prize comes after four won matches.
+// reasonable time (tool runs only). The same in the Dragon Tournament (mode 24): the prize comes only when every match is won.
 constexpr std::uint32_t ubz_mode=10,tournament_mode=24,course_select=0x3F5F00,course_cleared=0x2C0,courses=15;
 constexpr std::uint32_t progress_course=0x64,health_words[]={17,18},health_bar=10000;
 PS2Runtime::RecompiledFunction original_course_select=nullptr;
