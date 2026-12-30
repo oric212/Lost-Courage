@@ -3,6 +3,7 @@
 #include "host/live_settings.h"
 #include "host/sample_profiler.h"
 #include "host/frame_pacer.h"
+#include "host/pace_log.h"
 #include "host/usual_moment.h"
 #include "host/waiting.h"
 #include "scene/list_pairing.h"
@@ -362,6 +363,7 @@ struct Live::State {
             auto at=Clock::time_point((p.first.time_since_epoch()+period-Clock::duration(1))/period*period);
             for(;at<p.first+length;at+=period)due.emplace_back(at,std::min(1.0f,float(std::chrono::duration<double>(at-p.first+period)/std::chrono::duration<double>(length))));
         }
+        if(p.shown)pace_log.step({due.front().first+from_begun(),ms(step_taken-p.field_start),1000*std::chrono::duration<double>(p.between?period:length).count(),p.flip,p.width,unsigned(due.size()),wanted,p.step.meshes.size(),p.step.pictures.size(),p.between});
         // A step's pictures are drawn one after another as soon as it is read, up to four periods before their time: what they
         // show is known. Drawn each just in time, the later ones met the original renderer's work on the next step, and one in
         // four of those was not done in time (2026-12-27). The presenter keeps them (GpuWindowPresenter::queue).

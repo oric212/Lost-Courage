@@ -132,7 +132,7 @@ in its own folder inside `data/textures`, then switch on **HD textures** in the 
 
 **Something went wrong?** Press **F8** right after a glitch, or after a sound that seems wrong: "Record saved" appears. The last
 20 seconds are then in the `user` folder, as text (timing, buttons, the sounds played) and as sound (`.wav`), beside the messages of
-the last run (`last-run.log`). The newest five records are kept. `renderer-fallbacks.log` there lists each time the new renderer
+the last run (`last-run.log`; its lines "Pace" name the moments where a picture stood too long, and why). The newest five records are kept. `renderer-fallbacks.log` there lists each time the new renderer
 could not draw something and the original one did.
 
 ### Playing online

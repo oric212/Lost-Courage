@@ -16,6 +16,7 @@
 #include "gs/gpu/gpu_when_log.h"
 #include "host/display_frame.h"
 #include "host/drop_log.h"
+#include "host/pace_log.h"
 #include "host/flight_recorder.h"
 #include "host/sample_profiler.h"
 #include "gs/gpu/native/shaders/edge_filter_spv.h"
@@ -532,6 +533,18 @@ void GpuWindowPresenter::run() {
             last_present_=present_at==at?flipped:at;
             if(!(prepared?state_->wsi->flip():state_->wsi->end_frame()))throw std::runtime_error("GPU presenter: presenting failed");
             tell(scene_picture_shown);
+            if(request.kind=='S') { // host/pace_log.h
+                std::uint64_t id=0;
+#ifdef _WIN32
+                static const double tick=[] {LARGE_INTEGER f;QueryPerformanceFrequency(&f);return 1e9/double(f.QuadPart);}(); // The steady clock counts the same.
+                std::uint64_t shown=0;std::int64_t at_tick=0;
+                const bool told=state_->wsi->get_dxgi_frame_statistics(id,shown,at_tick);
+                pace_log.picture(flipped,present_at,done,id);
+                if(told && shown)pace_log.shown(shown,std::chrono::steady_clock::time_point(std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::nanoseconds(std::int64_t(double(at_tick)*tick)))));
+#else
+                pace_log.picture(flipped,present_at,done,id);
+#endif
+            }
             logPresent(request.queued_us,done,request.kind,flipped,present_at,request.due,started);
             if(request.kind!='R') {std::lock_guard counted(presents_lock_);++presents_.count;presents_.last=flipped;}
             dump_->presented(*device_,request.kind,flipped);

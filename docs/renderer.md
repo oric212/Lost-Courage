@@ -82,6 +82,8 @@ In all 9 of 51,810, and 238 late. The two of the story fight come at the same sc
 
 **Full size at 3840 x 2160** (2026-12-30, off-screen, fights 44,12,6 and 7,23,4): none of 949 steps smaller at 90 and 120, no picture dropped; in further runs at 120 now and then 60 steps after one reduction. The blur's small pictures are read with 16 filtered readings a pixel, not 64 single ones (`soft` in `scene.frag`): 0.3 to 1 ms less of 4.2 to 6.6 a picture. **Open:** at 120 the card is still drawing as another picture is due in 0.3 to 18 % of them, as there is little room at the full size; off-screen they were in time all the same, on the user's display not seen.
 
+**On the player's own display** (`host/pace_log.h`, always on): the run's messages name each place where a picture stood over 1.5 times its time, by cause (planned so, the card not done, handed over late, late on the display itself), and how long pictures took from handed over to shown. Off-screen the display's part says nothing: Windows mixes such a window into the desktop at 144 a second.
+
 Before that, at 120 with HD textures and all looks, the first 2,100 flips of the computer's fight 0,1,0 with thick dust (about 8,100 pictures): at 3840 x 2159 881 were drawn smaller, 6 or 7 left out, 9 or 11 handed over late (two runs); at 16x, 3186 x 1792, none smaller, 1 left out, 8 late. The puffs drawn once more for the look ([visuals.md](visuals.md)) change none of it, nor did making the pictures smaller sooner (tried, taken out).
 
 Another frame rate or resolution chosen in a fight costs 3 to 4 ms while the new renderer stays; the original rests on meanwhile (it took 0.3 s when it did not).

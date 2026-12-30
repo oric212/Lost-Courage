@@ -16,6 +16,7 @@
 #include "host/crash_handler.h"
 #include "host/stall_watchdog.h"
 #include "host/drop_log.h"
+#include "host/pace_log.h"
 #include "probe/run_ahead_measure.h"
 #include "probe/rerun_check.h"
 #include "probe/run_ahead.h"
@@ -185,7 +186,7 @@ int main(int argc, char** argv) {
         if (!folder.empty())
             crash_handler::install(folder, [folder] {
                 UpnpPort::closeAll(std::chrono::seconds(2)); // An online battle's port on the router (host/upnp_port.h).
-                std::string text = drop_log.summary();
+                std::string text = drop_log.summary() + pace_log.summary();
                 if (flight_recorder.fields()) {
                     const auto record = flight_recorder.write(folder, "the run stopped (its reason is in the run's messages, user/last-run.log).");
                     text += record.empty() ? "Flight record: could not be written.\n" : "Flight record: the last fields written to " + FlightRecorder::pathText(record) + "\n";
@@ -298,7 +299,7 @@ int main(int argc, char** argv) {
         // run's end in its messages (a player's user/last-run.log).
         static struct DropSummary {
             ~DropSummary() {
-                const auto text = drop_log.summary();if (!text.empty()) std::cerr << text << std::flush;
+                const auto text = drop_log.summary() + pace_log.summary();if (!text.empty()) std::cerr << text << std::flush;
                 // BT2_FLIGHT_RECORD=<absolute folder>: the flight recorder's last fields written at the run's end too.
                 if (const char* folder = std::getenv("BT2_FLIGHT_RECORD"); folder && flight_recorder.fields()) {
                     const auto record = flight_recorder.write(folder, "the run ended (BT2_FLIGHT_RECORD).");
