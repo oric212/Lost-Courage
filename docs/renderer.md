@@ -130,7 +130,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 
 ## Open
 
-- **From the part before a fight to the fight** one picture stands about 70 ms, once. The still of 0.1 to 0.2 s at the beginning is gone.
+- **Into a fight nothing visible stands any more** (2026-12-30; silent window outside the screens, 3840 x 2160, 60 and 90). The gap before a fight's or scene's first picture is 36 to 42 ms (about 70 on 2026-12-27), as its list is ready only 28 to 35 ms after its field. It falls into the loading screen, which stands still for its last 0.57 s anyway: seen in the pictures shown of fight 0,1,0 and story 0:16; in story 0:6 by the times alone. From a fight's opening to the fight (0,1,0) no gap is over 35 ms. **Left:** the loading screen's first two or three pictures as it fades in stand 35 to 54 ms, the others 33.
 - **To be tried in a window:** minimising, the menu over a fight (it showed an old picture), a fight that falls back to the original.
 - **Blast lighting** was compared with the original in one blast only.
 - **The memory card window** lacks its white top and bottom lines for some pictures while it opens (0.2 to 0.9% of the pixels).
