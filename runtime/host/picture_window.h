@@ -3,7 +3,8 @@
 // for as long as the game means it to be seen, or mixes them into the desktop first, where some are never shown and the
 // others stay unevenly long. The game's own window, which starts small with a frame and is made fullscreen later, was mixed
 // in most of the time; the same fight in a window like this one went straight to the display with every picture shown
-// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30; which of the differences does it is not known). So it is made the
+// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30). This window did not yet get that every time (docs/plan.md, "The
+// fullscreen window"): which of the differences does it is not known. It is made the
 // plain way: without a frame, over the whole screen before it is first shown, painted by nobody but the presenter, and
 // with a thread of its own for its messages.
 #ifdef _WIN32
@@ -11,10 +12,12 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <dwmapi.h>
 #include <future>
 #include <stdexcept>
 #include <thread>
 #include "host/drop_log.h"
+#pragma comment(lib,"dwmapi.lib")
 
 class PictureWindow {
 public:
@@ -30,14 +33,16 @@ public:
     PictureWindow(const PictureWindow&)=delete;
     PictureWindow& operator=(const PictureWindow&)=delete;
     HWND handle() const {return window_;}
+    // Shown, in front and above everything when this returns: the first picture comes after it.
     void show(const RECT& screen) {
         SetWindowPos(window_,unseen_?HWND_NOTOPMOST:HWND_TOPMOST,screen.left,screen.top,screen.right-screen.left,screen.bottom-screen.top,
             SWP_SHOWWINDOW|(unseen_?SWP_NOACTIVATE:0));
-        if(!unseen_)SetForegroundWindow(window_);
+        if(!unseen_) {takeFront(window_);raise(window_);}
     }
     void hide() {ShowWindow(window_,SW_HIDE);}
 private:
     static constexpr UINT close_now=WM_APP+1;
+    static constexpr UINT_PTR top_timer=1;
     HWND game_;bool unseen_;HWND window_=nullptr;std::thread messages_;
 
     void run(const RECT& screen,std::promise<HWND>& made) {
@@ -49,8 +54,38 @@ private:
         if(window)SetWindowLongPtrA(window,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));
         made.set_value(window); // `made` is gone from here on.
         if(!window)return;
+        if(!unseen_)SetTimer(window,top_timer,200,nullptr);
         MSG message;
         while(GetMessageA(&message,nullptr,0,0)>0) {TranslateMessage(&message);DispatchMessageA(&message);}
+    }
+    // Above the ordinary windows, and the first among those that are always on top.
+    static void raise(HWND window) {
+        for(const HWND place:{HWND_TOPMOST,HWND_TOP})SetWindowPos(window,place,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
+    }
+    // The player started the game or chose fullscreen, so it gets the keyboard. Windows refuses that when another window was
+    // used meanwhile (the game takes seconds to start), unless this thread shares that window's input for the moment.
+    static void takeFront(HWND window) {
+        if(SetForegroundWindow(window) && GetForegroundWindow()==window)return;
+        const HWND front=GetForegroundWindow();
+        if(!front || front==window || IsHungAppWindow(front))return;
+        const DWORD theirs=GetWindowThreadProcessId(front,nullptr),ours=GetCurrentThreadId();
+        if(theirs==ours || !AttachThreadInput(ours,theirs,TRUE))return;
+        SetForegroundWindow(window);
+        AttachThreadInput(ours,theirs,FALSE);
+    }
+    // Whether another program's window is seen above this one. A launcher's overlay (always on top, often transparent, so that
+    // the player does not know of it) put itself over the game, and Windows mixed every picture with it (2026-12-30).
+    static bool covered(HWND window) {
+        RECT own;GetWindowRect(window,&own);
+        for(HWND above=GetWindow(window,GW_HWNDPREV);above;above=GetWindow(above,GW_HWNDPREV)) {
+            RECT at,both;DWORD process=0,cloaked=0;
+            if(!IsWindowVisible(above) || !GetWindowRect(above,&at) || !IntersectRect(&both,&own,&at))continue;
+            GetWindowThreadProcessId(above,&process);
+            if(process==GetCurrentProcessId())continue; // The game's own dialogs.
+            if(SUCCEEDED(DwmGetWindowAttribute(above,DWMWA_CLOAKED,&cloaked,sizeof cloaked)) && cloaked)continue; // Not drawn.
+            return true;
+        }
+        return false;
     }
     static LRESULT CALLBACK proc(HWND window,UINT message,WPARAM w,LPARAM l) {
         const auto* self=reinterpret_cast<const PictureWindow*>(GetWindowLongPtrA(window,GWLP_USERDATA));
@@ -60,9 +95,15 @@ private:
         // another one is.
         case WM_ACTIVATE:
             drop_log.frontChanged();
-            if(self && !self->unseen_)
-                SetWindowPos(window,LOWORD(w)!=WA_INACTIVE?HWND_TOPMOST:HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
+            if(self && !self->unseen_) {
+                if(LOWORD(w)!=WA_INACTIVE)raise(window);
+                else SetWindowPos(window,HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
+            }
             break;
+        // While in front it stays above everything, also above what comes on top later.
+        case WM_TIMER:
+            if(w==top_timer && GetForegroundWindow()==window && covered(window))raise(window);
+            return 0;
         // The game decides what closing means (viewer_window.h). Posted: the game's thread may be waiting for this one.
         case WM_CLOSE: if(self)PostMessageA(self->game_,WM_CLOSE,0,0);return 0;
         case close_now: DestroyWindow(window);return 0;
