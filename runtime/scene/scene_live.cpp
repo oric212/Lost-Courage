@@ -103,7 +103,8 @@ struct Live::State {
     // display, 60 a second at 16x, 2026-12-30). So a drawing begins when the picture before is ready and, where it would not be
     // done before one is shown, once that is. All of it from what this card and these pictures take, at any rate and size: by
     // `latest` it begins in any case, so that it is done, with a quarter to spare, before its own time, and before the next
-    // step's drawing usually begins. Returns how long it waited. BT2_DRAW_APART=0: no wait, as before (for comparisons).
+    // step's drawing usually begins, unless that one has to wait until this one is shown anyway (at 120 a step's last picture
+    // was else drawn across the moment of the one before it, in up to 17% of them). Returns how long it waited. BT2_DRAW_APART=0: no wait, as before (for comparisons).
     Clock::duration keepApart(Clock::time_point due,Clock::time_point field_start,Clock::duration length,bool first) {
         const auto called=Clock::now();
         if(first)beginning[begins_seen++%beginning.size()]=called-field_start;
@@ -112,7 +113,7 @@ struct Live::State {
         double cost=0;for(std::size_t k=1;k<=std::min<std::size_t>(costs_seen,6);++k)cost=std::max(cost,costs[(costs_seen-k)%costs.size()]);
         const auto takes=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(cost))+*std::max_element(copying.begin(),copying.end());
         const auto next_step=field_start+length+*std::min_element(beginning.begin(),beginning.begin()+std::min(begins_seen,beginning.size()));
-        const auto latest=std::min(due-takes*5/4,next_step-takes);
+        const auto latest=next_step+takes<due?std::min(due-takes*5/4,next_step-takes):due-takes*5/4;
         const auto until=[&](const std::atomic<Clock::rep>& reached,Clock::rep moment) {
             while(!stop && reached<moment && Clock::now()<latest){if(pause)pause.wait(std::chrono::microseconds(100));else std::this_thread::sleep_for(std::chrono::microseconds(100));}
         };
