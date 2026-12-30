@@ -32,17 +32,19 @@
 /*
  * Square in place of turning the sticks, which still works as well. BeamStruggle_Update asks in each picture only who
  * pushes more. So each press of Square adds to a push that fades slowly: the faster the presses, the higher it stays.
- * The computer pushes 0.2 (level 0), 0.8 (3), 1.2 (5) or 1.5 (7): even at about 2, 4, 6 or 8 presses each second.
+ * The computer pushes 0.2 (level 0), 0.8 (3), 1.2 (5) or 1.5 (7); with its other help it is even at about 6 presses
+ * each second (3), 9 (5) or 13 (7).
  */
 #define MASH(fighter) ((fighter)->unkA30[1][1])
 #define MASH_ACTION 27 /* Square, whatever the player's buttons are */
-#define MASH_PUSH 0.8f
+#define MASH_PUSH 0.6f
 #define MASH_FADE 0.88f
 /*
- * In a clash a press counts as so many moves of the stick, two of them in a picture at most. The computer reaches 32
- * (level 0), 64 (3) or 80 (5 and 7) in the 2.5 seconds: even at about 2, 4 or 6 presses each second.
+ * In a clash a press counts as so many moves of the stick, two of them in a picture at most: 99 is meant to be really
+ * hard (about 10 presses each second). The computer reaches 32 (level 0), 64 (3) or 80 (5 and 7) in the 2.5 seconds:
+ * even at about 3, 6 or 8.
  */
-#define MASH_COUNT 6
+#define MASH_COUNT 4
 
 static s32 Struggle_IsMashed(Fighter *fighter) {
     return PC_SETTINGS->useStruggleButton && !gBattle->side[fighter->side].unk1C4 &&

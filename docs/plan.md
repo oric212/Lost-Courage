@@ -85,13 +85,15 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 - **A card that cannot be used** (each tried): without one, on a full one and with a damaged or write-protected save the game says so, a new game can go on without saving, and nothing on the card changes. A save that fails between two screens is only named in the log and tried again at the next one. The card is always formatted, so the game's formatting is never reached.
 - **Import and export** (`save_files.cpp`): reads `.ps2` memory cards, `.cbs` and `.psu`, writes `.psu`; a save is taken only when its size and checksum are right. The save it replaces is kept in `saves`; an import cut short is put right at the next start.
 - **Settings** that cannot be written or read never end the game: damaged lines are left out, and the menu says when they were not saved. The memory card is chosen once (a folder with the save, then "Card N") and named there. Paths with any letters work (`lost_courage.manifest`; Windows 10 1903 or later).
-- **Struggle buttons, measured** (scripted presses against the computer). The player loses below and wins above about:
+- **Struggle buttons, measured** (scripted presses in forced struggles, 2026-12-30). Made harder at the user's wish that day: a press pushes 0.6 in a beam struggle (0.8 before) and counts 4 in a clash (6 before). Turning the sticks is as it was. The player loses below and wins above about:
 
 | Level of the computer | Beam struggle | Clash |
 | --- | --- | --- |
-| 3 | 4 presses a second | 4 to 5 |
-| 5 | 4 to 6 | 6 |
-| 7 | 6 to 8 | 6 (it counts as at level 5) |
+| 3 | 5 to 6 presses a second | 5 to 6 |
+| 5 | 9 to 10 | 7 |
+| 7 | 12 to 15 | 7 (it counts as at level 5) |
+
+  A clash ends with 84 hits at 7.5 presses a second, 89 at 8.6 and 99, the most, at 10 (about 7 before).
 
 - **HD textures** are found by the names that PCSX2 gives them, made from the texture's data; the packs are named that way. The C knows a texture's file and number, but not that name: using them would need a table made from the disc, and the pictures are already read ahead when the game loads a file (907 of 979 in the recorded fight). So it stays as it is.
 - **Still outside the C:** quick start, fast loading, low input lag, the in-between pictures, volumes.
