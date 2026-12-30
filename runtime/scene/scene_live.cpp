@@ -128,6 +128,7 @@ struct Live::State {
         }
         return Clock::now()-called;
     }
+    Clock::duration card_free{}; // How long the step's drawing waited by choice, which it only does while there is time (fallsBehind).
     Clock::rep last_handed=0;PreciseTimer pause; // For the wait for the presenter's copy: the time of the last picture handed to it.
     Vulkan::ImageHandle newest; // The last one drawn; under `lock`. None of the others is drawn into again before seven more.
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,forgotten=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
@@ -276,17 +277,20 @@ struct Live::State {
     }
     // Whether the card falls behind: when a step begins it still draws pictures of the one before, two steps in a row. That
     // counts all its work, the original renderer's and the window's copies too (5 to 6.5 ms a step), and shows it some steps before
-    // pictures are late; the median of the costs alone moved when ten had been (2026-12-28). Not after a step that brought much new.
-    bool fallsBehind() {
+    // pictures are late; the median of the costs alone moved when ten had been (2026-12-28). Not after a step that brought much new,
+    // and not when that step's drawing itself waited for as long as a picture takes: its last one is then late by choice (at 90 every
+    // fight began smaller for it, the card half idle, 2026-12-30).
+    bool fallsBehind(double cost) {
+        const auto idle=std::chrono::duration<double>(std::exchange(card_free,{})).count();
         if(rest) {--rest;behind=0;return false;}
-        if(waiting.empty() || in_a_row<=15 || waiting.back()->wait_timeout(0)) {behind=0;return false;}
+        if(waiting.empty() || in_a_row<=15 || (costs_seen>=costs.size() && idle>=cost) || waiting.back()->wait_timeout(0)) {behind=0;return false;}
         return ++behind>=2;
     }
     unsigned fitting(double step,unsigned most) {
-        const bool falls=fallsBehind();
-        if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
         auto sorted=costs;std::nth_element(sorted.begin(),sorted.begin()+sorted.size()/2,sorted.end());
         const double cost=std::max(sorted[sorted.size()/2],1e-6);
+        const bool falls=fallsBehind(cost);
+        if(costs_seen<costs.size())return most; // A fight's first pictures bring its models and textures to the card.
         // Not all: the pictures get a little smaller first (the user wants them steady, 2026-12-27), and grow again once the
         // larger ones would have fitted well for two seconds; for ten when they had to shrink again within ten.
         const auto resized=[&](unsigned to) {
@@ -378,10 +382,13 @@ struct Live::State {
                 if(!last && waiting.size()>=most_waiting) {++dropped;continue;}
                 while(waiting.size()>=most_waiting) {waiting.front()->wait_timeout(200'000'000);waiting.pop_front();}
             }
+            const auto drawn_before=Clock::now();
             const auto kept_apart=p.shown && at_once?keepApart(at+from_begun(),p.field_start,length,!k):Clock::duration::zero();
             // The copy to the window of the picture before goes first (the presenter sends it when the one before that is shown): behind
             // this drawing it would wait for it, and one late picture made all after it later. A moment only: the presenter may rest.
-            if(p.shown)for(const auto until=Clock::now()+std::chrono::milliseconds(3);pause && scene_picture_copied<last_handed && Clock::now()<until;)pause.wait(std::chrono::microseconds(100));
+            // Not where the one before that is shown later than this moment: the copy cannot come yet.
+            if(p.shown && (flips.size()<2 || flips[flips.size()-2]<=Clock::now()+std::chrono::milliseconds(3)))for(const auto until=Clock::now()+std::chrono::milliseconds(3);pause && scene_picture_copied<last_handed && Clock::now()<until;)pause.wait(std::chrono::microseconds(100));
+            if(k)card_free+=Clock::now()-drawn_before;
             const auto began=Clock::now(),from=(k?ahead.count():at_once)?began:at; // What its drawing is counted from.
             Vulkan::ImageHandle image;const auto place=next_image++;
             Clock::time_point entered;

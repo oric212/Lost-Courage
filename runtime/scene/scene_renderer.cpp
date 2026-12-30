@@ -1044,7 +1044,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                 way.blend=!s.blended()?1:blend.op==VK_BLEND_OP_REVERSE_SUBTRACT?(blend.source==VK_BLEND_FACTOR_DST_ALPHA?5:4):blend.source==VK_BLEND_FACTOR_DST_ALPHA?3:2;
             }
             const Vulkan::ImageView* view=&blank_->get_view();unsigned sampler=0;
-            if(t && t->buffer>=0)view=&targets_[std::size_t(t->buffer)].image->get_view();
+            if(t && t->buffer>=0) {view=&targets_[std::size_t(t->buffer)].image->get_view();if(flags&reduce)sampler=9;} // For soft() in scene.frag.
             else if(t && t->buffer==-1 && hd_[std::size_t(s.texture)].image) {
                 view=&hd_[std::size_t(s.texture)].image->get_view(); // Smoothed even where the game's own is not: it is mostly made smaller.
                 sampler=9u|(flags&wrap_s?2u:0u)|(flags&wrap_t?4u:0u);

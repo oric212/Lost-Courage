@@ -88,6 +88,13 @@ vec4 cutOut(vec2 at) {
     return vec4(has(RECOLOUR)?clamp(sum*s.gain.rgb+s.offset.rgb,0.0,255.0):sum,alpha/seen);
 }
 
+// Of about as many pixels, in four readings that the card means itself: 64 single ones for each pixel of the blur's small
+// pictures were a quarter of a fight's time at 4K. For pixels whose alpha is what it says, four of them or more to one of the game.
+vec4 soft(vec2 texel) {
+    const vec2 from=clamp(texel,vec2(0.0),s.scale.zw/s.texture.zw-1.0)*s.texture.zw,part=0.25*s.texture.zw/s.scale.zw,at=from/s.scale.zw;
+    return (textureLod(picture,at+part,0.0)+textureLod(picture,at+part*vec2(3,1),0.0)+textureLod(picture,at+part*vec2(1,3),0.0)+textureLod(picture,at+part*3.0,0.0))*63.75;
+}
+
 vec4 texel() {
     vec2 at=has(TEXELS)?st.xy:st.xy/st.z*s.texture.xy;
     at=clamp(at,limits.xy,limits.zw);
@@ -99,6 +106,7 @@ vec4 texel() {
         if(has(REDUCE)) {
             if(!has(LINEAR))return block(floor(at));
             const vec2 low=floor(at-0.5),part=at-0.5-low;
+            if(s.texture.w>=4.0 && !has(BUFFER_INDEX) && !has(SHORT_TEXTURE) && !has(TEXTURE24))return mix(mix(soft(low),soft(low+vec2(1,0)),part.x),mix(soft(low+vec2(0,1)),soft(low+vec2(1,1)),part.x),part.y);
             return mix(mix(block(low),block(low+vec2(1,0)),part.x),mix(block(low+vec2(0,1)),block(low+vec2(1,1)),part.x),part.y);
         }
         if(has(REDUCED_TEXTURE))return has(LINEAR)?fourPixels(at):atPixel(floor(at));
