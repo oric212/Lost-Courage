@@ -3,9 +3,9 @@
 // for as long as the game means it to be seen, or mixes them into the desktop first, where some are never shown and the
 // others stay unevenly long. The game's own window, which starts small with a frame and is made fullscreen later, was mixed
 // in most of the time; the same fight in a window like this one went straight to the display with every picture shown
-// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30). So did this one, except while a
-// launcher's overlay was open (docs/plan.md, "The fullscreen window"). Which of the differences does it is not known. It is made the
-// plain way: without a frame, over the whole screen before it is first shown, painted by nobody but the presenter, and
+// (PresentMon at 60 on a 144 Hz display, 2026-12-29 and 30). What that window did and the game's did not: it hid the mouse
+// pointer (setPointer; docs/plan.md, "The fullscreen window"). It is made the plain way: without a
+// frame, over the whole screen before it is first shown, painted by nobody but the presenter, and
 // with a thread of its own for its messages.
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -47,7 +47,7 @@ private:
 
     void run(const RECT& screen,std::promise<HWND>& made) {
         WNDCLASSA wc{};wc.lpfnWndProc=&PictureWindow::proc;wc.hInstance=GetModuleHandleA(nullptr);
-        wc.lpszClassName="LostCouragePicture";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hIcon=LoadIconA(wc.hInstance,MAKEINTRESOURCEA(1));
+        wc.lpszClassName="LostCouragePicture";wc.hIcon=LoadIconA(wc.hInstance,MAKEINTRESOURCEA(1));
         RegisterClassA(&wc);
         const HWND window=CreateWindowExA(unseen_?WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE:0,wc.lpszClassName,"Lost Courage",WS_POPUP,
             screen.left,screen.top,screen.right-screen.left,screen.bottom-screen.top,nullptr,nullptr,wc.hInstance,nullptr);
@@ -87,22 +87,33 @@ private:
         }
         return false;
     }
+    // No mouse pointer over the game while it is in front (the game has no use for one). Where Windows draws the pointer itself
+    // instead of the display's hardware (seen with an enlarged, coloured one and HDR on), it counts as something lying over the
+    // game: every picture was refused the straight way to the display ("rejected, reason 3", the only other thing drawn was the
+    // pointer, 2026-12-30).
+    static void setPointer(HWND window) {SetCursor(GetForegroundWindow()==window?nullptr:LoadCursor(nullptr,IDC_ARROW));}
+    // Windows asks for the pointer only when the mouse moves; it may be lying still where the window appears.
+    static void hidePointer(HWND window) {
+        POINT at;
+        if(GetForegroundWindow()==window && GetCursorPos(&at) && WindowFromPoint(at)==window)SetCursor(nullptr);
+    }
     static LRESULT CALLBACK proc(HWND window,UINT message,WPARAM w,LPARAM l) {
         const auto* self=reinterpret_cast<const PictureWindow*>(GetWindowLongPtrA(window,GWLP_USERDATA));
         switch(message) {
         case WM_ERASEBKGND: return 1;
+        case WM_SETCURSOR: if(LOWORD(l)==HTCLIENT) {setPointer(window);return TRUE;}break;
         // On top (above the taskbar, which Windows did not always push below it) while in front, an ordinary window once
         // another one is.
         case WM_ACTIVATE:
             drop_log.frontChanged();
             if(self && !self->unseen_) {
-                if(LOWORD(w)!=WA_INACTIVE)raise(window);
+                if(LOWORD(w)!=WA_INACTIVE) {raise(window);hidePointer(window);}
                 else SetWindowPos(window,HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE);
             }
             break;
         // While in front it stays above everything, also above what comes on top later.
         case WM_TIMER:
-            if(w==top_timer && GetForegroundWindow()==window && covered(window))raise(window);
+            if(w==top_timer && GetForegroundWindow()==window) {if(covered(window))raise(window);hidePointer(window);}
             return 0;
         // The game decides what closing means (viewer_window.h). Posted: the game's thread may be waiting for this one.
         case WM_CLOSE: if(self)PostMessageA(self->game_,WM_CLOSE,0,0);return 0;
