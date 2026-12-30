@@ -51,6 +51,9 @@ void card(const fs::path& home) {
     check(c.list("/"+game+"/*").size()==4,"a file with a foreign name is listed");
     fs::remove(root/game/u8"\u30bb\u30fc\u30d6 \u0142.txt");
 #ifdef _WIN32
+    fs::permissions(file,fs::perms(0222),fs::perm_options::remove);
+    check(write(c,save(4))<0 && bytes(file)==save(3) && bytes(old)==save(2) && !leftOver(root),"a write-protected file stays and the game is told at once");
+    fs::permissions(file,fs::perms(0222),fs::perm_options::add);
     // Held by another program: it can neither be replaced nor deleted.
     const HANDLE held=CreateFileW(file.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);
     write(c,save(4));

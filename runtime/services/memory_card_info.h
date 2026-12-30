@@ -11,11 +11,13 @@ struct CardInfo {
     std::uint32_t reply = 0, type = 0, free_clusters = 0, formatted = 0;
 };
 
+constexpr std::int32_t memory_card_missing = -11; // The reply of a slot without a card.
+
 // Port and slot as the request names them; nullopt for a request this service does not answer (a slot
 // other than 0, which needs a multitap, or a port above 1).
 inline std::optional<CardInfo> cardInfo(std::uint32_t port, std::uint32_t slot, bool folder_in_port0, bool reported_before,
                                         std::uint32_t free_clusters) {
     if (slot || port > 1) return std::nullopt;
-    if (port != 0 || !folder_in_port0) return CardInfo{static_cast<std::uint32_t>(-11), 0, 0, 0};
+    if (port != 0 || !folder_in_port0) return CardInfo{static_cast<std::uint32_t>(memory_card_missing), 0, 0, 0};
     return CardInfo{reported_before ? 0u : static_cast<std::uint32_t>(-1), 2, free_clusters, 1};
 }

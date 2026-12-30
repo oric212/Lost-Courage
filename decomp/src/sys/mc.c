@@ -805,7 +805,11 @@ s32 Mc_Checksum(u32 *data, s32 size, s32 set) {
     if (set == 1) {
         data[0] = sum >> 8;
         data[1] = sum & 0xFF;
-    } else if (data[0] != sum >> 8 && data[1] != (sum & 0xFF)) {
+#ifdef BT2_PC
+    } else if (data[0] != sum >> 8 || data[1] != (sum & 0xFF)) {
+#else
+    } else if (data[0] != sum >> 8 && data[1] != (sum & 0xFF)) { /* lets most damaged data pass */
+#endif
         return 1;
     }
     return 0;
@@ -958,6 +962,7 @@ s32 Mc_GetNeeded(s32 port, McSave *save) {
 
 #define QUIET_SAVE_SIZE 0x4000
 #define QUIET_ICON_SIZE 0xD74E
+#define QUIET_CLUSTERS 75 /* what a new save needs */
 #define QUIET_STEPS 100000 /* a card that does not answer */
 
 /* Does an operation to its end; leaves with 0 at an error. */
@@ -1035,7 +1040,7 @@ s32 Mc_SaveQuietly(McSave *save) {
     if (Mc_HasSave(save)) {
         Mc_RestoreIcon(save); /* saved also without it */
     } else {
-        if (save->icon[0] == NULL) {
+        if (save->icon[0] == NULL || gMcPort[0].free < QUIET_CLUSTERS) {
             return 0;
         }
         MC_FINISH(Mc_CreateSave(0, save));

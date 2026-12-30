@@ -84,6 +84,10 @@ std::string write(const fs::path& file,std::span<const std::uint8_t> data,Way wa
 
 std::string writeLater(const fs::path& file,std::span<const std::uint8_t> data,bool keep) {
     finish();
+#ifdef _WIN32
+    // A write-protected one cannot be replaced (on Linux it can): told now, not at the next save.
+    if(std::error_code error;fs::exists(file,error) && (fs::status(file,error).permissions()&fs::perms::owner_write)==fs::perms::none)return "The file is write-protected.";
+#endif
     auto temporary=file;temporary+=fresh;
     if(auto wrong=writeFresh(temporary,data,false);!wrong.empty())return wrong;
     later.thread=std::thread([temporary,file,keep] {

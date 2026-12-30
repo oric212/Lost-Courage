@@ -985,6 +985,12 @@ void Shop_Control(s32 *isOpen) {
             s32 max = gShop->item[id].max;
 
             /* An empty list has id -1: buying then ends in the second branch, which reads in front of the items. */
+#ifdef BT2_PC
+            if (id < 0) {
+                PLAY_SE(SE_NO);
+                return;
+            }
+#endif
             if (!(gShop->flags & SHOP_SELL) && id >= 0) {
                 if (ZENI >= PRICE(id) && num < max) {
                     gShop->flags |= SHOP_COUNT;

@@ -19,7 +19,6 @@ constexpr unsigned mc_info_size=192;
 }
 
 bool EeRuntime::nativeCardCall(std::uint8_t* rdram,R5900Context* context,const SifRpcRequest& r,const NativeServer& server) {
-    if(r.send_size!=48 && memory_card_folder.empty())throw UnsupportedSyscall(0x77,context->pc);
     std::array<std::uint32_t,12> in{};for(unsigned n=0;n<12 && n*4+4<=r.send_size;++n)in[n]=read32(rdram,r.send_source+n*4);
     if(r.rpc_number==mc_init) {
         if(r.recv_size!=12)throw UnsupportedSyscall(0x77,context->pc);
@@ -43,6 +42,14 @@ bool EeRuntime::nativeCardCall(std::uint8_t* rdram,R5900Context* context,const S
         completeNativeCall(rdram,context,r,server);
         ++native_card_requests;context->r[2].low=submitSifDma(context);
         if(mc_rpc_calls==1)++mc_rpc_calls;else ++mc_frame_queries;
+        return true;
+    }
+    // A slot without a card answers every file request as it answers GetInfo. By name (1,044 bytes) the
+    // port is the first word; by descriptor only a card's own files can be open.
+    if(r.rpc_number>=2 && r.rpc_number<=0xF && r.recv_size==4 && (memory_card_folder.empty() || (r.send_size==1044 && in[0]!=0))) {
+        write32(rdram,r.receive,std::uint32_t(memory_card_missing));
+        completeNativeCall(rdram,context,r,server);
+        ++native_card_requests;context->r[2].low=submitSifDma(context);
         return true;
     }
     if(!memory_card_folder.empty()) {

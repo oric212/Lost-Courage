@@ -452,8 +452,8 @@ void evenStrength(std::uint8_t* rdram,std::uint32_t system) {
 // the cursor on the last course chosen (progress +0x64). The starter puts that cursor on the first course
 // not cleared, so the run takes the courses in turn, and gives side 1's fighters one health bar between them
 // (fighter record words 17 and 18, 10,000 per bar; a team of five, as Ginyu Force, gets a fifth each), so the CPU on side 0 wins a course's battles in turn and in
-// reasonable time (tool runs only).
-constexpr std::uint32_t ubz_mode=10,course_select=0x3F5F00,course_cleared=0x2C0,courses=15;
+// reasonable time (tool runs only). The same in the Dragon Tournament (mode 24): the prize comes after four won matches.
+constexpr std::uint32_t ubz_mode=10,tournament_mode=24,course_select=0x3F5F00,course_cleared=0x2C0,courses=15;
 constexpr std::uint32_t progress_course=0x64,health_words[]={17,18},health_bar=10000;
 PS2Runtime::RecompiledFunction original_course_select=nullptr;
 void courseSelect(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) {
@@ -488,7 +488,7 @@ void oneHealthBar(std::uint8_t* rdram,std::uint32_t system) {
 }
 void battleStart(std::uint8_t* rdram,R5900Context* context,PS2Runtime* runtime) {
     if(!configured_players)evenStrength(rdram,read32(rdram,system_pointer));
-    if(configured_mode==ubz_mode)oneHealthBar(rdram,read32(rdram,system_pointer));
+    if(configured_mode==ubz_mode || (configured_mode==tournament_mode && !configured_players))oneHealthBar(rdram,read32(rdram,system_pointer));
     original_battle_start(rdram,context,runtime);
     const std::uint32_t system=read32(rdram,system_pointer);
     mode_battles+=std::string(mode_battles.empty()?"":",")+"{\"kind\":"+std::to_string(read32(rdram,system+battle_kind))
