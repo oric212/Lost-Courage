@@ -52,7 +52,7 @@ public:
     bool two_tone=false,edge_light=false; // The fighters' shading in two tones, a thin light along their edges (shaders/scene.frag).
     bool smooth_effects=false; // Beams, blasts and the like from larger pictures (scene/effect_textures.h).
     std::string effectsSummary() {return effects_?effects_->summary():std::string();}
-    bool smooth=true; // Smooth edges (shaders/smooth.frag).
+    bool smooth=true,fine_edges=false; // Smooth edges (shaders/smooth.frag); fine_edges: its `fine`.
     struct Counts {unsigned draws=0,passes=0,copies=0,marks=0;} counts; // Of the last picture.
     // For checks: with it, when the card had finished each pass of a picture, and what it was (BT2_SCENE_PASSES, scene_check.cpp).
     std::vector<std::pair<std::string,Vulkan::QueryPoolHandle>>* passed=nullptr;
@@ -94,7 +94,7 @@ private:
     const Vulkan::Image* picture_=nullptr;
     std::set<std::uint32_t> ways_;
     std::vector<Block> blocks_;std::unordered_map<std::uint64_t,Kept> meshes_;
-    struct Texture {Vulkan::ImageHandle image;bool indexed;bool thin=false;std::array<float,4> tones{};}; // tones: twoTones; none: 0.
+    struct Texture {Vulkan::ImageHandle image;bool indexed;bool thin=false;std::array<float,4> tones{};bool holes=false;}; // tones: twoTones; none: 0. holes: cut out in places.
     std::unordered_map<std::uint64_t,Texture> pictures_;std::size_t picture_bytes_=0;
     // The pack's picture for each of the step's textures (null: none), and its colours' change to the game's.
     struct Hd {Vulkan::ImageHandle image;bool loading=false,recoloured=false;TextureColours::Fit fit;};std::vector<Hd> hd_;

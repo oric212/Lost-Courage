@@ -135,6 +135,8 @@ void settings(const fs::path& home) {
         && old("super_sampling = 1\nsixty_fps = 0\n")==std::tuple(1u,false,30u)
         && old("super_sampling = 8\nsixty_fps = 1\nnew_renderer = 1\nnew_renderer_rate = 0\n")==std::tuple(8u,true,0u)
         && old("super_sampling = 4\nsixty_fps = 1\nnew_renderer = 0\nnew_renderer_rate = 120\nhigh_rate = 1\n")==std::tuple(4u,false,120u),"older files keep their resolution and frame rate");
+    const auto blur=[](const std::string& text) {return Settings::parse(text).background_blur;};
+    check(blur("light_blur = 1\n")==Settings::LightBlur && blur("light_blur = 0\n")==Settings::FullBlur && blur("light_blur = 1\nbackground_blur = 0\n")==Settings::NoBlur,"the old light blur is kept, the new key counts");
     check(Settings{}.newRendererLines()==448 && old("sixty_fps = 1\nframe_rate = 90\n")==std::tuple(1u,false,90u),"the new keys count before the old ones");
 #ifdef _WIN32
     s.save(file);

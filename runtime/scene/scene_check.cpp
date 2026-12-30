@@ -50,7 +50,7 @@ struct Card {
         if(!Vulkan::Context::init_loader(nullptr) || !context->init_instance_and_device(nullptr,0,nullptr,0,Vulkan::CONTEXT_CREATION_ENABLE_PUSH_DESCRIPTOR_BIT)) {std::fprintf(stderr,"no Vulkan device\n");std::exit(2);}
         device->set_context(*context);renderer=std::make_unique<scene::Renderer>(*device);
         if(const char* folder=std::getenv("BT2_HD_TEXTURES"))renderer->pack=std::make_shared<HdTexturePack>(*device,folder,std::uint64_t(4)<<30,false);
-        renderer->smooth_effects=std::getenv("BT2_SMOOTH_EFFECTS")!=nullptr;
+        renderer->smooth_effects=std::getenv("BT2_SMOOTH_EFFECTS")!=nullptr;renderer->fine_edges=std::getenv("BT2_FINE_EDGES")!=nullptr;
     }
     ~Card() {device->wait_idle();}
     void save(const Vulkan::Image& image,const std::string& path,bool alpha) {

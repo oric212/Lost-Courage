@@ -30,7 +30,8 @@ void write(const Settings& s) {
     flag("BT2_SCENE",!s.original_renderer);
     put("BT2_SCENE_LINES",s.newRendererLines()?std::to_string(s.newRendererLines()).c_str():nullptr);
     put("BT2_SCENE_RATE",s.frame_rate?std::to_string(s.frame_rate).c_str():"screen");
-    flag("BT2_LIGHT_BLUR",s.light_blur);
+    put("BT2_BACKGROUND_BLUR",s.background_blur==Settings::FullBlur?nullptr:s.background_blur==Settings::LightBlur?"1":"0"); // 1: light, 0: none.
+    flag("BT2_FINE_EDGES",s.fine_edges);
     flag("BT2_ENERGY_LIGHT",s.energy_light);
     flag("BT2_CONTACT_SHADOWS",s.contact_shadows);
     flag("BT2_RICH_COLOURS",s.rich_colours);
@@ -67,7 +68,7 @@ void toGame(std::span<std::uint8_t> memory) {
     const char* samples=std::getenv("BT2_SUPER_SAMPLING");
     // Not with the new renderer (scene/scene_live.h), which draws the game's own.
     const bool scene=on("BT2_SCENE"),bloom=!scene && !off("BT2_NATIVE_BLOOM") && samples && (std::atoi(samples)==4 || std::atoi(samples)==16 || std::atoi(samples)==32);
-    const std::int32_t picture[]{on("BT2_WIDESCREEN"),on("BT2_LIGHT_BLUR"),bloom,(scene || on("BT2_SIXTY_FPS")) && !off("BT2_NAMED_PARTS")};
+    const std::int32_t picture[]{on("BT2_WIDESCREEN"),off("BT2_BACKGROUND_BLUR")?2:on("BT2_BACKGROUND_BLUR"),bloom,(scene || on("BT2_SIXTY_FPS")) && !off("BT2_NAMED_PARTS")};
     std::memcpy(memory.data()+settings+sizeof values+4,picture,sizeof picture);
     // The look of fights (gs/gpu/native/look.cpp), which wants 4, 16 or 32 samples a pixel: PcSettings.isEnergyLight on.
     const int rate=samples?std::atoi(samples):1;

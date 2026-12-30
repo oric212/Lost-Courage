@@ -43,7 +43,7 @@ void DepthBlur_DrawCopy(void) {
 }
 
 #ifdef BT2_PC
-static s32 sIsLight; /* the palette is made for the light blur */
+static s32 sBlur; /* PC_BLUR_...: what the palette is made for */
 #endif
 
 void DepthBlur_MakePalette(u8 *color, DepthBlur *blur) {
@@ -64,13 +64,13 @@ void DepthBlur_MakePalette(u8 *color, DepthBlur *blur) {
             color[idx + 3] = table[i] * 128.0f;
         }
 #ifdef BT2_PC
-        if (PC_SETTINGS->isBlurLight) {
+        if (PC_SETTINGS->blur == PC_BLUR_LIGHT) {
             color[idx + 3] = (color[idx + 3] + 2) / 4;
         }
 #endif
     }
 #ifdef BT2_PC
-    sIsLight = PC_SETTINGS->isBlurLight;
+    sBlur = PC_SETTINGS->blur;
 #endif
 }
 
@@ -85,7 +85,10 @@ void DepthBlur_Init(DepthBlur *blur, u16 block) {
 void DepthBlur_Draw(DepthBlur *blur) {
     if (blur->isOn) {
 #ifdef BT2_PC
-        if (sIsLight != PC_SETTINGS->isBlurLight) {
+        if (PC_SETTINGS->blur == PC_BLUR_OFF) {
+            return;
+        }
+        if (sBlur != PC_SETTINGS->blur) {
             DepthBlur_MakePalette(blur->palette.color, blur);
         }
 #endif

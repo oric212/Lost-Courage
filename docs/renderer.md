@@ -40,8 +40,11 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 - **Smoke is shaded once for each 2 x 2 pixels** where the card can (`BT2_SCENE_COARSE=0`: every pixel), its edges and depth by pixel. A scene with thick smoke went from 6.5 to 5.0 ms at 4K, the pictures alike.
 - **A pixel that fails the alpha test may still draw its colour, without depth** (leaves of a breaking tree): such models are drawn twice, the passing pixels first.
 - **The console stops a light at 1 only after it was multiplied,** the card before: what goes above 1 is added in a second draw (Cell's armour).
-- **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display.
-- **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur: Light" weakens it.
+- **Smooth edges** by a pass of its own (`shaders/smooth.frag`) after the last model, before effects and display. "Edge smoothing: High" (`BT2_FINE_EDGES`, off until chosen) adds, at the chosen resolution and never above it:
+  - lines inside a surface, such as the borders of the fighters' shading;
+  - leaves, crowds and other cut-outs by how much of a pixel they cover (`cutOut` in `scene.frag`, eight places a pixel). Whole pixels are drawn in their turn; those covered in part after the stage, without depth, before the blur of the distance, or what is drawn later behind them is missing in them.
+  - Against pictures of twice the size each way: differences over 16 of 255 fell from 0.92 to 0.69 % (arena) and 0.30 to 0.24 % (plains); two scenes without leaves stayed as they were. Cost at 3840 x 2160: at most 0.2 ms of the card; pace at 60, 90 and 120 as without.
+- **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur" weakens it (Light) or leaves it out (Off).
 - **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after two roomy seconds (ten if they had just grown); only then are some left out, evenly. It has none when it still draws a step's pictures as the next begins, two steps in a row, or when they take over 80 % of the step.
 
 ## Measured (RX 9070 XT, 3840 x 2160, in a window, 2026-12-27)

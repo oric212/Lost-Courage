@@ -56,7 +56,7 @@ Vulkan::Program* program(Vulkan::Device& device,std::span<const std::uint32_t> v
         f.output_mask=1;v.spec_constant_mask=3;f.spec_constant_mask=31;
         v.push_constant_size=f.push_constant_size=sizeof(Push);
     }
-    if(!scene)f.output_mask=1;
+    if(!scene) {f.output_mask=1;v.push_constant_size=f.push_constant_size=sizeof(std::uint32_t);} // smooth.frag's `fine`.
     for(unsigned b=0;b<(scene?4u:2u);++b) {f.sets[1].sampled_image_mask|=1u<<b;f.sets[1].fp_mask|=1u<<b;f.sets[1].meta[b].array_size=1;}
     return device.request_program(device.request_shader(vert.data(),vert.size_bytes(),&v),device.request_shader(frag.data(),frag.size_bytes(),&f));
 }
@@ -253,6 +253,7 @@ std::vector<std::vector<std::uint32_t>> cutOutCopies(const Picture& p) {
 }
 
 namespace {
+template<class C> bool holed(const C& colours) {return std::any_of(colours.begin(),colours.end(),[](std::uint32_t c) {return (c>>24)<0x60;});}
 template<class C> bool thin(const C& colours) {return std::none_of(colours.begin(),colours.end(),[](std::uint32_t c) {return (c>>24)>0x80;});}
 }
 
@@ -327,7 +328,7 @@ private:
 
 // The step's new pictures.
 void Renderer::takePictures(const Step& step) {
-    struct Fresh {const Picture* from;std::vector<std::vector<std::uint32_t>> copies{};bool thin=false;std::array<float,4> tones{};};
+    struct Fresh {const Picture* from;std::vector<std::vector<std::uint32_t>> copies{};bool thin=false,holes=false;std::array<float,4> tones{};};
     std::vector<Fresh> fresh;std::unordered_set<std::uint64_t> seen;std::size_t texels=0;
     for(const auto& p:step.pictures) {
         if(smooth_effects && !p.indexed && p.width<=EffectTextures::most_side && p.height<=EffectTextures::most_side && !large_.contains(p.key) && thin(p.colours))
@@ -340,7 +341,7 @@ void Renderer::takePictures(const Step& step) {
     const auto work=[&] {
         for(std::size_t k;(k=next++)<fresh.size();) {
             auto& f=fresh[k];
-            if(!f.from->indexed) {f.copies=cutOutCopies(*f.from);f.thin=thin(f.from->colours);f.tones=twoTones(*f.from);}
+            if(!f.from->indexed) {f.copies=cutOutCopies(*f.from);f.thin=thin(f.from->colours);f.holes=holed(f.from->colours);f.tones=twoTones(*f.from);}
         }
     };
     {
@@ -359,7 +360,7 @@ void Renderer::takePictures(const Step& step) {
     uploads.send(device_);
     for(std::size_t k=0;k<fresh.size();++k) {
         const auto& p=*fresh[k].from;
-        pictures_[p.key]={std::move(images[k]),p.indexed,fresh[k].thin,fresh[k].tones};
+        pictures_[p.key]={std::move(images[k]),p.indexed,fresh[k].thin,fresh[k].tones,fresh[k].holes};
         picture_bytes_+=std::size_t(p.width)*p.height*(p.indexed?1:6);
     }
 }
@@ -835,6 +836,10 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                 }
                 if(edge_light && !d.list)flags|=edge_lit;
             }
+            // Leaves and the like: drawn where their texture's alpha is full. By how much of a pixel they cover, for textures with
+            // smaller copies (a palette's numbers have none) and where the card does the blending.
+            if(fine_edges && smooth && d.kind==Draw::Model && d.program!=Program::Fighter && t.buffer==-1 && to.screen && ate && !(flags&(feedback|indexed|highlight|region_repeat_s|region_repeat_t|short_texture|texture24|fba)) && (flags&tcc)
+               && (((s.test>>1)&7)==5 || ((s.test>>1)&7)==6) && ((s.test>>4)&0xFF)>=96 && (s.blended()?(s.alpha&0xFF)==0x44:((s.test>>12)&3)%2==0))if(const auto p=pictures_.find(t.key);p!=pictures_.end() && p->second.holes)o.more[2]=1;
             if(t.palette)if(const auto p=palettes_.find(t.palette);p!=palettes_.end())o.more[0]=p->second;
         }
         o.mode[0]=flags;
@@ -858,6 +863,12 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         const std::uint32_t reference=o.mode[1]&0xFF00u;
         o.mode[1]=reference|compare;data.push_back(o);
         o.mode[1]=reference|(compare==4?7u:compare==5?2u:3u);data.push_back(o); // Equal, at least, above: not equal, below, at most.
+    }
+    // Cut-outs a second time, for the pixels they cover in part (scene.frag, cutOut).
+    std::vector<std::uint32_t> laces(step.draws.size());std::unordered_map<std::uint32_t,std::uint32_t> laced; // Their states, 0: none.
+    for(std::size_t n=0;n<step.draws.size();++n)if(step.draws[n].kind==Draw::Model && data[of_draw[n]].more[2]) {
+        const auto [found,fresh]=laced.emplace(of_draw[n],std::uint32_t(data.size()));laces[n]=found->second;
+        if(fresh) {auto o=data[of_draw[n]];o.more[2]=2;o.mode[1]&=0xFFFF;data.push_back(o);}
     }
     const auto& constants=upload(cmd,constants_buffer_,step_constants.data(),step_constants.size()*16);
     const auto& states=upload(cmd,states_buffer_,data.data(),data.size()*sizeof(StateData));
@@ -911,11 +922,24 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         cmd.begin_render_pass(info);cmd.set_opaque_state();cmd.set_cull_mode(VK_CULL_MODE_NONE);cmd.set_depth_test(false,false);cmd.set_primitive_topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
         cmd.set_color_write_mask(7); // The alpha keeps its marks.
         cmd.set_program(smooth_);cmd.set_texture(1,0,before_->get_view(),Vulkan::StockSampler::LinearClamp);cmd.set_texture(1,1,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
+        const std::uint32_t fine=fine_edges;cmd.push_constants(&fine,0,sizeof fine);
         cmd.draw(3);cmd.end_render_pass();settle(cmd);note(cmd,"smooth");
     };
+    // The order: as the game's, with the cut-outs' other pixels once the models of the stage are drawn, before what the
+    // distance is blurred with, the outline and the smoothing of the edges.
+    struct Turn {std::uint32_t draw;bool lace;};
+    std::vector<Turn> turns;turns.reserve(step.draws.size());std::vector<std::uint32_t> waiting;
+    const auto layLaces=[&] {for(const auto n:waiting)turns.push_back({n,true});waiting.clear();};
     for(std::size_t n=0;n<step.draws.size();++n) {
+        if(step.draws[n].kind!=Draw::Model)layLaces();
+        turns.push_back({std::uint32_t(n),false});
+        if(laces[n])waiting.push_back(std::uint32_t(n));
+        if(n==last_model)layLaces();
+    }
+    bool smoothed=false;
+    for(const auto [n,lace]:turns) {
         drawing_now=n;
-        if(n && n-1==last_model)smoothEdges(step.draws[n-1].buffer);
+        if(!smoothed && n>last_model) {smoothed=true;smoothEdges(step.draws[last_model].buffer);}
         const auto& d=step.draws[n];const auto& s=step.states[d.state];const auto& o=data[of_draw[n]];
         const auto& to=targets_[std::size_t(d.buffer)];const std::uint32_t flags=o.mode[0];
         if(d.kind==Draw::Look) {
@@ -1009,7 +1033,7 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
             cmd.set_texture(1,0,depth_->get_view(),Vulkan::StockSampler::NearestClamp);
         } else {
             const unsigned compare=(s.test>>16)&1?unsigned((s.test>>17)&3):1u;const bool writes=!((s.zbuf>>32)&1) && to.screen && !(mesh && s.test&1 && fades(step,d,step_constants));
-            way.tests=to.screen && (compare!=1 || writes);way.writes=writes;way.compare=compare;
+            way.tests=to.screen && (compare!=1 || writes || lace);way.writes=writes;way.compare=compare;
             for(unsigned k=0;k<4;++k)if(((s.frameMask()>>(8*k))&0xFF)!=0xFF)way.mask|=1u<<k;
             // A pixel written with its top alpha bit set is marked so at once: the next triangle's test sees it.
             const bool alpha=way.mask&8,marked=marks==d.buffer;
@@ -1035,12 +1059,14 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
         if(!way.tests)way.compare=1;
         way.smoke=(flags&(smoke_soft|smoke_detail))!=0;way.fighter=(flags&(two_tones|edge_lit))!=0;
         if(!way.dated)way.one=0;
-        for(unsigned half=0;half<(halves[n]?2u:1u);++half) {
-        const bool above=halves[n] && data[halves[n]].mode[2]>>16; // Light above 1, not an alpha test.
+        if(lace) {way.writes=way.sets=way.dated=way.one=0;way.mask&=7;way.blend=2;}
+        const std::uint32_t split=lace?0:halves[n];
+        for(unsigned half=0;half<(split?2u:1u);++half) {
+        const bool above=split && data[split].mode[2]>>16; // Light above 1, not an alpha test.
         if(half && !above) {way.writes=0;if(((s.test>>12)&3)==3)way.mask&=7;}
         Way now=way;if(above && !half) {now.mask&=7;now.writes=0;now.sets=0;}
         if(d.kind!=Draw::DepthToAlpha) { // As the shader works them out: what the second colour would do is known.
-            const auto& own=data[halves[n]?halves[n]+half:of_draw[n]];Way fast=now;const unsigned compare=own.mode[1]&0xFF;const std::uint32_t equation=own.mode[2]; // ALPHA's, its fixed alpha << 8.
+            const auto& own=data[lace?laces[n]:split?split+half:of_draw[n]];Way fast=now;const unsigned compare=own.mode[1]&0xFF;const std::uint32_t equation=own.mode[2]; // ALPHA's, its fixed alpha << 8.
             fast.kind=kindOf(flags,compare==1);
             if(now.blend && (own.mode[1]>>16!=3 || compare==1)) {
                 const auto alphas=[&](unsigned a) { // A colour of one alpha: 0 leaves the target's, 128 covers it.
@@ -1054,10 +1080,11 @@ void Renderer::drawAll(Vulkan::CommandBuffer& cmd,const Step& step,const std::ve
                 else if(now.blend==2 && ((equation&0xFF)==0x48 || (equation&0xFF)==0x68))fast.blend=7;
                 else if(now.blend==3 || now.blend==5 || (now.blend==4 && (equation&15)==2))fast.blend=now.blend==3?9:now.blend==4?10:11;
             }
+            if(lace)fast.blend=2;
             if(isKnown(fast))now=fast;
         }
         setWay(cmd,now);ways_.insert(now.number());
-        Push push{halves[n]?halves[n]+half:of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
+        Push push{lace?laces[n]:split?split+half:of_draw[n],d.constants,d.first,unsigned(d.program)|(d.upright?1u<<16:0u)|(std::uint32_t(d.list)<<8),{d.half[0],d.half[1]}};
         if(mesh) {
             push.first=mesh->quad;
             if(block!=mesh->block) {cmd.set_storage_buffer(0,2,*blocks_[mesh->block].vertices);block=mesh->block;}

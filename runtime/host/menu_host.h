@@ -308,6 +308,10 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     };
     resolution.note="The last one fits your screen exactly.";
     screen.entries.push_back(resolution);
+    MenuEntry edges=toggle("Edge smoothing",s.fine_edges,changed,"High: leaves, crowds and fine lines too, at the same resolution.");
+    edges.value=[&s]{return std::string(s.fine_edges?"High":"Normal");};
+    edges.available=[&s]{return !s.original_renderer;};
+    screen.entries.push_back(edges);
     MenuEntry hd=toggle("HD textures",s.hd_textures,changed,"A PCSX2 texture pack in data/textures.");
     if(pack) {
         // A pack that is not found says so where the setting is, not by a game without HD textures.
@@ -334,8 +338,8 @@ inline MenuScreen graphicsTab(Settings& s,std::function<void()> changed,std::fun
     battle.note="Pictures a second in fights and the story. The game itself runs at the same speed.";
     screen.entries.push_back(battle);
     MenuEntry depth;depth.label="Background blur";
-    depth.value=[&s]{return std::string(s.light_blur?"Light":"Original");};
-    depth.adjust=[&s,changed](int){s.light_blur=!s.light_blur;changed();};
+    depth.value=[&s]{return std::string(s.background_blur==Settings::FullBlur?"Original":s.background_blur==Settings::LightBlur?"Light":"Off");};
+    depth.adjust=[&s,changed](int direction){s.background_blur=(s.background_blur+(direction<0?2:1))%3;changed();};
     depth.note="Fights: how blurred the distance is.";
     screen.entries.push_back(depth);
     // Looks that belong together are one row (the user, 2026-12-27: too many options); each keeps its own line in the settings file.

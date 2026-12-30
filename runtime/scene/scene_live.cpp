@@ -45,12 +45,12 @@ struct Live::State {
         enum Kind {Gif,List,Start,Finish,Leave,Pack} kind;
         std::vector<std::uint8_t> data;ListPairing::Words words;std::unique_ptr<Vif1> vif;Clock::time_point pushed{};
         Clock::time_point field_start{};bool shown=false,between=true;std::string path;std::pair<unsigned,unsigned> size;std::shared_ptr<HdTexturePack> pack;
-        bool two_tone=false,edge_light=false; // Renderer's.
+        bool two_tone=false,edge_light=false,fine_edges=false; // Renderer's.
         unsigned flip=0;const char* where="";
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0,flip=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false;};
+    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0,flip=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false,fine_edges=false;};
     std::deque<Pictures> pictures;
     std::atomic<bool> smooth_effects{false};
     std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0},last_flip{0};std::atomic<const char*> last_where{""}; // forget: Renderer::take's.
@@ -228,7 +228,7 @@ struct Live::State {
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
         p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
         if(w.between && w.shown) {listed.add(ms(list_at-w.field_start));was_read.add(ms(read_at-w.field_start));asked.add(ms(w.pushed-w.field_start));began_at.add(ms(p.first-w.field_start));}
-        p.flip=w.flip;p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;
+        p.flip=w.flip;p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;p.fine_edges=w.fine_edges;
         std::tie(p.width,p.height)=w.size;
         {std::lock_guard hold(lock);pictures.push_back(std::move(p));}
         changed.notify_all();
@@ -327,7 +327,7 @@ struct Live::State {
         const std::pair window(p.width,p.height);
         if(p.shown && smaller) {std::tie(p.width,p.height)=drawnAt(window,smaller);++at_lower;}
         const auto locked=[&](auto&& fn) {std::lock_guard hold(original.aside());fn();};
-        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
+        locked([&]{renderer->pack=std::move(p.pack);renderer->smooth_effects=smooth_effects;renderer->two_tone=p.two_tone;renderer->edge_light=p.edge_light;renderer->fine_edges=p.fine_edges;renderer->resize(p.width,p.height);forget|=renderer->take(p.step);});
         const auto step_kept=Clock::now();
         if(step_kept-step_taken>std::chrono::milliseconds(3))rest=std::max(rest,3u);
         // Pictures at the whole multiples of the period from the step's first moment on, for a step's length.
@@ -515,7 +515,7 @@ bool Live::finishStep(Clock::time_point field_start,bool shown,const std::string
     if(seen)s.last_size=size;
     const bool ours=shown && s.usable && !s.failed; // The reading thread may find a step good after the drawing one has failed.
     w.size=s.last_size;w.shown=ours && seen;w.flip=s.flip;w.where=s.where;
-    w.two_tone=live_settings::on("BT2_FIGHTER_SHADING");w.edge_light=live_settings::on("BT2_FIGHTER_EDGE_LIGHT"); // Read here, where the menu changes them; a step's pictures share them.
+    w.two_tone=live_settings::on("BT2_FIGHTER_SHADING");w.edge_light=live_settings::on("BT2_FIGHTER_EDGE_LIGHT");w.fine_edges=live_settings::on("BT2_FINE_EDGES"); // Read here, where the menu changes them; a step's pictures share them.
     s.push(std::move(w));
     return ours;
 }

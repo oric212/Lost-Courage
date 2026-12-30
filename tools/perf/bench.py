@@ -38,12 +38,12 @@ shutil.copytree(RELEASE / "saves/Card 2", out / "card")
 env = {k: v for k, v in os.environ.items() if not k.startswith("BT2_")}
 env.update(
     BT2_GPU_GS="on", BT2_HD_TEXTURES=str(RELEASE / "data/textures/SLUS-21441-texture pack 2"), BT2_HD_BUTTONS="xbox",
-    BT2_SUPER_SAMPLING="16", BT2_WIDESCREEN="1", BT2_SIXTY_FPS="1", BT2_LIGHT_BLUR="1", BT2_EDGE_FILTER="1",
+    BT2_SUPER_SAMPLING="16", BT2_WIDESCREEN="1", BT2_SIXTY_FPS="1", BT2_BACKGROUND_BLUR="1", BT2_EDGE_FILTER="1",
     BT2_FAST_LOADING="1", BT2_QUICK_START="1", BT2_LOW_INPUT_LAG="1", BT2_STRUGGLE_BUTTONS="1",
     BT2_TEXTURE_OVERRIDES=str(RELEASE / "assets/struggle-buttons/xbox"), BT2_CARD_FOLDER=str(out / "card"),
     BT2_PROFILE_TOTALS="1", BT2_FRAME_LIMIT=pictures, BT2_PAD_SCRIPT=(SESSION / "pad.txt").read_text().strip())
 if how == "light":
-    for name in ("BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_TEXTURE_OVERRIDES", "BT2_SIXTY_FPS", "BT2_EDGE_FILTER", "BT2_LIGHT_BLUR"):
+    for name in ("BT2_HD_TEXTURES", "BT2_HD_BUTTONS", "BT2_TEXTURE_OVERRIDES", "BT2_SIXTY_FPS", "BT2_EDGE_FILTER", "BT2_BACKGROUND_BLUR"):
         del env[name]
     env["BT2_SUPER_SAMPLING"] = "1"
 if how == "window":

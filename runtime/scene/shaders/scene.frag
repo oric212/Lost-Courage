@@ -28,6 +28,7 @@ layout(location=0,index=1) out vec4 factor;
 State s;
 uint flags;
 vec2 bent=vec2(0.0); // Smoke: how far from its place the picture is read, in texels.
+float cover=1.0; // How much of the pixel a cut-out (leaves) covers.
 float smaller=0.0; // How far a picture is read from its smaller copies: 0 the picture itself, 1 the first of them or beyond.
 
 float wrapped(float at,float size,bool wrap) {return wrap?mod(at,size):clamp(at,0.0,size-1.0);}
@@ -66,6 +67,27 @@ vec4 block(vec2 texel) { // The mean of a buffer's pixels over one of the game's
     return sum/16.0;
 }
 
+// "Edge smoothing: High": a texture with parts cut out is looked at in eight places of the pixel. Those that pass the test give
+// the colour, and their number how much of it lies over what is behind. Whole pixels are drawn in their turn, the others
+// after the scene and without their depth, or what is drawn later behind them would be missing in them.
+vec4 cutOut(vec2 at) {
+    const vec2 across=dFdx(at),down=dFdy(at);
+    const float copy=textureQueryLod(picture,at).y-1.0,leaf=128.0*(1.0-0.3*clamp(copy,0.0,1.0)); // `leaf`: as in main().
+    // The test is of the texture's alpha times the model's: some textures are less than full all over.
+    const float own=has(DECAL)?1.0:clamp(floor(colour.a+0.001),0.0,255.0)/128.0,least=float((s.mode.y>>8)&255u)+((s.mode.y&255u)==6u?1.0:0.0);
+    const vec2 places[8]=vec2[](vec2(1,-3),vec2(-1,3),vec2(5,1),vec2(-3,-5),vec2(-5,5),vec2(-7,-1),vec2(3,7),vec2(7,-7));
+    vec3 sum=vec3(0.0);float seen=0.0,alpha=0.0;
+    for(int i=0;i<8;++i) {
+        const vec4 t=textureLod(picture,at+(across*places[i].x+down*places[i].y)/16.0,max(copy,0.0))*255.0;
+        float a=floor(t.a+0.5);
+        if(copy>0.0 && a<128.0 && a>=leaf)a=128.0;
+        if(floor(a*own+0.03)>=least) {sum+=t.rgb;alpha+=a;seen+=1.0;}
+    }
+    if(seen==0.0 || (seen==8.0)!=(s.more.z==1u))return vec4(0.0);
+    cover=seen/8.0;sum/=seen;
+    return vec4(has(RECOLOUR)?clamp(sum*s.gain.rgb+s.offset.rgb,0.0,255.0):sum,alpha/seen);
+}
+
 vec4 texel() {
     vec2 at=has(TEXELS)?st.xy:st.xy/st.z*s.texture.xy;
     at=clamp(at,limits.xy,limits.zw);
@@ -96,6 +118,7 @@ vec4 texel() {
         for(int y=0;y<n;++y)for(int x=0;x<n;++x)sum+=four(at+across*((float(x)+0.5)/float(n)-0.5)+down*((float(y)+0.5)/float(n)-0.5)).rgb;
         return vec4(sum/float(n*n),t.a);
     }
+    if(!UNTESTED && s.more.z!=0u)return cutOut(at/s.texture.xy);
     if(!UNTESTED)smaller=clamp(textureQueryLod(picture,at/s.texture.xy).y,0.0,1.0);
     const vec4 t=texture(picture,at/s.texture.xy)*255.0;
     return has(RECOLOUR)?vec4(clamp(t.rgb*s.gain.rgb+s.offset.rgb,0.0,255.0),t.a):t;
@@ -235,12 +258,14 @@ void main() {
             const float behind=clamp(((gl_FragCoord.z*16777216.0+49.0)/(texelFetch(scene_depth,ivec2(gl_FragCoord.xy),0).r*16777216.0+49.0)-1.0)*smoke.y,0.0,1.0);
             f*=behind*behind*(3.0-2.0*behind);
         }
+        f*=cover;
         // scene_renderer.cpp's factors: what the source is multiplied with here, the target's in `factor`.
-        if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0 || soft?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
+        if(A==0u && B==1u) {out_colour=(c.rgb*min(f,1.0)-(f>=1.0 || soft || cover<1.0?0.0:0.49))/255.0;over=1.0-min(f,1.0);} // (Cs - Cd) * C + Cd, rounded down by the card's rounding
         else if(C==1u) {out_colour*=255.0/128.0;if((s.mode.z>>16)!=0u)out_colour=max(out_colour-1.0,0.0);over=1.0;} // Cs * Ad: the card multiplies with it, and with 1 at most: the rest is drawn by itself.
         else if(A==1u) {out_colour*=f;over=min(f,1.0);}                           // (Cd - Cs) * C
         else {out_colour=floor(c.rgb*f+0.01)/255.0;over=D==1u?1.0:0.0;}                                  // Cs * C, added or taken away
     }
+    else if(cover<1.0) {out_colour*=cover;over=1.0-cover;}
     result=vec4(out_colour,keep_alpha?0.0:float(has(FBA)?uint(c.a)|128u:uint(c.a+0.01))/255.0);
     factor=vec4(vec3(over),keep_alpha?1.0:0.0);
 }

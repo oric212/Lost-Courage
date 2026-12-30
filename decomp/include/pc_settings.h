@@ -11,7 +11,7 @@ typedef struct {
     s32 onlineSide; /* an online battle: 1 or 2, the player at this machine; else 0 */
     s32 fightPictures; /* the game counts the pictures of fights here */
     s32 isWide; /* the picture is shown 16:9 */
-    s32 isBlurLight; /* fights: the background blurs a quarter as much */
+    s32 blur; /* fights, how the background blurs: PC_BLUR_... */
     s32 isBloomNative; /* the PC version draws the bloom from its parameters (runtime/gs/gpu/native/bloom.cpp) */
     s32 namesParts; /* 60 fps: the packets of the fighters' parts say whose they are (runtime/vu/vif1_blend.h) */
     s32 shot; /* counted up when the camera may jump; not when it only turns fast */
@@ -24,6 +24,10 @@ typedef struct {
     s32 stepKind; /* the loop that runs: PC_STEP_..., for the pictures between its steps (Pc_WaitStep) */
     s32 debugAttack; /* tool runs: the state that side 0 is forced into, -1: several in turn, 0: none (src/battle/debug_attack.c) */
 } PcSettings;
+
+#define PC_BLUR_FULL 0 /* the game's */
+#define PC_BLUR_LIGHT 1 /* a quarter as much */
+#define PC_BLUR_OFF 2
 
 #define PC_STEP_OTHER 0
 #define PC_STEP_FIGHT 1

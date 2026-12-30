@@ -51,7 +51,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 - **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
 - **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
-- **The Graphics tab has seven rows** (the user, 2026-12-27: too many options). "Resolution" is the new renderer's size: 1, 2, 4, 8 or 16 pixels for each of the game's, or the window's own, each shown exactly, with "32x" before it from 32 pixels for one of the game's on, as at 4K; "(now 90%)" after it while it draws smaller to keep up. "Frame rate" has 30, 60, 90, 120 and the screen's at every one of them. `original_renderer = 1` in the settings file: the original alone, for comparisons. "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
+- **The Graphics tab has eight rows** (the user, 2026-12-27: too many options). "Resolution" is the new renderer's size: 1, 2, 4, 8 or 16 pixels for each of the game's, or the window's own, each shown exactly, with "32x" before it from 32 pixels for one of the game's on, as at 4K; "(now 90%)" after it while it draws smaller to keep up. "Frame rate" has 30, 60, 90, 120 and the screen's at every one of them. `original_renderer = 1` in the settings file: the original alone, for comparisons. "Edge smoothing" has Normal and High ([renderer.md](renderer.md)). "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
 - **Always on, no settings:** low input lag, fast loading (not online) and edge smoothing. Setting `BT2_LOW_INPUT_LAG`, `BT2_FAST_LOADING` or `BT2_EDGE_FILTER` to 0 turns them off for comparisons.
 - **In the game's own C** (`#ifdef BT2_PC` in `decomp/`), told by the few numbers of `decomp/include/pc_settings.h`, which `live_settings::toGame` writes. Without the C these do nothing:
 
@@ -59,7 +59,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 | --- | --- |
 | Widescreen: the picture | `WIDE_OR` in the cameras' files; `Camera_FollowShape` for a fight that is running |
 | Widescreen: the fight display keeps its shape | `sprite.c`, `text.c`, `battle_main.c` |
-| Background blur "Light": a quarter of the game's | the palette in `depth_blur.c` |
+| Background blur: Original, Light (a quarter of the game's), Off | `depth_blur.c`: its palette; not drawn |
 | Widescreen: the turning stick of the prompt stays in its star (a mirrored piece belongs to the right side, so it jumped) | `hud_center.c` |
 | Under water and in hot air the picture stays sharp: its bent copy, half the size on the PS2, is marked (`PC_SHARP_COPY`) and the new renderer keeps it as fine as the picture | `water_warp.c`, `ripple.c` |
 | Widescreen: a team's lower arrow stays beside its next fighter (turned round, not mirrored: it was put on the right) | `sprite.c` |

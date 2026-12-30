@@ -2,8 +2,11 @@
 // Smooth edges: where the depth shows that one thing ends in front of another, the pixel takes its share of its neighbour
 // across the edge. The share comes from how far along the edge its steps are. Textures and the display are left alone:
 // there the depth has no break (a plane's is even across the screen).
+// `fine` ("Edge smoothing: High"): every hard step of light in the scene, so also the borders of the fighters' shading, leaves and
+// what is far away and small.
 layout(set=1,binding=0) uniform sampler2D picture;
 layout(set=1,binding=1) uniform sampler2D depth;
+layout(push_constant) uniform Push {uint fine;};
 layout(location=0) out vec4 result;
 
 float light(vec3 c) {return sqrt(dot(c,vec3(0.299,0.587,0.114)));}
@@ -14,12 +17,13 @@ bool breaks(float a,float m,float b) {return abs(a+b-2.0*m)>0.01*max(m,max(a,b))
 void main() {
     const ivec2 p=ivec2(gl_FragCoord.xy);
     const float d=deep(p);
-    if(!breaks(deep(p-ivec2(1,0)),d,deep(p+ivec2(1,0))) && !breaks(deep(p-ivec2(0,1)),d,deep(p+ivec2(0,1))))discard;
+    const bool ends=breaks(deep(p-ivec2(1,0)),d,deep(p+ivec2(1,0))) || breaks(deep(p-ivec2(0,1)),d,deep(p+ivec2(0,1)));
+    if(!ends && fine==0u)discard;
     const vec2 texel=1.0/vec2(textureSize(picture,0)),at=gl_FragCoord.xy*texel;
     const float m=lightAt(at);
     const float n=lightAt(at+vec2(0,-1)*texel),s=lightAt(at+vec2(0,1)*texel),w=lightAt(at+vec2(-1,0)*texel),e=lightAt(at+vec2(1,0)*texel);
     const float low=min(m,min(min(n,s),min(w,e))),high=max(m,max(max(n,s),max(w,e)));
-    if(high-low<max(0.03,high*0.08))discard;
+    if(high-low<(ends?max(0.03,high*0.08):max(0.05,high*0.12)))discard;
     const float nw=lightAt(at+vec2(-1,-1)*texel),ne=lightAt(at+vec2(1,-1)*texel),sw=lightAt(at+vec2(-1,1)*texel),se=lightAt(at+vec2(1,1)*texel);
     const float across_rows=abs(nw+sw-2.0*w)+2.0*abs(n+s-2.0*m)+abs(ne+se-2.0*e);
     const float across_columns=abs(nw+ne-2.0*n)+2.0*abs(w+e-2.0*m)+abs(sw+se-2.0*s);
@@ -44,6 +48,7 @@ void main() {
     // What is thinner than a pixel has no line to follow: some of its surroundings.
     const float around=(2.0*(n+s+w+e)+nw+ne+sw+se)/12.0;
     const float thin=smoothstep(0.0,1.0,clamp(abs(around-m)/(high-low),0.0,1.0));
-    share=max(share,thin*thin*0.5);
+    // Inside a surface only lines count, not the grain of its texture, which would get soft.
+    if(ends)share=max(share,thin*thin*(fine!=0u?0.75:0.5)); else if(back+forth<6.0)discard;
     result=vec4(textureLod(picture,at+to_side*share,0.0).rgb,0.0);
 }

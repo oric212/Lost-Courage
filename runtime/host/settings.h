@@ -29,7 +29,9 @@ struct Settings {
     unsigned super_sampling=1;
     bool window_resolution=false;
     bool widescreen=false;          // 16:9, drawn so by the game's C (decomp/include/pc_settings.h).
-    bool light_blur=false;          // Fights: the background blurs a quarter as much (decomp/src/gfx/depth_blur.c).
+    enum Blur : unsigned {NoBlur,LightBlur,FullBlur};
+    unsigned background_blur=FullBlur; // Fights: the distance blurs as the game has it, a quarter as much, or not (decomp/src/gfx/depth_blur.c).
+    bool fine_edges=false;          // Smoother edges, at the same resolution (scene/shaders/smooth.frag). Not the original renderer.
     bool energy_light=false;        // Fights: blasts and beams light what is near them (decomp/src/gfx/look.c, gs/gpu/native/look.cpp).
     bool contact_shadows=false;     // Fights: it is darker where things meet (the same).
     bool rich_colours=false;        // Fights: stronger colours (the same).
@@ -77,7 +79,7 @@ struct Settings {
         std::ostringstream out;
         out<<"disc = "<<disc<<"\nstick_sensitivity = "<<mapping.stick_sensitivity<<"\nfullscreen = "<<fullscreen<<"\nwindow_scale = "<<window_scale
            <<"\nshow_frame_rate = "<<show_frame_rate<<"\nvariable_refresh = "<<variable_refresh<<"\nmaster_volume = "<<master_volume<<"\nmusic_volume = "<<music_volume
-           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nlight_blur = "<<light_blur<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsmooth_effects = "<<smooth_effects<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
+           <<"\nvoice_volume = "<<voice_volume<<"\neffects_volume = "<<effects_volume<<"\nhd_textures = "<<hd_textures<<"\nsuper_sampling = "<<super_sampling<<"\nwidescreen = "<<widescreen<<"\nbackground_blur = "<<background_blur<<"\nfine_edges = "<<fine_edges<<"\nenergy_light = "<<energy_light<<"\ncontact_shadows = "<<contact_shadows<<"\nrich_colours = "<<rich_colours<<"\nsmooth_effects = "<<smooth_effects<<"\nfighter_shading = "<<fighter_shading<<"\nfighter_edge_light = "<<fighter_edge_light<<"\nplaystation_buttons = "<<playstation_buttons<<"\nfast_forward_key = "<<fast_forward_key
            <<"\nfast_forward_button = "<<buttonName(fast_forward_button)<<"\nfast_forward_toggle = "<<fast_forward_toggle<<"\nquick_start = "<<quick_start<<"\nstruggle_buttons = "<<struggle_buttons
            <<"\nwindow_resolution = "<<window_resolution<<"\nframe_rate = "<<frame_rate<<"\noriginal_renderer = "<<original_renderer<<"\nsecond_controller = "<<second_controller<<"\nmemory_card = "<<memory_card
            <<"\nonline_port = "<<online_port<<"\nonline_address = "<<online_address<<"\nonline_delay = "<<online_delay<<"\nonline_upnp = "<<online_upnp<<"\n";
@@ -140,7 +142,9 @@ struct Settings {
         else if(key=="effects_volume")s.effects_volume=number(0,100);
         else if(key=="hd_textures")s.hd_textures=number(0,1);
         else if(key=="widescreen")s.widescreen=number(0,1);
-        else if(key=="light_blur" || key=="light_depth_of_field")s.light_blur=number(0,1);
+        else if(key=="background_blur")s.background_blur=number(0,2);
+        else if(key=="light_blur" || key=="light_depth_of_field")s.background_blur=number(0,1)?LightBlur:FullBlur; // Files up to 2026-12-30.
+        else if(key=="fine_edges")s.fine_edges=number(0,1);
         else if(key=="energy_light")s.energy_light=number(0,1);
         else if(key=="contact_shadows")s.contact_shadows=number(0,1);
         else if(key=="rich_colours")s.rich_colours=number(0,1);

@@ -4,7 +4,7 @@ struct State {
     vec4 texture; // The texture's size in texels; for a buffer, its pixels per texel.
     vec4 region;  // Texel clamp: least and most x and y. TWO_TONE: where on the strip its two tones meet, then its lit band, its dark one and the one between.
     uvec4 mode;   // Flags (below); alpha test (compare, reference << 8, when it fails << 16); ALPHA; FBMSK.
-    uvec4 more;   // First entry of the palette; TEXA; the target's pixels per game pixel are in `scale`.
+    uvec4 more;   // First entry of the palette; TEXA; cut-outs ("Edge smoothing: High"): 1 their whole pixels, 2 those covered in part; the target's pixels per game pixel are in `scale`.
     vec4 scale;   // The target's pixels per game pixel; the texture image's size in pixels.
     vec4 gain,offset; // An HD texture's colours fitted to the game's own (RECOLOUR).
 };
