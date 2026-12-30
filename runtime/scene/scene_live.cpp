@@ -51,7 +51,7 @@ struct Live::State {
     };
     std::mutex lock;std::condition_variable changed;std::deque<Work> work;std::atomic<bool> stop{false};
     // The drawing thread's: a step, and when its pictures are due.
-    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{};unsigned width=0,height=0,flip=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false,fine_edges=false;};
+    struct Pictures {bool between=true;Step step;Clock::time_point first{},field_start{},listed{};unsigned width=0,height=0,flip=0;bool shown=false;std::string path;std::shared_ptr<HdTexturePack> pack;bool two_tone=false,edge_light=false,fine_edges=false;};
     std::deque<Pictures> pictures;
     std::atomic<bool> smooth_effects{false};
     std::atomic<bool> undrawable{false},usable{false},failed{false};std::atomic<unsigned> forget{0},last_flip{0};std::atomic<const char*> last_where{""}; // forget: Renderer::take's.
@@ -228,7 +228,7 @@ struct Live::State {
         for(const auto& [what,times]:p.step.missing)if(auto& [n,first]=missing[what];!n++)first=steps;
         usable=good;undrawable=!p.step.unknown.empty();
         const auto after=std::clamp<Clock::duration>(Clock::now()-w.field_start,{},std::chrono::milliseconds(33));
-        p.field_start=w.field_start;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
+        p.field_start=w.field_start;p.listed=list_at;p.first=w.field_start+std::max(after,std::min<Clock::duration>(ready.note(after),std::chrono::milliseconds(33)));
         if(w.between && w.shown) {listed.add(ms(list_at-w.field_start));was_read.add(ms(read_at-w.field_start));asked.add(ms(w.pushed-w.field_start));began_at.add(ms(p.first-w.field_start));}
         p.flip=w.flip;p.shown=w.shown && good;p.path=std::move(w.path);p.pack=pack;p.between=w.between;p.two_tone=w.two_tone;p.edge_light=w.edge_light;p.fine_edges=w.fine_edges;
         std::tie(p.width,p.height)=w.size;
@@ -285,6 +285,9 @@ struct Live::State {
         const auto idle=std::chrono::duration<double>(std::exchange(card_free,{})).count();
         if(rest) {--rest;behind=0;return false;}
         if(waiting.empty() || in_a_row<=15 || (costs_seen>=costs.size() && idle>=cost) || waiting.back()->wait_timeout(0)) {behind=0;return false;}
+        // Only its last one, and not yet due: it is still in time, and the next step's first has room behind it (at 120 in 4K a step
+        // ends with it, and a fight was drawn smaller four times in two minutes for that, 2026-12-30).
+        if((waiting.size()<2 || waiting[waiting.size()-2]->wait_timeout(0)) && !flips.empty() && Clock::now()<flips.back()) {behind=0;return false;}
         return ++behind>=2;
     }
     unsigned fitting(double step,unsigned most) {
@@ -363,7 +366,7 @@ struct Live::State {
             auto at=Clock::time_point((p.first.time_since_epoch()+period-Clock::duration(1))/period*period);
             for(;at<p.first+length;at+=period)due.emplace_back(at,std::min(1.0f,float(std::chrono::duration<double>(at-p.first+period)/std::chrono::duration<double>(length))));
         }
-        if(p.shown)pace_log.step({due.front().first+from_begun(),ms(step_taken-p.field_start),1000*std::chrono::duration<double>(p.between?period:length).count(),p.flip,p.width,unsigned(due.size()),wanted,p.step.meshes.size(),p.step.pictures.size(),p.between});
+        if(p.shown)pace_log.step({due.front().first+from_begun(),ms(p.listed-p.field_start),ms(step_taken-p.field_start),1000*std::chrono::duration<double>(p.between?period:length).count(),p.flip,p.width,unsigned(due.size()),wanted,p.step.meshes.size(),p.step.pictures.size(),p.between});
         // A step's pictures are drawn one after another as soon as it is read, up to four periods before their time: what they
         // show is known. Drawn each just in time, the later ones met the original renderer's work on the next step, and one in
         // four of those was not done in time (2026-12-27). The presenter keeps them (GpuWindowPresenter::queue).

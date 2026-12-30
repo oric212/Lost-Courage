@@ -19,8 +19,8 @@ public:
     using Clock=std::chrono::steady_clock;
     static constexpr std::size_t kept=16,most=20000;
     static constexpr double pause_ms=250; // A longer one is a load or another renderer's part, not a slow moment.
-    // What a step's pictures were planned from. read_ms: from its field to its list read; models, textures: new in it.
-    struct Step {Clock::time_point first{};double read_ms=0,period_ms=0;unsigned flip=0,width=0,pictures=0,wanted=0;std::size_t models=0,textures=0;bool fight=false;};
+    // What a step's pictures were planned from. listed_ms, read_ms: from its field to its list there, and read; models, textures: new in it.
+    struct Step {Clock::time_point first{};double listed_ms=0,read_ms=0,period_ms=0;unsigned flip=0,width=0,pictures=0,wanted=0;std::size_t models=0,textures=0;bool fight=false;};
     enum Cause : std::uint8_t {Planned,Card,Sent,Display,Causes};
 
     void step(const Step& s) {std::lock_guard hold(lock_);steps_.push_back(s);if(steps_.size()>8)steps_.pop_front();}
@@ -44,6 +44,9 @@ public:
         const auto now=of(id);
         if(now==sent_.end() || id==shown_id_)return;
         const double wait=ms(at-now->flipped);
+        // Asked right after a present, Windows may give the new one's number with the refresh before it. Taken as its time, that
+        // made one picture in six look late (17 recordings of the user's display, PresentMon beside two, 2026-12-30).
+        if(wait<-0.05) {++untold_;return;}
         ++shown_;++waits_[std::size_t(std::clamp(wait,0.0,9.9)*2)];
         // Between two that follow each other: longer on the display than they were handed over apart, by over half a period.
         if(const auto before=of(id-1);id==shown_id_+1 && before!=sent_.end()) {
@@ -64,7 +67,7 @@ public:
         }
         text+=".\n";
         if(shown_) {
-            std::snprintf(line,sizeof line,"Pace, display: %llu seen (%llu between them not); from handed over to shown, half milliseconds:",static_cast<unsigned long long>(shown_),static_cast<unsigned long long>(unseen_));text+=line;
+            std::snprintf(line,sizeof line,"Pace, display: %llu seen (%llu between them not, %llu without their own time); from handed over to shown, half milliseconds:",static_cast<unsigned long long>(shown_),static_cast<unsigned long long>(unseen_-std::min(unseen_,untold_)),static_cast<unsigned long long>(untold_));text+=line;
             for(std::size_t k=0;k<waits_.size();++k)if(waits_[k]) {std::snprintf(line,sizeof line," %.1f:%llu",double(k)/2,static_cast<unsigned long long>(waits_[k]));text+=line;}
             text+="\n";
         }
@@ -74,8 +77,8 @@ public:
         if(worst.size()>kept)worst.resize(kept);
         std::sort(worst.begin(),worst.end(),[](const Slow& a,const Slow& b){return a.at_s<b.at_s;});
         for(const auto& x:worst) {
-            std::snprintf(line,sizeof line,"Pace, slow: at %.1f s (flip %u) %.1f ms and not %.1f, %s, %.1f ms after its time; step read in %.1f ms, %u of %u pictures, %u wide, %zu models and %zu textures new.\n",
-                          x.at_s,x.step.flip,x.gap,x.step.period_ms,names[x.cause],x.late,x.step.read_ms,x.step.pictures,x.step.wanted,x.step.width,x.step.models,x.step.textures);
+            std::snprintf(line,sizeof line,"Pace, slow: at %.1f s (flip %u) %.1f ms and not %.1f, %s, %.1f ms after its time; step there after %.1f ms and read after %.1f, %u of %u pictures, %u wide, %zu models and %zu textures new.\n",
+                          x.at_s,x.step.flip,x.gap,x.step.period_ms,names[x.cause],x.late,x.step.listed_ms,x.step.read_ms,x.step.pictures,x.step.wanted,x.step.width,x.step.models,x.step.textures);
             text+=line;
         }
         }
@@ -90,7 +93,7 @@ private:
     mutable std::mutex lock_;
     std::deque<Step> steps_;std::deque<Sent_> sent_;std::vector<Slow> slow_;
     struct {Clock::time_point flipped{},planned{};} last_;
-    Clock::time_point begun_{},shown_at_{};std::uint64_t shown_id_=0,pictures_=0,shown_=0,unseen_=0;
+    Clock::time_point begun_{},shown_at_{};std::uint64_t shown_id_=0,pictures_=0,shown_=0,unseen_=0,untold_=0;
     std::array<std::uint64_t,20> waits_{}; // By half milliseconds, the last one for all above.
 };
 
