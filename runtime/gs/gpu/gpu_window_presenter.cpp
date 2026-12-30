@@ -466,7 +466,8 @@ void GpuWindowPresenter::run() {
             const auto started=std::max(std::chrono::steady_clock::now(),request.due);
             around_frame_([&]{presenting=present(request,copied);});
             const auto sent=[&] {if(request.kind=='S')scene_picture_copied=request.present_at.time_since_epoch().count();};
-            if(!presenting) {sent();continue;}
+            const auto tell=[&](auto& moment) {if(request.kind=='S')moment=request.present_at.time_since_epoch().count();};
+            if(!presenting) {sent();tell(scene_picture_ready);tell(scene_picture_shown);continue;}
             const bool begins=first;first=false;
             // Through DXGI the present's GPU part (the release of the swapchain image on the Vulkan graphics queue and
             // DXGI's copy into its backbuffer, which waits for it) is queued now, right behind the picture's copy, and
@@ -485,6 +486,7 @@ void GpuWindowPresenter::run() {
             // otherwise count its wait, and hold the pictures after it longer, and they would keep waiting.
             if(copied)copied->wait();
             if(prepared)state_->wsi->wait_prepared(); // And DXGI's copy: the picture is ready when both are done.
+            tell(scene_picture_ready);
             const auto done=std::chrono::steady_clock::now();
             const double gpu_ms=std::chrono::duration<double,std::milli>(done-started).count();
             if(!request.free_run)drop_log.picture(gpu_ms); // host/drop_log.h
@@ -529,6 +531,7 @@ void GpuWindowPresenter::run() {
             }
             last_present_=present_at==at?flipped:at;
             if(!(prepared?state_->wsi->flip():state_->wsi->end_frame()))throw std::runtime_error("GPU presenter: presenting failed");
+            tell(scene_picture_shown);
             logPresent(request.queued_us,done,request.kind,flipped,present_at,request.due,started);
             if(request.kind!='R') {std::lock_guard counted(presents_lock_);++presents_.count;presents_.last=flipped;}
             dump_->presented(*device_,request.kind,flipped);

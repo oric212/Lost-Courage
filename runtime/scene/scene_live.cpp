@@ -95,6 +95,38 @@ struct Live::State {
         image=makeImage(original.device(),info);
     }
     unsigned drawing_width=0,drawing_height=0;
+    std::deque<Clock::time_point> flips; // When the pictures handed over are to be shown, those still to come.
+    std::array<Clock::duration,8> copying{};std::size_t copies_seen=0; // How long the last pictures took from drawn to ready.
+    std::array<Clock::duration,8> beginning{};std::size_t begins_seen=0; // How long after its field the last steps' drawing could begin.
+    // Drawing keeps the card from everything else until it is done: a picture's copy to the window and its change on the screen
+    // waited for the drawing of the next one, begun right behind it, and came 2 to 5 ms late, a few times a second (the user's
+    // display, 60 a second at 16x, 2026-12-30). So a drawing begins when the picture before is ready and, where it would not be
+    // done before one is shown, once that is. All of it from what this card and these pictures take, at any rate and size: by
+    // `latest` it begins in any case, so that it is done, with a quarter to spare, before its own time, and before the next
+    // step's drawing usually begins. Returns how long it waited. BT2_DRAW_APART=0: no wait, as before (for comparisons).
+    Clock::duration keepApart(Clock::time_point due,Clock::time_point field_start,Clock::duration length,bool first) {
+        const auto called=Clock::now();
+        if(first)beginning[begins_seen++%beginning.size()]=called-field_start;
+        static const bool on=[]{const char* v=std::getenv("BT2_DRAW_APART");return !v || *v!='0';}();
+        if(!on || !costs_seen || !begins_seen)return {};
+        double cost=0;for(std::size_t k=1;k<=std::min<std::size_t>(costs_seen,6);++k)cost=std::max(cost,costs[(costs_seen-k)%costs.size()]);
+        const auto takes=std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(cost))+*std::max_element(copying.begin(),copying.end());
+        const auto next_step=field_start+length+*std::min_element(beginning.begin(),beginning.begin()+std::min(begins_seen,beginning.size()));
+        const auto latest=std::min(due-takes*5/4,next_step-takes);
+        const auto until=[&](const std::atomic<Clock::rep>& reached,Clock::rep moment) {
+            while(!stop && reached<moment && Clock::now()<latest){if(pause)pause.wait(std::chrono::microseconds(100));else std::this_thread::sleep_for(std::chrono::microseconds(100));}
+        };
+        const auto forget_shown=[&] {while(!flips.empty() && scene_picture_shown>=flips.front().time_since_epoch().count())flips.pop_front();};
+        forget_shown();
+        const auto drawn_at=Clock::now();const bool alone=flips.size()<2; // With another still to be shown the presenter copies after that one.
+        until(scene_picture_ready,last_handed);
+        if(alone && scene_picture_ready>=last_handed)copying[copies_seen++%copying.size()]=Clock::now()-drawn_at;
+        // Several may still have to be shown: before each of them, or after it.
+        while(!flips.empty() && !stop && Clock::now()<latest && Clock::now()+takes>=flips.front()) {
+            until(scene_picture_shown,flips.front().time_since_epoch().count());flips.pop_front();
+        }
+        return Clock::now()-called;
+    }
     Clock::rep last_handed=0;PreciseTimer pause; // For the wait for the presenter's copy: the time of the last picture handed to it.
     Vulkan::ImageHandle newest; // The last one drawn; under `lock`. None of the others is drawn into again before seven more.
     std::uint64_t steps=0,unusable=0,cuts=0,unpaired=0,forgotten=0,drawn=0,late=0,dropped=0;std::map<std::string,std::pair<std::uint64_t,std::uint64_t>> unknown,missing; // Steps, and the first of them.
@@ -345,6 +377,7 @@ struct Live::State {
                 if(!last && waiting.size()>=most_waiting) {++dropped;continue;}
                 while(waiting.size()>=most_waiting) {waiting.front()->wait_timeout(200'000'000);waiting.pop_front();}
             }
+            const auto kept_apart=p.shown && at_once?keepApart(at+from_begun(),p.field_start,length,!k):Clock::duration::zero();
             // The copy to the window of the picture before goes first (the presenter sends it when the one before that is shown): behind
             // this drawing it would wait for it, and one late picture made all after it later. A moment only: the presenter may rest.
             if(p.shown)for(const auto until=Clock::now()+std::chrono::milliseconds(3);pause && scene_picture_copied<last_handed && Clock::now()<until;)pause.wait(std::chrono::microseconds(100));
@@ -389,9 +422,9 @@ struct Live::State {
                 if(Clock::now()>at+period/2)++late;
                 marks.back().handed=Clock::now()-from;
                 // Not a fight's first half second: it brings the models and textures, and counted, it held the pictures back for 4 s.
-                if(!k && in_a_row>15)marks.back().since_field=Clock::now()-p.field_start;
+                if(!k && in_a_row>15)marks.back().since_field=Clock::now()-p.field_start-kept_apart; // The wait is not the card's need: counted, it would move the moment, and that the wait.
                 const auto shown_at=at+from_begun();
-                if(original.presentAt(image,shown_at,'S'))last_handed=shown_at.time_since_epoch().count();
+                if(original.presentAt(image,shown_at,'S')) {last_handed=shown_at.time_since_epoch().count();flips.push_back(shown_at);}
                 if(!k && p.between)first_shown.add(ms(shown_at-p.field_start));
                 if(last && own_shown && *own_shown)(*own_shown)(p.field_start,shown_at);
             }

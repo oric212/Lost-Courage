@@ -26,6 +26,8 @@ inline std::atomic<std::chrono::steady_clock::duration::rep> in_between_late{0};
 // The time (ticks too) of the new renderer's last picture whose copy to the window the presenter has given to the card or left
 // out: scene_live.cpp sends no newer drawing before it.
 inline std::atomic<std::chrono::steady_clock::duration::rep> scene_picture_copied{0};
+// The same once the card has made that copy (the picture only waits for its time), and once it is on its way to the screen.
+inline std::atomic<std::chrono::steady_clock::duration::rep> scene_picture_ready{0},scene_picture_shown{0};
 
 class UsualMoment {
 public:

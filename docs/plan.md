@@ -256,9 +256,23 @@ At the user's settings the game's thread waits for the graphics about half of th
 
 **Voices** begin 27 ms after the game asks for them, not 111 to 127 (`EeRuntime::startStreams`; `BT2_STREAMS_AT_ONCE=0` turns it off; not online). CRI's library opened, read and started each file in steps of one field; it now takes them at once. The fight and its other sounds are unchanged.
 
-**Evenness.** A picture comes late when a scene suddenly gets heavier: up to 65% more drawing data, 4 to 6 ms more processor work. Two rules keep that from showing twice (`follow` in `usual_moment.h`, `evenAfterLate` in `gpu_window_presenter.cpp`; `BT2_EVEN_AFTER_LATE=0` turns both off):
-
 **The fullscreen window.** Windows either hands a game's pictures straight to the display or mixes them into the desktop first; mixed, up to a quarter of the finished pictures were never shown at 60 on the user's 144 Hz display, which the program's own counters cannot see (PresentMon can). The program's window was mixed in most runs, the same fight in a plain window made for the pictures alone was not. So fullscreen has such a window (`picture_window.h`), for both renderers, and its swapchain says that it is opaque, as mpv's fix for the same problem does. Checked outside the screen: both renderers, windowed, switching during a fight, closing. While in front the window keeps itself above every other one, also above those that are always on top, and it is in front and on top before its first picture (`raise`, `takeFront`): seen on the user's display for both renderers and after switching away and back, 2026-12-30. With a launcher's transparent, always-on-top overlay open (Nexon), Windows still mixed every picture in, although the game lay above it. With the launcher closed, and the PC restarted in between, the same three runs went straight to the display with no picture lost, Wallpaper Engine and HDR on; only the first four pictures of a run and the time spent in another window were mixed. **Open:** whether the overlay or the restart made that difference.
+
+**Drawing apart from showing** (`keepApart` in `scene_live.cpp`). A drawing keeps the card from a picture's copy to the window and from its change on the screen until it is done. Pictures handed over in time came 2 to 5 ms late on the user's display, because the next one was drawn right behind them. So a drawing begins once the picture before is ready, and after the moment one is shown where it would run across it. It goes by what the running game measures (drawing, copy, when the steps' drawing begins), not by set times. Pictures due while the card was drawing, the same scenes without and with it, outside the screen:
+
+| Scene | Rate, size | Without | With |
+| --- | --- | --- | --- |
+| Fight 7,23,4 | 60, 16x | 3.9% | 0 |
+| Fight 60,3,9 | 60, 32x | 11.0% | 0 |
+| Story 0:16 | 60, 16x | 38.7% | 0 |
+| Fight 7,23,4 | 90, 16x | 23.6% | 0 |
+| Fight 31,2,1 | 90, 32x | 40.7% | 2.4% |
+| Story 1:3 | 90, 32x | 32.9% | 0 |
+| Fight 44,12,6 | 120, 16x | 30.1% | 9.1% |
+
+Only the new renderer needs it: the original one's 60 pictures a second were handed over within 0.3 ms of even. **Open:** how even they are on the user's display with it; a single picture up to 2.8 ms late is still seen now and then.
+
+**Evenness.** A picture comes late when a scene suddenly gets heavier: up to 65% more drawing data, 4 to 6 ms more processor work. Two rules keep that from showing twice (`follow` in `usual_moment.h`, `evenAfterLate` in `gpu_window_presenter.cpp`; `BT2_EVEN_AFTER_LATE=0` turns both off):
 
 - the moment rises at once by what a picture was late, 1.5 ms at most;
 - the pictures after a late one come at most 1 ms early each.
