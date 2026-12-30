@@ -32,12 +32,14 @@
 /*
  * Square in place of turning the sticks, which still works as well. BeamStruggle_Update asks in each picture only who
  * pushes more. So each press of Square adds to a push that fades slowly: the faster the presses, the higher it stays.
- * The computer pushes 0.2 (level 0), 0.8 (3), 1.2 (5) or 1.5 (7); with its other help it is even at about 6 presses
- * each second (3), 9 (5) or 13 (7).
+ * The computer pushes 0.2 (level 0), 0.8 (3), 1.2 (5) or 1.5 (7), as in the original. A press adds less than would make it
+ * easy, and more once they come fast, or only a machine could beat level 7.
  */
 #define MASH(fighter) ((fighter)->unkA30[1][1])
 #define MASH_ACTION 27 /* Square, whatever the player's buttons are */
 #define MASH_PUSH 0.6f
+#define MASH_PUSH_FAST 1.0f
+#define MASH_FAST 0.9f /* from this push on */
 #define MASH_FADE 0.88f
 /*
  * In a clash a press counts as so many moves of the stick, two of them in a picture at most: 99 is meant to be really
@@ -526,7 +528,7 @@ void FighterBeamStruggle_Update(Fighter *fighter) {
 #ifdef BT2_PC
     MASH(fighter) *= MASH_FADE;
     if (Struggle_IsMashed(fighter)) {
-        MASH(fighter) += MASH_PUSH;
+        MASH(fighter) += MASH(fighter) < MASH_FAST ? MASH_PUSH : MASH_PUSH_FAST;
     }
     if (PUSH(fighter) < MASH(fighter)) {
         PUSH(fighter) = MASH(fighter);
