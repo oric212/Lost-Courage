@@ -4,8 +4,6 @@ The first release of Lost Courage: *Dragon Ball Z: Budokai Tenkaichi 2* (PS2, US
 
 **You need your own copy of the game.** Nothing from the disc is included. Put your USA disc image (`.iso`) in the `data` folder.
 
-Why 0.1: every mode runs and was compared with the original game, mostly by the computer playing it. It now needs people to play it. For the port that has been played the most, take [BT2-Recomp](https://github.com/oric212/BT2-Recomp).
-
 ## What's in it
 
 ### The whole game
