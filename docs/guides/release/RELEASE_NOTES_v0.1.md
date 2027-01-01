@@ -52,21 +52,6 @@ Copy its `saves` folder and `user\settings` into the new folder before you start
 
 Windows may warn about an unknown publisher at the first start, as the program is not signed: choose **More info**, then **Run anyway**.
 
-## System requirements
-
-|  | Windows | Linux |
-| --- | --- | --- |
-| **System** | Windows 10 version 1903 or newer, or Windows 11, 64-bit | 64-bit with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch |
-| **Processor** | 64-bit Intel or AMD | 64-bit Intel or AMD with SSE4.2 |
-| **Graphics** | Vulkan 1.3 driver: GeForce GTX 900 series, Radeon RX 400 series, Intel Arc or Iris Xe, or newer | The same, with Mesa (AMD, Intel) or NVIDIA's own driver |
-| **Memory** | 1.4 GB free | The same |
-| **Video memory** | 2 GB for 1080p, 3 GB for 4K, more with a texture pack | The same |
-| **Storage** | 3.1 GB with your disc image, more with a texture pack | The same |
-| **Game** | Your own disc image (`.iso`) of the USA version, SLUS-21441 | The same |
-
-The graphics cards named are the oldest whose drivers offer what the game needs. They have not been tried: for 4K or 120 pictures a
-second take a fast recent card, and lower the resolution first, then the frame rate, if fights are not smooth on yours.
-
 ## Known problems
 
 - Story mode: every part starts and runs, but it has not been played all the way through by hand yet.
