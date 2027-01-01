@@ -26,7 +26,7 @@ def run(fighter):
         "BT2_DEBUG_ATTACK": "all", "BT2_CAMERA_LOG": "1", "BT2_FRAME_LIMIT": "6200"}
     with open(log, "w") as f:
         try:
-            code = subprocess.run([str(ROOT / "build/Release/LostCourage.exe"), str(report), str(Folders(ROOT, ROOT.parent / "BT2-Recomp").disc())],
+            code = subprocess.run([str(ROOT / "build/Release/LostCourage.exe"), str(report), str(Folders(ROOT).disc())],
                                   cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT, timeout=120).returncode
         except subprocess.TimeoutExpired:
             code = "too slow"

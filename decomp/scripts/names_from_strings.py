@@ -3,7 +3,7 @@
 
 Usage: python scripts/names_from_strings.py [function map .csv] > config/symbols/lib_strings.txt
 
-The map is a CSV with a Start column (BT2-Recomp's work/bt2-generation/candidates.csv by default).
+The map is a CSV with a Start column (BT2-Recomp's, in ../recompiled/, by default).
 A name is taken only when the evidence is one to one: the function refers to the start of the string, all
 such strings in the function agree on one name, and no other function claims it. Rejected cases are listed
 on stderr.
@@ -82,7 +82,7 @@ def string_refs(image, starts):
 def main():
     sys.stdout.reconfigure(newline="\n")
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else \
-        ROOT.parent.parent / "BT2-Recomp" / "work" / "bt2-generation" / "candidates.csv"
+        ROOT.parent / "recompiled" / "work" / "bt2-generation" / "candidates.csv"
     image = (ROOT / "disc" / "SLUS_214.41.rom").read_bytes()
     claims, evidence = collections.defaultdict(set), {}
     for func, texts in string_refs(image, function_starts(path)).items():

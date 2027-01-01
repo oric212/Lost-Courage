@@ -1,4 +1,4 @@
-"""The changes this project makes to paraLLEl-GS, kept as cmake/parallel-gs.patch. The build works on a copy of BT2-Recomp's
+"""The changes this project makes to paraLLEl-GS, kept as cmake/parallel-gs.patch. The build works on a copy of recompiled/'s
 paraLLEl-GS in build/renderer (CMakeLists.txt makes it and applies the patch). After an edit there:
     python tools/build/renderer_patch.py    compiles the copy's shaders and writes the patch
 Needs glslc (the Vulkan SDK) and git."""
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 COPY = ROOT / "build/renderer"
-ORIGINAL = Path(os.environ.get("BT2_RECOMP", ROOT.parent / "BT2-Recomp")) / "work/dependencies/parallel-gs-cc6184af7e0c"
+ORIGINAL = ROOT / "recompiled/work/dependencies/parallel-gs-cc6184af7e0c"
 PATCH = ROOT / "cmake/parallel-gs.patch"
 # Header, its array, the shader, its stage and definitions.
 SHADERS = [("ubershader_replacement.hpp", "ubershader_replacement_spirv", "ubershader.comp", "comp", []),

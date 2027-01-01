@@ -1,5 +1,6 @@
 # Built or generated; the game itself is never committed.
 /build/
+/recompiled/
 /data/
 /saves/
 /disc/

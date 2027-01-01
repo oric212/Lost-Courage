@@ -2,7 +2,7 @@
 
 ## Taken from BT2-Recomp
 
-`assets/banner.png` (there `BT2 Recomp Banner.png`), `runtime/`, `tools/build/`, `tools/check/compare_state_hash.py` (there in `tools/ps2recomp/`) and the list in `cmake/start_functions.cmake` (there in `CMakeLists.txt`): from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken.
+`assets/banner.png` (there `BT2 Recomp Banner.png`), `runtime/`, `tools/build/`, `tools/check/compare_state_hash.py` and `tools/check/story_scenes.py` (there in `tools/ps2recomp/`) and the list in `cmake/start_functions.cmake` (there in `CMakeLists.txt`): from [BT2-Recomp](https://github.com/oric212/BT2-Recomp) at commit `202f276` (December 2026), by oric212, under the GPL-3.0. Only the files this program needs were taken.
 
 Changed here since (December 2026):
 
@@ -18,14 +18,14 @@ Changed here since (December 2026):
 | `runtime/services/` | `cri_audio.h`, `native_pad_state.h`, `pad_service.cpp` |
 | `runtime/vu/` | `vif1_blend.*`, `vu1.cpp` |
 | `tools/build/` | `make_icons.py`, `msvc.py` |
-| `tools/check/` | `compare_state_hash.py` |
+| `tools/check/` | `compare_state_hash.py`, `story_scenes.py` |
 
 ## Written for this project
 
 - `decomp/`: the game's code in C, written from the PS2's disassembly. Working method, compiler findings and names from [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp); none of its C code is used
 - `runtime/native/`, `runtime/linux/`, `runtime/scene/`, and in `runtime/host/`: `lost_courage.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `packaged_start.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
 - In `runtime/gs/gpu/native/`: `bloom.cpp`, `look.cpp`, `sample_grid.h` and `shaders/`: `bloom*`, `look*`, `sample_grid.glsl`
-- `tools/build/native_shaders.py`, `tools/build/package.py` (after BT2-Recomp's, as the guides in `docs/guides/release/`), `tools/build/renderer_patch.py`
+- `tools/build/native_shaders.py`, `tools/build/package.py` (after BT2-Recomp's, as the guides in `docs/guides/release/`), `tools/build/renderer_patch.py`, `tools/build/take_recompiled.py`
 - `game/`, `CMakeLists.txt`
 - `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/sweep.py`, `tools/check/player_folders_test.py`
 - `assets/icons/lost-courage.ico`, drawn by `tools/build/make_icons.py`

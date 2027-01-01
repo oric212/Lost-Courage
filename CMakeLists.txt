@@ -19,17 +19,16 @@ else()
     set(CMAKE_CXX_FLAGS_RELEASE "-O2 -g1") # Names and lines for the crash reports' offsets.
 endif()
 
-# A checkout of BT2-Recomp in which the game's code was recompiled and the open-source parts were fetched
-# (its docs/guides/BUILDING.md, steps 3 to 5). Only generated code and dependencies are read from it.
-set(BT2_RECOMP "${CMAKE_CURRENT_SOURCE_DIR}/../BT2-Recomp" CACHE PATH "BT2-Recomp checkout with generated code")
-set(BT2_GENERATED "${BT2_RECOMP}/game/generated")
+# The recompiled game and the open-source parts, copied once out of a built BT2-Recomp (tools/build/take_recompiled.py).
+set(BT2_RECOMPILED "${CMAKE_CURRENT_SOURCE_DIR}/recompiled" CACHE PATH "The recompiled game's code and the open-source parts")
+set(BT2_GENERATED "${BT2_RECOMPILED}/game/generated")
 set(BT2_GENERATED_DIR "${BT2_GENERATED}/bt2")            # The name the generated lists use.
-set(BT2_LISTS "${BT2_RECOMP}/work/bt2-generation")
-set(BT2_XXHASH_DIR "${BT2_RECOMP}/work/dependencies/xxhash-e626a72bc232")
-set(BT2_PARALLEL_GS_DIR "${BT2_RECOMP}/work/dependencies/parallel-gs-cc6184af7e0c")
+set(BT2_LISTS "${BT2_RECOMPILED}/work/bt2-generation")
+set(BT2_XXHASH_DIR "${BT2_RECOMPILED}/work/dependencies/xxhash-e626a72bc232")
+set(BT2_PARALLEL_GS_DIR "${BT2_RECOMPILED}/work/dependencies/parallel-gs-cc6184af7e0c")
 foreach(needed "${BT2_GENERATED_DIR}" "${BT2_LISTS}/extra-startup.cmake" "${BT2_LISTS}/overlays.cmake" "${BT2_XXHASH_DIR}/xxhash.h" "${BT2_PARALLEL_GS_DIR}/gs/gs_interface.hpp")
     if(NOT EXISTS "${needed}")
-        message(FATAL_ERROR "Missing: ${needed}. Prepare BT2-Recomp first, or set BT2_RECOMP.")
+        message(FATAL_ERROR "Missing: ${needed}. Run tools/build/take_recompiled.py first (docs/guides/BUILDING.md).")
     endif()
 endforeach()
 
@@ -132,7 +131,7 @@ endif()
 
 # The picture: paraLLEl-GS on the graphics card.
 set(PARALLEL_GS_STANDALONE ON CACHE BOOL "" FORCE)
-# Built from a copy of BT2-Recomp's, with this project's own changes (tools/build/renderer_patch.py): 32 samples a pixel.
+# Built from a copy of the one in recompiled/, with this project's own changes (tools/build/renderer_patch.py): 32 samples a pixel.
 set(BT2_RENDERER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/renderer")
 set(BT2_RENDERER_PATCH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/parallel-gs.patch")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BT2_RENDERER_PATCH}")

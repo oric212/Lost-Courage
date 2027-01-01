@@ -30,7 +30,7 @@ from player_folders import Folders
 
 ROOT = sweep.ROOT
 OUT = ROOT / "build/scenesweep"
-DISC = Folders(ROOT, ROOT.parent / "BT2-Recomp").disc()
+DISC = Folders(ROOT).disc()
 PROGRAM = OUT / "program" / ("LostCourage.exe" if os.name == "nt" else "lost-courage")  # A copy: the build can go on beside the sweep.
 LOOKS = "BT2_ENERGY_LIGHT", "BT2_CONTACT_SHADOWS", "BT2_RICH_COLOURS", "BT2_BACKGROUND_BLUR"
 

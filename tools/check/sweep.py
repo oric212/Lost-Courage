@@ -11,7 +11,7 @@ Nothing is drawn and nobody plays: the computer has both sides. A scene is equal
 same fights, results and rewards, and their memory differs in no more than the usual leftovers. The rows go to
 build/sweep/<name>.tsv, finished scenes are not run again without --again. The story's parts come from the disc:
 
-    python ../BT2-Recomp/tools/ps2recomp/story_scenes.py --disc <iso> --executable decomp/disc/SLUS_214.41 --output build/sweep/scenes.json
+    python tools/check/story_scenes.py --disc <iso>
 """
 import argparse
 import concurrent.futures

@@ -17,7 +17,7 @@ python scripts/dev.py python3 configure.py
 python scripts/dev.py ninja
 ```
 
-Without a folder, `extract.py` looks in `../../BT2-Recomp/rom/`, seen from `decomp/` in Lost Courage. `setup_tools.py` without `--go` only lists its downloads.
+Without a folder, `extract.py` checks the files already in `disc/`. `setup_tools.py` without `--go` only lists its downloads.
 
 ## Layout
 

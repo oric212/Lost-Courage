@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RECOMP = ROOT.parent / "BT2-Recomp"
+RECOMPILED = ROOT / "recompiled"
 GUIDES = ROOT / "docs/guides/release"
 CRT = ("msvcp140.dll", "msvcp140_atomic_wait.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 GAME = ("game.bin", "data.bin", "game.txt")  # What runtime/native/game_block.cpp loads.
@@ -45,8 +45,8 @@ def guide(name, system, version):
 
 
 def notices(linux):
-    work = RECOMP / "work/dependencies"
-    lock = json.loads((RECOMP / "config/parallel_gs.lock.json").read_text(encoding="utf-8"))["parallel-gs"]
+    work = RECOMPILED / "work/dependencies"
+    lock = json.loads((RECOMPILED / "config/parallel_gs.lock.json").read_text(encoding="utf-8"))["parallel-gs"]
     gs, xx = next(work.glob("parallel-gs-*")), next(work.glob("xxhash-*"))
     parts = [("paraLLEl-GS", f"{lock['repository']} at {lock['revision']}, changed (see SOURCE.txt). LGPL-3.0.", gs / "COPYING.LGPLv3"),
              ("Granite (part of paraLLEl-GS)", "MIT.", gs / "Granite/LICENSE"),

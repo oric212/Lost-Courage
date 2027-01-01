@@ -9,14 +9,21 @@
 
 - a graphics card with Vulkan
 - Python 3.12 or newer, and Docker (the image is named in `game/build.py`; any with GCC and Python 3 does)
-- next to this folder: `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
+- once: a [built BT2-Recomp](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md), for the recompiled code
 
 | | Windows 10 or 11 (64-bit) | Linux (64-bit x86) |
 | :-- | :-- | :-- |
 | Compiler | Visual Studio 2022 with the C++ tools | GCC 11 or newer, CMake, Ninja, pkg-config |
 | Libraries | none | SDL 3.4 or newer, with its development files |
 
-On Linux, `BT2-Recomp` can be a copy of the folder built on Windows: only `game/generated` and `work` are read.
+Copy what the build needs of it into `recompiled/` (git ignores it):
+
+```
+python tools/build/take_recompiled.py <BT2-Recomp's folder>
+```
+
+After that BT2-Recomp is not read again and can be deleted. Keep `recompiled/`: only BT2-Recomp can make it again. On Linux it can be
+a copy of the folder made on Windows.
 
 ## Build
 

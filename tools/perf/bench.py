@@ -2,7 +2,8 @@
 """Replays BT2-Recomp's recorded session (its docs/guides/RECIPES.md, "The benchmark") without a window, as fast as it
 goes, and prints the time: python tools/perf/bench.py c|recompiled|recomp [pictures] [light|window]
 
-c: this program; recompiled: this program without the C; recomp: BT2-Recomp's own. The first fight ends at picture 5300,
+c: this program; recompiled: this program without the C; recomp: BT2-Recomp's own, whose
+built folder the variable BT2_RECOMP names. The first fight ends at picture 5300,
 the third at 11000, the seventh at 24098. light: plain graphics, so
 the game's code counts for more; window: at real speed on the second screen, silent, with the dropped frames.
 Run one at a time. The logs go to build/bench/<name>/.
@@ -21,9 +22,10 @@ from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RECOMP = ROOT.parent / "BT2-Recomp"
-RELEASE = RECOMP / "build/probe/Release"
-SESSION = RECOMP / "work/perf/bench60-20261215-115121"
+sys.path.insert(0, str(ROOT / "tools"))
+from player_folders import Folders
+RELEASE = ROOT / "recompiled/build/probe/Release"  # The session's memory card and button pictures (take_recompiled.py).
+SESSION = ROOT / "recompiled/work/perf/bench60-20261215-115121"
 
 # Files take their fields again; and so does the archives' unpacker (recompiled in the place of the C: decomp's file.c).
 REPLAY = {"BT2_FILES_AT_ONCE": "0", "BT2_GAME_OFF": "func_002B24C8"}
@@ -31,13 +33,16 @@ EARLIER = 9  # Fields: the C loads a save without reading its icon files (decomp
 FIGHT_PICTURES = {5300: 3384, 24098: 18000}  # Of the game's own; BT2-Recomp and this program draw the same number.
 
 which, pictures, how = (sys.argv[1:] + ["5300", ""][len(sys.argv) - 2:])[:3]
+if which == "recomp" and "BT2_RECOMP" not in os.environ:
+    sys.exit("Set BT2_RECOMP to the folder of a built BT2-Recomp")
+RECOMP = Path(os.environ.get("BT2_RECOMP", ROOT))
 out = ROOT / "build/bench" / which
 shutil.rmtree(out, ignore_errors=True)
 out.mkdir(parents=True)
 shutil.copytree(RELEASE / "saves/Card 2", out / "card")
 env = {k: v for k, v in os.environ.items() if not k.startswith("BT2_")}
 env.update(
-    BT2_GPU_GS="on", BT2_HD_TEXTURES=str(RELEASE / "data/textures/SLUS-21441-texture pack 2"), BT2_HD_BUTTONS="xbox",
+    BT2_GPU_GS="on", BT2_HD_TEXTURES=str(ROOT / "data/textures/SLUS-21441-texture pack 2"), BT2_HD_BUTTONS="xbox",
     BT2_SUPER_SAMPLING="16", BT2_WIDESCREEN="1", BT2_SIXTY_FPS="1", BT2_BACKGROUND_BLUR="1", BT2_EDGE_FILTER="1",
     BT2_FAST_LOADING="1", BT2_QUICK_START="1", BT2_LOW_INPUT_LAG="1", BT2_STRUGGLE_BUTTONS="1",
     BT2_TEXTURE_OVERRIDES=str(RELEASE / "assets/struggle-buttons/xbox"), BT2_CARD_FOLDER=str(out / "card"),
@@ -67,8 +72,8 @@ if which == "recompiled":
 elif which != "recomp":
     steps = (step.split(":", 1) for step in env["BT2_PAD_SCRIPT"].split(","))
     env["BT2_PAD_SCRIPT"] = ",".join(f"{int(field) - EARLIER}:{buttons}" for field, buttons in steps)
-program = RELEASE / "bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/LostCourage.exe"
-disc = next((RECOMP / "rom").glob("*.iso"))
+program = RECOMP / "build/probe/Release/bt2-entry-probe.exe" if which == "recomp" else ROOT / "build/Release/LostCourage.exe"
+disc = Folders(ROOT).disc()
 start = time.perf_counter()
 with open(out / "run.log", "w") as log:
     process = subprocess.Popen([str(program), str(out / "stop.json"), str(disc)], env=env, stdout=log, stderr=subprocess.STDOUT,

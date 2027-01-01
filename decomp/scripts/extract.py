@@ -3,7 +3,7 @@
 
 Usage: python scripts/extract.py [folder holding SLUS_214.41 and BIN/DBZP.BIN]
 
-Without a folder it looks in BT2-Recomp/rom/, beside the repository. Nothing under disc/ is ever committed.
+Without a folder it checks the ones already in disc/ and writes the image again. Nothing under disc/ is ever committed.
 Writes disc/SLUS_214.41.rom: the loaded bytes from 0x100000 on, so that file offset = address - 0x100000.
 """
 
@@ -39,7 +39,7 @@ def load_image(elf):
 
 
 def main():
-    places = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT.parent.parent / "BT2-Recomp" / "rom"]
+    places = [Path(sys.argv[1])] if len(sys.argv) > 1 else [DISC]
     source = next((p for p in places if (p / "SLUS_214.41").is_file()), None)
     if source is None:
         sys.exit("SLUS_214.41 not found in: " + ", ".join(map(str, places)))
