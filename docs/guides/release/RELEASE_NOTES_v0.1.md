@@ -50,8 +50,6 @@ Copy its `saves` folder and `user\settings` into the new folder before you start
 
 `README.txt` has more details, `SAVES.txt` is about saves, and `ONLINE-SETUP.txt` explains online battles.
 
-Windows may warn about an unknown publisher at the first start, as the program is not signed: choose **More info**, then **Run anyway**.
-
 ## Known problems
 
 - Story mode: every part starts and runs, but it has not been played all the way through by hand yet.
