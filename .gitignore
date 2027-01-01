@@ -4,5 +4,6 @@
 /saves/
 /disc/
 /user/
+/dist/
 __pycache__/
 *.iso

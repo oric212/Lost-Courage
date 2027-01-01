@@ -53,9 +53,11 @@ private:
         Form form=Form::Same;std::uint8_t a=0,b=0; // Register: which. Corner: its place, whether with fog. Shape: Draw::Kind, whether a flat line. Unpack: to, count.
         std::uint32_t prim=0;std::uint64_t value=0;  // value: or the byte of the list it stands at. prim, Constants: how many.
     };
-    void older(Older o,Source from={});
+    void older(Older o,Source from);
+    void older(Older o) {older(o,Source{});} // Not a default argument: GCC does not take one of a class inside this one.
     void apply(const Older& o,std::ptrdiff_t past);
-    void reg(unsigned r,std::uint64_t value,Source from={});
+    void reg(unsigned r,std::uint64_t value,Source from);
+    void reg(unsigned r,std::uint64_t value) {reg(r,value,Source{});}
     void packet(const std::uint8_t* data,std::size_t quads);
     void vertex(unsigned r,std::uint64_t value,Source from);
     void program(std::uint32_t at,const std::uint32_t* words,unsigned instructions);

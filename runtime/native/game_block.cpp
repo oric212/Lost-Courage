@@ -392,7 +392,10 @@ void enter(std::uint8_t* rdram, R5900Context* context, PS2Runtime* base) {
 
 std::filesystem::path gameBlockFolder() {
     const char* const folder = std::getenv("BT2_GAME");
-    return folder ? std::filesystem::path(folder) : std::filesystem::path(programPath()).parent_path().parent_path() / "game";
+    if (folder) return folder;
+    const auto beside = std::filesystem::path(programPath()).parent_path(); // A release has it beside the program, a build one folder up.
+    std::error_code error;
+    return std::filesystem::is_regular_file(beside / "game" / "game.txt", error) ? beside / "game" : beside.parent_path() / "game";
 }
 
 std::uint64_t gameBlockHash(const std::filesystem::path& folder) {

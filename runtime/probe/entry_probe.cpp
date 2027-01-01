@@ -31,6 +31,7 @@
 #include "host/upnp_port.h"
 #include "host/loading_skip.h"
 #include "host/player_session.h"
+#include "host/packaged_start.h"
 #include "host/power_throttling.h"
 #include "host/sample_profiler.h"
 #include "host/thread_priority.h"
@@ -169,7 +170,9 @@ static void inBetweenOutcome(DropLog::InBetween outcome) {
 int main(int argc, char** argv) {
 #ifdef _WIN32
     const bool terminal = double_click::useTerminal();
-    if (argc == 1) return double_click::play(terminal); // Without a disc image: started by hand.
+    if (argc == 1) return packaged_start::here() ? packaged_start::play(terminal) : double_click::play(terminal); // Without a disc image: started by hand.
+#else
+    if (argc == 1 && packaged_start::here()) return packaged_start::play(isatty(STDERR_FILENO));
 #endif
 #if defined(_WIN32) && defined(_DEBUG)
     // Automated runs: the debug library's assertions and heap reports go to the error output, not a dialog.
@@ -195,6 +198,7 @@ int main(int argc, char** argv) {
             });
     }
     stopPowerThrottling();
+    std::cerr << "Lost Courage " LOST_COURAGE_VERSION << std::endl;
     try {
         live_settings::atStart(); // A player's run: the switches from their settings file.
         prepareOnlineSession(); // BT2_NET: before anything reads the switches a session sets.

@@ -74,7 +74,7 @@ The new renderer reads the pack's smaller copies, and makes some for the game's 
 
 32x super-sampling: 8 x 4 samples a pixel, 4,096 columns. The renderer's changes are `cmake/parallel-gs.patch`, made by `tools/build/renderer_patch.py`; the places of the samples for our own passes are in `sample_grid.glsl`.
 
-**Too heavy for the user's settings.** Radeon RX 9070 XT, 60 fps, HD textures and everything on, the same fight of the computer against itself (Super Saiyan Goku and Chiaotzu):
+**Too heavy for the user's settings.** One fast card, 60 fps, HD textures and everything on, the same fight of the computer against itself (Super Saiyan Goku and Chiaotzu):
 
 | | 16x | 32x |
 | --- | --- | --- |

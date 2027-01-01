@@ -13,6 +13,7 @@ The game's own code runs from the decompiled C. The recompiled code started as t
 | 3. All files | they run, all of the game's own code from C (7,550 functions, 2026-12-27); compared over all 200 story parts, 73 towns, 65 fights and the ten menu screens. Next: playing by hand |
 | 4. What is left of the game's code | open |
 | 5. Extras | bloom, outline, glow and the pictures in between use what the C knows ([Speed](#speed)); widescreen, 60 fps, HD textures, struggle buttons and online battles work; the settings are in a menu in the game. There is no launcher |
+| Release | v0.1, 2027-01-01, for Windows and Linux ([notes](guides/release/RELEASE_NOTES_v0.1.md), [how to make one](guides/BUILDING.md#make-a-release)) |
 
 ## How it works
 
@@ -49,6 +50,7 @@ Not handled, and reported by the script: 64-bit floats, and floats converted to 
 
 ## Settings and extras
 
+- **A release starts by itself:** without Python and a checkout, `runtime/host/packaged_start.h` finds the disc, card and texture pack (when `game/` lies beside the program) and starts the program again with them, as `tools/run.py --play` does. `BT2_SILENT=1`: without sound, for tests.
 - **The menu** (`runtime/host/overlay.h`, `menu_host.h`) lies over the standing game. What a change needs is done before the next picture (`follow_settings` in `runtime/probe/entry_probe.cpp`).
 - **From the settings to the program:** `runtime/host/live_settings.cpp` turns them into the `BT2_...` switches. A switch set by hand at the start keeps its value.
 - **The Graphics tab has eight rows** (the user, 2026-12-27: too many options). "Resolution" is the new renderer's size: 1, 2, 4, 8 or 16 pixels for each of the game's, or the window's own, each shown exactly, with "32x" before it from 32 pixels for one of the game's on, as at 4K; "(now 90%)" after it while it draws smaller to keep up. "Frame rate" has 30, 60, 90, 120 and the screen's at every one of them. `original_renderer = 1` in the settings file: the original alone, for comparisons. "Edge smoothing" has Normal and High ([renderer.md](renderer.md)). "Enhanced lighting" switches blast lighting, soft shadows and vivid colours; "Anime shading" the two-tone shading, the edge light and the smooth effects. In the settings file each keeps a line of its own; set apart there, the row says "Partly".
@@ -358,8 +360,9 @@ Our own code. What each system does differently stands behind one interface, so 
 - Two copies online on one machine: 705 fields, 12 checks alike.
 - The settings menu's picture: the same layout as on Windows.
 - `bt2-linux-tests`, `bt2-host-tests` and `bt2-save-tests` pass. A crash at the end of every game with sound is gone.
+- The v0.1 package (2027-01-01, Mesa's software driver llvmpipe, a virtual screen): it starts by itself, and the logos, the settings menu and a fight are drawn by both renderers. llvmpipe's memory grows by 4.4 MB for each set of textures: Mesa 23's gives each the full 16,384 places, not the few asked for (`allocate_bindless_set`), up to 17 GB. The game's own stays under 1 GB.
 
-**Not seen:** a build with the last 17 functions from C and the fighters' new looks, any picture of either renderer (the container has no Vulkan driver), a window, sound from a speaker, a real controller, X11 and Wayland, a real router, the speed.
+**Not seen:** a real graphics card, sound from a speaker, a real controller, Wayland, a real router, the speed.
 
 ## How it is checked
 

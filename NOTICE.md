@@ -23,9 +23,9 @@ Changed here since (December 2026):
 ## Written for this project
 
 - `decomp/`: the game's code in C, written from the PS2's disassembly. Working method, compiler findings and names from [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp); none of its C code is used
-- `runtime/native/`, `runtime/linux/`, and in `runtime/host/`: `lost_courage.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
+- `runtime/native/`, `runtime/linux/`, `runtime/scene/`, and in `runtime/host/`: `lost_courage.rc`, `environment.h`, `live_settings.*`, `local_time.h`, `packaged_start.h`, `painter.h`, `picture_layout.h`, `save_files.*`, `save_screens.h`, `sockets.h`, `waiting.h`
 - In `runtime/gs/gpu/native/`: `bloom.cpp`, `look.cpp`, `sample_grid.h` and `shaders/`: `bloom*`, `look*`, `sample_grid.glsl`
-- `tools/build/native_shaders.py`, `tools/build/renderer_patch.py`
+- `tools/build/native_shaders.py`, `tools/build/package.py` (after BT2-Recomp's, as the guides in `docs/guides/release/`), `tools/build/renderer_patch.py`
 - `game/`, `CMakeLists.txt`
 - `tools/run.py`, `tools/player_folders.py`, `tools/perf/`, `tools/check/call_order.py`, `tools/check/compare_memory.py`, `tools/check/sweep.py`, `tools/check/player_folders_test.py`
 - `assets/icons/lost-courage.ico`, drawn by `tools/build/make_icons.py`
@@ -33,5 +33,5 @@ Changed here since (December 2026):
 ## Not in this repository, but part of the built program
 
 - [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) and [xxHash](https://github.com/Cyan4973/xxHash), fetched by BT2-Recomp's build. This project changes paraLLEl-GS (LGPL-3.0) with `cmake/parallel-gs.patch`: 32 samples a pixel, and the depth of flat triangles for every sample
-- On Linux: [SDL 3](https://github.com/libsdl-org/SDL), the system's
+- On Linux: [SDL 3](https://github.com/libsdl-org/SDL), the system's, or the one a release brings along
 - The game's own code, made from your copy of the game

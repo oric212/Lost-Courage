@@ -79,6 +79,8 @@ private:
     void* stream_=nullptr;unsigned channels_;
 };
 
+void tell(const char* title,const std::string& text); // A box with a message, where there is a desktop.
+
 bool copyText(const std::string& text);
 std::string clipboardText(); // UTF-8.
 

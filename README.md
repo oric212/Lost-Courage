@@ -5,15 +5,25 @@
 <h1 align="center">Lost Courage</h1>
 
 <p align="center">
-  <b>Dragon Ball Z: Budokai Tenkaichi 2</b>, the 2006 PlayStation 2 game, rebuilt from its own code in C to run on your PC.
+  <b>Dragon Ball Z: Budokai Tenkaichi 2</b>, the 2006 PlayStation 2 fighting game, rebuilt from its own code in C as a native PC game,
+  for Windows and Linux.
 </p>
 
 <p align="center">
+  <a href="https://github.com/oric212/Lost-Courage/releases/download/v0.1/Lost-Courage-v0.1.zip"><img src="https://img.shields.io/badge/Download-v0.1%20for%20Windows-2b7bd6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Lost Courage v0.1 for Windows" height="56"></a>
+  &nbsp;
+  <a href="https://github.com/oric212/Lost-Courage/releases/download/v0.1/Lost-Courage-v0.1-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-v0.1%20for%20Linux-e08a1e?style=for-the-badge&logo=linux&logoColor=white" alt="Download Lost Courage v0.1 for Linux" height="56"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/oric212/Lost-Courage/releases"><img src="https://img.shields.io/github/downloads/oric212/Lost-Courage/total?label=downloads&color=444" alt="Total downloads"></a>
+  <a href="https://github.com/oric212/Lost-Courage/releases"><img src="https://img.shields.io/github/v/release/oric212/Lost-Courage?label=version" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue" alt="Windows and Linux">
-  <img src="https://img.shields.io/badge/game%20code-C-2b7bd6" alt="Game code in C">
-  <img src="https://img.shields.io/badge/status-in%20development-e08a1e" alt="In development">
   <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0">
 </p>
+
+> **The download contains no game.** You need your own copy of *Dragon Ball Z: Budokai Tenkaichi 2* for the PS2,
+> **USA version (SLUS-21441)**, as an `.iso` disc image. Other versions do not work.
 
 <p align="center">
   <img src="docs/images/goku-ssj3.jpg" alt="Super Saiyan 3 Goku charges a Super Explosive Wave" width="49%">
@@ -21,147 +31,159 @@
   <img src="docs/images/great-ape.jpg" alt="Super Saiyan 3 Goku against the giant Great Ape Turles" width="49%">
   <img src="docs/images/omega-shenron.jpg" alt="Omega Shenron catches Gohan on his spikes" width="49%">
   <img src="docs/images/turles.jpg" alt="Turles prepares his Kill Driver" width="49%">
-  <img src="docs/images/cooler-piccolo.jpg" alt="Cooler and Piccolo fight on Namek" width="49%">
-  <br><sub>From real fights, with widescreen, HD textures and 16x super-sampling.</sub>
+  <img src="docs/images/cooler-piccolo.jpg" alt="Cooler and Piccolo fight on Namek" width="49%"><br>
+  <sub>From real fights, with widescreen, HD textures and 16x super-sampling.</sub>
 </p>
 
-> **No game included.** You need your own copy for the PS2, **USA version (SLUS-21441)**, as an `.iso` disc image.
->
-> **Still in development.** You have to build it yourself. For a finished version to download, get
-> [BT2-Recomp](https://github.com/oric212/BT2-Recomp).
+## The game, and what the port adds
 
-## What is it?
+This is the original game, not an emulator and not a remake. Its code was turned back into C, checked down to the last byte
+against the PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves work.
 
-The original game, not an emulator and not a remake. Its code was turned back into C, checked down to the last byte against the
-PS2 disc, and that C is what runs here. Every mode is there, and your PS2 saves work.
+On top of that, each of these is a setting you can turn on or leave off:
 
-## What's better than on the PS2
+| Setting | What it does |
+| --- | --- |
+| Resolution | A sharper picture, up to your screen's own, 4K included, in place of the PS2's 640 x 448. |
+| Frame rate | Fights and the story at 60, 90, 120 or your screen's own rate in place of 30. The game's speed and rules stay the same. |
+| HD textures | Uses a texture pack made for PCSX2 (not included). |
+| Widescreen | 16:9 fights, scenes and story map. The fight HUD keeps its shape. |
+| Enhanced lighting | Blasts light up what is near, soft shadows, vivid colours. |
+| Anime shading | Clean shadows and a thin light on the fighters, smoother beams. |
+| Edge smoothing, background blur | Softer edges on leaves, crowds and fine lines, and less blur in the distance. |
+| Struggle buttons | Win beam struggles by mashing a button instead of spinning the sticks. |
+| Quick start | Straight to the main menu with your save loaded. |
 
-- **Sharper:** up to 16 times the pixels, HD textures and real widescreen.
-- **Smoother:** fights, the story's map and its scenes at 60, 90, 120 or your screen's own frame rate in place of 30, at the same speed and with the same rules, at any resolution up to your screen's own.
-- **Better looking, if you like:** "Enhanced lighting" (blasts light up what is near, soft shadows, vivid colours) and "Anime shading" (clean shadows and a thin light on the fighters, smoother beams), both off at first.
-- **Quicker:** low input lag, short loading times, and a quick start straight to the main menu.
-- **Saves by itself:** no more questions. A small memory card flashes in the corner, and you play on.
-- **Kinder to your thumbs:** win beam struggles by mashing a button instead of spinning the sticks.
-- **Easier menus:** hold up or down to race through the story lists.
-- **Online:** fight a friend over the internet ([how](#playing-online)).
+Always on: low input lag, short loading times, saving without questions (a small memory card flashes in the corner), and story
+lists that you can race through by holding up or down.
 
-Press **Share + Options** at any time to change the settings. Changes apply at once, without leaving your fight; only quick start waits
-for the next launch.
+You can also fight a friend **online**, joined with a code.
 
 <p align="center">
   <img src="docs/images/menu.jpg" alt="The main menu, with the memory card icon in the corner" width="70%"><br>
   <sub>The memory card in the corner: the game has just saved.</sub>
 </p>
 
+### Lost Courage or BT2-Recomp?
+
+[BT2-Recomp](https://github.com/oric212/BT2-Recomp) is the older port of the same game, translated by a program instead of rebuilt in C.
+It has a launcher, a menu for online battles, and has been played much more. Lost Courage is newer: it adds 4K, 90 and 120 pictures a
+second, the two new looks and saving by itself.
+
+### New in v0.1
+
+The first release. What is in it: the [v0.1 release notes](https://github.com/oric212/Lost-Courage/releases/tag/v0.1).
+
+## Get started
+
+### Windows
+
+1. **Download** the Windows zip above and **unzip it** to a normal folder, such as Documents or Games (not "Program Files" or
+   OneDrive).
+2. **Put your `.iso`** in the `data` folder.
+3. **Open `LostCourage.exe`.**
+
+### Linux
+
+1. **Download** the Linux file above and **unpack it** in your home folder: `tar xf Lost-Courage-v0.1-linux-x64.tar.gz`
+2. **Put your `.iso`** in the `data` folder.
+3. **Start `./lost-courage`.**
+
+> **The Linux version is new.** So far it has been seen on Ubuntu 22.04 with a software graphics driver only, not on a real graphics card,
+> or with sound or controllers. Please [report](#when-something-goes-wrong) how it runs for you, good or bad.
+
+### Good to know
+
+Press **Share + Options** (Menu + View on an Xbox controller) or **Escape** at any time for the menu with every setting. Changes apply at
+once, without leaving your fight. The game starts out looking like the original: turn on what you like.
+
+- **HD textures:** put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
+  in its own folder inside `data/textures`, then turn on HD textures in the Graphics tab.
+- **Online:** one player hosts, the other joins with the host's code. It is started from a command line for now
+  (`ONLINE-SETUP.txt` in the download). Both need the same version and the same system: Windows and Linux can't play each other yet.
+- **Saves:** they are in the `saves` folder; copy it to back them up. **Game > Import save** in the menu reads PCSX2 memory cards
+  (`.ps2`), `.cbs` and `.psu` files, and **Export save** writes yours as a `.psu` file. The same saves work on Windows and Linux.
+- **Coming from BT2-Recomp?** Copy its `saves` folder and `user/settings` into the new folder before the first start.
+- **Updating:** unpack the new version into a new folder and copy your `saves` folder, `user/settings` and `data` into it.
+
+Never share your `data` folder: it holds your game.
+
+## System requirements
+
+|  | Windows | Linux |
+| --- | --- | --- |
+| **System** | Windows 10 version 1903 or newer, or Windows 11, 64-bit | 64-bit with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch |
+| **Processor** | 64-bit Intel or AMD | 64-bit Intel or AMD with SSE4.2 |
+| **Graphics** | Vulkan 1.3 driver: GeForce GTX 900 series, Radeon RX 400 series, Intel Arc or Iris Xe, or newer | The same, with Mesa (AMD, Intel) or NVIDIA's own driver |
+| **Memory** | 1.4 GB free | The same |
+| **Video memory** | 2 GB for 1080p, 3 GB for 4K, more with a texture pack | The same |
+| **Storage** | 3.1 GB with your disc image, more with a texture pack | The same |
+| **Game** | Your own disc image (`.iso`) of the USA version, SLUS-21441 | The same |
+
+The graphics cards named are the oldest whose drivers offer what the game needs. They have not been tried: for 4K or 120 pictures a
+second take a fast recent card, and lower the resolution first, then the frame rate, if fights are not smooth on yours.
+
 ## Controls
 
-Use a controller or the keyboard. Every button can be changed in the menu.
+A controller and the keyboard work at the same time. Xbox controllers, DualSense, DualShock 4 and most other gamepads
+are supported, and every button can be changed in the Controls tab.
 
 | PS2 | Xbox | Keyboard |
-| :-- | :-- | :-- |
+|---|---|---|
 | Cross / Circle / Square / Triangle | A / B / X / Y | Z / X / A / S |
 | L1 / R1 | LB / RB | Q / W |
 | L2 / R2 | LT / RT | E / R |
 | D-pad | D-pad | Arrow keys |
 | Start / Select | Menu / View | Enter / Backspace |
 | L3 / R3 | Stick clicks | C / V |
-| **Settings menu:** Share + Options | Menu + View | Escape |
-| **Fast forward** | | Tab, held |
 
-## Build and play
+- **Escape,** or Share + Options together: the in-game menu.
+- **Tab,** held: fast-forward.
 
-You need:
+## When something goes wrong
 
-- a graphics card with Vulkan
-- Python 3.12 or newer, and Docker (the image is named in `game/build.py`)
-- next to this folder: `BT2-Recomp`, [built once](https://github.com/oric212/BT2-Recomp/blob/master/docs/guides/BUILDING.md)
-
-| | Windows 10 or 11 (64-bit) | Linux (64-bit x86) |
-| :-- | :-- | :-- |
-| Compiler | Visual Studio 2022 with the C++ tools | GCC 11 or newer, CMake, Ninja, pkg-config |
-| Libraries | none | SDL 3.4 or newer, with its development files |
-
-On Linux, `BT2-Recomp` can be a copy of the folder built on Windows: only `game/generated` and `work` are read.
-
-Build on **Windows**:
-
-```
-python game/build.py
-python tools/build/msvc.py cmake -S . -B build -G "Ninja Multi-Config"
-python tools/build/msvc.py cmake --build build --config Release --target lost-courage
-```
-
-Build on **Linux**:
-
-```
-python3 game/build.py
-cmake -S . -B build -G "Ninja Multi-Config"
-cmake --build build --config Release --target lost-courage
-```
-
-The first build takes a while. Put your `.iso` in the `data` folder and play: on Windows, double-click `build/Release/LostCourage.exe`
-(leave it where it is; a shortcut to it works anywhere). On Linux, or from a terminal:
-
-```
-python tools/run.py --play
-```
-
-### Your folders
-
-The first start makes them, next to this file:
-
-| Folder | What goes in |
-| :-- | :-- |
-| `data` | Your `.iso`, under any name: the game finds the right one by itself |
-| `data/textures` | HD texture packs, each in its own folder |
-| `saves` | Your memory cards, exported saves and backups. Copy this folder to keep them safe. To go back one save, close the game, delete `BASLUS-21441DBZT2` inside the folder of that name and take `.bt2-bak` off the file beside it |
-| `user` | Your settings, and the messages of the last run |
-
-## Tips
-
-**Bring your save.** Choose **Game > Import save** in the menu. It reads PCSX2 memory cards (`.ps2`) and `.cbs` and `.psu` files, and
-keeps a copy of the save you had. **Export save** writes yours as a `.psu` file.
-
-**Add HD textures.** Put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
-in its own folder inside `data/textures`, then switch on **HD textures** in the menu.
-
-**Coming from BT2-Recomp?** Your settings and save are copied over at the first start. The originals stay as they are.
-
-**Fights not smooth?** Lower the resolution first.
-
-**Something went wrong?** Press **F8** right after a glitch, or after a sound that seems wrong: "Record saved" appears. The last
-20 seconds are then in the `user` folder, as text (timing, buttons, the sounds played) and as sound (`.wav`), beside the messages of
-the last run (`last-run.log`; its lines "Pace" name the moments where a picture stood too long, and why). The newest five records are kept. `renderer-fallbacks.log` there lists each time the new renderer
-could not draw something and the original one did.
-
-### Playing online
-
-There is no menu for it yet. Both players need the same build, and set `BT2_NET` before the start: `host:<port>` for the host,
-`join:<address>:<port>` for the guest.
+- **The game stopped?** It says why in plain words.
+- **A glitch, or a sound that seems wrong?** Press **F8** right after it: that saves a record of the last 20 seconds.
+- **Reporting it:** attach `last-run.log` from the `user` folder, and the F8 record, to an
+  [issue](https://github.com/oric212/Lost-Courage/issues). The log can contain the folder the game is in, which may include your user
+  name. Never attach your disc image or anything from `data`.
+- **Already known:** the list in the [release notes](docs/guides/release/RELEASE_NOTES_v0.1.md#known-problems).
 
 ## For developers
 
-The C runs with the PS2's memory layout, side by side with the parts that stay recompiled: the libraries of Sony and CRI. The full story is in [docs/plan.md](docs/plan.md); where each file comes from is in
-[NOTICE.md](NOTICE.md).
+The game's C in `decomp/` still rebuilds both PS2 executables byte for byte, and all 7,541 functions of the game's own code match.
+On the PC it runs with the PS2's memory layout, side by side with the parts that stay recompiled: the libraries of Sony and CRI.
+A renderer of our own draws the game, and [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) what that one does not cover.
 
-The game's C in `decomp/` still rebuilds both PS2 executables byte for byte, and all 7,541 functions of the game's own code match. The
-original code alone, without the PC changes, is [BT2-Decompiled](https://github.com/oric212/BT2-Decompiled).
+- [Build from source](docs/guides/BUILDING.md): needs your own disc image, a build of BT2-Recomp, Docker, and Visual Studio 2022 on
+  Windows or GCC on Linux
+- [Plan](docs/plan.md): how it works, what was checked and what is next
+- [Renderer](docs/renderer.md) and [looks](docs/visuals.md)
+- [The decompilation](decomp/README.md)
+- [Where the code comes from](NOTICE.md)
+
+This repository holds no game data: no disc images, executables, textures, music or films. AI tools are used for coding, investigation and
+documentation; changes are checked with automated tests and comparisons with the original game.
 
 ## Credits
 
-Made by **[oric212](https://github.com/oric212)**, on the shoulders of:
-
-- [PS2Recomp](https://github.com/ran-j/PS2Recomp) by ran-j and contributors: the static recompiler
-- [paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs) by Arntzen Software: draws the PS2's graphics
-- [Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp) and [BT3-Recomp](https://github.com/z3xox/BT3-Recomp) by z3xox and
-  contributors: the decompilation's method, names and notes
-- [PCSX2](https://github.com/PCSX2/pcsx2) and [PS2SDK](https://github.com/ps2dev/ps2sdk): how the PS2 behaves
-- mymc by Ross Ridge: the save formats
-- [xxHash](https://github.com/Cyan4973/xxHash) by Yann Collet: names of HD textures
-- [Sal9im](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/): the HD texture pack
+- **[oric212](https://github.com/oric212):** the PC port; owner and maintainer.
+- **[PS2Recomp](https://github.com/ran-j/PS2Recomp)** by ran-j and contributors: the static recompiler (GPL-3.0).
+- **[Tenkaichi3Decomp](https://github.com/z3xox/Tenkaichi3Decomp)** and **[BT3-Recomp](https://github.com/z3xox/BT3-Recomp)**
+  by z3xox and contributors: the decompilation's method, names and notes; the native-layer approach.
+- **[paraLLEl-GS](https://github.com/Arntzen-Software/parallel-gs)** by Arntzen Software: the GPU GS renderer (LGPL-3.0).
+- **[PCSX2](https://github.com/PCSX2/pcsx2)** and **[PS2SDK](https://github.com/ps2dev/ps2sdk)**: how the PS2 behaves.
+- **[SDL](https://github.com/libsdl-org/SDL):** the window, input and sound on Linux.
+- **mymc** by Ross Ridge: memory card and save formats (public domain).
+- **[xxHash](https://github.com/Cyan4973/xxHash)** by Yann Collet: XXH3, for PCSX2-compatible texture names (BSD-2-Clause).
+- **[Sal9im](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/):**
+  the supported HD texture pack (not included).
 
 ## Licence
 
-[GPL-3.0](LICENSE). An unofficial fan project, not affiliated with or endorsed by Spike or Bandai Namco.
-*Dragon Ball Z: Budokai Tenkaichi 2* © Spike / Bandai Namco. No game content is distributed here.
+The code in this repository is licensed under the GNU General Public License v3.0; see [LICENSE](LICENSE). That does not cover the game:
+the code in `decomp/src` was written from the game's own, whose rights stay with their holders.
+
+This is an unofficial fan project, not affiliated with or endorsed by Spike or Bandai Namco.
+*Dragon Ball Z: Budokai Tenkaichi 2* © Spike / Bandai Namco. It exists for preservation and interoperability and
+distributes no game content: films, sounds, models and textures are read from the user's own disc image.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LostCourage LANGUAGES CXX)
+project(LostCourage VERSION 0.1 LANGUAGES CXX) # The version: the release's name (tools/build/package.py) and the first line of a run's messages.
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT (MSVC OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")))
     message(FATAL_ERROR "Lost Courage needs MSVC (Visual Studio 2022) for x64, or GCC or Clang on 64-bit x86 Linux.")
@@ -12,6 +12,7 @@ else()
     find_package(Threads REQUIRED)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3)
+    set_property(TARGET PkgConfig::SDL3 PROPERTY INTERFACE_LINK_OPTIONS "") # Its place on the building PC would come before a release's lib/.
     if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
         set(CMAKE_BUILD_TYPE Release)
     endif()
@@ -250,6 +251,7 @@ if(WIN32)
     set_target_properties(lost-courage PROPERTIES OUTPUT_NAME LostCourage)
 endif()
 target_include_directories(lost-courage PRIVATE "${BT2_LISTS}")
+set_source_files_properties(runtime/probe/entry_probe.cpp PROPERTIES COMPILE_DEFINITIONS LOST_COURAGE_VERSION="v${PROJECT_VERSION}")
 target_compile_definitions(lost-courage PRIVATE BT2_GPU_GS=1 BT2_EXTRA_STARTUP_BINDINGS=1 BT2_OVERLAY_BINDINGS=1
     BT2_KERNEL_PAYLOAD=1 BT2_STARTUP_KERNEL_PAYLOAD=1 PS2X_STRICT_RETURN_DIAGNOSTICS=1)
 
@@ -299,10 +301,12 @@ if(MSVC)
     target_link_libraries(lost-courage PRIVATE winmm xinput hid setupapi comdlg32 shell32 ole32)
     # A windowed program, so that no command window flashes up with it (host/double_click.h). Linked whole each time: an
     # incremental link once left a program that crashed before main (2026-12-27).
-    target_link_options(lost-courage PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL:NO /OPT:NOREF /OPT:NOICF>)
+    target_link_options(lost-courage PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /PDBALTPATH:%_PDB% /MAP $<$<CONFIG:Release>:/DEBUG /INCREMENTAL:NO /OPT:NOREF /OPT:NOICF>)
 else()
     # Parts of the C++ library that a system may have older than the one compiled with come along.
     target_link_options(lost-courage PRIVATE -static-libstdc++ -static-libgcc)
+    # A release brings SDL along in lib/, which comes before the system's.
+    set_target_properties(lost-courage PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN/lib")
 
     # Checks of runtime/linux and of the ways into the C, without the game: ninja bt2-linux-tests, then run it.
     add_executable(bt2-linux-tests EXCLUDE_FROM_ALL runtime/linux/tests.cpp runtime/linux/upnp_port.cpp)

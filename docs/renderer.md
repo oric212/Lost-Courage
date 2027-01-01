@@ -47,7 +47,7 @@ Decided by the user, 2026-12-27. Aim: fights at a 4K screen's real resolution, a
 - **The game blurs what is far away.** The original loses that blur at 4x and more; here it shows, as on the console. "Background blur" weakens it (Light) or leaves it out (Off).
 - **Pictures a second:** 60, 90 (at first; the user, 2026-12-27), 120 or the screen's own. When the card has no time for them the pictures get smaller first (90, 80, 70 % each way) and larger again after two roomy seconds (ten if they had just grown); only then are some left out, evenly. It has none when it still draws a step's pictures as the next begins, two steps in a row, though its drawing had not waited by choice for as long as a picture takes, and more than the last one was left or that one was due, or when they take over 80 % of the step. (Without that condition the pacing itself counted as too much work: at 3840 x 2160 two test fights were drawn smaller in 60 to 360 of 949 steps at 90 and in about 860 to 900 at 120, with the card half idle.)
 
-## Measured (RX 9070 XT, 3840 x 2160, in a window, 2026-12-27)
+## Measured (one fast card, 3840 x 2160, in a window, 2026-12-27)
 
 | At 120 pictures a second | Within 1 ms of their time | Graphics card a picture |
 | --- | --- | --- |
@@ -104,6 +104,7 @@ More pictures a step mean that its own, the last of them, comes later: 25 ms aft
 - **A picture squeezed to an eighth of its height or less** is read as the game reads it, one of its rows for each of the game's lines (`Renderer::squeezed`): the mean of the rows lost the memory card window's white lines while it unrolls. Not from a sixth on: with the HD pack the bottom line was then lost instead.
 - **The outline has as much darkness as the original's** at every size (0.94 to 1.08 times; it had 1.2 to 1.4), but is finer and deeper: a line at 4K is. Its places are read between pixels, or its width jumps with the picture's size.
 - **The fight display's bars are cut to length by a mark** drawn with their own texture. The HD pack's soft borders and faint stray texels set it too and bit steps out of the bars' ends: from the pack, alpha below 32 sets none (`scene.frag`).
+- **Colours go to the pixels times w,** and `scene.frag` takes it out again: even across the screen, as the chip mixes them. With `noperspective` Mesa's software driver (23.2, llvmpipe) lost ordinary triangles that it cuts at the screen's edge. On a real card the pictures and the time stayed the same.
 - **A cut piece can carry the mark that it is not drawn.** The shadow's program sends the pieces of its strips' connecting triangles so; drawn, they stood as dark walls where a shadow's ground reaches behind the camera. The check now looks at the mark.
 - **No `wait_idle` in a running game:** 0.1 s and more, and the next picture is slow too. It was the still at a fight's beginning.
 - **What the drawing thread reads is never a static that is destroyed:** at the program's end it may still be at a picture (a crash when the game closed).

@@ -5,7 +5,7 @@
 //
 // reserveCoreForTheGame: the game's thread gets a core of its own, and the port's other threads (the GS
 // threads, the predicted and in-between renderers, the presenter, sound, texture loading) keep off it.
-// Measured 2026-12-09 (i9-10900K, 10 cores with 2 threads each, Balanced plan; the demo fight at 16x with the
+// Measured 2026-12-09 (10 cores with 2 threads each, Balanced plan; the demo fight at 16x with the
 // HD pack, 75 s): without it the game's busiest fields ran up to 2.5 times longer while the second renderer
 // drew (Windows put the threads on the same core, or moved the game's): 303 to 456 fight fields late
 // with predicted frames and 33 to 87 without; with it 11 and 7, the busiest fields' 97th percentile

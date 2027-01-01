@@ -323,6 +323,10 @@ std::string clipboardText() {
     return out;
 }
 
+void tell(const char* title,const std::string& text) {
+    if(start(SDL_INIT_VIDEO))SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,title,text.c_str(),nullptr);
+}
+
 std::filesystem::path chooseFile(void* window,const std::filesystem::path& start_in,const char* what,const char* endings) {
     // The answer comes in its own time, perhaps on another thread, and perhaps after this program stopped waiting.
     struct Answer {std::mutex lock;bool there=false;std::string file,error;std::string start,what,endings;SDL_DialogFileFilter filter{};};

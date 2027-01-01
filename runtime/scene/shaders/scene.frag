@@ -16,7 +16,8 @@ layout(set=1,binding=1) uniform sampler2D before;
 layout(set=1,binding=3) uniform sampler2D grain; // Chance numbers, 0 to 1 (Renderer::grain_).
 layout(set=1,binding=2) uniform sampler2D scene_depth; // As it was before the smoke.
 layout(location=0) in vec3 st;
-layout(location=1) noperspective in vec4 colour;
+layout(location=1) in vec4 colour_w; // The chip mixes colours evenly across the screen. Not by `noperspective`: Mesa's software driver loses the triangles it cuts at the screen's edge with it.
+vec4 colour; // Without the w.
 layout(location=2) flat in vec4 limits;
 layout(location=3) flat in vec2 smoke;
 layout(location=4) in vec3 normal;
@@ -180,6 +181,7 @@ vec3 edgeLight(vec3 c) {
 float pick(uint which,float source,float target) {return which==0u?source:which==1u?target:0.0;}
 
 void main() {
+    colour=colour_w*gl_FragCoord.w;
     s=states[push.state];flags=s.mode.x;
     if(has(DEPTH_TO_ALPHA)) { // gfx/depth_alpha.c: the depth's middle byte.
         const uint depth=uint(texelFetch(picture,ivec2(gl_FragCoord.xy),0).r*16777216.0+0.5);

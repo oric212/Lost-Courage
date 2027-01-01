@@ -10,7 +10,7 @@ layout(std430,set=0,binding=2) readonly buffer Mesh {vec4 mesh[];};
 struct Corner {float x,y;uint z,rgba;float s,t,q,fog;};
 layout(std430,set=0,binding=3) readonly buffer Corners {Corner corners[];};
 layout(location=0) out vec3 st;
-layout(location=1) noperspective out vec4 colour;
+layout(location=1) out vec4 colour; // Times w: scene.frag takes it out again.
 layout(location=2) flat out vec4 limits; // The texels an upright rectangle may be read at.
 layout(location=3) flat out vec2 smoke; // Finer detail (1); how fast it fades before what is behind it. 0: not a puff that faces the camera.
 layout(location=4) out vec3 normal; // FIGHTER: in the world, as the two after it.
@@ -130,6 +130,7 @@ void main() {
     }
     colour=trunc(colour);
     if(at.w<0.0 && k(0u).w==0.0 && k(1u).w==0.0 && k(2u).w==0.0)at=-at; // Without perspective the sign says nothing.
+    colour*=at.w;
     gl_Position=vec4((at.x+s.target.x*at.w)*s.target.z-at.w,(at.y+s.target.y*at.w)*s.target.w-at.w,at.z/16777216.0,at.w);
     if(any(greaterThan(abs(box.xyz),vec3(abs(box.w)))))gl_Position=vec4(uintBitsToFloat(0x7FC00000u)); // Its triangles are not drawn.
 }
