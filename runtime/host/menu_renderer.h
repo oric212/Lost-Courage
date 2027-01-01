@@ -251,21 +251,24 @@ private:
             y+=row;
         }
     }
-    // Entries side by side at `y`, of one width, in the rows' colours: the chosen one on a faint band with a light blue bar
+    // Entries side by side at `y`, as wide as their labels need with the same room to spare, in the rows' colours: the chosen one on a faint band with a light blue bar
     // under it.
     void buttonRow(const MenuScreen& screen,const std::vector<unsigned>& entries,int y,double seconds,int left,int right) {
         const int unit=int(height_)/24,gap=unit/2,t=std::max(unit/12,2),height=unit*5/4,count=int(entries.size());
-        const int width=(right-left-gap*(count-1))/count;
         const double pulse=0.5+0.5*std::sin(seconds*3.0);
         Font font=listFont(unit*4/5);
+        int room=right-left-gap*(count-1);
+        for(const unsigned n:entries)room-=extent(screen.entries[n].label,font);
+        int x0=left;
         for(int i=0;i<count;++i) {
             const auto& entry=screen.entries[entries[i]];
             const bool on=entries[i]==screen.highlighted;
-            const int x0=left+i*(width+gap),x1=x0+width;
+            const int width=extent(entry.label,font)+room/count,x1=x0+width;
             cutFill(x0,y,x1,y+height,unit/4,on?0x0060A8F0u:0x00FFFFFFu,on?0.13+0.05*pulse:0.05);
             if(on)cutFill(x0+unit/4,y+height-t*2,x1-unit/4,y+height,0,0x0060C8FFu,0.9);
-            textCentred(fit(entry.label,font,width-unit),(x0+x1)/2,y+height/2-unit*11/20,font,
+            textCentred(fit(entry.label,font,width),(x0+x1)/2,y+height/2-unit*11/20,font,
                         on?Painter::colour(int(120+30*pulse),int(210+20*pulse),255):Painter::colour(196,196,204));
+            x0=x1+gap;
         }
     }
     // A dark page of rows (the connect screens; the

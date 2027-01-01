@@ -2,12 +2,13 @@
 // picture while the game stands still. Changes take effect and are saved at once.
 #pragma once
 #include "host/menu_host.h"
+#include "host/online_menu.h"
 #include "host/save_screens.h"
 #include "host/stall_watchdog.h"
 #include <utility>
 #include <vector>
 
-enum class OverlayResult {Resume,Title,EndOnline,Quit};
+enum class OverlayResult {Resume,Title,EndOnline,Quit,Host,Join};
 
 // For the pause test: the menu closes by itself after `close_after_ms`, `keys` are pressed in it meanwhile, and it hands
 // back the last picture it drew.
@@ -31,9 +32,9 @@ inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,cons
     main.entries.push_back(menuAction("End online battle",[&] {
         MenuScreen screen;screen.title="End the online battle?";
         screen.entries.push_back(menuAction("No, go back",[&host]{host.menu.close();}));
-        screen.entries.push_back(menuAction("Yes",[&host,&result]{result=OverlayResult::EndOnline;host.finished=true;},"The other player is told, and the game closes."));
+        screen.entries.push_back(menuAction("Yes",[&host,&result]{result=OverlayResult::EndOnline;host.finished=true;},"The other player is told, and you return to the title screen."));
         host.menu.open(std::move(screen));
-    },"Leaves the battle and closes the game; the other player is told."));
+    },"Back to the title screen; the other player is told."));
     host.menu.open(std::move(main));
     host.menu.on_leave_root=[&]{host.finished=true;}; // Back resumes.
     host.close_when=closedByItsButtons(input);
@@ -43,7 +44,7 @@ inline OverlayResult runOnlineOverlay(ViewerWindow& window,HostInput& input,cons
 }
 
 // The menu opens on the settings, on the tab and the row it was left at: a value is changed with left and right, a tab with
-// L1 and R1. Under every tab: Resume, Title screen, Quit game. Circle on it resumes. `applied` runs after every change,
+// L1 and R1. Under every tab: Resume, Online battle, Title screen, Quit game. Circle on it resumes. `applied` runs after every change,
 // after the settings were saved. `pack`: the HD texture pack's name for the setting (menu_screens::graphicsTab). `saves`: for
 // Import save and Export save; without a card they are not there.
 inline OverlayResult runOverlay(Settings& settings,const std::string& settings_path,ViewerWindow& window,HostInput& input,const DisplayFrame& picture,
@@ -69,8 +70,13 @@ inline OverlayResult runOverlay(Settings& settings,const std::string& settings_p
         screen.entries.push_back(menuAction("Yes",[&host,&result,chosen]{result=chosen;host.finished=true;},"The game saves by itself between its screens; what came after that is lost."));
         host.menu.open(std::move(screen));
     };
+    const auto online=[&](bool join) { // The battle's start reads the settings from their file.
+        if(const auto wrong=settings.save(settings_path);!wrong.empty()) {save_screens::message(host,"Settings not saved",wrong);return;}
+        result=join?OverlayResult::Join:OverlayResult::Host;host.finished=true;
+    };
     const std::vector<MenuEntry> actions{
         menuAction("Resume",[&]{host.finished=true;}),
+        menuAction("Online battle",[&]{host.menu.open(online_menu::screen(host,settings,changed,online));},"Fight a friend on another PC. What came after the last save is lost."),
         menuAction("Title screen",[&]{confirmed("Return to the title screen?",OverlayResult::Title);},"Starts the game again; the logos and films pass in fast forward."),
         menuAction("Quit game",[&]{confirmed("Quit the game?",OverlayResult::Quit);}),
     };

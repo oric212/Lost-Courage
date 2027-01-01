@@ -18,28 +18,16 @@ Before you start, both of you need:
 
 Connecting
 ----------
-There is no menu for it yet, so you start the game from a command line.
-[windows] Open this folder in File Explorer, click the address bar, type cmd and press
-[windows] Enter. A command window opens.
-[linux] Open a terminal in this folder.
+Open the menu (Share + Options, or Escape) and choose "Online battle", next
+to Resume. The game starts again for the battle; what came after the last
+save is lost.
 
-1. The host types:
+1. The host chooses "Host a battle". The game shows a code and copies it. The
+   host pastes it (Ctrl+V) into a chat with the friend.
 
-[windows]        set BT2_NET=host:7411
-[windows]        LostCourage.exe
-[linux]        BT2_NET=host:7411 ./lost-courage
-
-   The game shows a code and copies it. The host pastes it (Ctrl+V) into a
-   chat with the friend.
-
-2. The friend types, with the host's code in place of CODE:
-
-[windows]        set BT2_NET=join:CODE
-[windows]        LostCourage.exe
-[linux]        BT2_NET=join:CODE ./lost-courage
-
-   The game shows a reply code and copies it. The friend pastes it into the
-   chat.
+2. The friend copies the code from the chat, chooses "Join a battle" and
+   presses Enter. The game shows a reply code and copies it. The friend
+   pastes it into the chat.
 
 3. The host copies the reply code from the chat, clicks on the game's window
    and presses Ctrl+V, then Enter.
@@ -54,8 +42,6 @@ The battle then starts by itself.
 If you are both on the same home network, it's even easier: the friend can
 use the host's "Home code" instead, and no reply code is needed.
 
-[windows] To play alone again, close the command window and start the game as usual.
-
 
 During the battle
 -----------------
@@ -65,6 +51,8 @@ the whole screen, from your own side.
 
 The menu (Share + Options, or Escape) has Resume, and End online battle. While
 it is open, the game waits for both players.
+
+After the battle the game goes back to the title screen.
 
 
 If it won't connect

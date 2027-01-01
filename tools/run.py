@@ -44,10 +44,13 @@ def play(command, env):
     while True:
         with open(log, "w", encoding="utf-8") as f:
             code = subprocess.run(command, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT).returncode
-        if code != 6:  # 6: the menu's "Title screen", the game starts again, straight to its title.
+        # 6: the menu's "Title screen". 7 and 8: its "Online battle". 2 and 4: one ended. The game starts again, straight to its title.
+        if code not in (2, 4, 6, 7, 8):
             break
-        env = dict(env, BT2_QUICK_TITLE="1")
-    if code not in (0, 2, 4):  # 2 and 4: an online battle ended.
+        env = {k: v for k, v in env.items() if k not in ("BT2_NET", "BT2_ONLINE")} | {"BT2_QUICK_TITLE": "1"}
+        if code in (7, 8):
+            env["BT2_ONLINE"] = "host" if code == 7 else "join"
+    if code:
         lines = [x for x in log.read_text(encoding="utf-8", errors="replace").splitlines() if "failed" in x or "rror" in x]
         print(STOPS.get(code & 0xFFFFFFFF if os.name == "nt" else code, f"The game stopped (code {code})."), *lines[-2:], f"All its messages: {log}", sep="\n")
     return code

@@ -71,7 +71,7 @@ inline MenuScreen hosting(const Hosting& h,std::function<void()> cancel,std::fun
     else if(home)screen.entries.push_back(codeEntry("Code: ",*home,h.copied,copy,"Home network only: your internet address was not found."));
     else screen.entries.push_back(line("Code: none","This PC is not on a network."));
     if(home && internet)screen.entries.push_back(codeEntry("Home code: ",*home,h.copied,copy,"For a player on the same home network (no reply code needed)."));
-    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Ends the program."));
+    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Back to the title screen."));
     return screen;
 }
 
@@ -82,7 +82,7 @@ inline MenuScreen refused(bool version,bool buttons_here,std::function<void()> c
     if(version)screen.entries.push_back(line("The other player has a different version","Both need the same version of the game."));
     else screen.entries.push_back(line(std::string("Struggle buttons: ")+(buttons_here?"on for you, off for them":"off for you, on for them"),
         "Both need the same. Change it in the settings menu, under Game."));
-    screen.entries.push_back(menuAction("Close",std::move(close),"Ends the program."));
+    screen.entries.push_back(menuAction("Title screen",std::move(close),"Back to the game alone."));
     return screen;
 }
 
@@ -107,7 +107,7 @@ inline MenuScreen joining(const Joining& j,std::function<void()> cancel,std::fun
     screen.entries.push_back(line("Host: "+host,
         !j.late?"The battle starts when the host answers."
         :needsReply(j)?"No answer yet: check that the host pasted your reply code (Ctrl+V).":"No answer yet: check the code, and that the host is waiting."));
-    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Ends the program."));
+    screen.entries.push_back(menuAction("Cancel",std::move(cancel),"Back to the title screen."));
     return screen;
 }
 }

@@ -34,6 +34,10 @@ Why 0.1: every mode runs and was compared with the original game, mostly by the 
 - **Quick start:** straight to the main menu with your save loaded.
 - **One menu for everything,** in the game: Share + Options, or Escape. Changes apply at once.
 
+### Online battles
+
+- **Fight a friend on another PC:** choose **Online battle** in the menu. One of you hosts, the other joins with a code.
+
 ## Coming from BT2-Recomp
 
 Copy its `saves` folder and `user\settings` into the new folder before you start the game for the first time.

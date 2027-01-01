@@ -67,7 +67,7 @@ You can also fight a friend **online**, joined with a code.
 ### Lost Courage or BT2-Recomp?
 
 [BT2-Recomp](https://github.com/oric212/BT2-Recomp) is the older port of the same game, translated by a program instead of rebuilt in C.
-It has a launcher, a menu for online battles, and has been played much more. Lost Courage is newer: it adds 4K, 90 and 120 pictures a
+It has a launcher and has been played much more. Lost Courage is newer: it adds 4K, 90 and 120 pictures a
 second, the two new looks and saving by itself.
 
 ### New in v0.1
@@ -99,8 +99,8 @@ once, without leaving your fight. The game starts out looking like the original:
 
 - **HD textures:** put [Sal9im's texture pack](https://gbatemp.net/threads/dragon-ball-z-tenkaichi-budokai-2-slus-21441-ai-upscaled-texture-pack.658938/)
   in its own folder inside `data/textures`, then turn on HD textures in the Graphics tab.
-- **Online:** one player hosts, the other joins with the host's code. It is started from a command line for now
-  (`ONLINE-SETUP.txt` in the download). Both need the same version and the same system: Windows and Linux can't play each other yet.
+- **Online:** choose **Online battle** in the menu. One player hosts, the other joins with the host's code
+  (`ONLINE-SETUP.txt` in the download explains it). Both need the same version and the same system: Windows and Linux can't play each other yet.
 - **Saves:** they are in the `saves` folder; copy it to back them up. **Game > Import save** in the menu reads PCSX2 memory cards
   (`.ps2`), `.cbs` and `.psu` files, and **Export save** writes yours as a `.psu` file. The same saves work on Windows and Linux.
 - **Coming from BT2-Recomp?** Copy its `saves` folder and `user/settings` into the new folder before the first start.

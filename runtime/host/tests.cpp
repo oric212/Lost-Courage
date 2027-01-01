@@ -1,11 +1,13 @@
 // Checks of runtime/host without the game, a window or a controller: the online session against made-up packets, on
 // 127.0.0.x only; which made-up gamepad plays for whom; what is held when the game gets the controls back; where a window
 // goes. ninja bt2-host-tests, then run it.
+#include "host/sockets.h" // First: it includes Windows its own way.
 #include "host/net_lockstep.h"
 #include "host/input_mapping.h"
 #include "host/picture_layout.h"
 #include "host/press_latch.h"
-#include "host/sockets.h"
+#include "host/clipboard.h"
+#include "host/online_start.h"
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -268,11 +270,30 @@ void windows() {
     check(inside(0,-1080,1296,935,0,-1080,1920,-40)==At(0,-1080),"and on the one above it");
     check(inside(1900,900,1296,935,0,0,1920,1040)==At(624,105) && inside(100,50,3000,2000,0,0,1920,1040)==At(0,0),"it lies on its monitor as a whole, a larger one at its corner");
 }
+// The menu's "Online battle" (host/online_menu.h): what it gives the battle's start.
+void onlineStart() {
+    Settings s;s.online_port=7500;
+    const auto code=connection_code::make("203.0.113.9",7411).value();
+    check(parseLockstepAddress(online_menu::net(s,"host")).host && parseLockstepAddress(online_menu::net(s,"host")).port==7500,"hosting takes the port of the settings");
+    std::string typed=clipboard::pastedInto("","my code: "+code,Settings::online_address_characters,253);
+    check(online_menu::usable(typed),"a code pasted from a chat line can be joined");
+    s.online_address=typed;
+    const auto joined=parseLockstepAddress(online_menu::net(s,"join"));
+    check(!joined.host && joined.address=="203.0.113.9" && joined.port==7411,"joining with a code takes its address and port");
+    typed[0]=typed[0]=='2'?'3':'2';
+    check(!online_menu::usable(typed) && !online_menu::usable("hello") && !online_menu::usable("."),"a mistyped code is refused");
+    s.online_address="192.168.1.20";
+    const auto home=parseLockstepAddress(online_menu::net(s,"join"));
+    check(online_menu::usable(s.online_address) && home.address=="192.168.1.20" && home.port==7500,"an address is joined at the port of the settings");
+    s.online_address.clear();bool refused=false;
+    try {online_menu::net(s,"other");} catch(const std::runtime_error&) {refused=true;}
+    check(refused,"anything but host and join is refused");
+}
 }
 
 int main() {
     if(!sockets::start())return 1;
-    players();heldBefore();windows();
+    players();heldBefore();windows();onlineStart();
     waiting();battle();limits();moving();starting();
     sockets::end();
     std::printf("%u checks, %u failed\n",checked,failed);

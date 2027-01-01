@@ -97,15 +97,14 @@ You find all of these in the menu. None of them changes how the game plays.
   inside "data/textures". Then switch on HD textures in Graphics.
 - Struggle buttons: win beam struggles by mashing Square.
 - Quick start: goes straight to the main menu with your save loaded.
-- Online battles against a friend on another PC: read ONLINE-SETUP.txt.
+- Online battle: fight a friend on another PC. Read ONLINE-SETUP.txt.
 
 
 Known problems
 --------------
 - Every part of the story starts and runs, but it has not been played all the
   way through by hand yet. Please tell us if something goes wrong in it.
-- Online battles are started from a command line; there is no menu for them
-  yet. They have only been tried between two copies on one PC.
+- Online battles have only been tried between two copies on one PC.
 [linux] - Online battles work only between two Linux PCs with this same version, not
 [linux]   between Linux and Windows.
 - A small stutter can still happen now and then, most of all as a fight

@@ -10,6 +10,7 @@
 #include "host/net_lockstep.h"
 #include "host/stall_watchdog.h"
 #include "host/online_screens.h"
+#include "host/online_start.h"
 #include "host/player_session.h"
 #include "host/settings.h"
 #include "host/upnp_port.h"
@@ -217,7 +218,7 @@ void waitInWindow(ViewerWindow& window,HostInput& input,const LockstepAddress& a
         if(!address.host && !late && std::chrono::steady_clock::now()-start>=(online_screens::needsReply(joining())?45s:10s))late=true;
         refresh();
     });
-    if(!host.run(address.host?"Lost Courage - hosting an online battle":"Lost Courage - joining an online battle") || !connected) {endSurely();std::exit(PlayerSession::left_online_exit_code);}
+    if(!host.run(address.host?"Lost Courage - hosting an online battle":"Lost Courage - joining an online battle") || !connected) {endSurely();std::exit(window.closed()?0:PlayerSession::left_online_exit_code);}
 }
 
 // The running program, hashed: two different builds refuse each other.
@@ -260,6 +261,14 @@ void afterField() {
 }
 
 void prepareOnlineSession() {
+    // BT2_ONLINE=host | join: the menu's "Online battle", with what the player's settings say (host/online_start.h).
+    if(const char* how=std::getenv("BT2_ONLINE");how && !std::getenv("BT2_NET"))
+        if(const char* path=std::getenv("BT2_PLAYER_SETTINGS")) {
+            const auto settings=Settings::load(path);
+            setSwitch("BT2_NET",online_menu::net(settings,how).c_str());
+            setSwitch("BT2_NET_UPNP",settings.online_upnp?"1":nullptr);
+            setSwitch("BT2_NET_DELAY",settings.online_delay?std::to_string(settings.online_delay).c_str():nullptr);
+        }
     const char* net=std::getenv("BT2_NET");
     if(!net)return;
     const auto address=parseLockstepAddress(net);

@@ -26,6 +26,7 @@ public:
     // The player chose "Title screen": tools/run.py starts the game again. Not 3, which is also what
     // the C library's abort() ends a program with: a failure must never read as this choice.
     static constexpr int title_exit_code=6;
+    static constexpr int host_online_exit_code=7,join_online_exit_code=8; // The menu's "Online battle": started again with BT2_ONLINE.
     static constexpr int online_ended_exit_code=4; // The online session ended by itself (the other player left): its reason is in the log.
     Settings settings;
     // An online battle (BT2_NET): the game cannot run fast on one side only, so there is no fast forward; the in-game
@@ -92,7 +93,7 @@ public:
             else result=menu(&pause_test_);
             if(!pause_test_picture_.empty() && pause_test_.drawn.width)writePpm(pause_test_picture_,pause_test_.drawn);
             std::fprintf(stderr,"Pause test: menu shown at field %u over a picture of %u x %u\n",fields_,picture_.width,picture_.height);
-            if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Title?title_exit_code:0); // Its keys chose so.
+            if(result!=OverlayResult::Resume)std::exit(exitCode(result)); // Its keys chose so.
         }
         const bool focused=window_.focused();
         // The record key: the flight recorder's last 20 s to the user folder, for a report (host/flight_recorder.h).
@@ -112,7 +113,7 @@ public:
             setFast(false);
             takePicture();
             const auto result=menu(nullptr);
-            if(result!=OverlayResult::Resume)std::exit(result==OverlayResult::Title?title_exit_code:0);
+            if(result!=OverlayResult::Resume)std::exit(exitCode(result));
             trigger_.swallow();dropPresses();
             return {};
         }
@@ -135,10 +136,11 @@ public:
         mapped.pressed=before_.field(latch_.field(mapped.pressed,pressed.pressed));
         return mapped;
     }
-    // An online battle's menu (Resume, End online battle); ending it ends the program, the other player told.
+    // An online battle's menu (Resume, End online battle); ending it ends the program, the other player told, and it starts
+    // again at the title screen (packaged_start.h); a closed window ends it for good.
     void openOnlineMenu() {
         takePicture();
-        if(runOnlineOverlay(window_,input_,picture_,online_keep_alive)!=OverlayResult::Resume)std::exit(left_online_exit_code);
+        if(runOnlineOverlay(window_,input_,picture_,online_keep_alive)!=OverlayResult::Resume)std::exit(window_.closed()?0:left_online_exit_code);
         trigger_.swallow();dropPresses();
     }
     // While an online game waits for the other player (no field is played, so padInput is not asked): the menu's
@@ -204,7 +206,7 @@ public:
         const auto screen=[&](unsigned left) {
             MenuScreen s;s.title="The online battle has ended";
             s.entries.push_back(menuAction(what,[]{},note));
-            s.entries.push_back(menuAction("Close the game ("+std::to_string(left)+")",[&host]{host.finished=true;},"It closes by itself."));
+            s.entries.push_back(menuAction("Title screen ("+std::to_string(left)+")",[&host]{host.finished=true;},"It goes there by itself."));
             return s;
         };
         unsigned left=shown_seconds;
@@ -215,7 +217,7 @@ public:
             if(const unsigned now=shown_seconds-passed();now!=left) {left=now;host.menu.replace(screen(left));}
         });
         host.run("Lost Courage - the online battle has ended",&picture_);
-        std::exit(online_ended_exit_code);
+        std::exit(window_.closed()?0:online_ended_exit_code);
     }
     void onlineStatus(std::string text,bool now) {
         if(text==online_status_ && !now)return;
@@ -276,6 +278,15 @@ private:
     DisplayFrame picture_;std::uint64_t pictures_=0;std::chrono::steady_clock::time_point noted_at_=std::chrono::steady_clock::now();
     FrameRateDisplay frame_rate_display_;
 
+    int exitCode(OverlayResult result) const {
+        switch(result) {
+        case OverlayResult::Title:return title_exit_code;
+        case OverlayResult::Host:return host_online_exit_code;
+        case OverlayResult::Join:return join_online_exit_code;
+        case OverlayResult::EndOnline:return window_.closed()?0:left_online_exit_code;
+        default:return 0;
+        }
+    }
     void takePicture() {if(picture_source)picture_=picture_source();}
     void changedNow() {apply();changed_=true;}
     OverlayResult menu(OverlayTest* test) {

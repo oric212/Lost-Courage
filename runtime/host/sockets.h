@@ -1,5 +1,6 @@
 // The two systems' sockets under one set of names (Windows' where they differ).
 #pragma once
+#include <cstddef>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX

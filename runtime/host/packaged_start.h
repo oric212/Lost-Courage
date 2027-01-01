@@ -194,9 +194,19 @@ inline int play(bool terminal) {
         put("BT2_PLAYER_SETTINGS",settings);put("BT2_CARD_FOLDER",card(saves,settings));
         if(const auto pack=texturePack(data/"textures"))put("BT2_TEXTURE_PACK",*pack);
         std::int64_t code;
-        while((code=run(report,image,log))==PlayerSession::title_exit_code)setVariable("BT2_QUICK_TITLE","1");
+        for(;;) {
+            code=run(report,image,log);
+            const bool online=std::getenv("BT2_ONLINE") || std::getenv("BT2_NET");
+            const bool left=code==PlayerSession::left_online_exit_code || code==PlayerSession::online_ended_exit_code;
+            const bool host=code==PlayerSession::host_online_exit_code,join=code==PlayerSession::join_online_exit_code;
+            if(code!=PlayerSession::title_exit_code && !host && !join && !(online && code!=0))break;
+            if(online && !left)say(stopped(code,log),terminal); // The battle could not start or broke: the game alone goes on.
+            setVariable("BT2_NET",nullptr);
+            setVariable("BT2_ONLINE",host?"host":join?"join":nullptr); // host/online_menu.h.
+            setVariable("BT2_QUICK_TITLE","1");
+        }
         for(const char* end:{"",".ee.bin",".iop.bin"})fs::remove(fs::path(report)+=end,error); // For the developers' comparisons only.
-        if(code==0 || code==PlayerSession::left_online_exit_code || code==PlayerSession::online_ended_exit_code)return int(code);
+        if(code==0)return 0;
         say(stopped(code,log),terminal);
         return int(code);
     } catch(const std::exception& error) {return say(error.what(),terminal);}
